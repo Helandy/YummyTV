@@ -44,6 +44,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
+import su.afk.yummy.tv.feature.account.mobile.profileedit.utils.clampProfileImageCropTranslation
 import su.afk.yummy.tv.feature.account.mobile.profileedit.utils.loadOrientedPreview
 import su.afk.yummy.tv.feature.account.presentation.R
 import kotlin.math.max
@@ -98,9 +99,10 @@ fun ProfileImageCropDialog(
 
             fun clamp(s: Float, o: Offset): Offset {
                 if (bmp == null) return o
-                val maxX = (bmp.width * s - frameWidth) / 2f
-                val maxY = (bmp.height * s - frameHeight) / 2f
-                return Offset(o.x.coerceIn(-maxX, maxX), o.y.coerceIn(-maxY, maxY))
+                return Offset(
+                    clampProfileImageCropTranslation(o.x, bmp.width * s, frameWidth),
+                    clampProfileImageCropTranslation(o.y, bmp.height * s, frameHeight),
+                )
             }
 
             LaunchedEffect(bmp, area, aspect) {

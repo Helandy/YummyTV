@@ -31,6 +31,8 @@ dependencies {
     implementation(libs.play.services.base)
     implementation(libs.play.services.code.scanner)
 
+    testImplementation(libs.junit)
+
     debugImplementation(libs.compose.uiTest.manifest)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.testExt.junit)
