@@ -19,14 +19,15 @@ import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadQualityOption
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadRequest
 import su.afk.yummy.tv.domain.videodownload.usecase.CancelOrDeleteVideoDownloadUseCase
+import su.afk.yummy.tv.domain.videodownload.usecase.ClearVideoDownloadErrorUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.EnqueueVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.PrepareVideoDownloadQualityOptionsUseCase
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.utils.aggregateDubbingDownloadStatus
 import su.afk.yummy.tv.feature.details.episodes.utils.downloadBalancersLabel
 import su.afk.yummy.tv.feature.details.episodes.utils.findPresetVideo
-import su.afk.yummy.tv.feature.details.episodes.utils.toDownloadPresetLabel
 import su.afk.yummy.tv.feature.details.episodes.utils.toDownloadDubbingName
+import su.afk.yummy.tv.feature.details.episodes.utils.toDownloadPresetLabel
 import su.afk.yummy.tv.feature.details.episodes.utils.toDownloadStatusKey
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.utils.dubbingEpisodeCount
@@ -39,6 +40,7 @@ internal class EpisodeDownloadHandler @Inject constructor(
     private val prepareDownloadQualities: PrepareVideoDownloadQualityOptionsUseCase,
     private val enqueueVideoDownload: EnqueueVideoDownloadUseCase,
     private val cancelOrDeleteVideoDownload: CancelOrDeleteVideoDownloadUseCase,
+    private val clearVideoDownloadError: ClearVideoDownloadErrorUseCase,
     private val downloadSettings: VideoDownloadSettingsStore,
     private val thumbnailResolver: EpisodeThumbnailResolver,
     private val strings: StringProvider,
@@ -198,7 +200,7 @@ internal class EpisodeDownloadHandler @Inject constructor(
 
                 is PlayerStreamResolveResult.Failed,
                 PlayerStreamResolveResult.Unsupported,
-                -> EpisodeDownloadPrepareResult.Failure(
+                    -> EpisodeDownloadPrepareResult.Failure(
                     key,
                     strings.get(R.string.details_download_resolve_error),
                 )
@@ -261,6 +263,10 @@ internal class EpisodeDownloadHandler @Inject constructor(
 
     suspend fun delete(downloadId: Long) {
         cancelOrDeleteVideoDownload(downloadId)
+    }
+
+    suspend fun clearError(downloadId: Long) {
+        clearVideoDownloadError(downloadId)
     }
 
     fun downloadStatusKey(video: AnimeVideo): String = video.toDownloadStatusKey()

@@ -57,6 +57,8 @@ class EpisodesState {
         val bestDubbing: String = "",
         /** Приоритетный статус загрузки на серию: busy > paused > downloaded > failed. */
         val resolvedDownloadStatuses: ImmutableMap<String, EpisodeDownloadUiState?> = persistentMapOf(),
+        /** Временные ошибки подготовки/постановки скачивания по нормализованному номеру серии (episodeGroupKey). */
+        val downloadErrors: ImmutableMap<String, String> = persistentMapOf(),
         /** Системный запрос разрешения на уведомления уже показывали хотя бы раз. */
         val notificationPermissionRequested: Boolean = false,
     ) : UiState
@@ -254,6 +256,9 @@ class EpisodesState {
 
         /** Пользователь нажал иконку хранилища у скачиваемой серии, чтобы перейти в загрузки. */
         data object OpenDownloadsScreenSelected : Event
+
+        /** Пользователь закрыл текст ошибки скачивания под карточкой серии. */
+        data class DownloadErrorDismissed(val episode: String) : Event
 
         /** Пользователь вызвал меню действий над серией долгим нажатием. */
         data class EpisodeActionsRequested(val videos: List<AnimeVideo>) : Event

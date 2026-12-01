@@ -18,6 +18,8 @@ import org.junit.Test
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.AccountStorage
+import su.afk.yummy.tv.core.storage.anime.AnimeDetailsCache
+import su.afk.yummy.tv.core.storage.anime.AnimeDetailsEntry
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
@@ -26,6 +28,7 @@ import su.afk.yummy.tv.data.details.dto.YaniAnimeVideosDto
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
 import su.afk.yummy.tv.data.details.network.YummyEpisodeFlagsApi
 import su.afk.yummy.tv.data.details.network.YummyEpisodesApi
+import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -58,7 +61,9 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
         }
     }
 
-    private fun createRepository() = YaniAnimeRepository(
+    private fun createRepository(
+        extraVideoRepositories: Set<ExtraVideoRepository> = emptySet(),
+    ) = YaniAnimeRepository(
         api = api,
         episodesApi = mockk<YummyEpisodesApi>(relaxed = true),
         episodeFlagsBackupApi = mockk<YummyEpisodeFlagsApi>(relaxed = true),
@@ -66,8 +71,25 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
         accountStorage = mockk<AccountStorage>(relaxed = true),
         settingsStore = settingsStore,
         watchProgressStore = mockk<WatchProgressStorage>(relaxed = true),
-        documentCache = mockk<DocumentCacheStorage>(relaxed = true),
+        documentCache = passThroughDocumentCache(),
+        extraVideoRepositories = extraVideoRepositories,
     )
+
+    private fun passThroughDocumentCache(): DocumentCacheStorage = object : DocumentCacheStorage {
+        override suspend fun <T> getOrFetch(
+            cacheKey: String,
+            ttlMs: Long,
+            forceRefresh: Boolean,
+            decode: (String) -> T,
+            encode: (T) -> String,
+            fetch: suspend () -> T,
+        ): T = fetch()
+
+        override suspend fun read(cacheKey: String): String? = null
+        override suspend fun delete(cacheKey: String) = Unit
+        override suspend fun deleteByPrefix(prefix: String) = Unit
+        override suspend fun deleteUserNamespace(namespace: String) = Unit
+    }
 
     @Test
     fun `concurrent callers share one videos request`() = runBlocking {
@@ -123,6 +145,53 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
 
         withTimeout(TIMEOUT_MS) { survivor.await() }
         coVerify(exactly = 1) { api.getAnimeVideos(ANIME_ID) }
+    }
+
+    @Test
+    fun `refreshAnimeVideos with empty extraSourceIds skips all extra repositories`() = runBlocking {
+        gate.complete(Unit)
+        val sameband = extraRepo("sameband")
+        val anilibria = extraRepo("anilibria")
+        val repository = createRepository(extraVideoRepositories = setOf(sameband, anilibria))
+
+        repository.refreshAnimeVideos(ANIME_ID, extraSourceIds = emptySet())
+
+        coVerify(exactly = 0) { sameband.videos(any()) }
+        coVerify(exactly = 0) { anilibria.videos(any()) }
+    }
+
+    @Test
+    fun `refreshAnimeVideos with specific extraSourceIds queries only matching extra repository`() = runBlocking {
+        gate.complete(Unit)
+        coEvery { animeStorage.getDetails(ANIME_ID, any()) } returns AnimeDetailsCache(
+            entry = AnimeDetailsEntry(
+                animeId = ANIME_ID,
+                language = "ru",
+                animeUrl = "konosuba-3",
+                title = "KonoSuba 3",
+                description = "",
+                cachedAt = System.currentTimeMillis(),
+            ),
+            otherTitles = emptyList(),
+            genres = emptyList(),
+            creators = emptyList(),
+            studios = emptyList(),
+            viewingOrder = emptyList(),
+            screenshots = emptyList(),
+        )
+        val sameband = extraRepo("sameband")
+        val anilibria = extraRepo("anilibria")
+        val repository = createRepository(extraVideoRepositories = setOf(sameband, anilibria))
+
+        repository.refreshAnimeVideos(ANIME_ID, extraSourceIds = setOf("sameband"))
+
+        coVerify(exactly = 1) { sameband.videos(any()) }
+        coVerify(exactly = 0) { anilibria.videos(any()) }
+    }
+
+    private fun extraRepo(sourceId: String): ExtraVideoRepository = mockk(relaxed = true) {
+        every { this@mockk.sourceId } returns sourceId
+        coEvery { videos(any()) } returns emptyList()
     }
 
     private suspend fun awaitUntil(condition: () -> Boolean) = withTimeout(TIMEOUT_MS) {

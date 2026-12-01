@@ -408,6 +408,19 @@ class EpisodesViewModel @AssistedInject internal constructor(
                 }
                 nav.navigate(videoDownloadNavigator.getVideoDownloadDest())
             }
+
+            is EpisodesState.Event.DownloadErrorDismissed -> {
+                val episodeKey = event.episode.episodeGroupKey()
+                val failedDownload = currentState.resolvedDownloadStatuses[event.episode]
+                    ?.takeIf {
+                        it.status == EpisodesState.EpisodeDownloadUiStatus.Failed &&
+                            !it.errorMessage.isNullOrBlank()
+                    }
+                setState { copy(downloadErrors = (downloadErrors - episodeKey).toImmutableMap()) }
+                if (failedDownload != null) {
+                    viewModelScope.launch { downloadHandler.clearError(failedDownload.downloadId) }
+                }
+            }
         }
     }
 
@@ -710,11 +723,17 @@ class EpisodesViewModel @AssistedInject internal constructor(
         fallbackVideos: List<AnimeVideo>? = null,
     ) {
         val key = downloadHandler.downloadStatusKey(video)
+        val episodeKey = video.episode.episodeGroupKey()
         if (currentState.downloadStatuses[key]?.status?.isActive == true || key in currentState.resolvingDownloadKeys) {
             return
         }
         viewModelScope.launch {
-            setState { copy(resolvingDownloadKeys = resolvingDownloadKeys + key) }
+            setState {
+                copy(
+                    resolvingDownloadKeys = resolvingDownloadKeys + key,
+                    downloadErrors = (downloadErrors - episodeKey).toImmutableMap(),
+                )
+            }
             setEffect(EpisodesState.Effect.ShowToast(stringProvider.get(R.string.details_download_resolving_quality)))
             when (val result = downloadHandler.prepare(video)) {
                 is EpisodeDownloadPrepareResult.Ready -> setState {
@@ -729,9 +748,9 @@ class EpisodesViewModel @AssistedInject internal constructor(
                         copy(
                             resolvingDownloadKeys = resolvingDownloadKeys - result.key,
                             pendingDownloadQualitySelection = null,
+                            downloadErrors = (downloadErrors + (episodeKey to result.message)).toImmutableMap(),
                         )
                     }
-                    setEffect(EpisodesState.Effect.ShowToast(result.message))
                     fallbackVideos?.let { showDownloadDubbingPicker(it) }
                 }
             }
@@ -751,10 +770,12 @@ class EpisodesViewModel @AssistedInject internal constructor(
             .orEmpty()
 
     private fun enqueueSelectedDownload(option: EpisodesState.EpisodeDownloadQualityOption) {
+        val episode = currentState.pendingDownloadQualitySelection?.episode
+        val episodeKey = episode?.episodeGroupKey()
         val episodeVideos = (currentState.videosState as? VideosUiState.Content)
             ?.videos
             .orEmpty()
-            .filter { it.episode == currentState.pendingDownloadQualitySelection?.episode }
+            .filter { it.episode == episode }
         viewModelScope.launch {
             when (
                 downloadHandler.enqueue(
@@ -765,23 +786,43 @@ class EpisodesViewModel @AssistedInject internal constructor(
                     episodeVideos = episodeVideos,
                 )
             ) {
-                EpisodeDownloadEnqueueResult.ReplacementDeleteFailed -> setEffect(
-                    EpisodesState.Effect.ShowToast(
-                        stringProvider.get(R.string.details_download_replace_delete_error),
-                    ),
-                )
+                EpisodeDownloadEnqueueResult.ReplacementDeleteFailed -> {
+                    val message = stringProvider.get(R.string.details_download_replace_delete_error)
+                    if (episodeKey != null) {
+                        setState {
+                            copy(downloadErrors = (downloadErrors + (episodeKey to message)).toImmutableMap())
+                        }
+                    } else {
+                        setEffect(EpisodesState.Effect.ShowToast(message))
+                    }
+                }
 
                 EpisodeDownloadEnqueueResult.EnqueueFailed -> {
-                    setEffect(
-                        EpisodesState.Effect.ShowToast(
-                            stringProvider.get(R.string.details_download_enqueue_error),
-                        ),
-                    )
-                    setState { copy(pendingDownloadQualitySelection = null) }
+                    val message = stringProvider.get(R.string.details_download_enqueue_error)
+                    if (episodeKey != null) {
+                        setState {
+                            copy(
+                                pendingDownloadQualitySelection = null,
+                                downloadErrors = (downloadErrors + (episodeKey to message)).toImmutableMap(),
+                            )
+                        }
+                    } else {
+                        setEffect(EpisodesState.Effect.ShowToast(message))
+                        setState { copy(pendingDownloadQualitySelection = null) }
+                    }
                 }
 
                 EpisodeDownloadEnqueueResult.Success ->
-                    setState { copy(pendingDownloadQualitySelection = null) }
+                    setState {
+                        copy(
+                            pendingDownloadQualitySelection = null,
+                            downloadErrors = if (episodeKey != null) {
+                                (downloadErrors - episodeKey).toImmutableMap()
+                            } else {
+                                downloadErrors
+                            },
+                        )
+                    }
 
                 EpisodeDownloadEnqueueResult.MissingCandidate -> Unit
             }

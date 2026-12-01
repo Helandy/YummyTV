@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
+import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileExpandableErrorBanner
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailModels
@@ -49,6 +50,7 @@ import su.afk.yummy.tv.feature.videodownload.mobile.utils.balancerLabel
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.canPause
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.diskSizeText
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.dubbingLabel
+import su.afk.yummy.tv.feature.videodownload.mobile.utils.errorText
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.hasProgressIndicator
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.isActive
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.statusText
@@ -68,6 +70,7 @@ internal fun VideoDownloadMobileCard(
     onRestart: () -> Unit,
     onExport: () -> Unit,
     onCancelExport: () -> Unit,
+    onDismissError: () -> Unit,
     modifier: Modifier = Modifier,
     waitingForWifi: Boolean = false,
     watchProgress: VideoDownloadWatchProgress? = null,
@@ -78,6 +81,7 @@ internal fun VideoDownloadMobileCard(
         posterUrls = listOfNotNull(item.posterUrl.takeIf { it.isNotBlank() }),
     )
     val statusText = item.statusText(waitingForWifi)
+    val errorText = item.errorText()
     val diskSizeText = item.diskSizeText()
     val statusColor = when {
         item.status == VideoDownloadStatus.Failed ||
@@ -128,7 +132,9 @@ internal fun VideoDownloadMobileCard(
                 if (flags != null) {
                     VideoDownloadEpisodeFlagBadge(
                         flags = flags,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(8.dp),
                     )
                 }
                 // Зелёная точка: серия уже выгружена в папку экспорта
@@ -168,17 +174,19 @@ internal fun VideoDownloadMobileCard(
             Row(
                 modifier = Modifier
                     .weight(0.58f)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     Text(
                         text = stringResource(
                             R.string.video_download_item_dubbing,
-                            item.dubbingLabel()
+                            item.dubbingLabel(),
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
@@ -238,7 +246,7 @@ internal fun VideoDownloadMobileCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     if (item.status == VideoDownloadStatus.Failed) {
-                        IconButton(onClick = onRestart) {
+                        IconButton(onClick = onRestart, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.RestartAlt,
                                 contentDescription = stringResource(R.string.video_download_restart),
@@ -246,7 +254,7 @@ internal fun VideoDownloadMobileCard(
                         }
                     }
                     if (item.status.canPause) {
-                        IconButton(onClick = onPause) {
+                        IconButton(onClick = onPause, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.Pause,
                                 contentDescription = stringResource(R.string.video_download_pause),
@@ -254,7 +262,7 @@ internal fun VideoDownloadMobileCard(
                         }
                     }
                     if (item.status == VideoDownloadStatus.Paused) {
-                        IconButton(onClick = onResume) {
+                        IconButton(onClick = onResume, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.PlayArrow,
                                 contentDescription = stringResource(R.string.video_download_resume),
@@ -263,7 +271,7 @@ internal fun VideoDownloadMobileCard(
                     }
                     if (item.status == VideoDownloadStatus.Downloaded) {
                         if (item.exportStatus.isActive) {
-                            IconButton(onClick = onCancelExport) {
+                            IconButton(onClick = onCancelExport, modifier = Modifier.size(40.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
                                     contentDescription = stringResource(
@@ -272,7 +280,7 @@ internal fun VideoDownloadMobileCard(
                                 )
                             }
                         } else {
-                            IconButton(onClick = onExport) {
+                            IconButton(onClick = onExport, modifier = Modifier.size(40.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.DriveFolderUpload,
                                     contentDescription = stringResource(
@@ -282,7 +290,7 @@ internal fun VideoDownloadMobileCard(
                             }
                         }
                     }
-                    IconButton(onClick = onDelete) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
                             contentDescription = stringResource(R.string.video_download_delete),
@@ -291,5 +299,9 @@ internal fun VideoDownloadMobileCard(
                 }
             }
         }
+        MobileExpandableErrorBanner(
+            message = errorText,
+            onDismiss = onDismissError,
+        )
     }
 }

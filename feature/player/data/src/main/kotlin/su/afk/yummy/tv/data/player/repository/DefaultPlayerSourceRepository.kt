@@ -16,10 +16,11 @@ class DefaultPlayerSourceRepository @Inject constructor(
     override suspend fun getSources(
         animeId: Int,
         forceRefreshVideos: Boolean,
+        extraSourceIds: Set<String>?,
     ): PlayerSourceData = coroutineScope {
         val videos = async {
             if (forceRefreshVideos) {
-                animeRepository.refreshAnimeVideos(animeId)
+                animeRepository.refreshAnimeVideos(animeId, extraSourceIds)
             } else {
                 animeRepository.getAnimeVideos(animeId)
             }

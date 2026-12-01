@@ -24,6 +24,7 @@ import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadRequest
 import su.afk.yummy.tv.domain.videodownload.usecase.CancelOrDeleteVideoDownloadUseCase
+import su.afk.yummy.tv.domain.videodownload.usecase.ClearVideoDownloadErrorUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.EnqueueVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.PrepareVideoDownloadQualityOptionsUseCase
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
@@ -35,6 +36,7 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
     private val resolvePlayerStream: ResolvePlayerStreamUseCase = mockk()
     private val enqueueVideoDownload: EnqueueVideoDownloadUseCase = mockk(relaxed = true)
     private val cancelOrDelete: CancelOrDeleteVideoDownloadUseCase = mockk(relaxed = true)
+    private val clearDownloadError: ClearVideoDownloadErrorUseCase = mockk(relaxed = true)
     private val downloadSettings: VideoDownloadSettingsStore = mockk(relaxed = true)
     private val thumbnailResolver: EpisodeThumbnailResolver = mockk()
     private val strings: StringProvider = mockk()
@@ -327,6 +329,7 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
         prepareDownloadQualities = PrepareVideoDownloadQualityOptionsUseCase(),
         enqueueVideoDownload = enqueueVideoDownload,
         cancelOrDeleteVideoDownload = cancelOrDelete,
+        clearVideoDownloadError = clearDownloadError,
         downloadSettings = downloadSettings,
         thumbnailResolver = thumbnailResolver,
         strings = strings,

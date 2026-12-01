@@ -32,8 +32,7 @@ internal fun VideoDownloadItem.statusText(waitingForWifi: Boolean = false): Stri
             stringResource(R.string.video_export_status_exported)
 
         status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Failed ->
-            exportErrorMessage?.takeIf(String::isNotBlank)
-                ?: stringResource(R.string.video_export_status_failed)
+            stringResource(R.string.video_export_status_failed)
 
         else -> when (status) {
             VideoDownloadStatus.Queued -> {
@@ -60,12 +59,24 @@ internal fun VideoDownloadItem.statusText(waitingForWifi: Boolean = false): Stri
                 stringResource(R.string.video_download_item_paused, percent)
             }
 
-            VideoDownloadStatus.Failed -> errorMessage
-                ?.takeIf { it.isNotBlank() }
-                ?: stringResource(R.string.video_download_item_error_unknown)
+            VideoDownloadStatus.Failed ->
+                stringResource(R.string.video_download_item_error_unknown)
 
             else -> null
         }
+    }
+
+@Composable
+internal fun VideoDownloadItem.errorText(): String? =
+    when {
+        status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Failed ->
+            exportErrorMessage?.takeIf(String::isNotBlank)
+                ?: stringResource(R.string.video_export_status_failed)
+
+        status == VideoDownloadStatus.Failed ->
+            errorMessage?.takeIf(String::isNotBlank)
+
+        else -> null
     }
 
 @Composable

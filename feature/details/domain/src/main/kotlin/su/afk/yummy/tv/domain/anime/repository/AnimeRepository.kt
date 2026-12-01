@@ -2,16 +2,16 @@ package su.afk.yummy.tv.domain.anime.repository
 
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
-import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
-import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
-import su.afk.yummy.tv.core.model.anime.EpisodeFlags
+import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendation
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendationReaction
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote
+import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
+import su.afk.yummy.tv.core.model.anime.EpisodeFlags
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
 
@@ -25,7 +25,10 @@ interface AnimeRepository {
      * она же с их озвучками. Ошибка основной выдачи завершает поток исключением.
      */
     fun observeAnimeVideos(animeId: Int): Flow<List<AnimeVideo>>
-    suspend fun refreshAnimeVideos(animeId: Int): List<AnimeVideo>
+    suspend fun refreshAnimeVideos(
+        animeId: Int,
+        extraSourceIds: Set<String>? = null,
+    ): List<AnimeVideo>
 
     /** Видео только из сети (с сохранением в кеш); ошибка сети пробрасывается, без отката на кеш. */
     suspend fun fetchAnimeVideos(animeId: Int): List<AnimeVideo>

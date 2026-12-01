@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.data.details.repository
 
-import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
-import su.afk.yummy.tv.core.network.yani.withMirrorTrace
-import su.afk.yummy.tv.data.details.utils.isMinimal
-import su.afk.yummy.tv.data.details.utils.withUserStateFrom
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -35,6 +31,8 @@ import su.afk.yummy.tv.core.model.anime.AnimeTrailer
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
+import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
+import su.afk.yummy.tv.core.network.yani.withMirrorTrace
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.preferences.settings.currentUserId
@@ -58,9 +56,8 @@ import su.afk.yummy.tv.data.details.mapper.toAnimeDetails
 import su.afk.yummy.tv.data.details.mapper.toAnimeEpisodeInfoByNumber
 import su.afk.yummy.tv.data.details.mapper.toAnimeTmdbImages
 import su.afk.yummy.tv.data.details.mapper.toEpisodeFlagsByNumber
-import su.afk.yummy.tv.data.details.mapper.toExtraVideosCachePayload
-import su.afk.yummy.tv.data.details.mapper.toEpisodeFlagsByNumber
 import su.afk.yummy.tv.data.details.mapper.toEpisodeFlagsDocument
+import su.afk.yummy.tv.data.details.mapper.toExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
 import su.afk.yummy.tv.data.details.network.YummyEpisodeFlagsApi
 import su.afk.yummy.tv.data.details.network.YummyEpisodesApi
@@ -72,6 +69,8 @@ import su.afk.yummy.tv.data.details.storage.mapper.toAnimeTrailersCache
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideosCache
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.data.details.utils.isFullyAired
+import su.afk.yummy.tv.data.details.utils.isMinimal
+import su.afk.yummy.tv.data.details.utils.withUserStateFrom
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
@@ -194,10 +193,18 @@ class YaniAnimeRepository(
             fetchAndSave = { fetchVideosFromNetwork(animeId, languageCode) },
         )
 
-    override suspend fun refreshAnimeVideos(animeId: Int): List<AnimeVideo> =
+    override suspend fun refreshAnimeVideos(
+        animeId: Int,
+        extraSourceIds: Set<String>?,
+    ): List<AnimeVideo> =
         withContext(Dispatchers.IO) {
             val languageCode = settingsStore.currentLanguageCode()
-            withExtraVideos(animeId, allowNetwork = true, forceExtras = true) {
+            withExtraVideos(
+                animeId = animeId,
+                allowNetwork = true,
+                forceExtras = true,
+                extraSourceIds = extraSourceIds,
+            ) {
                 offlineFirstCache(
                     forceRefresh = true,
                     read = { animeStorage.getVideos(animeId, languageCode) },
@@ -232,15 +239,32 @@ class YaniAnimeRepository(
         animeId: Int,
         allowNetwork: Boolean,
         forceExtras: Boolean = false,
+        extraSourceIds: Set<String>? = null,
         loadBase: suspend () -> List<AnimeVideo>,
     ): List<AnimeVideo> {
-        if (extraVideoRepositories.isEmpty()) return loadBase()
+        val repositories = selectExtraRepositories(extraSourceIds)
+        if (repositories.isEmpty()) return loadBase()
         val (base, fetched) = coroutineScope {
-            val extras = async { fetchExtraVideos(animeId, allowNetwork, forceExtras) }
+            val extras = async {
+                fetchExtraVideos(
+                    animeId = animeId,
+                    allowNetwork = allowNetwork,
+                    forceExtras = forceExtras,
+                    repositories = repositories,
+                )
+            }
             val base = loadBase()
             base to extras.await()
         }
         return mergeExtraVideos(base, fetched)
+    }
+
+    private fun selectExtraRepositories(
+        extraSourceIds: Set<String>?,
+    ): Collection<ExtraVideoRepository> = when {
+        extraSourceIds == null -> extraVideoRepositories
+        extraSourceIds.isEmpty() -> emptyList()
+        else -> extraVideoRepositories.filter { it.sourceId in extraSourceIds }
     }
 
     private fun mergeExtraVideos(
@@ -262,12 +286,13 @@ class YaniAnimeRepository(
         animeId: Int,
         allowNetwork: Boolean,
         forceExtras: Boolean,
+        repositories: Collection<ExtraVideoRepository> = extraVideoRepositories,
     ): List<Pair<ExtraVideoRepository, List<AnimeVideo>>> {
         val details = runSuspendCatching {
             if (allowNetwork) getAnimeDetails(animeId) else getCachedAnimeDetails(animeId)
         }.getOrNull() ?: return emptyList()
         return coroutineScope {
-            extraVideoRepositories.map { repository ->
+            repositories.map { repository ->
                 async {
                     repository to runSuspendCatching {
                         withTimeoutOrNull(EXTRA_VIDEOS_TIMEOUT_MS) {

@@ -6,9 +6,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.flow.flowOf
-import su.afk.yummy.tv.feature.videodownload.handler.VideoDownloadEpisodeFlagsHandler
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -35,6 +34,8 @@ import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
 import su.afk.yummy.tv.domain.videodownload.usecase.CancelOrDeleteVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.CancelVideoExportUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.CheckExportedFileExistsUseCase
+import su.afk.yummy.tv.domain.videodownload.usecase.ClearVideoDownloadErrorUseCase
+import su.afk.yummy.tv.domain.videodownload.usecase.ClearVideoExportErrorUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.EnqueueVideoExportUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadsUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinationUseCase
@@ -47,6 +48,7 @@ import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.videodownload.VideoDownloadState.Effect
 import su.afk.yummy.tv.feature.videodownload.VideoDownloadState.Event
+import su.afk.yummy.tv.feature.videodownload.handler.VideoDownloadEpisodeFlagsHandler
 
 class VideoDownloadViewModelTest : BaseUnitTest() {
 
@@ -96,6 +98,8 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
         selectExportDestination = SelectVideoExportDestinationUseCase(exportRepository),
         enqueueVideoExport = EnqueueVideoExportUseCase(exportRepository),
         cancelVideoExport = CancelVideoExportUseCase(exportRepository),
+        clearVideoExportError = ClearVideoExportErrorUseCase(exportRepository),
+        clearVideoDownloadError = ClearVideoDownloadErrorUseCase(downloadRepository),
         checkExportedFileExists = CheckExportedFileExistsUseCase(exportRepository),
         playerNavigator = playerNavigator,
         detailsNavigator = detailsNavigator,
@@ -340,6 +344,41 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
         createViewModel().setEvent(Event.CancelExportSelected(4))
 
         coVerify(exactly = 1) { exportRepository.cancel(4) }
+    }
+
+    @Test
+    fun `dismissing export error resets export state without deleting download`() {
+        items.value = listOf(item(4, status = VideoDownloadStatus.Downloaded, exportStatus = VideoExportStatus.Failed))
+        val vm = createViewModel()
+
+        vm.setEvent(Event.DismissErrorSelected(4))
+
+        coVerify(exactly = 1) {
+            exportRepository.updateState(
+                downloadId = 4,
+                status = VideoExportStatus.Idle,
+                progress = 0f,
+                errorMessage = null,
+            )
+        }
+        coVerify(exactly = 0) { downloadRepository.cancelOrDelete(any()) }
+    }
+
+    @Test
+    fun `dismissing download error clears only error message keeping failed download`() {
+        items.value = listOf(item(5, status = VideoDownloadStatus.Failed))
+        val vm = createViewModel()
+
+        vm.setEvent(Event.DismissErrorSelected(5))
+
+        coVerify(exactly = 1) {
+            downloadRepository.updateStatus(
+                id = 5,
+                status = VideoDownloadStatus.Failed,
+                errorMessage = null,
+            )
+        }
+        coVerify(exactly = 0) { downloadRepository.cancelOrDelete(any()) }
     }
 
     @Test

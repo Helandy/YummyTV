@@ -6,5 +6,6 @@ interface PlayerSourceRepository {
     suspend fun getSources(
         animeId: Int,
         forceRefreshVideos: Boolean = false,
+        extraSourceIds: Set<String>? = null,
     ): PlayerSourceData
 }

@@ -86,6 +86,7 @@ class VideoDownloadState {
         data object ExportAllDismissed : Event
         data class ExportDirectoryGranted(val uri: String) : Event
         data class CancelExportSelected(val id: Long) : Event
+        data class DismissErrorSelected(val id: Long) : Event
     }
 
     sealed interface Effect : UiEffect {

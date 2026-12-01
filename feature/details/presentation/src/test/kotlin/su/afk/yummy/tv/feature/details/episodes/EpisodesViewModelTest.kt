@@ -400,7 +400,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
         vm.setEvent(Event.EpisodeDownloadSelected(listOf(v1)))
 
-        assertEquals(Effect.ShowToast("no stream"), effects.last())
+        assertEquals("no stream", vm.currentState.downloadErrors["1"])
         assertEquals(dubbings, vm.currentState.pendingDownloadDubbingSelection)
     }
 
@@ -440,16 +440,34 @@ class EpisodesViewModelTest : BaseUnitTest() {
     }
 
     @Test
-    fun `failed preparation shows its message`() = runTest {
+    fun `failed preparation stores inline error under episode and dismissal hides it`() = runTest {
         every { downloadHandler.downloadStatusKey(any()) } returns "key"
         coEvery { downloadHandler.prepare(any()) } returns EpisodeDownloadPrepareResult.Failure("key", "no stream")
         val vm = createViewModel()
-        val effects = collectEmissions(vm.effect)
 
         vm.setEvent(Event.DownloadBalancerSelected(v1))
 
-        assertEquals(Effect.ShowToast("no stream"), effects.last())
+        assertEquals("no stream", vm.currentState.downloadErrors["1"])
         assertNull(vm.currentState.pendingDownloadQualitySelection)
+
+        vm.setEvent(Event.DownloadErrorDismissed("1"))
+
+        assertNull(vm.currentState.downloadErrors["1"])
+    }
+
+    @Test
+    fun `failed enqueue stores inline error under episode`() = runTest {
+        val selection = EpisodesState.EpisodeDownloadQualitySelection(videoId = 1, episode = "1", options = persistentListOf())
+        every { downloadHandler.downloadStatusKey(any()) } returns "key"
+        coEvery { downloadHandler.prepare(v1) } returns EpisodeDownloadPrepareResult.Ready("key", selection)
+        coEvery { downloadHandler.enqueue(any(), any(), any(), any(), any()) } returns EpisodeDownloadEnqueueResult.EnqueueFailed
+        val vm = createViewModel()
+        vm.setEvent(Event.DownloadBalancerSelected(v1))
+
+        vm.setEvent(Event.DownloadQualitySelected(EpisodesState.EpisodeDownloadQualityOption("720p", "url")))
+
+        assertNull(vm.currentState.pendingDownloadQualitySelection)
+        assertNotNull(vm.currentState.downloadErrors["1"])
     }
 
     @Test

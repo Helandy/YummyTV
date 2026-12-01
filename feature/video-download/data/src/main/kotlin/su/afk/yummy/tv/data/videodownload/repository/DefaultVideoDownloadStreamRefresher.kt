@@ -2,6 +2,7 @@ package su.afk.yummy.tv.data.videodownload.repository
 
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.data.videodownload.strategy.DownloadPlayerStrategyResolver
+import su.afk.yummy.tv.data.videodownload.utils.refreshExtraSourceIds
 import su.afk.yummy.tv.domain.player.model.PlayerSourceVideo
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
@@ -87,6 +88,7 @@ class DefaultVideoDownloadStreamRefresher @Inject internal constructor(
         val videos = playerSourceRepository.getSources(
             animeId = animeId,
             forceRefreshVideos = true,
+            extraSourceIds = refreshExtraSourceIds(),
         ).videos
         val candidates = videos.filter { candidate ->
             candidate.episode == episode &&

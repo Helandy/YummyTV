@@ -145,7 +145,11 @@ fun EpisodesMobileScreen(
                 EpisodesMobileSkeleton(modifier = Modifier.mobileContentMaxWidth())
                 return@MobileStateContent
             }
-            Column(modifier = Modifier.mobileContentMaxWidth().stateChangeFade(episodesFade)) {
+            Column(
+                modifier = Modifier
+                    .mobileContentMaxWidth()
+                    .stateChangeFade(episodesFade)
+            ) {
                 if (state.episodeRanges.isNotEmpty()) {
                     EpisodeRangeMobileTabs(
                         ranges = state.episodeRanges,
@@ -215,6 +219,7 @@ fun EpisodesMobileScreen(
                             episodeDescription = episodeInfo?.description,
                             descriptionExpanded = group.episode in state.expandedEpisodeDescriptions,
                             downloadStatus = downloadStatus,
+                            downloadErrorMessage = state.downloadErrors[group.episode.episodeGroupKey()],
                             downloadResolving = downloadResolving,
                             downloadAwaitingQualitySelection = downloadAwaitingQualitySelection,
                             onToggleDescription = {
@@ -234,6 +239,9 @@ fun EpisodesMobileScreen(
                             },
                             onOpenDownloadsClick = {
                                 onEvent(EpisodesState.Event.OpenDownloadsScreenSelected)
+                            },
+                            onDismissDownloadError = {
+                                onEvent(EpisodesState.Event.DownloadErrorDismissed(group.episode))
                             },
                             onClick = { onEvent(EpisodesState.Event.EpisodeSelected(video)) },
                             onLongClick = {

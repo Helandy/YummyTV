@@ -76,4 +76,7 @@
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_done">Понятно</string>
     <string name="onboarding_step_counter">%1$d / %2$d</string>
+    <string name="common_dismiss_error">Скрыть ошибку</string>
+    <string name="common_expand_error">Показать ошибку полностью</string>
+    <string name="common_collapse_error">Свернуть ошибку</string>
 </resources>

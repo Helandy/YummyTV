@@ -25,6 +25,8 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
 import su.afk.yummy.tv.domain.videodownload.usecase.CancelOrDeleteVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.CancelVideoExportUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.CheckExportedFileExistsUseCase
+import su.afk.yummy.tv.domain.videodownload.usecase.ClearVideoDownloadErrorUseCase
+import su.afk.yummy.tv.domain.videodownload.usecase.ClearVideoExportErrorUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.EnqueueVideoExportUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadsUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinationUseCase
@@ -35,11 +37,11 @@ import su.afk.yummy.tv.domain.videodownload.usecase.ResumeAllVideoDownloadsUseCa
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
-import su.afk.yummy.tv.feature.watchlater.IWatchLaterNavigator
 import su.afk.yummy.tv.feature.videodownload.handler.VideoDownloadEpisodeFlagsHandler
 import su.afk.yummy.tv.feature.videodownload.mapper.toGroups
 import su.afk.yummy.tv.feature.videodownload.mapper.toWatchProgressByDownload
 import su.afk.yummy.tv.feature.videodownload.utils.isActive
+import su.afk.yummy.tv.feature.watchlater.IWatchLaterNavigator
 import javax.inject.Inject
 
 @HiltViewModel
@@ -61,6 +63,8 @@ class VideoDownloadViewModel @Inject constructor(
     private val selectExportDestination: SelectVideoExportDestinationUseCase,
     private val enqueueVideoExport: EnqueueVideoExportUseCase,
     private val cancelVideoExport: CancelVideoExportUseCase,
+    private val clearVideoExportError: ClearVideoExportErrorUseCase,
+    private val clearVideoDownloadError: ClearVideoDownloadErrorUseCase,
     private val checkExportedFileExists: CheckExportedFileExistsUseCase,
     private val playerNavigator: IPlayerNavigator,
     private val detailsNavigator: IDetailsNavigator,
@@ -234,6 +238,20 @@ class VideoDownloadViewModel @Inject constructor(
 
             is VideoDownloadState.Event.CancelExportSelected -> {
                 viewModelScope.launch { cancelVideoExport(event.id) }
+            }
+
+            is VideoDownloadState.Event.DismissErrorSelected -> {
+                val item = currentState.items.firstOrNull { it.id == event.id } ?: return
+                viewModelScope.launch {
+                    when {
+                        item.status == VideoDownloadStatus.Downloaded &&
+                            item.exportStatus == VideoExportStatus.Failed ->
+                            clearVideoExportError(item.id)
+
+                        item.status == VideoDownloadStatus.Failed ->
+                            clearVideoDownloadError(item.id)
+                    }
+                }
             }
         }
     }

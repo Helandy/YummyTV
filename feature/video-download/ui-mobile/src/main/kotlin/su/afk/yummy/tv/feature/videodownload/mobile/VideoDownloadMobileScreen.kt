@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.NotificationPermissionGateHost
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -45,7 +46,6 @@ import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.formatDiskSize
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.isEligibleForExport
 import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoDownloadDeleteConfirmationDialog
-import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoDownloadGroupCard
 import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoDownloadMobileCard
 import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoExportAllConfirmationDialog
@@ -164,7 +164,9 @@ fun VideoDownloadMobileScreen(
                 MobileMessage(
                     title = stringResource(R.string.video_download_empty),
                     icon = Icons.Outlined.Download,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                 )
             } else {
                 LazyColumn(
@@ -210,6 +212,9 @@ fun VideoDownloadMobileScreen(
                                         onCancelExport = {
                                             onEvent(VideoDownloadState.Event.CancelExportSelected(item.id))
                                         },
+                                        onDismissError = {
+                                            onEvent(VideoDownloadState.Event.DismissErrorSelected(item.id))
+                                        },
                                     )
                                 }
                             }
@@ -217,7 +222,7 @@ fun VideoDownloadMobileScreen(
                     }
                 }
             }
-    
+
         }
     }
 

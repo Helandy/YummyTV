@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileExpandableErrorBanner
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
@@ -67,22 +68,32 @@ internal fun EpisodeMobileCard(
     episodeDescription: String?,
     descriptionExpanded: Boolean,
     downloadStatus: EpisodesState.EpisodeDownloadUiState?,
+    downloadErrorMessage: String?,
     downloadResolving: Boolean,
     downloadAwaitingQualitySelection: Boolean,
     onToggleDescription: () -> Unit,
     onDownloadClick: () -> Unit,
     onOpenDownloadsClick: () -> Unit,
+    onDismissDownloadError: () -> Unit,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    val effectiveDownloadError = downloadErrorMessage?.takeIf { it.isNotBlank() }
+        ?: downloadStatus
+            ?.takeIf { it.status == EpisodesState.EpisodeDownloadUiStatus.Failed }
+            ?.errorMessage
+            ?.takeIf { it.isNotBlank() }
+    val hasDownloadError = downloadStatus?.status == EpisodesState.EpisodeDownloadUiStatus.Failed ||
+        !downloadErrorMessage.isNullOrBlank()
     val downloadStatusText = downloadStatusText(
         status = downloadStatus,
+        hasTransientError = !downloadErrorMessage.isNullOrBlank(),
         resolving = downloadResolving,
         awaitingQualitySelection = downloadAwaitingQualitySelection,
     )
     val downloadStatusColor = when {
         downloadResolving || downloadAwaitingQualitySelection -> DownloadResolvingColor
-        downloadStatus?.status == EpisodesState.EpisodeDownloadUiStatus.Failed -> DownloadErrorColor
+        hasDownloadError -> DownloadErrorColor
         else -> MaterialTheme.colorScheme.primary
     }
     DetailsMediaCard(
@@ -126,16 +137,20 @@ internal fun EpisodeMobileCard(
                 )
             }
         },
-        bottomContent = if (episodeTitle.isNullOrBlank() && episodeDescription.isNullOrBlank()) {
-            null
-        } else {
-            {
-                EpisodeInfoBlock(
-                    title = episodeTitle?.takeIf { it.isNotBlank() },
-                    description = episodeDescription?.takeIf { it.isNotBlank() },
-                    expanded = descriptionExpanded,
-                    onToggle = onToggleDescription,
+        bottomContent = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                MobileExpandableErrorBanner(
+                    message = effectiveDownloadError,
+                    onDismiss = onDismissDownloadError,
                 )
+                if (!episodeTitle.isNullOrBlank() || !episodeDescription.isNullOrBlank()) {
+                    EpisodeInfoBlock(
+                        title = episodeTitle?.takeIf { it.isNotBlank() },
+                        description = episodeDescription?.takeIf { it.isNotBlank() },
+                        expanded = descriptionExpanded,
+                        onToggle = onToggleDescription,
+                    )
+                }
             }
         },
         onClick = onClick,
@@ -296,6 +311,7 @@ private fun EpisodeDownloadButton(
 @Composable
 private fun downloadStatusText(
     status: EpisodesState.EpisodeDownloadUiState?,
+    hasTransientError: Boolean,
     resolving: Boolean,
     awaitingQualitySelection: Boolean,
 ): String? {
@@ -327,14 +343,8 @@ private fun downloadStatusText(
         uiStatus == EpisodesState.EpisodeDownloadUiStatus.Downloaded ->
             stringResource(R.string.details_mobile_episode_downloaded_action)
 
-        uiStatus == EpisodesState.EpisodeDownloadUiStatus.Failed -> {
-            val message = status.errorMessage
-            if (message.isNullOrBlank()) {
-                stringResource(R.string.details_mobile_episode_download_error_unknown)
-            } else {
-                stringResource(R.string.details_mobile_episode_download_error, message)
-            }
-        }
+        uiStatus == EpisodesState.EpisodeDownloadUiStatus.Failed || hasTransientError ->
+            stringResource(R.string.details_mobile_episode_download_error_unknown)
 
         else -> null
     }

@@ -48,7 +48,7 @@ class GetPlayerSourceGraphUseCaseTest : BaseUnitTest() {
         )
 
         assertEquals(listOf("5"), graph.balancers.single().dubbings.single().episodes.map { it.number })
-        coVerify(exactly = 0) { repository.getSources(any(), any()) }
+        coVerify(exactly = 0) { repository.getSources(any(), any(), any()) }
     }
 
     @Test

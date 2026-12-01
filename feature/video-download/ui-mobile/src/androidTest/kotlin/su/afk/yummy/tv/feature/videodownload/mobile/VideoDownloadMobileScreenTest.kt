@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadCacheKeyScheme
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
@@ -22,6 +21,7 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
 import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
 import su.afk.yummy.tv.feature.videodownload.mapper.toGroups
 import su.afk.yummy.tv.feature.videodownload.presentation.R
+import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class VideoDownloadMobileScreenTest {
     @get:Rule
@@ -162,5 +162,16 @@ class VideoDownloadMobileScreenTest {
         composeRule.onNodeWithContentDescription(string(DesignSystemR.string.common_back)).performClick()
 
         assertTrue(VideoDownloadState.Event.BackSelected in events)
+    }
+
+    @Test
+    fun failedItemShowsInlineErrorBannerAndDismissSendsEvent() {
+        val failed = item(VideoDownloadStatus.Failed).copy(errorMessage = "refreshReason=Preflight; refreshFailed=Blocked")
+        setScreen(stateOf(failed))
+
+        composeRule.onNodeWithText("refreshReason=Preflight; refreshFailed=Blocked").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(DesignSystemR.string.common_dismiss_error)).performClick()
+
+        assertTrue(VideoDownloadState.Event.DismissErrorSelected(8L) in events)
     }
 }
