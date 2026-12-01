@@ -17,6 +17,7 @@
     <string name="video_export_error_create_directory">Unable to create the title folder inside the selected folder.</string>
     <string name="video_export_error_open_file">The selected storage is unavailable or read-only.</string>
     <string name="video_export_error_unknown">Unable to export the episode. Reconnect the storage and try again.</string>
+    <string name="video_export_error_muxer_timeout">Unable to assemble the MP4 file due to mismatched audio and video tracks.</string>
     <string name="video_export_error_directory_read_only">The selected folder does not allow creating files.</string>
     <string name="video_export_error_directory_unavailable">No access to the selected folder. Pick it again in settings.</string>
     <string name="video_export_worker_stopped">MP4 export stopped. Reconnect the storage and try again.</string>

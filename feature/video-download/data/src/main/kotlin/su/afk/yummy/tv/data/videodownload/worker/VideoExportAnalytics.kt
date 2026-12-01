@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.data.videodownload.worker
 
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportSource
@@ -53,18 +54,20 @@ class VideoExportAnalytics @Inject constructor(
         )
     }
 
+    fun logRetryingWithSplitTracks(item: VideoDownloadItem, throwable: Throwable) {
+        tracker.log(PersistedLogTags.VIDEO_EXPORT, throwable) {
+            "Muxer timeout during single-pass export (${item.analyticsParamsSummary()}), retrying with split tracks"
+        }
+    }
+
     fun reportFailed(
         item: VideoDownloadItem,
         details: String,
         throwable: Throwable? = null,
     ) {
+        val message = "Video export failed (${item.analyticsParamsSummary()}): $details"
+        tracker.log(PersistedLogTags.VIDEO_EXPORT, throwable) { message }
         if (!reportedFailureIds.add(item.id)) return
-        val message = buildString {
-            append("Video export failed (")
-            append(item.analyticsParams().entries.joinToString { (key, value) -> "$key=$value" })
-            append("): ")
-            append(details)
-        }
         if (throwable is ExpectedExportException) {
             tracker.track(EVENT_FAILED_EXPECTED, analyticsParamsOf(PARAM_REASON to details))
             return
@@ -79,6 +82,9 @@ class VideoExportAnalytics @Inject constructor(
     fun reportCancelled() {
         tracker.track(EVENT_CANCELLED)
     }
+
+    private fun VideoDownloadItem.analyticsParamsSummary(): String =
+        analyticsParams().entries.joinToString { (key, value) -> "$key=$value" }
 
     private fun VideoDownloadItem.analyticsParams(): Map<String, String> = analyticsParamsOf(
         PARAM_DOWNLOAD_ID to id,

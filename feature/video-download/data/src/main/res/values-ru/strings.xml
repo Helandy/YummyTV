@@ -17,6 +17,7 @@
     <string name="video_export_error_create_directory">Не удалось создать папку тайтла в выбранной папке.</string>
     <string name="video_export_error_open_file">Выбранный накопитель недоступен или защищён от записи.</string>
     <string name="video_export_error_unknown">Не удалось экспортировать серию. Подключите накопитель и повторите попытку.</string>
+    <string name="video_export_error_muxer_timeout">Не удалось собрать MP4 из-за несовпадения видео- и аудиодорожек.</string>
     <string name="video_export_error_directory_read_only">В выбранной папке нельзя создавать файлы.</string>
     <string name="video_export_error_directory_unavailable">Нет доступа к выбранной папке. Выберите её заново в настройках.</string>
     <string name="video_export_worker_stopped">Экспорт MP4 остановился. Подключите накопитель и повторите попытку.</string>

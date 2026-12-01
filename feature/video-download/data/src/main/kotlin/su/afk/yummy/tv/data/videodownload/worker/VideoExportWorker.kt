@@ -46,8 +46,11 @@ import su.afk.yummy.tv.data.videodownload.utils.toSafeSafName
 import su.afk.yummy.tv.data.videodownload.utils.treeDocumentUri
 import su.afk.yummy.tv.data.videodownload.utils.truncateToUtf8Bytes
 import su.afk.yummy.tv.data.videodownload.utils.utf8Size
+import su.afk.yummy.tv.data.videodownload.worker.utils.exportFailureDetails
+import su.afk.yummy.tv.data.videodownload.worker.utils.isMuxerTimeout
 import su.afk.yummy.tv.data.videodownload.worker.utils.setForegroundIfAllowed
 import su.afk.yummy.tv.data.videodownload.worker.utils.streamKind
+import su.afk.yummy.tv.data.videodownload.worker.utils.toSplitTracksComposition
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
@@ -145,7 +148,7 @@ class VideoExportWorker @AssistedInject internal constructor(
             currentCoroutineContext().ensureActive()
             analytics.reportFailed(
                 item = item,
-                details = throwable.userFacingExportError(),
+                details = throwable.exportFailureDetails(),
                 throwable = throwable,
             )
             exportRepository.updateState(
@@ -172,6 +175,30 @@ class VideoExportWorker @AssistedInject internal constructor(
     }
 
     private suspend fun transformCachedMedia(item: VideoDownloadItem, output: File) {
+        val mediaItem = MediaItem.Builder()
+            .setUri(item.streamUrl)
+            .setCustomCacheKey(item.cacheKey)
+            .build()
+        try {
+            runTransformer(item) { transformer ->
+                transformer.start(mediaItem, output.absolutePath)
+            }
+        } catch (throwable: Throwable) {
+            currentCoroutineContext().ensureActive()
+            if (!throwable.isMuxerTimeout()) throw throwable
+            analytics.logRetryingWithSplitTracks(item, throwable)
+            output.delete()
+            updateProgress(item, 0f)
+            runTransformer(item) { transformer ->
+                transformer.start(mediaItem.toSplitTracksComposition(), output.absolutePath)
+            }
+        }
+    }
+
+    private suspend fun runTransformer(
+        item: VideoDownloadItem,
+        start: (Transformer) -> Unit,
+    ) {
         val strategy = strategyResolver.resolve(item)
         val streamKind = item.streamUrl.streamKind()
         val cacheDataSourceFactory = CacheDataSource.Factory()
@@ -225,15 +252,7 @@ class VideoExportWorker @AssistedInject internal constructor(
                     },
                 )
                 .build()
-                .also { transformer ->
-                    transformer.start(
-                        MediaItem.Builder()
-                            .setUri(item.streamUrl)
-                            .setCustomCacheKey(item.cacheKey)
-                            .build(),
-                        output.absolutePath,
-                    )
-                }
+                .also(start)
         }
         val progressHolder = ProgressHolder()
         try {
@@ -431,6 +450,9 @@ class VideoExportWorker @AssistedInject internal constructor(
     }
 
     private fun Throwable.userFacingExportError(): String {
+        if (isMuxerTimeout()) {
+            return applicationContext.getString(R.string.video_export_error_muxer_timeout)
+        }
         val message = message?.takeIf(String::isNotBlank).orEmpty()
         return if (message.isNotBlank()) {
             message
