@@ -25,6 +25,8 @@ import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import su.afk.yummy.tv.domain.messages.model.ChatMessage
+import su.afk.yummy.tv.domain.messages.model.MessageRealtimeEvent
+import su.afk.yummy.tv.domain.messages.model.MessageReply
 import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
 import su.afk.yummy.tv.domain.messages.repository.MessagesRepository
 import su.afk.yummy.tv.domain.messages.usecase.GetDialogsUseCase
@@ -36,7 +38,8 @@ import su.afk.yummy.tv.feature.messages.chat.ChatState.Effect
 import su.afk.yummy.tv.feature.messages.chat.ChatState.Event
 import su.afk.yummy.tv.feature.messages.chat.ChatState.MessageType
 import su.afk.yummy.tv.feature.messages.chat.handler.ChatMutationHandler
-import su.afk.yummy.tv.feature.messages.chat.handler.ChatPollingHandler
+import su.afk.yummy.tv.feature.messages.chat.handler.ChatUpdatesHandler
+import su.afk.yummy.tv.feature.messages.chat.model.ChatRealtimeUpdate
 import su.afk.yummy.tv.feature.messages.chatMessage
 import su.afk.yummy.tv.feature.messages.dialog
 
@@ -48,11 +51,11 @@ class ChatViewModelTest : BaseUnitTest() {
     private val accountNavigator: IAccountNavigator = mockk()
     private val accountRepository: AccountRepository = mockk()
     private val messagesRepository: MessagesRepository = mockk()
-    private val pollingHandler: ChatPollingHandler = mockk()
+    private val updatesHandler: ChatUpdatesHandler = mockk()
     private val mutationHandler: ChatMutationHandler = mockk()
     private val mutationNotifier: MessagesMutationRepository = mockk(relaxed = true)
     private val session = MutableStateFlow(AccountSession(isAuthorized = true, userId = ME_ID))
-    private val updates = MutableSharedFlow<List<ChatMessage>>()
+    private val updates = MutableSharedFlow<ChatRealtimeUpdate>()
     private val savedStateHandle = SavedStateHandle()
     private val navKey: NavKey = mockk()
 
@@ -61,7 +64,7 @@ class ChatViewModelTest : BaseUnitTest() {
         every { accountRepository.observeSession() } returns session
         every { accountNavigator.getAccountDest() } returns navKey
         every { accountNavigator.getUserProfileDest(any()) } returns navKey
-        every { pollingHandler.updates(any()) } returns updates
+        every { updatesHandler.updates(any()) } returns updates
         coEvery { messagesRepository.dialogs(any(), any(), any()) } returns listOf(dialog())
         coEvery { messagesRepository.messages(PEER_ID, any(), any()) } returns listOf(
             chatMessage(1, from = PEER_ID, to = ME_ID),
@@ -81,7 +84,7 @@ class ChatViewModelTest : BaseUnitTest() {
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
         getDialogs = GetDialogsUseCase(messagesRepository),
         getMessages = GetMessagesUseCase(messagesRepository),
-        pollingHandler = pollingHandler,
+        updatesHandler = updatesHandler,
         mutationHandler = mutationHandler,
         mutationNotifier = mutationNotifier,
     )
@@ -138,12 +141,32 @@ class ChatViewModelTest : BaseUnitTest() {
         val vm = createViewModel()
 
         vm.setEvent(Event.ScreenStarted)
-        updates.emit(listOf(chatMessage(3, from = PEER_ID, to = ME_ID)))
+        updates.emit(ChatRealtimeUpdate.Snapshot(listOf(chatMessage(3, from = PEER_ID, to = ME_ID))))
         assertEquals(listOf(1, 2, 3), vm.currentState.messages.map { it.id })
 
         vm.setEvent(Event.ScreenStopped)
-        updates.emit(listOf(chatMessage(4, from = PEER_ID, to = ME_ID)))
+        updates.emit(ChatRealtimeUpdate.Snapshot(listOf(chatMessage(4, from = PEER_ID, to = ME_ID))))
         assertEquals(listOf(1, 2, 3), vm.currentState.messages.map { it.id })
+    }
+
+    @Test
+    fun `live socket events update messages replies and read state`() = runTest {
+        coEvery { messagesRepository.messages(PEER_ID, any(), any()) } returns listOf(
+            chatMessage(1, from = PEER_ID, to = ME_ID, text = "original", isRead = true),
+            chatMessage(2, from = ME_ID, to = PEER_ID, text = "reply", isRead = false).copy(
+                reply = MessageReply(messageId = 1, text = "original", userId = PEER_ID, nickname = "peer", avatarUrl = null),
+            ),
+        )
+        val vm = createViewModel()
+        vm.setEvent(Event.ScreenStarted)
+
+        val edited = chatMessage(1, from = PEER_ID, to = ME_ID, text = "updated", isRead = true).copy(isEdited = true)
+        updates.emit(ChatRealtimeUpdate.LiveEvent(MessageRealtimeEvent.MessageEdited(edited)))
+        assertEquals("updated", vm.currentState.messages.first { it.id == 1 }.text)
+        assertEquals("updated", vm.currentState.messages.first { it.id == 2 }.reply?.text)
+
+        updates.emit(ChatRealtimeUpdate.LiveEvent(MessageRealtimeEvent.MessagesRead(PEER_ID, isOwner = false)))
+        assertTrue(vm.currentState.messages.all { it.isRead })
     }
 
     @Test

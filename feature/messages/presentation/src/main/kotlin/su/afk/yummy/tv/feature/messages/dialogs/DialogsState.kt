@@ -18,6 +18,8 @@ class DialogsState {
     sealed interface Event : UiEvent {
         data object BackSelected : Event
         data object LoginSelected : Event
+        data object ScreenStarted : Event
+        data object ScreenStopped : Event
         data class DialogSelected(val userId: Int) : Event
     }
 

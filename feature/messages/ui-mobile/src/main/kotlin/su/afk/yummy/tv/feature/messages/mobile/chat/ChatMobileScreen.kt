@@ -17,14 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -33,9 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -57,6 +52,7 @@ import su.afk.yummy.tv.feature.messages.mobile.view.ChatMobileComposer
 import su.afk.yummy.tv.feature.messages.mobile.view.DialogMobileAvatar
 import su.afk.yummy.tv.feature.messages.mobile.view.EditMessageMobileDialog
 import su.afk.yummy.tv.feature.messages.mobile.view.MessageHistoryMobileDialog
+import su.afk.yummy.tv.feature.messages.mobile.view.MessagesScreenLifecycleEffect
 import su.afk.yummy.tv.feature.messages.presentation.R
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
@@ -72,7 +68,10 @@ fun ChatMobileScreen(
     val coroutineScope = rememberCoroutineScope()
     var previousLastMessageId by rememberSaveable { mutableIntStateOf(0) }
     var highlightedMessageId by remember { mutableStateOf<Int?>(null) }
-    ChatMobileLifecycleEffect(onEvent)
+    MessagesScreenLifecycleEffect(
+        onStarted = { onEvent(ChatState.Event.ScreenStarted) },
+        onStopped = { onEvent(ChatState.Event.ScreenStopped) },
+    )
 
     fun scrollToMessage(messageId: Int) {
         val index = state.messages.indexOfFirst { it.id == messageId }
@@ -299,28 +298,5 @@ fun ChatMobileScreen(
             onRetry = { onEvent(ChatState.Event.HistoryRetrySelected) },
             onDismiss = { onEvent(ChatState.Event.HistoryDismissed) },
         )
-    }
-}
-
-@Composable
-private fun ChatMobileLifecycleEffect(onEvent: (ChatState.Event) -> Unit) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val currentOnEvent by rememberUpdatedState(onEvent)
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> currentOnEvent(ChatState.Event.ScreenStarted)
-                Lifecycle.Event.ON_STOP -> currentOnEvent(ChatState.Event.ScreenStopped)
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            currentOnEvent(ChatState.Event.ScreenStarted)
-        }
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            currentOnEvent(ChatState.Event.ScreenStopped)
-        }
     }
 }

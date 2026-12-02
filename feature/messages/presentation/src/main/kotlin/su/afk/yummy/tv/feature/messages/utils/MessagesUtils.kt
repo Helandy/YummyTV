@@ -27,3 +27,25 @@ internal fun mergeMessages(
     current.forEach { put(it.id, it) }
     incoming.forEach { put(it.id, it) }
 }.values.sortedWith(compareBy(ChatMessage::dateSeconds, ChatMessage::id)).toImmutableList()
+
+/** Обновляет отредактированное сообщение и текст цитат в ответах, ссылающихся на него. */
+internal fun applyEditedMessage(
+    current: List<ChatMessage>,
+    edited: ChatMessage,
+): ImmutableList<ChatMessage> = mergeMessages(current, listOf(edited))
+    .map { message ->
+        val reply = message.reply
+        if (reply?.messageId == edited.id && reply.text != edited.text) {
+            message.copy(reply = reply.copy(text = edited.text))
+        } else {
+            message
+        }
+    }
+    .toImmutableList()
+
+/** Помечает все сообщения открытого диалога как прочитанные после события `message-read`. */
+internal fun applyMessagesRead(
+    current: List<ChatMessage>,
+): ImmutableList<ChatMessage> = current
+    .map { message -> if (message.isRead) message else message.copy(isRead = true) }
+    .toImmutableList()

@@ -8,9 +8,6 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.domain.messages.usecase.GetMessagesUseCase
 import javax.inject.Inject
 
-private const val POLLING_INTERVAL_MS = 5_000L
-private const val LATEST_MESSAGES_LIMIT = 30
-
 class ChatPollingHandler @Inject constructor(
     private val getMessages: GetMessagesUseCase,
 ) {
@@ -21,5 +18,10 @@ class ChatPollingHandler @Inject constructor(
                 .getOrNull()
                 ?.let { emit(it) }
         }
+    }
+
+    private companion object {
+        const val POLLING_INTERVAL_MS = 5_000L
+        const val LATEST_MESSAGES_LIMIT = 30
     }
 }

@@ -11,4 +11,6 @@ dependencies {
     implementation(project(":core:utils"))
     implementation(project(":feature:messages:domain"))
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(project(":core:testing"))
 }

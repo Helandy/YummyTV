@@ -20,16 +20,17 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
+import su.afk.yummy.tv.domain.messages.model.MessageRealtimeEvent
 import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
 import su.afk.yummy.tv.domain.messages.usecase.GetDialogsUseCase
 import su.afk.yummy.tv.domain.messages.usecase.GetMessagesUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.messages.chat.handler.ChatMutationHandler
-import su.afk.yummy.tv.feature.messages.chat.handler.ChatPollingHandler
+import su.afk.yummy.tv.feature.messages.chat.handler.ChatUpdatesHandler
+import su.afk.yummy.tv.feature.messages.chat.model.ChatRealtimeUpdate
+import su.afk.yummy.tv.feature.messages.utils.applyEditedMessage
+import su.afk.yummy.tv.feature.messages.utils.applyMessagesRead
 import su.afk.yummy.tv.feature.messages.utils.mergeMessages
-
-private const val CHAT_PAGE_SIZE = 30
-private const val DRAFT_KEY_PREFIX = "messages_chat_draft_"
 
 @HiltViewModel(assistedFactory = ChatViewModel.Factory::class)
 class ChatViewModel @AssistedInject constructor(
@@ -44,7 +45,7 @@ class ChatViewModel @AssistedInject constructor(
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val getDialogs: GetDialogsUseCase,
     private val getMessages: GetMessagesUseCase,
-    private val pollingHandler: ChatPollingHandler,
+    private val updatesHandler: ChatUpdatesHandler,
     private val mutationHandler: ChatMutationHandler,
     private val mutationNotifier: MessagesMutationRepository,
 ) : BaseViewModel<ChatState.State, ChatState.Event, ChatState.Effect>() {
@@ -57,7 +58,7 @@ class ChatViewModel @AssistedInject constructor(
         ): ChatViewModel
     }
 
-    private var pollingJob: Job? = null
+    private var updatesJob: Job? = null
     private var isScreenStarted = false
     private var readJob: Job? = null
     private val draftKey = "$DRAFT_KEY_PREFIX$userId"
@@ -82,9 +83,9 @@ class ChatViewModel @AssistedInject constructor(
                 }
                 if (becameAuthorized) {
                     loadInitial()
-                    if (isScreenStarted) startPolling()
+                    if (isScreenStarted) startUpdates()
                 } else if (!session.isAuthorized) {
-                    stopPolling()
+                    stopUpdates()
                 }
             }
             .launchIn(viewModelScope)
@@ -100,12 +101,12 @@ class ChatViewModel @AssistedInject constructor(
 
             ChatState.Event.ScreenStarted -> {
                 isScreenStarted = true
-                startPolling()
+                startUpdates()
             }
 
             ChatState.Event.ScreenStopped -> {
                 isScreenStarted = false
-                stopPolling()
+                stopUpdates()
             }
 
             ChatState.Event.RefreshSelected -> refresh()
@@ -238,20 +239,55 @@ class ChatViewModel @AssistedInject constructor(
         }
     }
 
-    private fun startPolling() {
-        if (!isScreenStarted || !currentState.isAuthorized || pollingJob?.isActive == true) return
-        pollingJob = pollingHandler.updates(userId)
-            .onEach { latest ->
-                setState { copy(messages = mergeMessages(messages, latest)) }
-                markIncomingReadIfNeeded()
-            }
-            .catch { /* Polling failures must not replace already loaded content. */ }
+    private fun startUpdates() {
+        if (!isScreenStarted || !currentState.isAuthorized || updatesJob?.isActive == true) return
+        updatesJob = updatesHandler.updates(userId)
+            .onEach(::applyUpdate)
+            .catch { /* Background update failures must not replace already loaded content. */ }
             .launchIn(viewModelScope)
     }
 
-    private fun stopPolling() {
-        pollingJob?.cancel()
-        pollingJob = null
+    private fun stopUpdates() {
+        updatesJob?.cancel()
+        updatesJob = null
+    }
+
+    private fun applyUpdate(update: ChatRealtimeUpdate) {
+        when (update) {
+            is ChatRealtimeUpdate.Snapshot -> {
+                setState { copy(messages = mergeMessages(messages, update.messages)) }
+                markIncomingReadIfNeeded()
+            }
+
+            is ChatRealtimeUpdate.LiveEvent -> applyRealtimeEvent(update.event)
+        }
+    }
+
+    private fun applyRealtimeEvent(event: MessageRealtimeEvent) {
+        when (event) {
+            is MessageRealtimeEvent.MessageReceived -> {
+                setState { copy(messages = mergeMessages(messages, listOf(event.message))) }
+                markIncomingReadIfNeeded()
+                mutationNotifier.notifyChanged()
+            }
+
+            is MessageRealtimeEvent.MessageEdited -> {
+                setState { copy(messages = applyEditedMessage(messages, event.message)) }
+                mutationNotifier.notifyChanged()
+            }
+
+            is MessageRealtimeEvent.MessageDeleted -> {
+                setState { copy(messages = mergeMessages(messages, listOf(event.message))) }
+                mutationNotifier.notifyChanged()
+            }
+
+            is MessageRealtimeEvent.MessagesRead -> {
+                setState { copy(messages = applyMessagesRead(messages)) }
+                mutationNotifier.notifyChanged()
+            }
+
+            MessageRealtimeEvent.Reconnected -> Unit
+        }
     }
 
     private fun beginReply(messageId: Int) {
@@ -494,5 +530,10 @@ class ChatViewModel @AssistedInject constructor(
                 },
             )
         }
+    }
+
+    private companion object {
+        const val CHAT_PAGE_SIZE = 30
+        const val DRAFT_KEY_PREFIX = "messages_chat_draft_"
     }
 }

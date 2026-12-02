@@ -32,6 +32,7 @@ import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsState
 import su.afk.yummy.tv.feature.messages.mobile.view.DialogMobileAvatarItem
 import su.afk.yummy.tv.feature.messages.mobile.view.DialogMobileRow
+import su.afk.yummy.tv.feature.messages.mobile.view.MessagesScreenLifecycleEffect
 import su.afk.yummy.tv.feature.messages.presentation.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,6 +43,10 @@ fun DialogsMobileScreen(
     onEvent: (DialogsState.Event) -> Unit,
 ) {
     val dialogs = state.dialogs.collectAsLazyPagingItems()
+    MessagesScreenLifecycleEffect(
+        onStarted = { onEvent(DialogsState.Event.ScreenStarted) },
+        onStopped = { onEvent(DialogsState.Event.ScreenStopped) },
+    )
     // Рядом с открытым чатом граф сужает панель списка: тогда вместо строк — колонка аватарок.
     BoxWithConstraints {
         val isCompact = MobileCompactListPane.isCompact(maxWidth)

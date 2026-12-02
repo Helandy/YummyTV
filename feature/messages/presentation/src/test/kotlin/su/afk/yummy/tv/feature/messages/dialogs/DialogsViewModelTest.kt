@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
@@ -18,9 +19,12 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
+import su.afk.yummy.tv.domain.messages.model.MessageRealtimeEvent
 import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
+import su.afk.yummy.tv.domain.messages.repository.MessagesRealtimeRepository
 import su.afk.yummy.tv.domain.messages.repository.MessagesRepository
 import su.afk.yummy.tv.domain.messages.usecase.GetDialogsUseCase
+import su.afk.yummy.tv.domain.messages.usecase.ObserveDialogsRealtimeUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.messages.IMessagesNavigator
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsState.Event
@@ -34,14 +38,17 @@ class DialogsViewModelTest : BaseUnitTest() {
     private val accountNavigator: IAccountNavigator = mockk()
     private val accountRepository: AccountRepository = mockk()
     private val messagesRepository: MessagesRepository = mockk()
+    private val realtimeRepository: MessagesRealtimeRepository = mockk()
     private val mutationNotifier: MessagesMutationRepository = mockk()
     private val session = MutableStateFlow(AccountSession(isAuthorized = true, userId = 1))
+    private val realtimeEvents = MutableSharedFlow<MessageRealtimeEvent>()
     private val navKey: NavKey = mockk()
 
     @Before
     fun setUp() {
         every { accountRepository.observeSession() } returns session
         every { mutationNotifier.version } returns MutableStateFlow(0L)
+        every { realtimeRepository.observeAllDialogEvents() } returns realtimeEvents
         every { navigator.chat(any(), any(), any()) } returns navKey
         every { accountNavigator.getAccountDest() } returns navKey
     }
@@ -54,6 +61,7 @@ class DialogsViewModelTest : BaseUnitTest() {
         accountNavigator = accountNavigator,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
         getDialogs = GetDialogsUseCase(messagesRepository),
+        observeDialogsRealtime = ObserveDialogsRealtimeUseCase(realtimeRepository),
         mutationNotifier = mutationNotifier,
     )
 
