@@ -29,10 +29,10 @@ material3 = "1.5.0"
 # DI / Codegen
 hilt = "2.60.1"
 hilt-navigation = "1.4.0"
-ksp = "2.3.12"
+ksp = "2.3.14"
 
 # Network / Serialization / Async
-ktor = "3.6.1"
+ktor = "3.6.2"
 okhttp = "5.5.1"
 kotlinx-serialization-json = "1.13.0"
 kotlinx-coroutines = "1.11.0"
