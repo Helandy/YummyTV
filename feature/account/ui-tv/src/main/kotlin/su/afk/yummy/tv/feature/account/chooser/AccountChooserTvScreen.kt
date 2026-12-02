@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package su.afk.yummy.tv.feature.account.chooser
 
 import androidx.activity.compose.BackHandler
@@ -6,7 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -43,13 +45,13 @@ import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.domain.account.model.YaniAccount
-import su.afk.yummy.tv.feature.account.R as TvAccountR
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.chooser.view.AccountChoiceCard
 import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 import su.afk.yummy.tv.feature.account.view.common.AccountBusyOverlay
+import su.afk.yummy.tv.feature.account.R as TvAccountR
 
 @Suppress("UNUSED_PARAMETER")
 @Composable
@@ -162,10 +164,15 @@ fun AccountChooserTvScreen(
                 }
             }
             val retry = state.failed && state.accounts.isEmpty()
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 AccountAction(
                     label = stringResource(if (retry) R.string.account_switch_retry else R.string.account_add_viewer),
                     enabled = !state.busy,
+                    labelMaxLines = 2,
                     onClick = { onEvent(if (retry) Event.OpenChooser else Event.AddAccount) },
                     modifier = Modifier
                         .widthIn(max = 320.dp)
@@ -178,6 +185,7 @@ fun AccountChooserTvScreen(
                             if (managing) R.string.account_manage_viewers_done else R.string.account_manage_viewers,
                         ),
                         enabled = !state.busy,
+                        labelMaxLines = 2,
                         onClick = { managing = !managing },
                         modifier = Modifier
                             .widthIn(max = 320.dp)
@@ -188,6 +196,7 @@ fun AccountChooserTvScreen(
                     AccountAction(
                         label = stringResource(R.string.account_continue_as_guest),
                         enabled = !state.busy,
+                        labelMaxLines = 2,
                         onClick = { onEvent(Event.DismissChooser) },
                         modifier = Modifier
                             .widthIn(max = 320.dp)
