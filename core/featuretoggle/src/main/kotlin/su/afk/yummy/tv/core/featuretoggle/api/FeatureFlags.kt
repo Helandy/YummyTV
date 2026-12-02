@@ -8,6 +8,12 @@ object FeatureFlags {
         defaultValue = "",
     )
 
+    /** Адресное объявление в JSON с условием по установленной версии приложения. */
+    val announcementV2 = FeatureFlag.StringFlag(
+        key = "announcement_v2",
+        defaultValue = "",
+    )
+
     /** Версия/идентификатор объявления. Смена значения снова показывает диалог всем. Пустой = выключено. */
     val announcementId = FeatureFlag.StringFlag(
         key = "announcement_id",

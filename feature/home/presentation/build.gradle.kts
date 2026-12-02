@@ -31,8 +31,10 @@ dependencies {
     implementation(project(":feature:reviews:api"))
     implementation(project(":feature:schedule:api"))
     implementation(project(":feature:watching:domain"))
+    implementation(project(":feature:update:domain"))
 
     implementation(libs.bundles.compose.presentation)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.bundles.unit.test)
 

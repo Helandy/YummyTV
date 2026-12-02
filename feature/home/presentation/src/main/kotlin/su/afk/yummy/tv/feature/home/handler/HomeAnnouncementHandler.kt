@@ -11,7 +11,9 @@ import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncement
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncementResult
+import su.afk.yummy.tv.feature.home.utils.parseTargetedAnnouncement
 import javax.inject.Inject
+import javax.inject.Named
 
 /** Читает серверное объявление и строку-сообщение из фичефлагов, помнит прочитанное. */
 internal class HomeAnnouncementHandler @Inject constructor(
@@ -19,6 +21,7 @@ internal class HomeAnnouncementHandler @Inject constructor(
     private val featureToggleProvider: FeatureToggleProvider,
     private val featureToggleUpdateObserver: FeatureToggleUpdateObserver,
     private val analyticsTracker: AnalyticsTracker,
+    @param:Named("appVersionName") private val appVersionName: String,
 ) {
     /** Каждое обновление фичефлагов после старта экрана. */
     fun updates(): Flow<Unit> {
@@ -34,36 +37,44 @@ internal class HomeAnnouncementHandler @Inject constructor(
 
     /** Берёт объявление из фичефлагов: показывать его или нет. */
     suspend fun resolve(): HomeAnnouncementResult {
-        val id = featureToggleProvider.getString(FeatureFlags.announcementId).trim()
-        val message = featureToggleProvider.getString(FeatureFlags.announcementMessage).trim()
-        // Пустой id/сообщение или id == "0" означают, что объявление выключено.
-        if (id.isBlank() || id == "0" || message.isBlank()) {
-            analyticsTracker.log(TAG_ANNOUNCEMENT) {
-                "Skipped: id='$id' message.isBlank=${message.isBlank()}"
-            }
+        val targetedConfig = featureToggleProvider.getString(FeatureFlags.announcementV2)
+        val announcement = if (targetedConfig.isBlank()) {
+            legacyAnnouncement()
+        } else {
+            parseTargetedAnnouncement(targetedConfig, appVersionName)
+        }
+
+        if (announcement == null || announcement.id.isBlank() ||
+            announcement.id == "0" || announcement.message.isBlank()
+        ) {
+            analyticsTracker.log(TAG_ANNOUNCEMENT) { "Skipped: disabled, invalid or outside the target version" }
             return HomeAnnouncementResult.Disabled
         }
+
+        val id = announcement.id
         val lastSeenId = settingsStore.lastSeenAnnouncementId.first()
-        if (id == lastSeenId) {
+        if (id == lastSeenId || id == dismissedId) {
             analyticsTracker.log(TAG_ANNOUNCEMENT) { "Skipped: id='$id' already seen" }
             return HomeAnnouncementResult.AlreadySeen
         }
-        val title = featureToggleProvider.getString(FeatureFlags.announcementTitle).trim()
-        val button = featureToggleProvider.getString(FeatureFlags.announcementButton).trim()
-        analyticsTracker.log(TAG_ANNOUNCEMENT) {
-            "Showing: id='$id' lastSeenId='$lastSeenId' title.isBlank=${title.isBlank()} button.isBlank=${button.isBlank()}"
-        }
-        return HomeAnnouncementResult.Show(
-            HomeAnnouncement(
-                id = id,
-                title = title.ifBlank { null },
-                message = message,
-                buttonText = button.ifBlank { null },
-            ),
-        )
+        analyticsTracker.log(TAG_ANNOUNCEMENT) { "Showing: id='$id'" }
+        return HomeAnnouncementResult.Show(announcement)
     }
 
-    suspend fun markSeen(id: String) = settingsStore.markAnnouncementSeen(id)
+    private fun legacyAnnouncement(): HomeAnnouncement = HomeAnnouncement(
+        id = featureToggleProvider.getString(FeatureFlags.announcementId).trim(),
+        title = featureToggleProvider.getString(FeatureFlags.announcementTitle).trim().ifBlank { null },
+        message = featureToggleProvider.getString(FeatureFlags.announcementMessage).trim(),
+        buttonText = featureToggleProvider.getString(FeatureFlags.announcementButton).trim().ifBlank { null },
+    )
+
+    // Учитываем закрытие сразу, даже если новое обновление флагов придёт до записи в DataStore.
+    private var dismissedId: String? = null
+
+    suspend fun markSeen(id: String) {
+        dismissedId = id
+        settingsStore.markAnnouncementSeen(id)
+    }
 
     private companion object {
         const val TAG_ANNOUNCEMENT = "HomeAnnouncement"

@@ -179,6 +179,7 @@ class HomeViewModelTest : BaseUnitTest() {
             featureToggleProvider = featureToggleProvider,
             featureToggleUpdateObserver = featureToggleUpdateObserver,
             analyticsTracker = analyticsTracker,
+            appVersionName = "1.31.0",
         ),
     )
 
@@ -530,6 +531,47 @@ class HomeViewModelTest : BaseUnitTest() {
         every { featureToggleProvider.getString(FeatureFlags.announcementId) } returns "7"
         every { settingsStore.lastSeenAnnouncementId } returns flowOf("7")
         assertNull(createViewModel().currentState.announcement)
+    }
+
+    @Test
+    fun `targeted announcement follows config updates and remembers only user dismissal`() {
+        val activations = MutableStateFlow(1L)
+        every { featureToggleUpdateObserver.updates } returns activations
+        val seen = MutableStateFlow("")
+        every { settingsStore.lastSeenAnnouncementId } returns seen
+        coEvery { settingsStore.markAnnouncementSeen(any()) } coAnswers { seen.value = firstArg() }
+        var config = """{"id":"targeted","message":"Update","versionRule":"< 1.32.0"}"""
+        every { featureToggleProvider.getString(FeatureFlags.announcementV2) } answers { config }
+        every { featureToggleProvider.getString(FeatureFlags.announcementId) } returns "legacy"
+        every { featureToggleProvider.getString(FeatureFlags.announcementMessage) } returns "Everyone"
+
+        val vm = createViewModel()
+        assertEquals("targeted", vm.currentState.announcement?.id)
+
+        config = config.replace("1.32.0", "1.31.0")
+        activations.value++
+        assertNull(vm.currentState.announcement)
+        coVerify(exactly = 0) { settingsStore.markAnnouncementSeen(any()) }
+
+        config = "{invalid"
+        activations.value++
+        assertNull(vm.currentState.announcement)
+
+        config = """{"id":"targeted","message":"Update","versionRule":"= 1.31.0","title":"Version","button":"OK"}"""
+        activations.value++
+        assertEquals("Version", vm.currentState.announcement?.title)
+        assertEquals("OK", vm.currentState.announcement?.buttonText)
+        vm.setEvent(Event.AnnouncementDismissed)
+        assertEquals("targeted", seen.value)
+
+        activations.value++
+        assertNull(vm.currentState.announcement)
+        val recreated = createViewModel()
+        assertNull(recreated.currentState.announcement)
+
+        config = config.replace("targeted", "next")
+        activations.value++
+        assertEquals("next", recreated.currentState.announcement?.id)
     }
 
     @Test

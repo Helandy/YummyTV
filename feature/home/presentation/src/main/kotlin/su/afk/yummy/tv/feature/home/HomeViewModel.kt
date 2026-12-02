@@ -7,10 +7,12 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -560,24 +562,22 @@ class HomeViewModel @Inject internal constructor(
 
     /** Перепроверяет объявление при старте и после каждого обновления фичефлагов. */
     private fun observeAnnouncement() {
-        checkAnnouncement()
-        announcementHandler.updates()
-            .onEach { checkAnnouncement() }
-            .launchIn(viewModelScope)
+        val updates = announcementHandler.updates()
+        viewModelScope.launch {
+            updates.onStart { emit(Unit) }.collectLatest { checkAnnouncement() }
+        }
     }
 
-    /** Показывает объявление, если оно включено и ещё не было прочитано. */
-    private fun checkAnnouncement() {
+    /** Пересчитывает показ по текущему конфигу, включая закрытие устаревшего объявления. */
+    private suspend fun checkAnnouncement() {
         setState { copy(statusMessage = announcementHandler.statusMessage()) }
-        viewModelScope.launch {
-            when (val result = announcementHandler.resolve()) {
-                HomeAnnouncementResult.Disabled -> setState { copy(announcement = null) }
-                HomeAnnouncementResult.AlreadySeen -> Unit
-                is HomeAnnouncementResult.Show -> {
-                    setState { copy(announcement = result.announcement) }
-                    updatePreviewChannelPrompt()
-                }
-            }
+        val announcement = when (val result = announcementHandler.resolve()) {
+            HomeAnnouncementResult.Disabled, HomeAnnouncementResult.AlreadySeen -> null
+            is HomeAnnouncementResult.Show -> result.announcement
+        }
+        if (currentState.announcement != announcement) {
+            setState { copy(announcement = announcement) }
+            updatePreviewChannelPrompt()
         }
     }
 
