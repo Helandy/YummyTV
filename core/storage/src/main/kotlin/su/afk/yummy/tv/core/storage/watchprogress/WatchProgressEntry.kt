@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 @Entity(
     tableName = "watch_progress",
-    primaryKeys = ["animeId", "episode"],
+    primaryKeys = ["ownerId", "animeId", "episode"],
     indices = [
         Index(value = ["updatedAt"], name = "index_watch_progress_updatedAt"),
     ],
@@ -25,4 +25,5 @@ data class WatchProgressEntry(
     val playerName: String = "",
     val dubbing: String = "",
     val screenshotUrl: String = "",
+    val ownerId: Int = 0,
 )

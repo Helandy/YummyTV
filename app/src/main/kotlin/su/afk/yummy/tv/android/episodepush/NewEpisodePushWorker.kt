@@ -8,8 +8,10 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.common.widget.HomeScreenWidgetRefresher
+import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
@@ -40,11 +42,11 @@ class NewEpisodePushWorker @AssistedInject constructor(
     private val widgetRefresher: HomeScreenWidgetRefresher,
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = AccountSessionLock.mutex.withLock {
         val userId = accountSettingsStore.yaniUserId.first()
-        if (userId <= 0) return Result.success()
+        if (userId <= 0) return@withLock Result.success()
 
-        return runSuspendCatching {
+        runSuspendCatching {
             val notifications = getProfileNotifications(limit = NOTIFICATIONS_PAGE_SIZE)
             // Тот же запрос обслуживает бейдж непрочитанных на главной — отдельного опроса
             // счётчиков ради него больше нет.

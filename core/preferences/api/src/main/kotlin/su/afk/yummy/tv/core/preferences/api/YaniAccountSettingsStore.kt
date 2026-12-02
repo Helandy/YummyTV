@@ -10,6 +10,7 @@ interface YaniAccountSettingsStore {
     val yaniApplicationToken: Flow<String>
     val yaniApplicationTokenState: Flow<YaniApplicationTokenState>
     val yaniUserId: Flow<Int>
+    val projectedYaniUserId: Flow<Int> get() = yaniUserId
     val yaniNickname: Flow<String>
     val yaniAvatarUrl: Flow<String>
     val yaniTokenRefreshAt: Flow<Long>
@@ -31,6 +32,7 @@ interface YaniAccountSettingsStore {
     suspend fun clearLegacyYaniAccessToken()
     suspend fun setRecommendationHidden(animeId: Int, hidden: Boolean)
     suspend fun clearYaniAccount()
+    suspend fun clearUserAccountSettings(userId: Int) {}
     suspend fun setYaniUnreadNotificationsCount(count: Int)
     suspend fun setYaniContentLanguage(language: YaniContentLanguage)
     suspend fun ensureYaniContentLanguageInitialized()

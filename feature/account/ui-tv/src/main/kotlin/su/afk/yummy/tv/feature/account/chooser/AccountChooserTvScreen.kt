@@ -1,0 +1,186 @@
+package su.afk.yummy.tv.feature.account.chooser
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
+import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.domain.account.model.YaniAccount
+import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
+import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
+import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.view.AccountAction
+import su.afk.yummy.tv.feature.account.view.AccountChoiceCard
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+fun AccountChooserTvScreen(
+    state: AccountChooserState.State,
+    effect: Flow<AccountChooserState.Effect>,
+    onEvent: (Event) -> Unit,
+) {
+    var managing by remember { mutableStateOf(false) }
+    var pendingRemoval by remember { mutableStateOf<YaniAccount?>(null) }
+    if (state.accounts.isEmpty() && managing) managing = false
+
+    val canGoBack = !state.busy
+    val handleBack: () -> Unit = {
+        if (managing) managing = false else onEvent(Event.Back)
+    }
+    BackHandler(enabled = canGoBack, onBack = handleBack)
+    val focus = remember { FocusRequester() }
+    val listState = rememberLazyListState()
+    val selectedIndex = state.accounts.indexOfFirst { it.id == state.activeUserId }.coerceAtLeast(0)
+    val selectedId = state.accounts.getOrNull(selectedIndex)?.id
+    LaunchedEffect(selectedId, state.busy) {
+        if (!state.busy) {
+            if (selectedId != null) listState.scrollToItem(selectedIndex)
+            requestFocusUntilTimeout(focus)
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .tvBackKeyForwarding()
+            .onPreviewKeyEvent {
+                if (it.key != Key.Escape || !canGoBack) return@onPreviewKeyEvent false
+                if (it.type == KeyEventType.KeyDown) handleBack()
+                true
+            }
+            .background(MaterialTheme.colorScheme.background)
+            .padding(36.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            text = stringResource(R.string.account_choose_viewer),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        if (state.accounts.isNotEmpty()) {
+            LazyRow(
+                state = listState,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+            ) {
+                items(state.accounts, key = { it.id }) { account ->
+                    AccountChoiceCard(
+                        account = account,
+                        enabled = !state.busy,
+                        selected = account.id == state.activeUserId,
+                        managing = managing,
+                        onClick = {
+                            if (managing) {
+                                pendingRemoval = account
+                            } else {
+                                onEvent(Event.Select(account.id))
+                            }
+                        },
+                        modifier = Modifier
+                            .testTag("tv_account_profile_${account.id}")
+                            .then(if (account.id == selectedId) Modifier.focusRequester(focus) else Modifier),
+                    )
+                }
+            }
+        }
+        if (state.showTvStartupPickerHint) {
+            Text(
+                text = stringResource(R.string.account_tv_startup_picker_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 600.dp),
+            )
+        }
+        if (state.failed) {
+            Text(stringResource(R.string.account_switch_failed), color = MaterialTheme.colorScheme.error)
+            state.errorDetails?.let { details ->
+                Text(
+                    text = details,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                    modifier = Modifier.widthIn(max = 680.dp),
+                )
+            }
+        }
+        val retry = state.failed && state.accounts.isEmpty()
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            AccountAction(
+                label = stringResource(if (retry) R.string.account_switch_retry else R.string.account_add_viewer),
+                enabled = !state.busy,
+                onClick = { onEvent(if (retry) Event.OpenChooser else Event.AddAccount) },
+                modifier = Modifier
+                    .widthIn(max = 320.dp)
+                    .testTag("tv_account_add")
+                    .then(if (selectedId == null) Modifier.focusRequester(focus) else Modifier),
+            )
+            if (state.accounts.isNotEmpty()) {
+                AccountAction(
+                    label = stringResource(
+                        if (managing) R.string.account_manage_viewers_done else R.string.account_manage_viewers,
+                    ),
+                    enabled = !state.busy,
+                    onClick = { managing = !managing },
+                    modifier = Modifier
+                        .widthIn(max = 320.dp)
+                        .testTag("tv_account_manage"),
+                )
+            }
+            if (state.activeUserId == 0 && (state.accounts.isNotEmpty() || state.failed)) {
+                AccountAction(
+                    label = stringResource(R.string.account_continue_as_guest),
+                    enabled = !state.busy,
+                    onClick = { onEvent(Event.DismissChooser) },
+                    modifier = Modifier
+                        .widthIn(max = 320.dp)
+                        .testTag("tv_account_guest"),
+                )
+            }
+        }
+    }
+
+    pendingRemoval?.let { account ->
+        AccountRemoveConfirmDialog(
+            nickname = account.nickname,
+            isTelevision = true,
+            onConfirm = {
+                pendingRemoval = null
+                onEvent(Event.RemoveAccount(account.id))
+            },
+            onDismiss = { pendingRemoval = null },
+        )
+    }
+}

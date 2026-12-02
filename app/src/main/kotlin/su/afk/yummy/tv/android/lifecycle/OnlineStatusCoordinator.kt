@@ -55,11 +55,11 @@ class OnlineStatusCoordinator @Inject constructor(
                 isForeground,
                 observeAccountSession(),
             ) { foreground, session ->
-                foreground && session.isAuthorized
+                session.userId.takeIf { foreground && session.isAuthorized && it > 0 }
             }
                 .distinctUntilChanged()
-                .collectLatest { active ->
-                    if (!active) return@collectLatest
+                .collectLatest { userId ->
+                    if (userId == null) return@collectLatest
                     while (isActive) {
                         sendOnlineStatus()
                         delay(HEARTBEAT_INTERVAL_MS)

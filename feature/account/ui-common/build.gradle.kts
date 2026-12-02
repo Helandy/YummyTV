@@ -14,5 +14,6 @@ dependencies {
     implementation(project(":feature:account:presentation"))
 
     implementation(libs.bundles.compose.core)
+    implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.collections.immutable)
 }

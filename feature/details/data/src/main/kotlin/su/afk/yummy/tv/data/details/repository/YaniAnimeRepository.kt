@@ -33,6 +33,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
 import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
 import su.afk.yummy.tv.core.network.yani.withMirrorTrace
+import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.preferences.settings.currentUserId
@@ -629,7 +630,8 @@ class YaniAnimeRepository(
     ): AnimeVideosCache {
         // Ответ зависит от авторизации (поле `subscribed`, серверный прогресс): запрос, начатый до входа или
         // выхода, чужому состоянию отдавать нельзя.
-        val key = "$animeId:$languageCode:${settingsStore.currentUserId()}"
+        val ownerId = settingsStore.currentUserId()
+        val key = "$animeId:$languageCode:$ownerId"
         val deferred = videosInFlight.getOrCreateInFlight(key) {
             detailsScope.async {
                 val (dto, fromMirror) = withMirrorTrace { api.getAnimeVideos(animeId) }
@@ -642,9 +644,16 @@ class YaniAnimeRepository(
                     )
                 }
                 // Копия не знает серверный прогресс и подписки: для тех же видео они остаются из сохранённого списка.
-                val cache = if (fromMirror) mapped.withUserStateFrom(animeStorage.getVideos(animeId, languageCode)) else mapped
-                animeStorage.saveVideos(cache)
-                cache
+                AccountSessionLock.mutex.withLock {
+                    if (settingsStore.currentUserId() != ownerId) return@withLock mapped
+                    val cache = if (fromMirror) {
+                        mapped.withUserStateFrom(animeStorage.getVideos(animeId, languageCode))
+                    } else {
+                        mapped
+                    }
+                    animeStorage.saveVideos(cache)
+                    cache
+                }
             }
         }
         return deferred.await()

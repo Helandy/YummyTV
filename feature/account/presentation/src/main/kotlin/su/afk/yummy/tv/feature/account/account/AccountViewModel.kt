@@ -20,11 +20,11 @@ import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.account.account.handler.AccountHubHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLocalAuthHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLoginResult
-import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.account.handler.AccountRefreshResult
 import su.afk.yummy.tv.feature.account.account.handler.AccountSessionHandler
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthAnalytics
+import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.utils.loginCredentialsOrNull
 import su.afk.yummy.tv.feature.faq.IFaqNavigator
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
@@ -245,7 +245,6 @@ class AccountViewModel @Inject internal constructor(
             AccountState.Event.RegistrationSelected ->
                 nav.navigate(accountNavigator.getRegistrationDest())
 
-
             AccountState.Event.StartLocalAuthServerSelected -> {
                 localAuthAnalytics.eventTvPairingStarted()
                 startLocalAuthServer()
@@ -283,6 +282,7 @@ class AccountViewModel @Inject internal constructor(
                 is LocalAuthServerState.Pairing -> trackPairingState(serverState)
 
                 is LocalAuthServerState.Success -> {
+                    setState { copy(signInCompleted = true) }
                     localAuthAnalytics.eventTvTransferSuccess()
                     // Сессия уже сохранена — сервер и NSD-регистрация больше не нужны.
                     localAuthHandler.cancelServer()
@@ -347,6 +347,7 @@ class AccountViewModel @Inject internal constructor(
                         copy(
                             isLoading = false,
                             isSignedIn = result.account.id > 0,
+                            signInCompleted = true,
                             isCaptchaRequired = false,
                             captchaChallengeId = captchaChallengeId + 1,
                             captchaError = null,

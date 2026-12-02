@@ -287,4 +287,22 @@
     <string name="user_profile_last_seen_female">Була в мережі %1$s</string>
     <string name="user_profile_last_seen_unknown">Був(ла) в мережі %1$s</string>
     <string name="user_profile_lists_hidden">Користувач приховав свої списки</string>
+    <string name="account_choose_viewer">Хто дивиться?</string>
+    <string name="account_switch_viewer">Змінити глядача</string>
+    <string name="account_switch_viewer_hint">Вибрати або додати акаунт YummyAnime</string>
+    <string name="account_add_viewer">Додати акаунт</string>
+    <string name="account_switch_failed">Не вдалося завантажити або змінити акаунт</string>
+    <string name="account_switch_retry">Спробувати ще раз</string>
+    <string name="account_reauthenticate_viewer">Увійдіть знову як %1$s</string>
+    <string name="account_mobile_switch_account">Змінити акаунт</string>
+    <string name="account_tv_startup_picker_hint">Щоб вибирати глядача під час запуску, увімкніть «Показувати вибір глядача під час запуску ТВ» в розділі «Налаштування → Загальні».</string>
+    <string name="account_continue_as_guest">Продовжити без акаунта</string>
+    <string name="account_remove_viewer">Видалити акаунт</string>
+    <string name="account_remove_viewer_confirm_title">Видалити акаунт?</string>
+    <string name="account_remove_viewer_confirm_message">Акаунт %1$s та його локальні дані будуть видалені з цього пристрою.</string>
+    <string name="account_remove_viewer_confirm_action">Видалити</string>
+    <string name="account_remove_viewer_cancel">Скасувати</string>
+    <string name="account_manage_viewers">Керування акаунтами</string>
+    <string name="account_manage_viewers_done">Готово</string>
+    <string name="account_active_viewer_badge">Поточний</string>
 </resources>

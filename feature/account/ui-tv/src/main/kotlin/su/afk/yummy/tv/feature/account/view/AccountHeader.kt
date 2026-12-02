@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -21,12 +20,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,9 +36,10 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.common.utils.formatProfileDate
 import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.presentation.R
 
 @Composable
 internal fun AccountHeader(
@@ -92,17 +95,38 @@ internal fun AccountHeader(
                     )
                 }
             }
-            AccountAction(
-                label = stringResource(R.string.account_logout),
-                icon = Icons.AutoMirrored.Filled.Logout,
-                hint = stringResource(R.string.account_logout_hint),
-                onClick = { onEvent(AccountState.Event.LogoutSelected) },
-                modifier = Modifier
-                    .width(320.dp)
-                    .focusProperties {
-                        downFocusRequester?.let { down = it }
-                    },
-            )
+            val openChooser = LocalOpenAccountChooser.current
+            val switchFocus = remember { FocusRequester() }
+            val logoutFocus = remember { FocusRequester() }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (openChooser != null) {
+                    AccountAction(
+                        label = stringResource(R.string.account_switch_viewer),
+                        icon = Icons.Filled.Person,
+                        iconOnly = true,
+                        onClick = openChooser,
+                        modifier = Modifier
+                            .size(64.dp)
+                            .testTag("tv_account_switch")
+                            .focusRequester(switchFocus)
+                            .focusProperties { down = logoutFocus },
+                    )
+                }
+                AccountAction(
+                    label = stringResource(R.string.account_logout),
+                    icon = Icons.AutoMirrored.Filled.Logout,
+                    iconOnly = true,
+                    onClick = { onEvent(AccountState.Event.LogoutSelected) },
+                    modifier = Modifier
+                        .size(64.dp)
+                        .testTag("tv_account_logout")
+                        .focusRequester(logoutFocus)
+                        .focusProperties {
+                            if (openChooser != null) up = switchFocus
+                            downFocusRequester?.let { down = it }
+                        },
+                )
+            }
         }
     }
 }

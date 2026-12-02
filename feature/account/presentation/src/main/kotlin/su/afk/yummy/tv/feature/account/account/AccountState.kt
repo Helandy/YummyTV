@@ -23,6 +23,7 @@ class AccountState {
         val login: String = "",
         val password: String = "",
         val isLoading: Boolean = false,
+        val signInCompleted: Boolean = false,
         val isLogoutInProgress: Boolean = false,
         val selectedTab: AccountTab = AccountTab.STATS,
         val profileSummary: UserProfileSummary? = null,
@@ -82,7 +83,6 @@ class AccountState {
 
         /** Пользователь открыл скачанные серии на устройстве. */
         data object DownloadedEpisodesSelected : Event
-
 
         /** Экран показан — перечитываем данные профиля, если их кэш успел устареть. */
         data object ScreenShown : Event

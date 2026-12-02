@@ -17,6 +17,7 @@ data class SettingsSnapshot(
     val preferredVideoQuality: PreferredVideoQuality,
     val adaptiveVideoQualityEnabled: Boolean = true,
     val watchNextEnabled: Boolean,
+    val tvViewerPickerOnStart: Boolean = false,
     val autoSkipOpeningsEndings: Boolean,
     val autoSkipDelaySeconds: Int,
     val showOpeningOnTimeline: Boolean,

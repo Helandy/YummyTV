@@ -1,14 +1,34 @@
 package su.afk.yummy.tv.core.storage.library
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import su.afk.yummy.tv.core.preferences.api.currentAccountDataOwner
 
-internal class LibraryStore(private val dao: LibraryDao) : LibraryStorage {
-    override fun observeAll(): Flow<List<LibraryEntry>> = dao.observeAll()
-    override suspend fun getAll(): List<LibraryEntry> = dao.getAll()
-    override fun observeIsInLibrary(animeId: Int): Flow<Boolean> = dao.observeIsInLibrary(animeId)
-    override fun observeIsFavorite(animeId: Int): Flow<Boolean> = dao.observeIsFavorite(animeId)
-    override suspend fun add(entry: LibraryEntry) = dao.add(entry)
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class LibraryStore(
+    private val dao: LibraryDao,
+    private val owner: Flow<Int> = flowOf(0),
+) : LibraryStorage {
+    override fun observeAll(): Flow<List<LibraryEntry>> =
+        owner.flatMapLatest { dao.observeAll(ownerId = it) }
+
+    override suspend fun getAll(): List<LibraryEntry> =
+        dao.getAll(ownerId = owner.currentAccountDataOwner())
+
+    override fun observeIsInLibrary(animeId: Int): Flow<Boolean> =
+        owner.flatMapLatest { dao.observeIsInLibrary(animeId, ownerId = it) }
+
+    override fun observeIsFavorite(animeId: Int): Flow<Boolean> =
+        owner.flatMapLatest { dao.observeIsFavorite(animeId, ownerId = it) }
+
+    override suspend fun add(entry: LibraryEntry) {
+        dao.add(entry.copy(ownerId = owner.currentAccountDataOwner()))
+    }
+
     override suspend fun hasSyncState(userId: Int): Boolean = dao.hasSyncState(userId)
+
     override suspend fun markSynced(userId: Int) =
         dao.saveSyncState(LibrarySyncStateEntry(userId = userId))
 
@@ -18,7 +38,8 @@ internal class LibraryStore(private val dao: LibraryDao) : LibraryStorage {
         poster: LibraryPoster?,
         year: Int?,
     ) {
-        val entry = dao.getByAnimeId(animeId) ?: return
+        val ownerId = owner.currentAccountDataOwner()
+        val entry = dao.getByAnimeId(animeId, ownerId) ?: return
         dao.add(
             entry.copy(
                 title = title.ifBlank { entry.title },
@@ -33,12 +54,14 @@ internal class LibraryStore(private val dao: LibraryDao) : LibraryStorage {
     }
 
     override suspend fun setUserRating(animeId: Int, rating: Int?) {
-        val entry = dao.getByAnimeId(animeId) ?: return
+        val ownerId = owner.currentAccountDataOwner()
+        val entry = dao.getByAnimeId(animeId, ownerId) ?: return
         if (entry.userRating != rating) dao.add(entry.copy(userRating = rating))
     }
 
     override suspend fun remove(animeId: Int) {
-        val entry = dao.getByAnimeId(animeId) ?: return
+        val ownerId = owner.currentAccountDataOwner()
+        val entry = dao.getByAnimeId(animeId, ownerId) ?: return
         if (entry.isFavorite) {
             dao.add(
                 entry.copy(
@@ -47,11 +70,12 @@ internal class LibraryStore(private val dao: LibraryDao) : LibraryStorage {
                 ),
             )
         } else {
-            dao.delete(animeId)
+            dao.delete(animeId, ownerId)
         }
     }
 
-    override suspend fun delete(animeId: Int) = dao.delete(animeId)
+    override suspend fun delete(animeId: Int) =
+        dao.delete(animeId, owner.currentAccountDataOwner())
 
     override suspend fun setFavorite(
         animeId: Int,
@@ -60,7 +84,8 @@ internal class LibraryStore(private val dao: LibraryDao) : LibraryStorage {
         year: Int?,
         favorite: Boolean,
     ) {
-        val entry = dao.getByAnimeId(animeId)
+        val ownerId = owner.currentAccountDataOwner()
+        val entry = dao.getByAnimeId(animeId, ownerId)
         if (favorite) {
             dao.add(
                 entry?.copy(
@@ -84,6 +109,7 @@ internal class LibraryStore(private val dao: LibraryDao) : LibraryStorage {
                     year = year,
                     listId = FAVORITE_ONLY_LIST_ID,
                     isFavorite = true,
+                    ownerId = ownerId,
                 ),
             )
             return
@@ -98,7 +124,7 @@ internal class LibraryStore(private val dao: LibraryDao) : LibraryStorage {
                 ),
             )
         } else {
-            dao.delete(animeId)
+            dao.delete(animeId, ownerId)
         }
     }
 }

@@ -29,6 +29,7 @@ internal class AuthTokenStorage(
     private val cipherFactory: (TokenStorageMode) -> TokenCipher,
     private val onStorageFailure: (String, Throwable?) -> Unit,
     private val onModeChanged: (TokenStorageMode) -> Unit = {},
+    private val removeCorruptRecord: Boolean = true,
     private val onDegraded: (String, Throwable?) -> Unit = onStorageFailure,
     private val sleep: suspend (Long) -> Unit = { delay(it) },
 ) {
@@ -59,7 +60,7 @@ internal class AuthTokenStorage(
         if (runCatching { cipher.selfTest() }.getOrDefault(false)) {
             // Шифр исправен, а запись всё равно не читается — данные действительно битые.
             onStorageFailure("Auth token record is unreadable with a healthy cipher", null)
-            store.removeRecord()
+            if (removeCorruptRecord) store.removeRecord() else unreadableRecord = record
             return ""
         }
 
@@ -69,11 +70,11 @@ internal class AuthTokenStorage(
         return ""
     }
 
-    fun write(token: String) {
+    fun write(token: String): Boolean {
         val trimmed = token.trim()
         if (trimmed.isBlank()) {
             store.removeRecord()
-            return
+            return true
         }
         var attempt = encode(mode, trimmed)
         if (attempt.isFailure && mode == TokenStorageMode.KEYSTORE) {
@@ -92,9 +93,10 @@ internal class AuthTokenStorage(
         if (record == null) {
             attempt.exceptionOrNull()?.let { onStorageFailure("Auth token encryption failed (${mode.name})", it) }
             onStorageFailure("Auth token could not be stored in any mode", null)
-            return
+            return false
         }
         store.writeRecord(record)
+        return true
     }
 
     fun clear() = store.removeRecord()

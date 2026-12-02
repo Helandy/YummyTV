@@ -4,8 +4,9 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import su.afk.yummy.tv.core.storage.db.AppDatabase
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.storage.db.AppDatabase
 import su.afk.yummy.tv.core.storage.outbox.OutboxPendingMutationQueue
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationOutbox
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationStore
@@ -18,8 +19,8 @@ object PendingMutationStorageModule {
 
     @Provides
     @Singleton
-    internal fun providePendingMutationStore(db: AppDatabase): PendingMutationStore =
-        PendingMutationStore(db.pendingMutationDao())
+    internal fun providePendingMutationStore(db: AppDatabase, settings: YaniAccountSettingsStore): PendingMutationStore =
+        PendingMutationStore(db.pendingMutationDao(), settings.yaniUserId)
 
     @Provides
     @Singleton

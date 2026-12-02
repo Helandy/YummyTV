@@ -23,5 +23,14 @@ interface AccountRepository {
     suspend fun refreshProfile(): EditableProfile
     suspend fun unlinkAccount(provider: LinkedAccountProvider): EditableProfile
     suspend fun updateOnlineStatus(deviceHash: String)
+    suspend fun getSavedAccounts(): List<YaniAccount>
+    suspend fun selectSavedAccount(userId: Int)
+
+    /** Проверяет явный отказ сервера; отсутствие сети оставляет сессию доступной. */
+    suspend fun isSavedAccountRejected(userId: Int): Boolean
+
+    /** Удаляет сохранённый аккаунт с устройства и очищает его локальные данные. */
+    suspend fun removeSavedAccount(userId: Int)
+
     suspend fun logout()
 }

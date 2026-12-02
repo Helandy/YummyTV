@@ -135,6 +135,8 @@ internal class PlayerPlaybackProgressHandler @Inject constructor(
         )
     }
 
+    suspend fun bindAccount() = progressHandler.bindAccount()
+
     /** Выполняет сохранение прогресса просмотра. */
     suspend fun saveProgress(request: PlayerProgressSaveRequest) {
         progressHandler.saveProgress(

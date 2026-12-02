@@ -12,6 +12,7 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     api(project(":core:model"))
     implementation(project(":core:common"))
+    implementation(project(":core:preferences:api"))
     implementation(project(":feature:account:domain"))
     implementation(libs.javax.inject)
 

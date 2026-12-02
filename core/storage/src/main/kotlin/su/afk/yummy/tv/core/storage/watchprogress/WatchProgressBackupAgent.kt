@@ -28,7 +28,10 @@ class WatchProgressBackupAgent : BackupAgent() {
         try {
             val snapshot = withHistory { dao ->
                 val entries = dao.latestForBackup()
-                Snapshot(1, entries, dao.suppressionsFor(entries.map { it.animeId }.distinct()))
+                val suppressions = entries.groupBy { it.ownerId }.flatMap { (ownerId, ownedEntries) ->
+                    dao.suppressionsFor(ownedEntries.map { it.animeId }.distinct(), ownerId)
+                }
+                Snapshot(1, entries, suppressions)
             }
             file.writeText(json.encodeToString(snapshot))
             super.onFullBackup(data)
@@ -47,15 +50,20 @@ class WatchProgressBackupAgent : BackupAgent() {
             if (snapshot.version != 1 || snapshot.entries.size > 100 || snapshot.suppressions.size > 100) return
             withHistory { dao ->
                 for (entry in snapshot.entries) {
-                    val local = dao.get(entry.animeId, entry.episode)
+                    val local = dao.get(entry.animeId, entry.episode, entry.ownerId)
                     if (local == null || local.updatedAt < entry.updatedAt) dao.save(entry)
                 }
-                val ids = snapshot.entries.map { it.animeId }.toSet()
-                val local = dao.suppressionsFor(ids.toList()).associateBy { it.animeId }
-                for (entry in snapshot.suppressions) {
-                    val previous = local[entry.animeId]
-                    if (entry.animeId in ids && (previous == null || previous.suppressedAt < entry.suppressedAt)) {
-                        dao.saveSuppression(entry)
+                val idsByOwner = snapshot.entries.groupBy { it.ownerId }
+                for ((ownerId, ownedEntries) in idsByOwner) {
+                    val ids = ownedEntries.map { it.animeId }.toSet()
+                    val local = dao.suppressionsFor(ids.toList(), ownerId).associateBy { it.animeId }
+                    for (entry in snapshot.suppressions) {
+                        val previous = local[entry.animeId]
+                        if (entry.ownerId == ownerId && entry.animeId in ids &&
+                            (previous == null || previous.suppressedAt < entry.suppressedAt)
+                        ) {
+                            dao.saveSuppression(entry)
+                        }
                     }
                 }
             }
@@ -68,7 +76,7 @@ class WatchProgressBackupAgent : BackupAgent() {
 
     /** В режиме системного восстановления Android может запустить агент без Hilt Application. */
     private fun <T> withHistory(block: suspend (WatchProgressDao) -> T): T = runBlocking(Dispatchers.IO) {
-        val db = StorageModule.provideAppDatabase(this@WatchProgressBackupAgent)
+        val db = StorageModule.buildDatabase(this@WatchProgressBackupAgent)
         try {
             db.withTransaction { block(db.watchProgressDao()) }
         } finally {

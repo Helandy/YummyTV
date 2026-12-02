@@ -13,15 +13,16 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.betaUpda
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.boostyPromptDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.communityPromptDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.communityPromptFirstUseTimeMsKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.lastSeenAnnouncementIdKey
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.lastStartedVersionCodeKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.detailsSectionsHintDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.episodePushPromptShownKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.lastSeenAnnouncementIdKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.lastStartedVersionCodeKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.notificationPermissionRequestedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.onboardingToursSeenKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.previewChannelPromptAnsweredKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.supportPromptDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.supportPromptFirstInstallTimeMsKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.tvViewerPickerOnStartKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchNextEnabledKey
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,6 +32,11 @@ internal class DataStoreAppLifecycleSettingsStore @Inject constructor(
     @ApplicationContext private val context: Context,
     private val store: SettingsDataStore,
 ) : AppLifecycleSettingsStore {
+
+    override val tvViewerPickerOnStart: Flow<Boolean> = store.boolean(tvViewerPickerOnStartKey, false)
+
+    override suspend fun setTvViewerPickerOnStart(enabled: Boolean) =
+        store.setBoolean(tvViewerPickerOnStartKey, enabled)
 
     override val watchNextEnabled: Flow<Boolean> = store.boolean(watchNextEnabledKey, true)
 

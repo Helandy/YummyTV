@@ -3,13 +3,16 @@ package su.afk.yummy.tv.feature.account.mobile.view
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
+import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.presentation.R
 
 /** Шапка своего профиля: «Редактировать» и «Выйти» вверху справа поверх баннера. */
@@ -31,6 +34,14 @@ internal fun AccountMobileHeader(
         modifier = modifier,
         topExtra = topExtra,
         topActions = {
+            LocalOpenAccountChooser.current?.let { openChooser ->
+                AccountMobileHeroActionButton(
+                    icon = Icons.Default.Person,
+                    contentDescription = stringResource(R.string.account_mobile_switch_account),
+                    onClick = openChooser,
+                    modifier = Modifier.testTag("mobile_account_switch"),
+                )
+            }
             AccountMobileHeroActionButton(
                 icon = Icons.Filled.Edit,
                 contentDescription = stringResource(R.string.account_edit_profile),

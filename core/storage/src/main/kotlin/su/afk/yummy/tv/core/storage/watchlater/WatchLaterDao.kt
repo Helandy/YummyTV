@@ -9,18 +9,18 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface WatchLaterDao {
 
-    @Query("SELECT * FROM watch_later ORDER BY addedAt DESC")
-    fun observeAll(): Flow<List<WatchLaterEntry>>
+    @Query("SELECT * FROM watch_later WHERE ownerId = :ownerId ORDER BY addedAt DESC")
+    fun observeAll(ownerId: Int = 0): Flow<List<WatchLaterEntry>>
 
-    @Query("SELECT * FROM watch_later WHERE animeId = :animeId")
-    fun observeByAnimeId(animeId: Int): Flow<List<WatchLaterEntry>>
+    @Query("SELECT * FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId")
+    fun observeByAnimeId(animeId: Int, ownerId: Int = 0): Flow<List<WatchLaterEntry>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(entry: WatchLaterEntry)
 
-    @Query("DELETE FROM watch_later WHERE animeId = :animeId AND episode = :episode")
-    suspend fun delete(animeId: Int, episode: String)
+    @Query("DELETE FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId AND episode = :episode")
+    suspend fun delete(animeId: Int, episode: String, ownerId: Int = 0)
 
-    @Query("DELETE FROM watch_later WHERE animeId = :animeId")
-    suspend fun deleteByAnimeId(animeId: Int)
+    @Query("DELETE FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId")
+    suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
 }

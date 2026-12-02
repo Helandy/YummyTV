@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.core.storage.account
 
-import kotlinx.coroutines.flow.Flow
 import androidx.room.withTransaction
+import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.storage.db.AppDatabase
 
 internal class AccountStorageStore(
@@ -237,8 +237,10 @@ internal class AccountStorageStore(
             notificationsDao.deleteNotificationCounts(userId)
             userProfileDao.deleteUserProfileContentForUser(userId)
             userProfileDao.deleteUserStatsForUser(userId)
-            // Офлайн-мутации не привязаны к пользователю: после смены аккаунта они ушли бы с чужим токеном.
-            db.pendingMutationDao().deleteAll()
+            // Офлайн-мутации и локальная библиотека привязаны к владельцу: чистим вместе с аккаунтом.
+            db.pendingMutationDao().deleteAll(userId)
+            db.libraryDao().deleteByOwner(userId)
+            db.libraryDao().deleteSyncState(userId)
         }
     }
 }

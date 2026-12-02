@@ -1,25 +1,24 @@
 package su.afk.yummy.tv.feature.main
 
-import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
-import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.designsystem.components.rememberGlobalToastState
+import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogHost
+import su.afk.yummy.tv.core.designsystem.dialog.ConfirmDialogHost
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
-import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.core.designsystem.locals.LocalNowMillis
 import su.afk.yummy.tv.core.designsystem.locals.LocalPosterCardSize
-import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogHost
-import su.afk.yummy.tv.core.designsystem.dialog.ConfirmDialogHost
+import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
+import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalDecorationsEnabled
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
 import su.afk.yummy.tv.core.navigation.manager.BackStackHost
@@ -42,6 +41,8 @@ class TvMainGraph @Inject constructor(
     private val backStackHost: BackStackHost,
     private val navigationHolder: TvNavigationHolder,
 ) : MainGraph {
+
+    fun resetForAccountChange() = navManager.resetAllRoots()
 
     @Composable
     override fun MainGraph() {

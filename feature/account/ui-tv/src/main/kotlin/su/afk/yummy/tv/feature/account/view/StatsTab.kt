@@ -37,9 +37,9 @@ import su.afk.yummy.tv.domain.account.model.ratingsByValue
 import su.afk.yummy.tv.domain.account.model.topGenres
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
+import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 
 @Composable
 internal fun StatsTab(
@@ -47,6 +47,7 @@ internal fun StatsTab(
     onEvent: (AccountState.Event) -> Unit,
     selectedTabFocusRequester: FocusRequester? = null,
     onStatsContentFocusChanged: (Boolean) -> Unit = {},
+    onHeaderFocusChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val stats = state.stats
@@ -96,22 +97,18 @@ internal fun StatsTab(
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.key) {
                     Key.DirectionLeft -> {
-                        if (isProfileOverviewFocused) return@onPreviewKeyEvent false
+                        if (isProfileOverviewFocused || isHeaderFocused) return@onPreviewKeyEvent false
                         requestMainMenuFocus()
                     }
 
                     Key.DirectionRight -> {
-                        if (isProfileOverviewFocused) return@onPreviewKeyEvent false
+                        if (isProfileOverviewFocused || isHeaderFocused) return@onPreviewKeyEvent false
                         onEvent(AccountState.Event.TabSelected(AccountState.AccountTab.NOTIFICATIONS))
                         true
                     }
 
                     Key.DirectionDown -> {
-                        // С шапки («Выйти») вниз — на выбранный таб, а не в карточки статистики.
-                        if (isHeaderFocused) {
-                            scope.launch { requestFocusUntilTimeout(statsTabFocusRequester) }
-                            return@onPreviewKeyEvent true
-                        }
+                        if (isHeaderFocused) return@onPreviewKeyEvent false
                         if (profileSummary != null && !isProfileOverviewFocused) {
                             requestProfileOverviewFocus()
                             return@onPreviewKeyEvent true
@@ -132,7 +129,10 @@ internal fun StatsTab(
     ) {
         item {
             Box(
-                modifier = Modifier.onFocusChanged { isHeaderFocused = it.hasFocus },
+                modifier = Modifier.onFocusChanged {
+                    isHeaderFocused = it.hasFocus
+                    onHeaderFocusChanged(it.hasFocus)
+                },
             ) {
                 AccountHeader(
                     state = state,

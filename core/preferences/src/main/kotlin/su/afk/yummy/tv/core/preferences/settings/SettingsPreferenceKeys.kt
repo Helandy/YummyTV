@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.core.preferences.settings
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -30,6 +31,7 @@ internal object SettingsPreferenceKeys {
     /** Улучшение видео не отключается автоматически из-за дропа кадров. */
     val keepVideoEnhancementOnFrameDropsKey =
         booleanPreferencesKey("keep_video_enhancement_on_frame_drops")
+    val tvViewerPickerOnStartKey = booleanPreferencesKey("tv_viewer_picker_on_start")
     val watchNextEnabledKey = booleanPreferencesKey("watch_next_enabled")
     val betaUpdatesEnabledKey = booleanPreferencesKey("beta_updates_enabled")
     val appLogRecordingEnabledKey = booleanPreferencesKey("app_log_recording_enabled")
@@ -166,3 +168,6 @@ internal object SettingsPreferenceKeys {
     val torrentSortKey = stringPreferencesKey("torrent_sort")
     val torrentSortReversedKey = booleanPreferencesKey("torrent_sort_reversed")
 }
+
+internal fun Preferences.Key<Set<String>>.forAccountOwner(ownerId: Int): Preferences.Key<Set<String>> =
+    if (ownerId <= 0) this else stringSetPreferencesKey("${name}_user_$ownerId")

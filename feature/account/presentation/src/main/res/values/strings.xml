@@ -282,4 +282,22 @@
     <string name="user_profile_last_seen_female">Last seen %1$s</string>
     <string name="user_profile_last_seen_unknown">Last seen %1$s</string>
     <string name="user_profile_lists_hidden">This user has hidden their lists</string>
+    <string name="account_choose_viewer">Who’s watching?</string>
+    <string name="account_switch_viewer">Switch viewer</string>
+    <string name="account_switch_viewer_hint">Choose or add a YummyAnime account</string>
+    <string name="account_add_viewer">Add account</string>
+    <string name="account_switch_failed">Could not load or switch accounts</string>
+    <string name="account_switch_retry">Try again</string>
+    <string name="account_reauthenticate_viewer">Sign in again as %1$s</string>
+    <string name="account_mobile_switch_account">Switch account</string>
+    <string name="account_tv_startup_picker_hint">To choose a viewer when the app starts, turn on “Show viewer picker when TV app starts” in Settings → General.</string>
+    <string name="account_continue_as_guest">Continue without account</string>
+    <string name="account_remove_viewer">Remove account</string>
+    <string name="account_remove_viewer_confirm_title">Remove account?</string>
+    <string name="account_remove_viewer_confirm_message">Account %1$s and its local data will be removed from this device.</string>
+    <string name="account_remove_viewer_confirm_action">Remove</string>
+    <string name="account_remove_viewer_cancel">Cancel</string>
+    <string name="account_manage_viewers">Manage accounts</string>
+    <string name="account_manage_viewers_done">Done</string>
+    <string name="account_active_viewer_badge">Current</string>
 </resources>

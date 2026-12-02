@@ -21,7 +21,7 @@ internal class AnimeStorageStore(private val dao: AnimeStorageDao) : AnimeStorag
     }
 
     override suspend fun expireAllVideos() {
-        dao.expireAllVideos()
+        dao.expireVideosForAccountChange()
     }
 
     override suspend fun expireAllDetails() {

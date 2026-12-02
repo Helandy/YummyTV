@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.main.mobile
 
-import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
-import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,24 +13,25 @@ import su.afk.yummy.tv.core.designsystem.components.rememberGlobalToastState
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogHost
 import su.afk.yummy.tv.core.designsystem.dialog.ConfirmDialogHost
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
-import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryUserRatings
 import su.afk.yummy.tv.core.designsystem.locals.LocalNowMillis
 import su.afk.yummy.tv.core.designsystem.locals.LocalPosterCardSize
+import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileBottomBarUpFocusRequester
+import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.onboarding.LocalOnboardingController
 import su.afk.yummy.tv.core.designsystem.onboarding.OnboardingSpotlightOverlay
 import su.afk.yummy.tv.core.designsystem.onboarding.OnboardingTourEffect
 import su.afk.yummy.tv.core.designsystem.onboarding.rememberOnboardingController
 import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalDecorationsEnabled
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
 import su.afk.yummy.tv.core.navigation.manager.BackStackHost
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.navigation.scene.FullscreenDestination
-import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.main.MainState
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.api.MainGraph
@@ -42,8 +41,9 @@ import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.mobileNavTransitionSpec
 import su.afk.yummy.tv.feature.main.mobile.navigation.rememberMobileListDetailSceneStrategy
 import su.afk.yummy.tv.feature.main.mobile.utils.mobileMainTourSteps
-import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.main.mobile.view.MobileMainScaffold
+import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
+import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -56,8 +56,13 @@ class MobileMainGraph @Inject internal constructor(
     private val navigationHolder: MobileNavigationHolder,
 ) : MainGraph {
 
+    fun resetForAccountChange() = navManager.resetAllRoots()
+
     @Composable
-    override fun MainGraph() {
+    override fun MainGraph() = MainGraph(overlay = {})
+
+    @Composable
+    fun MainGraph(overlay: @Composable () -> Unit) {
         val viewModel: MainViewModel = hiltViewModel()
         val currentDestination = navManager.backStack.lastOrNull()
         val atTabRoot = navManager.appBackStack.isEmpty() && navManager.backStack.size <= 1
@@ -149,6 +154,7 @@ class MobileMainGraph @Inject internal constructor(
                 }
                 // Поверх всего окна, включая нижний бар: вырез подсвечивает вкладки.
                 OnboardingSpotlightOverlay(controller = onboarding)
+                overlay()
             }
         }
     }

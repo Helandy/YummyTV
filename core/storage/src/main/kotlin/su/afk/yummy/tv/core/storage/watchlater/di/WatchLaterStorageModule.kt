@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.db.AppDatabase
 import su.afk.yummy.tv.core.storage.watchlater.WatchLaterStorage
 import su.afk.yummy.tv.core.storage.watchlater.WatchLaterStore
@@ -15,8 +16,8 @@ object WatchLaterStorageModule {
 
     @Provides
     @Singleton
-    internal fun provideWatchLaterStore(db: AppDatabase): WatchLaterStore =
-        WatchLaterStore(db.watchLaterDao())
+    internal fun provideWatchLaterStore(db: AppDatabase, settings: YaniAccountSettingsStore): WatchLaterStore =
+        WatchLaterStore(db.watchLaterDao(), settings.yaniUserId)
 
     @Provides
     @Singleton

@@ -13,7 +13,7 @@ import androidx.room.Index
  */
 @Entity(
     tableName = "watch_later",
-    primaryKeys = ["animeId", "episode"],
+    primaryKeys = ["ownerId", "animeId", "episode"],
     indices = [
         Index(value = ["addedAt"], name = "index_watch_later_addedAt"),
     ],
@@ -25,4 +25,5 @@ data class WatchLaterEntry(
     val posterUrl: String = "",
     val screenshotUrl: String = "",
     val addedAt: Long = System.currentTimeMillis(),
+    val ownerId: Int = 0,
 )

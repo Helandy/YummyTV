@@ -18,7 +18,7 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_detail_titles
         WHERE animeId = :animeId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getOtherTitles(animeId: Int, language: String): List<AnimeDetailTitleEntry>
 
@@ -27,7 +27,7 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_detail_named_items
         WHERE animeId = :animeId AND language = :language AND kind = :kind
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getNamedItems(
         animeId: Int,
@@ -40,11 +40,11 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_viewing_order
         WHERE animeId = :animeId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getViewingOrder(
         animeId: Int,
-        language: String
+        language: String,
     ): List<AnimeViewingOrderEntry>
 
     @Query(
@@ -52,7 +52,7 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_screenshots
         WHERE animeId = :animeId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getScreenshots(animeId: Int, language: String): List<AnimeScreenshotEntry>
 
@@ -64,7 +64,7 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_videos
         WHERE animeId = :animeId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getVideoEntries(animeId: Int, language: String): List<AnimeVideoEntry>
 
@@ -74,7 +74,7 @@ abstract class AnimeStorageDao {
         SELECT v.* FROM anime_videos v
         JOIN anime_video_caches c ON c.animeId = v.animeId AND c.language = v.language
         WHERE v.language = :language AND c.cachedAt > 0 AND v.watchedDateSeconds IS NOT NULL
-        """
+        """,
     )
     abstract fun observeWatchedVideoEntries(language: String): Flow<List<AnimeVideoEntry>>
 
@@ -84,7 +84,7 @@ abstract class AnimeStorageDao {
         SELECT DISTINCT v.animeId AS animeId, v.episode AS episode FROM anime_videos v
         JOIN anime_video_caches c ON c.animeId = v.animeId AND c.language = v.language
         WHERE v.language = :language AND c.cachedAt > 0
-        """
+        """,
     )
     abstract fun observeEpisodeRefs(language: String): Flow<List<AnimeEpisodeRef>>
 
@@ -93,7 +93,7 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_recommendation_caches
         WHERE animeId = :animeId AND language = :language AND fromAi = :fromAi
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getRecommendationCacheEntry(
         animeId: Int,
@@ -106,7 +106,7 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_recommendations
         WHERE animeId = :animeId AND language = :language AND fromAi = :fromAi
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getRecommendationEntries(
         animeId: Int,
@@ -117,7 +117,7 @@ abstract class AnimeStorageDao {
     @Query("SELECT * FROM anime_trailer_caches WHERE animeId = :animeId AND language = :language LIMIT 1")
     abstract suspend fun getTrailerCacheEntry(
         animeId: Int,
-        language: String
+        language: String,
     ): AnimeTrailerCacheEntry?
 
     @Query(
@@ -125,7 +125,7 @@ abstract class AnimeStorageDao {
         SELECT * FROM anime_trailers
         WHERE animeId = :animeId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getTrailerEntries(animeId: Int, language: String): List<AnimeTrailerEntry>
 
@@ -168,8 +168,17 @@ abstract class AnimeStorageDao {
     @Query("UPDATE anime_details SET cachedAt = 0")
     abstract suspend fun expireAllDetails()
 
+    @Transaction
+    open suspend fun expireVideosForAccountChange() {
+        clearCachedVideoUserState()
+        expireAllVideos()
+    }
+
     @Query("UPDATE anime_video_caches SET cachedAt = 0")
     abstract suspend fun expireAllVideos()
+
+    @Query("UPDATE anime_videos SET watchedEndTimeSeconds = NULL, watchedDateSeconds = NULL, subscribed = 0")
+    abstract suspend fun clearCachedVideoUserState()
 
     @Query("DELETE FROM anime_detail_titles WHERE animeId = :animeId AND language = :language")
     abstract suspend fun deleteOtherTitles(animeId: Int, language: String)
@@ -193,7 +202,7 @@ abstract class AnimeStorageDao {
         """
         DELETE FROM anime_recommendation_caches
         WHERE animeId = :animeId AND language = :language AND fromAi = :fromAi
-        """
+        """,
     )
     abstract suspend fun deleteRecommendationCache(animeId: Int, language: String, fromAi: Boolean)
 
@@ -201,7 +210,7 @@ abstract class AnimeStorageDao {
         """
         DELETE FROM anime_recommendations
         WHERE animeId = :animeId AND language = :language AND fromAi = :fromAi
-        """
+        """,
     )
     abstract suspend fun deleteRecommendations(animeId: Int, language: String, fromAi: Boolean)
 

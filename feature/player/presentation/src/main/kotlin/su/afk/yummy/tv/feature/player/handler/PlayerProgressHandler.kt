@@ -3,11 +3,15 @@ package su.afk.yummy.tv.feature.player.handler
 import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.isMeaningfulProgress
 import su.afk.yummy.tv.core.model.anime.isWatchedProgress
 import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
+import su.afk.yummy.tv.core.preferences.api.AccountDataOwner
+import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.account.usecase.SaveVideoWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.SaveContinueTargetUseCase
@@ -48,6 +52,17 @@ internal class PlayerProgressHandler @Inject constructor(
      * поэтому состояние синхронизации ниже трогается только под этим замком.
      */
     private val syncMutex = Mutex()
+
+    @Volatile
+    private var playbackOwner: Int? = null
+
+    suspend fun bindAccount() {
+        playbackOwner = settingsStore.yaniUserId.first()
+    }
+
+    private suspend fun ownerId(): Int = playbackOwner ?: settingsStore.yaniUserId.first().also {
+        playbackOwner = it
+    }
     private val completedRemoteVideoIds = mutableSetOf<Int>()
     private val completionAttemptedVideoIds = mutableSetOf<Int>()
     private val lastRemoteSyncAttemptAt = mutableMapOf<Int, Long>()
@@ -89,26 +104,39 @@ internal class PlayerProgressHandler @Inject constructor(
         leaving: Boolean = false,
     ) {
         if (snapshot.durationMs <= 0) return
-        val savedSnapshot = snapshot.withFullTimingIfWatched()
+        val owner = ownerId()
+        withContext(AccountDataOwner(owner)) {
+            val savedSnapshot = snapshot.withFullTimingIfWatched()
 
-        if (context.animeId > 0 && savedSnapshot.episode.isNotBlank()) {
-            saveWatchProgress(
-                animeId = context.animeId,
-                episode = savedSnapshot.episode,
-                videoId = savedSnapshot.videoId,
-                episodeUrl = savedSnapshot.episodeUrl,
-                positionMs = savedSnapshot.positionMs,
-                durationMs = savedSnapshot.durationMs,
-                animeTitle = context.animeTitle,
-                posterUrl = context.posterUrl,
-                playerName = savedSnapshot.playerName,
-                dubbing = savedSnapshot.dubbing,
-                screenshotUrl = savedSnapshot.screenshotUrl,
-            )
+            if (context.animeId > 0 && savedSnapshot.episode.isNotBlank()) {
+                saveWatchProgress(
+                    animeId = context.animeId,
+                    episode = savedSnapshot.episode,
+                    videoId = savedSnapshot.videoId,
+                    episodeUrl = savedSnapshot.episodeUrl,
+                    positionMs = savedSnapshot.positionMs,
+                    durationMs = savedSnapshot.durationMs,
+                    animeTitle = context.animeTitle,
+                    posterUrl = context.posterUrl,
+                    playerName = savedSnapshot.playerName,
+                    dubbing = savedSnapshot.dubbing,
+                    screenshotUrl = savedSnapshot.screenshotUrl,
+                )
+            }
+
+            AccountSessionLock.mutex.withLock {
+                val stillActive = settingsStore.yaniUserId.first() == owner
+                if (stillActive) flushPreviousVideoIfSwitched(remoteVideoId)
+                if (owner > 0) {
+                    syncRemoteProgress(
+                        savedSnapshot,
+                        remoteVideoId,
+                        force = forceRemoteSync || leaving || !stillActive,
+                        durable = leaving || !stillActive,
+                    )
+                }
+            }
         }
-
-        flushPreviousVideoIfSwitched(remoteVideoId)
-        syncRemoteProgress(savedSnapshot, remoteVideoId, force = forceRemoteSync || leaving, durable = leaving)
     }
 
     /**
@@ -127,7 +155,7 @@ internal class PlayerProgressHandler @Inject constructor(
     suspend fun saveContinueTarget(
         context: PlayerProgressContext,
         snapshot: PlayerProgressSnapshot,
-    ) {
+    ) = withContext(AccountDataOwner(ownerId())) {
         saveContinueTargetUseCase(
             animeId = context.animeId,
             episode = snapshot.episode,
@@ -141,9 +169,10 @@ internal class PlayerProgressHandler @Inject constructor(
         )
     }
 
-    suspend fun suppressContinueWatchingDisplay(context: PlayerProgressContext) {
-        suppressContinueWatchingDisplayUseCase(context.animeId)
-    }
+    suspend fun suppressContinueWatchingDisplay(context: PlayerProgressContext) =
+        withContext(AccountDataOwner(ownerId())) {
+            suppressContinueWatchingDisplayUseCase(context.animeId)
+        }
 
     suspend fun shouldSuggestNextEpisodeOnWatched(): Boolean =
         settingsStore.suggestNextEpisodeOnWatched.first()
@@ -163,7 +192,6 @@ internal class PlayerProgressHandler @Inject constructor(
         if (!isMeaningfulProgress(snapshot.positionMs, snapshot.durationMs)) {
             return
         }
-        if (settingsStore.yaniUserId.first() <= 0) return
 
         // Плановая отправка не встаёт в очередь за идущей: следующий тик пришлёт дельту. Финальная
         // (уход с экрана) дожидается, иначе накопленные секунды потерялись бы вместе с VM.

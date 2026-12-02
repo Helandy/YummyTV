@@ -7,10 +7,12 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.outbox.MarkWatchedPayload
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationEntry
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationOutbox
@@ -28,12 +30,14 @@ import java.io.IOException
 
 class PendingMutationFlushRunnerTest : BaseUnitTest() {
 
+    private val activeUserId = MutableStateFlow(42)
     private val outbox: PendingMutationOutbox = mockk(relaxed = true)
     private val saveVideoWatchProgress: SaveVideoWatchProgressUseCase = mockk()
     private val removeAnimeList: RemoveAnimeListUseCase = mockk()
 
     private fun runner() = PendingMutationFlushRunner(
         outbox = outbox,
+        settings = mockk<YaniAccountSettingsStore> { every { yaniUserId } returns activeUserId },
         saveVideoWatchProgress = saveVideoWatchProgress,
         removeWatchedVideos = mockk<RemoveWatchedVideosUseCase>(),
         setAnimeList = mockk<SetAnimeListUseCase>(),
@@ -45,11 +49,33 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
     )
 
     private fun removeList(id: Long, attempts: Int = 0) =
-        PendingMutationEntry(id, PendingMutationTypes.REMOVE_LIST, "1", attemptCount = attempts)
+        PendingMutationEntry(id, PendingMutationTypes.REMOVE_LIST, "1", attemptCount = attempts, ownerId = 42)
 
     private fun responseError(code: Int): ResponseException {
         val response = mockk<HttpResponse> { every { status } returns HttpStatusCode.fromValue(code) }
         return ResponseException(response, "body")
+    }
+
+    @Test
+    fun `очередь другого аккаунта не отправляется и не удаляется`() = runTest {
+        coEvery { outbox.pending() } returns listOf(removeList(1).copy(ownerId = 99))
+
+        assertTrue(runner().flush())
+
+        coVerify(exactly = 0) { removeAnimeList(any()) }
+        coVerify(exactly = 0) { outbox.remove(any()) }
+    }
+
+    @Test
+    fun `смена аккаунта между запросами оставляет остальные записи прежнему владельцу`() = runTest {
+        coEvery { outbox.pending() } returns listOf(removeList(1), removeList(2))
+        coEvery { removeAnimeList(1) } returns Unit
+        coEvery { outbox.remove(1) } answers { activeUserId.value = 99 }
+
+        assertTrue(runner().flush())
+
+        coVerify(exactly = 1) { removeAnimeList(1) }
+        coVerify(exactly = 0) { outbox.remove(2) }
     }
 
     @Test
@@ -110,7 +136,7 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
     fun `секунды просмотра уходят вместе с позицией`() = runTest {
         val payload = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1_400, times = listOf(1, 2, 3, 50))
         coEvery { outbox.pending() } returns listOf(
-            PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, payload.encode()),
+            PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, payload.encode(), ownerId = 42),
         )
         coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns true
 

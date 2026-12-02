@@ -64,6 +64,7 @@ class SettingsState {
         val preferredVideoQuality: PreferredVideoQuality = PreferredVideoQuality.BEST,
         val adaptiveVideoQualityEnabled: Boolean = false,
         val isPreviewChannelBrowsable: Boolean = false,
+        val tvViewerPickerOnStart: Boolean = false,
         val watchNextEnabled: Boolean = true,
         val autoSkipOpeningsEndings: Boolean = false,
         val autoSkipDelaySeconds: Int = 5,
@@ -208,6 +209,7 @@ class SettingsState {
         data object RequestPreviewChannelBrowsable : Event
 
         /** Пользователь переключил публикацию в Watch Next. */
+        data object TvViewerPickerOnStartToggled : Event
         data object WatchNextToggled : Event
 
         /** Пользователь переключил автопропуск опенингов и эндингов. */

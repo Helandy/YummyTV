@@ -2,18 +2,18 @@ package su.afk.yummy.tv.core.storage.library
 
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 
 const val FAVORITE_ONLY_LIST_ID = -1
 
 @Entity(
     tableName = "library",
+    primaryKeys = ["ownerId", "animeId"],
     indices = [
         Index(value = ["addedAt"], name = "index_library_addedAt"),
     ],
 )
 data class LibraryEntry(
-    @PrimaryKey val animeId: Int,
+    val animeId: Int,
     val title: String,
     val posterSmallUrl: String? = null,
     val posterMediumUrl: String? = null,
@@ -36,6 +36,7 @@ data class LibraryEntry(
     val kind: String? = null,
     /** Статус выхода, слаг [su.afk.yummy.tv.core.model.anime.AnimeReleaseStatus]. */
     val releaseStatus: String? = null,
+    val ownerId: Int = 0,
 )
 
 data class LibraryPoster(

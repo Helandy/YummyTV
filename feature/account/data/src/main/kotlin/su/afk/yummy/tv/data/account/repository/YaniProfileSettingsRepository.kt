@@ -1,7 +1,9 @@
 package su.afk.yummy.tv.data.account.repository
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
 import su.afk.yummy.tv.data.account.dto.profile.YaniProfileHideBodyDto
@@ -46,7 +48,7 @@ class YaniProfileSettingsRepository(
                         tg = update.notifyTelegram,
                         vk = update.notifyVk,
                     ),
-                )
+                ),
             )
             accountRepository.refreshProfile()
         }
@@ -73,9 +75,11 @@ class YaniProfileSettingsRepository(
 
     override suspend fun changePassword(oldPassword: String, newPassword: String) =
         withContext(Dispatchers.IO) {
-            val token = api.changePassword(oldPassword, newPassword)
-            authPreferences.setRefreshToken(token)
-            authTokenBackup.save(token)
+            AccountSessionLock.mutex.withLock {
+                val token = api.changePassword(oldPassword, newPassword)
+                authPreferences.setRefreshToken(token)
+                authTokenBackup.save(token)
+            }
         }
 
     override suspend fun requestPasswordReset(email: String, captchaResponse: String?) =

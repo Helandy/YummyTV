@@ -9,25 +9,25 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface WatchProgressDao {
 
-    @Query("SELECT * FROM watch_progress WHERE animeId = :animeId AND episode = :episode")
-    suspend fun get(animeId: Int, episode: String): WatchProgressEntry?
+    @Query("SELECT * FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId AND episode = :episode")
+    suspend fun get(animeId: Int, episode: String, ownerId: Int = 0): WatchProgressEntry?
 
-    @Query("SELECT * FROM watch_progress ORDER BY updatedAt DESC, animeId, episode LIMIT 100")
+    @Query("SELECT * FROM watch_progress ORDER BY updatedAt DESC, ownerId, animeId, episode LIMIT 100")
     suspend fun latestForBackup(): List<WatchProgressEntry>
 
-    @Query("SELECT * FROM continue_watching_suppressions WHERE animeId IN (:animeIds)")
-    suspend fun suppressionsFor(animeIds: List<Int>): List<ContinueWatchingSuppressionEntry>
+    @Query("SELECT * FROM continue_watching_suppressions WHERE ownerId = :ownerId AND animeId IN (:animeIds)")
+    suspend fun suppressionsFor(animeIds: List<Int>, ownerId: Int = 0): List<ContinueWatchingSuppressionEntry>
 
-    @Query("SELECT * FROM watch_progress")
-    fun observeAll(): Flow<List<WatchProgressEntry>>
+    @Query("SELECT * FROM watch_progress WHERE ownerId = :ownerId")
+    fun observeAll(ownerId: Int = 0): Flow<List<WatchProgressEntry>>
 
-    @Query("SELECT * FROM watch_progress WHERE animeId = :animeId")
-    fun observeByAnimeId(animeId: Int): Flow<List<WatchProgressEntry>>
+    @Query("SELECT * FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId")
+    fun observeByAnimeId(animeId: Int, ownerId: Int = 0): Flow<List<WatchProgressEntry>>
 
     @Query(
         """
         SELECT * FROM watch_progress
-        WHERE animeId > 0
+        WHERE ownerId = :ownerId AND animeId > 0
             AND (
                 (
                     durationMs > 0
@@ -51,20 +51,21 @@ interface WatchProgressDao {
             )
             AND NOT EXISTS (
                 SELECT 1 FROM continue_watching_suppressions AS suppressed
-                WHERE suppressed.animeId = watch_progress.animeId
+                WHERE suppressed.ownerId = :ownerId AND suppressed.animeId = watch_progress.animeId
                     AND suppressed.suppressedAt >= watch_progress.updatedAt
             )
         ORDER BY updatedAt DESC
-        """
+        """,
     )
     fun observeContinueWatching(
         minPositionMs: Long,
+        ownerId: Int = 0,
     ): Flow<List<WatchProgressEntry>>
 
     @Query(
         """
         SELECT * FROM watch_progress
-        WHERE animeId > 0
+        WHERE ownerId = :ownerId AND animeId > 0
             AND (
                 (
                     durationMs > 0
@@ -88,30 +89,31 @@ interface WatchProgressDao {
             )
             AND NOT EXISTS (
                 SELECT 1 FROM continue_watching_suppressions AS suppressed
-                WHERE suppressed.animeId = watch_progress.animeId
+                WHERE suppressed.ownerId = :ownerId AND suppressed.animeId = watch_progress.animeId
                     AND suppressed.suppressedAt >= watch_progress.updatedAt
             )
         ORDER BY updatedAt DESC
-        """
+        """,
     )
     suspend fun continueWatching(
         minPositionMs: Long,
+        ownerId: Int = 0,
     ): List<WatchProgressEntry>
 
     @Query(
         """
         SELECT progress.* FROM watch_progress AS progress
-        WHERE progress.videoId > 0
+        WHERE progress.ownerId = :ownerId AND progress.videoId > 0
             AND progress.durationMs > 0
             AND progress.positionMs >= :minPositionMs
             AND NOT EXISTS (
                 SELECT 1 FROM continue_watching_suppressions AS suppressed
-                WHERE suppressed.animeId = progress.animeId
+                WHERE suppressed.ownerId = :ownerId AND suppressed.animeId = progress.animeId
                     AND suppressed.suppressedAt >= progress.updatedAt
             )
             AND NOT EXISTS (
                 SELECT 1 FROM watch_progress AS other
-                WHERE other.videoId = progress.videoId
+                WHERE other.ownerId = :ownerId AND other.videoId = progress.videoId
                     AND other.videoId > 0
                     AND other.durationMs > 0
                     AND other.positionMs >= :minPositionMs
@@ -131,22 +133,23 @@ interface WatchProgressDao {
             )
         ORDER BY progress.updatedAt DESC
         LIMIT :limit
-        """
+        """,
     )
     suspend fun latestMeaningfulVideoProgress(
         minPositionMs: Long,
         limit: Int,
+        ownerId: Int = 0,
     ): List<WatchProgressEntry>
 
     @Query(
         """
         SELECT progress.* FROM watch_progress AS progress
-        WHERE progress.videoId > 0
+        WHERE progress.ownerId = :ownerId AND progress.videoId > 0
             AND progress.durationMs > 0
             AND progress.positionMs >= :minPositionMs
             AND NOT EXISTS (
                 SELECT 1 FROM watch_progress AS other
-                WHERE other.videoId = progress.videoId
+                WHERE other.ownerId = :ownerId AND other.videoId = progress.videoId
                     AND other.videoId > 0
                     AND other.durationMs > 0
                     AND other.positionMs >= :minPositionMs
@@ -165,10 +168,11 @@ interface WatchProgressDao {
                     )
             )
         ORDER BY progress.updatedAt DESC
-        """
+        """,
     )
     suspend fun allMeaningfulVideoProgress(
         minPositionMs: Long,
+        ownerId: Int = 0,
     ): List<WatchProgressEntry>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -177,33 +181,34 @@ interface WatchProgressDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveSuppression(entry: ContinueWatchingSuppressionEntry)
 
-    @Query("SELECT animeId FROM continue_watching_suppressions")
-    suspend fun suppressedAnimeIds(): List<Int>
+    @Query("SELECT animeId FROM continue_watching_suppressions WHERE ownerId = :ownerId")
+    suspend fun suppressedAnimeIds(ownerId: Int = 0): List<Int>
 
-    @Query("SELECT * FROM continue_watching_suppressions")
-    suspend fun suppressions(): List<ContinueWatchingSuppressionEntry>
+    @Query("SELECT * FROM continue_watching_suppressions WHERE ownerId = :ownerId")
+    suspend fun suppressions(ownerId: Int = 0): List<ContinueWatchingSuppressionEntry>
 
-    @Query("SELECT * FROM continue_watching_suppressions")
-    fun observeSuppressions(): Flow<List<ContinueWatchingSuppressionEntry>>
+    @Query("SELECT * FROM continue_watching_suppressions WHERE ownerId = :ownerId")
+    fun observeSuppressions(ownerId: Int = 0): Flow<List<ContinueWatchingSuppressionEntry>>
 
     @Query(
         """
         SELECT * FROM watch_progress
-        WHERE animeId > 0
+        WHERE ownerId = :ownerId AND animeId > 0
             AND durationMs > 0
             AND positionMs >= :minPositionMs
-        """
+        """,
     )
     suspend fun watchedProgress(
         minPositionMs: Long,
+        ownerId: Int = 0,
     ): List<WatchProgressEntry>
 
-    @Query("DELETE FROM continue_watching_suppressions WHERE animeId = :animeId")
-    suspend fun deleteSuppression(animeId: Int)
+    @Query("DELETE FROM continue_watching_suppressions WHERE ownerId = :ownerId AND animeId = :animeId")
+    suspend fun deleteSuppression(animeId: Int, ownerId: Int = 0)
 
-    @Query("DELETE FROM watch_progress WHERE animeId = :animeId AND episode = :episode")
-    suspend fun delete(animeId: Int, episode: String)
+    @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId AND episode = :episode")
+    suspend fun delete(animeId: Int, episode: String, ownerId: Int = 0)
 
-    @Query("DELETE FROM watch_progress WHERE animeId = :animeId")
-    suspend fun deleteByAnimeId(animeId: Int)
+    @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId")
+    suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
 }

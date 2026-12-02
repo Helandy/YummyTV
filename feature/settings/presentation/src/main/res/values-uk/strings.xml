@@ -391,4 +391,5 @@
     <string name="settings_mobile_navigation_bar_title">Нижня панель</string>
     <string name="settings_mobile_navigation_bar_standard">Стандартна</string>
     <string name="settings_mobile_navigation_bar_floating">Плавуча</string>
+    <string name="settings_tv_viewer_picker_on_start">Показувати вибір глядача під час запуску ТВ</string>
 </resources>

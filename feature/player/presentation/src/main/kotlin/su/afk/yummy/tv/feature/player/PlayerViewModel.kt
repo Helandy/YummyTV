@@ -211,6 +211,7 @@ class PlayerViewModel @AssistedInject internal constructor(
     override fun createInitialState() = destinationStateMapper.toState(dest)
 
     init {
+        viewModelScope.launch { playbackProgressHandler.bindAccount() }
         analytics.eventScreenOpened(dest.animeId, dest.animeTitle)
         observeArtwork()
         observeConnectivityRestore()

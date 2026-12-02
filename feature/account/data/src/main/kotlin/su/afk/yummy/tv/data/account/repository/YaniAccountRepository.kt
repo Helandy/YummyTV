@@ -2,17 +2,21 @@ package su.afk.yummy.tv.data.account.repository
 
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
+import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
+import su.afk.yummy.tv.core.preferences.api.SavedYaniSessions
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.storage.account.ACCOUNT_PROFILE_KEY_CURRENT
@@ -29,6 +33,7 @@ import su.afk.yummy.tv.data.account.mapper.toEditableProfile
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
 import su.afk.yummy.tv.data.account.network.YaniAccountException
 import su.afk.yummy.tv.data.account.network.YaniCaptchaRequiredException
+import su.afk.yummy.tv.data.account.storage.mapper.toMigratedProfileEntry
 import su.afk.yummy.tv.data.account.storage.mapper.toProfileEntry
 import su.afk.yummy.tv.domain.account.model.AccountCaptchaRequiredException
 import su.afk.yummy.tv.domain.account.model.AccountSession
@@ -73,33 +78,119 @@ class YaniAccountRepository(
         signInWithTokenInternal(token)
     }
 
-    /**
-     * Вход атомарен. Токен — единственный носитель [AccountSession.isAuthorized], поэтому он
-     * пишется первым: иначе отказ на записи профиля или настроек оставлял приложение
-     * полувошедшим (запросы уже авторизованы, а экран входа крутится по кругу). Любая ошибка
-     * после записи токена откатывает сессию целиком.
-     */
+    /** Проверяет новый токен до смены выбранного пользователя. */
     private suspend fun signInWithTokenInternal(token: String): YaniAccount {
-        if (token.isBlank()) error("Empty access token")
-        val profileDto = api.getProfile(token)
-        yaniAuthPreferences.setRefreshToken(token)
-        return try {
-            val savedProfile = saveProfileAfterSignIn(profileDto)
-            // Порядок важен: чистка сравнивает прошлый userId, который затрёт setYaniAccount.
-            clearPreviousDocumentCacheAfterSignIn(savedProfile.id)
-            settingsStore.setYaniAccount(
-                savedProfile.id,
-                savedProfile.nickname,
-                savedProfile.avatarUrl,
-            )
-            authTokenBackup.save(token)
-            savedProfile
-        } catch (error: Throwable) {
-            currentCoroutineContext().ensureActive()
-            rollbackSignIn()
-            throw error
+        require(token.isNotBlank())
+        val profile = api.getProfile(token)
+        require(profile.id > 0)
+        return AccountSessionLock.mutex.withLock { saveSignIn(profile, token) }
+    }
+
+    private suspend fun saveSignIn(profile: YaniProfileDto, token: String): YaniAccount {
+        val previous = readOrMigrateSessions()
+        val account = saveProfileAfterSignIn(profile)
+        activate(previous, SavedYaniSessions(account.id, previous.tokensByUserId + (account.id to token)), account)
+        runSuspendCatching { authTokenBackup.save(token) }
+        return account
+    }
+
+    override suspend fun getSavedAccounts(): List<YaniAccount> = withContext(Dispatchers.IO) {
+        AccountSessionLock.mutex.withLock {
+            val sessions = readOrMigrateSessions()
+            reconcileSettings(sessions)
+            sessions.tokensByUserId.keys.map { accountFor(it) }
         }
     }
+
+    override suspend fun selectSavedAccount(userId: Int) = withContext(Dispatchers.IO) {
+        AccountSessionLock.mutex.withLock {
+            val sessions = readOrMigrateSessions()
+            require(userId in sessions.tokensByUserId)
+            if (sessions.activeUserId != userId) {
+                activate(sessions, SavedYaniSessions(userId, sessions.tokensByUserId), accountFor(userId))
+                runSuspendCatching { authTokenBackup.save(sessions.tokensByUserId.getValue(userId)) }
+            }
+        }
+    }
+
+    override suspend fun isSavedAccountRejected(userId: Int): Boolean = withContext(Dispatchers.IO) {
+        val token = yaniAuthPreferences.readSavedSessions()?.tokensByUserId?.get(userId)
+            ?: return@withContext false
+        withTimeoutOrNull(SESSION_CHECK_TIMEOUT_MS) {
+            runSuspendCatching { api.getProfile(token) }
+                .exceptionOrNull()
+                ?.let { it is ClientRequestException && it.response.status.value in REJECTED_TOKEN_STATUSES }
+                ?: false
+        } ?: false
+    }
+
+    /** Первая запись реестра наследует только известного владельца текущего токена. */
+    private suspend fun readOrMigrateSessions(): SavedYaniSessions {
+        yaniAuthPreferences.readSavedSessions()?.let { return it }
+        val id = settingsStore.yaniUserId.first()
+        val token = yaniAuthPreferences.refreshToken.first()
+        return if (id > 0 && token.isNotBlank()) {
+            val key = accountProfileUserKey(id)
+            if (accountStorage.getProfile(key) == null) {
+                val legacyProfile = accountStorage.getProfile(ACCOUNT_PROFILE_KEY_CURRENT)
+                    ?.takeIf { it.userId == id }
+                    ?.copy(profileKey = key)
+                    ?: accountFor(id).toMigratedProfileEntry(key)
+                accountStorage.saveProfile(legacyProfile)
+            }
+            SavedYaniSessions(id, mapOf(id to token)).also { yaniAuthPreferences.writeSavedSessions(it) }
+        } else {
+            SavedYaniSessions(null, emptyMap())
+        }
+    }
+
+    private suspend fun accountFor(userId: Int): YaniAccount =
+        accountStorage.getProfile(accountProfileUserKey(userId))?.toStoredAccount()
+            ?: YaniAccount(
+                id = userId,
+                nickname = if (settingsStore.yaniUserId.first() == userId) {
+                    settingsStore.yaniNickname.first().ifBlank { userId.toString() }
+                } else {
+                    userId.toString()
+                },
+                avatarUrl = if (settingsStore.yaniUserId.first() == userId) {
+                    settingsStore.yaniAvatarUrl.first().ifBlank { null }
+                } else {
+                    null
+                },
+            )
+
+    /** При восстановлении после остановки процесса реестр определяет владельца настроек. */
+    private suspend fun reconcileSettings(sessions: SavedYaniSessions) {
+        val id = sessions.activeUserId
+        if (settingsStore.projectedYaniUserId.first() == (id ?: 0)) return
+        if (id == null && yaniAuthPreferences.readSavedSessions() == null) return
+        projectAccount(id?.let { accountFor(it) })
+    }
+
+    private suspend fun projectAccount(account: YaniAccount?) {
+        if (account == null) {
+            settingsStore.clearYaniAccount()
+        } else {
+            settingsStore.setYaniAccount(account.id, account.nickname, account.avatarUrl)
+        }
+    }
+
+    /** Выполняет короткую смену сессии даже если экран входа уже ушёл из композиции. */
+    private suspend fun activate(previous: SavedYaniSessions, next: SavedYaniSessions, account: YaniAccount?) =
+        withContext(NonCancellable) {
+            val changed = previous.activeUserId != next.activeUserId
+            if (changed) animeStorage.expireAllVideos()
+            val oldAccount = previous.activeUserId?.let { accountFor(it) }
+            try {
+                if (changed) settingsStore.clearYaniAccount()
+                projectAccount(account)
+                yaniAuthPreferences.writeSavedSessions(next)
+            } catch (error: Exception) {
+                runSuspendCatching { projectAccount(oldAccount) }
+                throw error
+            }
+        }
 
     /** Кэш профиля не критичен для входа — он всё равно перечитается через [getProfile]. */
     private suspend fun saveProfileAfterSignIn(profile: YaniProfileDto): YaniAccount =
@@ -109,19 +200,6 @@ class YaniAccountRepository(
             analyticsTracker.reportError("Sign-in profile cache write failed", error, SIGN_IN_GROUP)
             profile.toAccount()
         }
-
-    private suspend fun clearPreviousDocumentCacheAfterSignIn(newUserId: Int) {
-        runSuspendCatching {
-            clearPreviousDocumentCacheIfNeeded(newUserId)
-        }.getOrElse { error ->
-            analyticsTracker.reportError("Sign-in cache cleanup failed", error, SIGN_IN_GROUP)
-        }
-    }
-
-    private suspend fun rollbackSignIn() {
-        runSuspendCatching { yaniAuthPreferences.clearRefreshToken() }
-        runSuspendCatching { settingsStore.clearYaniAccount() }
-    }
 
     override suspend fun register(registration: UserRegistration) = withContext(Dispatchers.IO) {
         try {
@@ -149,21 +227,16 @@ class YaniAccountRepository(
         }
 
     override suspend fun refreshToken(): YaniAccount? = withContext(Dispatchers.IO) {
-        val token = runSuspendCatching { api.refreshToken() }.getOrNull().orEmpty()
-        if (token.isBlank()) return@withContext getCachedProfileOrNull()
-        val profile = runSuspendCatching {
-            val profileDto = api.getProfile(token)
-            saveProfile(profileDto)
-        }.getOrElse {
-            getCachedProfileOrNull()
+        AccountSessionLock.mutex.withLock {
+            val current = getSession()
+            val token = runSuspendCatching { api.refreshToken() }.getOrNull().orEmpty()
+            if (token.isBlank()) return@withLock getCachedProfileOrNull()
+            runSuspendCatching {
+                val profile = api.getProfile(token)
+                require(profile.id > 0 && (current.userId <= 0 || current.userId == profile.id))
+                saveSignIn(profile, token)
+            }.getOrElse { getCachedProfileOrNull() }
         }
-        if (profile != null) {
-            clearPreviousDocumentCacheIfNeeded(profile.id)
-            settingsStore.setYaniAccount(profile.id, profile.nickname, profile.avatarUrl)
-            yaniAuthPreferences.setRefreshToken(token)
-            authTokenBackup.save(token)
-        }
-        profile
     }
 
     /**
@@ -172,6 +245,13 @@ class YaniAccountRepository(
      * сетевые сбои оставляют её до следующего запуска.
      */
     override suspend fun restoreSessionFromBackup(): YaniAccount? = withContext(Dispatchers.IO) {
+        val saved = yaniAuthPreferences.readSavedSessions()
+        if (saved != null) {
+            AccountSessionLock.mutex.withLock {
+                yaniAuthPreferences.readSavedSessions()?.let { reconcileSettings(it) }
+            }
+            return@withContext null
+        }
         if (getSession().isAuthorized) return@withContext null
         val token = authTokenBackup.restore() ?: return@withContext null
         try {
@@ -189,25 +269,14 @@ class YaniAccountRepository(
     }
 
     override fun observeSession() =
-        combine(
-            yaniAuthPreferences.refreshToken,
-            settingsStore.yaniUserId,
-        ) { token, userId ->
+        combine(yaniAuthPreferences.activeSession, settingsStore.projectedYaniUserId) { session, legacyId ->
             AccountSession(
-                isAuthorized = token.isNotBlank(),
-                userId = userId,
+                isAuthorized = session.token.isNotBlank(),
+                userId = if (session.token.isBlank()) 0 else session.userId ?: legacyId,
             )
-        }
-            .distinctUntilChanged()
-            .flowOn(Dispatchers.IO)
+        }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    override suspend fun getSession(): AccountSession =
-        withContext(Dispatchers.IO) {
-            AccountSession(
-                isAuthorized = yaniAuthPreferences.refreshToken.first().isNotBlank(),
-                userId = settingsStore.yaniUserId.first(),
-            )
-        }
+    override suspend fun getSession(): AccountSession = observeSession().first()
 
     override suspend fun getProfile(): YaniAccount =
         withContext(Dispatchers.IO) {
@@ -226,11 +295,13 @@ class YaniAccountRepository(
         }
 
     override suspend fun refreshProfile(): EditableProfile = withContext(Dispatchers.IO) {
-        val profileDto = api.getProfile()
-        val savedProfile = saveProfile(profileDto)
-        settingsStore.setYaniAccount(savedProfile.id, savedProfile.nickname, savedProfile.avatarUrl)
-        if (savedProfile.id > 0) accountStorage.deleteUserProfileSummary(savedProfile.id)
-        profileDto.toEditableProfile()
+        AccountSessionLock.mutex.withLock {
+            val profileDto = api.getProfile()
+            val savedProfile = saveProfile(profileDto)
+            settingsStore.setYaniAccount(savedProfile.id, savedProfile.nickname, savedProfile.avatarUrl)
+            if (savedProfile.id > 0) accountStorage.deleteUserProfileSummary(savedProfile.id)
+            profileDto.toEditableProfile()
+        }
     }
 
     override suspend fun unlinkAccount(provider: LinkedAccountProvider): EditableProfile =
@@ -245,25 +316,59 @@ class YaniAccountRepository(
         api.updateOnline(deviceHash)
     }
 
-    override suspend fun logout() = withContext(Dispatchers.IO) {
-        val userId = settingsStore.yaniUserId.first()
-        // Очередь офлайн-мутаций чистится вместе с пользовательскими данными (см. clearUserScoped),
-        // поэтому пока токен ещё жив, пробуем её дослать: иначе оценка или список, поставленные в
-        // очередь при плохой сети, пропали бы молча. Без сети дослать нечем — тогда они теряются.
-        runSuspendCatching { withTimeoutOrNull(LOGOUT_REQUEST_TIMEOUT_MS) { pendingMutationFlusher.flush() } }
-        // Серверный выход — best-effort: медленная сеть не должна задерживать локальную очистку.
-        runSuspendCatching { withTimeoutOrNull(LOGOUT_REQUEST_TIMEOUT_MS) { api.logout() } }
-        documentCache.deleteByPrefix(userDocumentCachePrefix(userId.coerceAtLeast(0)))
-        if (userId > 0) {
-            accountStorage.clearUserScoped(userId)
-        } else {
-            accountStorage.deleteProfile(ACCOUNT_PROFILE_KEY_CURRENT)
+    override suspend fun removeSavedAccount(userId: Int) = withContext(Dispatchers.IO) {
+        if (getSession().userId == userId) {
+            logout()
+            return@withContext
         }
-        // В кэше видео лежат привязанные к пользователю watched и subscribed — они больше не наши.
-        animeStorage.expireAllVideos()
-        authTokenBackup.clear()
-        yaniAuthPreferences.clearRefreshToken()
-        settingsStore.clearYaniAccount()
+        AccountSessionLock.mutex.withLock {
+            val previous = readOrMigrateSessions()
+            if (userId !in previous.tokensByUserId) return@withLock
+            if (previous.activeUserId == userId) {
+                // Аккаунт стал активным между проверками — выполняем полный выход.
+                performLogoutLocked(previous, userId)
+                return@withLock
+            }
+            withContext(NonCancellable) {
+                val remaining = previous.tokensByUserId - userId
+                yaniAuthPreferences.writeSavedSessions(SavedYaniSessions(previous.activeUserId, remaining))
+                clearRemovedAccountData(userId)
+            }
+        }
+    }
+
+    override suspend fun logout() = withContext(Dispatchers.IO) {
+        val requestedUser = getSession().userId
+        runSuspendCatching { withTimeoutOrNull(LOGOUT_REQUEST_TIMEOUT_MS) { pendingMutationFlusher.flush() } }
+        AccountSessionLock.mutex.withLock {
+            val previous = readOrMigrateSessions()
+            val userId = previous.activeUserId
+            if ((userId ?: 0) != requestedUser) return@withLock
+            performLogoutLocked(previous, userId)
+        }
+    }
+
+    private suspend fun performLogoutLocked(previous: SavedYaniSessions, userId: Int?) {
+        withContext(NonCancellable) {
+            runSuspendCatching { withTimeoutOrNull(LOGOUT_REQUEST_TIMEOUT_MS) { api.logout() } }
+            val remaining = previous.tokensByUserId - (userId ?: 0)
+            activate(previous, SavedYaniSessions(null, remaining), null)
+            val fallbackToken = remaining.values.firstOrNull()
+            if (fallbackToken != null) {
+                runSuspendCatching { authTokenBackup.save(fallbackToken) }
+            } else {
+                authTokenBackup.clear()
+            }
+            if (userId != null) {
+                clearRemovedAccountData(userId)
+            }
+        }
+    }
+
+    private suspend fun clearRemovedAccountData(userId: Int) {
+        documentCache.deleteByPrefix(userDocumentCachePrefix(userId))
+        accountStorage.clearUserScoped(userId)
+        settingsStore.clearUserAccountSettings(userId)
     }
 
     private suspend fun saveProfile(
@@ -291,23 +396,15 @@ class YaniAccountRepository(
 
     private suspend fun getStoredProfile(userId: Int) =
         accountStorage.getProfile(profileStorageKey(userId))
-            ?: if (userId > 0) accountStorage.getProfile(ACCOUNT_PROFILE_KEY_CURRENT) else null
 
     private fun profileStorageKey(userId: Int): String =
         if (userId > 0) accountProfileUserKey(userId) else ACCOUNT_PROFILE_KEY_CURRENT
-
-    private suspend fun clearPreviousDocumentCacheIfNeeded(newUserId: Int) {
-        val previousUserId = settingsStore.yaniUserId.first()
-        if (previousUserId != newUserId) {
-            documentCache.deleteByPrefix(userDocumentCachePrefix(previousUserId.coerceAtLeast(0)))
-            if (previousUserId > 0) accountStorage.clearUserScoped(previousUserId)
-        }
-    }
 
     private fun userDocumentCachePrefix(userId: Int): String = "user:$userId:"
 
     private companion object {
         const val SIGN_IN_GROUP = "sign_in"
+        const val SESSION_CHECK_TIMEOUT_MS = 1_500L
         const val LOGOUT_REQUEST_TIMEOUT_MS = 5_000L
         const val SESSION_RESTORED_EVENT = "account_session_restored_from_backup"
         const val TAG = "YaniAccountRepository"

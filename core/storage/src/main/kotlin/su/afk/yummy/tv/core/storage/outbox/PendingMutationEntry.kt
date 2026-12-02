@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.core.storage.outbox
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -15,4 +16,5 @@ data class PendingMutationEntry(
     val payloadJson: String,
     val createdAt: Long = System.currentTimeMillis(),
     val attemptCount: Int = 0,
+    @ColumnInfo(defaultValue = "0") val ownerId: Int = 0,
 )

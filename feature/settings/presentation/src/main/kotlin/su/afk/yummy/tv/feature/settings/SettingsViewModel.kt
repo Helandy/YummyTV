@@ -120,6 +120,7 @@ class SettingsViewModel @Inject internal constructor(
                         libraryContinueWatchingCardSize = snapshot.libraryContinueWatchingCardSize,
                         preferredVideoQuality = snapshot.preferredVideoQuality,
                         adaptiveVideoQualityEnabled = snapshot.adaptiveVideoQualityEnabled,
+                        tvViewerPickerOnStart = snapshot.tvViewerPickerOnStart,
                         watchNextEnabled = snapshot.watchNextEnabled,
                         autoSkipOpeningsEndings = snapshot.autoSkipOpeningsEndings,
                         autoSkipDelaySeconds = snapshot.autoSkipDelaySeconds,
@@ -359,6 +360,10 @@ class SettingsViewModel @Inject internal constructor(
             SettingsState.Event.RequestPreviewChannelBrowsable -> {
                 analytics.eventRequestPreviewChannelBrowsable()
                 tvIntegration.requestPreviewChannelBrowsable()
+            }
+
+            SettingsState.Event.TvViewerPickerOnStartToggled -> viewModelScope.launch {
+                settingsStore.setTvViewerPickerOnStart(!currentState.tvViewerPickerOnStart)
             }
 
             SettingsState.Event.WatchNextToggled -> viewModelScope.launch {

@@ -8,6 +8,9 @@ import su.afk.yummy.tv.core.model.settings.SupportPromptSnapshot
 /** Разовые/lifecycle-флаги приложения: watch-next, support-prompt, объявления, версия установки. */
 interface AppLifecycleSettingsStore {
 
+    val tvViewerPickerOnStart: Flow<Boolean>
+    suspend fun setTvViewerPickerOnStart(enabled: Boolean)
+
     val watchNextEnabled: Flow<Boolean>
 
     /** Бета-канал: проверка обновлений учитывает и pre-release сборки. */

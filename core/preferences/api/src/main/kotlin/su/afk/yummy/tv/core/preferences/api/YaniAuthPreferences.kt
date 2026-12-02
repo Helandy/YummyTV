@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.core.preferences.api
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * Secure storage of the Yani refresh token — SharedPreferences + AndroidKeystore AES/GCM,
@@ -11,10 +12,17 @@ interface YaniAuthPreferences {
 
     val refreshToken: Flow<String>
 
+    val activeSession: Flow<YaniSessionSnapshot>
+        get() = refreshToken.map { YaniSessionSnapshot(null, it) }
+
     /** Текущий режим хранения — нужен для диагностики на прошивках со сломанным Keystore. */
     val storageMode: Flow<TokenStorageMode>
 
     suspend fun setRefreshToken(token: String)
+
+    suspend fun readSavedSessions(): SavedYaniSessions?
+
+    suspend fun writeSavedSessions(sessions: SavedYaniSessions)
 
     suspend fun clearRefreshToken()
 }

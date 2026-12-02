@@ -8,7 +8,9 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.home.usecase.GetRecentlyAiredScheduleUseCase
@@ -38,7 +40,11 @@ class LibraryEpisodePushWorker @AssistedInject constructor(
     private val notificationService: NewEpisodePushNotificationService,
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result = runSuspendCatching {
+    override suspend fun doWork(): Result = AccountSessionLock.mutex.withLock {
+        checkLibrary()
+    }
+
+    private suspend fun checkLibrary(): Result = runSuspendCatching {
         val nowSeconds = System.currentTimeMillis() / 1_000
         val libraryIds = observeLibraryNewEpisodeAnimeIds(settingsStore.newEpisodesSources.first()).first()
         val selection = selectLibraryEpisodePushes(

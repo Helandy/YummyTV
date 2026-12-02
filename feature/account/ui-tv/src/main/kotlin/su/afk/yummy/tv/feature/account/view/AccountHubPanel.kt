@@ -19,6 +19,7 @@ internal fun AccountHubPanel(
     initialFocusRequester: FocusRequester? = null,
     isActiveDestination: Boolean = true,
     onStatsContentFocusChanged: (Boolean) -> Unit = {},
+    onHeaderFocusChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val contentModifier = modifier
@@ -33,6 +34,7 @@ internal fun AccountHubPanel(
             onEvent = onEvent,
             selectedTabFocusRequester = initialFocusRequester,
             onStatsContentFocusChanged = onStatsContentFocusChanged,
+            onHeaderFocusChanged = onHeaderFocusChanged,
             modifier = contentModifier,
         )
 
