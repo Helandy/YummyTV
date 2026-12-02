@@ -70,8 +70,8 @@ release-вариант.
 Что зафиксировано в репозитории:
 
 - Версия: `yummytv.versionName` и `yummytv.versionCode` в `gradle.properties`; правила нумерации и
-  тегов — [beta-updates.md](beta-updates.md) (стабильный `v1.21.1`, бета `b1.21.1.2` с флагом
-  pre-release).
+  тегов — [beta-updates.md](beta-updates.md) (тег всегда `v<версия>`, бета определяется флагом
+  pre-release на GitHub).
 - Коммит версии называется `[RELEASE] <версия>` (например, `[RELEASE] 1.25`); тег `RELEASE`
   разрешён хуком `commit-msg`.
 - Дистрибуция — GitHub Releases `Helandy/YummyTV` (`UpdateConfig.GITHUB_OWNER`/`GITHUB_REPO`).
