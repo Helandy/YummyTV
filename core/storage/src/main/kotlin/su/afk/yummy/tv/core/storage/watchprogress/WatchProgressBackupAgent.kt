@@ -9,31 +9,21 @@ import android.util.Log
 import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
+import su.afk.yummy.tv.core.preferences.auth.readBackupMigrationOwnerId
+import su.afk.yummy.tv.core.preferences.auth.readBackupProjectedUserId
 import su.afk.yummy.tv.core.storage.di.StorageModule
 import java.io.File
 
 class WatchProgressBackupAgent : BackupAgent() {
     private val snapshotFile get() = File(filesDir, "watch-progress-backup.json")
-    private val json = Json {
-        encodeDefaults = true
-        ignoreUnknownKeys = true
-    }
 
     /** Готовит снимок перед обычным файловым бэкапом Android. */
     override fun onFullBackup(data: FullBackupDataOutput) {
         val file = snapshotFile
         try {
-            val snapshot = withHistory { dao ->
-                val entries = dao.latestForBackup()
-                val suppressions = entries.groupBy { it.ownerId }.flatMap { (ownerId, ownedEntries) ->
-                    dao.suppressionsFor(ownedEntries.map { it.animeId }.distinct(), ownerId)
-                }
-                Snapshot(1, entries, suppressions)
-            }
-            file.writeText(json.encodeToString(snapshot))
+            val payload = withHistory(WatchProgressBackupSnapshot::build)
+            file.writeText(payload)
             super.onFullBackup(data)
         } finally {
             file.delete()
@@ -46,29 +36,18 @@ class WatchProgressBackupAgent : BackupAgent() {
         val file = snapshotFile
         if (!file.isFile) return
         try {
-            val snapshot = json.decodeFromString<Snapshot>(file.readText())
-            if (snapshot.version != 1 || snapshot.entries.size > 100 || snapshot.suppressions.size > 100) return
+            val payload = file.readText()
             withHistory { dao ->
-                for (entry in snapshot.entries) {
-                    val local = dao.get(entry.animeId, entry.episode, entry.ownerId)
-                    if (local == null || local.updatedAt < entry.updatedAt) dao.save(entry)
-                }
-                val idsByOwner = snapshot.entries.groupBy { it.ownerId }
-                for ((ownerId, ownedEntries) in idsByOwner) {
-                    val ids = ownedEntries.map { it.animeId }.toSet()
-                    val local = dao.suppressionsFor(ids.toList(), ownerId).associateBy { it.animeId }
-                    for (entry in snapshot.suppressions) {
-                        val previous = local[entry.animeId]
-                        if (entry.ownerId == ownerId && entry.animeId in ids &&
-                            (previous == null || previous.suppressedAt < entry.suppressedAt)
-                        ) {
-                            dao.saveSuppression(entry)
-                        }
-                    }
-                }
+                WatchProgressBackupSnapshot.restore(
+                    payload = payload,
+                    dao = dao,
+                    legacyOwnerId = { readBackupProjectedUserId(this@WatchProgressBackupAgent) },
+                )
             }
         } catch (error: SerializationException) {
-            Log.w("WatchProgressBackup", "Invalid watch progress snapshot", error)
+            Log.w(TAG, "Invalid watch progress snapshot", error)
+        } catch (error: IllegalArgumentException) {
+            Log.w(TAG, "Invalid watch progress snapshot", error)
         } finally {
             file.delete()
         }
@@ -76,7 +55,9 @@ class WatchProgressBackupAgent : BackupAgent() {
 
     /** В режиме системного восстановления Android может запустить агент без Hilt Application. */
     private fun <T> withHistory(block: suspend (WatchProgressDao) -> T): T = runBlocking(Dispatchers.IO) {
-        val db = StorageModule.buildDatabase(this@WatchProgressBackupAgent)
+        val db = StorageModule.buildDatabase(this@WatchProgressBackupAgent) {
+            runBlocking(Dispatchers.IO) { readBackupMigrationOwnerId(this@WatchProgressBackupAgent) }
+        }
         try {
             db.withTransaction { block(db.watchProgressDao()) }
         } finally {
@@ -89,10 +70,7 @@ class WatchProgressBackupAgent : BackupAgent() {
 
     override fun onRestore(data: BackupDataInput, appVersionCode: Int, newState: ParcelFileDescriptor) = Unit
 
-    @Serializable
-    private data class Snapshot(
-        val version: Int,
-        val entries: List<WatchProgressEntry>,
-        val suppressions: List<ContinueWatchingSuppressionEntry>,
-    )
+    private companion object {
+        const val TAG = "WatchProgressBackup"
+    }
 }

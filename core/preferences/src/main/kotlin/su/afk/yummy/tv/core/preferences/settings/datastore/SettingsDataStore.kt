@@ -21,7 +21,7 @@ import javax.inject.Singleton
 
 // Битый файл заменяется пустыми настройками: иначе каждая запись (`edit`) падает с
 // CorruptionException на каждом запуске, а чтение в `data` лишь маскирует проблему.
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "app_settings",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
