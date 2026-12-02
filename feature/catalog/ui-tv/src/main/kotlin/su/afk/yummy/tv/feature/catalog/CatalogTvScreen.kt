@@ -53,7 +53,7 @@ fun CatalogTvScreen(
         }
     }
     val onItemSelected =
-        remember(onEvent) { { item: SearchItem -> onEvent(CatalogState.Event.ItemSelected(item.id)) } }
+        remember(onEvent) { { item: SearchItem -> onEvent(CatalogState.Event.ItemSelected(item.id, item.title)) } }
     val onOpenFilters = remember(onEvent) { { onEvent(CatalogState.Event.OpenFilters) } }
     val onCloseFilters = remember(onEvent) { { onEvent(CatalogState.Event.CloseFilters) } }
     val onApplyFilters = remember(onEvent) { { onEvent(CatalogState.Event.ApplyFilters) } }

@@ -18,8 +18,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,10 +47,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.components.OfflineBanner
-import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
+import su.afk.yummy.tv.core.designsystem.components.RandomAnimeFloatingButton
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.uiMessage
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
+import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobilePosterCard
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobilePosterGrid
@@ -72,7 +73,6 @@ import su.afk.yummy.tv.feature.catalog.mobile.view.CatalogMobileClearButton
 import su.afk.yummy.tv.feature.catalog.mobile.view.CatalogMobileFilterButton
 import su.afk.yummy.tv.feature.catalog.mobile.view.CatalogMobileFilterPanel
 import su.afk.yummy.tv.feature.catalog.mobile.view.CatalogMobileSearchHistory
-import su.afk.yummy.tv.core.designsystem.components.RandomAnimeFloatingButton
 import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
 import su.afk.yummy.tv.feature.catalog.presentation.R
 import su.afk.yummy.tv.core.designsystem.R as CoreR
@@ -305,7 +305,7 @@ fun CatalogMobileScreen(
                                 year = item.year,
                                 rating = item.rating,
                                 animeId = item.id,
-                                onClick = { onEvent(CatalogState.Event.ItemSelected(item.id)) },
+                                onClick = { onEvent(CatalogState.Event.ItemSelected(item.id, item.title)) },
                             )
                         } else MobilePosterCard(
                             title = item.title,
@@ -315,7 +315,7 @@ fun CatalogMobileScreen(
                             posterOverlay = {
                                 item.year?.takeIf { state.showTitleYear }?.let { MobilePosterYear(it) }
                             },
-                            onClick = { onEvent(CatalogState.Event.ItemSelected(item.id)) },
+                            onClick = { onEvent(CatalogState.Event.ItemSelected(item.id, item.title)) },
                         )
                     }
                 }

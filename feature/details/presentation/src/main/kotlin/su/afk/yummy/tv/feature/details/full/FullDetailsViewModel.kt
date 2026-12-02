@@ -38,7 +38,7 @@ class FullDetailsViewModel @AssistedInject internal constructor(
     override fun createInitialState() = FullDetailsState.State()
 
     init {
-        analytics.eventFullScreenOpened(animeId)
+        analytics.eventFullScreenOpened(animeId, animeName = currentState.details?.title)
         load()
     }
 
@@ -46,7 +46,7 @@ class FullDetailsViewModel @AssistedInject internal constructor(
         when (event) {
             FullDetailsState.Event.BackSelected -> nav.back()
             FullDetailsState.Event.RetrySelected -> {
-                analytics.eventFullRetry(animeId)
+                analytics.eventFullRetry(animeId, animeName = currentState.details?.title)
                 load()
             }
 

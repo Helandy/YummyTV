@@ -24,14 +24,14 @@ internal class LibraryAnalytics @Inject constructor(
     /**
      * Пользователь выбрал аниме из библиотеки.
      *
-     * Параметры: anime_id, tab.
+     * Параметры: anime_id, anime_name, tab.
      */
-    fun eventAnimeSelected(animeId: Int, tab: LibraryTab) {
+    fun eventAnimeSelected(animeId: Int, tab: LibraryTab, animeName: String? = null) {
         tracker.track(
             EVENT_ANIME_SELECTED,
             analyticsParamsOf(
                 PARAM_ANIME_ID to animeId,
-                PARAM_TAB to tab.analyticsValue(),
+                PARAM_ANIME_NAME to animeName, PARAM_TAB to tab.analyticsValue(),
             ),
         )
     }
@@ -39,13 +39,14 @@ internal class LibraryAnalytics @Inject constructor(
     /**
      * Пользователь продолжил просмотр из библиотеки.
      *
-     * Параметры: anime_id, video_id.
+     * Параметры: anime_id, anime_name, video_id.
      */
     fun eventContinueWatchingSelected(entry: HomeContinueWatchingItem) {
         tracker.track(
             EVENT_CONTINUE_WATCHING_SELECTED,
             analyticsParamsOf(
                 PARAM_ANIME_ID to entry.animeId,
+                PARAM_ANIME_NAME to entry.animeTitle,
                 PARAM_VIDEO_ID to entry.videoId,
             ),
         )
@@ -54,13 +55,14 @@ internal class LibraryAnalytics @Inject constructor(
     /**
      * Пользователь открыл детали из продолжения просмотра.
      *
-     * Параметры: anime_id, video_id.
+     * Параметры: anime_id, anime_name, video_id.
      */
     fun eventContinueWatchingDetailsSelected(entry: HomeContinueWatchingItem) {
         tracker.track(
             EVENT_CONTINUE_WATCHING_DETAILS_SELECTED,
             analyticsParamsOf(
                 PARAM_ANIME_ID to entry.animeId,
+                PARAM_ANIME_NAME to entry.animeTitle,
                 PARAM_VIDEO_ID to entry.videoId,
             ),
         )
@@ -100,16 +102,16 @@ internal class LibraryAnalytics @Inject constructor(
     /**
      * Пользователь удалил прогресс просмотра.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRemoveWatchProgress(animeId: Int) {
-        tracker.track(EVENT_REMOVE_WATCH_PROGRESS, analyticsParamsOf(PARAM_ANIME_ID to animeId))
+    fun eventRemoveWatchProgress(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_REMOVE_WATCH_PROGRESS, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
     }
 
     /**
      * Пользователь удалил запись из библиотеки.
      *
-     * Параметры: anime_id, tab, target, remote, list.
+     * Параметры: anime_id, anime_name, tab, target, remote, list.
      */
     fun eventRemoveEntry(
         animeId: Int,
@@ -117,12 +119,14 @@ internal class LibraryAnalytics @Inject constructor(
         target: LibraryRemoveTarget,
         remote: Boolean,
         list: UserAnimeList?,
+        animeName: String?,
     ) {
         tracker.track(
             EVENT_REMOVE_ENTRY,
             analyticsParamsOf(
                 PARAM_ANIME_ID to animeId,
                 PARAM_TAB to tab.analyticsValue(),
+                PARAM_ANIME_NAME to animeName,
                 PARAM_TARGET to target.analyticsValue(),
                 PARAM_REMOTE to remote,
                 PARAM_LIST to list?.name?.lowercase(),
@@ -148,7 +152,7 @@ internal class LibraryAnalytics @Inject constructor(
         tracker.reportError(
             groupIdentifier = EVENT_REMOVE_ERROR,
             message = "$REMOVE_ERROR_MESSAGE_PREFIX " +
-                    "(target=${target.analyticsValue()}): ${error.analyticsType()}",
+                "(target=${target.analyticsValue()}): ${error.analyticsType()}",
             throwable = error,
         )
     }
@@ -164,6 +168,7 @@ internal class LibraryAnalytics @Inject constructor(
 
     internal companion object {
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_LIST = "list"
         private const val PARAM_REMOTE = "remote"
         private const val PARAM_SORT = "sort"

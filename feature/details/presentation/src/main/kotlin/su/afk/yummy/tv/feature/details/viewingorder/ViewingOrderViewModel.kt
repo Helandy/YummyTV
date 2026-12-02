@@ -43,7 +43,12 @@ class ViewingOrderViewModel @AssistedInject internal constructor(
         when (event) {
             ViewingOrderState.Event.BackSelected -> nav.back()
             is ViewingOrderState.Event.AnimeSelected -> {
-                analytics.eventViewingOrderAnimeSelected(animeId, event.animeId)
+                analytics.eventViewingOrderAnimeSelected(
+                    animeId = animeId,
+                    targetAnimeId = event.animeId,
+                    animeName = currentState.items.firstOrNull { it.animeId == animeId }?.title,
+                    targetAnimeName = currentState.items.firstOrNull { it.animeId == event.animeId }?.title,
+                )
                 nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 

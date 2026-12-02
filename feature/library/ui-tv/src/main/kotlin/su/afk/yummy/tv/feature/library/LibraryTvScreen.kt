@@ -5,10 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +32,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
@@ -43,9 +42,9 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.feature.library.model.LibraryRemoveTarget
 import su.afk.yummy.tv.feature.library.model.LibraryTab
-import su.afk.yummy.tv.feature.library.model.PendingLibraryTvRemoval
 import su.afk.yummy.tv.feature.library.model.LibraryTvCardActions
 import su.afk.yummy.tv.feature.library.model.LibraryTvChoice
+import su.afk.yummy.tv.feature.library.model.PendingLibraryTvRemoval
 import su.afk.yummy.tv.feature.library.presentation.R
 import su.afk.yummy.tv.feature.library.utils.focusStateKey
 import su.afk.yummy.tv.feature.library.utils.isLocalLoading
@@ -54,8 +53,9 @@ import su.afk.yummy.tv.feature.library.utils.tvTabItemCount
 import su.afk.yummy.tv.feature.library.view.ContinueWatchingGrid
 import su.afk.yummy.tv.feature.library.view.LibraryGrid
 import su.afk.yummy.tv.feature.library.view.LibraryTopTabs
-import su.afk.yummy.tv.feature.library.view.LibraryTvRemoveConfirmDialog
 import su.afk.yummy.tv.feature.library.view.LibraryTvChoiceOverlay
+import su.afk.yummy.tv.feature.library.view.LibraryTvRemoveConfirmDialog
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Preview(
     name = "Default",
@@ -240,9 +240,9 @@ fun LibraryTvScreen(
                             LibraryFocusSourceLocal,
                         ),
                         showTitleYear = state.showTitleYear,
-                        onAnimeSelected = {
+                        onAnimeSelected = { animeId, animeName ->
                             restoreGridFocusOnResume = true
-                            onEvent(LibraryState.Event.AnimeSelected(it))
+                            onEvent(LibraryState.Event.AnimeSelected(animeId, animeName))
                         },
                         onRemoveEntry = {
                             onEvent(
@@ -262,7 +262,7 @@ fun LibraryTvScreen(
                 LibraryTab.COMPLETED,
                 LibraryTab.POSTPONED,
                 LibraryTab.DROPPED,
-                -> {
+                    -> {
                     val localItems = state.tabItems[selectedTab].orEmpty()
                     LibraryGrid(
                         tab = selectedTab,
@@ -271,9 +271,9 @@ fun LibraryTvScreen(
                         selectedTabFocusRequester = selectedTabFocusRequester,
                         focusStateKey = selectedTab.focusStateKey(LibraryFocusSourceLocal),
                         showTitleYear = state.showTitleYear,
-                        onAnimeSelected = {
+                        onAnimeSelected = { animeId, animeName ->
                             restoreGridFocusOnResume = true
-                            onEvent(LibraryState.Event.AnimeSelected(it))
+                            onEvent(LibraryState.Event.AnimeSelected(animeId, animeName))
                         },
                         onRemoveEntry = {
                             onEvent(

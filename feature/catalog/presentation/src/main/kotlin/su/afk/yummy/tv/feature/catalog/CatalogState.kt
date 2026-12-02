@@ -49,7 +49,7 @@ class CatalogState {
         data class ExternalSearchSubmitted(val query: String) : Event
 
         /** Пользователь выбрал аниме с указанным идентификатором. */
-        data class ItemSelected(val animeId: Int) : Event
+        data class ItemSelected(val animeId: Int, val animeName: String? = null) : Event
 
         /** Пользователь отправил текущий поисковый запрос. */
         data object SearchSubmitted : Event

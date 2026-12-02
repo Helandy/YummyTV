@@ -13,109 +13,109 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь открыл экран деталей.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_DETAILS_SCREEN_OPENED, animeId)
+    fun eventDetailsScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_DETAILS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл полный текст описания как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventFullScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_FULL_SCREEN_OPENED, animeId)
+    fun eventFullScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_FULL_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл список эпизодов как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventEpisodesScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_EPISODES_SCREEN_OPENED, animeId)
+    fun eventEpisodesScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_EPISODES_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл озвучки эпизода как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventEpisodeDubbingsScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_EPISODE_DUBBINGS_SCREEN_OPENED, animeId)
+    fun eventEpisodeDubbingsScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_EPISODE_DUBBINGS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл подписки как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventSubscriptionsScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_SUBSCRIPTIONS_SCREEN_OPENED, animeId)
+    fun eventSubscriptionsScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_SUBSCRIPTIONS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл трейлеры как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventTrailersScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_TRAILERS_SCREEN_OPENED, animeId)
+    fun eventTrailersScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_TRAILERS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл похожие аниме как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventSimilarScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_SIMILAR_SCREEN_OPENED, animeId)
+    fun eventSimilarScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_SIMILAR_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл порядок просмотра как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventViewingOrderScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_VIEWING_ORDER_SCREEN_OPENED, animeId)
+    fun eventViewingOrderScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_VIEWING_ORDER_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл скриншоты как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventScreenshotsScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_SCREENSHOTS_SCREEN_OPENED, animeId)
+    fun eventScreenshotsScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_SCREENSHOTS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл оценку как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRatingScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_RATING_SCREEN_OPENED, animeId)
+    fun eventRatingScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_RATING_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл коллекции с аниме как отдельный экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventCollectionsScreenOpened(animeId: Int) {
-        eventWithAnime(EVENT_COLLECTIONS_SCREEN_OPENED, animeId)
+    fun eventCollectionsScreenOpened(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_COLLECTIONS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь повторил загрузку экрана деталей.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsRetry(animeId: Int) {
-        eventWithAnime(EVENT_DETAILS_RETRY, animeId)
+    fun eventDetailsRetry(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_DETAILS_RETRY, animeId, animeName = animeName)
     }
 
     /**
@@ -132,34 +132,44 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь нажал основную кнопку просмотра на экране деталей.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsWatchSelected(animeId: Int) {
-        eventWithAnime(EVENT_DETAILS_WATCH_SELECTED, animeId)
+    fun eventDetailsWatchSelected(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_DETAILS_WATCH_SELECTED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь выбрал связанное аниме на экране деталей.
      *
-     * Параметры: anime_id, target_anime_id.
+     * Параметры: anime_id, anime_name, target_anime_id, target_anime_name.
      */
-    fun eventDetailsAnimeSelected(animeId: Int, targetAnimeId: Int) {
+    fun eventDetailsAnimeSelected(
+        animeId: Int,
+        targetAnimeId: Int,
+        animeName: String? = null,
+        targetAnimeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_DETAILS_ANIME_SELECTED,
             animeId = animeId,
-            params = analyticsParamsOf(PARAM_TARGET_ANIME_ID to targetAnimeId),
+            animeName = animeName,
+            params = analyticsParamsOf(
+                PARAM_TARGET_ANIME_ID to targetAnimeId,
+                PARAM_TARGET_ANIME_NAME to targetAnimeName,
+            ),
         )
     }
 
     /**
      * Пользователь подтвердил выбранный балансер на экране деталей.
      *
-     * Параметры: anime_id, video_id, player, player_id, dubbing, episode.
+     * Параметры: anime_id, anime_name, video_id, player, player_id, dubbing, episode.
      */
-    fun eventDetailsBalancerConfirmed(animeId: Int, video: AnimeVideo) {
+    fun eventDetailsBalancerConfirmed(animeId: Int, video: AnimeVideo, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_DETAILS_BALANCER_CONFIRMED,
             animeId = animeId,
+            animeName = animeName,
             params = videoParams(video),
         )
     }
@@ -167,12 +177,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь выбрал список библиотеки для аниме.
      *
-     * Параметры: anime_id, list.
+     * Параметры: anime_id, anime_name, list.
      */
-    fun eventDetailsLibraryListSelected(animeId: Int, list: UserAnimeList) {
+    fun eventDetailsLibraryListSelected(animeId: Int, list: UserAnimeList, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_DETAILS_LIBRARY_LIST_SELECTED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(PARAM_LIST to list.name.lowercase()),
         )
     }
@@ -180,48 +191,49 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь открыл постер на весь экран.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsPosterClicked(animeId: Int) {
-        eventWithAnime(EVENT_DETAILS_POSTER_CLICKED, animeId)
+    fun eventDetailsPosterClicked(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_DETAILS_POSTER_CLICKED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл комментарии с экрана деталей.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsCommentsSelected(animeId: Int) {
-        eventWithAnime(EVENT_DETAILS_COMMENTS_SELECTED, animeId)
+    fun eventDetailsCommentsSelected(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_DETAILS_COMMENTS_SELECTED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл отдельный экран подписок с мобильного экрана деталей.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsSubscriptionsMobileSelected(animeId: Int) {
-        eventWithAnime(EVENT_DETAILS_SUBSCRIPTIONS_MOBILE_SELECTED, animeId)
+    fun eventDetailsSubscriptionsMobileSelected(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_DETAILS_SUBSCRIPTIONS_MOBILE_SELECTED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь открыл выбор подписок внутри TV экрана деталей.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsSubscriptionsTvSelected(animeId: Int) {
-        eventWithAnime(EVENT_DETAILS_SUBSCRIPTIONS_TV_SELECTED, animeId)
+    fun eventDetailsSubscriptionsTvSelected(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_DETAILS_SUBSCRIPTIONS_TV_SELECTED, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь изменил подписку внутри TV экрана деталей.
      *
-     * Параметры: anime_id, video_id, target_state.
+     * Параметры: anime_id, anime_name, video_id, target_state.
      */
-    fun eventDetailsSubscriptionTvToggled(animeId: Int, videoId: Int, targetState: Boolean) {
+    fun eventDetailsSubscriptionTvToggled(animeId: Int, videoId: Int, targetState: Boolean, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_DETAILS_SUBSCRIPTION_TV_TOGGLED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(
                 PARAM_VIDEO_ID to videoId,
                 PARAM_TARGET_STATE to targetState,
@@ -232,10 +244,10 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь повторил загрузку коллекций аниме.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventCollectionsRetry(animeId: Int) {
-        eventWithAnime(EVENT_COLLECTIONS_RETRY, animeId)
+    fun eventCollectionsRetry(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_COLLECTIONS_RETRY, animeId, animeName = animeName)
     }
 
     /**
@@ -252,12 +264,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь выбрал коллекцию со страницы коллекций аниме.
      *
-     * Параметры: anime_id, collection_id.
+     * Параметры: anime_id, anime_name, collection_id.
      */
-    fun eventCollectionsCollectionSelected(animeId: Int, collectionId: Int) {
+    fun eventCollectionsCollectionSelected(animeId: Int, collectionId: Int, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_COLLECTIONS_COLLECTION_SELECTED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(PARAM_COLLECTION_ID to collectionId),
         )
     }
@@ -265,10 +278,10 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь повторил загрузку экрана подписок.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventSubscriptionsRetry(animeId: Int) {
-        eventWithAnime(EVENT_SUBSCRIPTIONS_RETRY, animeId)
+    fun eventSubscriptionsRetry(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_SUBSCRIPTIONS_RETRY, animeId, animeName = animeName)
     }
 
     /**
@@ -285,12 +298,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь изменил подписку на отдельном экране подписок.
      *
-     * Параметры: anime_id, video_id, target_state.
+     * Параметры: anime_id, anime_name, video_id, target_state.
      */
-    fun eventSubscriptionsSubscriptionToggled(animeId: Int, videoId: Int, targetState: Boolean) {
+    fun eventSubscriptionsSubscriptionToggled(animeId: Int, videoId: Int, targetState: Boolean, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_SUBSCRIPTIONS_SUBSCRIPTION_TOGGLED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(
                 PARAM_VIDEO_ID to videoId,
                 PARAM_TARGET_STATE to targetState,
@@ -301,12 +315,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь выбрал видео на экране эпизодов.
      *
-     * Параметры: anime_id, video_id.
+     * Параметры: anime_id, anime_name, video_id.
      */
-    fun eventEpisodesVideoSelected(animeId: Int, videoId: Int) {
+    fun eventEpisodesVideoSelected(animeId: Int, videoId: Int, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_EPISODES_VIDEO_SELECTED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(PARAM_VIDEO_ID to videoId),
         )
     }
@@ -314,12 +329,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь подтвердил балансер на экране эпизодов.
      *
-     * Параметры: anime_id, video_id, player, player_id, dubbing, episode.
+     * Параметры: anime_id, anime_name, video_id, player, player_id, dubbing, episode.
      */
-    fun eventEpisodesBalancerConfirmed(animeId: Int, video: AnimeVideo) {
+    fun eventEpisodesBalancerConfirmed(animeId: Int, video: AnimeVideo, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_EPISODES_BALANCER_CONFIRMED,
             animeId = animeId,
+            animeName = animeName,
             params = videoParams(video),
         )
     }
@@ -327,12 +343,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * В списке балансеров на экране деталей показан неподдерживаемый плеер.
      *
-     * Параметры: anime_id, episode, player.
+     * Параметры: anime_id, anime_name, episode, player.
      */
-    fun eventDetailsUnsupportedPlayerShown(animeId: Int, episode: String, playerName: String) {
+    fun eventDetailsUnsupportedPlayerShown(animeId: Int, episode: String, playerName: String, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_DETAILS_UNSUPPORTED_PLAYER_SHOWN,
             animeId = animeId,
+            animeName = animeName,
             params = unsupportedPlayerParams(episode, playerName),
         )
     }
@@ -340,12 +357,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * В списке балансеров на экране эпизодов показан неподдерживаемый плеер.
      *
-     * Параметры: anime_id, episode, player.
+     * Параметры: anime_id, anime_name, episode, player.
      */
-    fun eventEpisodesUnsupportedPlayerShown(animeId: Int, episode: String, playerName: String) {
+    fun eventEpisodesUnsupportedPlayerShown(animeId: Int, episode: String, playerName: String, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_EPISODES_UNSUPPORTED_PLAYER_SHOWN,
             animeId = animeId,
+            animeName = animeName,
             params = unsupportedPlayerParams(episode, playerName),
         )
     }
@@ -353,47 +371,66 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь повторил загрузку полного описания.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventFullRetry(animeId: Int) {
-        eventWithAnime(EVENT_FULL_RETRY, animeId)
+    fun eventFullRetry(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_FULL_RETRY, animeId, animeName = animeName)
     }
 
     /**
      * Пользователь выбрал аниме из порядка просмотра.
      *
-     * Параметры: anime_id, target_anime_id.
+     * Параметры: anime_id, anime_name, target_anime_id, target_anime_name.
      */
-    fun eventViewingOrderAnimeSelected(animeId: Int, targetAnimeId: Int) {
+    fun eventViewingOrderAnimeSelected(
+        animeId: Int,
+        targetAnimeId: Int,
+        animeName: String? = null,
+        targetAnimeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_VIEWING_ORDER_ANIME_SELECTED,
             animeId = animeId,
-            params = analyticsParamsOf(PARAM_TARGET_ANIME_ID to targetAnimeId),
+            animeName = animeName,
+            params = analyticsParamsOf(
+                PARAM_TARGET_ANIME_ID to targetAnimeId,
+                PARAM_TARGET_ANIME_NAME to targetAnimeName,
+            ),
         )
     }
 
     /**
      * Пользователь выбрал похожее аниме.
      *
-     * Параметры: anime_id, target_anime_id.
+     * Параметры: anime_id, anime_name, target_anime_id, target_anime_name.
      */
-    fun eventSimilarAnimeSelected(animeId: Int, targetAnimeId: Int) {
+    fun eventSimilarAnimeSelected(
+        animeId: Int,
+        targetAnimeId: Int,
+        animeName: String? = null,
+        targetAnimeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_SIMILAR_ANIME_SELECTED,
             animeId = animeId,
-            params = analyticsParamsOf(PARAM_TARGET_ANIME_ID to targetAnimeId),
+            animeName = animeName,
+            params = analyticsParamsOf(
+                PARAM_TARGET_ANIME_ID to targetAnimeId,
+                PARAM_TARGET_ANIME_NAME to targetAnimeName,
+            ),
         )
     }
 
     /**
      * Пользователь переключил источник похожих аниме.
      *
-     * Параметры: anime_id, from_ai.
+     * Параметры: anime_id, anime_name, from_ai.
      */
-    fun eventSimilarSourceSelected(animeId: Int, fromAi: Boolean) {
+    fun eventSimilarSourceSelected(animeId: Int, fromAi: Boolean, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_SIMILAR_SOURCE_SELECTED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(PARAM_FROM_AI to fromAi),
         )
     }
@@ -401,12 +438,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь выбрал скриншот.
      *
-     * Параметры: anime_id, selected_index.
+     * Параметры: anime_id, anime_name, selected_index.
      */
-    fun eventScreenshotsScreenshotSelected(animeId: Int, selectedIndex: Int) {
+    fun eventScreenshotsScreenshotSelected(animeId: Int, selectedIndex: Int, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_SCREENSHOTS_SCREENSHOT_SELECTED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(PARAM_SELECTED_INDEX to selectedIndex),
         )
     }
@@ -414,10 +452,10 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь повторил загрузку экрана оценки.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRatingRetry(animeId: Int) {
-        eventWithAnime(EVENT_RATING_RETRY, animeId)
+    fun eventRatingRetry(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_RATING_RETRY, animeId, animeName = animeName)
     }
 
     /**
@@ -434,12 +472,13 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь выбрал оценку аниме.
      *
-     * Параметры: anime_id, rating.
+     * Параметры: anime_id, anime_name, rating.
      */
-    fun eventRatingSelected(animeId: Int, rating: Int) {
+    fun eventRatingSelected(animeId: Int, rating: Int, animeName: String? = null) {
         eventWithAnime(
             eventName = EVENT_RATING_RATING_SELECTED,
             animeId = animeId,
+            animeName = animeName,
             params = analyticsParamsOf(PARAM_RATING to rating),
         )
     }
@@ -447,20 +486,21 @@ internal class DetailsAnalytics @Inject constructor(
     /**
      * Пользователь удалил свою оценку аниме.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRatingDeleted(animeId: Int) {
-        eventWithAnime(EVENT_RATING_RATING_DELETED, animeId)
+    fun eventRatingDeleted(animeId: Int, animeName: String? = null) {
+        eventWithAnime(EVENT_RATING_RATING_DELETED, animeId, animeName = animeName)
     }
 
     private fun eventWithAnime(
         eventName: String,
         animeId: Int,
+        animeName: String?,
         params: Map<String, String> = emptyMap(),
     ) {
         tracker.track(
             eventName,
-            analyticsParamsOf(PARAM_ANIME_ID to animeId) + params,
+            analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName) + params,
         )
     }
 
@@ -488,6 +528,7 @@ internal class DetailsAnalytics @Inject constructor(
         private const val ERROR_SUBSCRIPTIONS_LOAD = "details_subscriptions_load_error"
 
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_COLLECTION_ID = "collection_id"
         private const val PARAM_DUBBING = "dubbing"
         private const val PARAM_EPISODE = "episode"
@@ -498,6 +539,7 @@ internal class DetailsAnalytics @Inject constructor(
         private const val PARAM_RATING = "rating"
         private const val PARAM_SELECTED_INDEX = "selected_index"
         private const val PARAM_TARGET_ANIME_ID = "target_anime_id"
+        private const val PARAM_TARGET_ANIME_NAME = "target_anime_name"
         private const val PARAM_TARGET_STATE = "target_state"
         private const val PARAM_VIDEO_ID = "video_id"
 

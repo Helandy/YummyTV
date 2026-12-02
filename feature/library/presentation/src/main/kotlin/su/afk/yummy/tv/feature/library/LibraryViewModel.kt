@@ -5,7 +5,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -188,7 +187,7 @@ class LibraryViewModel @Inject internal constructor(
     override fun onEvent(event: LibraryState.Event) {
         when (event) {
             is LibraryState.Event.AnimeSelected -> {
-                analytics.eventAnimeSelected(event.animeId, currentState.selectedTab)
+                analytics.eventAnimeSelected(event.animeId, currentState.selectedTab, event.animeName)
                 openDetails(event.animeId)
             }
 
@@ -256,7 +255,7 @@ class LibraryViewModel @Inject internal constructor(
 
     private fun removeWatchProgress(entry: HomeContinueWatchingItem) {
         val animeId = entry.animeId
-        analytics.eventRemoveWatchProgress(animeId)
+        analytics.eventRemoveWatchProgress(animeId, entry.animeTitle)
         viewModelScope.launch {
             suppressContinueWatchingLocally(animeId)
             setEffect(LibraryState.Effect.ItemRemoved)
@@ -339,6 +338,7 @@ class LibraryViewModel @Inject internal constructor(
         val selectedTab = currentState.selectedTab
         analytics.eventRemoveEntry(
             animeId = event.animeId,
+            animeName = currentState.tabItems[selectedTab]?.firstOrNull { it.animeId == event.animeId }?.title,
             tab = selectedTab,
             target = event.target,
             remote = shouldRemoveRemote,

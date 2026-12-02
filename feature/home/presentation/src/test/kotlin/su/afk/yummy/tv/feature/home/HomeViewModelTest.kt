@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.home
 
-import su.afk.yummy.tv.core.common.coroutines.AppClock
 import androidx.navigation3.runtime.NavKey
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -19,28 +18,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
+import su.afk.yummy.tv.core.model.settings.BoostyPromptSnapshot
+import su.afk.yummy.tv.core.model.settings.CommunityPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
-import su.afk.yummy.tv.core.model.settings.BoostyPromptSnapshot
-import su.afk.yummy.tv.core.model.settings.CommunityPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.SupportPromptSnapshot
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
+import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.domain.anime.usecase.SetAnimeRecommendationIgnoredUseCase
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
@@ -186,7 +187,11 @@ class HomeViewModelTest : BaseUnitTest() {
     private fun feed(recommendations: List<Int> = listOf(1, 2)) = HomeFeed(
         heroItems = emptyList(),
         sections = listOf(
-            HomeFeedSection(HomeFeedSectionType.RECOMMENDATIONS, "For you", recommendations.map(::item)),
+            HomeFeedSection(
+                HomeFeedSectionType.RECOMMENDATIONS,
+                "For you",
+                recommendations.map { id -> item(id).copy(action = HomeFeedItemAction.OpenSeries(id)) },
+            ),
         ),
     )
 
@@ -341,7 +346,7 @@ class HomeViewModelTest : BaseUnitTest() {
         assertTrue(vm.currentState.pendingRecommendationIds.isEmpty())
         assertEquals(1, effects.size)
         assertTrue(effects.single() is Effect.ShowRecommendationUndo)
-        verify(exactly = 1) { analytics.eventRecommendationHidden(1) }
+        verify(exactly = 1) { analytics.eventRecommendationHidden(1, "Title 1") }
     }
 
     @Test
@@ -378,7 +383,7 @@ class HomeViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.RecommendationRestoreRequested(1))
 
         assertEquals(listOf(1, 2), vm.currentState.feed?.recommendationIds())
-        verify(exactly = 1) { analytics.eventRecommendationRestored(1) }
+        verify(exactly = 1) { analytics.eventRecommendationRestored(1, "Title 1") }
     }
 
     @Test

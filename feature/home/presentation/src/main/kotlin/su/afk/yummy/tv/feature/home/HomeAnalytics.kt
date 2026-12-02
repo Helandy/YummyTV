@@ -19,10 +19,10 @@ internal class HomeAnalytics @Inject constructor(
     /**
      * Пользователь выбрал аниме на главном экране.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventAnimeSelected(animeId: Int) {
-        tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId))
+    fun eventAnimeSelected(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
     }
 
     /**
@@ -40,13 +40,14 @@ internal class HomeAnalytics @Inject constructor(
     /**
      * Пользователь продолжил просмотр с главного экрана.
      *
-     * Параметры: anime_id, video_id.
+     * Параметры: anime_id, anime_name, video_id.
      */
     fun eventContinueWatchingSelected(entry: HomeContinueWatchingItem) {
         tracker.track(
             EVENT_CONTINUE_WATCHING_SELECTED,
             analyticsParamsOf(
                 PARAM_ANIME_ID to entry.animeId,
+                PARAM_ANIME_NAME to entry.animeTitle,
                 PARAM_VIDEO_ID to entry.videoId,
             ),
         )
@@ -55,24 +56,24 @@ internal class HomeAnalytics @Inject constructor(
     /**
      * Пользователь скрыл тайтл из блока рекомендаций.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRecommendationHidden(animeId: Int) {
+    fun eventRecommendationHidden(animeId: Int, animeName: String? = null) {
         tracker.track(
             EVENT_RECOMMENDATION_HIDDEN,
-            analyticsParamsOf(PARAM_ANIME_ID to animeId),
+            analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),
         )
     }
 
     /**
      * Пользователь вернул тайтл в блок рекомендаций.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRecommendationRestored(animeId: Int) {
+    fun eventRecommendationRestored(animeId: Int, animeName: String? = null) {
         tracker.track(
             EVENT_RECOMMENDATION_RESTORED,
-            analyticsParamsOf(PARAM_ANIME_ID to animeId),
+            analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),
         )
     }
 
@@ -97,6 +98,7 @@ internal class HomeAnalytics @Inject constructor(
 
     internal companion object {
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_COLLECTION_ID = "collection_id"
         private const val PARAM_VIDEO_ID = "video_id"
         private const val ERROR_MESSAGE_PREFIX = "Home feed load failed"

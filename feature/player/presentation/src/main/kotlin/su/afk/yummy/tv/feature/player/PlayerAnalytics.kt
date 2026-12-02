@@ -48,57 +48,57 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь открыл экран плеера.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventScreenOpened(animeId: Int) {
-        tracker.track(EVENT_SCREEN_OPENED, playerParams(animeId))
+    fun eventScreenOpened(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_SCREEN_OPENED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь повторил загрузку потока в плеере.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRetryStream(animeId: Int) {
-        tracker.track(EVENT_RETRY_STREAM_SELECTED, playerParams(animeId))
+    fun eventRetryStream(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_RETRY_STREAM_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь открыл оценку тайтла из плеера.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventRateTitle(animeId: Int) {
-        tracker.track(EVENT_RATE_TITLE_SELECTED, playerParams(animeId))
+    fun eventRateTitle(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_RATE_TITLE_SELECTED, playerParams(animeId, animeName))
     }
 
     /** Пользователь открыл управление уведомлениями о новых сериях из плеера. */
-    fun eventManageSubscriptions(animeId: Int) {
-        tracker.track(EVENT_MANAGE_SUBSCRIPTIONS_SELECTED, playerParams(animeId))
+    fun eventManageSubscriptions(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_MANAGE_SUBSCRIPTIONS_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь открыл тайтл из плеера.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventOpenDetails(animeId: Int) {
-        tracker.track(EVENT_DETAILS_SELECTED, playerParams(animeId))
+    fun eventOpenDetails(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_DETAILS_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь перешел к предыдущему эпизоду в плеере.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventPrevEpisode(animeId: Int) {
-        tracker.track(EVENT_PREVIOUS_EPISODE_SELECTED, playerParams(animeId))
+    fun eventPrevEpisode(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_PREVIOUS_EPISODE_SELECTED, playerParams(animeId, animeName))
     }
 
     /**
      * Пользователь перешел к следующему эпизоду в плеере.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, source.
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, source.
      */
     fun eventNextEpisode(state: PlayerState.State, source: PlayerNextEpisodeSource) {
         tracker.track(
@@ -112,7 +112,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь досмотрел эпизод до watched-порога.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, position_ms,
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, position_ms,
      * duration_ms, has_next_episode.
      */
     fun eventEpisodeCompleted(state: PlayerState.State, positionMs: Long, durationMs: Long) {
@@ -129,7 +129,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь дошел до физического конца эпизода.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, position_ms,
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, position_ms,
      * duration_ms, has_next_episode.
      */
     fun eventEpisodeFullyCompleted(state: PlayerState.State, positionMs: Long, durationMs: Long) {
@@ -146,7 +146,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь выбрал озвучку в плеере.
      *
-     * Параметры: anime_id, video_id, episode, player, dubbing, index, position_ms.
+     * Параметры: anime_id, anime_name, video_id, episode, player, dubbing, index, position_ms.
      */
     fun eventDubbingSelected(state: PlayerState.State, index: Int, positionMs: Long) {
         tracker.track(
@@ -161,7 +161,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь выбрал балансер в плеере.
      *
-     * Параметры: anime_id, video_id, episode, player, dubbing, index, position_ms.
+     * Параметры: anime_id, anime_name, video_id, episode, player, dubbing, index, position_ms.
      */
     fun eventBalancerSelected(state: PlayerState.State, index: Int, positionMs: Long) {
         tracker.track(
@@ -176,48 +176,48 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь выбрал качество видео в плеере.
      *
-     * Параметры: anime_id, quality.
+     * Параметры: anime_id, anime_name, quality.
      */
-    fun eventQualitySelected(animeId: Int, quality: String) {
+    fun eventQualitySelected(animeId: Int, quality: String, animeName: String? = null) {
         tracker.track(
             EVENT_QUALITY_SELECTED,
-            playerParams(animeId) + analyticsParamsOf(PARAM_QUALITY to quality),
+            playerParams(animeId, animeName) + analyticsParamsOf(PARAM_QUALITY to quality),
         )
     }
 
     /**
      * Пользователь выбрал скорость воспроизведения в плеере.
      *
-     * Параметры: anime_id, speed.
+     * Параметры: anime_id, anime_name, speed.
      */
-    fun eventSpeedSelected(animeId: Int, speed: Float) {
+    fun eventSpeedSelected(animeId: Int, speed: Float, animeName: String? = null) {
         tracker.track(
             EVENT_SPEED_SELECTED,
-            playerParams(animeId) + analyticsParamsOf(PARAM_SPEED to speed),
+            playerParams(animeId, animeName) + analyticsParamsOf(PARAM_SPEED to speed),
         )
     }
 
     /**
      * Пользователь выбрал режим масштабирования видео в плеере.
      *
-     * Параметры: anime_id, mode.
+     * Параметры: anime_id, anime_name, mode.
      */
-    fun eventResizeModeSelected(animeId: Int, mode: PlayerResizeMode) {
+    fun eventResizeModeSelected(animeId: Int, mode: PlayerResizeMode, animeName: String? = null) {
         tracker.track(
             eventName = EVENT_RESIZE_MODE_SELECTED,
-            params = playerParams(animeId) + analyticsParamsOf(PARAM_MODE to mode.name.lowercase()),
+            params = playerParams(animeId, animeName) + analyticsParamsOf(PARAM_MODE to mode.name.lowercase()),
         )
     }
 
     /**
      * Пользователь выбрал уровень зума видео в плеере.
      *
-     * Параметры: anime_id, level.
+     * Параметры: anime_id, anime_name, level.
      */
-    fun eventZoomLevelSelected(animeId: Int, level: PlayerZoomLevel) {
+    fun eventZoomLevelSelected(animeId: Int, level: PlayerZoomLevel, animeName: String? = null) {
         tracker.track(
             eventName = EVENT_ZOOM_LEVEL_SELECTED,
-            params = playerParams(animeId) + analyticsParamsOf(PARAM_LEVEL to level.name.lowercase()),
+            params = playerParams(animeId, animeName) + analyticsParamsOf(PARAM_LEVEL to level.name.lowercase()),
         )
     }
 
@@ -291,7 +291,6 @@ internal class PlayerAnalytics @Inject constructor(
             EVENT_DECODER_ERROR,
             sourceParams(source) +
                 analyticsParamsOf(
-                    PARAM_ANIME_NAME to source.animeName,
                     PARAM_ERROR_CODE to errorCode,
                     PARAM_ERROR_TYPE to errorType,
                     PARAM_ERROR_MESSAGE to message.analyticsMessage(),
@@ -323,7 +322,6 @@ internal class PlayerAnalytics @Inject constructor(
             EVENT_RECOVERY_GAVE_UP,
             sourceParams(source) +
                 analyticsParamsOf(
-                    PARAM_ANIME_NAME to source.animeName,
                     PARAM_ERROR_TYPE to errorType,
                     PARAM_ERROR_MESSAGE to message.analyticsMessage(),
                     PARAM_RETRY_ATTEMPTS to retryAttempts,
@@ -354,7 +352,6 @@ internal class PlayerAnalytics @Inject constructor(
             EVENT_END_OF_STREAM_ERROR,
             sourceParams(source) +
                 analyticsParamsOf(
-                    PARAM_ANIME_NAME to source.animeName,
                     PARAM_ERROR_CODE to errorCode,
                     PARAM_ERROR_MESSAGE to message.analyticsMessage(),
                     PARAM_ERROR_CAUSE to errorCause,
@@ -370,12 +367,12 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь сменил качество с экрана ошибки декодера.
      *
-     * Параметры: anime_id, quality (выбранное), from_quality.
+     * Параметры: anime_id, anime_name, quality (выбранное), from_quality.
      */
-    fun eventDecoderQualityChanged(animeId: Int, fromQuality: String?, quality: String) {
+    fun eventDecoderQualityChanged(animeId: Int, fromQuality: String?, quality: String, animeName: String? = null) {
         tracker.track(
             EVENT_DECODER_QUALITY_CHANGED,
-            playerParams(animeId) + analyticsParamsOf(
+            playerParams(animeId, animeName) + analyticsParamsOf(
                 PARAM_QUALITY to quality,
                 PARAM_FROM_QUALITY to fromQuality,
             ),
@@ -385,12 +382,12 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Плеер сам перешёл на качество ниже после ошибки воспроизведения (выбор не пользователя).
      *
-     * Параметры: anime_id, quality (новое), from_quality.
+     * Параметры: anime_id, anime_name, quality (новое), from_quality.
      */
-    fun eventQualityAutoFallback(animeId: Int, fromQuality: String?, quality: String) {
+    fun eventQualityAutoFallback(animeId: Int, fromQuality: String?, quality: String, animeName: String? = null) {
         tracker.track(
             EVENT_QUALITY_AUTO_FALLBACK,
-            playerParams(animeId) + analyticsParamsOf(
+            playerParams(animeId, animeName) + analyticsParamsOf(
                 PARAM_QUALITY to quality,
                 PARAM_FROM_QUALITY to fromQuality,
             ),
@@ -429,7 +426,6 @@ internal class PlayerAnalytics @Inject constructor(
             tracker.track(
                 EVENT_STREAM_RESOLVE_FAILED,
                 sourceParams(source) +
-                    analyticsParamsOf(PARAM_ANIME_NAME to source.animeName) +
                     extras,
             )
             return
@@ -453,7 +449,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Плеер запустил поток из выбранного источника.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing.
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing.
      */
     fun eventStreamStarted(state: PlayerState.State) {
         lastReportedStreamFailureSource = null
@@ -463,7 +459,7 @@ internal class PlayerAnalytics @Inject constructor(
     /**
      * Пользователь вручную пропустил opening/ending.
      *
-     * Параметры: anime_id, video_id, player_id, episode, player, dubbing, skip_type,
+     * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, skip_type,
      * from_ms, to_ms.
      */
     fun eventSkipSegmentSelected(
@@ -482,8 +478,11 @@ internal class PlayerAnalytics @Inject constructor(
         )
     }
 
-    private fun playerParams(animeId: Int): Map<String, String> =
-        analyticsParamsOf(PARAM_ANIME_ID to animeId.takeIf { it > 0 })
+    private fun playerParams(animeId: Int, animeName: String?): Map<String, String> =
+        analyticsParamsOf(
+            PARAM_ANIME_ID to animeId.takeIf { it > 0 },
+            PARAM_ANIME_NAME to animeName.takeIf { animeId > 0 },
+        )
 
     private fun PlayerState.State.analyticsSource(): PlayerAnalyticsSource =
         PlayerAnalyticsSource(
@@ -499,6 +498,7 @@ internal class PlayerAnalytics @Inject constructor(
     private fun sourceParams(source: PlayerAnalyticsSource): Map<String, String> =
         analyticsParamsOf(
             PARAM_ANIME_ID to source.animeId.takeIf { it > 0 },
+            PARAM_ANIME_NAME to source.animeName.takeIf { source.animeId > 0 },
             PARAM_VIDEO_ID to source.videoId.takeIf { it > 0 },
             PARAM_PLAYER_ID to source.playerId,
             PARAM_EPISODE to source.episode,

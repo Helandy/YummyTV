@@ -53,7 +53,7 @@ internal class AccountAnalytics @Inject constructor(
     fun eventLoginCaptchaRequired(rejected: Boolean) {
         tracker.track(
             EVENT_LOGIN_CAPTCHA_REQUIRED,
-            analyticsParamsOf(PARAM_REJECTED to rejected)
+            analyticsParamsOf(PARAM_REJECTED to rejected),
         )
     }
 
@@ -81,15 +81,16 @@ internal class AccountAnalytics @Inject constructor(
     /**
      * Пользователь открыл уведомление о новом эпизоде.
      *
-     * Параметры: notification_id, anime_id.
+     * Параметры: notification_id, anime_id, anime_name.
      */
-    fun eventNotificationSelected(notification: ProfileNotification, animeId: Int) {
+    fun eventNotificationSelected(notification: ProfileNotification, animeId: Int, animeName: String? = null) {
         tracker.track(
             EVENT_NOTIFICATION_SELECTED,
             analyticsParamsOf(
                 PARAM_NOTIFICATION_ID to notification.id,
                 PARAM_ANIME_ID to animeId,
-            )
+                PARAM_ANIME_NAME to animeName,
+            ),
         )
     }
 
@@ -101,7 +102,7 @@ internal class AccountAnalytics @Inject constructor(
     fun eventNotificationReadSelected(notificationId: Int) {
         tracker.track(
             EVENT_NOTIFICATION_READ_SELECTED,
-            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId)
+            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId),
         )
     }
 
@@ -120,12 +121,13 @@ internal class AccountAnalytics @Inject constructor(
     fun eventNotificationDeleteSelected(notificationId: Int) {
         tracker.track(
             EVENT_NOTIFICATION_DELETE_SELECTED,
-            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId)
+            analyticsParamsOf(PARAM_NOTIFICATION_ID to notificationId),
         )
     }
 
     internal companion object {
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_NOTIFICATION_ID = "notification_id"
         private const val PARAM_REJECTED = "rejected"
         private const val PARAM_TAB = "tab"

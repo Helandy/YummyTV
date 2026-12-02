@@ -43,14 +43,15 @@ internal class CollectionAnalytics @Inject constructor(
     /**
      * Пользователь выбрал аниме из коллекции.
      *
-     * Параметры: collection_id, anime_id.
+     * Параметры: collection_id, anime_id, anime_name.
      */
-    fun eventAnimeSelected(collectionId: Int, animeId: Int) {
+    fun eventAnimeSelected(collectionId: Int, animeId: Int, animeName: String? = null) {
         tracker.track(
             EVENT_ANIME_SELECTED,
             analyticsParamsOf(
                 PARAM_COLLECTION_ID to collectionId,
                 PARAM_ANIME_ID to animeId,
+                PARAM_ANIME_NAME to animeName,
             ),
         )
     }
@@ -58,6 +59,7 @@ internal class CollectionAnalytics @Inject constructor(
 
     internal companion object {
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_COLLECTION_ID = "collection_id"
 
         const val EVENT_SCREEN_OPENED = "collection_screen"

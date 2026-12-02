@@ -246,7 +246,11 @@ class NotificationsViewModel @Inject internal constructor(
             setState { copy(isNotificationOpening = true, error = null) }
             when (val result = notificationHandler.resolveAnimeId(slug)) {
                 is AccountOpenNotificationResult.Navigate -> {
-                    analytics.eventNotificationSelected(notification, result.animeId)
+                    analytics.eventNotificationSelected(
+                        notification = notification,
+                        animeId = result.animeId,
+                        animeName = notification.subjectTitle.takeIf { notification.animeId == result.animeId },
+                    )
                     setState { copy(isNotificationOpening = false) }
                     if (!notification.viewed) markNotificationReadOptimistically(notification.id)
                     nav.navigate(detailsNavigator.getDetailsDest(result.animeId))

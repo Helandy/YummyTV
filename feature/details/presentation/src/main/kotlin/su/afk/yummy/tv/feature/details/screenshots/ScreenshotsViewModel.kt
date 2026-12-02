@@ -50,7 +50,7 @@ class ScreenshotsViewModel @AssistedInject internal constructor(
             ScreenshotsState.Event.BackSelected -> nav.back()
 
             is ScreenshotsState.Event.ScreenshotSelected -> {
-                analytics.eventScreenshotsScreenshotSelected(animeId, event.index)
+                analytics.eventScreenshotsScreenshotSelected(animeId, event.index, animeName = currentState.title)
                 openScreenshot(event.index)
             }
 

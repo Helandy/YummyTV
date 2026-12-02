@@ -24,8 +24,8 @@ import su.afk.yummy.tv.domain.collection.usecase.GetCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.RemoveCollectionVoteUseCase
 import su.afk.yummy.tv.domain.collection.usecase.UpdateCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.VoteCollectionUseCase
-import su.afk.yummy.tv.feature.collection.presentation.R
 import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.collection.presentation.R
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
@@ -73,7 +73,8 @@ class CollectionViewModel @AssistedInject internal constructor(
             }
 
             is CollectionState.Event.AnimeSelected -> {
-                analytics.eventAnimeSelected(collectionId, event.animeId)
+                val animeName = currentState.collection?.animes?.firstOrNull { it.id == event.animeId }?.title
+                analytics.eventAnimeSelected(collectionId, event.animeId, animeName)
                 nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 

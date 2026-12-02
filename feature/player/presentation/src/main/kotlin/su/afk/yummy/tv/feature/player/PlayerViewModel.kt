@@ -211,7 +211,7 @@ class PlayerViewModel @AssistedInject internal constructor(
     override fun createInitialState() = destinationStateMapper.toState(dest)
 
     init {
-        analytics.eventScreenOpened(dest.animeId)
+        analytics.eventScreenOpened(dest.animeId, dest.animeTitle)
         observeArtwork()
         observeConnectivityRestore()
         sourceBehaviors.forEach { it.attach(host) }
@@ -333,12 +333,12 @@ class PlayerViewModel @AssistedInject internal constructor(
                 preferences.dismissTvControlsTutorial(host)
 
             PlayerState.Event.OpenDetails -> {
-                analytics.eventOpenDetails(currentState.animeId)
+                analytics.eventOpenDetails(currentState.animeId, animeName = currentState.animeTitle)
                 navigation.openDetails(host)
             }
 
             PlayerState.Event.RetryStream -> {
-                analytics.eventRetryStream(currentState.animeId)
+                analytics.eventRetryStream(currentState.animeId, animeName = currentState.animeTitle)
                 // Ручной повтор - бюджет тихих повторов заново.
                 defaultSource.reset()
                 if (currentState.isLocalFile) {
@@ -359,12 +359,12 @@ class PlayerViewModel @AssistedInject internal constructor(
                 navigation.returnToDetailsAfterTvBackground(host)
 
             PlayerState.Event.RateTitle -> {
-                analytics.eventRateTitle(currentState.animeId)
+                analytics.eventRateTitle(currentState.animeId, animeName = currentState.animeTitle)
                 navigation.openRating(host)
             }
 
             PlayerState.Event.ManageSubscriptions -> {
-                analytics.eventManageSubscriptions(currentState.animeId)
+                analytics.eventManageSubscriptions(currentState.animeId, animeName = currentState.animeTitle)
                 navigation.openSubscriptions(host)
             }
 
@@ -426,6 +426,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                     )
                     analytics.eventQualityAutoFallback(
                         animeId = currentState.animeId,
+                        animeName = currentState.animeTitle,
                         fromQuality = activeQuality(currentState),
                         quality = fallbackQuality,
                     )
@@ -476,7 +477,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             PlayerState.Event.PrevEpisode -> {
-                analytics.eventPrevEpisode(currentState.animeId)
+                analytics.eventPrevEpisode(currentState.animeId, animeName = currentState.animeTitle)
                 applySourceSelection(
                     sourceSelectionHandler.previousEpisode(currentState),
                     resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
@@ -595,7 +596,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                 if (event.quality == activeQuality(currentState)) return
                 // Ответ на уже отменённую адаптацией ситуацию: пользователь успел выбрать вручную.
                 if (event.auto && !adaptiveQualityActive(currentState)) return
-                analytics.eventQualitySelected(currentState.animeId, event.quality)
+                analytics.eventQualitySelected(currentState.animeId, event.quality, animeName = currentState.animeTitle)
                 val position = event.currentPosMs.coerceAtLeast(0L)
                 analytics.debugLog {
                     "Quality selected ${activeQuality(currentState)} -> ${event.quality} auto=${event.auto} " +
@@ -619,6 +620,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             is PlayerState.Event.ChangeQualityAfterError -> {
                 analytics.eventDecoderQualityChanged(
                     animeId = currentState.animeId,
+                    animeName = currentState.animeTitle,
                     fromQuality = activeQuality(currentState),
                     quality = event.quality,
                 )
@@ -688,14 +690,14 @@ class PlayerViewModel @AssistedInject internal constructor(
             is PlayerState.Event.SpeedSelected -> {
                 val speed = event.speed.coerceAtLeast(0.1f)
                 if (speed == currentState.selectedSpeed) return
-                analytics.eventSpeedSelected(currentState.animeId, speed)
+                analytics.eventSpeedSelected(currentState.animeId, speed, animeName = currentState.animeTitle)
                 setState { copy(selectedSpeed = speed) }
                 preferences.savePlaybackSpeed(host, speed)
             }
 
             is PlayerState.Event.ResizeModeSelected -> {
                 if (event.mode == currentState.resizeMode) return
-                analytics.eventResizeModeSelected(currentState.animeId, event.mode)
+                analytics.eventResizeModeSelected(currentState.animeId, event.mode, animeName = currentState.animeTitle)
                 displaySettings.selectResizeMode(host, event.mode)
             }
 
@@ -703,7 +705,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                 preferences.selectOrientationMode(host, event.mode)
 
             is PlayerState.Event.ZoomLevelSelected -> {
-                analytics.eventZoomLevelSelected(currentState.animeId, event.level)
+                analytics.eventZoomLevelSelected(currentState.animeId, event.level, animeName = currentState.animeTitle)
                 displaySettings.selectZoomLevel(host, event.level)
             }
 

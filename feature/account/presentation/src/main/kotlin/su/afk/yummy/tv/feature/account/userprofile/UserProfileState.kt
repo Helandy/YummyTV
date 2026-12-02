@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.account.userprofile
 
-import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
 import androidx.compose.runtime.Immutable
 import androidx.paging.PagingData
 import kotlinx.collections.immutable.ImmutableList
@@ -19,6 +18,7 @@ import su.afk.yummy.tv.domain.account.model.UserPostSummary
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserReviewSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
+import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
 
 class UserProfileState {
     @Immutable
@@ -82,7 +82,7 @@ class UserProfileState {
         data class TabSelected(val tab: Tab) : Event
         data class ListFilterSelected(val filter: ListFilter) : Event
         data object RetryTabSelected : Event
-        data class AnimeSelected(val animeId: Int) : Event
+        data class AnimeSelected(val animeId: Int, val animeName: String? = null) : Event
         data class CollectionSelected(val collectionId: Int) : Event
         data class PostSelected(val postId: Int) : Event
         data class ReviewSelected(val reviewId: Int) : Event

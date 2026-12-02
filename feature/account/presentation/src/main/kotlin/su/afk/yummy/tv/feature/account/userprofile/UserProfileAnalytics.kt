@@ -65,12 +65,12 @@ internal class UserProfileAnalytics @Inject constructor(
     /**
      * Пользователь открыл аниме из публичного профиля.
      *
-     * Параметры: user_id, anime_id.
+     * Параметры: user_id, anime_id, anime_name.
      */
-    fun eventAnimeSelected(userId: Int, animeId: Int) {
+    fun eventAnimeSelected(userId: Int, animeId: Int, animeName: String? = null) {
         tracker.track(
             EVENT_ANIME_SELECTED,
-            userParams(userId) + analyticsParamsOf(PARAM_ANIME_ID to animeId),
+            userParams(userId) + analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),
         )
     }
 
@@ -129,6 +129,7 @@ internal class UserProfileAnalytics @Inject constructor(
         private const val ERROR_TAB_LOAD_MESSAGE_PREFIX = "User profile tab load failed"
 
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_FILTER = "filter"
         private const val PARAM_TAB = "tab"
         private const val PARAM_TARGET_USER_ID = "target_user_id"

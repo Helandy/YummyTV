@@ -1,12 +1,5 @@
 package su.afk.yummy.tv.feature.account.userprofile
 
-import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.launchIn
-import su.afk.yummy.tv.feature.account.userprofile.utils.visibleProfileTabs
-import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileCommentsHandler
-import kotlinx.collections.immutable.toPersistentList
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
@@ -15,8 +8,12 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
@@ -24,15 +21,18 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.utils.paging.OffsetPage
 import su.afk.yummy.tv.core.utils.paging.OffsetPagingSource
 import su.afk.yummy.tv.domain.account.model.UserAnimeListsHiddenException
 import su.afk.yummy.tv.domain.collection.repository.CollectionMutationRepository
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.account.userprofile.handler.FriendshipFetchResult
+import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileCommentsHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileContentHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileFriendshipHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfilePagingFetchHandler
+import su.afk.yummy.tv.feature.account.userprofile.utils.visibleProfileTabs
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
@@ -123,7 +123,7 @@ class UserProfileViewModel @AssistedInject internal constructor(
 
             is UserProfileState.Event.AnimeSelected -> {
                 if (event.animeId > 0) {
-                    analytics.eventAnimeSelected(userId, event.animeId)
+                    analytics.eventAnimeSelected(userId, event.animeId, event.animeName)
                     nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
                 }
             }

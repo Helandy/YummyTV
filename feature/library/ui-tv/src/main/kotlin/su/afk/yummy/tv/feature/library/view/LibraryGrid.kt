@@ -4,7 +4,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +14,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.runtime.Composable
-import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,15 +28,14 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.dimensions.tvPosterGridColumns
+import su.afk.yummy.tv.core.designsystem.focus.TvTopAnchoredExtraRowGap
 import su.afk.yummy.tv.core.designsystem.focus.launchTvLazyGridKeyFocusRestore
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvLazyFocusRestoreState
-import su.afk.yummy.tv.core.designsystem.focus.TvTopAnchoredExtraRowGap
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvTopAnchoredGridBringIntoViewSpec
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
@@ -46,6 +43,7 @@ import su.afk.yummy.tv.core.designsystem.focus.tvLazyGridRowFocusNavigation
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
+import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.library.model.LibraryItem
@@ -63,7 +61,7 @@ internal fun LibraryGrid(
     selectedTabFocusRequester: FocusRequester,
     focusStateKey: String,
     showTitleYear: Boolean,
-    onAnimeSelected: (Int) -> Unit,
+    onAnimeSelected: (Int, String) -> Unit,
     onRemoveEntry: (Int) -> Unit,
     onCardActions: (LibraryTvCardActions) -> Unit,
     /** Спрашивает подтверждение; переданное действие (фокус + удаление) выполняется только после «Удалить». */
@@ -214,7 +212,7 @@ internal fun LibraryGrid(
                     val stableOnClick = remember(item.animeId, index) {
                         {
                             rememberFocusedItem(index)
-                            onAnimeSelected(item.animeId)
+                            onAnimeSelected(item.animeId, item.title)
                         }
                     }
                     val stableOnFocused =
@@ -223,20 +221,20 @@ internal fun LibraryGrid(
                     val card = remember(item, tab, posterUrls) { item.toTitleListCardUi(tab, posterUrls) }
                     val stableOnDelete = remember(item.animeId, index) {
                         {
-                          confirmRemoval(item.title) {
-                            pendingFocusAfterDeleteIndex = index
-                            pendingDeletedItemId = item.animeId
-                            val immediateTarget =
-                                if (index < items.lastIndex) index + 1 else index - 1
-                            if (immediateTarget >= 0) {
-                                rememberFocusedItem(immediateTarget)
-                                runCatching { focusRequesters[immediateTarget].requestFocus() }
-                            } else {
-                                focusRestoreState.clear()
-                                runCatching { selectedTabFocusRequester.requestFocus() }
+                            confirmRemoval(item.title) {
+                                pendingFocusAfterDeleteIndex = index
+                                pendingDeletedItemId = item.animeId
+                                val immediateTarget =
+                                    if (index < items.lastIndex) index + 1 else index - 1
+                                if (immediateTarget >= 0) {
+                                    rememberFocusedItem(immediateTarget)
+                                    runCatching { focusRequesters[immediateTarget].requestFocus() }
+                                } else {
+                                    focusRestoreState.clear()
+                                    runCatching { selectedTabFocusRequester.requestFocus() }
+                                }
+                                onRemoveEntry(item.animeId)
                             }
-                            onRemoveEntry(item.animeId)
-                          }
                         }
                     }
                     val stableOnLongClick = remember(item.animeId, index, stableOnClick, stableOnDelete) {

@@ -19,10 +19,10 @@ internal class CatalogAnalytics @Inject constructor(
     /**
      * Пользователь выбрал аниме из результатов поиска.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventAnimeSelected(animeId: Int) {
-        tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId))
+    fun eventAnimeSelected(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
     }
 
     /**
@@ -50,10 +50,10 @@ internal class CatalogAnalytics @Inject constructor(
         tracker.track(EVENT_RANDOM_ANIME_REQUESTED)
     }
 
-    fun eventRandomAnimeOpened(animeId: Int) {
+    fun eventRandomAnimeOpened(animeId: Int, animeName: String? = null) {
         tracker.track(
             EVENT_RANDOM_ANIME_OPENED,
-            analyticsParamsOf(PARAM_ANIME_ID to animeId),
+            analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),
         )
     }
 
@@ -152,6 +152,7 @@ internal class CatalogAnalytics @Inject constructor(
         private const val ACTION_RESET = "reset"
         private const val PARAM_ACTION = "action"
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_FILTER_COUNT = "filter_count"
         private const val PARAM_HAS_QUERY = "has_query"
         private const val PARAM_SCREEN = "screen"

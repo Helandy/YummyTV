@@ -12,11 +12,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTab
-import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTabs
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.uiMessage
+import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTab
+import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTabs
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
 import su.afk.yummy.tv.domain.account.model.UserAnimeListItem
@@ -29,8 +28,7 @@ import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileEmptyText
 import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /** Фильтры списков — те же компактные вкладки-чипы, что в библиотеке. */
 @Composable
@@ -75,7 +73,7 @@ internal fun LazyListScope.userAnimeListItems(
             showYear = showYear,
             isOwnProfile = isOwnProfile,
             nowEpochSeconds = nowEpochSeconds,
-            onClick = { onEvent(UserProfileState.Event.AnimeSelected(item.animeId)) },
+            onClick = { onEvent(UserProfileState.Event.AnimeSelected(item.animeId, item.title)) },
         )
     }
 }

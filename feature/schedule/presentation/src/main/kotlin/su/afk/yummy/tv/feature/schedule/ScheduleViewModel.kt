@@ -72,7 +72,11 @@ class ScheduleViewModel @Inject internal constructor(
             ScheduleState.Event.BackSelected -> nav.back()
 
             is ScheduleState.Event.AnimeSelected -> {
-                analytics.eventAnimeSelected(event.animeId)
+                val animeName = currentState.days.asSequence()
+                    .flatMap { it.items.asSequence() }
+                    .firstOrNull { it.animeId == event.animeId }
+                    ?.title
+                analytics.eventAnimeSelected(event.animeId, animeName)
                 nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 

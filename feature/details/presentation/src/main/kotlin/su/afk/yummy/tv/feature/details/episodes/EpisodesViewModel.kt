@@ -137,7 +137,7 @@ class EpisodesViewModel @AssistedInject internal constructor(
     private var starredBalancers: Set<String> = emptySet()
 
     init {
-        analytics.eventEpisodesScreenOpened(animeId)
+        analytics.eventEpisodesScreenOpened(animeId, animeName = animeTitle)
         observeSourceStars()
         appLifecycleSettingsStore.notificationPermissionRequested
             .onEach { requested -> setState { copy(notificationPermissionRequested = requested) } }
@@ -218,7 +218,7 @@ class EpisodesViewModel @AssistedInject internal constructor(
             }
 
             is EpisodesState.Event.EpisodeSelected -> {
-                analytics.eventEpisodesVideoSelected(animeId, event.video.id)
+                analytics.eventEpisodesVideoSelected(animeId, event.video.id, animeName = animeTitle)
                 showEpisodeDubbingPicker(event.video, restrictToBalancer = false)
             }
 
@@ -304,7 +304,7 @@ class EpisodesViewModel @AssistedInject internal constructor(
                 setState { copy(pendingEpisodeAction = null) }
 
             is EpisodesState.Event.BalancerConfirmed -> {
-                analytics.eventEpisodesBalancerConfirmed(animeId, event.video)
+                analytics.eventEpisodesBalancerConfirmed(animeId, event.video, animeName = animeTitle)
                 setState { copy(pendingBalancerSelection = null) }
                 navigateToPlayer(event.video)
             }
@@ -908,6 +908,7 @@ class EpisodesViewModel @AssistedInject internal constructor(
             .forEach { option ->
                 analytics.eventEpisodesUnsupportedPlayerShown(
                     animeId = animeId,
+                    animeName = animeTitle,
                     episode = picker.episodeNumber,
                     playerName = option.playerName,
                 )

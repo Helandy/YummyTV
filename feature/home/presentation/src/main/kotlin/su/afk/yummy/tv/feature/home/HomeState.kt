@@ -14,7 +14,6 @@ import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
-import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncement
 
 class HomeState {
@@ -52,7 +51,7 @@ class HomeState {
     /** Пользовательские действия на главном экране. */
     sealed interface Event : UiEvent {
         /** Пользователь выбрал аниме из указанной секции главной ленты. */
-        data class AnimeSelected(val seriesId: Int) : Event
+        data class AnimeSelected(val seriesId: Int, val animeName: String? = null) : Event
 
         /** Пользователь выбрал коллекцию из указанной секции главной ленты. */
         data class CollectionSelected(val collectionId: Int) : Event

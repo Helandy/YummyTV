@@ -53,7 +53,7 @@ class LibraryState {
     /** Пользовательские действия на экране библиотеки. */
     sealed interface Event : UiEvent {
         /** Пользователь выбрал аниме с указанным идентификатором. */
-        data class AnimeSelected(val animeId: Int) : Event
+        data class AnimeSelected(val animeId: Int, val animeName: String? = null) : Event
 
         /** Пользователь выбрал элемент продолжения просмотра. */
         data class ContinueWatchingSelected(val entry: HomeContinueWatchingItem) : Event

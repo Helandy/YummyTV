@@ -1,12 +1,10 @@
 package su.afk.yummy.tv.feature.home
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Box
-import su.afk.yummy.tv.core.designsystem.motion.rememberStateChangeFade
-import su.afk.yummy.tv.core.designsystem.motion.stateChangeFade
 import android.widget.Toast
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -24,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import su.afk.yummy.tv.core.designsystem.components.InfoBanner
@@ -36,6 +33,8 @@ import su.afk.yummy.tv.core.designsystem.focus.rememberTvStateFocusHandoff
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusablePlaceholder
 import su.afk.yummy.tv.core.designsystem.focus.tvStateFocusTracking
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
+import su.afk.yummy.tv.core.designsystem.motion.rememberStateChangeFade
+import su.afk.yummy.tv.core.designsystem.motion.stateChangeFade
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
@@ -46,15 +45,16 @@ import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
 import su.afk.yummy.tv.feature.home.utils.hasInitialContent
 import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
 import su.afk.yummy.tv.feature.home.view.HomeAnnouncementDialog
-import su.afk.yummy.tv.feature.home.view.HomeDashboard
-import su.afk.yummy.tv.feature.home.view.HomeError
-import su.afk.yummy.tv.feature.home.view.HomeTvSkeleton
 import su.afk.yummy.tv.feature.home.view.HomeBoostyPromptDialog
 import su.afk.yummy.tv.feature.home.view.HomeCommunityPromptDialog
+import su.afk.yummy.tv.feature.home.view.HomeDashboard
+import su.afk.yummy.tv.feature.home.view.HomeError
 import su.afk.yummy.tv.feature.home.view.HomePreviewChannelPromptDialog
 import su.afk.yummy.tv.feature.home.view.HomeSupportPromptDialog
+import su.afk.yummy.tv.feature.home.view.HomeTvSkeleton
 import su.afk.yummy.tv.feature.home.view.TvContinueWatchingRemoveDialog
 import su.afk.yummy.tv.feature.home.view.TvRecommendationActionsDialog
+import java.io.IOException
 
 @Preview(
     name = "Default",
@@ -145,7 +145,7 @@ fun HomeTvScreen(
     }
 
     val onItemSelected: (String, HomeFeedItem) -> Unit = remember(onEvent) {
-        { _, item -> item.action.toHomeEventOrNull()?.let(onEvent) }
+        { _, item -> item.toHomeEventOrNull()?.let(onEvent) }
     }
 
     ReportDrawnWhen { state.isFirstScreenSettled() }
@@ -183,7 +183,11 @@ fun HomeTvScreen(
                 modifier = Modifier.tvFocusablePlaceholder(focusHandoff),
             )
 
-            else -> Box(Modifier.fillMaxSize().stateChangeFade(contentFade)) {
+            else -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .stateChangeFade(contentFade)
+            ) {
                 HomeDashboard(
                     feed = feed,
                     blocks = state.blocks,

@@ -18,10 +18,10 @@ internal class ScheduleAnalytics @Inject constructor(
     /**
      * Пользователь выбрал релиз из расписания и перешел к аниме.
      *
-     * Параметры: anime_id.
+     * Параметры: anime_id, anime_name.
      */
-    fun eventAnimeSelected(animeId: Int) {
-        tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId))
+    fun eventAnimeSelected(animeId: Int, animeName: String? = null) {
+        tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
     }
 
     /**
@@ -62,6 +62,7 @@ internal class ScheduleAnalytics @Inject constructor(
 
     internal companion object {
         private const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         private const val PARAM_EPOCH_DAY = "epoch_day"
         private const val PARAM_ENABLED = "enabled"
 

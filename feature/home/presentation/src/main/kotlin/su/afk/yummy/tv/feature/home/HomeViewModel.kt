@@ -31,6 +31,7 @@ import su.afk.yummy.tv.core.utils.system.BOOSTY_URL
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
+import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.hasPlayableTarget
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.GetHomeFeedUseCase
@@ -169,7 +170,7 @@ class HomeViewModel @Inject internal constructor(
     override fun onEvent(event: HomeState.Event) {
         when (event) {
             is HomeState.Event.AnimeSelected -> {
-                analytics.eventAnimeSelected(event.seriesId)
+                analytics.eventAnimeSelected(event.seriesId, event.animeName)
                 nav.navigate(detailsNavigator.getDetailsDest(event.seriesId))
             }
 
@@ -365,8 +366,12 @@ class HomeViewModel @Inject internal constructor(
             }
             applyHiddenRecommendations()
             if (recommendationHandler.setIgnored(animeId, hidden)) {
+                val animeName = rawFeed?.sections?.asSequence()
+                    ?.flatMap { it.items.asSequence() }
+                    ?.firstOrNull { it.action == HomeFeedItemAction.OpenSeries(animeId) }
+                    ?.title
                 if (hidden) {
-                    analytics.eventRecommendationHidden(animeId)
+                    analytics.eventRecommendationHidden(animeId, animeName)
                     setEffect(
                         HomeState.Effect.ShowRecommendationUndo(
                             message = stringProvider.get(R.string.home_recommendation_hidden),
@@ -374,7 +379,7 @@ class HomeViewModel @Inject internal constructor(
                         ),
                     )
                 } else {
-                    analytics.eventRecommendationRestored(animeId)
+                    analytics.eventRecommendationRestored(animeId, animeName)
                 }
                 setState { copy(pendingRecommendationIds = pendingRecommendationIds - animeId) }
             } else {

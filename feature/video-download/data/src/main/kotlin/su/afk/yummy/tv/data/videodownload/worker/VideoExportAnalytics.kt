@@ -89,6 +89,7 @@ class VideoExportAnalytics @Inject constructor(
     private fun VideoDownloadItem.analyticsParams(): Map<String, String> = analyticsParamsOf(
         PARAM_DOWNLOAD_ID to id,
         PARAM_ANIME_ID to animeId,
+        PARAM_ANIME_NAME to animeTitle,
         PARAM_ANIME_TITLE to animeTitle,
         PARAM_EPISODE to episode,
         PARAM_DUBBING to dubbing,
@@ -111,6 +112,7 @@ class VideoExportAnalytics @Inject constructor(
         const val PARAM_BYTES = "bytes"
         const val PARAM_DOWNLOAD_ID = "download_id"
         const val PARAM_ANIME_ID = "anime_id"
+        private const val PARAM_ANIME_NAME = "anime_name"
         const val PARAM_ANIME_TITLE = "anime_title"
         const val PARAM_EPISODE = "episode"
         const val PARAM_DUBBING = "dubbing"

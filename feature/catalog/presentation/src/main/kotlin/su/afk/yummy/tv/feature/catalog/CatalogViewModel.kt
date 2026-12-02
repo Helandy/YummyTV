@@ -29,7 +29,6 @@ import su.afk.yummy.tv.core.utils.paging.OffsetPagingSource
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.domain.catalog.model.SearchItem
 import su.afk.yummy.tv.domain.catalog.model.SearchPage
-import su.afk.yummy.tv.domain.catalog.model.SearchSort
 import su.afk.yummy.tv.domain.catalog.usecase.AddSearchHistoryQueryUseCase
 import su.afk.yummy.tv.domain.catalog.usecase.ClearSearchHistoryUseCase
 import su.afk.yummy.tv.domain.catalog.usecase.GetCachedSearchPageUseCase
@@ -136,7 +135,7 @@ class CatalogViewModel @Inject internal constructor(
             is CatalogState.Event.QueryChanged -> onQueryChanged(event.query)
             is CatalogState.Event.ExternalSearchSubmitted -> onExternalSearchSubmitted(event.query)
             is CatalogState.Event.ItemSelected -> {
-                analytics.eventAnimeSelected(event.animeId)
+                analytics.eventAnimeSelected(event.animeId, event.animeName)
                 // Открытый результат — признак полезного запроса: запоминаем набранный текст.
                 rememberQuery(currentState.query)
                 nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
@@ -209,7 +208,7 @@ class CatalogViewModel @Inject internal constructor(
             try {
                 val anime = getRandomAnime()
                     ?: error("Random anime response is empty")
-                analytics.eventRandomAnimeOpened(anime.id)
+                analytics.eventRandomAnimeOpened(anime.id, anime.title)
                 nav.navigate(detailsNavigator.getRandomDetailsDest(anime.id))
             } catch (error: Throwable) {
                 currentCoroutineContext().ensureActive()

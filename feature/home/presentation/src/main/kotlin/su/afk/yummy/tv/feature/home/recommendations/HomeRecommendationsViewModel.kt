@@ -51,7 +51,7 @@ class HomeRecommendationsViewModel @Inject internal constructor(
         when (event) {
             HomeRecommendationsState.Event.BackSelected -> nav.back()
             is HomeRecommendationsState.Event.AnimeSelected -> {
-                analytics.eventAnimeSelected(event.animeId)
+                analytics.eventAnimeSelected(event.animeId, event.animeName)
                 nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
         }

@@ -69,7 +69,11 @@ class SimilarViewModel @AssistedInject internal constructor(
         when (event) {
             SimilarState.Event.BackSelected -> nav.back()
             is SimilarState.Event.AnimeSelected -> {
-                analytics.eventSimilarAnimeSelected(animeId, event.animeId)
+                analytics.eventSimilarAnimeSelected(
+                    animeId = animeId,
+                    targetAnimeId = event.animeId,
+                    targetAnimeName = currentState.contentItems().firstOrNull { it.animeId == event.animeId }?.title,
+                )
                 nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 

@@ -48,8 +48,8 @@ import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
-import su.afk.yummy.tv.core.designsystem.mobile.scroll.PinToEndOnViewportChange
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
+import su.afk.yummy.tv.core.designsystem.mobile.scroll.PinToEndOnViewportChange
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
@@ -175,7 +175,7 @@ fun HomeMobileScreen(
     }
 
     val onItemSelected: (HomeFeedItem) -> Unit = remember(onEvent) {
-        { item -> item.action.toHomeEventOrNull()?.let(onEvent) }
+        { item -> item.toHomeEventOrNull()?.let(onEvent) }
     }
 
     ReportDrawnWhen { state.isFirstScreenSettled() }
@@ -364,7 +364,7 @@ fun HomeMobileScreen(
             title = entry.animeTitle,
             onDetails = {
                 continueWatchingActionEntry = null
-                onEvent(HomeState.Event.AnimeSelected(entry.animeId))
+                onEvent(HomeState.Event.AnimeSelected(entry.animeId, entry.animeTitle))
             },
             onRemove = {
                 continueWatchingActionEntry = null
