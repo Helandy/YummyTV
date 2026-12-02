@@ -195,6 +195,8 @@ class AccountViewModelTest : BaseUnitTest() {
         assertEquals("a", vm.currentState.avatarUrl)
         assertFalse(vm.currentState.isLoading)
         verify(exactly = 1) { analytics.eventLoginSuccess() }
+        verify(exactly = 0) { sessionHandler.markProfileChanged() }
+        verify(exactly = 1) { sessionHandler.markHubLoadIfNeeded(match { it.userId == 8 }, false) }
         coVerify(exactly = 1) { sessionHandler.login(match { it.login == "sandy" && it.password == "secret" }, null) }
     }
 

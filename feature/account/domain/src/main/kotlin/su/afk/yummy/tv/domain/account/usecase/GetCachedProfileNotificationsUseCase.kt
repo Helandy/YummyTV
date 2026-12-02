@@ -6,5 +6,5 @@ import javax.inject.Inject
 
 /** Возвращает первую страницу уведомлений профиля из локального кэша без обращения к сети и проверки свежести. */
 class GetCachedProfileNotificationsUseCase @Inject constructor(private val repository: ProfileNotificationsRepository) {
-    suspend operator fun invoke(limit: Int = 20) = repository.getCachedNotifications(limit)
+    suspend operator fun invoke(limit: Int = 50) = repository.getCachedNotifications(limit)
 }

@@ -18,7 +18,7 @@ import su.afk.yummy.tv.domain.account.usecase.GetUserProfileSummaryUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetUserStatsUseCase
 import javax.inject.Inject
 
-internal const val NOTIFICATIONS_PAGE_LIMIT = 20
+internal const val NOTIFICATIONS_PAGE_LIMIT = 50
 
 /**
  * Loads account hub data in independent parts so each one can be shown as soon as it arrives,

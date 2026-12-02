@@ -1,16 +1,18 @@
 package su.afk.yummy.tv.data.account.repository
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.preferences.settings.currentUserId
 import su.afk.yummy.tv.core.storage.account.AccountNotificationAnimeEntry
+import su.afk.yummy.tv.core.storage.account.AccountNotificationCountsCache
 import su.afk.yummy.tv.core.storage.account.AccountNotificationsPageCache
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.account.isFresh
 import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
-import su.afk.yummy.tv.data.account.dto.notifications.YaniNotificationDto
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
 import su.afk.yummy.tv.data.account.storage.mapper.toNotificationAnimeEntry
 import su.afk.yummy.tv.data.account.storage.mapper.toNotificationCounts
@@ -27,11 +29,29 @@ class YaniProfileNotificationsRepository(
     private val accountStorage: AccountStorage,
     private val settingsStore: YaniAccountSettingsStore,
 ) : ProfileNotificationsRepository {
+    /**
+     * Первая страница уведомлений (`limit=50, offset=0`) и счётчики непрочитанных строятся из
+     * одного и того же ответа сервера. Мьютекс схлопывает одновременные запросы от `MainViewModel`,
+     * `AccountViewModel` и `NotificationsViewModel` в один сетевой вызов.
+     */
+    private val firstPageMutex = Mutex()
+
     override suspend fun getNotifications(limit: Int, offset: Int): List<ProfileNotification> =
         withContext(Dispatchers.IO) {
             val userId = settingsStore.currentUserId()
             val languageCode = settingsStore.currentLanguageCode()
-            getNotificationsPage(userId, languageCode, limit, offset)
+            if (userId > 0 && offset == 0 && limit == FIRST_PAGE_SIZE) {
+                firstPageMutex.withLock {
+                    offlineFirstCache(
+                        read = { accountStorage.getNotifications(userId, languageCode, limit, offset) },
+                        isFresh = { it.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS) },
+                        toDomain = { it.toNotifications() },
+                        fetchAndSave = { fetchFirstPageAndCounts(userId, languageCode).first },
+                    )
+                }
+            } else {
+                getNotificationsPage(userId, languageCode, limit, offset)
+            }
         }
 
     override suspend fun getCachedNotifications(limit: Int): List<ProfileNotification>? =
@@ -46,19 +66,15 @@ class YaniProfileNotificationsRepository(
         withContext(Dispatchers.IO) {
             val userId = settingsStore.currentUserId()
             if (userId <= 0) return@withContext emptyList()
-            offlineFirstCache(
-                read = { accountStorage.getNotificationCounts(userId) },
-                isFresh = { it.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS) },
-                toDomain = { it.toNotificationCounts() },
-                fetchAndSave = {
-                    val cache = fetchUnreadNotifications().toUnreadNotificationCounts().toNotificationCountsCache(
-                        userId = userId,
-                        cachedAt = System.currentTimeMillis(),
-                    )
-                    accountStorage.saveNotificationCounts(cache)
-                    cache
-                },
-            )
+            val languageCode = settingsStore.currentLanguageCode()
+            firstPageMutex.withLock {
+                offlineFirstCache(
+                    read = { accountStorage.getNotificationCounts(userId) },
+                    isFresh = { it.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS) },
+                    toDomain = { it.toNotificationCounts() },
+                    fetchAndSave = { fetchFirstPageAndCounts(userId, languageCode).second },
+                )
+            }
         }
 
     override suspend fun resolveAnimeIdBySlug(slug: String): Int? =
@@ -136,9 +152,31 @@ class YaniProfileNotificationsRepository(
         return cache
     }
 
-    /** Непрочитанные берём с первой страницы ленты: свежие уведомления всегда в её начале. */
-    private suspend fun fetchUnreadNotifications(): List<YaniNotificationDto> =
-        api.getNotifications(limit = UNREAD_SCAN_PAGE_SIZE, offset = 0)
+    /** Загружает первую страницу ленты и одним ответом обновляет кэш и списка, и счётчиков непрочитанных. */
+    private suspend fun fetchFirstPageAndCounts(
+        userId: Int,
+        languageCode: String,
+    ): Pair<AccountNotificationsPageCache, AccountNotificationCountsCache> {
+        val dtos = api.getNotifications(limit = FIRST_PAGE_SIZE, offset = 0)
+        val cachedAt = System.currentTimeMillis()
+        val pageCache = dtos.toNotificationsPageCache(
+            userId = userId,
+            language = languageCode,
+            limit = FIRST_PAGE_SIZE,
+            offset = 0,
+            cachedAt = cachedAt,
+        )
+        accountStorage.saveNotifications(
+            pageCache,
+            prunePagesCachedBefore = cachedAt - ACCOUNT_PAGE_CACHE_RETENTION_MS,
+        )
+        val countsCache = dtos.toUnreadNotificationCounts().toNotificationCountsCache(
+            userId = userId,
+            cachedAt = cachedAt,
+        )
+        accountStorage.saveNotificationCounts(countsCache)
+        return pageCache to countsCache
+    }
 
     private suspend fun fetchNotificationAnime(slug: String): AccountNotificationAnimeEntry {
         val entry = api.getNotificationAnimeId(slug)
@@ -157,6 +195,6 @@ class YaniProfileNotificationsRepository(
     }
 
     private companion object {
-        const val UNREAD_SCAN_PAGE_SIZE = 50
+        const val FIRST_PAGE_SIZE = 50
     }
 }

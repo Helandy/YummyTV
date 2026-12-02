@@ -98,6 +98,6 @@ class NewEpisodePushWorker @AssistedInject constructor(
     }
 
     private companion object {
-        const val NOTIFICATIONS_PAGE_SIZE = 30
+        const val NOTIFICATIONS_PAGE_SIZE = 50
     }
 }

@@ -45,11 +45,11 @@ class AccountHubHandlerTest : BaseUnitTest() {
 
     @Test
     fun `next notifications page is requested by offset`() = runTest {
-        coEvery { getNotifications(limit = 20, offset = 40) } returns emptyList()
+        coEvery { getNotifications(limit = 50, offset = 50) } returns emptyList()
 
-        createHandler().loadNotifications(offset = 40)
+        createHandler().loadNotifications(offset = 50)
 
-        coVerify(exactly = 1) { getNotifications(limit = 20, offset = 40) }
+        coVerify(exactly = 1) { getNotifications(limit = 50, offset = 50) }
     }
 
     @Test
@@ -66,10 +66,10 @@ class AccountHubHandlerTest : BaseUnitTest() {
 
     @Test
     fun `cached notifications are empty when nothing is stored or the read fails`() = runTest {
-        coEvery { getCachedNotifications(20) } returns null
+        coEvery { getCachedNotifications(50) } returns null
         assertNull(createHandler().loadCachedNotifications())
 
-        coEvery { getCachedNotifications(20) } throws IllegalStateException("room")
+        coEvery { getCachedNotifications(50) } throws IllegalStateException("room")
         assertNull(createHandler().loadCachedNotifications())
     }
 

@@ -342,7 +342,6 @@ class AccountViewModel @Inject internal constructor(
             when (val result = sessionHandler.login(credentials, captchaResponse)) {
                 is AccountLoginResult.Success -> {
                     analytics.eventLoginSuccess()
-                    sessionHandler.markProfileChanged()
                     setState {
                         copy(
                             isLoading = false,
@@ -356,7 +355,9 @@ class AccountViewModel @Inject internal constructor(
                             avatarUrl = result.account.avatarUrl.orEmpty(),
                         )
                     }
-                    maybeLoadHub(force = true)
+                    // observeAccountSession() обычно уже запустил загрузку для этого userId;
+                    // без force не дублируем запросы, а если поток ещё не пришёл — грузим один раз.
+                    maybeLoadHub()
                 }
 
                 is AccountLoginResult.CaptchaRequired -> {

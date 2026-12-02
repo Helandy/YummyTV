@@ -162,36 +162,36 @@ class NotificationsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `a full first page offers more notifications and a short one does not`() {
-        stubNotifications(notifications = Result.success(List(20) { notification(it) }))
+        stubNotifications(notifications = Result.success(List(50) { notification(it) }))
         assertTrue(createViewModel().currentState.hasMoreNotifications)
 
-        stubNotifications(notifications = Result.success(List(19) { notification(it) }))
+        stubNotifications(notifications = Result.success(List(49) { notification(it) }))
         assertFalse(createViewModel().currentState.hasMoreNotifications)
     }
 
     @Test
     fun `load more appends the next page by offset without duplicates`() {
-        stubNotifications(notifications = Result.success(List(20) { notification(it) }))
-        coEvery { hubHandler.loadNotifications(20) } returns Result.success(listOf(notification(19), notification(20)))
+        stubNotifications(notifications = Result.success(List(50) { notification(it) }))
+        coEvery { hubHandler.loadNotifications(50) } returns Result.success(listOf(notification(49), notification(50)))
         val vm = createViewModel()
 
         vm.setEvent(NotificationsState.Event.NotificationsLoadMoreSelected)
 
-        assertEquals((0..20).toList(), vm.currentState.notifications.map { it.id })
+        assertEquals((0..50).toList(), vm.currentState.notifications.map { it.id })
         assertFalse(vm.currentState.hasMoreNotifications)
         assertFalse(vm.currentState.isNotificationsLoadingMore)
-        coVerify(exactly = 1) { hubHandler.loadNotifications(20) }
+        coVerify(exactly = 1) { hubHandler.loadNotifications(50) }
     }
 
     @Test
     fun `failed load more keeps the list and allows a retry`() {
-        stubNotifications(notifications = Result.success(List(20) { notification(it) }))
-        coEvery { hubHandler.loadNotifications(20) } returns Result.failure(IllegalStateException("network"))
+        stubNotifications(notifications = Result.success(List(50) { notification(it) }))
+        coEvery { hubHandler.loadNotifications(50) } returns Result.failure(IllegalStateException("network"))
         val vm = createViewModel()
 
         vm.setEvent(NotificationsState.Event.NotificationsLoadMoreSelected)
 
-        assertEquals(20, vm.currentState.notifications.size)
+        assertEquals(50, vm.currentState.notifications.size)
         assertTrue(vm.currentState.hasMoreNotifications)
         assertFalse(vm.currentState.isNotificationsLoadingMore)
         assertEquals(AccountUiError.LOAD_NOTIFICATIONS_FAILED, vm.currentState.error)
