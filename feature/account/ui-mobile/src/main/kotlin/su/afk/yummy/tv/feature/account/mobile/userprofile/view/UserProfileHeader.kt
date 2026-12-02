@@ -16,10 +16,9 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.account.mobile.userprofile.utils.friendshipActionLabel
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileHeroActionButton
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileProfileHero
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileProfileIdentity
-import su.afk.yummy.tv.feature.account.mobile.view.UserProfileActions
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileHeroActionButton
+import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileHero
+import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileIdentity
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 

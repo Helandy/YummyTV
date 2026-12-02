@@ -21,8 +21,8 @@ import su.afk.yummy.tv.core.designsystem.mobile.cards.MobilePosterGrid
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
 import su.afk.yummy.tv.domain.account.model.AnimeCollectionSummary
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileEmptyText
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLoadingIndicator
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileEmptyText
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 

@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
-import su.afk.yummy.tv.feature.account.mobile.view.RegistrationForm
-import su.afk.yummy.tv.feature.account.mobile.view.RegistrationSuccessView
+import su.afk.yummy.tv.feature.account.mobile.registration.view.RegistrationForm
+import su.afk.yummy.tv.feature.account.mobile.registration.view.RegistrationSuccessView
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.registration.RegistrationState
 

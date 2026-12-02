@@ -49,11 +49,11 @@ import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.utils.LocalAccountTvActiveDestination
-import su.afk.yummy.tv.feature.account.view.AccountAction
-import su.afk.yummy.tv.feature.account.view.AccountHubPanel
-import su.afk.yummy.tv.feature.account.view.LocalAuthPanel
-import su.afk.yummy.tv.feature.account.view.LocalNetworkPermissionTvDialog
-import su.afk.yummy.tv.feature.account.view.LoginPanel
+import su.afk.yummy.tv.feature.account.view.common.AccountAction
+import su.afk.yummy.tv.feature.account.view.hub.AccountHubPanel
+import su.afk.yummy.tv.feature.account.view.auth.LocalAuthPanel
+import su.afk.yummy.tv.feature.account.view.auth.LocalNetworkPermissionTvDialog
+import su.afk.yummy.tv.feature.account.view.auth.LoginPanel
 
 @Preview(
     name = "Default",

@@ -2,7 +2,7 @@ package su.afk.yummy.tv.feature.account.mobile.chooser
 
 import androidx.compose.runtime.Composable
 import su.afk.yummy.tv.feature.account.common.chooser.AccountSessionHost
-import su.afk.yummy.tv.feature.account.mobile.view.MobileAccountChooserSheet
+import su.afk.yummy.tv.feature.account.mobile.chooser.view.MobileAccountChooserSheet
 
 /** Сохраняет текущую навигацию при отмене и пересоздаёт граф после смены владельца. */
 @Composable

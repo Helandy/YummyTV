@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileSurfacePanel
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 import su.afk.yummy.tv.feature.account.presentation.R
 
 /** Заглушка вкладки «Списки», когда пользователь закрыл их настройкой приватности. */

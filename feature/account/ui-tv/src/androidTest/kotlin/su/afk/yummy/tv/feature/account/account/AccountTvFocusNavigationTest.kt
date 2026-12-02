@@ -51,7 +51,7 @@ import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
 import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.presentation.R
-import su.afk.yummy.tv.feature.account.view.AccountAction
+import su.afk.yummy.tv.feature.account.view.common.AccountAction
 
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 class AccountTvFocusNavigationTest {

@@ -8,7 +8,7 @@ import su.afk.yummy.tv.core.designsystem.tv.TvStateContent
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.view.MySubscriptionsGrid
+import su.afk.yummy.tv.feature.account.mysubscriptions.view.MySubscriptionsGrid
 
 @Composable
 fun MySubscriptionsTvScreen(

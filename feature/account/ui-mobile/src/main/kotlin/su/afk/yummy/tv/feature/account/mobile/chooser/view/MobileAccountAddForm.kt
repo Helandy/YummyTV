@@ -1,0 +1,41 @@
+package su.afk.yummy.tv.feature.account.mobile.chooser.view
+
+import android.widget.Toast
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalAutofillManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.flow.Flow
+import su.afk.yummy.tv.feature.account.account.AccountState
+import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.mobile.view.auth.AccountMobileLoginCard
+
+@Composable
+internal fun MobileAccountAddForm(
+    state: AccountState.State,
+    effect: Flow<AccountState.Effect>,
+    onEvent: (AccountState.Event) -> Unit,
+) {
+    val autofill = LocalAutofillManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    val context = LocalContext.current
+    val captchaHint = stringResource(R.string.account_captcha_required_toast)
+    LaunchedEffect(effect) {
+        effect.collect {
+            when (it) {
+                AccountState.Effect.HideKeyboard -> {
+                    keyboard?.hide()
+                    focus.clearFocus()
+                }
+
+                AccountState.Effect.ShowCaptchaHint -> Toast.makeText(context, captchaHint, Toast.LENGTH_SHORT).show()
+                AccountState.Effect.DiscardAutofill -> autofill?.cancel()
+            }
+        }
+    }
+    AccountMobileLoginCard(state = state, onEvent = onEvent)
+}

@@ -45,7 +45,7 @@ import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.account.mobile.view.UserSearchCard
+import su.afk.yummy.tv.feature.account.mobile.usersearch.view.UserSearchCard
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
 import su.afk.yummy.tv.core.designsystem.R as CoreR

@@ -40,10 +40,14 @@ import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthState
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.mobile.localauth.utils.rememberLocalAuthQrScanner
-import su.afk.yummy.tv.feature.account.mobile.view.LocalAuthDeviceCard
-import su.afk.yummy.tv.feature.account.mobile.view.LocalAuthSearchStatus
-import su.afk.yummy.tv.feature.account.mobile.view.LocalAuthTransferredContent
+import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthDeviceCard
+import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthSearchStatus
+import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthTransferredContent
 import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthPinInput
+import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthScanQrButton
+import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthWaitingDevice
+import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalNetworkPermissionMobileDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

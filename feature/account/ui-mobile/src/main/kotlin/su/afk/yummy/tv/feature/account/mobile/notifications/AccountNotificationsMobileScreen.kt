@@ -26,8 +26,8 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileNotificationOpeningLoader
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileNotificationsTab
+import su.afk.yummy.tv.feature.account.mobile.notifications.view.AccountMobileNotificationOpeningLoader
+import su.afk.yummy.tv.feature.account.mobile.notifications.view.AccountMobileNotificationsTab
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.presentation.R
 

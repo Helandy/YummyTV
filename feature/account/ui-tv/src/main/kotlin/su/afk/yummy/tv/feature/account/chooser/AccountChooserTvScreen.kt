@@ -40,8 +40,8 @@ import su.afk.yummy.tv.domain.account.model.YaniAccount
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
 import su.afk.yummy.tv.feature.account.presentation.R
-import su.afk.yummy.tv.feature.account.view.AccountAction
-import su.afk.yummy.tv.feature.account.view.AccountChoiceCard
+import su.afk.yummy.tv.feature.account.view.common.AccountAction
+import su.afk.yummy.tv.feature.account.chooser.view.AccountChoiceCard
 
 @Suppress("UNUSED_PARAMETER")
 @Composable

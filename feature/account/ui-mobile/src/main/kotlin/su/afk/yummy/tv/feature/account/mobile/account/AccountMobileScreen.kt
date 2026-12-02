@@ -52,14 +52,14 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileHeader
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLoadingIndicator
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLoginCard
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLogoutConfirmDialog
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLogoutProgressDialog
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileQuickActionsRow
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileStatsTab
-import su.afk.yummy.tv.feature.account.mobile.view.accountMobileQuickActions
+import su.afk.yummy.tv.feature.account.mobile.account.view.AccountMobileHeader
+import su.afk.yummy.tv.feature.account.mobile.account.view.AccountMobileLogoutConfirmDialog
+import su.afk.yummy.tv.feature.account.mobile.account.view.AccountMobileLogoutProgressDialog
+import su.afk.yummy.tv.feature.account.mobile.account.view.AccountMobileQuickActionsRow
+import su.afk.yummy.tv.feature.account.mobile.account.view.accountMobileQuickActions
+import su.afk.yummy.tv.feature.account.mobile.view.auth.AccountMobileLoginCard
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
+import su.afk.yummy.tv.feature.account.mobile.view.stats.AccountMobileStatsTab
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 

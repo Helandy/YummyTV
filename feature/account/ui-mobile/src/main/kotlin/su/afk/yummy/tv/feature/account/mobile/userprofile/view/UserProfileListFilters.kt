@@ -24,8 +24,8 @@ import su.afk.yummy.tv.domain.account.model.UserPostSummary
 import su.afk.yummy.tv.domain.account.model.UserProfileCounts
 import su.afk.yummy.tv.domain.account.model.UserReviewSummary
 import su.afk.yummy.tv.feature.account.mobile.userprofile.utils.toMobileListFilterUi
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileEmptyText
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLoadingIndicator
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileEmptyText
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.core.designsystem.R as CoreR

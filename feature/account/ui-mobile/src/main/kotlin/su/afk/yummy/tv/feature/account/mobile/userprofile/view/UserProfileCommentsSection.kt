@@ -20,9 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileLoadingIndicator
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileSectionLabel
-import su.afk.yummy.tv.feature.account.mobile.view.AccountMobileSurfacePanel
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSectionLabel
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
