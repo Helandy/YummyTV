@@ -48,6 +48,9 @@ import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserSocialCounts
 import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
+import su.afk.yummy.tv.domain.account.model.YaniAccount
+import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
+import su.afk.yummy.tv.feature.account.chooser.AccountChooserTvScreen
 import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.presentation.R
@@ -362,5 +365,73 @@ class AccountTvFocusNavigationTest {
 
         composeRule.onNodeWithText(string(R.string.account_logout)).performClick()
         org.junit.Assert.assertTrue(AccountState.Event.LogoutSelected in events)
+    }
+
+    @Test
+    fun chooserHidesTitleAndBlocksEscapeWhenBusy() {
+        val chooserEvents = mutableListOf<AccountChooserState.Event>()
+        val state = AccountChooserState.State(
+            phase = AccountChooserState.State.Phase.CHOOSE,
+            busy = true,
+            activeUserId = 12,
+            accounts = listOf(YaniAccount(id = 12, nickname = "ТестовыйАккаунт", avatarUrl = null)),
+        )
+        composeRule.setContent {
+            ScreenPreviewTheme {
+                Box(Modifier.requiredSize(960.dp, 540.dp)) {
+                    AccountChooserTvScreen(
+                        state = state,
+                        effect = emptyFlow(),
+                        onEvent = { chooserEvents += it },
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(string(R.string.account_choose_viewer)).assertDoesNotExist()
+        val overlay = composeRule.onNodeWithTag("tv_account_busy_overlay")
+        overlay.assertIsDisplayed()
+        overlay.assertIsFocused()
+
+        overlay.performKeyInput { pressKey(Key.Escape) }
+        composeRule.waitForIdle()
+        org.junit.Assert.assertTrue(chooserEvents.isEmpty())
+    }
+
+    @Test
+    fun loginScreenShowsBusyOverlayAndBlocksEscapeWhileSigningIn() {
+        val events = mutableListOf<AccountState.Event>()
+        var cancelled = false
+        val state = AccountState.State(
+            isSessionResolved = true,
+            isSignedIn = false,
+            isLoading = true,
+        )
+        composeRule.setContent {
+            ScreenPreviewTheme {
+                Box(Modifier.requiredSize(960.dp, 540.dp)) {
+                    AccountTvScreen(
+                        state = state,
+                        notificationsState = NotificationsState.State(),
+                        effect = emptyFlow(),
+                        onEvent = { events += it },
+                        onNotificationsEvent = {},
+                        addingAccount = true,
+                        onCancelAddAccount = { cancelled = true },
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        val overlay = composeRule.onNodeWithTag("tv_account_busy_overlay")
+        overlay.assertIsDisplayed()
+        overlay.assertIsFocused()
+
+        overlay.performKeyInput { pressKey(Key.Escape) }
+        composeRule.waitForIdle()
+        org.junit.Assert.assertFalse(cancelled)
+        org.junit.Assert.assertTrue(AccountState.Event.BackSelected !in events)
     }
 }

@@ -50,6 +50,7 @@ import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.utils.LocalAccountTvActiveDestination
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
+import su.afk.yummy.tv.feature.account.view.common.AccountBusyOverlay
 import su.afk.yummy.tv.feature.account.view.hub.AccountHubPanel
 import su.afk.yummy.tv.feature.account.view.auth.LocalAuthPanel
 import su.afk.yummy.tv.feature.account.view.auth.LocalNetworkPermissionTvDialog
@@ -80,9 +81,13 @@ fun AccountTvScreen(
 ) {
     val showLogin = addingAccount || !state.isSignedIn
     val isLocalAuthShown = showLogin && state.localAuthServerState != LocalAuthServerState.Idle
+    val isSignInBusy = showLogin &&
+        (state.isLoading || state.localAuthServerState == LocalAuthServerState.Transferring)
 
     // Пульт «Назад» на панели QR закрывает её, как и кнопка «Назад» на самой панели.
+    // Во время входа/передачи сессии Back блокируется, чтобы пользователь не ушёл с экрана.
     fun goBack() {
+        if (isSignInBusy) return
         if (addingAccount && !isLocalAuthShown) {
             onCancelAddAccount()
             return
@@ -117,7 +122,7 @@ fun AccountTvScreen(
     var wasShowingLogin by remember { mutableStateOf(showLogin) }
 
     fun shouldOpenMainMenuFromLeft(): Boolean =
-        showLogin && !isLoginPanelHandlingLeft
+        showLogin && !isSignInBusy && !isLoginPanelHandlingLeft
 
     fun requestMainMenuFocus(): Boolean {
         val requester = mainMenuFocusRequester ?: return false
@@ -188,7 +193,7 @@ fun AccountTvScreen(
             .background(MaterialTheme.colorScheme.background)
             .then(if (addingAccount) Modifier.tvBackKeyForwarding() else Modifier)
             .onPreviewKeyEvent { event ->
-                if (addingAccount && event.key == Key.Escape) {
+                if ((addingAccount || isSignInBusy) && event.key == Key.Escape) {
                     if (event.type == KeyEventType.KeyDown) goBack()
                     return@onPreviewKeyEvent true
                 }
@@ -202,82 +207,91 @@ fun AccountTvScreen(
                 if (event.key != Key.DirectionLeft) return@onKeyEvent false
                 if (!shouldOpenMainMenuFromLeft()) return@onKeyEvent false
                 requestMainMenuFocus()
-            }
-            .padding(horizontal = horizontalPadding, vertical = TvScreenPadding.Vertical),
+            },
     ) {
-        if (!state.isSessionResolved || state.isLogoutInProgress) {
-            // Пока не пришёл первый снапшот сессии, не мигаем панелью входа авторизованному пользователю.
-            TvLoadingScreen()
-        } else if (showLogin) {
-            if (isLocalAuthShown) {
-                SideEffect { returnFocusToLocalAuth = true }
-                LocalAuthPanel(
-                    state = state.localAuthServerState,
-                    onBack = { onEvent(AccountState.Event.StopLocalAuthServerSelected) },
-                    onRefreshPin = {
-                        requestLocalAuth(AccountState.Event.RefreshLocalAuthPinSelected)
-                    },
-                    initialFocusRequester = preferredFocusRequester,
-                    modifier = Modifier.align(Alignment.Center),
-                )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = horizontalPadding, vertical = TvScreenPadding.Vertical),
+        ) {
+            if (!state.isSessionResolved || state.isLogoutInProgress) {
+                // Пока не пришёл первый снапшот сессии, не мигаем панелью входа авторизованному пользователю.
+                TvLoadingScreen()
+            } else if (showLogin) {
+                if (isLocalAuthShown) {
+                    SideEffect { returnFocusToLocalAuth = true }
+                    LocalAuthPanel(
+                        state = state.localAuthServerState,
+                        onBack = { onEvent(AccountState.Event.StopLocalAuthServerSelected) },
+                        onRefreshPin = {
+                            requestLocalAuth(AccountState.Event.RefreshLocalAuthPinSelected)
+                        },
+                        initialFocusRequester = preferredFocusRequester,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                } else {
+                    LoginPanel(
+                        state = state,
+                        onEvent = ::onLoginEvent,
+                        initialFocusRequester = preferredFocusRequester,
+                        onHandlesDirectionLeftChanged = { isLoginPanelHandlingLeft = it },
+                        focusLocalAuthOnStart = returnFocusToLocalAuth,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
             } else {
-                LoginPanel(
+                AccountHubPanel(
                     state = state,
-                    onEvent = ::onLoginEvent,
+                    notificationsState = notificationsState,
+                    onEvent = onEvent,
+                    onNotificationsEvent = onNotificationsEvent,
                     initialFocusRequester = preferredFocusRequester,
-                    onHandlesDirectionLeftChanged = { isLoginPanelHandlingLeft = it },
-                    focusLocalAuthOnStart = returnFocusToLocalAuth,
-                    modifier = Modifier.align(Alignment.Center),
+                    isActiveDestination = isActiveDestination,
+                    modifier = Modifier.align(Alignment.TopCenter),
                 )
             }
-        } else {
-            AccountHubPanel(
-                state = state,
-                notificationsState = notificationsState,
-                onEvent = onEvent,
-                onNotificationsEvent = onNotificationsEvent,
-                initialFocusRequester = preferredFocusRequester,
-                isActiveDestination = isActiveDestination,
-                modifier = Modifier.align(Alignment.TopCenter),
-            )
-        }
 
-        var confirmRemoveRejected by remember { mutableStateOf(false) }
-        if (addingAccount && rejectedAccountName != null) {
-            Row(
-                modifier = Modifier.align(Alignment.TopCenter),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.account_reauthenticate_viewer, rejectedAccountName),
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                if (onRemoveRejectedAccount != null) {
-                    AccountAction(
-                        label = stringResource(R.string.account_remove_viewer),
-                        onClick = { confirmRemoveRejected = true },
+            var confirmRemoveRejected by remember { mutableStateOf(false) }
+            if (addingAccount && rejectedAccountName != null) {
+                Row(
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_reauthenticate_viewer, rejectedAccountName),
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    if (onRemoveRejectedAccount != null) {
+                        AccountAction(
+                            label = stringResource(R.string.account_remove_viewer),
+                            onClick = { confirmRemoveRejected = true },
+                        )
+                    }
+                }
+                if (confirmRemoveRejected && onRemoveRejectedAccount != null) {
+                    AccountRemoveConfirmDialog(
+                        nickname = rejectedAccountName,
+                        isTelevision = true,
+                        onConfirm = {
+                            confirmRemoveRejected = false
+                            onRemoveRejectedAccount()
+                        },
+                        onDismiss = { confirmRemoveRejected = false },
                     )
                 }
             }
-            if (confirmRemoveRejected && onRemoveRejectedAccount != null) {
-                AccountRemoveConfirmDialog(
-                    nickname = rejectedAccountName,
-                    isTelevision = true,
-                    onConfirm = {
-                        confirmRemoveRejected = false
-                        onRemoveRejectedAccount()
-                    },
-                    onDismiss = { confirmRemoveRejected = false },
-                )
-            }
+
+            LocalNetworkPermissionTvDialog(
+                step = permissionGate.step,
+                onConfirm = permissionGate::confirm,
+                onOpenSettings = permissionGate::openSettings,
+                onDismiss = permissionGate::dismiss,
+            )
         }
 
-        LocalNetworkPermissionTvDialog(
-            step = permissionGate.step,
-            onConfirm = permissionGate::confirm,
-            onOpenSettings = permissionGate::openSettings,
-            onDismiss = permissionGate::dismiss,
-        )
+        if (isSignInBusy) {
+            AccountBusyOverlay()
+        }
     }
 }
