@@ -1,6 +1,8 @@
 package su.afk.yummy.tv.feature.player.mobile.activity
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -11,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.net.toUri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -142,6 +145,13 @@ class PlayerActivity : ComponentActivity(), PlayerActivityHost {
         fun start(context: Context, destination: PlayerDestination) {
             val intent = Intent(context, PlayerActivity::class.java)
                 .putExtra(EXTRA_DESTINATION, encode(destination))
+            destination.localFileUri.takeIf { it.isNotBlank() }?.let { rawUri ->
+                val uri = rawUri.toUri()
+                if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
+                    intent.clipData = ClipData.newRawUri(null, uri)
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            }
             if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         }

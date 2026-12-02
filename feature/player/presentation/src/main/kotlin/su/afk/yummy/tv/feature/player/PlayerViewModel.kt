@@ -400,18 +400,25 @@ class PlayerViewModel @AssistedInject internal constructor(
                         sourceRefreshes = defaultSource.sourceRefreshes,
                         iframeChanged = defaultSource.iframeChanged,
                         hostFailovers = defaultSource.hostFailovers,
+                        throwable = event.throwable,
                     )
                 }
                 defaultSource.reset()
                 changePlayerHint.cancel()
                 // Скачанная серия читается без сети: ошибка тут — битый или неполный кэш, а не плеер.
-                val errorMessage = if (currentState.isOfflinePlayback && !currentState.isLocalFile) {
-                    strings.get(R.string.player_download_corrupted)
-                } else {
-                    sourceStreamHandler.playbackErrorMessage(
-                        message = event.message,
-                        errorCode = event.errorCode,
-                    )
+                // Локальный content:// с SecurityException — истёк временный грант от файлового менеджера.
+                val errorMessage = when {
+                    currentState.isOfflinePlayback && !currentState.isLocalFile ->
+                        strings.get(R.string.player_download_corrupted)
+
+                    currentState.isLocalFile && event.errorType == PlayerAnalytics.SECURITY_EXCEPTION_TYPE ->
+                        strings.get(R.string.player_local_file_access_denied)
+
+                    else ->
+                        sourceStreamHandler.playbackErrorMessage(
+                            message = event.message,
+                            errorCode = event.errorCode,
+                        )
                 }
                 val fallbackQuality = qualityFallbackTarget()
                 if (fallbackQuality != null) {

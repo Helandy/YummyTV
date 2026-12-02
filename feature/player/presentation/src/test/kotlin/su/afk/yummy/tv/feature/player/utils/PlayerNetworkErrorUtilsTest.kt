@@ -57,6 +57,34 @@ class PlayerNetworkErrorUtilsTest {
                 "Alloha: session was not opened (SSLHandshakeException: java.security.cert.CertPathValidatorException: Trust anch)",
             ),
         )
+        assertTrue(
+            isNetworkResolveFailure(
+                null,
+                "Unable to parse TLS packet header",
+            ),
+        )
+    }
+
+    @Test
+    fun `wrapped dns and network exceptions from extractors are network failures`() {
+        assertTrue(
+            isNetworkResolveFailure(
+                null,
+                "Alloha: session was not opened (UnknownHostException: alloha.yani.tv: запасной DNS недоступен, повтор позже)",
+            ),
+        )
+        assertTrue(
+            isNetworkResolveFailure(
+                null,
+                "Alloha: session was not opened (SocketTimeoutException: timeout)",
+            ),
+        )
+        assertTrue(
+            isNetworkResolveFailure(
+                null,
+                "Alloha: session was not opened (ConnectException: Failed to connect)",
+            ),
+        )
     }
 
     @Test

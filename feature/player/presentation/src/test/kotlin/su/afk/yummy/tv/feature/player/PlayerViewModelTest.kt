@@ -353,6 +353,55 @@ class PlayerViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `playback error of a local file with SecurityException says access was denied`() {
+        every { strings.get(R.string.player_local_file_access_denied) } returns "no access"
+        every { offlineSources.localFile(any(), "content://video", "Anime") } answers {
+            firstArg<PlayerState.State>().copy(isLocalFile = true, isOfflinePlayback = true)
+        }
+        val vm = createViewModel(dest(localFileUri = "content://video"))
+
+        vm.setEvent(
+            PlayerState.Event.PlaybackError(
+                message = "Source error",
+                errorCode = "ERROR_CODE_IO_UNSPECIFIED",
+                errorType = "SecurityException",
+            ),
+        )
+
+        assertEquals("no access", vm.currentState.playerError)
+    }
+
+    @Test
+    fun `playback error forwards original throwable to analytics`() {
+        val original = IllegalStateException("media3 failure")
+        val vm = createViewModel()
+
+        vm.setEvent(
+            PlayerState.Event.PlaybackError(
+                message = "Source error",
+                errorCode = "ERROR_CODE_IO_UNSPECIFIED",
+                throwable = original,
+            ),
+        )
+
+        verify(exactly = 1) {
+            analytics.eventPlaybackError(
+                state = any(),
+                message = "Source error",
+                errorCode = "ERROR_CODE_IO_UNSPECIFIED",
+                errorType = any(),
+                positionMs = any(),
+                retryAttempts = any(),
+                errorCause = any(),
+                sourceRefreshes = any(),
+                iframeChanged = any(),
+                hostFailovers = any(),
+                throwable = original,
+            )
+        }
+    }
+
+    @Test
     fun `decoder playback error is tracked as a plain event, not as an error report`() {
         val vm = createViewModel()
 
@@ -361,7 +410,9 @@ class PlayerViewModelTest : BaseUnitTest() {
         )
 
         verify(exactly = 1) { analytics.eventDecoderError(any(), any(), any(), any(), any(), any()) }
-        verify(exactly = 0) { analytics.eventPlaybackError(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        verify(exactly = 0) {
+            analytics.eventPlaybackError(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
     }
 
     @Test

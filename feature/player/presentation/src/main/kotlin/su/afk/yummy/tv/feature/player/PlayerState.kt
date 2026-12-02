@@ -298,6 +298,8 @@ class PlayerState {
             val cause: String? = null,
             /** HTTP-код нестандартного ответа CDN, если ошибка пришла от HTTP-источника. */
             val httpStatusCode: Int? = null,
+            /** Исходное исключение Media3 для сохранения стектрейса и `Caused by:` в репортах. */
+            val throwable: Throwable? = null,
         ) : Event
 
         /**

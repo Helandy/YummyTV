@@ -4,6 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.analyticsType
+import su.afk.yummy.tv.core.analytics.utils.isReportableError
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.feature.player.handler.PlayerStreamResult
@@ -239,9 +240,12 @@ internal class PlayerAnalytics @Inject constructor(
         sourceRefreshes: Int = 0,
         iframeChanged: Boolean = false,
         hostFailovers: Int = 0,
+        throwable: Throwable? = null,
     ) {
         // Ошибки сети — ожидаемый транзиентный кейс, не засоряем крэш-репортинг.
         if (errorCode in IGNORED_ERROR_CODES) return
+        // Истёкший временный URI-грант внешнего файлового менеджера — не баг приложения.
+        if (state.isLocalFile && errorType == SECURITY_EXCEPTION_TYPE) return
         val source = state.analyticsSource()
         val errorMessage = message.analyticsMessage()
         tracker.reportError(
@@ -264,10 +268,11 @@ internal class PlayerAnalytics @Inject constructor(
                     PARAM_POSITION_MS to positionMs.coerceAtLeast(0L),
                 ),
             ),
-            throwable = syntheticPlayerError(
-                eventName = EVENT_PLAYER_ERROR,
-                message = errorMessage ?: message,
-            ),
+            throwable = throwable?.takeIf { it.isReportableError() }
+                ?: syntheticPlayerError(
+                    eventName = EVENT_PLAYER_ERROR,
+                    message = errorMessage ?: message,
+                ),
         )
     }
 
@@ -625,6 +630,7 @@ internal class PlayerAnalytics @Inject constructor(
             PlayerStreamResult.REASON_UNAVAILABLE,
         )
 
+        const val SECURITY_EXCEPTION_TYPE = "SecurityException"
         const val EVENT_BALANCER_SELECTED = "player_balancer_selected"
         const val EVENT_DETAILS_SELECTED = "player_details_selected"
         const val EVENT_DUBBING_SELECTED = "player_dubbing_selected"

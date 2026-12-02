@@ -16,4 +16,5 @@ fun PlaybackException.toPlaybackErrorEvent(positionMs: Long): PlayerState.Event.
         positionMs = positionMs,
         cause = causeSummary(),
         httpStatusCode = httpStatusCode(),
+        throwable = this,
     )
