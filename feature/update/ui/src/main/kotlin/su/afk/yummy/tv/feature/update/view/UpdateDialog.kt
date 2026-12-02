@@ -51,7 +51,11 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.components.ReleaseNotesMarkdown
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
+import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
+import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.feature.update.UpdateState
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
@@ -105,7 +109,7 @@ fun UpdateDialog(
                 is UpdateState.State.Status.Available -> AvailableContent(status, onEvent)
                 is UpdateState.State.Status.Downloading -> DownloadingContent(status)
                 is UpdateState.State.Status.Installing -> InstallingContent()
-                is UpdateState.State.Status.Error -> ErrorContent(status, onEvent)
+                is UpdateState.State.Status.Error -> ErrorContent(status, isTelevision, onEvent)
                 else -> {}
             }
         }
@@ -232,66 +236,89 @@ private fun AvailableContent(
 
         Spacer(Modifier.height(24.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            val buttonShape = RoundedCornerShape(8.dp)
-            val updateButtonFilled = !isTelevision || updateFocused
-            val updateButtonBackground = if (updateButtonFilled) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
+        if (isTelevision) {
+            TvDialogActionsFlow {
+                if (!status.required) {
+                    TvDialogButton(
+                        onClick = { onEvent(UpdateState.Event.Dismiss) },
+                        modifier = Modifier
+                            .widthIn(min = 160.dp)
+                            .focusRequester(closeFocus),
+                    ) {
+                        Text(text = stringResource(R.string.update_later))
+                    }
+                }
+                TvDialogButton(
+                    onClick = { onEvent(UpdateState.Event.ConfirmUpdate(status.apkUrl)) },
+                    modifier = Modifier
+                        .widthIn(min = 160.dp)
+                        .focusRequester(updateFocus),
+                ) {
+                    Text(text = stringResource(R.string.update_install))
+                }
             }
-            val updateButtonContentColor = if (updateButtonFilled) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            }
-            if (!status.required) {
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                val buttonShape = RoundedCornerShape(8.dp)
+                val updateButtonFilled = !isTelevision || updateFocused
+                val updateButtonBackground = if (updateButtonFilled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                }
+                val updateButtonContentColor = if (updateButtonFilled) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                if (!status.required) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(closeFocus)
+                            .background(
+                                MaterialTheme.colorScheme.surfaceVariant,
+                                buttonShape,
+                            )
+                            .tvFocusableClick(
+                                onClick = { onEvent(UpdateState.Event.Dismiss) },
+                                shape = buttonShape,
+                                focusedScale = 1f,
+                            )
+                            .padding(horizontal = 24.dp, vertical = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.update_later),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .focusRequester(closeFocus)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceVariant,
-                            buttonShape,
-                        )
+                        .focusRequester(updateFocus)
+                        .background(updateButtonBackground, buttonShape)
                         .tvFocusableClick(
-                            onClick = { onEvent(UpdateState.Event.Dismiss) },
+                            onClick = { onEvent(UpdateState.Event.ConfirmUpdate(status.apkUrl)) },
                             shape = buttonShape,
+                            interactionSource = updateInteractionSource,
                             focusedScale = 1f,
                         )
                         .padding(horizontal = 24.dp, vertical = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = stringResource(R.string.update_later),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.update_install),
+                        color = updateButtonContentColor,
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
-            }
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(updateFocus)
-                    .background(updateButtonBackground, buttonShape)
-                    .tvFocusableClick(
-                        onClick = { onEvent(UpdateState.Event.ConfirmUpdate(status.apkUrl)) },
-                        shape = buttonShape,
-                        interactionSource = updateInteractionSource,
-                        focusedScale = 1f,
-                    )
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.update_install),
-                    color = updateButtonContentColor,
-                    style = MaterialTheme.typography.labelLarge,
-                )
             }
         }
 
@@ -381,6 +408,7 @@ private fun InstallingContent() {
 @Composable
 private fun ErrorContent(
     status: UpdateState.State.Status.Error,
+    isTelevision: Boolean,
     onEvent: (UpdateState.Event) -> Unit,
 ) {
     val retryFocus = remember { FocusRequester() }
@@ -404,38 +432,103 @@ private fun ErrorContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            status.apkUrl?.let { apkUrl ->
-                Box(
-                    modifier = Modifier
-                        .focusRequester(retryFocus)
-                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
-                        .tvFocusableClick(onClick = { onEvent(UpdateState.Event.RetryUpdate(apkUrl)) })
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                ) {
-                    Text(
-                        text = stringResource(CoreR.string.common_retry),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+        if (isTelevision) {
+            TvDialogActionsFlow {
+                status.apkUrl?.let { apkUrl ->
+                    TvDialogButton(
+                        onClick = { onEvent(UpdateState.Event.RetryUpdate(apkUrl)) },
+                        modifier = Modifier
+                            .widthIn(min = 160.dp)
+                            .focusRequester(retryFocus),
+                    ) {
+                        Text(text = stringResource(CoreR.string.common_retry))
+                    }
+                }
+
+                if (!status.required) {
+                    TvDialogButton(
+                        onClick = { onEvent(UpdateState.Event.Dismiss) },
+                        modifier = Modifier
+                            .widthIn(min = 160.dp)
+                            .focusRequester(closeFocus),
+                    ) {
+                        Text(text = stringResource(CoreR.string.common_close))
+                    }
                 }
             }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                status.apkUrl?.let { apkUrl ->
+                    Box(
+                        modifier = Modifier
+                            .focusRequester(retryFocus)
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                            .tvFocusableClick(onClick = { onEvent(UpdateState.Event.RetryUpdate(apkUrl)) })
+                            .padding(horizontal = 24.dp, vertical = 12.dp),
+                    ) {
+                        Text(
+                            text = stringResource(CoreR.string.common_retry),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
 
-            if (!status.required) {
-                Box(
-                    modifier = Modifier
-                        .focusRequester(closeFocus)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                        .tvFocusableClick(onClick = { onEvent(UpdateState.Event.Dismiss) })
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                ) {
-                    Text(
-                        text = stringResource(CoreR.string.common_close),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+                if (!status.required) {
+                    Box(
+                        modifier = Modifier
+                            .focusRequester(closeFocus)
+                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                            .tvFocusableClick(onClick = { onEvent(UpdateState.Event.Dismiss) })
+                            .padding(horizontal = 24.dp, vertical = 12.dp),
+                    ) {
+                        Text(
+                            text = stringResource(CoreR.string.common_close),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun UpdateDialogAvailableTvPreview() = ScreenPreviewTheme {
+    UpdateDialog(
+        dest = UpdateDestination(
+            version = "2.5.0",
+            apkUrl = "https://example.com/app.apk",
+            changelog = "- Единый стиль кнопок во всех ТВ-диалогах\n- Улучшена навигация с пульта",
+        ),
+        status = UpdateState.State.Status.Available(
+            version = "2.5.0",
+            apkUrl = "https://example.com/app.apk",
+            changelog = "- Единый стиль кнопок во всех ТВ-диалогах\n- Улучшена навигация с пульта",
+            required = false,
+            updatesCount = 1,
+            isPrerelease = false,
+        ),
+        onEvent = {},
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun UpdateDialogErrorTvPreview() = ScreenPreviewTheme {
+    UpdateDialog(
+        dest = UpdateDestination(
+            version = "2.5.0",
+            apkUrl = "https://example.com/app.apk",
+            changelog = "",
+        ),
+        status = UpdateState.State.Status.Error(
+            message = "Не удалось загрузить обновление",
+            apkUrl = "https://example.com/app.apk",
+            required = false,
+        ),
+        onEvent = {},
+    )
 }

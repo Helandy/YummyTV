@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +30,8 @@ import su.afk.yummy.tv.feature.settings.common.utils.cacheStorageFolderLabel
 import su.afk.yummy.tv.feature.settings.common.utils.color
 import su.afk.yummy.tv.feature.settings.common.utils.label
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 @Composable
 internal fun CacheStorageTvDialog(
@@ -43,9 +45,8 @@ internal fun CacheStorageTvDialog(
     val closeFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { closeFocusRequester.requestFocus() } }
 
-    AlertDialog(
+    TvAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.tvBackKeyForwarding(),
         title = { Text(stringResource(R.string.settings_cache_storage_title)) },
         text = {
             Column(
@@ -79,7 +80,13 @@ internal fun CacheStorageTvDialog(
                 }
             }
         },
-        confirmButton = {
+        buttons = {
+            TvDialogButton(
+                onClick = onDismiss,
+                modifier = Modifier.focusRequester(closeFocusRequester),
+            ) {
+                Text(stringResource(CoreR.string.common_close))
+            }
             TvDialogButton(onClick = onRefresh, enabled = !isLoading) {
                 Text(
                     stringResource(
@@ -90,14 +97,6 @@ internal fun CacheStorageTvDialog(
                         },
                     ),
                 )
-            }
-        },
-        dismissButton = {
-            TvDialogButton(
-                onClick = onDismiss,
-                modifier = Modifier.focusRequester(closeFocusRequester),
-            ) {
-                Text(stringResource(CoreR.string.common_close))
             }
         },
     )
@@ -128,4 +127,19 @@ private fun CacheStorageRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun CacheStorageTvDialogPreview() = ScreenPreviewTheme {
+    CacheStorageTvDialog(
+        entries = listOf(
+            CacheStorageEntry(id = "image_cache", sizeBytes = 42_500_000L),
+            CacheStorageEntry(id = "http_cache", sizeBytes = 8_200_000L),
+        ),
+        totalBytes = 50_700_000L,
+        isLoading = false,
+        onRefresh = {},
+        onDismiss = {},
+    )
 }

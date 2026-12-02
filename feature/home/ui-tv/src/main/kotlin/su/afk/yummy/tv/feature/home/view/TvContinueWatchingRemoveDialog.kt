@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,10 +18,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.core.designsystem.focus.TvRetryButton
+import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
+import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 /** Подтверждение удаления тайтла из ряда «Продолжить просмотр» на главной; открывается удержанием OK. */
 @Composable
@@ -63,20 +63,31 @@ internal fun TvContinueWatchingRemoveDialog(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TvRetryButton(
-                        text = stringResource(CoreR.string.common_cancel),
-                        icon = Icons.Filled.Close,
+                TvDialogActionsFlow {
+                    TvDialogButton(
                         onClick = onDismiss,
                         modifier = Modifier.focusRequester(dismissFocusRequester),
-                    )
-                    TvRetryButton(
-                        text = stringResource(R.string.home_tv_continue_watching_remove),
-                        icon = Icons.Filled.RemoveCircleOutline,
+                    ) {
+                        Text(text = stringResource(CoreR.string.common_cancel))
+                    }
+                    TvDialogButton(
                         onClick = onRemove,
-                    )
+                        destructive = true,
+                    ) {
+                        Text(text = stringResource(R.string.home_tv_continue_watching_remove))
+                    }
                 }
             }
         }
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun TvContinueWatchingRemoveDialogPreview() = ScreenPreviewTheme {
+    TvContinueWatchingRemoveDialog(
+        title = "Стальной алхимик: Братство",
+        onRemove = {},
+        onDismiss = {},
+    )
 }

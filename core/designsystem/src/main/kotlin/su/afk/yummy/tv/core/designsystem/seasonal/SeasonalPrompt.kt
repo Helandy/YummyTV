@@ -44,7 +44,13 @@ fun SeasonalPrompt(
     val disable = stringResource(R.string.seasonal_prompt_disable)
     if (isTelevision) {
         val request = remember(title, message, keep, disable) {
-            ConfirmDialogRequest(title = title, message = message, confirmText = keep, dismissText = disable)
+            ConfirmDialogRequest(
+                title = title,
+                message = message,
+                confirmText = keep,
+                dismissText = disable,
+                dismissDestructive = true,
+            )
         }
         TvConfirmDialog(
             request = request,

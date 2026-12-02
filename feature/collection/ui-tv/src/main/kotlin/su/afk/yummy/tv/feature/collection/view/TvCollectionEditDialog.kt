@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +23,8 @@ import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.collection.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 @Composable
 internal fun TvCollectionEditDialog(
@@ -39,9 +41,8 @@ internal fun TvCollectionEditDialog(
     val titleFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { titleFocusRequester.requestFocus() }
 
-    AlertDialog(
+    TvAlertDialog(
         onDismissRequest = { if (!isUpdating) onDismiss() },
-        modifier = Modifier.tvBackKeyForwarding(),
         title = { Text(stringResource(R.string.collection_edit_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -78,7 +79,10 @@ internal fun TvCollectionEditDialog(
                 }
             }
         },
-        confirmButton = {
+        buttons = {
+            TvDialogButton(onClick = onDismiss, enabled = !isUpdating) {
+                Text(stringResource(CoreR.string.common_cancel))
+            }
             TvDialogButton(onClick = onConfirm, enabled = title.isNotBlank() && !isUpdating) {
                 if (isUpdating) {
                     YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -87,10 +91,21 @@ internal fun TvCollectionEditDialog(
                 }
             }
         },
-        dismissButton = {
-            TvDialogButton(onClick = onDismiss, enabled = !isUpdating) {
-                Text(stringResource(CoreR.string.common_cancel))
-            }
-        },
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun TvCollectionEditDialogPreview() = ScreenPreviewTheme {
+    TvCollectionEditDialog(
+        title = "Любимое аниме",
+        description = "Подборка лучших тайтлов для просмотра вечером",
+        isPublic = true,
+        isUpdating = false,
+        onTitleChanged = {},
+        onDescriptionChanged = {},
+        onPublicChanged = {},
+        onConfirm = {},
+        onDismiss = {},
     )
 }

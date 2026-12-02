@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.settings.view
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +13,8 @@ import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.feature.settings.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 @Composable
 internal fun TvLogRecordingConfirmationDialog(
@@ -22,23 +24,29 @@ internal fun TvLogRecordingConfirmationDialog(
     val cancelFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { cancelFocusRequester.requestFocus() }
 
-    AlertDialog(
+    TvAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.tvBackKeyForwarding(),
         title = { Text(stringResource(R.string.settings_log_recording_confirm_title)) },
         text = { Text(stringResource(R.string.settings_log_recording_confirm_message)) },
-        confirmButton = {
-            TvDialogButton(onClick = onConfirm) {
-                Text(stringResource(R.string.settings_log_recording_confirm))
-            }
-        },
-        dismissButton = {
+        buttons = {
             TvDialogButton(
                 onClick = onDismiss,
                 modifier = Modifier.focusRequester(cancelFocusRequester),
             ) {
                 Text(stringResource(CoreR.string.common_cancel))
             }
+            TvDialogButton(onClick = onConfirm) {
+                Text(stringResource(R.string.settings_log_recording_confirm))
+            }
         },
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun TvLogRecordingConfirmationDialogPreview() = ScreenPreviewTheme {
+    TvLogRecordingConfirmationDialog(
+        onConfirm = {},
+        onDismiss = {},
     )
 }

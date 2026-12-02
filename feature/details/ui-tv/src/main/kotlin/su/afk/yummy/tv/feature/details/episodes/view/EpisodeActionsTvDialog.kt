@@ -18,9 +18,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import kotlinx.collections.immutable.persistentListOf
 import su.afk.yummy.tv.core.designsystem.focus.TvRetryButton
 import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.core.designsystem.R as CoreR
@@ -96,4 +99,22 @@ internal fun EpisodeActionsTvDialog(
             }
         }
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun EpisodeActionsTvDialogPreview() = ScreenPreviewTheme {
+    EpisodeActionsTvDialog(
+        action = EpisodesState.EpisodeAction(
+            episode = "12",
+            videos = persistentListOf(),
+            isWatched = false,
+            hasProgress = true,
+            isInWatchLater = false,
+        ),
+        onToggleWatched = {},
+        onClearWatched = {},
+        onToggleWatchedUpTo = {},
+        onDismiss = {},
+    )
 }

@@ -8,6 +8,8 @@ class ConfirmDialogRequest(
     val message: String,
     val confirmText: String,
     val dismissText: String,
+    val confirmDestructive: Boolean = false,
+    val dismissDestructive: Boolean = false,
 ) {
     internal val result = CompletableDeferred<Boolean>()
 }

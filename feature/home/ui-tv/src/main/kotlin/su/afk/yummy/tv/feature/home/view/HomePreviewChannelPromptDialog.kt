@@ -13,9 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 /** Предложение добавить ряд «Новинки» на главный экран Android TV перед системным запросом. */
 @Composable
@@ -44,7 +47,7 @@ internal fun HomePreviewChannelPromptDialog(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TvDialogActionsFlow {
                     TvFocusableButton(
                         text = stringResource(R.string.home_preview_channel_prompt_accept),
                         onClick = onAccept,
@@ -57,4 +60,13 @@ internal fun HomePreviewChannelPromptDialog(
             }
         }
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun HomePreviewChannelPromptDialogTvPreview() = ScreenPreviewTheme {
+    HomePreviewChannelPromptDialog(
+        onAccept = {},
+        onDismiss = {},
+    )
 }

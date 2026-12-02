@@ -16,9 +16,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import su.afk.yummy.tv.core.designsystem.components.GithubStarIcon
+import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 @Composable
 internal fun HomeSupportPromptDialog(
@@ -46,11 +49,19 @@ internal fun HomeSupportPromptDialog(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TvFocusableButton(
-                    text = stringResource(R.string.home_support_prompt_ok),
-                    onClick = onDismiss,
-                )
+                TvDialogActionsFlow {
+                    TvFocusableButton(
+                        text = stringResource(R.string.home_support_prompt_ok),
+                        onClick = onDismiss,
+                    )
+                }
             }
         }
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun HomeSupportPromptDialogTvPreview() = ScreenPreviewTheme {
+    HomeSupportPromptDialog(onDismiss = {})
 }

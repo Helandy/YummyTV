@@ -14,9 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 @Composable
 internal fun HomeAnnouncementDialog(
@@ -48,12 +51,25 @@ internal fun HomeAnnouncementDialog(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TvFocusableButton(
-                    text = buttonText?.takeIf { it.isNotBlank() }
-                        ?: stringResource(R.string.home_announcement_ok),
-                    onClick = onDismiss,
-                )
+                TvDialogActionsFlow {
+                    TvFocusableButton(
+                        text = buttonText?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.home_announcement_ok),
+                        onClick = onDismiss,
+                    )
+                }
             }
         }
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun HomeAnnouncementDialogTvPreview() = ScreenPreviewTheme {
+    HomeAnnouncementDialog(
+        title = "Объявление",
+        message = "Добро пожаловать в обновлённый YummyTV!",
+        buttonText = "Понятно",
+        onDismiss = {},
+    )
 }

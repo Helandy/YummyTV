@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.feature.collection.view
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +16,8 @@ import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.collection.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 @Composable
 internal fun TvDeleteCollectionDialog(
@@ -26,21 +28,11 @@ internal fun TvDeleteCollectionDialog(
     val cancelFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { cancelFocusRequester.requestFocus() }
 
-    AlertDialog(
+    TvAlertDialog(
         onDismissRequest = { if (!isDeleting) onDismiss() },
-        modifier = Modifier.tvBackKeyForwarding(),
         title = { Text(stringResource(R.string.collection_delete_dialog_title)) },
         text = { Text(stringResource(R.string.collection_delete_dialog_message)) },
-        confirmButton = {
-            TvDialogButton(onClick = onConfirm, enabled = !isDeleting) {
-                if (isDeleting) {
-                    YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                } else {
-                    Text(stringResource(CoreR.string.common_delete))
-                }
-            }
-        },
-        dismissButton = {
+        buttons = {
             TvDialogButton(
                 onClick = onDismiss,
                 enabled = !isDeleting,
@@ -48,6 +40,23 @@ internal fun TvDeleteCollectionDialog(
             ) {
                 Text(stringResource(CoreR.string.common_cancel))
             }
+            TvDialogButton(onClick = onConfirm, enabled = !isDeleting, destructive = true) {
+                if (isDeleting) {
+                    YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(stringResource(CoreR.string.common_delete))
+                }
+            }
         },
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun TvDeleteCollectionDialogPreview() = ScreenPreviewTheme {
+    TvDeleteCollectionDialog(
+        isDeleting = false,
+        onConfirm = {},
+        onDismiss = {},
     )
 }

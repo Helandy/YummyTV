@@ -28,7 +28,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
@@ -216,42 +219,75 @@ internal fun NotificationsTabOverlays(
     }
 
     if (notificationsTabState.showReadAllConfirm) {
-        AlertDialog(
-            onDismissRequest = { notificationsTabState.showReadAllConfirm = false },
-            modifier = Modifier.tvBackKeyForwarding(),
-            title = { Text(stringResource(R.string.account_mark_all_read_title)) },
-            text = { Text(stringResource(R.string.account_mark_all_read_message)) },
-            confirmButton = {
-                TvDialogButton(onClick = {
-                    notificationsTabState.showReadAllConfirm = false
-                    onMarkAllRead?.invoke()
-                }) { Text(stringResource(R.string.account_mark_all_read)) }
+        NotificationsReadAllConfirmTvDialog(
+            onConfirm = {
+                notificationsTabState.showReadAllConfirm = false
+                onMarkAllRead?.invoke()
             },
-            dismissButton = {
-                TvDialogButton(onClick = { notificationsTabState.showReadAllConfirm = false }) {
-                    Text(stringResource(CoreR.string.common_cancel))
-                }
-            },
+            onDismiss = { notificationsTabState.showReadAllConfirm = false },
         )
     }
 
     if (notificationsTabState.showDeleteAllConfirm) {
-        AlertDialog(
-            onDismissRequest = { notificationsTabState.showDeleteAllConfirm = false },
-            modifier = Modifier.tvBackKeyForwarding(),
-            title = { Text(stringResource(R.string.account_delete_all_notifications_title)) },
-            text = { Text(stringResource(R.string.account_delete_all_notifications_message)) },
-            confirmButton = {
-                TvDialogButton(onClick = {
-                    notificationsTabState.showDeleteAllConfirm = false
-                    onNotificationsEvent(NotificationsState.Event.AllNotificationsDeleteSelected)
-                }) { Text(stringResource(R.string.account_delete_all_notifications)) }
+        NotificationsDeleteAllConfirmTvDialog(
+            onConfirm = {
+                notificationsTabState.showDeleteAllConfirm = false
+                onNotificationsEvent(NotificationsState.Event.AllNotificationsDeleteSelected)
             },
-            dismissButton = {
-                TvDialogButton(onClick = { notificationsTabState.showDeleteAllConfirm = false }) {
-                    Text(stringResource(CoreR.string.common_cancel))
-                }
-            },
+            onDismiss = { notificationsTabState.showDeleteAllConfirm = false },
         )
     }
+}
+
+@Composable
+private fun NotificationsReadAllConfirmTvDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    TvAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_mark_all_read_title)) },
+        text = { Text(stringResource(R.string.account_mark_all_read_message)) },
+        buttons = {
+            TvDialogButton(onClick = onDismiss) {
+                Text(stringResource(CoreR.string.common_cancel))
+            }
+            TvDialogButton(onClick = onConfirm) {
+                Text(stringResource(R.string.account_mark_all_read))
+            }
+        },
+    )
+}
+
+@Composable
+private fun NotificationsDeleteAllConfirmTvDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    TvAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_delete_all_notifications_title)) },
+        text = { Text(stringResource(R.string.account_delete_all_notifications_message)) },
+        buttons = {
+            TvDialogButton(onClick = onDismiss) {
+                Text(stringResource(CoreR.string.common_cancel))
+            }
+            TvDialogButton(
+                onClick = onConfirm,
+                destructive = true,
+            ) { Text(stringResource(R.string.account_delete_all_notifications)) }
+        },
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun NotificationsReadAllConfirmTvDialogPreview() = ScreenPreviewTheme {
+    NotificationsReadAllConfirmTvDialog(onConfirm = {}, onDismiss = {})
+}
+
+@TvScreenPreview
+@Composable
+private fun NotificationsDeleteAllConfirmTvDialogPreview() = ScreenPreviewTheme {
+    NotificationsDeleteAllConfirmTvDialog(onConfirm = {}, onDismiss = {})
 }

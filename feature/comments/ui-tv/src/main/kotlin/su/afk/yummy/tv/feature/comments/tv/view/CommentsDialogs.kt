@@ -2,8 +2,8 @@ package su.afk.yummy.tv.feature.comments.tv.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,8 +14,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.domain.comments.model.Comment
+import su.afk.yummy.tv.domain.comments.model.CommentAuthor
 import su.afk.yummy.tv.domain.comments.model.CommentReportReason
+import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.feature.comments.presentation.R
 import su.afk.yummy.tv.feature.comments.utils.labelRes
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
@@ -33,23 +37,21 @@ internal fun CommentsDialogs(
     if (pendingDelete != null) {
         val confirmFocusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { confirmFocusRequester.requestFocus() }
-        AlertDialog(
+        TvAlertDialog(
             onDismissRequest = { if (!isMutating) onDeleteDismissed() },
-            modifier = Modifier.tvBackKeyForwarding(),
             title = { Text(stringResource(R.string.comments_delete_title)) },
             text = { Text(stringResource(R.string.comments_delete_message)) },
-            confirmButton = {
+            buttons = {
+                TvDialogButton(onClick = onDeleteDismissed, enabled = !isMutating) {
+                    Text(stringResource(CoreR.string.common_cancel))
+                }
                 TvDialogButton(
                     onClick = onDeleteConfirmed,
                     enabled = !isMutating,
+                    destructive = true,
                     modifier = Modifier.focusRequester(confirmFocusRequester),
                 ) {
                     Text(stringResource(CoreR.string.common_delete))
-                }
-            },
-            dismissButton = {
-                TvDialogButton(onClick = onDeleteDismissed, enabled = !isMutating) {
-                    Text(stringResource(CoreR.string.common_cancel))
                 }
             },
         )
@@ -57,9 +59,8 @@ internal fun CommentsDialogs(
     if (pendingReport != null) {
         val firstReasonFocusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { firstReasonFocusRequester.requestFocus() }
-        AlertDialog(
+        TvAlertDialog(
             onDismissRequest = { if (!isMutating) onReportDismissed() },
-            modifier = Modifier.tvBackKeyForwarding(),
             title = { Text(stringResource(R.string.comments_report_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -79,12 +80,53 @@ internal fun CommentsDialogs(
                     }
                 }
             },
-            confirmButton = {},
-            dismissButton = {
+            buttons = {
                 TvDialogButton(onClick = onReportDismissed, enabled = !isMutating) {
                     Text(stringResource(CoreR.string.common_cancel))
                 }
             },
         )
     }
+}
+
+private val PreviewComment = Comment(
+    id = 1,
+    author = CommentAuthor(1, "etozhesandy", null, null, null),
+    text = "Отличная серия!",
+    createdAtEpochSeconds = 1_700_000_000L,
+    parentId = null,
+    childrenCount = 0,
+    likes = 5,
+    dislikes = 0,
+    vote = CommentVote.NEUTRAL,
+    roles = emptyList(),
+    deletedAtEpochSeconds = null,
+)
+
+@TvScreenPreview
+@Composable
+private fun CommentsDeleteDialogTvPreview() = ScreenPreviewTheme {
+    CommentsDialogs(
+        pendingDelete = PreviewComment,
+        pendingReport = null,
+        isMutating = false,
+        onDeleteConfirmed = {},
+        onDeleteDismissed = {},
+        onReportConfirmed = {},
+        onReportDismissed = {},
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun CommentsReportDialogTvPreview() = ScreenPreviewTheme {
+    CommentsDialogs(
+        pendingDelete = null,
+        pendingReport = PreviewComment,
+        isMutating = false,
+        onDeleteConfirmed = {},
+        onDeleteDismissed = {},
+        onReportConfirmed = {},
+        onReportDismissed = {},
+    )
 }

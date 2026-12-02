@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.library.transfer.view
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,6 +11,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.feature.library.presentation.R
 
 @Composable
@@ -23,23 +25,29 @@ internal fun ListTransferTvExitImportDialog(
         runCatching { continueFocusRequester.requestFocus() }
     }
 
-    AlertDialog(
+    TvAlertDialog(
         onDismissRequest = onContinue,
-        modifier = Modifier.tvBackKeyForwarding(),
         title = { Text(stringResource(R.string.library_transfer_exit_import_title)) },
         text = { Text(stringResource(R.string.library_transfer_exit_import_message)) },
-        confirmButton = {
-            TvDialogButton(onClick = onConfirmExit, destructive = true) {
-                Text(text = stringResource(R.string.library_transfer_exit_import_confirm))
-            }
-        },
-        dismissButton = {
+        buttons = {
             TvDialogButton(
                 onClick = onContinue,
                 modifier = Modifier.focusRequester(continueFocusRequester),
             ) {
                 Text(stringResource(R.string.library_transfer_exit_import_continue))
             }
+            TvDialogButton(onClick = onConfirmExit, destructive = true) {
+                Text(text = stringResource(R.string.library_transfer_exit_import_confirm))
+            }
         },
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun ListTransferTvExitImportDialogPreview() = ScreenPreviewTheme {
+    ListTransferTvExitImportDialog(
+        onContinue = {},
+        onConfirmExit = {},
     )
 }

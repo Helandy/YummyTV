@@ -1,28 +1,24 @@
 package su.afk.yummy.tv.core.designsystem.dialog
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -41,18 +37,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlin.time.Duration.Companion.seconds
+import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
-/** ТВ-вид запроса подтверждения: оверлей как у выбора озвучки, фокус сразу на подтверждающей строке. */
-@OptIn(ExperimentalComposeUiApi::class)
+/** ТВ-вид запроса подтверждения: оверлей с кнопками [TvDialogButton], фокус сразу на подтверждении. */
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun TvConfirmDialog(
     request: ConfirmDialogRequest,
@@ -106,79 +104,75 @@ internal fun TvConfirmDialog(
                                 false
                             }
                         }
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
                         text = request.title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                     )
                     Text(
                         text = request.message,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.70f),
-                        modifier = Modifier.padding(horizontal = 8.dp),
+                        modifier = Modifier.padding(horizontal = 4.dp),
                     )
-                    TvConfirmOption(
-                        text = request.confirmText,
-                        accent = true,
-                        focusRequester = confirmFocusRequester,
-                        testTag = "confirm_dialog_accept",
-                        onClick = { onAnswer(true) },
-                    )
-                    TvConfirmOption(
-                        text = request.dismissText,
-                        accent = false,
-                        focusRequester = dismissFocusRequester,
-                        testTag = "confirm_dialog_dismiss",
-                        onClick = { onAnswer(false) },
-                    )
+                    TvDialogActionsFlow(modifier = Modifier.padding(top = 6.dp)) {
+                        TvDialogButton(
+                            onClick = { onAnswer(false) },
+                            destructive = request.dismissDestructive,
+                            modifier = Modifier
+                                .widthIn(min = 160.dp)
+                                .testTag("confirm_dialog_dismiss")
+                                .focusRequester(dismissFocusRequester),
+                        ) {
+                            Text(text = request.dismissText)
+                        }
+                        TvDialogButton(
+                            onClick = { onAnswer(true) },
+                            destructive = request.confirmDestructive,
+                            modifier = Modifier
+                                .widthIn(min = 160.dp)
+                                .testTag("confirm_dialog_accept")
+                                .focusRequester(confirmFocusRequester),
+                        ) {
+                            Text(text = request.confirmText)
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+@TvScreenPreview
 @Composable
-private fun TvConfirmOption(
-    text: String,
-    accent: Boolean,
-    focusRequester: FocusRequester,
-    testTag: String,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val bgColor by animateColorAsState(
-        targetValue = if (focused) Color.White else Color.White.copy(alpha = 0.10f),
-        animationSpec = tween(durationMillis = YummyMotion.Short),
-        label = "confirmOptionBg",
+private fun TvConfirmDialogPreview() = ScreenPreviewTheme {
+    TvConfirmDialog(
+        request = ConfirmDialogRequest(
+            title = "Праздничное оформление",
+            message = "Включена сезонная тема. Вы можете оставить её или отключить в любой момент.",
+            confirmText = "Оставить",
+            dismissText = "Отключить",
+            dismissDestructive = true,
+        ),
+        onAnswer = {},
     )
-    val textColor = when {
-        focused -> Color.Black
-        accent -> MaterialTheme.colorScheme.primary
-        else -> Color.White
-    }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = textColor,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(testTag)
-            .focusRequester(focusRequester)
-            .clip(RoundedCornerShape(12.dp))
-            .background(bgColor)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 13.dp),
+}
+
+@TvScreenPreview
+@Composable
+private fun TvConfirmDialogLongButtonsPreview() = ScreenPreviewTheme {
+    TvConfirmDialog(
+        request = ConfirmDialogRequest(
+            title = "Подтверждение действия",
+            message = "Проверка переноса длинных подписей кнопок в FlowRow.",
+            confirmText = "Оставить сезонное оформление",
+            dismissText = "Отключить сейчас",
+        ),
+        onAnswer = {},
     )
 }

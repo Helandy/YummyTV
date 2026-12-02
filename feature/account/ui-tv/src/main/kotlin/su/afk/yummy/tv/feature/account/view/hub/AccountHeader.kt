@@ -40,7 +40,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.R as CoreR
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
@@ -162,28 +165,46 @@ internal fun AccountHeader(
     }
 
     if (showLogoutConfirm) {
-        AlertDialog(
-            onDismissRequest = { showLogoutConfirm = false },
-            modifier = Modifier.tvBackKeyForwarding(),
-            title = { Text(stringResource(R.string.account_logout_confirm_title)) },
-            text = { Text(stringResource(R.string.account_logout_confirm_message)) },
-            confirmButton = {
-                TvDialogButton(
-                    onClick = {
-                        showLogoutConfirm = false
-                        onEvent(AccountState.Event.LogoutSelected)
-                    },
-                ) {
-                    Text(stringResource(R.string.account_logout))
-                }
+        AccountLogoutConfirmTvDialog(
+            onConfirm = {
+                showLogoutConfirm = false
+                onEvent(AccountState.Event.LogoutSelected)
             },
-            dismissButton = {
-                TvDialogButton(onClick = { showLogoutConfirm = false }) {
-                    Text(stringResource(CoreR.string.common_cancel))
-                }
-            },
+            onDismiss = { showLogoutConfirm = false },
         )
     }
+}
+
+@Composable
+private fun AccountLogoutConfirmTvDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    TvAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_logout_confirm_title)) },
+        text = { Text(stringResource(R.string.account_logout_confirm_message)) },
+        buttons = {
+            TvDialogButton(onClick = onDismiss) {
+                Text(stringResource(CoreR.string.common_cancel))
+            }
+            TvDialogButton(
+                onClick = onConfirm,
+                destructive = true,
+            ) {
+                Text(stringResource(R.string.account_logout))
+            }
+        },
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun AccountLogoutConfirmTvDialogPreview() = ScreenPreviewTheme {
+    AccountLogoutConfirmTvDialog(
+        onConfirm = {},
+        onDismiss = {},
+    )
 }
 
 @Composable

@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.account.view.auth
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,6 +12,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.permissions.LocalNetworkPermissionStep
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
@@ -33,9 +35,8 @@ internal fun LocalNetworkPermissionTvDialog(
     val confirmFocusRequester = remember { FocusRequester() }
     LaunchedEffect(isBlocked) { requestFocusUntilTimeout(confirmFocusRequester) }
 
-    AlertDialog(
+    TvAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.tvBackKeyForwarding(),
         title = { Text(stringResource(R.string.account_local_network_permission_title)) },
         text = {
             Text(
@@ -48,7 +49,10 @@ internal fun LocalNetworkPermissionTvDialog(
                 ),
             )
         },
-        confirmButton = {
+        buttons = {
+            TvDialogButton(onClick = onDismiss) {
+                Text(stringResource(R.string.account_local_network_permission_later))
+            }
             TvDialogButton(
                 onClick = if (isBlocked) onOpenSettings else onConfirm,
                 modifier = Modifier.focusRequester(confirmFocusRequester),
@@ -64,10 +68,16 @@ internal fun LocalNetworkPermissionTvDialog(
                 )
             }
         },
-        dismissButton = {
-            TvDialogButton(onClick = onDismiss) {
-                Text(stringResource(R.string.account_local_network_permission_later))
-            }
-        },
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun LocalNetworkPermissionTvDialogPreview() = ScreenPreviewTheme {
+    LocalNetworkPermissionTvDialog(
+        step = LocalNetworkPermissionStep.Rationale,
+        onConfirm = {},
+        onOpenSettings = {},
+        onDismiss = {},
     )
 }

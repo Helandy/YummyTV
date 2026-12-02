@@ -22,6 +22,8 @@ import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
 import su.afk.yummy.tv.feature.home.presentation.R
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 /** Приглашение в Telegram-сообщество: на ТВ вместо кнопки перехода показан QR-код для телефона. */
 @Composable
@@ -76,4 +78,10 @@ internal fun HomeCommunityPromptDialog(
             }
         }
     }
+}
+
+@TvScreenPreview
+@Composable
+private fun HomeCommunityPromptDialogTvPreview() = ScreenPreviewTheme {
+    HomeCommunityPromptDialog(onLater = {})
 }

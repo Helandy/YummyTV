@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +46,8 @@ import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.presentation.R
 import su.afk.yummy.tv.feature.settings.common.utils.color
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 /** Шаг прокрутки списка изменений одним нажатием DPAD. */
 private const val DPAD_SCROLL_STEP_PX = 120
@@ -72,9 +74,9 @@ internal fun ReleaseNotesTvDialog(
         runCatching { if (hasItems) listFocusRequester.requestFocus() else closeFocusRequester.requestFocus() }
     }
 
-    AlertDialog(
+    TvAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.tvBackKeyForwarding()
+        modifier = Modifier
             .fillMaxWidth(DIALOG_WIDTH_FRACTION)
             .widthIn(max = DIALOG_MAX_WIDTH),
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -118,12 +120,14 @@ internal fun ReleaseNotesTvDialog(
                 }
             }
         },
-        confirmButton = {
-            if (status == ReleaseNotesStatus.Error) {
+        buttons = if (status == ReleaseNotesStatus.Error) {
+            {
                 TvDialogButton(onClick = onRetry) {
                     Text(stringResource(CoreR.string.common_retry))
                 }
             }
+        } else {
+            null
         },
     )
 }
@@ -181,5 +185,15 @@ private fun ReleaseNotesTvMessage(text: String) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@TvScreenPreview
+@Composable
+private fun ReleaseNotesTvDialogErrorPreview() = ScreenPreviewTheme {
+    ReleaseNotesTvDialog(
+        status = ReleaseNotesStatus.Error,
+        onRetry = {},
+        onDismiss = {},
     )
 }
