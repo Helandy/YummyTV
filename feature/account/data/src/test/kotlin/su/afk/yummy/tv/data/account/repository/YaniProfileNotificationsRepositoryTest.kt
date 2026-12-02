@@ -83,6 +83,30 @@ class YaniProfileNotificationsRepositoryTest : BaseUnitTest() {
         coVerify(exactly = 1) { api.getNotifications(limit = 50, offset = 0) }
     }
 
+    @Test
+    fun `invalidation during in-flight fetch skips writing stale cache`() = runBlocking {
+        val fetchStarted = CompletableDeferred<Unit>()
+        val releaseFetch = CompletableDeferred<Unit>()
+        coEvery { api.getNotifications(limit = 50, offset = 0) } coAnswers {
+            fetchStarted.complete(Unit)
+            releaseFetch.await()
+            listOf(YaniNotificationDto(id = 1, type = "anime", viewed = false))
+        }
+        coEvery { api.markNotificationRead(1) } returns true
+        coEvery { storage.deleteNotifications(USER_ID) } answers { savedPage = null }
+        coEvery { storage.deleteNotificationCounts(USER_ID) } answers { savedCounts = null }
+        val repository = createRepository()
+
+        val inFlight = async { repository.getNotifications(limit = 50, offset = 0) }
+        fetchStarted.await()
+        repository.markNotificationRead(1)
+        releaseFetch.complete(Unit)
+        inFlight.await()
+
+        assertEquals(null, savedPage)
+        assertEquals(null, savedCounts)
+    }
+
     private companion object {
         const val USER_ID = 42
     }

@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import su.afk.yummy.tv.core.common.coroutines.KeyedMutex
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.storage.account.AccountStorage
@@ -21,14 +22,22 @@ class YaniUserStatsRepository(
     private val accountStorage: AccountStorage,
     private val settingsStore: YaniAccountSettingsStore,
 ) : UserStatsRepository {
+    private val fetchLocks = KeyedMutex<Int>()
+
     override suspend fun getUserStats(userId: Int): UserStats = withContext(Dispatchers.IO) {
         val languageCode = settingsStore.currentLanguageCode()
-        offlineFirstCache(
-            read = { accountStorage.getUserStats(userId, languageCode) },
-            isFresh = { it.isFresh(ACCOUNT_STATS_TTL_MS) },
-            toDomain = { it.toStoredUserStats() },
-            fetchAndSave = { fetchUserStats(userId, languageCode) },
-        )
+        val cached = accountStorage.getUserStats(userId, languageCode)
+        if (cached != null && cached.isFresh(ACCOUNT_STATS_TTL_MS)) {
+            return@withContext cached.toStoredUserStats()
+        }
+        fetchLocks.withLock(userId) {
+            offlineFirstCache(
+                read = { accountStorage.getUserStats(userId, languageCode) },
+                isFresh = { it.isFresh(ACCOUNT_STATS_TTL_MS) },
+                toDomain = { it.toStoredUserStats() },
+                fetchAndSave = { fetchUserStats(userId, languageCode) },
+            )
+        }
     }
 
     override suspend fun getCachedUserStats(userId: Int): UserStats? = withContext(Dispatchers.IO) {

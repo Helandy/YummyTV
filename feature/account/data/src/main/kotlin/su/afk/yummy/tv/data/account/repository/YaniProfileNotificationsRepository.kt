@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.data.account.repository
 
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -35,12 +36,17 @@ class YaniProfileNotificationsRepository(
      * `AccountViewModel` и `NotificationsViewModel` в один сетевой вызов.
      */
     private val firstPageMutex = Mutex()
+    private val invalidationVersion = AtomicLong()
 
     override suspend fun getNotifications(limit: Int, offset: Int): List<ProfileNotification> =
         withContext(Dispatchers.IO) {
             val userId = settingsStore.currentUserId()
             val languageCode = settingsStore.currentLanguageCode()
             if (userId > 0 && offset == 0 && limit == FIRST_PAGE_SIZE) {
+                val cached = accountStorage.getNotifications(userId, languageCode, limit, offset)
+                if (cached != null && cached.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS)) {
+                    return@withContext cached.toNotifications()
+                }
                 firstPageMutex.withLock {
                     offlineFirstCache(
                         read = { accountStorage.getNotifications(userId, languageCode, limit, offset) },
@@ -66,6 +72,10 @@ class YaniProfileNotificationsRepository(
         withContext(Dispatchers.IO) {
             val userId = settingsStore.currentUserId()
             if (userId <= 0) return@withContext emptyList()
+            val cached = accountStorage.getNotificationCounts(userId)
+            if (cached != null && cached.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS)) {
+                return@withContext cached.toNotificationCounts()
+            }
             val languageCode = settingsStore.currentLanguageCode()
             firstPageMutex.withLock {
                 offlineFirstCache(
@@ -157,6 +167,7 @@ class YaniProfileNotificationsRepository(
         userId: Int,
         languageCode: String,
     ): Pair<AccountNotificationsPageCache, AccountNotificationCountsCache> {
+        val versionBeforeFetch = invalidationVersion.get()
         val dtos = api.getNotifications(limit = FIRST_PAGE_SIZE, offset = 0)
         val cachedAt = System.currentTimeMillis()
         val pageCache = dtos.toNotificationsPageCache(
@@ -166,15 +177,17 @@ class YaniProfileNotificationsRepository(
             offset = 0,
             cachedAt = cachedAt,
         )
-        accountStorage.saveNotifications(
-            pageCache,
-            prunePagesCachedBefore = cachedAt - ACCOUNT_PAGE_CACHE_RETENTION_MS,
-        )
         val countsCache = dtos.toUnreadNotificationCounts().toNotificationCountsCache(
             userId = userId,
             cachedAt = cachedAt,
         )
-        accountStorage.saveNotificationCounts(countsCache)
+        if (invalidationVersion.get() == versionBeforeFetch) {
+            accountStorage.saveNotifications(
+                pageCache,
+                prunePagesCachedBefore = cachedAt - ACCOUNT_PAGE_CACHE_RETENTION_MS,
+            )
+            accountStorage.saveNotificationCounts(countsCache)
+        }
         return pageCache to countsCache
     }
 
@@ -190,6 +203,7 @@ class YaniProfileNotificationsRepository(
 
     private suspend fun invalidateNotifications(userId: Int) {
         if (userId <= 0) return
+        invalidationVersion.incrementAndGet()
         accountStorage.deleteNotifications(userId)
         accountStorage.deleteNotificationCounts(userId)
     }

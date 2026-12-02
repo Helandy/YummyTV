@@ -2,6 +2,7 @@ package su.afk.yummy.tv.data.account.repository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import su.afk.yummy.tv.core.common.coroutines.KeyedMutex
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.storage.account.AccountStorage
@@ -18,23 +19,31 @@ class YaniUserProfileRepository(
     private val accountStorage: AccountStorage,
     private val settingsStore: YaniAccountSettingsStore,
 ) : UserProfileRepository {
+    private val fetchLocks = KeyedMutex<Int>()
+
     override suspend fun getUserProfileSummary(userId: Int): UserProfileSummary =
         withContext(Dispatchers.IO) {
             val languageCode = settingsStore.currentLanguageCode()
-            offlineFirstCache(
-                read = { accountStorage.getUserProfileSummary(userId, languageCode) },
-                isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
-                toDomain = { it.toUserProfileSummary() },
-                fetchAndSave = {
-                    val cache = api.getUserProfile(userId).response.toUserProfileSummaryCache(
-                        userId = userId,
-                        language = languageCode,
-                        cachedAt = System.currentTimeMillis(),
-                    )
-                    accountStorage.saveUserProfileSummary(cache)
-                    cache
-                },
-            )
+            val cached = accountStorage.getUserProfileSummary(userId, languageCode)
+            if (cached != null && cached.isFresh(ACCOUNT_MEDIUM_TTL_MS)) {
+                return@withContext cached.toUserProfileSummary()
+            }
+            fetchLocks.withLock(userId) {
+                offlineFirstCache(
+                    read = { accountStorage.getUserProfileSummary(userId, languageCode) },
+                    isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
+                    toDomain = { it.toUserProfileSummary() },
+                    fetchAndSave = {
+                        val cache = api.getUserProfile(userId).response.toUserProfileSummaryCache(
+                            userId = userId,
+                            language = languageCode,
+                            cachedAt = System.currentTimeMillis(),
+                        )
+                        accountStorage.saveUserProfileSummary(cache)
+                        cache
+                    },
+                )
+            }
         }
 
     override suspend fun getCachedUserProfileSummary(userId: Int): UserProfileSummary? =
