@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
@@ -37,23 +33,14 @@ internal fun AccountProfileOverviewPanel(
     /** Вход в панель сверху — сегодняшний день календаря. */
     activityFocusRequester: FocusRequester? = null,
     topExitFocusRequester: FocusRequester? = null,
-    onContentFocusChanged: (Boolean) -> Unit = {},
-    onStatsGridExitRight: () -> Boolean = { false },
+    onTopExit: () -> Boolean = { false },
     modifier: Modifier = Modifier,
 ) {
-    var focused by remember { mutableStateOf(false) }
     val statsGridFocusRequester = remember { FocusRequester() }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .onFocusChanged {
-                val nextFocused = it.isFocused || it.hasFocus
-                if (focused != nextFocused) {
-                    focused = nextFocused
-                    onContentFocusChanged(nextFocused)
-                }
-            }
             .focusGroup(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -67,6 +54,7 @@ internal fun AccountProfileOverviewPanel(
                 daysOnline = summary.daysOnline,
                 todayFocusRequester = activityFocusRequester,
                 upFocusRequester = topExitFocusRequester,
+                onUpExit = onTopExit,
                 rightFocusRequester = statsGridFocusRequester,
                 // Отступ сверху совпадает с внутренним отступом сетки под скейл карточек.
                 modifier = Modifier
@@ -78,10 +66,10 @@ internal fun AccountProfileOverviewPanel(
                 stats = stats,
                 focusRequester = statsGridFocusRequester,
                 topExitFocusRequester = topExitFocusRequester,
+                onTopExit = onTopExit,
                 onExitLeft = {
                     activityFocusRequester?.let { runCatching { it.requestFocus() }.isSuccess } ?: false
                 },
-                onExitRight = onStatsGridExitRight,
                 modifier = Modifier.weight(1f - ACTIVITY_WEIGHT),
             )
         }

@@ -9,8 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,47 +28,23 @@ import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.presentation.R
-import su.afk.yummy.tv.feature.account.common.utils.label
 
 @Composable
 internal fun AccountTabs(
     selected: AccountState.AccountTab,
     onSelected: (AccountState.AccountTab) -> Unit,
+    statsFocusRequester: FocusRequester,
+    notificationsFocusRequester: FocusRequester,
+    selectedTabAliasFocusRequester: FocusRequester? = null,
     unreadCount: Int = 0,
-    selectedTabFocusRequester: FocusRequester? = null,
+    upFocusRequester: FocusRequester? = null,
+    onDirectionUp: (() -> Boolean)? = null,
     contentFocusRequester: FocusRequester? = null,
-    onContentRequested: (() -> Unit)? = null,
-    autoFocusSelected: Boolean = true,
+    onContentRequested: (() -> Boolean)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val mainMenuFocusRequester = LocalMainMenuFocusRequester.current
     val scope = rememberCoroutineScope()
-    val statsFocusRequester = remember { FocusRequester() }
-    val notificationsFocusRequester = remember { FocusRequester() }
-    val statsRequester =
-        if (selected == AccountState.AccountTab.STATS && selectedTabFocusRequester != null) {
-            selectedTabFocusRequester
-        } else {
-            statsFocusRequester
-        }
-    val notificationsRequester =
-        if (selected == AccountState.AccountTab.NOTIFICATIONS && selectedTabFocusRequester != null) {
-            selectedTabFocusRequester
-        } else {
-            notificationsFocusRequester
-        }
-
-    LaunchedEffect(selected, autoFocusSelected) {
-        if (!autoFocusSelected) return@LaunchedEffect
-        when (selected) {
-            AccountState.AccountTab.STATS -> {
-                runCatching { statsRequester.requestFocus() }
-            }
-
-            AccountState.AccountTab.NOTIFICATIONS -> {
-                runCatching { notificationsRequester.requestFocus() }
-            }
-        }
-    }
 
     fun requestMainMenuFocus(): Boolean {
         val requester = mainMenuFocusRequester ?: return false
@@ -78,8 +52,16 @@ internal fun AccountTabs(
         return true
     }
 
+    fun activateTab(tab: AccountState.AccountTab) {
+        onSelected(tab)
+        val handled = onContentRequested?.invoke() ?: false
+        if (!handled) {
+            contentFocusRequester?.let { runCatching { it.requestFocus() } }
+        }
+    }
+
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -91,58 +73,69 @@ internal fun AccountTabs(
                 label = stringResource(R.string.account_tab_stats),
                 icon = Icons.Filled.QueryStats,
                 selected = selected == AccountState.AccountTab.STATS,
-                onClick = { onSelected(AccountState.AccountTab.STATS) },
+                onClick = { activateTab(AccountState.AccountTab.STATS) },
                 modifier = Modifier
-                    .focusRequester(statsRequester)
-                    .accountTabFocus(
-                        contentFocusRequester = contentFocusRequester,
-                        leftFocusRequester = mainMenuFocusRequester,
-                        rightFocusRequester = notificationsRequester,
-                        onDirectionLeft = ::requestMainMenuFocus,
-                        onFocusSelected = { onSelected(AccountState.AccountTab.STATS) },
-                        onActivated = {
-                            onSelected(AccountState.AccountTab.STATS)
-                            onContentRequested?.invoke()
-                                ?: contentFocusRequester?.let { runCatching { it.requestFocus() } }
+                    .focusRequester(statsFocusRequester)
+                    .then(
+                        if (selected == AccountState.AccountTab.STATS && selectedTabAliasFocusRequester != null) {
+                            Modifier.focusRequester(selectedTabAliasFocusRequester)
+                        } else {
+                            Modifier
                         },
                     )
-                    .onFocusChanged { if (it.isFocused) onSelected(AccountState.AccountTab.STATS) },
+                    .accountTabFocus(
+                        upFocusRequester = upFocusRequester,
+                        contentFocusRequester = contentFocusRequester,
+                        leftFocusRequester = mainMenuFocusRequester,
+                        rightFocusRequester = notificationsFocusRequester,
+                        onDirectionUp = onDirectionUp,
+                        onDirectionLeft = ::requestMainMenuFocus,
+                        onFocusSelected = { onSelected(AccountState.AccountTab.STATS) },
+                        onActivated = { activateTab(AccountState.AccountTab.STATS) },
+                    ),
             )
             AccountTabButton(
                 label = stringResource(R.string.account_tab_notifications),
                 icon = Icons.Filled.Notifications,
                 badgeCount = unreadCount,
                 selected = selected == AccountState.AccountTab.NOTIFICATIONS,
-                onClick = { onSelected(AccountState.AccountTab.NOTIFICATIONS) },
+                onClick = { activateTab(AccountState.AccountTab.NOTIFICATIONS) },
                 modifier = Modifier
-                    .focusRequester(notificationsRequester)
-                    .accountTabFocus(
-                        contentFocusRequester = contentFocusRequester,
-                        leftFocusRequester = statsRequester,
-                        rightFocusRequester = null,
-                        onDirectionLeft = null,
-                        onFocusSelected = { onSelected(AccountState.AccountTab.NOTIFICATIONS) },
-                        onActivated = {
-                            onSelected(AccountState.AccountTab.NOTIFICATIONS)
-                            onContentRequested?.invoke()
-                                ?: contentFocusRequester?.let { runCatching { it.requestFocus() } }
+                    .focusRequester(notificationsFocusRequester)
+                    .then(
+                        if (selected == AccountState.AccountTab.NOTIFICATIONS && selectedTabAliasFocusRequester != null) {
+                            Modifier.focusRequester(selectedTabAliasFocusRequester)
+                        } else {
+                            Modifier
                         },
                     )
-                    .onFocusChanged { if (it.isFocused) onSelected(AccountState.AccountTab.NOTIFICATIONS) },
+                    .accountTabFocus(
+                        upFocusRequester = upFocusRequester,
+                        contentFocusRequester = contentFocusRequester,
+                        leftFocusRequester = statsFocusRequester,
+                        rightFocusRequester = null,
+                        onDirectionUp = onDirectionUp,
+                        onDirectionLeft = null,
+                        onFocusSelected = { onSelected(AccountState.AccountTab.NOTIFICATIONS) },
+                        onActivated = { activateTab(AccountState.AccountTab.NOTIFICATIONS) },
+                    ),
             )
         }
     }
 }
 
 private fun Modifier.accountTabFocus(
+    upFocusRequester: FocusRequester?,
     contentFocusRequester: FocusRequester?,
     leftFocusRequester: FocusRequester?,
     rightFocusRequester: FocusRequester?,
+    onDirectionUp: (() -> Boolean)?,
     onDirectionLeft: (() -> Boolean)?,
     onFocusSelected: () -> Unit,
     onActivated: () -> Unit,
 ): Modifier = this
     .focusProperties {
+        upFocusRequester?.let { up = it }
         contentFocusRequester?.let { down = it }
         leftFocusRequester?.let { left = it }
         rightFocusRequester?.let { right = it }
@@ -150,17 +143,20 @@ private fun Modifier.accountTabFocus(
     .onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (event.key) {
+            Key.DirectionUp -> {
+                onDirectionUp?.invoke()
+                    ?: upFocusRequester?.let { runCatching { it.requestFocus() }.isSuccess }
+                    ?: false
+            }
+
             Key.DirectionLeft -> {
                 onDirectionLeft?.invoke() ?: leftFocusRequester?.let {
-                    runCatching { it.requestFocus() }
-                    true
+                    runCatching { it.requestFocus() }.isSuccess
                 } ?: false
             }
 
             Key.DirectionRight -> {
-                rightFocusRequester?.let {
-                    runCatching { it.requestFocus() }
-                }
+                rightFocusRequester?.let { runCatching { it.requestFocus() } }
                 true
             }
 

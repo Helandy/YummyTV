@@ -16,11 +16,16 @@ import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -33,6 +38,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import su.afk.yummy.tv.core.designsystem.R as CoreR
+import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
+import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
@@ -47,11 +58,24 @@ internal fun AccountHeader(
     onEvent: (AccountState.Event) -> Unit,
     // Вниз с «Выйти» — на выбранный таб, иначе фокус улетает в первую карточку статистики.
     downFocusRequester: FocusRequester? = null,
+    logoutFocusRequester: FocusRequester = remember { FocusRequester() },
+    modifier: Modifier = Modifier,
 ) {
     val summary = state.profileSummary
+    val mainMenuFocusRequester = LocalMainMenuFocusRequester.current
+    val scope = rememberCoroutineScope()
+    var showLogoutConfirm by remember { mutableStateOf(false) }
+
+    fun requestMainMenuFocus(): Boolean {
+        val requester = mainMenuFocusRequester ?: return false
+        scope.launch { requestFocusUntilTimeout(requester) }
+        return true
+    }
+
     AccountBanner(
         bannerUrl = summary?.bannerUrl,
         bannerWideUrl = summary?.bannerWideUrl,
+        modifier = modifier,
     ) {
         Row(
             modifier = Modifier
@@ -97,7 +121,6 @@ internal fun AccountHeader(
             }
             val openChooser = LocalOpenAccountChooser.current
             val switchFocus = remember { FocusRequester() }
-            val logoutFocus = remember { FocusRequester() }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (openChooser != null) {
                     AccountAction(
@@ -105,29 +128,59 @@ internal fun AccountHeader(
                         icon = Icons.Filled.Person,
                         iconOnly = true,
                         onClick = openChooser,
+                        onDirectionLeft = ::requestMainMenuFocus,
                         modifier = Modifier
                             .size(64.dp)
                             .testTag("tv_account_switch")
                             .focusRequester(switchFocus)
-                            .focusProperties { down = logoutFocus },
+                            .focusProperties {
+                                down = logoutFocusRequester
+                                mainMenuFocusRequester?.let { left = it }
+                            },
                     )
                 }
                 AccountAction(
                     label = stringResource(R.string.account_logout),
                     icon = Icons.AutoMirrored.Filled.Logout,
                     iconOnly = true,
-                    onClick = { onEvent(AccountState.Event.LogoutSelected) },
+                    onClick = { showLogoutConfirm = true },
+                    onDirectionLeft = ::requestMainMenuFocus,
                     modifier = Modifier
                         .size(64.dp)
                         .testTag("tv_account_logout")
-                        .focusRequester(logoutFocus)
+                        .focusRequester(logoutFocusRequester)
                         .focusProperties {
                             if (openChooser != null) up = switchFocus
                             downFocusRequester?.let { down = it }
+                            mainMenuFocusRequester?.let { left = it }
                         },
                 )
             }
         }
+    }
+
+    if (showLogoutConfirm) {
+        AlertDialog(
+            onDismissRequest = { showLogoutConfirm = false },
+            modifier = Modifier.tvBackKeyForwarding(),
+            title = { Text(stringResource(R.string.account_logout_confirm_title)) },
+            text = { Text(stringResource(R.string.account_logout_confirm_message)) },
+            confirmButton = {
+                TvDialogButton(
+                    onClick = {
+                        showLogoutConfirm = false
+                        onEvent(AccountState.Event.LogoutSelected)
+                    },
+                ) {
+                    Text(stringResource(R.string.account_logout))
+                }
+            },
+            dismissButton = {
+                TvDialogButton(onClick = { showLogoutConfirm = false }) {
+                    Text(stringResource(CoreR.string.common_cancel))
+                }
+            },
+        )
     }
 }
 

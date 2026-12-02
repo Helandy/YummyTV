@@ -20,11 +20,13 @@ import su.afk.yummy.tv.feature.account.presentation.R
 
 @Composable
 internal fun NotificationTypeBadges(counts: List<NotificationCount>) {
+    val positiveCounts = counts.filter { it.count > 0 }
+    if (positiveCounts.isEmpty()) return
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        counts.filter { it.count > 0 }.forEach { item ->
+        positiveCounts.forEach { item ->
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer

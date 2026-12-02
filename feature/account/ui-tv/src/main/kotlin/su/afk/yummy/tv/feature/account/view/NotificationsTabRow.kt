@@ -16,8 +16,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
-import su.afk.yummy.tv.feature.account.notifications.NotificationsState
+import su.afk.yummy.tv.domain.account.model.hasOpenAction
 import su.afk.yummy.tv.feature.account.account.model.NotificationsTabState
+import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 
 /** One row in the notifications list: wires [NotificationRow]'s focus/click plumbing to [notificationsTabState]. */
 @Composable
@@ -28,7 +29,8 @@ internal fun NotificationsTabRow(
     notification: ProfileNotification,
     expanded: Boolean,
     mainMenuFocusRequester: FocusRequester?,
-    selectedTabFocusRequester: FocusRequester?,
+    aboveListFocusRequester: FocusRequester,
+    aboveListItemIndex: Int,
     onEvent: (NotificationsState.Event) -> Unit,
 ) {
     val rowFocusRequester = notificationsTabState.focusRequesters.rowFocusRequester(index, notification.id)
@@ -37,25 +39,39 @@ internal fun NotificationsTabRow(
     val firstActionFocusRequester =
         readFocusRequester.takeIf { !notification.viewed } ?: deleteFocusRequester
     var rowIsFocused by remember(notification.id) { mutableStateOf(false) }
+    val openRequester = remember(notification.id) { FocusRequester() }
+    val showOpenButton = expanded && notification.hasOpenAction
     val linkRequesters = remember(notification.id, notification.links.size) {
         List(notification.links.size) { FocusRequester() }
     }
     val showLinks = expanded && linkRequesters.isNotEmpty()
+    val firstExpandedChildRequester: FocusRequester? = when {
+        showOpenButton -> openRequester
+        showLinks -> linkRequesters.first()
+        else -> null
+    }
 
     fun previous(): FocusRequester? = notificationsTabState.previousVerticalFocusRequester(
-        index,
-        notificationIds,
-        selectedTabFocusRequester,
+        index = index,
+        notificationIds = notificationIds,
+        aboveListFocusRequester = aboveListFocusRequester,
     )
 
     fun next(): FocusRequester? =
         notificationsTabState.nextVerticalFocusRequester(index, notificationIds)
 
-    fun downFromRow(): Boolean = if (showLinks) {
-        notificationsTabState.requestFocusSafely(linkRequesters.first())
+    fun downFromRow(): Boolean = if (firstExpandedChildRequester != null) {
+        notificationsTabState.requestFocusSafely(firstExpandedChildRequester)
     } else {
         notificationsTabState.requestNotificationFocus(index + 1, notificationIds)
     }
+
+    fun upFromRow(): Boolean = notificationsTabState.requestPreviousNotificationFocus(
+        index = index,
+        notificationIds = notificationIds,
+        aboveListFocusRequester = aboveListFocusRequester,
+        aboveListItemIndex = aboveListItemIndex,
+    )
 
     NotificationRow(
         notification = notification,
@@ -68,6 +84,37 @@ internal fun NotificationsTabRow(
             notificationsTabState.beginOpeningNotification(notification.id)
             onEvent(NotificationsState.Event.NotificationSelected(notification.id))
         },
+        openModifier = Modifier
+            .focusRequester(openRequester)
+            .focusProperties {
+                left = rowFocusRequester
+                up = rowFocusRequester
+                if (showLinks) {
+                    down = linkRequesters.first()
+                } else {
+                    next()?.let { down = it }
+                }
+            }
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (event.key) {
+                    Key.DirectionLeft -> notificationsTabState.requestFocusSafely(rowFocusRequester)
+                    Key.DirectionRight -> true
+                    Key.DirectionUp -> notificationsTabState.requestFocusSafely(rowFocusRequester)
+                    Key.DirectionDown -> if (showLinks) {
+                        notificationsTabState.requestFocusSafely(linkRequesters.first())
+                    } else {
+                        notificationsTabState.requestNotificationFocus(index + 1, notificationIds)
+                    }
+
+                    else -> false
+                }
+            }
+            .onFocusChanged {
+                if (it.isFocused) {
+                    notificationsTabState.handleNotificationFocus(index, notificationIds)
+                }
+            },
         expanded = expanded,
         onLinkClick = { slug ->
             notificationsTabState.handleNotificationFocus(index, notificationIds)
@@ -76,11 +123,16 @@ internal fun NotificationsTabRow(
         },
         linkModifier = { linkIndex ->
             val lastLink = linkRequesters.lastIndex
+            val upTarget = when {
+                linkIndex > 0 -> linkRequesters[linkIndex - 1]
+                showOpenButton -> openRequester
+                else -> rowFocusRequester
+            }
             Modifier
                 .focusRequester(linkRequesters[linkIndex])
                 .focusProperties {
                     left = rowFocusRequester
-                    up = if (linkIndex == 0) rowFocusRequester else linkRequesters[linkIndex - 1]
+                    up = upTarget
                     if (linkIndex < lastLink) {
                         down = linkRequesters[linkIndex + 1]
                     } else {
@@ -92,11 +144,7 @@ internal fun NotificationsTabRow(
                     when (event.key) {
                         Key.DirectionLeft -> notificationsTabState.requestFocusSafely(rowFocusRequester)
                         Key.DirectionRight -> true
-                        Key.DirectionUp ->
-                            notificationsTabState.requestFocusSafely(
-                                if (linkIndex == 0) rowFocusRequester else linkRequesters[linkIndex - 1],
-                            )
-
+                        Key.DirectionUp -> notificationsTabState.requestFocusSafely(upTarget)
                         Key.DirectionDown ->
                             if (linkIndex < lastLink) {
                                 notificationsTabState.requestFocusSafely(linkRequesters[linkIndex + 1])
@@ -109,7 +157,6 @@ internal fun NotificationsTabRow(
                 }
                 .onFocusChanged {
                     if (it.isFocused) {
-                        notificationsTabState.markContentFocused()
                         notificationsTabState.handleNotificationFocus(index, notificationIds)
                     }
                 }
@@ -144,7 +191,11 @@ internal fun NotificationsTabRow(
             .focusProperties {
                 mainMenuFocusRequester?.let { left = it }
                 previous()?.let { up = it }
-                if (showLinks) down = linkRequesters.first() else next()?.let { down = it }
+                if (firstExpandedChildRequester != null) {
+                    down = firstExpandedChildRequester
+                } else {
+                    next()?.let { down = it }
+                }
                 right = firstActionFocusRequester
             }
             .onPreviewKeyEvent { event ->
@@ -166,7 +217,7 @@ internal fun NotificationsTabRow(
                     }
 
                     // Превью-событие строки приходит раньше, чем у вложенных кнопок
-                    // (ссылки, «Прочитать», «Удалить») — их стрелки обрабатывают они сами.
+                    // (ссылки, «Открыть», «Прочитать», «Удалить») — их стрелки обрабатывают они сами.
                     Key.DirectionDown -> {
                         if (!rowIsFocused) return@onPreviewKeyEvent false
                         downFromRow()
@@ -174,11 +225,7 @@ internal fun NotificationsTabRow(
 
                     Key.DirectionUp -> {
                         if (!rowIsFocused) return@onPreviewKeyEvent false
-                        notificationsTabState.requestPreviousNotificationFocus(
-                            index,
-                            notificationIds,
-                            selectedTabFocusRequester,
-                        )
+                        upFromRow()
                     }
 
                     else -> false
@@ -187,7 +234,6 @@ internal fun NotificationsTabRow(
             .onFocusChanged {
                 rowIsFocused = it.isFocused
                 if (it.isFocused) {
-                    notificationsTabState.markContentFocused()
                     notificationsTabState.handleNotificationFocus(index, notificationIds)
                 }
             },
@@ -197,7 +243,11 @@ internal fun NotificationsTabRow(
                 left = rowFocusRequester
                 right = deleteFocusRequester
                 previous()?.let { up = it }
-                if (showLinks) down = linkRequesters.first() else next()?.let { down = it }
+                if (firstExpandedChildRequester != null) {
+                    down = firstExpandedChildRequester
+                } else {
+                    next()?.let { down = it }
+                }
             }
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -213,21 +263,12 @@ internal fun NotificationsTabRow(
                     }
 
                     Key.DirectionDown -> downFromRow()
-
-                    Key.DirectionUp -> {
-                        notificationsTabState.requestPreviousNotificationFocus(
-                            index,
-                            notificationIds,
-                            selectedTabFocusRequester,
-                        )
-                    }
-
+                    Key.DirectionUp -> upFromRow()
                     else -> false
                 }
             }
             .onFocusChanged {
                 if (it.isFocused) {
-                    notificationsTabState.markContentFocused()
                     notificationsTabState.handleNotificationFocus(index, notificationIds)
                 }
             },
@@ -236,12 +277,14 @@ internal fun NotificationsTabRow(
             .focusProperties {
                 left = readFocusRequester.takeIf { !notification.viewed } ?: rowFocusRequester
                 previous()?.let { up = it }
-                if (showLinks) down = linkRequesters.first() else next()?.let { down = it }
+                if (firstExpandedChildRequester != null) {
+                    down = firstExpandedChildRequester
+                } else {
+                    next()?.let { down = it }
+                }
             }
             .onPreviewKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) {
-                    return@onPreviewKeyEvent false
-                }
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.key) {
                     Key.DirectionLeft -> {
                         val target =
@@ -251,21 +294,12 @@ internal fun NotificationsTabRow(
                     }
 
                     Key.DirectionDown -> downFromRow()
-
-                    Key.DirectionUp -> {
-                        notificationsTabState.requestPreviousNotificationFocus(
-                            index,
-                            notificationIds,
-                            selectedTabFocusRequester,
-                        )
-                    }
-
+                    Key.DirectionUp -> upFromRow()
                     else -> false
                 }
             }
             .onFocusChanged {
                 if (it.isFocused) {
-                    notificationsTabState.markContentFocused()
                     notificationsTabState.handleNotificationFocus(index, notificationIds)
                 }
             },

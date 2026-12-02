@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
+import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
 import su.afk.yummy.tv.domain.account.model.commentSubjectTitle
 import su.afk.yummy.tv.domain.account.model.hasOpenAction
@@ -59,13 +60,16 @@ internal fun NotificationRow(
     onDeleteDirectionLeft: (() -> Boolean)? = null,
     expanded: Boolean = false,
     onOpen: () -> Unit = {},
+    openModifier: Modifier = Modifier,
     onLinkClick: (slug: String) -> Unit = {},
     linkModifier: (index: Int) -> Modifier = { Modifier },
 ) {
     val shape = RoundedCornerShape(12.dp)
     val interactionSource = remember { MutableInteractionSource() }
     val isOpenable = notification.hasOpenAction
-    val rowModifier = modifier
+    val rowModifier = Modifier
+        .tvWholeItemBringIntoView()
+        .then(modifier)
         .fillMaxWidth()
         .tvFocusableClick(
             onClick = if (notification.isExpandable) onClick else if (isOpenable) onOpen else ({ }),
@@ -134,7 +138,7 @@ internal fun NotificationRow(
                         label = stringResource(R.string.account_open),
                         icon = Icons.Filled.PlayCircle,
                         onClick = onOpen,
-                        modifier = Modifier.padding(top = 6.dp),
+                        modifier = openModifier.padding(top = 6.dp),
                     )
                 }
                 if (expanded) {

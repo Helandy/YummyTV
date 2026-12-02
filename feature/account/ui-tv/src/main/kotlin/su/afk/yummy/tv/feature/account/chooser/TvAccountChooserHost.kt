@@ -4,9 +4,20 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.feature.account.account.AccountTvScreen
@@ -61,17 +72,43 @@ fun TvAccountChooserHost(
             }
         },
     ) { overlay, isOverlayVisible ->
+        val contentFocusRequester = remember { FocusRequester() }
+        var wasOverlayVisible by remember { mutableStateOf(isOverlayVisible) }
+        // Оверлей забирает фокус программно (requestFocus), минуя onExit у focusRestorer —
+        // сохраняем сфокусированный элемент контента синхронно до LaunchedEffect оверлея.
+        SideEffect {
+            if (!wasOverlayVisible && isOverlayVisible) {
+                runCatching { contentFocusRequester.saveFocusedChild() }
+            }
+        }
+        LaunchedEffect(isOverlayVisible) {
+            if (wasOverlayVisible && !isOverlayVisible) {
+                withFrameNanos { }
+                val restored = runCatching { contentFocusRequester.restoreFocusedChild() }.getOrDefault(false)
+                if (!restored) {
+                    requestFocusUntilTimeout(contentFocusRequester)
+                }
+            }
+            wasOverlayVisible = isOverlayVisible
+        }
         Box(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .focusProperties {
-                        canFocus = !isOverlayVisible
+                        canFocus = false
                         onEnter = { if (isOverlayVisible) cancelFocusChange() }
                     }
                     .focusGroup(),
             ) {
-                content()
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .focusRequester(contentFocusRequester)
+                        .tvFocusRestorer(),
+                ) {
+                    content()
+                }
             }
             if (isOverlayVisible) {
                 Box(

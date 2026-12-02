@@ -32,6 +32,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.feature.account.account.model.ProfileStatsChartType
@@ -50,6 +51,7 @@ internal fun ProfileStatsGrid(
     stats: UserStats?,
     focusRequester: FocusRequester? = null,
     topExitFocusRequester: FocusRequester? = null,
+    onTopExit: () -> Boolean = { false },
     onFocusChanged: (Boolean) -> Unit = {},
     onExitLeft: () -> Boolean = { false },
     onExitRight: () -> Boolean = { false },
@@ -136,6 +138,7 @@ internal fun ProfileStatsGrid(
                         focused = focusedCardIndex == pageIndex,
                         modifier = Modifier
                             .weight(1f)
+                            .tvWholeItemBringIntoView()
                             .profileStatsBlockFocus(
                                 pageIndex = pageIndex,
                                 focusRequester = cardFocusRequesters[pageIndex],
@@ -149,6 +152,7 @@ internal fun ProfileStatsGrid(
                                     }
                                 },
                                 topExitFocusRequester = topExitFocusRequester,
+                                onTopExit = onTopExit,
                                 onExitLeft = onExitLeft,
                                 onExitRight = onExitRight,
                                 onExitDown = onExitDown,
@@ -170,6 +174,7 @@ internal fun Modifier.profileStatsBlockFocus(
     onFocused: () -> Unit,
     onUnfocused: () -> Unit,
     topExitFocusRequester: FocusRequester?,
+    onTopExit: () -> Boolean,
     onExitLeft: () -> Boolean,
     onExitRight: () -> Boolean,
     onExitDown: () -> Boolean,
@@ -232,9 +237,9 @@ internal fun Modifier.profileStatsBlockFocus(
                     if (upIndex >= 0) {
                         requestFocusAt(upIndex)
                     } else {
-                        topExitFocusRequester?.let {
+                        onTopExit() || (topExitFocusRequester?.let {
                             runCatching { it.requestFocus() }.isSuccess
-                        } ?: false
+                        } ?: false)
                     }
                 }
 

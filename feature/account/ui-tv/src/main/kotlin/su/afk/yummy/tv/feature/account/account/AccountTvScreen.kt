@@ -4,8 +4,10 @@ package su.afk.yummy.tv.feature.account.account
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -108,17 +110,14 @@ fun AccountTvScreen(
         }
     }
     val scope = rememberCoroutineScope()
-    var isStatsContentFocused by remember { mutableStateOf(false) }
-    var isHeaderFocused by remember { mutableStateOf(false) }
     // Панель входа сама разруливает DPAD-влево между своими кнопками.
     var isLoginPanelHandlingLeft by remember { mutableStateOf(false) }
     // Панель QR уже показывали — при возврате к входу фокус на кнопку «Войти с телефона».
     var returnFocusToLocalAuth by remember { mutableStateOf(false) }
+    var wasShowingLogin by remember { mutableStateOf(showLogin) }
 
     fun shouldOpenMainMenuFromLeft(): Boolean =
-        !isLoginPanelHandlingLeft &&
-            state.selectedTab == AccountState.AccountTab.STATS &&
-            !isStatsContentFocused && !isHeaderFocused
+        showLogin && !isLoginPanelHandlingLeft
 
     fun requestMainMenuFocus(): Boolean {
         val requester = mainMenuFocusRequester ?: return false
@@ -167,6 +166,20 @@ fun AccountTvScreen(
         ) {
             requestFocusUntilTimeout(preferredFocusRequester)
         }
+    }
+
+    // Встроенный вход завершился: панель входа ушла, отдаём фокус на активный таб профиля.
+    LaunchedEffect(showLogin, state.isSessionResolved, state.isLogoutInProgress, isActiveDestination) {
+        if (wasShowingLogin &&
+            !showLogin &&
+            !addingAccount &&
+            isActiveDestination &&
+            state.isSessionResolved &&
+            !state.isLogoutInProgress
+        ) {
+            requestFocusUntilTimeout(preferredFocusRequester)
+        }
+        wasShowingLogin = showLogin
     }
 
     Box(
@@ -225,18 +238,16 @@ fun AccountTvScreen(
                 onNotificationsEvent = onNotificationsEvent,
                 initialFocusRequester = preferredFocusRequester,
                 isActiveDestination = isActiveDestination,
-                onStatsContentFocusChanged = { isStatsContentFocused = it },
-                onHeaderFocusChanged = { isHeaderFocused = it },
                 modifier = Modifier.align(Alignment.TopCenter),
             )
         }
 
         var confirmRemoveRejected by remember { mutableStateOf(false) }
         if (addingAccount && rejectedAccountName != null) {
-            androidx.compose.foundation.layout.Row(
+            Row(
                 modifier = Modifier.align(Alignment.TopCenter),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
                     text = stringResource(R.string.account_reauthenticate_viewer, rejectedAccountName),

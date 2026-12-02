@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
 import su.afk.yummy.tv.feature.account.common.mapper.WATCH_HISTORY_GRID_COLUMNS
@@ -67,6 +68,7 @@ internal fun ProfileActivityPanel(
     todayFocusRequester: FocusRequester? = null,
     /** Куда уходит фокус вверх с верхнего ряда календаря. */
     upFocusRequester: FocusRequester? = null,
+    onUpExit: () -> Boolean = { false },
     /** Куда уходит фокус вправо с последнего дня в ряду. */
     rightFocusRequester: FocusRequester? = null,
 ) {
@@ -97,6 +99,7 @@ internal fun ProfileActivityPanel(
 
     Column(
         modifier = modifier
+            .tvWholeItemBringIntoView()
             .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.045f))
             .focusGroup()
@@ -163,7 +166,7 @@ internal fun ProfileActivityPanel(
                                             if (rowIndex > 0) {
                                                 requestCellFocus(index - WATCH_HISTORY_GRID_COLUMNS)
                                             } else {
-                                                requestFocus(upFocusRequester)
+                                                if (!onUpExit()) requestFocus(upFocusRequester)
                                             }
                                             true
                                         }
