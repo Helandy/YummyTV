@@ -83,6 +83,7 @@
     <string name="player_manage_notifications">Підписатися</string>
     <string name="player_watch_next">Наступна серія</string>
     <string name="player_watch_again">Дивитися знову</string>
+    <string name="player_exit">Вийти</string>
     <string name="player_stay">Залишитися</string>
     <string name="player_tv_controls_tutorial_heading">Керування плеєром з пульта</string>
     <string name="player_tv_controls_tutorial_step">Крок %1$d із %2$d</string>

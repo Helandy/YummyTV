@@ -685,6 +685,11 @@ internal fun TvExoPlayerView(
             },
             onRateTitle = episodeEnd::rateTitle,
             onManageSubscriptions = episodeEnd::manageSubscriptions,
+            onExit = {
+                exitState.request()
+                prompts.hideAll()
+                onPlayerEvent(PlayerState.Event.Back)
+            },
             onInteraction = ::onInteraction,
         )
 

@@ -37,8 +37,11 @@ internal fun BoxScope.TvPlayerEndPrompts(
     onWatchAgain: () -> Unit,
     onRateTitle: () -> Unit,
     onManageSubscriptions: () -> Unit,
+    onExit: () -> Unit,
     onInteraction: () -> Unit,
 ) {
+    val exitLabel = stringResource(R.string.player_exit)
+
     TvPlayerEndPrompt(
         visible = prompts.nextEpisodePrompt.isVisible && hasNextEpisode,
         title = playerNextEpisodePromptTitle(prompts.nextEpisodePrompt),
@@ -48,6 +51,8 @@ internal fun BoxScope.TvPlayerEndPrompts(
         onPrimary = onPlayNextEpisode,
         onSecondary = onWatchAgain,
         onInteraction = onInteraction,
+        tertiaryLabel = exitLabel,
+        onTertiary = onExit,
         modifier = Modifier.align(Alignment.Center),
     )
 
@@ -68,6 +73,8 @@ internal fun BoxScope.TvPlayerEndPrompts(
         },
         onSecondary = onWatchAgain,
         onInteraction = onInteraction,
+        tertiaryLabel = exitLabel,
+        onTertiary = onExit,
         modifier = Modifier.align(Alignment.Center),
     )
 
