@@ -93,8 +93,11 @@ https://vd752.okcdn.ru/?expires=1791393814371&srcIp=178.22.51.56&pr=90&srcAg=CHR
 
 UA выбирает пользователь: Настройки → Плеер → «User-Agent балансеров» (TV и mobile). Список
 закрытый,
-`BrowserUserAgentProfile`: Windows·Chrome (по умолчанию), Linux·Chrome, Android·Chrome. Свободного
-текста нет намеренно, произвольная строка тихо ломает CVH.
+`BrowserUserAgentProfile`: Windows·Chrome (по умолчанию), Linux·Chrome, Android·Chrome. Внутри
+каждого профиля держится пул версий Chrome `145..158` (для Android — ещё и несколько моделей
+устройств с обязательным `Mobile`); конкретный вариант выбирается по случайному `seed` один раз на
+запуск процесса, чтобы не менять UA посреди сессии и при этом не слать одну и ту же строку от всех
+установок. Свободного текста нет намеренно, произвольная строка тихо ломает CVH.
 
 - `BrowserUserAgentProvider` — контракт, реализация `DataStoreBrowserUserAgentProvider` в
   `core:preferences` держит профиль в `StateFlow` и отдаёт строку синхронно. Потребители
@@ -348,9 +351,9 @@ Connection: close
 
 | User-Agent запроса                                 | Ответ |
 |----------------------------------------------------|-------|
-| Chrome 146–149 на Windows                          | `206` |
-| Chrome 146–149 на Linux (`X11`)                    | `206` |
-| Chrome 125 на Android с `Mobile` (Pixel)           | `206` |
+| Chrome 145–158 на Windows                          | `206` |
+| Chrome 145–158 на Linux (`X11`)                    | `206` |
+| Chrome 125–158 на Android с `Mobile` (Pixel, Samsung, `Android 10; K`) | `206` |
 | Chromecast / Google TV (`… CrKey/1.56`, синтетика) | `206` |
 | `ExoPlayerLib/…`                                   | `206` |
 | Chrome 146–149 на macOS                            | `400` |

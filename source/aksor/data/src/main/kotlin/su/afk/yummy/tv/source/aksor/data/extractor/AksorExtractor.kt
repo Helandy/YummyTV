@@ -31,6 +31,7 @@ internal class AksorExtractor @Inject constructor(
 ) : PlayerStreamExtractor {
 
     private val PLAYER_ORIGIN = "https://player.aksor.tv"
+    private val ACCEPT_LANGUAGE = "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7"
     private val QUALITY_ORDER = listOf("q360", "q480", "q720", "q1080", "q2k", "q4k")
 
     override fun supports(url: String): Boolean = url.isAksorPlayerUrl()
@@ -59,7 +60,7 @@ internal class AksorExtractor @Inject constructor(
                 val hash = extractHash(playerUrl) ?: run {
                     return@withContext Outcome()
                 }
-                val headers = streamHeaders(playerUrl)
+                val headers = streamHeaders()
                 val apiUrl = "$PLAYER_ORIGIN/api/video/$hash"
 
                 val qualities = runSuspendCatching {
@@ -140,15 +141,22 @@ internal class AksorExtractor @Inject constructor(
         else -> "${key.removePrefix("q")}p"
     }
 
-    private fun streamHeaders(playerUrl: String): Map<String, String> = mapOf(
-        "Referer" to playerUrl,
+    private fun streamHeaders(): Map<String, String> = mapOf(
+        "Origin" to PLAYER_ORIGIN,
+        "Referer" to "$PLAYER_ORIGIN/",
         HttpHeaderNames.USER_AGENT to userAgents.userAgent,
+        "Accept" to "*/*",
+        "Accept-Language" to ACCEPT_LANGUAGE,
+        "Sec-Fetch-Dest" to "empty",
+        "Sec-Fetch-Mode" to "cors",
+        "Sec-Fetch-Site" to "cross-site",
     )
 
     private fun apiHeaders(referer: String, accept: String): Map<String, String> = mapOf(
         "Referer" to referer,
         HttpHeaderNames.USER_AGENT to userAgents.userAgent,
         "Accept" to accept,
+        "Accept-Language" to ACCEPT_LANGUAGE,
     )
 
     private suspend fun fetchFallbackStreamUrl(playerUrl: String, hash: String): String? {

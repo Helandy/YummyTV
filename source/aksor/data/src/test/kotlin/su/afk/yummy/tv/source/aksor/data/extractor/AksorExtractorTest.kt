@@ -74,7 +74,20 @@ class AksorExtractorTest : BaseUnitTest() {
         assertEquals("https://player.aksor.tv/api/video/$HASH", call.url)
         assertEquals(PLAYER_URL, call.headers["Referer"])
         assertEquals("application/json", call.headers["Accept"])
-        assertEquals(mapOf("Referer" to PLAYER_URL, "User-Agent" to "test-agent"), result.headers)
+        assertEquals("ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7", call.headers["Accept-Language"])
+        assertEquals(
+            mapOf(
+                "Origin" to "https://player.aksor.tv",
+                "Referer" to "https://player.aksor.tv/",
+                "User-Agent" to "test-agent",
+                "Accept" to "*/*",
+                "Accept-Language" to "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+                "Sec-Fetch-Dest" to "empty",
+                "Sec-Fetch-Mode" to "cors",
+                "Sec-Fetch-Site" to "cross-site",
+            ),
+            result.headers,
+        )
     }
 
     @Test
