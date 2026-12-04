@@ -75,38 +75,42 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
 
 ### Android TV
 
-<table>
+<div align="center">
+<table align="center">
   <tr>
     <td align="center"><b>Home</b></td>
     <td align="center"><b>Title details</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/home.webp" width="320" alt="Home" /></td>
-    <td><img src="site/screenshots/tv/details.webp" width="320" alt="Title details" /></td>
+    <td align="center"><img src="site/screenshots/tv/home.webp" width="420" alt="Home" /></td>
+    <td align="center"><img src="site/screenshots/tv/details.webp" width="420" alt="Title details" /></td>
   </tr>
   <tr>
     <td align="center"><b>Episodes</b></td>
     <td align="center"><b>Viewing order</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/episodes.webp" width="320" alt="Episodes" /></td>
-    <td><img src="site/screenshots/tv/viewing-order.webp" width="320" alt="Viewing order" /></td>
+    <td align="center"><img src="site/screenshots/tv/episodes.webp" width="420" alt="Episodes" /></td>
+    <td align="center"><img src="site/screenshots/tv/viewing-order.webp" width="420" alt="Viewing order" /></td>
   </tr>
   <tr>
     <td align="center"><b>Catalog</b></td>
     <td align="center"><b>Library</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/catalog.webp" width="320" alt="Catalog" /></td>
-    <td><img src="site/screenshots/tv/library.webp" width="320" alt="Library" /></td>
+    <td align="center"><img src="site/screenshots/tv/catalog.webp" width="420" alt="Catalog" /></td>
+    <td align="center"><img src="site/screenshots/tv/library.webp" width="420" alt="Library" /></td>
   </tr>
   <tr>
     <td align="center"><b>Collections</b></td>
+    <td align="center"><b>Schedule</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/collections.webp" width="320" alt="Collections" /></td>
+    <td align="center"><img src="site/screenshots/tv/collections.webp" width="420" alt="Collections" /></td>
+    <td align="center"><img src="site/screenshots/tv/schedule.webp" width="420" alt="Schedule" /></td>
   </tr>
 </table>
+</div>
 
 <p align="center">
   <b>Player</b><br/>
@@ -115,16 +119,17 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
 
 ### Android Mobile
 
-<table>
+<div align="center">
+<table align="center">
   <tr>
     <td align="center"><b>Home</b></td>
     <td align="center"><b>Title details</b></td>
     <td align="center"><b>Title information</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/mobile/home.webp" width="210" alt="Home" /></td>
-    <td><img src="site/screenshots/mobile/details.webp" width="210" alt="Title details" /></td>
-    <td><img src="site/screenshots/mobile/title-info.webp" width="210" alt="Title information" /></td>
+    <td align="center"><img src="site/screenshots/mobile/home.webp" width="260" alt="Home" /></td>
+    <td align="center"><img src="site/screenshots/mobile/details.webp" width="260" alt="Title details" /></td>
+    <td align="center"><img src="site/screenshots/mobile/title-info.webp" width="260" alt="Title information" /></td>
   </tr>
   <tr>
     <td align="center"><b>Voice tracks</b></td>
@@ -132,9 +137,9 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
     <td align="center"><b>Community</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/mobile/voices.webp" width="210" alt="Voice tracks" /></td>
-    <td><img src="site/screenshots/mobile/catalog.webp" width="210" alt="Catalog" /></td>
-    <td><img src="site/screenshots/mobile/community.webp" width="210" alt="Community" /></td>
+    <td align="center"><img src="site/screenshots/mobile/voices.webp" width="260" alt="Voice tracks" /></td>
+    <td align="center"><img src="site/screenshots/mobile/catalog.webp" width="260" alt="Catalog" /></td>
+    <td align="center"><img src="site/screenshots/mobile/community.webp" width="260" alt="Community" /></td>
   </tr>
   <tr>
     <td align="center"><b>Downloads</b></td>
@@ -142,11 +147,12 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
     <td align="center"><b>Player settings</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/mobile/downloads.webp" width="210" alt="Downloads" /></td>
-    <td><img src="site/screenshots/mobile/profile.webp" width="210" alt="Profile" /></td>
-    <td><img src="site/screenshots/mobile/player-settings.webp" width="210" alt="Player settings" /></td>
+    <td align="center"><img src="site/screenshots/mobile/downloads.webp" width="260" alt="Downloads" /></td>
+    <td align="center"><img src="site/screenshots/mobile/profile.webp" width="260" alt="Profile" /></td>
+    <td align="center"><img src="site/screenshots/mobile/player-settings.webp" width="260" alt="Player settings" /></td>
   </tr>
 </table>
+</div>
 
 
 <p align="center">

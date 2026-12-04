@@ -74,38 +74,42 @@
 
 ### Android TV
 
-<table>
+<div align="center">
+<table align="center">
   <tr>
     <td align="center"><b>Главная</b></td>
     <td align="center"><b>Страница тайтла</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/home.webp" width="320" alt="Главная" /></td>
-    <td><img src="site/screenshots/tv/details.webp" width="320" alt="Страница тайтла" /></td>
+    <td align="center"><img src="site/screenshots/tv/home.webp" width="420" alt="Главная" /></td>
+    <td align="center"><img src="site/screenshots/tv/details.webp" width="420" alt="Страница тайтла" /></td>
   </tr>
   <tr>
     <td align="center"><b>Серии</b></td>
     <td align="center"><b>Порядок просмотра</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/episodes.webp" width="320" alt="Серии" /></td>
-    <td><img src="site/screenshots/tv/viewing-order.webp" width="320" alt="Порядок просмотра" /></td>
+    <td align="center"><img src="site/screenshots/tv/episodes.webp" width="420" alt="Серии" /></td>
+    <td align="center"><img src="site/screenshots/tv/viewing-order.webp" width="420" alt="Порядок просмотра" /></td>
   </tr>
   <tr>
     <td align="center"><b>Каталог</b></td>
     <td align="center"><b>Библиотека</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/catalog.webp" width="320" alt="Каталог" /></td>
-    <td><img src="site/screenshots/tv/library.webp" width="320" alt="Библиотека" /></td>
+    <td align="center"><img src="site/screenshots/tv/catalog.webp" width="420" alt="Каталог" /></td>
+    <td align="center"><img src="site/screenshots/tv/library.webp" width="420" alt="Библиотека" /></td>
   </tr>
   <tr>
     <td align="center"><b>Коллекции</b></td>
+    <td align="center"><b>Расписание</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/tv/collections.webp" width="320" alt="Коллекции" /></td>
+    <td align="center"><img src="site/screenshots/tv/collections.webp" width="420" alt="Коллекции" /></td>
+    <td align="center"><img src="site/screenshots/tv/schedule.webp" width="420" alt="Расписание" /></td>
   </tr>
 </table>
+</div>
 
 <p align="center">
   <b>Плеер</b><br/>
@@ -114,16 +118,17 @@
 
 ### Android Mobile
 
-<table>
+<div align="center">
+<table align="center">
   <tr>
     <td align="center"><b>Главная</b></td>
     <td align="center"><b>Страница тайтла</b></td>
     <td align="center"><b>Информация о тайтле</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/mobile/home.webp" width="210" alt="Главная" /></td>
-    <td><img src="site/screenshots/mobile/details.webp" width="210" alt="Страница тайтла" /></td>
-    <td><img src="site/screenshots/mobile/title-info.webp" width="210" alt="Информация о тайтле" /></td>
+    <td align="center"><img src="site/screenshots/mobile/home.webp" width="260" alt="Главная" /></td>
+    <td align="center"><img src="site/screenshots/mobile/details.webp" width="260" alt="Страница тайтла" /></td>
+    <td align="center"><img src="site/screenshots/mobile/title-info.webp" width="260" alt="Информация о тайтле" /></td>
   </tr>
   <tr>
     <td align="center"><b>Озвучки</b></td>
@@ -131,9 +136,9 @@
     <td align="center"><b>Сообщество</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/mobile/voices.webp" width="210" alt="Озвучки" /></td>
-    <td><img src="site/screenshots/mobile/catalog.webp" width="210" alt="Каталог" /></td>
-    <td><img src="site/screenshots/mobile/community.webp" width="210" alt="Сообщество" /></td>
+    <td align="center"><img src="site/screenshots/mobile/voices.webp" width="260" alt="Озвучки" /></td>
+    <td align="center"><img src="site/screenshots/mobile/catalog.webp" width="260" alt="Каталог" /></td>
+    <td align="center"><img src="site/screenshots/mobile/community.webp" width="260" alt="Сообщество" /></td>
   </tr>
   <tr>
     <td align="center"><b>Загрузки</b></td>
@@ -141,11 +146,12 @@
     <td align="center"><b>Настройки плеера</b></td>
   </tr>
   <tr>
-    <td><img src="site/screenshots/mobile/downloads.webp" width="210" alt="Загрузки" /></td>
-    <td><img src="site/screenshots/mobile/profile.webp" width="210" alt="Профиль" /></td>
-    <td><img src="site/screenshots/mobile/player-settings.webp" width="210" alt="Настройки плеера" /></td>
+    <td align="center"><img src="site/screenshots/mobile/downloads.webp" width="260" alt="Загрузки" /></td>
+    <td align="center"><img src="site/screenshots/mobile/profile.webp" width="260" alt="Профиль" /></td>
+    <td align="center"><img src="site/screenshots/mobile/player-settings.webp" width="260" alt="Настройки плеера" /></td>
   </tr>
 </table>
+</div>
 
 
 <p align="center">
