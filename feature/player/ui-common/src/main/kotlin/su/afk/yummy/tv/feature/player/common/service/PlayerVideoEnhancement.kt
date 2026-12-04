@@ -38,6 +38,10 @@ internal class PlayerVideoEnhancement(
     var mode: VideoEnhancementMode = VideoEnhancementMode.OFF
         private set
 
+    /** Поднят ли сейчас GL-конвейер эффектов на текущем экземпляре `ExoPlayer`. */
+    val isPipelineReady: Boolean
+        get() = pipelineReady
+
     fun start(scope: CoroutineScope, modeFlow: Flow<VideoEnhancementMode>) {
         var first = true
         modeFlow
@@ -57,6 +61,17 @@ internal class PlayerVideoEnhancement(
     fun attach(player: ExoPlayer, pipelineReady: Boolean) {
         this.player = player
         this.pipelineReady = pipelineReady
+    }
+
+    /**
+     * Аварийно выключает улучшение видео без debounce-задержки: при сбое GL-конвейера плеер нужно
+     * пересобрать сразу, иначе ретраи продолжают падать в сломанный `ExternalTextureManager`.
+     */
+    fun disableImmediately() {
+        val shouldRebuild = pipelineReady
+        mode = VideoEnhancementMode.OFF
+        pipelineReady = false
+        if (shouldRebuild) rebuildPlayer()
     }
 
     private fun apply(mode: VideoEnhancementMode) {

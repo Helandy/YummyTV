@@ -26,6 +26,7 @@ import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.feature.player.common.utils.PLAYER_SERVICE_LOG_TAG
 import su.afk.yummy.tv.feature.player.common.utils.createPlayerSessionActivityIntent
 import su.afk.yummy.tv.feature.player.common.utils.isOutputSurfaceChangeFailure
+import su.afk.yummy.tv.feature.player.common.utils.isVideoEffectFailure
 import su.afk.yummy.tv.feature.player.common.utils.videoEffects
 import javax.inject.Inject
 
@@ -123,7 +124,7 @@ class PlayerMediaSessionService : MediaSessionService() {
         player.addListener(
             object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
-                    if (error.errorCode in VIDEO_EFFECT_ERROR_CODES) onVideoEnhancementFailed(error)
+                    if (error.isVideoEffectFailure()) onVideoEnhancementFailed(error)
                     if (error.isOutputSurfaceChangeFailure()) onOutputSurfaceChangeFailed(error)
                 }
             },
@@ -139,10 +140,16 @@ class PlayerMediaSessionService : MediaSessionService() {
      * режим выключается в настройках, плеер пересобирается без эффектов и продолжает с той же позиции.
      */
     private fun onVideoEnhancementFailed(error: PlaybackException) {
-        val mode = videoEnhancement?.mode ?: return
-        if (mode == VideoEnhancementMode.OFF) return
+        val enhancement = videoEnhancement ?: return
+        val mode = enhancement.mode
+        if (mode == VideoEnhancementMode.OFF && !enhancement.isPipelineReady) return
         analyticsTracker.log(PLAYER_SERVICE_LOG_TAG, error) { "Video enhancement $mode failed, turning it off" }
-        serviceScope.launch { settingsStore.setVideoEnhancementMode(VideoEnhancementMode.OFF) }
+        // Пересобираем плеер на следующем сообщении Main Looper (уже после выхода из onPlayerError),
+        // не дожидаясь debounce настроек, чтобы ретраи не бились в сломанный GL-конвейер.
+        serviceScope.launch(Dispatchers.Main) {
+            enhancement.disableImmediately()
+            settingsStore.setVideoEnhancementMode(VideoEnhancementMode.OFF)
+        }
     }
 
     /**
@@ -163,6 +170,7 @@ class PlayerMediaSessionService : MediaSessionService() {
      * видео нет, и пересборка откладывается до следующего запуска сервиса.
      */
     private fun rebuildPlayerWithoutEffects() {
+        if (stopState.isStopping) return
         val session = mediaSession ?: return
         val oldPlayer = exoPlayer ?: return
         val oldSessionPlayer = sessionPlayer ?: return
@@ -246,13 +254,5 @@ class PlayerMediaSessionService : MediaSessionService() {
         }
         mediaSession = null
         super.onDestroy()
-    }
-
-    private companion object {
-        /** Ошибки GL-конвейера эффектов: инициализация (шейдеры, текстуры) и обработка кадра. */
-        val VIDEO_EFFECT_ERROR_CODES = setOf(
-            PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSOR_INIT_FAILED,
-            PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED,
-        )
     }
 }

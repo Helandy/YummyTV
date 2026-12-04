@@ -150,6 +150,21 @@ class PlayerVideoEnhancementTest : BaseUnitTest() {
         assertEquals(1, rebuildRequests)
     }
 
+    @Test
+    fun `disabling immediately rebuilds without debounce and ignores subsequent off from flow`() {
+        mode.value = VideoEnhancementMode.QUALITY
+        val enhancement = createEnhancement(pipelineReady = true)
+
+        enhancement.disableImmediately()
+
+        assertEquals(VideoEnhancementMode.OFF, enhancement.mode)
+        assertEquals(1, rebuildRequests)
+
+        changeMode(VideoEnhancementMode.OFF)
+
+        assertEquals(1, rebuildRequests)
+    }
+
     private fun createEnhancement(pipelineReady: Boolean) = PlayerVideoEnhancement(
         player = player,
         pipelineReady = pipelineReady,

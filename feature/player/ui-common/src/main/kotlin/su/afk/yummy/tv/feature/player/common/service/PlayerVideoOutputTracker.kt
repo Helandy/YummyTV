@@ -67,7 +67,7 @@ internal class PlayerVideoOutputTracker(player: Player) : ForwardingPlayer(playe
     fun attachVideoOutput(output: VideoOutput?) {
         when (output) {
             is VideoOutput.Holder -> setVideoSurfaceHolder(output.holder)
-            is VideoOutput.Plain -> setVideoSurface(output.surface)
+            is VideoOutput.Plain -> if (output.surface.isValid) setVideoSurface(output.surface)
             null -> Unit
         }
     }

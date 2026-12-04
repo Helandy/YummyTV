@@ -23,7 +23,7 @@ androidx-paging = "3.5.3"
 jetbrains-navigation3 = "1.2.0"
 
 # Compose
-androidx-composeBom = "2026.11.01"
+androidx-composeBom = "2026.12.00"
 material3 = "1.5.0"
 
 # DI / Codegen
