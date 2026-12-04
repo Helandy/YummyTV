@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.main.view
 
-import androidx.compose.ui.unit.Dp
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalAvatarWreath
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.feature.main.presentation.R
@@ -101,7 +100,6 @@ internal fun TvSideMenuAccountItem(
                     modifier = Modifier
                         .size(28.dp)
                         .align(Alignment.Center)
-                        .seasonalAvatarWreath()
                         .clip(CircleShape),
                 )
             } else {

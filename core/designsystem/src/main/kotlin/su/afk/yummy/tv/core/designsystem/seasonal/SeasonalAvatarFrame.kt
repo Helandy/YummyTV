@@ -18,13 +18,22 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 /** Анимированный WebP декора (шляпа, росчерк, хвост) с сервера, папка static. */
 private const val HalloweenAvatarDecorFile = "halloween-avatar-decor.webp"
 
+/** Анимированный WebP декора (морозное кольцо с блёстками) с сервера, папка static. */
+private const val NewYearAvatarDecorFile = "new-year-avatar-decor.webp"
+
 /** Во сколько раз квадрат декора больше аватарки: аватарка занимает 240 из 288 px кадра. */
 private const val AvatarDecorScale = 1.2f
 
+private fun SeasonalTheme.avatarDecorFile(): String? = when (this) {
+    SeasonalTheme.HALLOWEEN -> HalloweenAvatarDecorFile
+    SeasonalTheme.NEW_YEAR -> NewYearAvatarDecorFile
+    SeasonalTheme.NONE -> null
+}
+
 /**
- * Область аватарки с сезонным декором. На Хэллоуин это квадрат, в который целиком вписан анимированный декор, а
- * круглая аватарка из [content] лежит внутри и сохраняет размер [avatarSize]. В остальное время — квадрат
- * [avatarSize] (на Новый год с венком). [content] сам скругляет аватарку.
+ * Область аватарки с сезонным декором. В праздничных темах (Хэллоуин, Новый год) это квадрат, в который целиком
+ * вписан анимированный декор, а круглая аватарка из [content] лежит внутри и сохраняет размер [avatarSize]. В
+ * остальное время — квадрат [avatarSize]. [content] сам скругляет аватарку.
  */
 @Composable
 fun SeasonalAvatarFrame(
@@ -32,19 +41,20 @@ fun SeasonalAvatarFrame(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    if (rememberSeasonalTheme() != SeasonalTheme.HALLOWEEN) {
+    val decorFile = rememberSeasonalTheme().avatarDecorFile()
+    if (decorFile == null) {
         Box(
-            modifier = modifier.size(avatarSize).seasonalAvatarWreath(),
+            modifier = modifier.size(avatarSize),
             contentAlignment = Alignment.Center,
         ) { content() }
         return
     }
     val animated = rememberSeasonalOverlayEnabled()
-    val decorUrl = LocalStaticBaseUrl.current + HalloweenAvatarDecorFile
+    val decorUrl = LocalStaticBaseUrl.current + decorFile
     val request = ImageRequest.Builder(LocalContext.current)
         .data(decorUrl)
         .diskCacheKey(decorUrl)
-        // Без анимаций проигрываем один раз и замираем на последнем кадре (шляпа и хвост).
+        // Без анимаций проигрываем один раз и замираем на последнем кадре.
         .apply { if (!animated) repeatCount(0) }
         .build()
     Box(
