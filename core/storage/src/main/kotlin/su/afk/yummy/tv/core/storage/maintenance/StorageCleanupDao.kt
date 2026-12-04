@@ -14,6 +14,8 @@ import androidx.room.Transaction
  * threshold are deleted by `cachedAt`, then child rows whose parent no longer exists
  * are removed as orphans. User-owned tables (library, watch_progress, video_downloads,
  * continue watching, sync states) are intentionally left untouched.
+ * `account_profiles` rows are only marked stale (`cachedAt = 0`) instead of deleted so saved
+ * accounts keep their display name and avatar in the account chooser across cleanups.
  */
 @Dao
 abstract class StorageCleanupDao {
@@ -58,7 +60,7 @@ abstract class StorageCleanupDao {
         deleteStaleCommentPages(minCachedAt)
         deleteOrphanCommentItems()
 
-        deleteStaleAccountProfiles(minCachedAt)
+        expireStaleAccountProfiles(minCachedAt)
         deleteStaleAccountAnimeListStates(minCachedAt)
         deleteStaleAccountUserRatings(minCachedAt)
         deleteStaleAccountNotificationAnime(minCachedAt)
@@ -118,7 +120,7 @@ abstract class StorageCleanupDao {
             WHERE parent.animeId = anime_detail_titles.animeId
                 AND parent.language = anime_detail_titles.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeDetailTitles()
 
@@ -130,7 +132,7 @@ abstract class StorageCleanupDao {
             WHERE parent.animeId = anime_detail_named_items.animeId
                 AND parent.language = anime_detail_named_items.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeDetailNamedItems()
 
@@ -142,7 +144,7 @@ abstract class StorageCleanupDao {
             WHERE parent.animeId = anime_viewing_order.animeId
                 AND parent.language = anime_viewing_order.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeViewingOrder()
 
@@ -154,7 +156,7 @@ abstract class StorageCleanupDao {
             WHERE parent.animeId = anime_screenshots.animeId
                 AND parent.language = anime_screenshots.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeScreenshots()
 
@@ -173,7 +175,7 @@ abstract class StorageCleanupDao {
             WHERE parent.animeId = anime_videos.animeId
                 AND parent.language = anime_videos.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeVideos()
 
@@ -189,7 +191,7 @@ abstract class StorageCleanupDao {
                 AND parent.language = anime_recommendations.language
                 AND parent.fromAi = anime_recommendations.fromAi
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeRecommendations()
 
@@ -204,7 +206,7 @@ abstract class StorageCleanupDao {
             WHERE parent.animeId = anime_trailers.animeId
                 AND parent.language = anime_trailers.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeTrailers()
 
@@ -223,7 +225,7 @@ abstract class StorageCleanupDao {
             WHERE parent.language = home_feed_items.language
                 AND parent.watchSignature = home_feed_items.watchSignature
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanHomeFeedItems()
 
@@ -237,7 +239,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM anime_schedule_caches AS parent
             WHERE parent.language = anime_schedule_items.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAnimeScheduleItems()
 
@@ -255,7 +257,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM search_pages AS parent
             WHERE parent.pageKey = search_items.pageKey
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanSearchItems()
 
@@ -269,7 +271,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM search_filter_options AS parent
             WHERE parent.language = search_genre_groups.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanSearchGenreGroups()
 
@@ -280,7 +282,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM search_filter_options AS parent
             WHERE parent.language = search_genres.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanSearchGenres()
 
@@ -291,7 +293,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM search_filter_options AS parent
             WHERE parent.language = search_types.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanSearchTypes()
 
@@ -310,7 +312,7 @@ abstract class StorageCleanupDao {
             WHERE parent.collectionId = collection_anime_items.collectionId
                 AND parent.language = collection_anime_items.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanCollectionAnimeItems()
 
@@ -324,7 +326,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM collection_catalog_pages AS parent
             WHERE parent.pageKey = collection_catalog_items.pageKey
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanCollectionCatalogItems()
 
@@ -346,7 +348,7 @@ abstract class StorageCleanupDao {
                 AND parent.`limit` = comment_items.`limit`
                 AND parent.skip = comment_items.skip
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanCommentItems()
 
@@ -354,8 +356,8 @@ abstract class StorageCleanupDao {
 
     // region account
 
-    @Query("DELETE FROM account_profiles WHERE cachedAt < :minCachedAt AND (cachedAt > 0 OR :minCachedAt = 9223372036854775807)")
-    abstract suspend fun deleteStaleAccountProfiles(minCachedAt: Long)
+    @Query("UPDATE account_profiles SET cachedAt = 0 WHERE cachedAt < :minCachedAt AND cachedAt > 0")
+    abstract suspend fun expireStaleAccountProfiles(minCachedAt: Long)
 
     @Query("DELETE FROM account_anime_list_states WHERE cachedAt < :minCachedAt AND (cachedAt > 0 OR :minCachedAt = 9223372036854775807)")
     abstract suspend fun deleteStaleAccountAnimeListStates(minCachedAt: Long)
@@ -378,7 +380,7 @@ abstract class StorageCleanupDao {
                 AND parent.listId = account_user_list_items.listId
                 AND parent.language = account_user_list_items.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserListItems()
 
@@ -392,7 +394,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM account_rating_bucket_caches AS parent
             WHERE parent.animeId = account_rating_buckets.animeId
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountRatingBuckets()
 
@@ -406,7 +408,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM account_list_stats_caches AS parent
             WHERE parent.animeId = account_list_stats.animeId
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountListStats()
 
@@ -420,7 +422,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM account_collection_pages AS parent
             WHERE parent.pageKey = account_collection_items.pageKey
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountCollectionItems()
 
@@ -435,7 +437,7 @@ abstract class StorageCleanupDao {
             WHERE parent.userId = account_video_subscriptions.userId
                 AND parent.language = account_video_subscriptions.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountVideoSubscriptions()
 
@@ -452,7 +454,7 @@ abstract class StorageCleanupDao {
                 AND parent.`limit` = account_notifications.`limit`
                 AND parent.`offset` = account_notifications.`offset`
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountNotifications()
 
@@ -466,7 +468,7 @@ abstract class StorageCleanupDao {
             SELECT 1 FROM account_notification_count_caches AS parent
             WHERE parent.userId = account_notification_counts.userId
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountNotificationCounts()
 
@@ -484,7 +486,7 @@ abstract class StorageCleanupDao {
                 AND parent.`offset` = account_user_friends.`offset`
                 AND parent.contentType = 'friends'
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserFriends()
 
@@ -499,7 +501,7 @@ abstract class StorageCleanupDao {
                 AND parent.`offset` = account_user_reviews.`offset`
                 AND parent.contentType = 'reviews'
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserReviews()
 
@@ -514,7 +516,7 @@ abstract class StorageCleanupDao {
                 AND parent.`offset` = account_user_posts.`offset`
                 AND parent.contentType = 'posts'
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserPosts()
 
@@ -529,7 +531,7 @@ abstract class StorageCleanupDao {
             WHERE parent.userId = account_user_genre_stats.userId
                 AND parent.language = account_user_genre_stats.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserGenreStats()
 
@@ -541,7 +543,7 @@ abstract class StorageCleanupDao {
             WHERE parent.userId = account_user_rating_stats.userId
                 AND parent.language = account_user_rating_stats.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserRatingStats()
 
@@ -553,7 +555,7 @@ abstract class StorageCleanupDao {
             WHERE parent.userId = account_user_list_watch_stats.userId
                 AND parent.language = account_user_list_watch_stats.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserListWatchStats()
 
@@ -565,7 +567,7 @@ abstract class StorageCleanupDao {
             WHERE parent.userId = account_user_type_stats.userId
                 AND parent.language = account_user_type_stats.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserTypeStats()
 
@@ -580,7 +582,7 @@ abstract class StorageCleanupDao {
             WHERE parent.userId = account_user_profile_watch_types.userId
                 AND parent.language = account_user_profile_watch_types.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserProfileWatchTypes()
 
@@ -592,7 +594,7 @@ abstract class StorageCleanupDao {
             WHERE parent.userId = account_user_profile_watch_history.userId
                 AND parent.language = account_user_profile_watch_history.language
         )
-        """
+        """,
     )
     abstract suspend fun deleteOrphanAccountUserProfileWatchHistory()
 

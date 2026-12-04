@@ -3,6 +3,9 @@ package su.afk.yummy.tv.data.account.repository
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.combine
@@ -95,10 +98,66 @@ class YaniAccountRepository(
     }
 
     override suspend fun getSavedAccounts(): List<YaniAccount> = withContext(Dispatchers.IO) {
-        AccountSessionLock.mutex.withLock {
+        val missingTokens = AccountSessionLock.mutex.withLock {
             val sessions = readOrMigrateSessions()
             reconcileSettings(sessions)
+            val missing = sessions.tokensByUserId.entries.mapNotNull { (userId, token) ->
+                if (token.isNotBlank() && accountStorage.getProfile(accountProfileUserKey(userId)) == null) {
+                    userId to token
+                } else {
+                    null
+                }
+            }
+            if (missing.isEmpty()) {
+                return@withContext sessions.tokensByUserId.keys.map { accountFor(it) }
+            }
+            missing
+        }
+
+        val hydrated = hydrateMissingProfiles(missingTokens)
+
+        AccountSessionLock.mutex.withLock {
+            val sessions = readOrMigrateSessions()
+            if (hydrated.isNotEmpty()) {
+                val now = System.currentTimeMillis()
+                hydrated.forEach { profile ->
+                    if (profile.id in sessions.tokensByUserId) {
+                        runSuspendCatching {
+                            saveSavedAccountProfile(
+                                profile = profile,
+                                isActive = sessions.activeUserId == profile.id,
+                                cachedAt = now,
+                            )
+                        }
+                    }
+                }
+            }
+            reconcileSettings(sessions)
             sessions.tokensByUserId.keys.map { accountFor(it) }
+        }
+    }
+
+    private suspend fun hydrateMissingProfiles(missingTokens: List<Pair<Int, String>>): List<YaniProfileDto> =
+        coroutineScope {
+            missingTokens.map { (userId, token) ->
+                async {
+                    withTimeoutOrNull(PROFILE_HYDRATE_TIMEOUT_MS) {
+                        runSuspendCatching { api.getProfile(token) }.getOrNull()
+                    }?.takeIf { it.id == userId }
+                }
+            }.awaitAll().filterNotNull()
+        }
+
+    private suspend fun saveSavedAccountProfile(
+        profile: YaniProfileDto,
+        isActive: Boolean,
+        cachedAt: Long,
+    ) {
+        val entry = profile.toProfileEntry(accountProfileUserKey(profile.id), cachedAt)
+        accountStorage.saveProfile(entry)
+        if (isActive) {
+            accountStorage.saveProfile(profile.toProfileEntry(ACCOUNT_PROFILE_KEY_CURRENT, cachedAt))
+            projectAccount(entry.toStoredAccount())
         }
     }
 
@@ -405,6 +464,7 @@ class YaniAccountRepository(
     private companion object {
         const val SIGN_IN_GROUP = "sign_in"
         const val SESSION_CHECK_TIMEOUT_MS = 1_500L
+        const val PROFILE_HYDRATE_TIMEOUT_MS = 2_500L
         const val LOGOUT_REQUEST_TIMEOUT_MS = 5_000L
         const val SESSION_RESTORED_EVENT = "account_session_restored_from_backup"
         const val TAG = "YaniAccountRepository"
