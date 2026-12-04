@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.main
 
-import su.afk.yummy.tv.core.common.coroutines.AppClock
-import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
-import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
-import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -12,13 +8,18 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
+import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
@@ -31,7 +32,6 @@ import su.afk.yummy.tv.feature.main.presentation.R
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
-import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import javax.inject.Inject
 
 @HiltViewModel
@@ -63,9 +63,13 @@ class MainViewModel @Inject internal constructor(
                 reselectPopToRoot = event.popToRootOnReselect,
             )
 
-            is MainState.Event.SeasonalPromptAnswered -> viewModelScope.launch {
-                if (event.disable) settingsStore.setSeasonalDecorationsEnabled(false)
-                settingsStore.setSeasonalAnnouncedKey(seasonalAnnouncementKey(appClock.nowMillis()))
+            is MainState.Event.SeasonalPromptAnswered -> {
+                setState { copy(seasonalPrompt = null) }
+                viewModelScope.launch {
+                    if (event.disable) settingsStore.setSeasonalDecorationsEnabled(false)
+                    val key = seasonalAnnouncementKey(appClock.nowMillis())
+                    if (key.isNotEmpty()) settingsStore.setSeasonalAnnouncedKey(key)
+                }
             }
 
             MainState.Event.OnboardingMainTourFinished -> viewModelScope.launch {
