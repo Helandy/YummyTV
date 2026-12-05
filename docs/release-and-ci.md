@@ -15,7 +15,9 @@
 | `yummytv.versionName`   | `1.25`            | Версия для пользователя, сравнивается компаратором        |
 | `yummytv.versionCode`   | `128`             | Только растёт, иначе APK не встанет поверх установленного |
 
-Адрес своего сервера в git не хранится: `yummytv.apiBaseUrl` (например `https://api.example/api`) и `yummytv.staticHost` (хост статики, без схемы) тоже берутся из `local.properties`, по умолчанию заглушки `self.made`.
+Адрес опционального статического S3/CDN-зеркала в git не хранится: `yummytv.s3MirrorBaseUrl` и
+`yummytv.s3MirrorToken` берутся из `local.properties` (по умолчанию пустые — приложение работает без
+S3, см. [s3mirror.md](s3mirror.md)).
 
 Ключи (`yummytv.appmetricaApiKey`, `yummytv.varioqubClientId`) читаются из `local.properties`
 (комментарий в `gradle.properties`) и попадают в `BuildConfig` через `buildConfigSecret`
@@ -26,12 +28,12 @@
 
 ## Типы сборки
 
-| Тип                                       | Суффикс id      | R8 / shrink             | Подпись                                               | Для чего                                               |
-|-------------------------------------------|-----------------|-------------------------|-------------------------------------------------------|--------------------------------------------------------|
-| `debug`                                   | `.debug`        | нет                     | debug                                                 | —                                                      |
-| `release`                                 | —               | да                      | `signingConfig` в репозитории не задан                | —                                                      |
-| `releaseDebug`                            | `.releasedebug` | да                      | debug                                                 | Проверить результат минификации без релизного keystore |
-| `benchmarkRelease` / `nonMinifiedRelease` | —               | см. baseline-profile.md | debug                                                 | Генерация профиля и бенчмарки                          |
+| Тип                                       | Суффикс id      | R8 / shrink             | Подпись                                | Для чего                                               |
+|-------------------------------------------|-----------------|-------------------------|----------------------------------------|--------------------------------------------------------|
+| `debug`                                   | `.debug`        | нет                     | debug                                  | —                                                      |
+| `release`                                 | —               | да                      | `signingConfig` в репозитории не задан | —                                                      |
+| `releaseDebug`                            | `.releasedebug` | да                      | debug                                  | Проверить результат минификации без релизного keystore |
+| `benchmarkRelease` / `nonMinifiedRelease` | —               | см. baseline-profile.md | debug                                  | Генерация профиля и бенчмарки                          |
 
 Комментарии в `app/build.gradle.kts`: `releaseDebug` — релизная сборка (R8 + shrinkResources),
 подписанная debug-ключом, чтобы можно было ставить и проверять результат минификации без релизного
@@ -43,10 +45,10 @@ release-вариант.
 
 ## CI (GitHub Actions)
 
-| Workflow            | Когда                                  | Что делает                                                   |
-|---------------------|----------------------------------------|--------------------------------------------------------------|
-| `android-build.yml` | `pull_request`, push в `main`/`master` | Lint, unit-тесты, `assembleDebug`, `assembleRelease`, сводка |
-| `unit-tests.yml`    | push в любую ветку, кроме `main`/`master` | `testDebugUnitTest`, при падении выгружает отчёты на 7 дней |
+| Workflow            | Когда                                     | Что делает                                                   |
+|---------------------|-------------------------------------------|--------------------------------------------------------------|
+| `android-build.yml` | `pull_request`, push в `main`/`master`    | Lint, unit-тесты, `assembleDebug`, `assembleRelease`, сводка |
+| `unit-tests.yml`    | push в любую ветку, кроме `main`/`master` | `testDebugUnitTest`, при падении выгружает отчёты на 7 дней  |
 
 Особенности `android-build.yml`:
 
@@ -115,5 +117,6 @@ release-вариант.
 
 `REQUEST_INSTALL_PACKAGES` (самообновление), `FOREGROUND_SERVICE_DATA_SYNC` (загрузка обновления и
 видео), `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (плеер), `POST_NOTIFICATIONS`. Типы
-`foregroundServiceType`: `dataSync` (`androidx.work.impl.foreground.SystemForegroundService` для WorkManager и `UpdateDownloadService`), `mediaPlayback`
+`foregroundServiceType`: `dataSync` (`androidx.work.impl.foreground.SystemForegroundService` для
+WorkManager и `UpdateDownloadService`), `mediaPlayback`
 (`PlayerMediaSessionService`).

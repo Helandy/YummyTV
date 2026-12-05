@@ -107,6 +107,8 @@
     <string name="settings_app_logs_recording_label">Log recording</string>
     <string name="settings_app_logs_recording_enabled">On. Logs are saved to a file and can be shared from the About section</string>
     <string name="settings_app_logs_recording_disabled">Off. Turning it off deletes the recorded logs</string>
+    <string name="settings_player_diagnostics_overlay_label">Show video info</string>
+    <string name="settings_player_diagnostics_overlay_enabled">Shows buffer, codec, bitrate, and system info over the video</string>
     <string name="settings_log_recording_confirm_title">Enable log recording?</string>
     <string name="settings_log_recording_confirm_message">Log recording turns on after the app restarts. The app will close and open again now.</string>
     <string name="settings_log_recording_confirm">Restart</string>

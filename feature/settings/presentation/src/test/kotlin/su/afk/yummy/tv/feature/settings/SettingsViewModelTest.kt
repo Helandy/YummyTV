@@ -100,6 +100,7 @@ class SettingsViewModelTest : BaseUnitTest() {
     private val snapshot = MutableStateFlow(snapshot())
     private val saveLastSearch = MutableStateFlow(false)
     private val betaUpdates = MutableStateFlow(false)
+    private val playerDiagnosticsOverlay = MutableStateFlow(false)
     private val storageMode = MutableStateFlow(TokenStorageMode.entries.first())
     private val exportDestination = MutableStateFlow<VideoExportDestination?>(null)
     private val downloadRepository: VideoDownloadRepository = mockk(relaxed = true)
@@ -125,6 +126,7 @@ class SettingsViewModelTest : BaseUnitTest() {
         every { settingsStore.saveLastSearchEnabled } returns saveLastSearch
         every { settingsStore.betaUpdatesEnabled } returns betaUpdates
         every { settingsStore.appLogRecordingEnabled } returns MutableStateFlow(false)
+        every { settingsStore.playerDiagnosticsOverlayEnabled } returns playerDiagnosticsOverlay
         every { yaniAuthPreferences.storageMode } returns storageMode
         every { tvIntegration.previewChannelBrowsable } returns MutableStateFlow(true)
         every { exportRepository.observeDestination() } returns exportDestination
@@ -539,5 +541,26 @@ class SettingsViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.TorrentSettingsChanged(vm.currentState.torrent.copy(sortReversed = true)))
 
         assertTrue(vm.currentState.torrServerCheck is TorrServerCheckStatus.Done)
+    }
+
+    @Test
+    fun `toggling player diagnostics overlay persists new value and tracks analytics`() {
+        val vm = createViewModel()
+
+        vm.setEvent(Event.PlayerDiagnosticsOverlayToggled)
+
+        coVerify(exactly = 1) { settingsStore.setPlayerDiagnosticsOverlayEnabled(true) }
+        verify(exactly = 1) { analytics.eventPlayerDiagnosticsOverlayToggled(true) }
+    }
+
+    @Test
+    fun `toggling enabled player diagnostics overlay turns it off`() {
+        playerDiagnosticsOverlay.value = true
+        val vm = createViewModel()
+
+        vm.setEvent(Event.PlayerDiagnosticsOverlayToggled)
+
+        coVerify(exactly = 1) { settingsStore.setPlayerDiagnosticsOverlayEnabled(false) }
+        verify(exactly = 1) { analytics.eventPlayerDiagnosticsOverlayToggled(false) }
     }
 }

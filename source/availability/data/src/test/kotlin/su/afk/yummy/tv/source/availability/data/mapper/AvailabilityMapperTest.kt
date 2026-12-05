@@ -6,24 +6,11 @@ import org.junit.Test
 import su.afk.yummy.tv.source.availability.data.dto.AvailabilityResponseDto
 import su.afk.yummy.tv.source.availability.data.dto.SourceAvailabilityDto
 import su.afk.yummy.tv.source.availability.data.dto.SourceEpisodeDto
+import su.afk.yummy.tv.source.availability.data.dto.SourceFileDto
 import su.afk.yummy.tv.source.availability.data.dto.SourceVariantDto
-import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
+import su.afk.yummy.tv.source.availability.domain.model.SourceFile
 
 class AvailabilityMapperTest {
-
-    @Test
-    fun `request puts the latin original first and drops duplicates`() {
-        val lookup = AvailabilityLookup(
-            malId = 5, title = "Фрирен", otherTitles = listOf("Фрирен", "Sousou no Frieren", "葬送のフリーレン"),
-            year = 2023, type = "tv", episodes = 28,
-        )
-
-        val request = AvailabilityMapper.toRequest(lookup)
-
-        assertEquals(listOf("Sousou no Frieren", "Фрирен", "葬送のフリーレン"), request.titles)
-        assertEquals(5, request.malId)
-        assertEquals(28, request.episodes)
-    }
 
     @Test
     fun `answer drops entries without key or url and keeps the failed sources`() {
@@ -150,5 +137,39 @@ class AvailabilityMapperTest {
         )
 
         assertEquals(listOf("https://ab2.animebesst.org/anime1-online/1-x.html"), AvailabilityMapper.toAnswer(dto).sources.single().mirrors)
+    }
+
+    @Test
+    fun `anime4k variant maps files, label and possible kind`() {
+        val dto = AvailabilityResponseDto(
+            sources = listOf(
+                SourceAvailabilityDto(
+                    sourceId = "anime4k",
+                    key = "52991",
+                    url = "https://animelib.org/",
+                    episodesAvailable = 12,
+                    qualities = listOf("1080p", "2160p"),
+                    variants = listOf(
+                        SourceVariantDto(
+                            key = "AniLibria",
+                            kind = "possible",
+                            title = "AniLibria",
+                            episodes = listOf(
+                                SourceEpisodeDto(
+                                    number = 0,
+                                    label = "12.5",
+                                    files = listOf(SourceFileDto(2160, "https://v.example/12_5.mp4")),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        val variant = AvailabilityMapper.toAnswer(dto).sources.single().variants.single()
+        assertEquals(true, variant.isPossible)
+        assertEquals("12.5", variant.episodes.single().label)
+        assertEquals(listOf(SourceFile(2160, "https://v.example/12_5.mp4")), variant.episodes.single().files)
     }
 }

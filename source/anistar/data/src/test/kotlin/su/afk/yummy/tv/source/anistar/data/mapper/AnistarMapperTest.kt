@@ -27,6 +27,13 @@ class AnistarMapperTest {
     }
 
     @Test
+    fun `title accepts blank url for static mirror availability snapshots without mirror host`() {
+        val title = AnistarMapper.toTitle(availability(url = ""))
+
+        assertEquals(AnistarTitle(2658, "", listOf(AnistarEpisode(2), AnistarEpisode(1))), title)
+    }
+
+    @Test
     fun `answer without a usable id or https page gives no title`() {
         assertNull(AnistarMapper.toTitle(availability(key = "x")))
         assertNull(AnistarMapper.toTitle(availability(key = "0")))

@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.player.delegate
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -26,6 +27,12 @@ internal class PlayerPreferencesBinder @Inject constructor(
         host.bind(sourceStars.starredDubbings) { copy(starredDubbings = it) }
         host.bind(sourceStars.starredBalancers) { copy(starredBalancers = it) }
         host.bind(logRecording.enabled) { copy(showResolveLog = it) }
+        host.bind(
+            combine(
+                logRecording.enabled,
+                settings.playerDiagnosticsOverlayEnabled,
+            ) { logEnabled, overlayEnabled -> logEnabled && overlayEnabled },
+        ) { copy(showVideoDiagnostics = it) }
         with(settings) {
             host.bind(autoSkipOpeningsEndings) { copy(autoSkipOpeningsEndings = it) }
             host.bind(autoSkipDelaySeconds) { copy(autoSkipDelaySeconds = it) }

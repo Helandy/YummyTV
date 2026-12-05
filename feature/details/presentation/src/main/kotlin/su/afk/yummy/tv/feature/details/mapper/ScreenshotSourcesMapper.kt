@@ -2,6 +2,9 @@ package su.afk.yummy.tv.feature.details.mapper
 
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
+import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
+import su.afk.yummy.tv.core.model.anime.utils.stillExtraFallbackUrls
+import su.afk.yummy.tv.core.model.anime.utils.stillMirrorCandidates
 
 private const val FIRST_EPISODE = "1"
 
@@ -27,11 +30,19 @@ internal fun mergeScreenshotSources(
     if (frames.tmdbStillUrls.isEmpty()) return yani
     val tmdbCards = frames.tmdbStillUrls.indices.map { index ->
         val yaniScreenshot = yani.getOrNull(index)
-        val urls = listOfNotNull(
-            frames.tmdbStillUrls.getOrNull(index),
-            frames.tmdbStillMirrorUrls.getOrNull(index),
-            yaniScreenshot?.url,
-        ).filter { it.isNotBlank() }.distinct()
+        val tmdbUrl = frames.tmdbStillUrls.getOrNull(index)
+        val mirrorUrl = frames.tmdbStillMirrorUrls.getOrNull(index)
+        val urls = buildList {
+            if (StillMirrorConfig.preferExtraFirst) {
+                addAll(stillExtraFallbackUrls(mirrorUrl, tmdbUrl))
+                tmdbUrl?.let(::add)
+                mirrorUrl?.let(::add)
+            } else {
+                tmdbUrl?.let(::add)
+                addAll(stillMirrorCandidates(mirrorUrl, tmdbUrl))
+            }
+            yaniScreenshot?.url?.let(::add)
+        }.filter { it.isNotBlank() }.distinct()
         AnimeScreenshot(
             id = yaniScreenshot?.id,
             episode = FIRST_EPISODE,

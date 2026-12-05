@@ -2,11 +2,12 @@ package su.afk.yummy.tv.core.network.dns
 
 import okhttp3.Dns
 import okhttp3.HttpUrl
-import okhttp3.Interceptor
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.dnsoverhttps.DnsOverHttps
 import su.afk.yummy.tv.core.network.NetworkTimeouts
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
@@ -31,34 +32,34 @@ internal fun isImageCdnHost(host: String): Boolean {
 private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "avif", "gif")
 
 /**
- * Запрос картинки у хоста с запасными источниками: хост из [isImageCdnHost] или свой [staticHost] и путь с расширением
- * картинки. Поддомены yani не только про картинки (`alloha.yani.tv` отдаёт страницу плеера), и таймауты с памятью
- * о сбое должны касаться только картинок, а не остальных запросов к тому же домену.
+ * Запрос картинки у хоста с запасными источниками: хост из [isImageCdnHost] или настроенного S3/CDN-зеркала
+ * ([StaticMirrorAuthConfig.isMirrorHost]) и путь с расширением картинки. Поддомены yani не только про картинки
+ * (`alloha.yani.tv` отдаёт страницу плеера), и таймауты с памятью о сбое должны касаться только картинок.
  */
-internal fun isImageCdnRequest(url: HttpUrl, staticHost: String): Boolean {
+internal fun isImageCdnRequest(url: HttpUrl): Boolean {
     val host = url.host
-    val knownHost = isImageCdnHost(host) || (staticHost.isNotBlank() && host.equals(staticHost, ignoreCase = true))
+    val knownHost = isImageCdnHost(host) || StaticMirrorAuthConfig.isMirrorHost(host)
     return knownHost && url.encodedPath.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS
 }
 
 /**
- * Таймауты для картинок: соединение 3 с, чтение 5 с. Для CDN TMDB, CDN картинок yani (любой поддомен `yani.tv`, кроме API) и для своего хоста статики [staticHost] (копии кадров
- * и постеров). У каждой картинки есть запасные источники (Tenrai, Kodik, yani, TMDB, наш хост), поэтому при упавшем или зависшем
- * узле лучше быстро перейти к ним, чем ждать общие десять секунд. Пустой [staticHost] — только чужие CDN.
+ * Таймауты для картинок: соединение 3 с, чтение 5 с. Для CDN TMDB, CDN картинок yani (любой поддомен `yani.tv`, кроме API)
+ * и хостов статического S3/CDN-зеркала. При упавшем или зависшем узле лучше быстро перейти к запасному источнику,
+ * чем ждать общие десять секунд.
  */
-fun imageHostTimeouts(staticHost: String): Interceptor =
+fun imageHostTimeouts(): Interceptor =
     HostTimeoutInterceptor(
-        isTarget = { url -> isImageCdnRequest(url, staticHost) },
+        isTarget = ::isImageCdnRequest,
         connectTimeoutSeconds = NetworkTimeouts.IMAGE_HOST_CONNECT_SECONDS,
         readTimeoutSeconds = NetworkTimeouts.IMAGE_HOST_READ_SECONDS,
     )
 
 /**
  * Память о сбое хоста картинок: см. [HostFailureMemoryInterceptor]. Цели те же, что у [imageHostTimeouts]: картинки CDN TMDB,
- * любого поддомена `yani.tv`, кроме API, и своего хоста статики [staticHost].
+ * любого поддомена `yani.tv`, кроме API, и хостов статического S3/CDN-зеркала.
  */
-fun imageHostFailureMemory(staticHost: String): Interceptor =
-    HostFailureMemoryInterceptor(isTarget = { url -> isImageCdnRequest(url, staticHost) })
+fun imageHostFailureMemory(): Interceptor =
+    HostFailureMemoryInterceptor(isTarget = ::isImageCdnRequest)
 
 /**
  * DNS общего OkHttp-клиента: хосты картинок TMDB и yani (любые поддомены `yani.tv`, кроме API) при блокировке или сбое DNS резолвятся через Quad9 (DNS-over-HTTPS, адрес

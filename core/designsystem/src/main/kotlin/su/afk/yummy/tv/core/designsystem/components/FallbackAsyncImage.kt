@@ -13,7 +13,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.network.HttpException
 import coil3.request.ImageRequest
-import su.afk.yummy.tv.core.model.anime.utils.isPosterMirrorUrl
+import su.afk.yummy.tv.core.model.anime.utils.isStaticMirrorPosterUrl
+import su.afk.yummy.tv.core.model.anime.utils.isStaticMirrorStillUrl
 import su.afk.yummy.tv.core.model.anime.utils.yaniPosterCacheKey
 import java.io.IOException
 
@@ -68,7 +69,7 @@ fun FallbackAsyncImage(
  * идём при любой ошибке.
  */
 private fun shouldFallback(next: Any, error: Throwable): Boolean {
-    if (next !is String || !isPosterMirrorUrl(next)) return true
-    if (error is HttpException) return error.response.code.let { it == 404 || it in 500..599 }
+    if (next !is String || (!isStaticMirrorPosterUrl(next) && !isStaticMirrorStillUrl(next))) return true
+    if (error is HttpException) return error.response.code.let { it == 403 || it == 404 || it in 500..599 }
     return error is IOException
 }

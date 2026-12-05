@@ -14,6 +14,6 @@ class YaniScheduleApi(
 ) {
     suspend fun getSchedule(): YaniScheduleResponseDto = fallback.call(
         primary = { clientProvider.get().get("$YANI_BASE_URL/anime/schedule").body() },
-        mirror = { fallback.mirrorGet("/yani/anime/schedule").body() },
+        mirror = { fallback.mirrorGetBody("/yani/anime/schedule") },
     )
 }

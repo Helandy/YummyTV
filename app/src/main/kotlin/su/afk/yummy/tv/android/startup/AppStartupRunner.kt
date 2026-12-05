@@ -11,6 +11,7 @@ import su.afk.yummy.tv.android.lifecycle.OnlineStatusCoordinator
 import su.afk.yummy.tv.android.seasonal.SeasonalAppIconSwitcher
 import su.afk.yummy.tv.core.analytics.api.initialize.AnalyticsInitializer
 import su.afk.yummy.tv.core.featuretoggle.FeatureToggleRefreshCoordinator
+import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,6 +33,7 @@ class AppStartupRunner @Inject constructor(
     private val backgroundWorkStarter: BackgroundWorkStarter,
     private val startupMaintenanceRunner: AppStartupMaintenanceRunner,
     private val seasonalAppIconSwitcher: SeasonalAppIconSwitcher,
+    private val posterMirrorFallbackInitializers: Set<@JvmSuppressWildcards PosterMirrorFallbackInitializer>,
 ) {
     fun run() {
         installStrictModeIfDebug()
@@ -39,6 +41,7 @@ class AppStartupRunner @Inject constructor(
             analyticsInitializer.initialize(context, BuildConfig.APPMETRICA_API_KEY)
         }
         trace("App.featureToggles") { remoteConfigInitializer.initialize() }
+        posterMirrorFallbackInitializers.forEach { it.register() }
         trace("App.cast") { castInitializer.initialize() }
         trace("App.coil") { coilImageLoaderInstaller.install() }
         trace("App.watchedEpisodeRuleSync") { watchedEpisodeRuleSync.start() }

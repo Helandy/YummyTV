@@ -19,6 +19,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
@@ -33,6 +34,8 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
 import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
 import su.afk.yummy.tv.core.network.yani.withMirrorTrace
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
@@ -53,6 +56,7 @@ import su.afk.yummy.tv.data.details.dto.YaniRecommendationsDto
 import su.afk.yummy.tv.data.details.dto.YummyEpisodesDto
 import su.afk.yummy.tv.data.details.mapper.AnimeRelationCachePayload
 import su.afk.yummy.tv.data.details.mapper.ExtraVideosCachePayload
+import su.afk.yummy.tv.data.details.mapper.applyLanguage
 import su.afk.yummy.tv.data.details.mapper.toAnimeDetails
 import su.afk.yummy.tv.data.details.mapper.toAnimeEpisodeInfoByNumber
 import su.afk.yummy.tv.data.details.mapper.toAnimeTmdbImages
@@ -60,8 +64,6 @@ import su.afk.yummy.tv.data.details.mapper.toEpisodeFlagsByNumber
 import su.afk.yummy.tv.data.details.mapper.toEpisodeFlagsDocument
 import su.afk.yummy.tv.data.details.mapper.toExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodeFlagsApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodesApi
 import su.afk.yummy.tv.data.details.storage.mapper.toAccountUserRatingEntry
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeDetailsCache
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeRecommendationsCache
@@ -117,8 +119,6 @@ private const val ANIME_EPISODE_FLAGS_BACKUP_TTL_MS = 24 * 60 * 60 * 1000L
 
 class YaniAnimeRepository(
     private val api: YaniAnimeApi,
-    private val episodesApi: YummyEpisodesApi,
-    private val episodeFlagsBackupApi: YummyEpisodeFlagsApi,
     private val animeStorage: AnimeStorage,
     private val accountStorage: AccountStorage,
     private val settingsStore: YaniAccountSettingsStore,
@@ -126,6 +126,8 @@ class YaniAnimeRepository(
     private val documentCache: DocumentCacheStorage,
     private val extraVideoRepositories: Set<@JvmSuppressWildcards ExtraVideoRepository> = emptySet(),
     private val episodeFlagsSources: Set<@JvmSuppressWildcards EpisodeFlagsSource> = emptySet(),
+    private val staticMirrorTmdbSources: Set<@JvmSuppressWildcards StaticMirrorTmdbMetadataSource> = emptySet(),
+    private val staticMirrorCatalogSources: Set<@JvmSuppressWildcards StaticMirrorYaniMirrorSource> = emptySet(),
 ) : AnimeRepository {
 
     private val malEpisodesLocks = ConcurrentHashMap<Int, Mutex>()
@@ -448,8 +450,25 @@ class YaniAnimeRepository(
             cacheKey = "$ANIME_EPISODE_INFO_CACHE_NAMESPACE:$malId:$language",
             ttlMs = ANIME_EPISODE_INFO_TTL_MS,
             forceRefresh = forceRefresh,
-            fetch = { episodesApi.getEpisodes(malId, language) },
+            fetch = { fetchYummyEpisodes(malId, language) },
         )
+    }
+
+    private suspend fun fetchYummyEpisodes(malId: Int, language: String): YummyEpisodesDto {
+        val staticSource = staticMirrorTmdbSources.firstOrNull()
+            ?: return YummyEpisodesDto(malId = malId)
+        return fetchFromStaticMirror(staticSource, malId, language)
+            ?: YummyEpisodesDto(malId = malId)
+    }
+
+    private suspend fun fetchFromStaticMirror(
+        source: StaticMirrorTmdbMetadataSource,
+        malId: Int,
+        language: String,
+    ): YummyEpisodesDto? {
+        val raw = source.fetchEpisodesJson(malId) ?: return null
+        val dto = runCatching { staticMirrorJson.decodeFromString<YummyEpisodesDto>(raw) }.getOrNull() ?: return null
+        return dto.applyLanguage(language)
     }
 
     override fun observeAnimeEpisodeFlags(animeId: Int): Flow<Map<String, EpisodeFlags>> = channelFlow {
@@ -492,13 +511,28 @@ class YaniAnimeRepository(
             }.getOrNull()
         }
 
-    /** Пометки из копии на YummyTV API (без картинок серий). */
+    /** Пометки из копии на YummyTV API / S3-зеркале (без картинок серий). */
     private suspend fun loadBackupFlags(malId: Int): Map<String, EpisodeFlags> =
         documentCache.getOrFetchJson<EpisodeFlagsBackupDto>(
             cacheKey = "$MAL_EPISODES_BACKUP_CACHE_NAMESPACE:$malId",
             ttlMs = ANIME_EPISODE_FLAGS_BACKUP_TTL_MS,
-            fetch = { episodeFlagsBackupApi.getFlags(malId) },
+            fetch = { fetchBackupFlags(malId) },
         ).toEpisodeFlagsByNumber()
+
+    private suspend fun fetchBackupFlags(malId: Int): EpisodeFlagsBackupDto {
+        val staticMirror = staticMirrorCatalogSources.firstOrNull()
+            ?: error("Static mirror is not configured")
+        return fetchBackupFlagsFromStaticMirror(staticMirror, malId)
+            ?: error("Static mirror: для MAL $malId резерва флагов нет")
+    }
+
+    private suspend fun fetchBackupFlagsFromStaticMirror(
+        source: StaticMirrorYaniMirrorSource,
+        malId: Int,
+    ): EpisodeFlagsBackupDto? {
+        val raw = source.fetchMirrorJson("/episode-flags/$malId") ?: return null
+        return runCatching { staticMirrorJson.decodeFromString<EpisodeFlagsBackupDto>(raw) }.getOrNull()
+    }
 
     override suspend fun getAnimeTrailers(animeId: Int, forceRefresh: Boolean): List<AnimeTrailer> =
         withContext(Dispatchers.IO) {
@@ -580,7 +614,8 @@ class YaniAnimeRepository(
         animeId: Int,
         languageCode: String,
     ): AnimeDetails {
-        val (dto, fromMirror) = withMirrorTrace { api.getAnimeDetails(animeId) }
+        val (rawDto, fromMirror) = withMirrorTrace { api.getAnimeDetails(animeId) }
+        val dto = rawDto.applyLanguage(languageCode)
         val now = System.currentTimeMillis()
         // Минимальная карточка копии считается свежей недолго: скоро снова пробуем yani или копию уже с полными деталями.
         val cache = dto.toAnimeDetailsCache(language = languageCode, cachedAt = now)
@@ -715,5 +750,12 @@ class YaniAnimeRepository(
         }
         animeStorage.saveTrailers(cache)
         return cache
+    }
+
+    private companion object {
+        val staticMirrorJson = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
     }
 }

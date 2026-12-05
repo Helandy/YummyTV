@@ -71,6 +71,18 @@ internal fun SettingsMobileGeneralContent(
                 enabled = state.appLogRecordingEnabled,
                 onClick = { onEvent(SettingsState.Event.AppLogRecordingToggled) },
             )
+            if (state.appLogRecordingEnabled) {
+                SettingsMobileToggleRow(
+                    label = stringResource(R.string.settings_player_diagnostics_overlay_label),
+                    hint = if (state.playerDiagnosticsOverlayEnabled) {
+                        stringResource(R.string.settings_player_diagnostics_overlay_enabled)
+                    } else {
+                        stringResource(R.string.settings_disabled)
+                    },
+                    enabled = state.playerDiagnosticsOverlayEnabled,
+                    onClick = { onEvent(SettingsState.Event.PlayerDiagnosticsOverlayToggled) },
+                )
+            }
             SettingsMobileActionRow(
                 label = stringResource(R.string.settings_onboarding_reset),
                 hint = stringResource(

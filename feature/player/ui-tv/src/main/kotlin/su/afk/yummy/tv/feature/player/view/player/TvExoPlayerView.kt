@@ -465,7 +465,7 @@ internal fun TvExoPlayerView(
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (state.showResolveLog) {
+        if (state.showVideoDiagnostics) {
             PlayerDiagnosticsOverlay(
                 player = player,
                 fontSize = 15.sp,

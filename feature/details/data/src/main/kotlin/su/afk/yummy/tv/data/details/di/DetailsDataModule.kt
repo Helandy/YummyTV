@@ -6,7 +6,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import su.afk.yummy.tv.core.network.yani.YaniHttpClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
@@ -14,8 +15,6 @@ import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodeFlagsApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodesApi
 import su.afk.yummy.tv.data.details.repository.YaniAnimeRepository
 import su.afk.yummy.tv.data.details.thumbnail.DefaultEpisodeThumbnailResolver
 import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
@@ -34,30 +33,12 @@ object DetailsDataModule {
 
     @Provides
     @Singleton
-    fun provideYummyEpisodesApi(
-        clientProvider: YaniHttpClientProvider,
-        siteApiConfig: SiteApiConfig,
-    ): YummyEpisodesApi =
-        YummyEpisodesApi(clientProvider, siteApiConfig)
-
-    @Provides
-    @Singleton
-    fun provideYummyEpisodeFlagsApi(
-        clientProvider: YaniHttpClientProvider,
-        siteApiConfig: SiteApiConfig,
-    ): YummyEpisodeFlagsApi =
-        YummyEpisodeFlagsApi(clientProvider, siteApiConfig)
-
-    @Provides
-    @Singleton
     fun provideEpisodeThumbnailResolver(impl: DefaultEpisodeThumbnailResolver): EpisodeThumbnailResolver = impl
 
     @Provides
     @Singleton
     fun provideAnimeRepository(
         api: YaniAnimeApi,
-        episodesApi: YummyEpisodesApi,
-        episodeFlagsBackupApi: YummyEpisodeFlagsApi,
         animeStorage: AnimeStorage,
         accountStorage: AccountStorage,
         settingsStore: YaniAccountSettingsStore,
@@ -65,11 +46,11 @@ object DetailsDataModule {
         documentCache: DocumentCacheStorage,
         extraVideoRepositories: Set<@JvmSuppressWildcards ExtraVideoRepository>,
         episodeFlagsSources: Set<@JvmSuppressWildcards EpisodeFlagsSource>,
+        staticMirrorTmdbSources: Set<@JvmSuppressWildcards StaticMirrorTmdbMetadataSource>,
+        staticMirrorCatalogSources: Set<@JvmSuppressWildcards StaticMirrorYaniMirrorSource>,
     ): AnimeRepository =
         YaniAnimeRepository(
             api,
-            episodesApi,
-            episodeFlagsBackupApi,
             animeStorage,
             accountStorage,
             settingsStore,
@@ -77,5 +58,7 @@ object DetailsDataModule {
             documentCache,
             extraVideoRepositories,
             episodeFlagsSources,
+            staticMirrorTmdbSources,
+            staticMirrorCatalogSources,
         )
 }

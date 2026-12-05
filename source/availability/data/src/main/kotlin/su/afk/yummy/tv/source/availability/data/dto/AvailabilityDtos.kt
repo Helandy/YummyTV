@@ -3,15 +3,6 @@ package su.afk.yummy.tv.source.availability.data.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class AvailabilityRequestDto(
-    val titles: List<String>,
-    val malId: Int? = null,
-    val year: Int? = null,
-    val type: String? = null,
-    val episodes: Int? = null,
-)
-
-@Serializable
 data class AvailabilityResponseDto(
     val sources: List<SourceAvailabilityDto> = emptyList(),
     val failed: List<String> = emptyList(),
@@ -39,6 +30,12 @@ data class SourceVariantDto(
 )
 
 @Serializable
+data class SourceFileDto(
+    val q: Int = 0,
+    val url: String = "",
+)
+
+@Serializable
 data class SourceEpisodeDto(
     val number: Int = 0,
     val durationSec: Int? = null,
@@ -46,4 +43,6 @@ data class SourceEpisodeDto(
     val openingEndSec: Int? = null,
     val id: String? = null,
     val url: String? = null,
+    val label: String? = null,
+    val files: List<SourceFileDto> = emptyList(),
 )

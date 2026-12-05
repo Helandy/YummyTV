@@ -9,8 +9,8 @@ import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
@@ -58,7 +58,7 @@ class StaticAssetCacheStrategyTest : BaseUnitTest() {
     private val options: Options = mockk(relaxed = true)
     private val delegated = CacheStrategy.ReadResult(mockk<NetworkRequest>())
     private val delegate: CacheStrategy = mockk()
-    private val strategy = StaticAssetCacheStrategy({ "https://x.io/static/" }, delegate) { now }
+    private val strategy = StaticAssetCacheStrategy({ listOf("https://x.io/static/") }, delegate) { now }
 
     private fun cached(code: Int, type: String?, ageDays: Long): NetworkResponse {
         val headers = NetworkHeaders.Builder().apply { if (type != null) set("Content-Type", type) }.build()

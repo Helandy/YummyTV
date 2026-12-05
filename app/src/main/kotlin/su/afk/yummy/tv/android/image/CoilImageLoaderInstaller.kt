@@ -14,10 +14,8 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.qualifiers.ApplicationContext
 import okhttp3.OkHttpClient
-import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorConfig
 import su.afk.yummy.tv.core.network.okHttpKtorClient
-import su.afk.yummy.tv.core.network.statics.AppVersionHeaderPlugin
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailFetcher
@@ -26,7 +24,6 @@ import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
 import javax.inject.Inject
-import javax.inject.Named
 import javax.inject.Singleton
 
 /**
@@ -43,9 +40,7 @@ class CoilImageLoaderInstaller @Inject constructor(
     private val interfaceModePreferences: AppInterfaceModePreferences,
     private val episodeThumbnailResolver: EpisodeThumbnailResolver,
     private val kodikThumbnailCacheIO: KodikThumbnailCacheIO,
-    private val siteApiConfig: SiteApiConfig,
     private val logRecordingSettings: AppLogRecordingSettings,
-    @param:Named("appVersionName") private val appVersionName: String,
 ) {
 
     @OptIn(ExperimentalCoilApi::class)
@@ -55,12 +50,7 @@ class CoilImageLoaderInstaller @Inject constructor(
 
         SingletonImageLoader.setSafe {
             // Общий пул соединений и DNS с API-клиентом; картинки кэширует сам Coil, поэтому без таймаутов Ktor.
-            val imageHttpClient = okHttpKtorClient(okHttpClient) {
-                install(AppVersionHeaderPlugin) {
-                    host = { PosterMirrorConfig.host }
-                    version = appVersionName
-                }
-            }
+            val imageHttpClient = okHttpKtorClient(okHttpClient)
             // Лоадер собирается лениво, на первой картинке — интерфейс к этому моменту уже выбран.
             // На ТВ crossfade выключен: анимация на каждой карточке грида стоит кадров на слабых
             // приставках, а при DPAD-скролле её всё равно не видно.
@@ -86,7 +76,11 @@ class CoilImageLoaderInstaller @Inject constructor(
                     add(
                         KtorNetworkFetcherFactory(
                             httpClient = { imageHttpClient },
-                            cacheStrategy = { StaticAssetCacheStrategy(staticPrefix = { siteApiConfig.staticBaseUrl }) },
+                            cacheStrategy = {
+                                StaticAssetCacheStrategy(
+                                    staticPrefixes = { StaticMirrorAuthConfig.baseUrls.map { base -> "${base.trimEnd('/')}/static/" } },
+                                )
+                            },
                         ),
                     )
                     // yani отдаёт картинки новостей только в AVIF. Системный декодер на части ТВ-приставок

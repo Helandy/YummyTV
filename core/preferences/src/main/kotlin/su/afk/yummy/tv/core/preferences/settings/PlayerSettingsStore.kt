@@ -84,6 +84,9 @@ interface PlayerSettingsStore {
     /** Оформление субтитров: размер, цвет, фон, смещение по вертикали. */
     val playerSubtitleStyle: Flow<PlayerSubtitleStyleSettings>
 
+    /** Отображать оверлей с информацией о видео поверх плеера (работает при включённой записи логов). */
+    val playerDiagnosticsOverlayEnabled: Flow<Boolean>
+
     /** Озвучка, в которой тайтл смотрели в источнике 4K; `null`, если не запоминали. */
     fun anime4kDubbing(animeId: Int): Flow<String?>
 
@@ -136,6 +139,7 @@ interface PlayerSettingsStore {
     suspend fun setPlayerResizeMode(mode: PlayerResizeMode)
     suspend fun setPlayerZoomLevel(level: PlayerZoomLevel)
     suspend fun setPlayerSubtitleStyle(settings: PlayerSubtitleStyleSettings)
+    suspend fun setPlayerDiagnosticsOverlayEnabled(enabled: Boolean)
 
     suspend fun setAnime4kDubbing(animeId: Int, dubbing: String)
 

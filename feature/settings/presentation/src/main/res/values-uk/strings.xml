@@ -107,6 +107,8 @@
     <string name="settings_app_logs_recording_label">Запис логів</string>
     <string name="settings_app_logs_recording_enabled">Увімкнено. Логи записуються у файл, їх можна надіслати через «Поділитися логами»</string>
     <string name="settings_app_logs_recording_disabled">Вимкнено. Під час вимкнення записані логи видаляються</string>
+    <string name="settings_player_diagnostics_overlay_label">Показувати інформацію про відео</string>
+    <string name="settings_player_diagnostics_overlay_enabled">Поверх відео у плеєрі показуються буфер, кодек, бітрейт і система</string>
     <string name="settings_log_recording_confirm_title">Увімкнути запис логів?</string>
     <string name="settings_log_recording_confirm_message">Запис логів запрацює після перезапуску. Застосунок зараз закриється й відкриється знову.</string>
     <string name="settings_log_recording_confirm">Перезапустити</string>

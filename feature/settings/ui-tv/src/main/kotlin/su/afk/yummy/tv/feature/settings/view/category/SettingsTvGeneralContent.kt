@@ -69,6 +69,20 @@ internal fun SettingsTvGeneralContent(
         onClick = { onEvent(SettingsState.Event.AppLogRecordingToggled) },
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
     )
+    if (state.appLogRecordingEnabled) {
+        SettingsDivider()
+        ToggleRow(
+            label = stringResource(R.string.settings_player_diagnostics_overlay_label),
+            hint = if (state.playerDiagnosticsOverlayEnabled) {
+                stringResource(R.string.settings_player_diagnostics_overlay_enabled)
+            } else {
+                stringResource(R.string.settings_disabled)
+            },
+            enabled = state.playerDiagnosticsOverlayEnabled,
+            onClick = { onEvent(SettingsState.Event.PlayerDiagnosticsOverlayToggled) },
+            modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
+        )
+    }
     SettingsBlockGap()
     SettingsSectionTitle(text = stringResource(R.string.settings_section_tv_home))
     ToggleRow(

@@ -11,6 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
 import java.util.concurrent.TimeUnit
 
 class HostTimeoutInterceptorTest {
@@ -72,18 +73,24 @@ class HostTimeoutInterceptorTest {
     }
 
     @Test
-    fun `own static host gets the same short timeouts as the tmdb cdn`() {
-        val interceptor = imageHostTimeouts(staticHost = "static.example")
+    fun `configured static mirror host gets the same short timeouts as the tmdb cdn`() {
+        try {
+            StaticMirrorAuthConfig.baseUrls = listOf("https://static.example")
+            val interceptor = imageHostTimeouts()
 
-        assertTrue(shortensTimeouts(interceptor, "https://static.example/img/still/a.avif"))
-        assertTrue(shortensTimeouts(interceptor, "https://image.tmdb.org/t/p/w300/a.jpg"))
-        assertTrue(shortensTimeouts(interceptor, "https://static.yani.tv/posters/mega/1.avif"))
-        assertFalse(shortensTimeouts(interceptor, "https://kodikplayer.com/season/1"))
+            assertTrue(shortensTimeouts(interceptor, "https://static.example/img/still/a.avif"))
+            assertTrue(shortensTimeouts(interceptor, "https://image.tmdb.org/t/p/w300/a.jpg"))
+            assertTrue(shortensTimeouts(interceptor, "https://static.yani.tv/posters/mega/1.avif"))
+            assertFalse(shortensTimeouts(interceptor, "https://kodikplayer.com/season/1"))
+        } finally {
+            StaticMirrorAuthConfig.baseUrls = emptyList()
+        }
     }
 
     @Test
-    fun `blank static host leaves only foreign image cdns shortened`() {
-        val interceptor = imageHostTimeouts(staticHost = "")
+    fun `empty static mirror config leaves only foreign image cdns shortened`() {
+        StaticMirrorAuthConfig.baseUrls = emptyList()
+        val interceptor = imageHostTimeouts()
 
         assertTrue(shortensTimeouts(interceptor, "https://image.tmdb.org/t/p/w300/a.jpg"))
         assertTrue(shortensTimeouts(interceptor, "https://static.yani.tv/posters/mega/1.avif"))
@@ -92,7 +99,8 @@ class HostTimeoutInterceptorTest {
 
     @Test
     fun `any yani subdomain except the api is treated as an image cdn`() {
-        val interceptor = imageHostTimeouts(staticHost = "")
+        StaticMirrorAuthConfig.baseUrls = emptyList()
+        val interceptor = imageHostTimeouts()
 
         assertTrue(shortensTimeouts(interceptor, "https://imgproxy.yani.tv/posters/mega/1.avif"))
         assertTrue(shortensTimeouts(interceptor, "https://some-new-host.yani.tv/posters/mega/1.avif"))
@@ -104,7 +112,8 @@ class HostTimeoutInterceptorTest {
 
     @Test
     fun `only image requests of yani subdomains get short timeouts`() {
-        val interceptor = imageHostTimeouts(staticHost = "")
+        StaticMirrorAuthConfig.baseUrls = emptyList()
+        val interceptor = imageHostTimeouts()
 
         assertTrue(shortensTimeouts(interceptor, "https://static.yani.tv/users/full/1.avif?v=2"))
         assertFalse(shortensTimeouts(interceptor, "https://alloha.yani.tv/?token_movie=1&episode=1"))

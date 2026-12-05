@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.Multibinds
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.ANDROID
@@ -25,6 +26,11 @@ import su.afk.yummy.tv.core.network.okHttpKtorClient
 import su.afk.yummy.tv.core.network.progress.ResolveProgressPlugin
 import su.afk.yummy.tv.core.network.yani.SensitiveDataMaskingLogger
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthInterceptor
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.utils.kodik.di.KodikHttpClient
 import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
 import javax.inject.Singleton
@@ -47,8 +53,9 @@ object NetworkModule {
     fun provideOkHttpClient(): OkHttpClient =
         OkHttpClient.Builder()
             .dns(imageHostsDns())
-            .addInterceptor(imageHostFailureMemory(BuildConfig.STATIC_HOST))
-            .addInterceptor(imageHostTimeouts(BuildConfig.STATIC_HOST))
+            .addInterceptor(StaticMirrorAuthInterceptor())
+            .addInterceptor(imageHostFailureMemory())
+            .addInterceptor(imageHostTimeouts())
             .build()
 
     @Provides
@@ -109,7 +116,8 @@ object NetworkModule {
                 }
                 sanitizeHeader { header ->
                     header.equals(HttpHeaders.Authorization, ignoreCase = true) ||
-                        header.startsWith("X-Sig", ignoreCase = true)
+                        header.startsWith("X-Sig", ignoreCase = true) ||
+                        StaticMirrorAuthConfig.headerName?.let { header.equals(it, ignoreCase = true) } == true
                 }
             }
         }
@@ -140,4 +148,17 @@ object NetworkModule {
                 filter { BuildConfig.DEBUG }
             }
         }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+interface StaticMirrorNetworkOptionalModule {
+    @Multibinds
+    fun staticMirrorYaniMirrorSources(): Set<@JvmSuppressWildcards StaticMirrorYaniMirrorSource>
+
+    @Multibinds
+    fun staticMirrorCatalogSearchSources(): Set<@JvmSuppressWildcards StaticMirrorCatalogSearchSource>
+
+    @Multibinds
+    fun staticMirrorAvailabilitySources(): Set<@JvmSuppressWildcards StaticMirrorAvailabilitySource>
 }

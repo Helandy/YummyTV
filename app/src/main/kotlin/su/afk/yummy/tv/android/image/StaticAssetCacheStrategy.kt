@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.days
  * берётся из [staticPrefix] при каждом запросе: хост API можно заменить удалённо.
  */
 internal class StaticAssetCacheStrategy(
-    private val staticPrefix: () -> String,
+    private val staticPrefixes: () -> List<String>,
     private val delegate: CacheStrategy = CacheStrategy.DEFAULT,
     private val nowMillis: () -> Long = System::currentTimeMillis,
 ) : CacheStrategy {
@@ -36,7 +36,7 @@ internal class StaticAssetCacheStrategy(
         // Иначе по истечении срока Coil шёл бы за ним в сеть, а при недоступном CDN постер пропадал бы, хотя файл есть.
         val isPoster = yaniPosterCacheKey(networkRequest.url) != null
         val isFresh = cacheResponse.code == 200 && (isPoster || age in 0..StaticFreshness.inWholeMilliseconds)
-        val isStableAsset = isPoster || isOwnStatic(networkRequest.url, staticPrefix()) || isImage(cacheResponse.headers["Content-Type"])
+        val isStableAsset = isPoster || staticPrefixes().any { isOwnStatic(networkRequest.url, it) } || isImage(cacheResponse.headers["Content-Type"])
         return if (isFresh && isStableAsset) {
             CacheStrategy.ReadResult(cacheResponse)
         } else {

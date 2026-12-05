@@ -1,7 +1,8 @@
 package su.afk.yummy.tv.core.model.anime
 
+import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorConfig
 import su.afk.yummy.tv.core.model.anime.utils.normalizeYaniStaticUrl
-import su.afk.yummy.tv.core.model.anime.utils.posterMirrorUrl
+import su.afk.yummy.tv.core.model.anime.utils.posterExtraFallbackUrls
 import su.afk.yummy.tv.core.model.anime.utils.yaniStaticPosterFallback
 
 data class AnimePoster(
@@ -15,12 +16,19 @@ data class AnimePoster(
 /**
  * Ссылки на постер для показа в UI, «водопадом»: версия `mega` из API (у устройств с AVIF это AVIF, у остальных yani
  * подставляет в неё полный JPEG), затем тот же путь на `static.yani.tv` ([yaniStaticPosterFallback], если API отдал
- * другой хост картинок), затем копия на нашем хосте ([posterMirrorUrl]; для JPEG это тот же постер в виде AVIF). К следующей ссылке картинка
- * переходит при ошибке предыдущей. Пусто, если `mega` нет.
+ * другой хост картинок), затем дополнительные фолбэки (опциональное S3/CDN-зеркало). При [PosterMirrorConfig.preferExtraFirst]
+ * дополнительные фолбэки ставятся первыми. К следующей ссылке картинка переходит при ошибке предыдущей.
  */
 fun AnimePoster?.posterUrls(): List<String> {
     val url = this?.mega?.takeIf { it.isNotBlank() }?.let(::normalizeYaniStaticUrl) ?: return emptyList()
-    return listOfNotNull(url, yaniStaticPosterFallback(url), posterMirrorUrl(url))
+    val base = listOfNotNull(url, yaniStaticPosterFallback(url))
+    val extra = posterExtraFallbackUrls(url)
+    if (extra.isEmpty()) return base
+    return if (PosterMirrorConfig.preferExtraFirst) {
+        (extra + base).distinct()
+    } else {
+        (base + extra).distinct()
+    }
 }
 
 /** Ссылка на постер для записи строкой: версия `mega` (см. [posterUrls]); `null`, если её нет. */

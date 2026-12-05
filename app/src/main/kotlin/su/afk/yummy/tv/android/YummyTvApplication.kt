@@ -9,11 +9,9 @@ import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
 import su.afk.yummy.tv.android.startup.AppStartupRunner
 import su.afk.yummy.tv.android.startup.metrics.StartupMetricsTracker
-import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorConfig
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.utils.logging.AppLogCollector
 import javax.inject.Inject
-import su.afk.yummy.tv.core.network.BuildConfig as NetworkBuildConfig
 
 @HiltAndroidApp
 class YummyTvApplication :
@@ -45,7 +43,6 @@ class YummyTvApplication :
         // Hilt инжектит поля в super.onCreate(), поэтому начало замеряем до него
         val onCreateStartedAt = SystemClock.uptimeMillis()
         trace("App.hiltInject") { super.onCreate() }
-        PosterMirrorConfig.host = NetworkBuildConfig.STATIC_HOST
         // Файловый дамп logcat для передачи разработчику (Настройки → О приложении)
         appLogCollector.start()
         startupMetricsTracker.start(this, onCreateStartedAt)

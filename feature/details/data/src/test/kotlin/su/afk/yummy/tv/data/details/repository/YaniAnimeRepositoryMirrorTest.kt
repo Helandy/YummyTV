@@ -25,8 +25,6 @@ import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.details.dto.YaniAnimeDetailsDto
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodeFlagsApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodesApi
 
 /**
  * Пока yani недоступен, ответ резервной копии не должен затирать то, что уже лежит в кэше: минимальная карточка копии не
@@ -47,8 +45,6 @@ class YaniAnimeRepositoryMirrorTest : BaseUnitTest() {
 
     private fun repository() = YaniAnimeRepository(
         api = api,
-        episodesApi = mockk<YummyEpisodesApi>(relaxed = true),
-        episodeFlagsBackupApi = mockk<YummyEpisodeFlagsApi>(relaxed = true),
         animeStorage = animeStorage,
         accountStorage = accountStorage,
         settingsStore = settingsStore,

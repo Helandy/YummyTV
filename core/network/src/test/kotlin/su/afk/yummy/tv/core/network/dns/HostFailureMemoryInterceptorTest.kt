@@ -21,7 +21,7 @@ class HostFailureMemoryInterceptorTest {
 
     private var now = 1_000_000L
     private val interceptor = HostFailureMemoryInterceptor(
-        isTarget = { url -> isImageCdnRequest(url, staticHost = "") },
+        isTarget = ::isImageCdnRequest,
         failureThreshold = 2,
         downMillis = 60_000,
         nowMillis = { now },

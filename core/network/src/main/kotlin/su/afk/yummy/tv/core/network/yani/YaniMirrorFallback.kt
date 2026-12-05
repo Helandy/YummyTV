@@ -1,36 +1,34 @@
 package su.afk.yummy.tv.core.network.yani
 
 import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.request.get
-import io.ktor.client.statement.HttpResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
-import su.afk.yummy.tv.core.network.yummy.SiteRequestSigner
-import su.afk.yummy.tv.core.network.yummy.signSiteRequest
+import kotlinx.coroutines.flow.first
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchHit
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchQuery
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Запасной путь для каталога, деталей и видео, когда api.yani.tv недоступен: те же данные из собственной копии на сервере
- * YummyTV (`{apiBaseUrl}/yani/...`, формат ответа как у yani, запросы подписываются как у остальных ручек сервера).
+ * Запасной путь для каталога, деталей и видео, когда api.yani.tv недоступен: чтение статических снимков
+ * из опционального S3/CDN-зеркала (`:external:s3mirror`). Если модуль зеркала отключён или не настроен,
+ * запросы идут только в yani, а его ошибки пробрасываются напрямую.
  *
- * [call] сначала идёт в yani. Сетевой сбой, таймаут, 5xx или нечитаемый ответ считаются недоступностью yani: запрос повторяется
- * по копии, а при ошибке копии пробрасывается исходная ошибка yani, чтобы вызывающий код (кэш, «устаревшие» данные) работал как
- * раньше. Ответ 4xx от yani — штатный («нет такого тайтла»), он в копию не уходит.
- *
- * После [FAILURES_TO_OPEN] сбоев yani подряд на [OPEN_MS] открывается «автомат»: запросы сразу идут в копию, чтобы не ждать
- * таймаут каждый раз; yani при этом пробуется заново, только если копия ответить не смогла.
+ * После [FAILURES_TO_OPEN] сбоев yani подряд на [OPEN_MS] открывается «автомат»: запросы сразу идут в копию,
+ * чтобы не ждать таймаут каждый раз; yani при этом пробуется заново, только если копия ответить не смогла.
  */
 @Singleton
 class YaniMirrorFallback @Inject constructor(
-    private val clientProvider: YaniHttpClientProvider,
-    private val siteApiConfig: SiteApiConfig,
-    private val signers: Set<@JvmSuppressWildcards SiteRequestSigner>,
+    private val staticMirrorSources: Set<@JvmSuppressWildcards StaticMirrorYaniMirrorSource> = emptySet(),
+    private val staticMirrorCatalogSearchSources: Set<@JvmSuppressWildcards StaticMirrorCatalogSearchSource> = emptySet(),
+    private val settingsStore: YaniAccountSettingsStore,
 ) {
     internal var now: () -> Long = System::currentTimeMillis
 
@@ -48,33 +46,61 @@ class YaniMirrorFallback @Inject constructor(
     @Volatile
     private var openUntil = 0L
 
+    private val hasStaticMirror: Boolean
+        get() = staticMirrorSources.isNotEmpty() || staticMirrorCatalogSearchSources.isNotEmpty()
+
     /**
-     * GET к копии: [path] относительно `{apiBaseUrl}`, например `/yani/anime/123`. Статус не 2xx — исключение Ktor.
-     * Если основной адрес не ответил (сеть, 5xx), пробуется запасной ([SiteApiConfig.fallbackBaseUrl]); 4xx — это ответ копии,
-     * второй адрес не спрашивается.
+     * Читает JSON копии из опционального статического S3/CDN-зеркала ([StaticMirrorYaniMirrorSource]).
+     * Если зеркало не подключено или объект не найден — бросает [IOException].
      */
-    suspend fun mirrorGet(path: String, block: HttpRequestBuilder.() -> Unit = {}): HttpResponse {
-        val fallbackBase = siteApiConfig.fallbackBaseUrl
-        val response = try {
-            get(siteApiConfig.baseUrl + path, block)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (e is ClientRequestException || fallbackBase.isEmpty()) throw e
-            get(fallbackBase + path, block)
-        }
-        lastCopyUpdatedSec = response.headers[UPDATED_HEADER]?.toLongOrNull()
-        return response
+    suspend inline fun <reified T> mirrorGetBody(path: String): T {
+        val staticMirror = staticMirrorSourceOrNull()
+            ?: throw IOException("Static mirror source is not configured")
+        val raw = fetchStaticMirrorText(staticMirror, path)
+            ?: throw IOException("Static mirror returned no data for $path")
+        return YaniApiJson.decodeFromString(raw)
     }
 
-    private suspend fun get(url: String, block: HttpRequestBuilder.() -> Unit): HttpResponse =
-        clientProvider.get().get(url) {
-            block()
-            signSiteRequest(signers, "GET", url)
-        }
+    @PublishedApi
+    internal fun staticMirrorSourceOrNull(): StaticMirrorYaniMirrorSource? = staticMirrorSources.firstOrNull()
 
-    /** Выполняет [primary] (yani), а при его недоступности — [mirror] (копия). */
+    @PublishedApi
+    internal suspend fun fetchStaticMirrorText(source: StaticMirrorYaniMirrorSource, path: String): String? {
+        val raw = source.fetchMirrorJson(path) ?: return null
+        lastCopyUpdatedSec = source.lastUpdatedAtSec ?: lastCopyUpdatedSec
+        return raw
+    }
+
+    /**
+     * Поиск/листинг каталога `/yani/anime` по клиентскому индексу из S3/CDN-зеркала ([StaticMirrorCatalogSearchSource]).
+     */
+    suspend fun <T> mirrorCatalogSearch(
+        query: StaticMirrorCatalogSearchQuery,
+        mapHits: (List<StaticMirrorCatalogSearchHit>) -> T,
+    ): T {
+        val staticMirror = staticMirrorCatalogSearchSources.firstOrNull()
+            ?: throw IOException("Static catalog search mirror is not configured")
+        val hits = searchStaticCatalog(staticMirror, query)
+            ?: throw IOException("Static catalog search mirror returned no data")
+        return mapHits(hits)
+    }
+
+    private suspend fun searchStaticCatalog(
+        source: StaticMirrorCatalogSearchSource,
+        query: StaticMirrorCatalogSearchQuery,
+    ): List<StaticMirrorCatalogSearchHit>? {
+        val lang = query.language ?: currentLanguageCodeOrNull()
+        val hits = source.search(if (lang != null) query.copy(language = lang) else query) ?: return null
+        lastCopyUpdatedSec = source.lastUpdatedAtSec ?: lastCopyUpdatedSec
+        return hits
+    }
+
+    private suspend fun currentLanguageCodeOrNull(): String? =
+        runCatching { settingsStore.yaniContentLanguage.first().apiCode }.getOrNull()
+
+    /** Выполняет [primary] (yani), а при его недоступности — [mirror] (статическая копия, если подключена). */
     suspend fun <T> call(primary: suspend () -> T, mirror: suspend () -> T): T {
+        if (!hasStaticMirror) return primary()
         val trace = currentCoroutineContext()[MirrorTrace]
         if (now() < openUntil) {
             return try {
@@ -123,11 +149,10 @@ class YaniMirrorFallback @Inject constructor(
     private fun Exception.isYaniOutage() = this !is ClientRequestException
 
     internal companion object {
-        const val UPDATED_HEADER = "X-Mirror-Updated"
         const val FAILURES_TO_OPEN = 2
         const val OPEN_MS = 5 * 60 * 1000L
     }
 }
 
-/** [active] — ответы сейчас идут из копии YummyTV, а не из yani; [copyUpdatedAtSec] — когда копия прочитана у yani (эпоха, секунды), если известно. */
+/** [active] — ответы сейчас идут из статической копии, а не из yani; [copyUpdatedAtSec] — когда копия собрана (эпоха, секунды), если известно. */
 data class MirrorState(val active: Boolean = false, val copyUpdatedAtSec: Long? = null)

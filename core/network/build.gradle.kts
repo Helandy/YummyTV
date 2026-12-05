@@ -1,5 +1,3 @@
-import su.afk.yummy.tv.buildlogic.buildConfigProperty
-
 plugins {
     id("yummytv.android.library")
     alias(libs.plugins.kotlinSerialization)
@@ -10,10 +8,6 @@ android {
     namespace = "su.afk.yummy.tv.core.network"
     buildFeatures {
         buildConfig = true
-    }
-    defaultConfig {
-        buildConfigField("String", "STATIC_HOST", buildConfigProperty("yummytv.staticHost", "static.self.made"))
-        buildConfigField("String", "YUMMY_TV_API_BASE_URL", buildConfigProperty("yummytv.apiBaseUrl", "https://api.self.made/api"))
     }
 }
 

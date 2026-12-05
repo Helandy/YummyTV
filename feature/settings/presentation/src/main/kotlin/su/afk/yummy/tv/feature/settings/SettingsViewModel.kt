@@ -199,6 +199,9 @@ class SettingsViewModel @Inject internal constructor(
         settingsStore.appLogRecordingEnabled
             .onEach { enabled -> setState { copy(appLogRecordingEnabled = enabled) } }
             .launchIn(viewModelScope)
+        settingsStore.playerDiagnosticsOverlayEnabled
+            .onEach { enabled -> setState { copy(playerDiagnosticsOverlayEnabled = enabled) } }
+            .launchIn(viewModelScope)
         tvIntegration.previewChannelBrowsable
             .onEach { setState { copy(isPreviewChannelBrowsable = it) } }
             .launchIn(viewModelScope)
@@ -704,6 +707,12 @@ class SettingsViewModel @Inject internal constructor(
                 // Перезапуск — только после того, как флаг записан в DataStore.
                 settingsStore.setAppLogRecordingEnabled(true)
                 setEffect(SettingsState.Effect.ColdRestartApplication)
+            }
+
+            SettingsState.Event.PlayerDiagnosticsOverlayToggled -> viewModelScope.launch {
+                val enabled = !currentState.playerDiagnosticsOverlayEnabled
+                analytics.eventPlayerDiagnosticsOverlayToggled(enabled)
+                settingsStore.setPlayerDiagnosticsOverlayEnabled(enabled)
             }
 
             SettingsState.Event.ReleaseNotesRequested -> loadReleaseNotes()

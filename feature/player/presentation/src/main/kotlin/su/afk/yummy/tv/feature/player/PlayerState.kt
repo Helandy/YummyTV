@@ -79,6 +79,8 @@ class PlayerState {
         val resolveLog: ImmutableList<PlayerResolveLogEntry> = persistentListOf(),
         /** Лог шагов под спиннером — только при включённой «Записи логов»; иначе один текущий шаг. */
         val showResolveLog: Boolean = false,
+        /** Оверлей с информацией о видео поверх плеера — при включённой «Записи логов» и отдельном тогле. */
+        val showVideoDiagnostics: Boolean = false,
         val kodikBlockedError: String? = null,
         val resumeFromMs: Long = 0L,
         val playbackPositionMs: Long = 0L,

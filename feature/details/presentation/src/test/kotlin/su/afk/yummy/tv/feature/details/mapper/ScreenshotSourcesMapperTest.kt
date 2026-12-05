@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
+import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
 
 class ScreenshotSourcesMapperTest {
 
@@ -68,6 +69,33 @@ class ScreenshotSourcesMapperTest {
         assertEquals(listOf("t1", "y2", "y3", "y4", "y5", "y6"), merged.map { it.url })
         assertEquals(listOf("y1"), merged.first().fallbackUrls)
         assertEquals("screenshot_v1:7:5", merged.last().cacheKey)
+    }
+
+    @Test
+    fun `static mirror still fallback is inserted according to preferExtraFirst`() {
+        val mirror = "https://static.self.made/img/still/0123456789abcdef0123.avif"
+        val s3 = "https://s3.twcstorage.ru/yummytv/still/01/0123456789abcdef0123.avif"
+        val frames = AnimeEpisodeFrames(
+            tmdbStillUrls = listOf("t1"),
+            tmdbStillMirrorUrls = listOf(mirror),
+        )
+        try {
+            StillMirrorConfig.extraFallbackProvider = { hash ->
+                listOf("https://s3.twcstorage.ru/yummytv/still/${hash.take(2)}/$hash.avif")
+            }
+            StillMirrorConfig.preferExtraFirst = false
+            val defaultMerged = mergeScreenshotSources(ANIME_ID, frames, yani("y1"))
+            assertEquals("t1", defaultMerged.first().url)
+            assertEquals(listOf(mirror, s3, "y1"), defaultMerged.first().fallbackUrls)
+
+            StillMirrorConfig.preferExtraFirst = true
+            val s3FirstMerged = mergeScreenshotSources(ANIME_ID, frames, yani("y1"))
+            assertEquals(s3, s3FirstMerged.first().url)
+            assertEquals(listOf("t1", mirror, "y1"), s3FirstMerged.first().fallbackUrls)
+        } finally {
+            StillMirrorConfig.extraFallbackProvider = null
+            StillMirrorConfig.preferExtraFirst = false
+        }
     }
 
     private companion object {

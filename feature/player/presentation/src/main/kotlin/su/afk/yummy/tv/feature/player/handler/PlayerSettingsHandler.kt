@@ -40,6 +40,7 @@ internal class PlayerSettingsHandler @Inject constructor(
     val preferredVideoQuality: Flow<PreferredVideoQuality> = settingsStore.preferredVideoQuality
     val playerSubtitleStyle: Flow<PlayerSubtitleStyleSettings> = settingsStore.playerSubtitleStyle
     val playerPlaybackSpeed: Flow<Float> = settingsStore.playerPlaybackSpeed
+    val playerDiagnosticsOverlayEnabled: Flow<Boolean> = settingsStore.playerDiagnosticsOverlayEnabled
 
     suspend fun saveOrientationMode(mode: PlayerOrientationMode) {
         settingsStore.setPlayerOrientationMode(mode)

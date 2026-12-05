@@ -2,18 +2,23 @@ package su.afk.yummy.tv.core.network.yani
 
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.Serializable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import java.io.IOException
 
 class YaniMirrorFallbackTest : BaseUnitTest() {
 
-    private val clientProvider = mockk<YaniHttpClientProvider>(relaxed = true)
-    private val siteApiConfig = mockk<SiteApiConfig>(relaxed = true)
+    private val settingsStore = mockk<YaniAccountSettingsStore>(relaxed = true)
+    private val stubStaticMirror = object : StaticMirrorYaniMirrorSource {
+        override val lastUpdatedAtSec: Long = 999L
+        override suspend fun fetchMirrorJson(path: String): String = """{"response":"from-s3"}"""
+    }
     private var clock = 0L
     private lateinit var fallback: YaniMirrorFallback
     private var primaryCalls = 0
@@ -21,7 +26,10 @@ class YaniMirrorFallbackTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        fallback = YaniMirrorFallback(clientProvider, siteApiConfig, emptySet()).also { it.now = { clock } }
+        fallback = YaniMirrorFallback(
+            staticMirrorSources = setOf(stubStaticMirror),
+            settingsStore = settingsStore,
+        ).also { it.now = { clock } }
     }
 
     private suspend fun run(primaryFails: Boolean = false, mirrorFails: Boolean = false, error: Exception = IOException("yani down")): String =
@@ -57,6 +65,30 @@ class YaniMirrorFallbackTest : BaseUnitTest() {
         val thrown = runCatching { run(primaryFails = true, mirrorFails = true, error = error) }.exceptionOrNull()
 
         assertSame(error, thrown)
+    }
+
+    @Test
+    fun `without static mirror configured, call skips mirror and rethrows primary error`() = runTest {
+        val noMirror = YaniMirrorFallback(
+            staticMirrorSources = emptySet(),
+            staticMirrorCatalogSearchSources = emptySet(),
+            settingsStore = settingsStore,
+        )
+        val error = IOException("yani down")
+        var mirrorTouched = false
+
+        val thrown = runCatching {
+            noMirror.call(
+                primary = { throw error },
+                mirror = {
+                    mirrorTouched = true
+                    "mirror"
+                },
+            )
+        }.exceptionOrNull()
+
+        assertSame(error, thrown)
+        assertEquals(false, mirrorTouched)
     }
 
     @Test
@@ -103,5 +135,14 @@ class YaniMirrorFallbackTest : BaseUnitTest() {
 
         assertEquals("yani", run(mirrorFails = true))
         assertEquals(1, primaryCalls)
+    }
+
+    @Serializable
+    private data class EnvelopeDto(val response: String)
+
+    @Test
+    fun `mirrorGetBody reads from static mirror`() = runTest {
+        val result: EnvelopeDto = fallback.mirrorGetBody("/yani/anime/genres")
+        assertEquals("from-s3", result.response)
     }
 }

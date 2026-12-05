@@ -595,7 +595,7 @@ internal fun MobileNativePlayer(
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (state.showResolveLog) {
+        if (state.showVideoDiagnostics) {
             PlayerDiagnosticsOverlay(
                 player = player,
                 modifier = Modifier

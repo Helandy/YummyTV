@@ -4,6 +4,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
+import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
+import su.afk.yummy.tv.core.model.anime.utils.stillExtraFallbackUrls
+import su.afk.yummy.tv.core.model.anime.utils.stillMirrorCandidates
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
@@ -33,8 +36,16 @@ class DefaultEpisodeThumbnailResolver @Inject constructor(
 
     override fun candidateUrls(thumbnail: EpisodeThumbnail): Flow<String> = flow {
         if (thumbnail.isEpisodeKnown) {
-            tmdbPreviews.previewUrl(thumbnail.animeId, thumbnail.episode)?.let { emit(it) }
-            tmdbPreviews.mirrorUrl(thumbnail.animeId, thumbnail.episode)?.let { emit(it) }
+            val tmdbUrl = tmdbPreviews.previewUrl(thumbnail.animeId, thumbnail.episode)
+            val mirrorUrl = tmdbPreviews.mirrorUrl(thumbnail.animeId, thumbnail.episode)
+            if (StillMirrorConfig.preferExtraFirst) {
+                stillExtraFallbackUrls(mirrorUrl, tmdbUrl).forEach { emit(it) }
+                tmdbUrl?.let { emit(it) }
+                mirrorUrl?.let { emit(it) }
+            } else {
+                tmdbUrl?.let { emit(it) }
+                stillMirrorCandidates(mirrorUrl, tmdbUrl).forEach { emit(it) }
+            }
         } else {
             // Серия не опознана: опереться больше не на что, готовая картинка экрана — единственный шанс на кадр.
             thumbnail.imageUrl.takeIf { it.isNotBlank() }?.let { emit(it) }

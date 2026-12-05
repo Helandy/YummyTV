@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
+import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
 import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
@@ -105,6 +106,35 @@ class DefaultEpisodeThumbnailResolverTest : BaseUnitTest() {
     fun `nothing known gives null without network`() = runTest {
         assertNull(resolver().resolveUrl(EpisodeThumbnail()))
         coVerify(exactly = 0) { tmdb.previewUrl(any(), any()) }
+    }
+
+    @Test
+    fun `static mirror still fallback respects preferExtraFirst order`() = runTest {
+        val mirror = "https://static.self.made/img/still/0123456789abcdef0123.avif"
+        val s3 = "https://s3.twcstorage.ru/yummytv/still/01/0123456789abcdef0123.avif"
+        coEvery { tmdb.previewUrl(ANIME_ID, "1") } returns TMDB
+        coEvery { tmdb.mirrorUrl(ANIME_ID, "1") } returns mirror
+        coEvery { kodik(IFRAME) } returns KODIK_THUMB
+
+        try {
+            StillMirrorConfig.extraFallbackProvider = { hash ->
+                listOf("https://s3.twcstorage.ru/yummytv/still/${hash.take(2)}/$hash.avif")
+            }
+            StillMirrorConfig.preferExtraFirst = false
+            assertEquals(
+                listOf(TMDB, mirror, s3, KODIK_THUMB),
+                resolver().candidateUrls(EpisodeThumbnail(ANIME_ID, "1", IFRAME, IMAGE)).toList(),
+            )
+
+            StillMirrorConfig.preferExtraFirst = true
+            assertEquals(
+                listOf(s3, TMDB, mirror, KODIK_THUMB),
+                resolver().candidateUrls(EpisodeThumbnail(ANIME_ID, "1", IFRAME, IMAGE)).toList(),
+            )
+        } finally {
+            StillMirrorConfig.extraFallbackProvider = null
+            StillMirrorConfig.preferExtraFirst = false
+        }
     }
 
     private fun video(episode: String, iframe: String) = mockk<AnimeVideo>(relaxed = true) {

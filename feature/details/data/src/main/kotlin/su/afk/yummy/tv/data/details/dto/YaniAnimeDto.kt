@@ -37,6 +37,27 @@ data class YaniAnimeResponseDto(
     @SerialName("trailers_count") val trailersCount: Int = 0,
     @SerialName("partner_videos_count") val partnerVideosCount: Int = 0,
     @SerialName("remote_ids") val remoteIds: YaniRemoteIdsDto? = null,
+    val translations: Map<String, YaniAnimeTranslationDto>? = null,
+)
+
+@Serializable
+data class YaniAnimeTranslationDto(
+    val title: String? = null,
+    val description: String? = null,
+    val statusTitle: String? = null,
+    val typeName: String? = null,
+    val typeShortname: String? = null,
+    val minAgeTitleLong: String? = null,
+    val genres: Map<String, String> = emptyMap(),
+    val viewingOrder: Map<String, YaniViewingOrderTranslationDto> = emptyMap(),
+)
+
+@Serializable
+data class YaniViewingOrderTranslationDto(
+    val title: String? = null,
+    val typeName: String? = null,
+    val typeShortname: String? = null,
+    val statusTitle: String? = null,
 )
 
 @Serializable

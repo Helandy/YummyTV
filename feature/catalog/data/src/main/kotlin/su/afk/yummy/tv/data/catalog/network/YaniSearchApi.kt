@@ -7,9 +7,13 @@ import io.ktor.client.request.parameter
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
 import su.afk.yummy.tv.core.network.yani.YaniHttpClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchHit
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchQuery
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchGenresDto
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchGenresResponseDto
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchItemDto
+import su.afk.yummy.tv.data.catalog.dto.YaniSearchPosterDto
+import su.afk.yummy.tv.data.catalog.dto.YaniSearchRatingDto
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchResponseDto
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 
@@ -34,25 +38,68 @@ class YaniSearchApi(
             parameter("limit", limit)
             parameter("offset", offset)
         }
-        return list(params)
+        val mirrorQuery = StaticMirrorCatalogSearchQuery(
+            q = query.takeIf { it.isNotBlank() },
+            genres = filters.genres.toList(),
+            excludeGenres = filters.excludedGenres.toList(),
+            types = filters.types.toList(),
+            statuses = filters.statuses.toList(),
+            fromYear = filters.fromYear,
+            toYear = filters.toYear,
+            seasons = filters.seasons.toList(),
+            minAges = filters.ageRatings.map { it.toString() },
+            sort = filters.sort.apiValue,
+            sortForward = filters.sortForward,
+            limit = limit,
+            offset = offset,
+        )
+        return list(params, mirrorQuery)
     }
 
-    suspend fun getRandomAnime(): List<YaniSearchItemDto> = list {
-        parameter("sort", "random")
-        parameter("limit", 1)
-        parameter("offset", 0)
-    }
+    suspend fun getRandomAnime(): List<YaniSearchItemDto> = list(
+        params = {
+            parameter("sort", "random")
+            parameter("limit", 1)
+            parameter("offset", 0)
+        },
+        mirrorQuery = StaticMirrorCatalogSearchQuery(sort = "random", limit = 1, offset = 0),
+    )
 
     suspend fun getGenres(): YaniSearchGenresDto = fallback.call(
         primary = {
             clientProvider.get().get("$YANI_BASE_URL/anime/genres").body<YaniSearchGenresResponseDto>().response
         },
-        mirror = { fallback.mirrorGet("/yani/anime/genres").body<YaniSearchGenresResponseDto>().response },
+        mirror = { fallback.mirrorGetBody<YaniSearchGenresResponseDto>("/yani/anime/genres").response },
     )
 
-    private suspend fun list(params: HttpRequestBuilder.() -> Unit): List<YaniSearchItemDto> = fallback.call(
+    private suspend fun list(
+        params: HttpRequestBuilder.() -> Unit,
+        mirrorQuery: StaticMirrorCatalogSearchQuery,
+    ): List<YaniSearchItemDto> = fallback.call(
         primary = { clientProvider.get().get("$YANI_BASE_URL/anime", params).body<YaniSearchResponseDto>().response },
-        mirror = { fallback.mirrorGet("/yani/anime", params).body<YaniSearchResponseDto>().response },
+        mirror = {
+            fallback.mirrorCatalogSearch(
+                query = mirrorQuery,
+                mapHits = { hits -> hits.map(::toSearchItemDto) },
+            )
+        },
+    )
+
+    private fun toSearchItemDto(hit: StaticMirrorCatalogSearchHit): YaniSearchItemDto = YaniSearchItemDto(
+        animeId = hit.animeId,
+        title = hit.title,
+        description = "",
+        poster = hit.posterId?.let { id ->
+            YaniSearchPosterDto(
+                small = "//static.yani.tv/posters/small/$id.jpg",
+                medium = "//static.yani.tv/posters/medium/$id.jpg",
+                big = "//static.yani.tv/posters/big/$id.jpg",
+                fullsize = "//static.yani.tv/posters/fullsize/$id.jpg",
+                mega = "//static.yani.tv/posters/mega/$id.jpg",
+            )
+        },
+        rating = hit.rating?.let { YaniSearchRatingDto(average = it) },
+        year = hit.year,
     )
 
 }

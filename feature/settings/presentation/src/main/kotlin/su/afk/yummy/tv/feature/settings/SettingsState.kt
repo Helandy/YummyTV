@@ -124,6 +124,8 @@ class SettingsState {
         val torrServerCheck: TorrServerCheckStatus = TorrServerCheckStatus.Idle,
         /** Запись логов приложения в файл включена; пока выключена — «Поделиться логами» скрыто. */
         val appLogRecordingEnabled: Boolean = false,
+        /** Показывать оверлей с информацией о видео поверх плеера (видим при включённой записи логов). */
+        val playerDiagnosticsOverlayEnabled: Boolean = false,
         /** Показан диалог: запись логов включится только после холодного перезапуска приложения. */
         val isLogRecordingRestartConfirmVisible: Boolean = false,
         /** Токен сессии хранится без AndroidKeyStore — прошивка не даёт им пользоваться. */
@@ -390,6 +392,9 @@ class SettingsState {
 
         /** Пользователь отказался от включения записи логов. */
         data object AppLogRecordingEnableDismissed : Event
+
+        /** Пользователь переключил отображение информации о видео поверх плеера. */
+        data object PlayerDiagnosticsOverlayToggled : Event
 
         /** Пользователь открыл «Что нового»: загрузить историю релизов, если её ещё нет. */
         data object ReleaseNotesRequested : Event

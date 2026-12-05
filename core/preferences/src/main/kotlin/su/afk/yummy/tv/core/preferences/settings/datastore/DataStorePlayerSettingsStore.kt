@@ -39,6 +39,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.nextEpis
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.pictureInPictureEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerBufferProfileKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerControlsAutoHideSecondsKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerDiagnosticsOverlayEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerOrientationModeKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerPlaybackSpeedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerResizeModeKey
@@ -99,6 +100,9 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
 
     override val pictureInPictureEnabled: Flow<Boolean> =
         store.boolean(pictureInPictureEnabledKey, true)
+
+    override val playerDiagnosticsOverlayEnabled: Flow<Boolean> =
+        store.boolean(playerDiagnosticsOverlayEnabledKey, false)
 
     override val holdToConfirmEnabled: Flow<Boolean> =
         store.boolean(holdToConfirmEnabledKey, true)
@@ -249,6 +253,9 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
 
     override suspend fun setPictureInPictureEnabled(enabled: Boolean) =
         store.setBoolean(pictureInPictureEnabledKey, enabled)
+
+    override suspend fun setPlayerDiagnosticsOverlayEnabled(enabled: Boolean) =
+        store.setBoolean(playerDiagnosticsOverlayEnabledKey, enabled)
 
     override suspend fun setHoldToConfirmEnabled(enabled: Boolean) =
         store.setBoolean(holdToConfirmEnabledKey, enabled)

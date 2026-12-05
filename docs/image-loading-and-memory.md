@@ -8,13 +8,13 @@
 Один `ImageLoader` на процесс, собирает `CoilImageLoaderInstaller` (`app/.../startup/`). Лоадер
 создаётся лениво, на первой картинке: к этому моменту интерфейс уже выбран.
 
-| Параметр                  | Значение                                                                            |
-|---------------------------|-------------------------------------------------------------------------------------|
-| Memory cache              | `maxSizePercent`: `0.15` доступной памяти приложения, `0.10` при `isLowRamDevice`   |
-| Disk cache                | `cacheDir/image_cache`, фиксированные 100 МБ (не настраивается)                     |
-| Crossfade                 | Включён на мобильном интерфейсе, выключен на ТВ                                     |
+| Параметр                  | Значение                                                                                                                                   |
+|---------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Memory cache              | `maxSizePercent`: `0.15` доступной памяти приложения, `0.10` при `isLowRamDevice`                                                          |
+| Disk cache                | `cacheDir/image_cache`, фиксированные 100 МБ (не настраивается)                                                                            |
+| Crossfade                 | Включён на мобильном интерфейсе, выключен на ТВ                                                                                            |
 | Сеть                      | `KtorNetworkFetcherFactory` поверх `okHttpClient.newBuilder()` (общий пул соединений и диспетчер с API-клиентом, независимая конфигурация) |
-| Дополнительные компоненты | `KodikThumbnailKeyer`, `KodikThumbnailFetcher.Factory`, `HistoryEpisodeThumbnailKeyer`, `HistoryEpisodeThumbnailFetcher.Factory` |
+| Дополнительные компоненты | `KodikThumbnailKeyer`, `KodikThumbnailFetcher.Factory`, `HistoryEpisodeThumbnailKeyer`, `HistoryEpisodeThumbnailFetcher.Factory`           |
 
 Из комментариев в коде:
 
@@ -40,17 +40,24 @@
 
 ### Версия постера
 
-Выбора качества нет, `PosterQuality` удалён. Везде берётся версия `mega`: yani отдаёт в ней AVIF (около 28 КБ,
-570x800) тем, у кого в `Accept` есть `image/avif`, остальным подставляет полный JPEG (`posters/full`, 784x1200).
-Поэтому `mega` годится для любого устройства. WebP сознательно не используется: его версии мелкие (до 250x350) и
+Выбора качества нет, `PosterQuality` удалён. Везде берётся версия `mega`: yani отдаёт в ней AVIF
+(около 28 КБ,
+570x800) тем, у кого в `Accept` есть `image/avif`, остальным подставляет полный JPEG
+(`posters/full`, 784x1200).
+Поэтому `mega` годится для любого устройства. WebP сознательно не используется: его версии мелкие
+(до 250x350) и
 на ТВ заметно портят качество.
 
-- `Accept: image/avif` добавляется к запросам на `api.yani.tv` только если устройство декодирует AVIF (проба
-  `ImageFormatProbe` выполняется один раз за процесс, `YaniRequestHeaderCache`). Без него yani подменяет все размеры
-  постера одним JPEG, а зеркало `static.afk.su` (есть только у AVIF `mega`) не включается.
-- Для показа в UI: `AnimePoster.posterUrls()` (`mega` и, если это AVIF, копия на `static.afk.su`) и `FallbackAsyncImage`.
+- `Accept: image/avif` добавляется к запросам на `api.yani.tv` только если устройство декодирует
+  AVIF (проба
+  `ImageFormatProbe` выполняется один раз за процесс, `YaniRequestHeaderCache`). Без него yani
+  подменяет все размеры
+  постера одним JPEG, а зеркало `static.made.self` (есть только у AVIF `mega`) не включается.
+- Для показа в UI: `AnimePoster.posterUrls()` (`mega` и, если это AVIF, копия на `static.made.self`)
+  и `FallbackAsyncImage`.
   К копии переходим при 404/5xx и сетевом сбое yani.
-- Для ссылки, которая пишется строкой (Room, модели вне Compose): `AnimePoster.defaultUrl()`, то есть тоже `mega`.
+- Для ссылки, которая пишется строкой (Room, модели вне Compose): `AnimePoster.defaultUrl()`, то
+  есть тоже `mega`.
 
 ## Память
 
@@ -91,7 +98,8 @@
 - `itemKey` передаётся в `pagingFlow` / `pagingSource` (`Pager` в `TopViewModel` тоже:
   `OffsetPagingSource(itemKey = { it.id })`).
 - Дедупликация плоских списков делается не в UI, а в use case'ах, мапперах и источниках через
-  `distinctBy` (например, `GetRecentlyAiredScheduleUseCase`, `CollectionStorageMapper`, `PostsMapper`).
+  `distinctBy` (например, `GetRecentlyAiredScheduleUseCase`, `CollectionStorageMapper`,
+  `PostsMapper`).
 - В `LibraryTvHistoryPage` ключ элемента берётся из `entries.historyFocusKeys()`, для плейсхолдера
   `lazyKey("history", null, index)`. KDoc `historyFocusKeys`: ключ намеренно без
   `watchedAtSeconds`, чтобы после просмотра серии, когда запись уезжает вверх, фокус ехал за ней;

@@ -23,7 +23,7 @@ class YaniStaticHostUtilsTest : BaseUnitTest() {
         listOf(
             "https://static.yani.tv/posters/mega/1.avif",
             "https://api.yani.tv/anime",
-            "https://static.afk.su/posters/mega/1.avif",
+            "https://static.example.org/posters/mega/1.avif",
             "https://image.tmdb.org/t/p/w780/a.jpg",
             "https://static-ru.yani.tv.evil.example/a.jpg",
         ).forEach { assertEquals(it, normalizeYaniStaticUrl(it)) }

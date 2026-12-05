@@ -15,6 +15,8 @@ import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeRating
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.source.anime4k.data.flag.Anime4kFeatureGate
+import su.afk.yummy.tv.source.anime4k.data.utils.parseAnime4kSourceUrl
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kApiException
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kEpisode
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kFile
@@ -23,15 +25,11 @@ import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kTitle
 import su.afk.yummy.tv.source.anime4k.domain.repository.Anime4kRepository
 import su.afk.yummy.tv.source.anime4k.domain.usecase.GetAnime4kTitleUseCase
 import su.afk.yummy.tv.source.anime4k.domain.usecase.ResolveAnime4kStreamsUseCase
-import su.afk.yummy.tv.source.anime4k.data.flag.Anime4kFeatureGate
-import su.afk.yummy.tv.core.network.yummy.SiteRequestSigner
-import su.afk.yummy.tv.source.anime4k.data.utils.parseAnime4kSourceUrl
 
 class Anime4kExtraSourceTest : BaseUnitTest() {
 
     private val repository: Anime4kRepository = mockk()
     private val toggles: FeatureToggleProvider = mockk()
-    private val signer: SiteRequestSigner = mockk()
     private val messages = object : Anime4kMessages {
         override val rateLimited = "rate-text"
         override val notFound = "nf-text"
@@ -52,14 +50,13 @@ class Anime4kExtraSourceTest : BaseUnitTest() {
         ),
     )
 
-    private fun videoRepository() = Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, false), setOf(signer))
+    private fun videoRepository() = Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, false))
 
     private fun streamRepository() =
         Anime4kExtraStreamRepository(ResolveAnime4kStreamsUseCase(repository), Anime4kFeatureGate(toggles, false), messages)
 
     private fun enabled(value: Boolean) {
         every { toggles.isEnabled(any<FeatureFlag.BooleanFlag>()) } returns value
-        every { signer.isAvailable } returns true
     }
 
     @Test
@@ -152,20 +149,10 @@ class Anime4kExtraSourceTest : BaseUnitTest() {
     }
 
     @Test
-    fun `source is hidden when the build has no signing secret`() = runTest {
-        enabled(true)
-        every { signer.isAvailable } returns false
-
-        assertTrue(videoRepository().videos(details(1735)).isEmpty())
-        coVerify(exactly = 0) { repository.getTitle(any()) }
-    }
-
-    @Test
     fun `debug builds force the source on regardless of the remote flag`() = runTest {
         every { toggles.isEnabled(any<FeatureFlag.BooleanFlag>()) } returns false
-        every { signer.isAvailable } returns true
         coEvery { repository.getTitle(any()) } returns title
-        val debugRepo = Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, true), setOf(signer))
+        val debugRepo = Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, true))
 
         assertEquals(3, debugRepo.videos(details(1735)).size)
     }
