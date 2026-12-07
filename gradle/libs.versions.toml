@@ -9,7 +9,7 @@ agp = "9.5.3"
 desugar-jdk-libs = "2.1.5"
 
 # Kotlin
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlin-metadata-jvm = "2.4.0"
 kotlinx-collections-immutable = "0.5.2"
 stability-analyzer = "0.15.0"
@@ -27,7 +27,7 @@ androidx-composeBom = "2026.12.00"
 material3 = "1.5.0"
 
 # DI / Codegen
-hilt = "2.60.1"
+hilt = "2.61"
 hilt-navigation = "1.4.0"
 ksp = "2.3.14"
 
@@ -70,7 +70,7 @@ androidx-tracing = "2.0.5"
 androidx-testExt = "1.3.0"
 androidx-espresso = "3.7.0"
 junit = "4.13.2"
-mockk = "1.14.12"
+mockk = "1.14.13"
 org-json = "20260814"
 androidx-uiautomator = "2.4.1"
 
