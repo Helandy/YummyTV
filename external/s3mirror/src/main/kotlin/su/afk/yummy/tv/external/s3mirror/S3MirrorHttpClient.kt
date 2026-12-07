@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.external.s3mirror
 
-/** Результат условного GET (поддержка `If-None-Match` / `ETag` для крупных `.json.gz` снапшотов). */
+/** Результат условного GET (поддержка `If-None-Match` / `ETag` для крупных JSON-снапшотов). */
 sealed interface ConditionalBytesResult {
     data object NotModified : ConditionalBytesResult
     data class Content(val bytes: ByteArray, val etag: String?, val lastModifiedSec: Long? = null) : ConditionalBytesResult

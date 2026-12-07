@@ -2,6 +2,7 @@ import su.afk.yummy.tv.buildlogic.buildConfigProperty
 
 plugins {
     id("yummytv.android.library")
+    alias(libs.plugins.kotlinSerialization)
     id("yummytv.android.hilt")
 }
 
@@ -24,8 +25,8 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:network"))
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.bundles.unit.test)
-    testImplementation(libs.org.json)
 }

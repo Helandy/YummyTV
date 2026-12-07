@@ -66,7 +66,7 @@ internal class AvailabilityRepositoryImpl @Inject constructor(
     }
 
     private fun fresh(key: String): AvailabilityAnswer? =
-        cache[key]?.takeIf { System.currentTimeMillis() - it.fetchedAtMs < TTL_MS }?.answer
+        cache[key]?.takeIf { (System.currentTimeMillis() - it.fetchedAtMs) in 0L until TTL_MS }?.answer
 
     private fun cacheKey(lookup: AvailabilityLookup): String = lookup.malId?.let { "mal:$it" } ?: "title:${lookup.title}|${lookup.year}"
 

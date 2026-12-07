@@ -11,7 +11,6 @@ class S3TmdbMetadataSourceImpl(
 
     override suspend fun fetchEpisodesJson(malId: Int): String? {
         if (malId <= 0) return null
-        val shard = (malId % 100).toString().padStart(2, '0')
-        return httpClient.fetchText("tmdb/$shard/$malId.json").getOrNull()
+        return httpClient.fetchText("tmdb/${shardOf(malId)}/$malId.json").getOrNull()
     }
 }

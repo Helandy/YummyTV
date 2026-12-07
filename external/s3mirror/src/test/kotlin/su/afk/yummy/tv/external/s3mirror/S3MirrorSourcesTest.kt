@@ -3,6 +3,10 @@ package su.afk.yummy.tv.external.s3mirror
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -20,6 +24,7 @@ import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchQuery
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import java.io.IOException
+import java.nio.file.Files
 
 class S3MirrorSourcesTest : BaseUnitTest() {
 
@@ -153,17 +158,59 @@ class S3MirrorSourcesTest : BaseUnitTest() {
     @Test
     fun `availability source reads ongoing json, completed shard and mirrors json`() = runTest {
         val ongoingJson = """{"10":{"malId":10,"sources":[]}}"""
+        val mirrorsJson = """{"anistar":["https://anistar.example/"]}"""
         val client = FakeS3MirrorHttpClient(
-            bytes = mapOf("availability/ongoing.json" to ongoingJson.toByteArray(Charsets.UTF_8)),
+            bytes = mapOf(
+                "availability/ongoing.json" to ongoingJson.toByteArray(Charsets.UTF_8),
+                "availability/mirrors.json" to mirrorsJson.toByteArray(Charsets.UTF_8),
+            ),
             texts = mapOf(
                 "availability/05/105.json" to """{"malId":105,"sources":[]}""",
-                "availability/mirrors.json" to """{"anistar":["https://anistar.example/"]}""",
             ),
         )
         val source = S3AvailabilitySourceImpl(client, cacheDir = null)
-        assertEquals(10, org.json.JSONObject(source.fetchAvailabilityJson(10)!!).getInt("malId"))
+        val ongoingEntry = Json.parseToJsonElement(source.fetchAvailabilityJson(10)!!).jsonObject
+        assertEquals(10, ongoingEntry["malId"]?.jsonPrimitive?.int)
         assertEquals("""{"malId":105,"sources":[]}""", source.fetchAvailabilityJson(105))
         assertEquals(mapOf("anistar" to listOf("https://anistar.example")), source.fetchMirrors())
+    }
+
+    @Test
+    fun `cold start reuses fresh disk cache without hitting network and refreshes after clock rollback`() = runTest {
+        val cacheDir = Files.createTempDirectory("s3-cache-test").toFile()
+        try {
+            val rawIndex = """{"items":[{"id":1,"t":"Фрирен","y":2023,"r":9.1}]}"""
+            var networkCalls = 0
+            var now = 10_000L
+            val client = object : S3MirrorHttpClient {
+                override fun candidateUrls(relativePath: String) = emptyList<String>()
+                override suspend fun fetchText(relativePath: String) = Result.failure<String>(NoSuchElementException())
+                override suspend fun fetchBytes(relativePath: String) = Result.failure<ByteArray>(NoSuchElementException())
+                override suspend fun fetchBytesConditional(relativePath: String, ifNoneMatch: String?): Result<ConditionalBytesResult> {
+                    networkCalls++
+                    return Result.success(ConditionalBytesResult.Content(rawIndex.toByteArray(Charsets.UTF_8), etag = "\"v1\""))
+                }
+            }
+
+            // Первый запуск: скачивает с сети и сохраняет на диск.
+            val firstInstance = S3CatalogSearchSourceImpl(client, cacheDir = cacheDir, refreshTtlMs = 60_000L, nowMs = { now })
+            assertEquals(1, firstInstance.search(StaticMirrorCatalogSearchQuery())?.size)
+            assertEquals(1, networkCalls)
+
+            // Холодный старт нового экземпляра в пределах TTL: читает с диска без сетевого запроса.
+            now += 30_000L
+            val secondInstance = S3CatalogSearchSourceImpl(client, cacheDir = cacheDir, refreshTtlMs = 60_000L, nowMs = { now })
+            assertEquals(1, secondInstance.search(StaticMirrorCatalogSearchQuery())?.size)
+            assertEquals(1, networkCalls)
+
+            // Откат системных часов назад: запись с checkedAt из будущего считается протухшей -> идёт в сеть.
+            now = 5_000L
+            val thirdInstance = S3CatalogSearchSourceImpl(client, cacheDir = cacheDir, refreshTtlMs = 60_000L, nowMs = { now })
+            assertEquals(1, thirdInstance.search(StaticMirrorCatalogSearchQuery())?.size)
+            assertEquals(2, networkCalls)
+        } finally {
+            cacheDir.deleteRecursively()
+        }
     }
 
     private fun fakeToggleProvider(value: String): FeatureToggleProvider = object : FeatureToggleProvider {

@@ -6,6 +6,8 @@ import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Request
 import java.io.IOException
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 /**
  * Читает статические файлы из S3/CDN-зеркала поверх общего [Call.Factory] (`OkHttpClient`).
@@ -69,7 +71,8 @@ class OkHttpS3MirrorHttpClient(
                             endpointSelector.markAvailable(base)
                             val bytes = response.body.bytes()
                             val etag = response.header("ETag")
-                            return@withContext Result.success(ConditionalBytesResult.Content(bytes, etag))
+                            val lastModifiedSec = parseLastModifiedSec(response.header("Last-Modified"))
+                            return@withContext Result.success(ConditionalBytesResult.Content(bytes, etag, lastModifiedSec))
                         }
 
                         404 -> {
@@ -95,5 +98,10 @@ class OkHttpS3MirrorHttpClient(
             }
         }
         Result.failure(lastError ?: IOException("Failed to fetch $relativePath from S3 mirror"))
+    }
+
+    private fun parseLastModifiedSec(header: String?): Long? {
+        val raw = header?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return runCatching { ZonedDateTime.parse(raw, DateTimeFormatter.RFC_1123_DATE_TIME).toEpochSecond() }.getOrNull()
     }
 }

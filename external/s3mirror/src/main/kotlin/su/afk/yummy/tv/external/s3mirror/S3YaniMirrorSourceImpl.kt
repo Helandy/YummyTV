@@ -18,7 +18,7 @@ class S3YaniMirrorSourceImpl(
         val clean = mirrorPath.substringBefore('?').trimEnd('/')
         EPISODE_FLAGS_RE.matchEntire(clean)?.let { m ->
             val malId = m.groupValues[1].toLongOrNull() ?: return null
-            return "tenrai/${shard(malId)}/$malId.json"
+            return "tenrai/${shardOf(malId)}/$malId.json"
         }
         val catalogRel = toRelativeCatalogPath(mirrorPath) ?: return null
         return "catalog/$catalogRel"
@@ -39,12 +39,12 @@ class S3YaniMirrorSourceImpl(
 
             ANIME_DETAILS_RE.matchEntire(clean)?.let { m ->
                 val id = m.groupValues[1].toLongOrNull() ?: return null
-                return "anime/details/${shard(id)}/$id.json"
+                return "anime/details/${shardOf(id)}/$id.json"
             }
             ANIME_SUB_RE.matchEntire(clean)?.let { m ->
                 val id = m.groupValues[1].toLongOrNull() ?: return null
                 val kind = m.groupValues[2]
-                return "anime/$kind/${shard(id)}/$id.json"
+                return "anime/$kind/${shardOf(id)}/$id.json"
             }
             ANIME_GENRE_RE.matchEntire(clean)?.let { m ->
                 return "anime/genres/${m.groupValues[1]}.json"
@@ -57,7 +57,5 @@ class S3YaniMirrorSourceImpl(
             }
             return null
         }
-
-        private fun shard(id: Long): String = (id % 100).toString().padStart(2, '0')
     }
 }
