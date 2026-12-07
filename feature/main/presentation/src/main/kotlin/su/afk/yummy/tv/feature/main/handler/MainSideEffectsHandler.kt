@@ -59,7 +59,7 @@ internal class MainSideEffectsHandler @Inject constructor(
         if (!getAccountSession().isAuthorized) return
         val refreshedAt = settingsStore.yaniTokenRefreshAt.firstOrZero()
         val ageMs = System.currentTimeMillis() - refreshedAt
-        if (ageMs > maxAge.inWholeMilliseconds) {
+        if (ageMs < 0L || ageMs > maxAge.inWholeMilliseconds) {
             runSuspendCatching { refreshAccount() }
         }
     }
