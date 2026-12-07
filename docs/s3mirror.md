@@ -2,7 +2,7 @@
 
 Опциональный модуль для загрузки статики (постеры `posters/mega/<id>.avif`, кадры серий
 `still/<hash[:2]>/<hash>.avif`, сезонный декор аватарки `static/<file>`) и JSON-снапшотов (`tmdb`,
-`catalog`, `tenrai`, `availability` включая `anime4k`) напрямую по HTTP/HTTPS из публичного
+`catalog`, `tenrai`, `availability`) напрямую по HTTP/HTTPS из публичного
 S3-бакета или CDN.
 
 > Без настройки S3-зеркала (или при `yummytv.external.s3mirror=false`) приложение собирается и
