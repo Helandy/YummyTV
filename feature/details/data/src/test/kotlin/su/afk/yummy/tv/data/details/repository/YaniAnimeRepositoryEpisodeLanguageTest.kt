@@ -16,7 +16,6 @@ import su.afk.yummy.tv.core.storage.anime.AnimeDetailsCache
 import su.afk.yummy.tv.core.storage.anime.AnimeDetailsEntry
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
-import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
 
@@ -31,7 +30,7 @@ class YaniAnimeRepositoryEpisodeLanguageTest : BaseUnitTest() {
     private val documentCache: DocumentCacheStorage = mockk()
     private val cacheKey = slot<String>()
 
-    private fun createRepository(language: YaniContentLanguage): YaniAnimeRepository {
+    private fun createRepository(language: YaniContentLanguage): YaniAnimeEpisodeMetadataRepository {
         every { settingsStore.yaniContentLanguage } returns flowOf(language)
         coEvery { animeStorage.getDetails(ANIME_ID, language.apiCode) } returns freshDetails(language)
         coEvery {
@@ -40,14 +39,19 @@ class YaniAnimeRepositoryEpisodeLanguageTest : BaseUnitTest() {
         val staticSource = object : StaticMirrorTmdbMetadataSource {
             override suspend fun fetchEpisodesJson(malId: Int): String = """{"malId":$malId,"episodes":[]}"""
         }
-        return YaniAnimeRepository(
-            api = mockk<YaniAnimeApi>(relaxed = true),
-            animeStorage = animeStorage,
-            accountStorage = mockk<AccountStorage>(relaxed = true),
+        val api = mockk<YaniAnimeApi>(relaxed = true)
+        return YaniAnimeEpisodeMetadataRepository(
             settingsStore = settingsStore,
-            watchProgressStore = mockk<WatchProgressStorage>(relaxed = true),
             documentCache = documentCache,
+            episodeFlagsSources = emptySet(),
             staticMirrorTmdbSources = setOf(staticSource),
+            staticMirrorCatalogSources = emptySet(),
+            detailsRepository = testDetailsRepository(
+                api = api,
+                animeStorage = animeStorage,
+                accountStorage = mockk<AccountStorage>(relaxed = true),
+                settingsStore = settingsStore,
+            ),
         )
     }
 

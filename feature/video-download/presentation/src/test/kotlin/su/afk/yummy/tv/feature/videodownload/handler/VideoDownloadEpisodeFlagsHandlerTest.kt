@@ -11,11 +11,11 @@ import org.junit.Test
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeEpisodeFlagsUseCase
 
 class VideoDownloadEpisodeFlagsHandlerTest : BaseUnitTest() {
-    private val animeRepository: AnimeRepository = mockk()
+    private val animeRepository: AnimeEpisodeMetadataRepository = mockk()
     private val appearanceSettings: AppearanceSettingsStore = mockk()
 
     private fun handler(enabled: Boolean): VideoDownloadEpisodeFlagsHandler {

@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes
 
-import su.afk.yummy.tv.core.preferences.settings.SourceStarsSettingsStore
-import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
 import androidx.navigation3.runtime.NavKey
 import io.mockk.coEvery
 import io.mockk.every
@@ -22,15 +20,18 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.SourceStarsSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.animeDetails
-import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayerNavigationHandler
+import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
 import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
+import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState.Event
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsViewModel
 
@@ -39,7 +40,8 @@ class EpisodeDubbingsViewModelTest : BaseUnitTest() {
     private val errorHandler: ErrorHandler = mockk(relaxed = true)
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
-    private val repository: AnimeRepository = mockk()
+    private val detailsRepository: AnimeDetailsRepository = mockk()
+    private val videosRepository: AnimeVideosRepository = mockk()
     private val settingsStore: PlayerSettingsStore = mockk()
     private val sourceStars: SourceStarsSettingsStore = mockk(relaxed = true)
     private val playerNavigationHandler: DetailsPlayerNavigationHandler = mockk()
@@ -55,8 +57,8 @@ class EpisodeDubbingsViewModelTest : BaseUnitTest() {
         every {
             playerNavigationHandler.getPlayerDestination(any<AnimeVideo>(), any(), any(), any(), any())
         } returns playerKey
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns animeDetails(id = ANIME_ID, title = "Anime")
-        coEvery { repository.getAnimeVideos(ANIME_ID) } returns listOf(
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns animeDetails(id = ANIME_ID, title = "Anime")
+        coEvery { videosRepository.getAnimeVideos(ANIME_ID) } returns listOf(
             video(1, dubbing = "Anidub", episode = "1"),
             video(2, dubbing = "Anilibria", episode = "1"),
             video(3, dubbing = "Anidub", episode = "2"),
@@ -69,8 +71,8 @@ class EpisodeDubbingsViewModelTest : BaseUnitTest() {
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         nav = nav,
-        getAnimeDetails = GetAnimeDetailsUseCase(repository),
-        getAnimeVideos = GetAnimeVideosUseCase(repository),
+        getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
+        getAnimeVideos = GetAnimeVideosUseCase(videosRepository),
         settingsStore = settingsStore,
         playerNavigationHandler = playerNavigationHandler,
         sourceStars = SourceStarsHandler(sourceStars),
@@ -103,10 +105,10 @@ class EpisodeDubbingsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `failed load shows the message and retry recovers`() {
-        coEvery { repository.getAnimeVideos(ANIME_ID) } throws IllegalStateException("boom")
+        coEvery { videosRepository.getAnimeVideos(ANIME_ID) } throws IllegalStateException("boom")
         val vm = createViewModel()
         assertEquals("boom", (vm.currentState.error as UiText.Failure).cause.message)
-        coEvery { repository.getAnimeVideos(ANIME_ID) } returns listOf(video(1, "Anidub", "1"))
+        coEvery { videosRepository.getAnimeVideos(ANIME_ID) } returns listOf(video(1, "Anidub", "1"))
 
         vm.setEvent(Event.RetrySelected)
 

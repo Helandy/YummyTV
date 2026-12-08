@@ -1,64 +1,76 @@
 package su.afk.yummy.tv.data.details.di
 
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import su.afk.yummy.tv.core.network.yani.YaniHttpClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
-import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
-import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
-import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
-import su.afk.yummy.tv.core.storage.account.AccountStorage
-import su.afk.yummy.tv.core.storage.anime.AnimeStorage
-import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
-import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.repository.YaniAnimeRepository
+import su.afk.yummy.tv.data.details.repository.DefaultAnimeWatchProgressRepository
+import su.afk.yummy.tv.data.details.repository.YaniAnimeDetailsRepository
+import su.afk.yummy.tv.data.details.repository.YaniAnimeEpisodeMetadataRepository
+import su.afk.yummy.tv.data.details.repository.YaniAnimeRecommendationsRepository
+import su.afk.yummy.tv.data.details.repository.YaniAnimeTrailersRelationsRepository
+import su.afk.yummy.tv.data.details.repository.YaniAnimeVideosRepository
 import su.afk.yummy.tv.data.details.thumbnail.DefaultEpisodeThumbnailResolver
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
-import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
-import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeRecommendationsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeWatchProgressRepository
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object DetailsDataModule {
+internal abstract class DetailsDataModule {
 
-    @Provides
+    @Binds
     @Singleton
-    fun provideYaniAnimeApi(clientProvider: YaniHttpClientProvider, fallback: YaniMirrorFallback): YaniAnimeApi =
-        YaniAnimeApi(clientProvider, fallback)
+    abstract fun bindEpisodeThumbnailResolver(impl: DefaultEpisodeThumbnailResolver): EpisodeThumbnailResolver
 
-    @Provides
+    @Binds
     @Singleton
-    fun provideEpisodeThumbnailResolver(impl: DefaultEpisodeThumbnailResolver): EpisodeThumbnailResolver = impl
+    abstract fun bindAnimeDetailsRepository(impl: YaniAnimeDetailsRepository): AnimeDetailsRepository
 
-    @Provides
+    @Binds
     @Singleton
-    fun provideAnimeRepository(
-        api: YaniAnimeApi,
-        animeStorage: AnimeStorage,
-        accountStorage: AccountStorage,
-        settingsStore: YaniAccountSettingsStore,
-        watchProgressStore: WatchProgressStorage,
-        documentCache: DocumentCacheStorage,
-        extraVideoRepositories: Set<@JvmSuppressWildcards ExtraVideoRepository>,
-        episodeFlagsSources: Set<@JvmSuppressWildcards EpisodeFlagsSource>,
-        staticMirrorTmdbSources: Set<@JvmSuppressWildcards StaticMirrorTmdbMetadataSource>,
-        staticMirrorCatalogSources: Set<@JvmSuppressWildcards StaticMirrorYaniMirrorSource>,
-    ): AnimeRepository =
-        YaniAnimeRepository(
-            api,
-            animeStorage,
-            accountStorage,
-            settingsStore,
-            watchProgressStore,
-            documentCache,
-            extraVideoRepositories,
-            episodeFlagsSources,
-            staticMirrorTmdbSources,
-            staticMirrorCatalogSources,
-        )
+    abstract fun bindAnimeVideosRepository(impl: YaniAnimeVideosRepository): AnimeVideosRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAnimeRecommendationsRepository(
+        impl: YaniAnimeRecommendationsRepository,
+    ): AnimeRecommendationsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAnimeEpisodeMetadataRepository(
+        impl: YaniAnimeEpisodeMetadataRepository,
+    ): AnimeEpisodeMetadataRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAnimeTrailersRelationsRepository(
+        impl: YaniAnimeTrailersRelationsRepository,
+    ): AnimeTrailersRelationsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAnimeWatchProgressRepository(
+        impl: DefaultAnimeWatchProgressRepository,
+    ): AnimeWatchProgressRepository
+
+    companion object {
+
+        @Provides
+        @Singleton
+        fun provideYaniAnimeApi(
+            clientProvider: YaniHttpClientProvider,
+            fallback: YaniMirrorFallback,
+        ): YaniAnimeApi = YaniAnimeApi(clientProvider, fallback)
+    }
 }

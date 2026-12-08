@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.data.details.repository.delegate
+package su.afk.yummy.tv.data.details.repository
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -27,8 +27,12 @@ import su.afk.yummy.tv.data.details.mapper.toAnimeTmdbImages
 import su.afk.yummy.tv.data.details.mapper.toEpisodeFlagsByNumber
 import su.afk.yummy.tv.data.details.mapper.toEpisodeFlagsDocument
 import su.afk.yummy.tv.data.details.utils.isFullyAired
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
 import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 
 // v5: смещение считает сервер, ключ без него.
 private const val ANIME_EPISODE_INFO_CACHE_NAMESPACE = "anime-episode-info-v5"
@@ -43,17 +47,18 @@ private const val ANIME_EPISODE_FLAGS_ONGOING_TTL_MS = 7 * 24 * 60 * 60 * 1000L
 private const val MAL_EPISODES_BACKUP_CACHE_NAMESPACE = "anime-mal-episodes-backup-v1"
 private const val ANIME_EPISODE_FLAGS_BACKUP_TTL_MS = 24 * 60 * 60 * 1000L
 
-internal class AnimeEpisodeMetadataDelegate(
+@Singleton
+internal class YaniAnimeEpisodeMetadataRepository @Inject constructor(
     private val settingsStore: YaniAccountSettingsStore,
     private val documentCache: DocumentCacheStorage,
-    private val episodeFlagsSources: Set<EpisodeFlagsSource>,
-    private val staticMirrorTmdbSources: Set<StaticMirrorTmdbMetadataSource>,
-    private val staticMirrorCatalogSources: Set<StaticMirrorYaniMirrorSource>,
-    private val detailsDelegate: AnimeDetailsDelegate,
-) {
+    private val episodeFlagsSources: Set<@JvmSuppressWildcards EpisodeFlagsSource>,
+    private val staticMirrorTmdbSources: Set<@JvmSuppressWildcards StaticMirrorTmdbMetadataSource>,
+    private val staticMirrorCatalogSources: Set<@JvmSuppressWildcards StaticMirrorYaniMirrorSource>,
+    private val detailsRepository: AnimeDetailsRepository,
+) : AnimeEpisodeMetadataRepository {
     private val malEpisodesLocks = ConcurrentHashMap<Int, Mutex>()
 
-    suspend fun getAnimeEpisodeInfo(animeId: Int): Map<String, AnimeEpisodeInfo> =
+    override suspend fun getAnimeEpisodeInfo(animeId: Int): Map<String, AnimeEpisodeInfo> =
         withContext(Dispatchers.IO) {
             runSuspendCatching {
                 loadYummyEpisodes(animeId)?.toAnimeEpisodeInfoByNumber().orEmpty()
@@ -63,7 +68,7 @@ internal class AnimeEpisodeMetadataDelegate(
             }
         }
 
-    suspend fun getAnimeTmdbImages(animeId: Int): AnimeTmdbImages =
+    override suspend fun getAnimeTmdbImages(animeId: Int): AnimeTmdbImages =
         withContext(Dispatchers.IO) {
             runSuspendCatching {
                 loadYummyEpisodes(animeId)?.toAnimeTmdbImages() ?: AnimeTmdbImages()
@@ -73,7 +78,7 @@ internal class AnimeEpisodeMetadataDelegate(
             }
         }
 
-    suspend fun getAnimeEpisodeFrames(animeId: Int, forceRefresh: Boolean): AnimeEpisodeFrames {
+    override suspend fun getAnimeEpisodeFrames(animeId: Int, forceRefresh: Boolean): AnimeEpisodeFrames {
         val images = if (forceRefresh) {
             loadYummyEpisodes(animeId, forceRefresh = true)?.toAnimeTmdbImages() ?: AnimeTmdbImages()
         } else {
@@ -85,7 +90,7 @@ internal class AnimeEpisodeMetadataDelegate(
         )
     }
 
-    fun observeAnimeEpisodeFlags(animeId: Int): Flow<Map<String, EpisodeFlags>> = channelFlow {
+    override fun observeAnimeEpisodeFlags(animeId: Int): Flow<Map<String, EpisodeFlags>> = channelFlow {
         // Пометки — необязательная надстройка: экран должен работать и без них.
         val flags = loadEpisodeFlags(animeId) { firstPage -> send(firstPage) }
         send(flags.orEmpty())
@@ -95,7 +100,7 @@ internal class AnimeEpisodeMetadataDelegate(
      * Один документ YummyTV API на тайтл: из него берутся и названия серий, и картинки TMDB.
      */
     private suspend fun loadYummyEpisodes(animeId: Int, forceRefresh: Boolean = false): YummyEpisodesDto? {
-        val details = detailsDelegate.getAnimeDetails(animeId, forceRefresh = false)
+        val details = detailsRepository.getAnimeDetails(animeId, forceRefresh = false)
         val malId = details.malId ?: return null
         val language = settingsStore.currentLanguageCode()
         return documentCache.getOrFetchJson<YummyEpisodesDto>(
@@ -133,7 +138,7 @@ internal class AnimeEpisodeMetadataDelegate(
         onFirstPage: suspend (Map<String, EpisodeFlags>) -> Unit = {},
     ): Map<String, EpisodeFlags>? = withContext(Dispatchers.IO) {
         runSuspendCatching {
-            val details = detailsDelegate.getAnimeDetails(animeId, forceRefresh = false)
+            val details = detailsRepository.getAnimeDetails(animeId, forceRefresh = false)
             val malId = details.malId ?: return@withContext null
             val finished = details.episodes.isFullyAired()
             malEpisodesLocks.getOrPut(malId) { Mutex() }.withLock {

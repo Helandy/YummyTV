@@ -16,7 +16,6 @@ import su.afk.yummy.tv.core.storage.anime.AnimeDetailsCache
 import su.afk.yummy.tv.core.storage.anime.AnimeDetailsEntry
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
-import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
 
@@ -98,7 +97,7 @@ class YaniAnimeRepositoryStaticMirrorTmdbTest : BaseUnitTest() {
     private fun createRepository(
         staticMirrorSources: Set<StaticMirrorTmdbMetadataSource>,
         langCode: String = "en",
-    ): YaniAnimeRepository {
+    ): YaniAnimeEpisodeMetadataRepository {
         val lang = YaniContentLanguage.entries.first { it.apiCode == langCode }
         every { settingsStore.yaniContentLanguage } returns flowOf(lang)
         coEvery { animeStorage.getDetails(ANIME_ID, langCode) } returns AnimeDetailsCache(
@@ -122,14 +121,18 @@ class YaniAnimeRepositoryStaticMirrorTmdbTest : BaseUnitTest() {
             documentCache.getOrFetch<Any?>(any(), any(), any(), any(), any(), any())
         } coAnswers { arg<suspend () -> Any?>(5).invoke() }
 
-        return YaniAnimeRepository(
-            api = mockk<YaniAnimeApi>(relaxed = true),
-            animeStorage = animeStorage,
-            accountStorage = mockk<AccountStorage>(relaxed = true),
+        return YaniAnimeEpisodeMetadataRepository(
             settingsStore = settingsStore,
-            watchProgressStore = mockk<WatchProgressStorage>(relaxed = true),
             documentCache = documentCache,
+            episodeFlagsSources = emptySet(),
             staticMirrorTmdbSources = staticMirrorSources,
+            staticMirrorCatalogSources = emptySet(),
+            detailsRepository = testDetailsRepository(
+                api = mockk<YaniAnimeApi>(relaxed = true),
+                animeStorage = animeStorage,
+                accountStorage = mockk<AccountStorage>(relaxed = true),
+                settingsStore = settingsStore,
+            ),
         )
     }
 

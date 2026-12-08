@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.data.details.repository.delegate
+package su.afk.yummy.tv.data.details.repository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -18,19 +18,23 @@ import su.afk.yummy.tv.data.details.dto.YaniRecommendationsDto
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeRecommendationsCache
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeRecommendationsWithReactions
+import su.afk.yummy.tv.domain.anime.repository.AnimeRecommendationsRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeRecommendations as toStoredAnimeRecommendations
 
 private const val ANIME_PUBLIC_EXTRAS_TTL_MS = 6 * 60 * 60 * 1000L
 private const val ANIME_PERSONAL_RECOMMENDATIONS_TTL_MS = 5 * 60 * 1000L
 private const val ANIME_RECOMMENDATIONS_CACHE_NAMESPACE = "anime-recommendations"
 
-internal class AnimeRecommendationsDelegate(
+@Singleton
+internal class YaniAnimeRecommendationsRepository @Inject constructor(
     private val api: YaniAnimeApi,
     private val animeStorage: AnimeStorage,
     private val settingsStore: YaniAccountSettingsStore,
     private val documentCache: DocumentCacheStorage,
-) {
-    suspend fun getAnimeRecommendations(
+) : AnimeRecommendationsRepository {
+    override suspend fun getAnimeRecommendations(
         animeId: Int,
         fromAi: Boolean,
     ): List<AnimeRecommendation> = withContext(Dispatchers.IO) {
@@ -77,7 +81,7 @@ internal class AnimeRecommendationsDelegate(
         }
     }
 
-    suspend fun setAnimeRecommendationIgnored(animeId: Int, ignored: Boolean): Boolean =
+    override suspend fun setAnimeRecommendationIgnored(animeId: Int, ignored: Boolean): Boolean =
         withContext(Dispatchers.IO) {
             val response = if (ignored) {
                 api.ignoreAnimeRecommendation(animeId)
@@ -93,7 +97,7 @@ internal class AnimeRecommendationsDelegate(
             }
         }
 
-    suspend fun voteAnimeRecommendation(
+    override suspend fun voteAnimeRecommendation(
         animeId: Int,
         similarAnimeId: Int,
         vote: AnimeRecommendationVote,

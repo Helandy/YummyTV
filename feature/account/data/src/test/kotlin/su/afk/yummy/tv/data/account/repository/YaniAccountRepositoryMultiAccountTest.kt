@@ -27,6 +27,8 @@ import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
 import su.afk.yummy.tv.data.account.dto.profile.YaniAvatarDto
 import su.afk.yummy.tv.data.account.dto.profile.YaniProfileDto
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
+import su.afk.yummy.tv.data.account.repository.delegate.AccountProfileCacheDelegate
+import su.afk.yummy.tv.data.account.repository.delegate.AccountSessionsDelegate
 import su.afk.yummy.tv.domain.account.model.YaniAccount
 
 class YaniAccountRepositoryMultiAccountTest : BaseUnitTest() {
@@ -47,16 +49,31 @@ class YaniAccountRepositoryMultiAccountTest : BaseUnitTest() {
     private fun createRepository(): YaniAccountRepository {
         every { authPreferences.activeSession } returns activeSession
         every { settingsStore.projectedYaniUserId } returns projectedUserId
+        val profileCache = AccountProfileCacheDelegate(
+            api = api,
+            settingsStore = settingsStore,
+            accountStorage = accountStorage,
+            analyticsTracker = analyticsTracker,
+        )
         return YaniAccountRepository(
             api = api,
             settingsStore = settingsStore,
             yaniAuthPreferences = authPreferences,
             accountStorage = accountStorage,
-            documentCache = documentCache,
-            animeStorage = animeStorage,
             analyticsTracker = analyticsTracker,
             authTokenBackup = authTokenBackup,
-            pendingMutationFlusher = pendingMutationFlusher,
+            profileCache = profileCache,
+            sessionsDelegate = AccountSessionsDelegate(
+                api = api,
+                settingsStore = settingsStore,
+                yaniAuthPreferences = authPreferences,
+                accountStorage = accountStorage,
+                documentCache = documentCache,
+                animeStorage = animeStorage,
+                authTokenBackup = authTokenBackup,
+                pendingMutationFlusher = pendingMutationFlusher,
+                profileCache = profileCache,
+            ),
         )
     }
 

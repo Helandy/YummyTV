@@ -13,12 +13,12 @@ import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTmdbImagesUseCase
 
 class TmdbEpisodePreviewsTest : BaseUnitTest() {
 
-    private val repository: AnimeRepository = mockk()
+    private val repository: AnimeEpisodeMetadataRepository = mockk()
     private val clock: AppClock = mockk { every { nowMillis() } returns 0L }
     private val interfaceMode: AppInterfaceModePreferences = mockk()
 

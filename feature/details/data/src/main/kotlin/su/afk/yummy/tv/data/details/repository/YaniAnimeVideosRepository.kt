@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.data.details.repository.delegate
+package su.afk.yummy.tv.data.details.repository
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -26,17 +26,21 @@ import su.afk.yummy.tv.core.storage.anime.isFresh
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.storage.document.getOrFetchJson
 import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
+import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
 import su.afk.yummy.tv.data.details.mapper.ExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.mapper.toExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.repository.getOrCreateInFlight
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideosCache
 import su.afk.yummy.tv.data.details.utils.withUserStateFrom
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.anime.utils.dropDuplicateExtras
 import su.afk.yummy.tv.domain.anime.utils.mergeExtraDubbings
 import su.afk.yummy.tv.domain.anime.utils.retainBaseDubbings
 import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideos as toStoredAnimeVideos
 
 private const val ANIME_VIDEOS_TTL_MS = 5 * 60 * 1000L
@@ -44,23 +48,24 @@ private const val EXTRA_VIDEOS_TTL_MS = 5 * 60 * 1000L
 private const val EXTRA_VIDEOS_TIMEOUT_MS = 8_000L
 private const val EXTRA_VIDEOS_CACHE_NAMESPACE = "extra-videos"
 
-internal class AnimeVideosDelegate(
+@Singleton
+internal class YaniAnimeVideosRepository @Inject constructor(
     private val api: YaniAnimeApi,
     private val animeStorage: AnimeStorage,
     private val settingsStore: YaniAccountSettingsStore,
     private val documentCache: DocumentCacheStorage,
-    private val extraVideoRepositories: Set<ExtraVideoRepository>,
-    private val detailsDelegate: AnimeDetailsDelegate,
-    private val detailsScope: CoroutineScope,
-) {
+    private val extraVideoRepositories: Set<@JvmSuppressWildcards ExtraVideoRepository>,
+    private val detailsRepository: AnimeDetailsRepository,
+    @IoApplicationScope private val detailsScope: CoroutineScope,
+) : AnimeVideosRepository {
     private val videosInFlight = ConcurrentHashMap<String, Deferred<AnimeVideosCache>>()
 
-    suspend fun getAnimeVideos(animeId: Int): List<AnimeVideo> = withContext(Dispatchers.IO) {
+    override suspend fun getAnimeVideos(animeId: Int): List<AnimeVideo> = withContext(Dispatchers.IO) {
         val languageCode = settingsStore.currentLanguageCode()
         withExtraVideos(animeId, allowNetwork = true) { loadBaseVideos(animeId, languageCode) }
     }
 
-    fun observeAnimeVideos(animeId: Int): Flow<List<AnimeVideo>> = flow {
+    override fun observeAnimeVideos(animeId: Int): Flow<List<AnimeVideo>> = flow {
         coroutineScope {
             val languageCode = settingsStore.currentLanguageCode()
             val extras = async { fetchExtraVideos(animeId, allowNetwork = true, forceExtras = false) }
@@ -73,7 +78,7 @@ internal class AnimeVideosDelegate(
         }
     }.flowOn(Dispatchers.IO)
 
-    suspend fun refreshAnimeVideos(
+    override suspend fun refreshAnimeVideos(
         animeId: Int,
         extraSourceIds: Set<String>?,
     ): List<AnimeVideo> = withContext(Dispatchers.IO) {
@@ -94,13 +99,13 @@ internal class AnimeVideosDelegate(
         }
     }
 
-    suspend fun fetchAnimeVideos(animeId: Int): List<AnimeVideo> = withContext(Dispatchers.IO) {
+    override suspend fun fetchAnimeVideos(animeId: Int): List<AnimeVideo> = withContext(Dispatchers.IO) {
         withExtraVideos(animeId, allowNetwork = true, forceExtras = true) {
             fetchVideosFromNetwork(animeId, settingsStore.currentLanguageCode()).toStoredAnimeVideos()
         }
     }
 
-    suspend fun getCachedAnimeVideos(animeId: Int): List<AnimeVideo>? = withContext(Dispatchers.IO) {
+    override suspend fun getCachedAnimeVideos(animeId: Int): List<AnimeVideo>? = withContext(Dispatchers.IO) {
         val base = animeStorage.getVideos(animeId, settingsStore.currentLanguageCode())
             ?.toStoredAnimeVideos()
             ?: return@withContext null
@@ -175,9 +180,9 @@ internal class AnimeVideosDelegate(
     ): List<Pair<ExtraVideoRepository, List<AnimeVideo>>> {
         val details = runSuspendCatching {
             if (allowNetwork) {
-                detailsDelegate.getAnimeDetails(animeId, forceRefresh = false)
+                detailsRepository.getAnimeDetails(animeId, forceRefresh = false)
             } else {
-                detailsDelegate.getCachedAnimeDetails(animeId)
+                detailsRepository.getCachedAnimeDetails(animeId)
             }
         }.getOrNull() ?: return emptyList()
         return coroutineScope {

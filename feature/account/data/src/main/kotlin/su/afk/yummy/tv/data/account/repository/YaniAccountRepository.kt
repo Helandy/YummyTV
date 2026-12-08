@@ -9,14 +9,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.preferences.api.AccountSessionLock
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.account.isFresh
-import su.afk.yummy.tv.core.storage.anime.AnimeStorage
-import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
 import su.afk.yummy.tv.data.account.dto.auth.YaniRegistrationBodyDto
 import su.afk.yummy.tv.data.account.mapper.toEditableProfile
@@ -37,36 +34,16 @@ import su.afk.yummy.tv.domain.account.model.YaniAccount
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.data.account.storage.mapper.toAccount as toStoredAccount
 
-class YaniAccountRepository(
+internal class YaniAccountRepository(
     private val api: YaniAccountApi,
     private val settingsStore: YaniAccountSettingsStore,
     private val yaniAuthPreferences: YaniAuthPreferences,
     private val accountStorage: AccountStorage,
-    documentCache: DocumentCacheStorage,
-    animeStorage: AnimeStorage,
     private val analyticsTracker: AnalyticsTracker,
     private val authTokenBackup: AuthTokenBackup,
-    pendingMutationFlusher: PendingMutationFlusher,
+    private val profileCache: AccountProfileCacheDelegate,
+    private val sessionsDelegate: AccountSessionsDelegate,
 ) : AccountRepository {
-
-    private val profileCache = AccountProfileCacheDelegate(
-        api = api,
-        settingsStore = settingsStore,
-        accountStorage = accountStorage,
-        analyticsTracker = analyticsTracker,
-    )
-
-    private val sessionsDelegate = AccountSessionsDelegate(
-        api = api,
-        settingsStore = settingsStore,
-        yaniAuthPreferences = yaniAuthPreferences,
-        accountStorage = accountStorage,
-        documentCache = documentCache,
-        animeStorage = animeStorage,
-        authTokenBackup = authTokenBackup,
-        pendingMutationFlusher = pendingMutationFlusher,
-        profileCache = profileCache,
-    )
 
     override suspend fun login(
         login: String,

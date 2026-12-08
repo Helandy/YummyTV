@@ -21,7 +21,7 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRelationUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
@@ -34,7 +34,7 @@ class RelationViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
     private val detailsNavigator: IDetailsNavigator = mockk()
-    private val repository: AnimeRepository = mockk()
+    private val repository: AnimeTrailersRelationsRepository = mockk()
     private val stringProvider: StringProvider = mockk(relaxed = true)
     private val relation: AnimeRelation = mockk()
     private val navKey: NavKey = mockk()

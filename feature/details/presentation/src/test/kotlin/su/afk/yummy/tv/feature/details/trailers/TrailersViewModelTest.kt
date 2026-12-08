@@ -15,7 +15,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeTrailer
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTrailersUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.navigator.DetailsTrailerPlayerDestination
@@ -27,7 +27,7 @@ class TrailersViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
-    private val repository: AnimeRepository = mockk()
+    private val repository: AnimeTrailersRelationsRepository = mockk()
 
     private fun createViewModel() = TrailersViewModel(
         animeId = ANIME_ID,

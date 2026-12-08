@@ -12,16 +12,13 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
-import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
+import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.network.NetworkTimeouts
 import su.afk.yummy.tv.core.network.yani.YaniHttpClientProvider
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.storage.account.AccountStorage
-import su.afk.yummy.tv.core.storage.anime.AnimeStorage
-import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
 import su.afk.yummy.tv.data.account.backup.BlockStoreAuthTokenBackup
 import su.afk.yummy.tv.data.account.localauth.LocalAuthServer
@@ -42,6 +39,8 @@ import su.afk.yummy.tv.data.account.repository.YaniUserProfileRepository
 import su.afk.yummy.tv.data.account.repository.YaniUserStatsRepository
 import su.afk.yummy.tv.data.account.repository.YaniVideoSubscriptionRepository
 import su.afk.yummy.tv.data.account.repository.YaniVideoWatchesRepository
+import su.afk.yummy.tv.data.account.repository.delegate.AccountProfileCacheDelegate
+import su.afk.yummy.tv.data.account.repository.delegate.AccountSessionsDelegate
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.repository.AnimeExtrasRepository
@@ -84,26 +83,24 @@ object AccountDataModule {
 
     @Provides
     @Singleton
-    fun provideAccountRepository(
+    internal fun provideAccountRepository(
         api: YaniAccountApi,
         settingsStore: YaniAccountSettingsStore,
         yaniAuthPreferences: YaniAuthPreferences,
         accountStorage: AccountStorage,
-        documentCache: DocumentCacheStorage,
-        animeStorage: AnimeStorage,
         analyticsTracker: AnalyticsTracker,
         authTokenBackup: AuthTokenBackup,
-        pendingMutationFlusher: PendingMutationFlusher,
+        profileCache: AccountProfileCacheDelegate,
+        sessionsDelegate: AccountSessionsDelegate,
     ): AccountRepository = YaniAccountRepository(
         api,
         settingsStore,
         yaniAuthPreferences,
         accountStorage,
-        documentCache,
-        animeStorage,
         analyticsTracker,
         authTokenBackup,
-        pendingMutationFlusher,
+        profileCache,
+        sessionsDelegate,
     )
 
     @Provides

@@ -38,7 +38,10 @@ import su.afk.yummy.tv.core.testing.collectEmissions
 import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeWatchProgressRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeEpisodeInfoUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeEpisodeFlagsUseCase
@@ -69,7 +72,10 @@ class EpisodesViewModelTest : BaseUnitTest() {
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore = mockk(relaxed = true)
     private val appearanceSettingsStore: AppearanceSettingsStore = mockk()
     private val videoDownloadNavigator: IVideoDownloadNavigator = mockk()
-    private val animeRepository: AnimeRepository = mockk()
+    private val detailsRepository: AnimeDetailsRepository = mockk()
+    private val videosRepository: AnimeVideosRepository = mockk()
+    private val episodeMetadataRepository: AnimeEpisodeMetadataRepository = mockk()
+    private val watchProgressRepository: AnimeWatchProgressRepository = mockk()
     private val settingsStore: PlayerSettingsStore = mockk()
     private val sourceStars: SourceStarsSettingsStore = mockk(relaxed = true)
     private val accountRepository: AccountRepository = mockk()
@@ -101,17 +107,17 @@ class EpisodesViewModelTest : BaseUnitTest() {
         every { accountRepository.observeSession() } returns session
         every { observeWatchLaterEpisodes(any()) } returns watchLater
         every { observeVideoDownloadStatuses(any()) } returns flowOf(emptyMap())
-        every { animeRepository.observeWatchProgress(any()) } returns flowOf(emptyList())
+        every { watchProgressRepository.observeWatchProgress(any()) } returns flowOf(emptyList())
         every { videoDownloadNavigator.getVideoDownloadDest() } returns navKey
         every {
             playerNavigationHandler.getPlayerDestination(any<AnimeVideo>(), any(), any(), any(), any())
         } returns playerKey
         every { playerNavigationHandler.getDownloadedPlayerDestination(any()) } returns navKey
-        coEvery { animeRepository.getAnimeDetails(ANIME_ID) } returns animeDetails(id = ANIME_ID, title = "Anime")
-        every { animeRepository.observeAnimeVideos(ANIME_ID) } returns flowOf(listOf(v1, v2, v3))
-        coEvery { animeRepository.refreshAnimeVideos(ANIME_ID) } returns listOf(v1, v2, v3)
-        coEvery { animeRepository.getAnimeEpisodeInfo(ANIME_ID) } returns emptyMap()
-        every { animeRepository.observeAnimeEpisodeFlags(ANIME_ID) } returns flowOf(emptyMap())
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns animeDetails(id = ANIME_ID, title = "Anime")
+        every { videosRepository.observeAnimeVideos(ANIME_ID) } returns flowOf(listOf(v1, v2, v3))
+        coEvery { videosRepository.refreshAnimeVideos(ANIME_ID) } returns listOf(v1, v2, v3)
+        coEvery { episodeMetadataRepository.getAnimeEpisodeInfo(ANIME_ID) } returns emptyMap()
+        every { episodeMetadataRepository.observeAnimeEpisodeFlags(ANIME_ID) } returns flowOf(emptyMap())
         every { appearanceSettingsStore.showEpisodeFlags } returns flowOf(true)
     }
 
@@ -123,13 +129,13 @@ class EpisodesViewModelTest : BaseUnitTest() {
         nav = nav,
         appLifecycleSettingsStore = appLifecycleSettingsStore,
         videoDownloadNavigator = videoDownloadNavigator,
-        getAnimeDetails = GetAnimeDetailsUseCase(animeRepository),
-        observeAnimeVideos = ObserveAnimeVideosUseCase(animeRepository),
-        getAnimeEpisodeInfo = GetAnimeEpisodeInfoUseCase(animeRepository),
-        observeAnimeEpisodeFlags = ObserveAnimeEpisodeFlagsUseCase(animeRepository),
+        getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
+        observeAnimeVideos = ObserveAnimeVideosUseCase(videosRepository),
+        getAnimeEpisodeInfo = GetAnimeEpisodeInfoUseCase(episodeMetadataRepository),
+        observeAnimeEpisodeFlags = ObserveAnimeEpisodeFlagsUseCase(episodeMetadataRepository),
         appearanceSettingsStore = appearanceSettingsStore,
-        refreshAnimeVideos = RefreshAnimeVideosUseCase(animeRepository),
-        observeAnimeWatchProgress = ObserveAnimeWatchProgressUseCase(animeRepository),
+        refreshAnimeVideos = RefreshAnimeVideosUseCase(videosRepository),
+        observeAnimeWatchProgress = ObserveAnimeWatchProgressUseCase(watchProgressRepository),
         settingsStore = settingsStore,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
         playerNavigationHandler = playerNavigationHandler,
@@ -173,7 +179,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
     @Test
     fun `episode flags are keyed by the episode group key`() {
-        every { animeRepository.observeAnimeEpisodeFlags(ANIME_ID) } returns
+        every { episodeMetadataRepository.observeAnimeEpisodeFlags(ANIME_ID) } returns
             flowOf(mapOf("1" to EpisodeFlags(filler = true, recap = false)))
 
         val state = createViewModel().awaitState { it.episodeFlags.isNotEmpty() }
@@ -188,12 +194,12 @@ class EpisodesViewModelTest : BaseUnitTest() {
         val state = createViewModel().awaitState { it.videosState is VideosUiState.Content }
 
         assertTrue(state.episodeFlags.isEmpty())
-        verify(exactly = 0) { animeRepository.observeAnimeEpisodeFlags(any()) }
+        verify(exactly = 0) { episodeMetadataRepository.observeAnimeEpisodeFlags(any()) }
     }
 
     @Test
     fun `empty answer is an empty state`() {
-        every { animeRepository.observeAnimeVideos(ANIME_ID) } returns flowOf(emptyList())
+        every { videosRepository.observeAnimeVideos(ANIME_ID) } returns flowOf(emptyList())
 
         assertEquals(
             VideosUiState.Empty,
@@ -203,10 +209,10 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
     @Test
     fun `failed load is an error state and retry recovers`() {
-        every { animeRepository.observeAnimeVideos(ANIME_ID) } returns flow { throw IllegalStateException("boom") }
+        every { videosRepository.observeAnimeVideos(ANIME_ID) } returns flow { throw IllegalStateException("boom") }
         val vm = createViewModel()
         assertEquals("boom", ((vm.currentState.videosState as VideosUiState.Error).message as UiText.Failure).cause.message)
-        every { animeRepository.observeAnimeVideos(ANIME_ID) } returns flowOf(listOf(v1))
+        every { videosRepository.observeAnimeVideos(ANIME_ID) } returns flowOf(listOf(v1))
 
         vm.setEvent(Event.RetryVideosSelected)
 
@@ -242,7 +248,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
         session.value = AccountSession(isAuthorized = true, userId = 1)
 
-        coVerify(atLeast = 1) { animeRepository.refreshAnimeVideos(ANIME_ID) }
+        coVerify(atLeast = 1) { videosRepository.refreshAnimeVideos(ANIME_ID) }
     }
 
     @Test
@@ -251,7 +257,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
         createViewModel()
 
-        coVerify(exactly = 0) { animeRepository.refreshAnimeVideos(ANIME_ID) }
+        coVerify(exactly = 0) { videosRepository.refreshAnimeVideos(ANIME_ID) }
     }
 
     @Test

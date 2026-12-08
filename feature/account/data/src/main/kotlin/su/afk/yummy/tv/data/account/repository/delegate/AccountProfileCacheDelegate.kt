@@ -17,9 +17,12 @@ import su.afk.yummy.tv.data.account.mapper.toAccount
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
 import su.afk.yummy.tv.data.account.storage.mapper.toProfileEntry
 import su.afk.yummy.tv.domain.account.model.YaniAccount
+import javax.inject.Inject
+import javax.inject.Singleton
 import su.afk.yummy.tv.data.account.storage.mapper.toAccount as toStoredAccount
 
-internal class AccountProfileCacheDelegate(
+@Singleton
+internal class AccountProfileCacheDelegate @Inject constructor(
     private val api: YaniAccountApi,
     private val settingsStore: YaniAccountSettingsStore,
     private val accountStorage: AccountStorage,

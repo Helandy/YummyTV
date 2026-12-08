@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.data.details.repository.delegate
+package su.afk.yummy.tv.data.details.repository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,18 +19,22 @@ import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
 import su.afk.yummy.tv.domain.anime.model.StudioUrlUnavailableException
+import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeTrailers as toStoredAnimeTrailers
 
 private const val ANIME_PUBLIC_EXTRAS_TTL_MS = 6 * 60 * 60 * 1000L
 private const val ANIME_RELATION_TTL_MS = 24 * 60 * 60 * 1000L
 
-internal class AnimeExtrasDelegate(
+@Singleton
+internal class YaniAnimeTrailersRelationsRepository @Inject constructor(
     private val api: YaniAnimeApi,
     private val animeStorage: AnimeStorage,
     private val settingsStore: YaniAccountSettingsStore,
     private val documentCache: DocumentCacheStorage,
-) {
-    suspend fun getAnimeTrailers(animeId: Int, forceRefresh: Boolean): List<AnimeTrailer> =
+) : AnimeTrailersRelationsRepository {
+    override suspend fun getAnimeTrailers(animeId: Int, forceRefresh: Boolean): List<AnimeTrailer> =
         withContext(Dispatchers.IO) {
             val languageCode = settingsStore.currentLanguageCode()
             offlineFirstCache(
@@ -43,7 +47,7 @@ internal class AnimeExtrasDelegate(
             )
         }
 
-    suspend fun getAnimeRelation(reference: AnimeRelationReference): AnimeRelation =
+    override suspend fun getAnimeRelation(reference: AnimeRelationReference): AnimeRelation =
         withContext(Dispatchers.IO) {
             val language = settingsStore.currentLanguageCode()
             val referenceKey = when (reference.kind) {

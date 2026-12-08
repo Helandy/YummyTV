@@ -25,7 +25,7 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeRecommendationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRecommendationsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.SetAnimeRecommendationIgnoredUseCase
 import su.afk.yummy.tv.domain.anime.usecase.VoteAnimeRecommendationUseCase
@@ -41,7 +41,7 @@ class SimilarViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
     private val detailsNavigator: IDetailsNavigator = mockk()
-    private val repository: AnimeRepository = mockk()
+    private val repository: AnimeRecommendationsRepository = mockk()
     private val settingsStore: YaniAccountSettingsStore = mockk()
     private val stringProvider: StringProvider = mockk()
     private val tracker: AnalyticsTracker = mockk(relaxed = true)

@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.domain.anime.usecase
 
 import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
 import javax.inject.Inject
 
 /**
@@ -9,7 +9,7 @@ import javax.inject.Inject
  * Пустая модель, если у тайтла нет соответствия в TMDB или сервер недоступен.
  */
 class GetAnimeTmdbImagesUseCase @Inject constructor(
-    private val animeRepository: AnimeRepository,
+    private val animeRepository: AnimeEpisodeMetadataRepository,
 ) {
     suspend operator fun invoke(animeId: Int): AnimeTmdbImages = animeRepository.getAnimeTmdbImages(animeId)
 }

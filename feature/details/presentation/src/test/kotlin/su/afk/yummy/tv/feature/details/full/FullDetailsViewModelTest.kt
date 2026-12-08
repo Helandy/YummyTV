@@ -17,7 +17,7 @@ import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
@@ -30,7 +30,7 @@ class FullDetailsViewModelTest : BaseUnitTest() {
     private val errorHandler: ErrorHandler = mockk(relaxed = true)
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
-    private val repository: AnimeRepository = mockk()
+    private val repository: AnimeDetailsRepository = mockk()
     private val stringProvider: StringProvider = mockk()
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
     private val detailsNavigator: IDetailsNavigator = mockk()

@@ -18,7 +18,8 @@ import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeEpisodeFramesUseCase
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
@@ -32,14 +33,15 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
-    private val repository: AnimeRepository = mockk()
+    private val detailsRepository: AnimeDetailsRepository = mockk()
+    private val episodeMetadataRepository: AnimeEpisodeMetadataRepository = mockk()
     private val imageViewNavigator: IImageViewNavigator = mockk()
     private val navKey: NavKey = mockk()
 
     @Before
     fun setUp() {
         every { imageViewNavigator(any(), any(), any(), any(), any(), any(), any(), any()) } returns navKey
-        coEvery { repository.getAnimeEpisodeFrames(any()) } returns AnimeEpisodeFrames()
+        coEvery { episodeMetadataRepository.getAnimeEpisodeFrames(any()) } returns AnimeEpisodeFrames()
     }
 
     private fun createViewModel() = ScreenshotsViewModel(
@@ -47,8 +49,8 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         nav = nav,
-        getAnimeDetails = GetAnimeDetailsUseCase(repository),
-        getAnimeEpisodeFrames = GetAnimeEpisodeFramesUseCase(repository),
+        getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
+        getAnimeEpisodeFrames = GetAnimeEpisodeFramesUseCase(episodeMetadataRepository),
         analytics = DetailsAnalytics(tracker),
         imageViewNavigator = imageViewNavigator,
     )
@@ -57,7 +59,7 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `loads the title and its screenshots`() {
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns
             animeDetails(title = "Anime", screenshots = listOf(screenshot(1, "a"), screenshot(2, "b")))
 
         val state = createViewModel().currentState
@@ -69,9 +71,9 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `episode frames lead the screenshots and keep the yani ones as fallback`() {
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns
             animeDetails(title = "Anime", screenshots = listOf(screenshot(1, "yani")))
-        coEvery { repository.getAnimeEpisodeFrames(ANIME_ID) } returns
+        coEvery { episodeMetadataRepository.getAnimeEpisodeFrames(ANIME_ID) } returns
             AnimeEpisodeFrames(tmdbStillUrls = listOf("tmdb1", "tmdb2"))
 
         val state = createViewModel().currentState
@@ -82,9 +84,9 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `failed episode frames request keeps the yani screenshots`() {
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns
             animeDetails(title = "Anime", screenshots = listOf(screenshot(1, "yani")))
-        coEvery { repository.getAnimeEpisodeFrames(ANIME_ID) } throws IllegalStateException("boom")
+        coEvery { episodeMetadataRepository.getAnimeEpisodeFrames(ANIME_ID) } throws IllegalStateException("boom")
 
         val state = createViewModel().currentState
 
@@ -93,10 +95,10 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `failed load shows the message and retry recovers`() {
-        coEvery { repository.getAnimeDetails(ANIME_ID) } throws IllegalStateException("boom")
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } throws IllegalStateException("boom")
         val vm = createViewModel()
         assertEquals("boom", (vm.currentState.error as UiText.Failure).cause.message)
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns animeDetails(title = "Anime")
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns animeDetails(title = "Anime")
 
         vm.setEvent(Event.RetrySelected)
 
@@ -106,7 +108,7 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `selected screenshot opens the gallery of all full urls`() {
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns animeDetails(
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns animeDetails(
             screenshots = listOf(screenshot(1, "full1"), screenshot(2, "small2"), screenshot(3, "full3")),
         )
         val vm = createViewModel()
@@ -130,7 +132,7 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `unknown index is ignored`() {
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns animeDetails(screenshots = listOf(screenshot(1, "a")))
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns animeDetails(screenshots = listOf(screenshot(1, "a")))
         val vm = createViewModel()
 
         vm.setEvent(Event.ScreenshotSelected(5))
@@ -140,7 +142,7 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `back leaves the screen`() {
-        coEvery { repository.getAnimeDetails(ANIME_ID) } returns animeDetails()
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns animeDetails()
 
         createViewModel().setEvent(Event.BackSelected)
 

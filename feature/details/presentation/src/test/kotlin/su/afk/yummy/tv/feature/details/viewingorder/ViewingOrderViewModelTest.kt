@@ -21,7 +21,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.AnimeRepository
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
@@ -33,7 +33,7 @@ class ViewingOrderViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
-    private lateinit var repository: AnimeRepository
+    private lateinit var repository: AnimeDetailsRepository
     private val detailsNavigator: IDetailsNavigator = mockk()
 
     @Before
@@ -41,7 +41,7 @@ class ViewingOrderViewModelTest : BaseUnitTest() {
         with(errorHandler) {
             every { parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
         }
-        repository = mockk<AnimeRepository>()
+        repository = mockk<AnimeDetailsRepository>()
         with(detailsNavigator) {
             every { getDetailsDest(any()) } answers { DetailsKey(firstArg()) }
         }

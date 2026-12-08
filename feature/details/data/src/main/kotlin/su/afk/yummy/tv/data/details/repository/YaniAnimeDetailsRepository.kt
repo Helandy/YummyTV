@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.data.details.repository.delegate
+package su.afk.yummy.tv.data.details.repository
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -15,30 +15,34 @@ import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.anime.isFresh
+import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
 import su.afk.yummy.tv.data.details.dto.YaniAnimeDetailsDto
 import su.afk.yummy.tv.data.details.mapper.applyLanguage
 import su.afk.yummy.tv.data.details.mapper.toAnimeDetails
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.repository.getOrCreateInFlight
 import su.afk.yummy.tv.data.details.storage.mapper.toAccountUserRatingEntry
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeDetailsCache
 import su.afk.yummy.tv.data.details.utils.isMinimal
+import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeDetails as toStoredAnimeDetails
 
 private const val ANIME_DETAILS_TTL_MS = 24 * 60 * 60 * 1000L
 private const val MIRROR_MINIMAL_DETAILS_TTL_MS = 10 * 60 * 1000L
 
-internal class AnimeDetailsDelegate(
+@Singleton
+internal class YaniAnimeDetailsRepository @Inject constructor(
     private val api: YaniAnimeApi,
     private val animeStorage: AnimeStorage,
     private val accountStorage: AccountStorage,
     private val settingsStore: YaniAccountSettingsStore,
-    private val detailsScope: CoroutineScope,
-) {
+    @IoApplicationScope private val detailsScope: CoroutineScope,
+) : AnimeDetailsRepository {
     private val detailsInFlight = ConcurrentHashMap<String, Deferred<AnimeDetails>>()
 
-    suspend fun getAnimeDetails(animeId: Int, forceRefresh: Boolean): AnimeDetails = withContext(Dispatchers.IO) {
+    override suspend fun getAnimeDetails(animeId: Int, forceRefresh: Boolean): AnimeDetails = withContext(Dispatchers.IO) {
         val languageCode = settingsStore.currentLanguageCode()
         val stored = animeStorage.getDetails(animeId, languageCode)
         if (!forceRefresh && stored?.isFresh(ANIME_DETAILS_TTL_MS) == true) {
@@ -53,7 +57,7 @@ internal class AnimeDetailsDelegate(
         }
     }
 
-    suspend fun getCachedAnimeDetails(animeId: Int): AnimeDetails? = withContext(Dispatchers.IO) {
+    override suspend fun getCachedAnimeDetails(animeId: Int): AnimeDetails? = withContext(Dispatchers.IO) {
         animeStorage.getDetails(animeId, settingsStore.currentLanguageCode())
             ?.toStoredAnimeDetails()
     }

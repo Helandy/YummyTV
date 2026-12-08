@@ -28,8 +28,11 @@ import su.afk.yummy.tv.data.account.network.YaniAccountApi
 import su.afk.yummy.tv.data.account.storage.mapper.toMigratedProfileEntry
 import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.model.YaniAccount
+import javax.inject.Inject
+import javax.inject.Singleton
 
-internal class AccountSessionsDelegate(
+@Singleton
+internal class AccountSessionsDelegate @Inject constructor(
     private val api: YaniAccountApi,
     private val settingsStore: YaniAccountSettingsStore,
     private val yaniAuthPreferences: YaniAuthPreferences,
