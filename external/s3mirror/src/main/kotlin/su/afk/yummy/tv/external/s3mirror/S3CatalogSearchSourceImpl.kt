@@ -45,6 +45,6 @@ class S3CatalogSearchSourceImpl(
     private companion object {
         const val INDEX_PATH = "catalog/search-index.json"
         const val CACHE_FILE = "search-index.json"
-        const val DEFAULT_REFRESH_TTL_MS = 15 * 60 * 1000L
+        const val DEFAULT_REFRESH_TTL_MS = 6 * 60 * 60 * 1000L
     }
 }

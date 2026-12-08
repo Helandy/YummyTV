@@ -56,7 +56,7 @@ class S3AvailabilitySourceImpl(
         private const val MIRRORS_PATH = "availability/mirrors.json"
         private const val ONGOING_CACHE_FILE = "availability-ongoing.json"
         private const val MIRRORS_CACHE_FILE = "availability-mirrors.json"
-        private const val DEFAULT_REFRESH_TTL_MS = 15 * 60 * 1000L
+        private const val DEFAULT_REFRESH_TTL_MS = 6 * 60 * 60 * 1000L
 
         private val json = Json {
             ignoreUnknownKeys = true

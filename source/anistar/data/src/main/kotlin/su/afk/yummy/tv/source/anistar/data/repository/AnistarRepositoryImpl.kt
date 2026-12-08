@@ -46,6 +46,6 @@ internal class AnistarRepositoryImpl @Inject constructor(
     }
 
     private companion object {
-        const val MIRROR_TTL_MS = 30 * 60 * 1000L
+        const val MIRROR_TTL_MS = 6 * 60 * 60 * 1000L
     }
 }

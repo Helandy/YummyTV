@@ -71,7 +71,7 @@ internal class AvailabilityRepositoryImpl @Inject constructor(
     private fun cacheKey(lookup: AvailabilityLookup): String = lookup.malId?.let { "mal:$it" } ?: "title:${lookup.title}|${lookup.year}"
 
     private companion object {
-        const val TTL_MS = 5 * 60 * 1000L
+        const val TTL_MS = 6 * 60 * 60 * 1000L
         const val ANIMEBESST_SOURCE_ID = "animebesst"
         val EMPTY_ANSWER = AvailabilityAnswer(sources = emptyList(), failedSourceIds = emptySet())
     }
