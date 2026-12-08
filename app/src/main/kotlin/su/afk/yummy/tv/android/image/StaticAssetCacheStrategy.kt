@@ -31,6 +31,11 @@ internal class StaticAssetCacheStrategy(
         networkRequest: NetworkRequest,
         options: Options,
     ): CacheStrategy.ReadResult {
+        // Ошибки (например 404 с Cache-Control: max-age=31536000 от static.yani.tv) не должны отдаваться из кэша:
+        // иначе при общем diskCacheKey постер из фолбэк-цепочки сразу получает тот же кэшированный 404 без похода в S3.
+        if (cacheResponse.code !in 200..299) {
+            return CacheStrategy.ReadResult(networkRequest)
+        }
         val age = nowMillis() - cacheResponse.responseMillis
         // Постер yani с id не меняется (новый постер получает новый id): скачанный лежит в кэше без срока годности.
         // Иначе по истечении срока Coil шёл бы за ним в сеть, а при недоступном CDN постер пропадал бы, хотя файл есть.
@@ -50,6 +55,7 @@ internal class StaticAssetCacheStrategy(
         networkResponse: NetworkResponse,
         options: Options,
     ): CacheStrategy.WriteResult {
+        if (networkResponse.code !in 200..299) return CacheStrategy.WriteResult.DISABLED
         val result = delegate.write(cacheResponse, networkRequest, networkResponse, options)
         val response = result.response ?: return result
         val body = response.body ?: return result

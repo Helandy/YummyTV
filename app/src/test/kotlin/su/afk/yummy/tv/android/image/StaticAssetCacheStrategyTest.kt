@@ -87,8 +87,9 @@ class StaticAssetCacheStrategyTest : BaseUnitTest() {
     }
 
     @Test
-    fun `не 200 уходит в стратегию по умолчанию`() = runTest {
-        assertSame(delegated, read(cached(404, "image/jpeg", ageDays = 1)))
+    fun `не 200 из кэша игнорируется и уходит в сеть`() = runTest {
+        val request = NetworkRequest("https://cdn.io/p.jpg")
+        assertSame(request, strategy.read(cached(404, "image/jpeg", ageDays = 1), request, options).request)
     }
 
     @Test
@@ -104,7 +105,15 @@ class StaticAssetCacheStrategyTest : BaseUnitTest() {
     }
 
     @Test
-    fun `битый ответ постера всё равно уходит в стратегию по умолчанию`() = runTest {
-        assertSame(delegated, read(cached(404, "image/avif", ageDays = 400), "https://static.yani.tv/posters/mega/1.avif"))
+    fun `битый ответ постера не отдаётся из кэша и уходит в сеть`() = runTest {
+        val request = NetworkRequest("https://static.yani.tv/posters/mega/1.avif")
+        assertSame(request, strategy.read(cached(404, "image/avif", ageDays = 400), request, options).request)
+    }
+
+    @Test
+    fun `404 ответ не записывается в дисковый кэш`() = runTest {
+        val networkResponse = cached(404, "text/html", ageDays = 0)
+        val result = strategy.write(null, NetworkRequest("https://static.yani.tv/posters/mega/1.jpg"), networkResponse, options)
+        assertSame(CacheStrategy.WriteResult.DISABLED, result)
     }
 }
