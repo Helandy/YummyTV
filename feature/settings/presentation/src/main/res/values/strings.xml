@@ -197,6 +197,8 @@
     <string name="settings_yani_application_token_hint">A public token is used by default. Add your own public token from https://ru.yummyani.me/dev/applications to override it.\nRequired for authorizing the app: the token is sent in the X-Application header.</string>
     <string name="settings_yani_application_token_reset">Reset token</string>
     <string name="settings_yani_application_token_reset_hint">Go back to the built-in public token</string>
+    <string name="settings_yani_passkey_auth_label">Show passkey sign-in</string>
+    <string name="settings_yani_passkey_auth_hint">Currently the API does not allow third-party apps to sign in this way.</string>
     <string name="settings_version_label">Version</string>
     <string name="settings_session_storage_label">Session storage</string>
     <string name="settings_session_storage_fallback">Fallback (Keystore unavailable)</string>

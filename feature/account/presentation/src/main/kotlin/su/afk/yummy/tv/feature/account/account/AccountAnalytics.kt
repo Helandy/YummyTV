@@ -46,6 +46,27 @@ internal class AccountAnalytics @Inject constructor(
     }
 
     /**
+     * Пользователь нажал вход по ключу доступа (passkey).
+     */
+    fun eventPasskeyLoginSelected() {
+        tracker.track(EVENT_PASSKEY_LOGIN_SELECTED)
+    }
+
+    /**
+     * Пользователь успешно авторизовался по ключу доступа (passkey).
+     */
+    fun eventPasskeyLoginSuccess() {
+        tracker.track(EVENT_PASSKEY_LOGIN_SUCCESS)
+    }
+
+    /**
+     * Вход по ключу доступа (passkey) завершился ошибкой.
+     */
+    fun eventPasskeyLoginFailure() {
+        tracker.track(EVENT_PASSKEY_LOGIN_FAILURE)
+    }
+
+    /**
      * Для авторизации пользователя потребовалась капча.
      *
      * Параметры: rejected.
@@ -137,6 +158,9 @@ internal class AccountAnalytics @Inject constructor(
         const val EVENT_LOGIN_SELECTED = "account_login_selected"
         const val EVENT_LOGIN_SUCCESS = "account_login_success"
         const val EVENT_LOGIN_FAILURE = "account_login_failure"
+        const val EVENT_PASSKEY_LOGIN_SELECTED = "account_passkey_login_selected"
+        const val EVENT_PASSKEY_LOGIN_SUCCESS = "account_passkey_login_success"
+        const val EVENT_PASSKEY_LOGIN_FAILURE = "account_passkey_login_failure"
         const val EVENT_LOGIN_CAPTCHA_REQUIRED = "account_login_captcha_required"
         const val EVENT_LOGOUT_SELECTED = "account_logout_selected"
         const val EVENT_REFRESH_PROFILE_SELECTED = "account_refresh_profile_selected"

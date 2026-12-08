@@ -6,6 +6,8 @@ import su.afk.yummy.tv.domain.account.model.ProfileUpdate
 import su.afk.yummy.tv.domain.account.usecase.ChangePasswordUseCase
 import su.afk.yummy.tv.domain.account.usecase.DeleteProfileImageUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetEditableProfileUseCase
+import su.afk.yummy.tv.domain.account.usecase.GetPasskeyCreationOptionsUseCase
+import su.afk.yummy.tv.domain.account.usecase.RegisterPasskeyUseCase
 import su.afk.yummy.tv.domain.account.usecase.UnlinkAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.UpdateProfileUseCase
 import su.afk.yummy.tv.domain.account.usecase.UploadProfileImageUseCase
@@ -17,6 +19,8 @@ class ProfileEditHandler @Inject constructor(
     private val uploadImage: UploadProfileImageUseCase,
     private val deleteImage: DeleteProfileImageUseCase,
     private val changePasswordUseCase: ChangePasswordUseCase,
+    private val getPasskeyCreationOptionsUseCase: GetPasskeyCreationOptionsUseCase,
+    private val registerPasskeyUseCase: RegisterPasskeyUseCase,
     private val unlinkAccountUseCase: UnlinkAccountUseCase,
 ) {
     suspend fun load() = getProfile()
@@ -25,6 +29,10 @@ class ProfileEditHandler @Inject constructor(
     suspend fun delete(kind: ProfileImageKind) = deleteImage(kind)
     suspend fun changePassword(oldPassword: String, newPassword: String) =
         changePasswordUseCase(oldPassword, newPassword)
+
+    suspend fun getPasskeyCreationOptions() = getPasskeyCreationOptionsUseCase()
+    suspend fun registerPasskey(registrationResponseJson: String) =
+        registerPasskeyUseCase(registrationResponseJson)
 
     suspend fun unlinkAccount(provider: LinkedAccountProvider) = unlinkAccountUseCase(provider)
 }

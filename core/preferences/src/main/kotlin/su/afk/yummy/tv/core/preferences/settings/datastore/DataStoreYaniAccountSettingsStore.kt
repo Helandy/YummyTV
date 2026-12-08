@@ -15,6 +15,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAppl
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAvatarUrlKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniContentLanguageKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniNicknameKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniPasskeyAuthVisibleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniTokenRefreshAtKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniUnreadNotificationsCountKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniUserIdKey
@@ -55,6 +56,9 @@ internal class DataStoreYaniAccountSettingsStore @Inject constructor(
         YaniContentLanguage.fromPreferenceValue(prefs[yaniContentLanguageKey])
             ?: store.resolveSystemContentLanguage()
     }
+
+    override val yaniPasskeyAuthVisible: Flow<Boolean> =
+        store.boolean(yaniPasskeyAuthVisibleKey, default = false)
 
     override val hiddenRecommendationIds: Flow<Set<Int>> = combine(store.data, yaniUserId) { prefs, ownerId ->
         prefs[hiddenRecommendationIdsKey.forAccountOwner(ownerId)].orEmpty().mapNotNull(String::toIntOrNull).toSet()
@@ -129,6 +133,9 @@ internal class DataStoreYaniAccountSettingsStore @Inject constructor(
 
     override suspend fun setYaniContentLanguage(language: YaniContentLanguage) =
         store.setEnum(yaniContentLanguageKey, language)
+
+    override suspend fun setYaniPasskeyAuthVisible(visible: Boolean) =
+        store.setBoolean(yaniPasskeyAuthVisibleKey, visible)
 
     override suspend fun ensureYaniContentLanguageInitialized() {
         store.edit { prefs ->

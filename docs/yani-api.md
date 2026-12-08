@@ -15,7 +15,8 @@
 - таймауты: соединение 20 с, запрос 40 с, сокет 40 с;
 - `expectSuccess = true`: любой не-2xx ответ бросает `ResponseException`, чтобы 401/5xx не
   декодировались в «пустой успех» DTO с дефолтами и не затирали кэш. Запросы, которые сами разбирают
-  статус и тело ошибки (`login`, `register`, `requestPasswordReset`), отключают
+  статус и тело ошибки (`login`, `register`, `requestPasswordReset`, ручки `/profile/passkeys/*`),
+  отключают
   проверку точечно: `expectSuccess = false`;
 - `HttpRequestRetry`: два повтора, пауза `500 мс × номер повтора`, только для `GET` (на 5xx и
   исключения, кроме `CancellationException`, `ClientRequestException` (4xx) и
@@ -66,11 +67,11 @@ coerceInputValues = true
 `YaniAccountApi.markWatched` → тело `YaniPutVideoBodyDto(time, duration, times)`, ответ
 `YaniBooleanResponseDto`.
 
-| Поле       | Тип        | Что отправляет клиент                                              |
-|------------|------------|--------------------------------------------------------------------|
-| `time`     | `Int`      | Позиция в секундах, зажата в `[0, duration − 10]`                  |
-| `duration` | `Int`      | Длина серии в секундах                                             |
-| `times`    | `List<Int>`| Секунды, которые ещё не были отправлены (дельта), по умолчанию пусто |
+| Поле       | Тип         | Что отправляет клиент                                                |
+|------------|-------------|----------------------------------------------------------------------|
+| `time`     | `Int`       | Позиция в секундах, зажата в `[0, duration − 10]`                    |
+| `duration` | `Int`       | Длина серии в секундах                                               |
+| `times`    | `List<Int>` | Секунды, которые ещё не были отправлены (дельта), по умолчанию пусто |
 
 Реализация — `PlayerProgressHandler`. Комментарии в коде:
 
@@ -81,8 +82,8 @@ coerceInputValues = true
 - `REMOTE_PROGRESS_SYNC_INTERVAL_MS = 10_000`; плановая отправка не встаёт в очередь за идущей
   (`syncMutex.tryLock()`), финальная (`force`) дожидается замка;
 - секунда считается отправленной только при `accepted == true`;
-- отправка форсируется один раз при достижении «просмотрено»
-  (`completionAttemptedVideoIds`), после успеха повторы прекращаются (`completedRemoteVideoIds`).
+- отправка форсируется один раз при достижении «просмотрено» (`completionAttemptedVideoIds`), после
+  успеха повторы прекращаются (`completedRemoteVideoIds`).
 
 Другие методы того же API: `POST /video` (`syncWatched`, список `YaniPostVideoItemDto`) и
 `DELETE /video` (`removeWatched`, список id).
@@ -95,16 +96,16 @@ coerceInputValues = true
 записи прогресса на сервере, в том числе массовой выгрузки `POST /video` после входа, а не время
 реального просмотра.
 
-| Поле          | Тип       | Что это                                                     |
-|---------------|-----------|-------------------------------------------------------------|
-| `anime_id`    | `Int`     | Тайтл                                                       |
-| `title`, `description`, `anime_url` | `String` | Карточка тайтла                        |
-| `poster`      | объект    | Как в ленте, ссылки протокол-относительные (`//static…`)    |
-| `ep_title`    | `String`  | Номер серии строкой                                         |
-| `end_time`    | `Int`     | Прогресс пользователя: где остановился, секунды             |
-| `duration`    | `Int`     | Длина серии, секунды                                        |
-| `date`        | `Long`    | Время просмотра, unix-секунды                               |
-| `screenshot`  | объект?   | `sizes.small/full`, чаще `null`                             |
+| Поле                                | Тип      | Что это                                                  |
+|-------------------------------------|----------|----------------------------------------------------------|
+| `anime_id`                          | `Int`    | Тайтл                                                    |
+| `title`, `description`, `anime_url` | `String` | Карточка тайтла                                          |
+| `poster`                            | объект   | Как в ленте, ссылки протокол-относительные (`//static…`) |
+| `ep_title`                          | `String` | Номер серии строкой                                      |
+| `end_time`                          | `Int`    | Прогресс пользователя: где остановился, секунды          |
+| `duration`                          | `Int`    | Длина серии, секунды                                     |
+| `date`                              | `Long`   | Время просмотра, unix-секунды                            |
+| `screenshot`                        | объект?  | `sizes.small/full`, чаще `null`                          |
 
 Чего нет: `video_id`, `iframe_url`, плеера и озвучки — видео подбирается при запуске через
 `/anime/{id}/videos`. В ответ попадают и досмотренные серии, и «открыл и закрыл» (`end_time: 2`).
@@ -124,26 +125,26 @@ notifications { tg, vk }                // Boolean
 
 Чтение (`GET /profile`) использует другие имена и типы:
 
-| Что                     | Запись (`YaniProfileUpdateBodyDto`)                    | Чтение (`YaniProfileDto`)                                         |
-|-------------------------|--------------------------------------------------------|-------------------------------------------------------------------|
-| Приватность соцсетей    | `hide.shiki/tg/vk/discord`                             | `privacy.shiki_public/tg_public/vk_public/discord_public`         |
-| Уведомления             | `notifications.tg`, `notifications.vk`                 | `notifications.telegram`, `notifications.vk` (`YaniProfileNotificationSettingsDto`) |
-| Дата рождения           | `bdate: String`                                        | `bdate: Long?` (epoch-секунды)                                    |
+| Что                  | Запись (`YaniProfileUpdateBodyDto`)    | Чтение (`YaniProfileDto`)                                                           |
+|----------------------|----------------------------------------|-------------------------------------------------------------------------------------|
+| Приватность соцсетей | `hide.shiki/tg/vk/discord`             | `privacy.shiki_public/tg_public/vk_public/discord_public`                           |
+| Уведомления          | `notifications.tg`, `notifications.vk` | `notifications.telegram`, `notifications.vk` (`YaniProfileNotificationSettingsDto`) |
+| Дата рождения        | `bdate: String`                        | `bdate: Long?` (epoch-секунды)                                                      |
 
 `YaniProfileSettingsRepository.updateProfile` пишет `hide.* = !update.show*`, а читает
 `privacy.*_public` как `show*` (`YaniSocialMapper`): то есть `hide` — инвертированное «показывать».
 После записи профиль перечитывается отдельным `GET` (`accountRepository.refreshProfile()`).
 
 Аватар и баннер: `uploadAvatar`, `uploadBanner`, `deleteAvatar`, `deleteBanner` по `userId`,
-отдельно от `PATCH`.
+отдельно от `PATCH`. Ключи доступа (`/profile/passkeys/*`) — в [passkey-auth.md](passkey-auth.md).
 
 ## Списки и расписание
 
 ### Сезон
 
 `YaniUserAnimeDto.season: JsonElement?`. KDoc: 1 — зима, 2 — весна, 3 — лето, 4 — осень, 0 —
-неизвестен; тип сырой, потому что у yani он местами плавает между числом и слагом
-(`winter`/`spring`/`summer`/`fall`), а несовпадение типа уронило бы разбор всего списка; разбирается
+неизвестен; тип сырой, потому что у yani он местами плавает между числом и слагом (`winter`/
+`spring`/`summer`/`fall`), а несовпадение типа уронило бы разбор всего списка; разбирается
 вручную в `toAnimeSeason`.
 
 `AnimeSeason` (`core/model`): `WINTER("winter")`, `SPRING`, `SUMMER`, `FALL("fall")`;

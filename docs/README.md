@@ -69,6 +69,8 @@
   переустановки через Block Store.
 - [password-manager-autofill.md](password-manager-autofill.md) — сохранение пароля в менеджере
   паролей.
+- [passkey-auth.md](passkey-auth.md) — вход и создание ключей доступа (Passkey / WebAuthn) через
+  Credential Manager, особенности контракта yani и `assetlinks.json`.
 - [subscriptions.md](subscriptions.md) — подписки на озвучку: контракт yani API, ключи, два экрана.
 - [anime-list-transfer.md](anime-list-transfer.md) — импорт и экспорт списка аниме (Shikimori /
   MyAnimeList): форматы XML и JSON, пакетный поиск ID, троттлинг мутаций.

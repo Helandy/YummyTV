@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.core.preferences.api
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import su.afk.yummy.tv.core.model.settings.YaniApplicationTokenState
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 
@@ -16,6 +17,9 @@ interface YaniAccountSettingsStore {
     val yaniTokenRefreshAt: Flow<Long>
     val yaniUnreadNotificationsCount: Flow<Int>
     val yaniContentLanguage: Flow<YaniContentLanguage>
+
+    /** Показывать ли в UI вход и создание ключа доступа (Passkey); выключено по умолчанию. */
+    val yaniPasskeyAuthVisible: Flow<Boolean> get() = flowOf(false)
 
     /** Тайтлы, которые пользователь попросил больше не рекомендовать. */
     val hiddenRecommendationIds: Flow<Set<Int>>
@@ -35,5 +39,6 @@ interface YaniAccountSettingsStore {
     suspend fun clearUserAccountSettings(userId: Int) {}
     suspend fun setYaniUnreadNotificationsCount(count: Int)
     suspend fun setYaniContentLanguage(language: YaniContentLanguage)
+    suspend fun setYaniPasskeyAuthVisible(visible: Boolean) {}
     suspend fun ensureYaniContentLanguageInitialized()
 }

@@ -3,15 +3,18 @@ package su.afk.yummy.tv.feature.account.mobile.chooser.view
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.mobile.account.utils.launchPasskeyLoginFlow
 import su.afk.yummy.tv.feature.account.mobile.view.auth.AccountMobileLoginCard
+import su.afk.yummy.tv.feature.account.presentation.R
 
 @Composable
 internal fun MobileAccountAddForm(
@@ -23,10 +26,11 @@ internal fun MobileAccountAddForm(
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val captchaHint = stringResource(R.string.account_captcha_required_toast)
     LaunchedEffect(effect) {
-        effect.collect {
-            when (it) {
+        effect.collect { effectItem ->
+            when (effectItem) {
                 AccountState.Effect.HideKeyboard -> {
                     keyboard?.hide()
                     focus.clearFocus()
@@ -34,6 +38,16 @@ internal fun MobileAccountAddForm(
 
                 AccountState.Effect.ShowCaptchaHint -> Toast.makeText(context, captchaHint, Toast.LENGTH_SHORT).show()
                 AccountState.Effect.DiscardAutofill -> autofill?.cancel()
+                is AccountState.Effect.LaunchPasskeyLogin -> {
+                    scope.launch {
+                        launchPasskeyLoginFlow(
+                            context = context,
+                            challengeId = effectItem.challengeId,
+                            requestJson = effectItem.requestJson,
+                            onEvent = onEvent,
+                        )
+                    }
+                }
             }
         }
     }

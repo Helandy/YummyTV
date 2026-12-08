@@ -54,6 +54,13 @@ import su.afk.yummy.tv.data.account.dto.lists.YaniUserListResponseDto
 import su.afk.yummy.tv.data.account.dto.notifications.YaniNotificationAnimeResponseDto
 import su.afk.yummy.tv.data.account.dto.notifications.YaniNotificationCountsResponseDto
 import su.afk.yummy.tv.data.account.dto.notifications.YaniNotificationsResponseDto
+import su.afk.yummy.tv.data.account.dto.passkey.YaniCreatePasskeyBodyDto
+import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyAuthBodyDto
+import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyAuthResponseDto
+import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyChallengeDto
+import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyChallengeResponseDto
+import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyGenDto
+import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyGenResponseDto
 import su.afk.yummy.tv.data.account.dto.profile.YaniOnlineBodyDto
 import su.afk.yummy.tv.data.account.dto.profile.YaniProfileDto
 import su.afk.yummy.tv.data.account.dto.profile.YaniProfileResponseDto
@@ -128,6 +135,86 @@ class YaniAccountApi(
         }
 
         return response.body<YaniLoginResponseDto>().response.token
+    }
+
+    suspend fun getPasskeyCreationParams(): YaniPasskeyGenDto {
+        analyticsTracker.log(TAG) { "GET /profile/passkeys/gen" }
+        val response = clientProvider.get().get("$YANI_BASE_URL/profile/passkeys/gen") {
+            expectSuccess = false
+        }
+        analyticsTracker.log(TAG) { "GET /profile/passkeys/gen status=${response.status.value}" }
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not generate passkey options" } },
+                code = error.errorCode,
+            )
+        }
+        return response.body<YaniPasskeyGenResponseDto>().response
+    }
+
+    suspend fun registerPasskey(body: YaniCreatePasskeyBodyDto) {
+        analyticsTracker.log(TAG) { "POST /profile/passkeys" }
+        val response = clientProvider.get().post("$YANI_BASE_URL/profile/passkeys") {
+            expectSuccess = false
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        analyticsTracker.log(TAG) { "POST /profile/passkeys status=${response.status.value}" }
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not save passkey" } },
+                code = error.errorCode,
+            )
+        }
+    }
+
+    suspend fun getPasskeyChallenge(): YaniPasskeyChallengeDto {
+        analyticsTracker.log(TAG) { "GET /profile/passkeys/challenge" }
+        val response = clientProvider.get().get("$YANI_BASE_URL/profile/passkeys/challenge") {
+            expectSuccess = false
+        }
+        analyticsTracker.log(TAG) { "GET /profile/passkeys/challenge status=${response.status.value}" }
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not request passkey challenge" } },
+                code = error.errorCode,
+            )
+        }
+        return response.body<YaniPasskeyChallengeResponseDto>().response
+    }
+
+    suspend fun loginWithPasskey(body: YaniPasskeyAuthBodyDto): String {
+        val response = try {
+            analyticsTracker.log(TAG) { "POST /profile/passkeys/auth" }
+            clientProvider.get().post("$YANI_BASE_URL/profile/passkeys/auth") {
+                expectSuccess = false
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            }
+        } catch (e: ClientRequestException) {
+            analyticsTracker.log(TAG) { "POST /profile/passkeys/auth failed status=${e.response.status.value}" }
+            if (e.response.status.value == CAPTCHA_ERROR_CODE) throw YaniCaptchaRequiredException()
+            throw e
+        }
+        analyticsTracker.log(TAG) { "POST /profile/passkeys/auth status=${response.status.value}" }
+
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            if (error.isCaptchaRequired(response.status)) throw YaniCaptchaRequiredException()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not sign in with passkey" } },
+                code = error.errorCode,
+            )
+        }
+
+        val result = response.body<YaniPasskeyAuthResponseDto>().response
+        if (!result.success || result.token.isBlank()) {
+            throw YaniAccountException("Could not sign in with passkey")
+        }
+        return result.token
     }
 
     suspend fun register(body: YaniRegistrationBodyDto) {

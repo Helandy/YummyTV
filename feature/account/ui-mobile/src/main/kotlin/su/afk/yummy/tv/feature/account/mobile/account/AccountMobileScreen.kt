@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -25,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.OfflineBanner
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
@@ -52,6 +53,7 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.mobile.account.utils.launchPasskeyLoginFlow
 import su.afk.yummy.tv.feature.account.mobile.account.view.AccountMobileHeader
 import su.afk.yummy.tv.feature.account.mobile.account.view.AccountMobileLogoutConfirmDialog
 import su.afk.yummy.tv.feature.account.mobile.account.view.AccountMobileLogoutProgressDialog
@@ -98,6 +100,7 @@ fun AccountMobileScreen(
     val focusManager = LocalFocusManager.current
     val autofillManager = LocalAutofillManager.current
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val captchaHint = stringResource(R.string.account_captcha_required_toast)
     LaunchedEffect(Unit) { onEvent(AccountState.Event.ScreenShown) }
 
@@ -110,6 +113,16 @@ fun AccountMobileScreen(
 
             AccountState.Effect.ShowCaptchaHint -> Toast.makeText(context, captchaHint, Toast.LENGTH_SHORT).show()
             AccountState.Effect.DiscardAutofill -> autofillManager?.cancel()
+            is AccountState.Effect.LaunchPasskeyLogin -> {
+                scope.launch {
+                    launchPasskeyLoginFlow(
+                        context = context,
+                        challengeId = effectItem.challengeId,
+                        requestJson = effectItem.requestJson,
+                        onEvent = onEvent,
+                    )
+                }
+            }
         }
     }
 

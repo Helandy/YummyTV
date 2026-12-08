@@ -194,6 +194,8 @@
     <string name="settings_yani_application_token_hint">За замовчуванням використовується публічний токен. Вкажіть свій публічний токен із https://ru.yummyani.me/dev/applications, щоб замінити його.\nВін потрібен для авторизації застосунку та надсилається в заголовку X-Application.</string>
     <string name="settings_yani_application_token_reset">Скинути токен</string>
     <string name="settings_yani_application_token_reset_hint">Повернутися до вбудованого публічного токена</string>
+    <string name="settings_yani_passkey_auth_label">Показувати вхід за ключем</string>
+    <string name="settings_yani_passkey_auth_hint">Наразі API не дозволяє стороннім застосункам авторизуватися таким чином.</string>
     <string name="settings_version_label">Версія</string>
     <string name="settings_session_storage_label">Сховище сесії</string>
     <string name="settings_session_storage_fallback">Запасне (Keystore недоступний)</string>

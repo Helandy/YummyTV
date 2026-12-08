@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.account.account.handler
 
 import su.afk.yummy.tv.feature.account.account.AccountState
+import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.utils.AccountLoginCredentials
 import javax.inject.Inject
 
@@ -53,6 +54,15 @@ internal class AccountSessionHandler @Inject constructor(
         captchaResponse: String?,
     ): AccountLoginResult =
         authHandler.login(credentials, captchaResponse)
+
+    suspend fun preparePasskeyLogin(): PasskeyLoginPrepareResult =
+        authHandler.preparePasskeyLogin()
+
+    suspend fun loginWithPasskey(
+        challengeId: Long,
+        authenticationResponseJson: String,
+    ): AccountLoginResult =
+        authHandler.loginWithPasskey(challengeId, authenticationResponseJson)
 
     suspend fun logout(): Boolean =
         authHandler.logout().also { success ->

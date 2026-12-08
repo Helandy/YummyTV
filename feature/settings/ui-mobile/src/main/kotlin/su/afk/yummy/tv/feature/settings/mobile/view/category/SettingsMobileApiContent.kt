@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -24,8 +25,8 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.utils.addUrlLinks
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileToggleRow
 import su.afk.yummy.tv.feature.settings.presentation.R
-import su.afk.yummy.tv.feature.settings.common.utils.label
 
 @Composable
 internal fun SettingsMobileApiContent(
@@ -69,6 +70,15 @@ internal fun SettingsMobileApiContent(
                     Text(stringResource(R.string.settings_yani_application_token_reset))
                 }
             }
+        }
+        SettingsMobileSection {
+            SettingsMobileToggleRow(
+                label = stringResource(R.string.settings_yani_passkey_auth_label),
+                hint = stringResource(R.string.settings_yani_passkey_auth_hint),
+                enabled = state.yaniPasskeyAuthVisible,
+                onClick = { onEvent(SettingsState.Event.YaniPasskeyAuthVisibleToggled) },
+                modifier = Modifier.testTag("settings_api_passkey_auth_toggle"),
+            )
         }
     }
 }

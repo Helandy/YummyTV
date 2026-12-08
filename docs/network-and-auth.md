@@ -2,7 +2,8 @@
 
 Как приложение ходит в сеть, где лежит токен и что происходит при отказе Keystore. Контракт самого
 API — [yani-api.md](yani-api.md). Вход через
-телефон — [local-auth-session-transfer.md](local-auth-session-transfer.md), восстановление после
+телефон — [local-auth-session-transfer.md](local-auth-session-transfer.md), вход по Passkey —
+[passkey-auth.md](passkey-auth.md), восстановление после
 переустановки — [block-store-session-restore.md](block-store-session-restore.md).
 
 ## Клиенты

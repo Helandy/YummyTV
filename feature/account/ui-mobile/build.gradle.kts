@@ -25,6 +25,8 @@ dependencies {
 
     implementation(libs.androidx.paging.compose)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.playServicesAuth)
     implementation(libs.coil.compose)
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.material.icons.extended)

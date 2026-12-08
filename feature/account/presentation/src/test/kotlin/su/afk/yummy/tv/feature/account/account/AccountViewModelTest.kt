@@ -9,7 +9,6 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +25,7 @@ import su.afk.yummy.tv.core.testing.collectEmissions
 import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.model.LocalAuthError
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
+import su.afk.yummy.tv.domain.account.model.PasskeyLoginRequest
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.domain.account.model.YaniAccount
@@ -42,6 +42,8 @@ import su.afk.yummy.tv.feature.account.account.handler.AccountLoginResult
 import su.afk.yummy.tv.feature.account.account.handler.AccountRefreshResult
 import su.afk.yummy.tv.feature.account.account.handler.AccountSessionHandler
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
+import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
+import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthAnalytics
 import su.afk.yummy.tv.feature.faq.IFaqNavigator
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
@@ -387,6 +389,59 @@ class AccountViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.BackSelected)
 
         verify(exactly = 1) { nav.back() }
+    }
+
+    @Test
+    fun `passkey login launches Credential Manager effect and completes sign-in`() = runTest {
+        session.value = AccountSession(isAuthorized = false, userId = 0)
+        val loginRequest = PasskeyLoginRequest(challengeId = 77L, requestJson = """{"challenge":"abc"}""")
+        coEvery { sessionHandler.preparePasskeyLogin() } returns PasskeyLoginPrepareResult.Ready(loginRequest)
+        coEvery {
+            sessionHandler.loginWithPasskey(77L, """{"id":"cred-1"}""")
+        } returns AccountLoginResult.Success(YaniAccount(id = USER_ID, nickname = "sandy", avatarUrl = "ava"))
+
+        val vm = createViewModel()
+        val effects = collectEmissions(vm.effect)
+
+        vm.setEvent(Event.PasskeyLoginSelected)
+
+        assertTrue(vm.currentState.isPasskeyLoading)
+        assertEquals(
+            listOf<Effect>(
+                Effect.HideKeyboard,
+                Effect.LaunchPasskeyLogin(challengeId = 77L, requestJson = """{"challenge":"abc"}"""),
+            ),
+            effects,
+        )
+
+        vm.setEvent(Event.PasskeyCredentialReceived(challengeId = 77L, authenticationResponseJson = """{"id":"cred-1"}"""))
+
+        assertFalse(vm.currentState.isPasskeyLoading)
+        assertTrue(vm.currentState.isSignedIn)
+        assertTrue(vm.currentState.signInCompleted)
+        assertEquals(USER_ID, vm.currentState.userId)
+        verify(exactly = 1) { analytics.eventPasskeyLoginSuccess() }
+    }
+
+    @Test
+    fun `passkey login cancellation clears busy state silently while client error sets specific ui error`() = runTest {
+        session.value = AccountSession(isAuthorized = false, userId = 0)
+        coEvery {
+            sessionHandler.preparePasskeyLogin()
+        } returns PasskeyLoginPrepareResult.Ready(PasskeyLoginRequest(1L, "{}"))
+        val vm = createViewModel()
+
+        vm.setEvent(Event.PasskeyLoginSelected)
+        vm.setEvent(Event.PasskeyLoginCancelled)
+
+        assertFalse(vm.currentState.isPasskeyLoading)
+        assertNull(vm.currentState.error)
+
+        vm.setEvent(Event.PasskeyLoginSelected)
+        vm.setEvent(Event.PasskeyLoginClientFailed(PasskeyClientError.ORIGIN_NOT_VERIFIED))
+
+        assertFalse(vm.currentState.isPasskeyLoading)
+        assertEquals(AccountUiError.PASSKEY_ORIGIN_NOT_VERIFIED, vm.currentState.error)
     }
 
     private companion object {

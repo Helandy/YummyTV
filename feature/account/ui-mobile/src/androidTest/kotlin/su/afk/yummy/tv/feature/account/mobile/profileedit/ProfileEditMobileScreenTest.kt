@@ -123,6 +123,27 @@ class ProfileEditMobileScreenTest {
     }
 
     @Test
+    fun createPasskeyButtonHiddenByDefault() {
+        setScreen(loaded())
+
+        composeRule
+            .onNodeWithText(string(R.string.profile_passkeys_create))
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun createPasskeyButtonSendsCreatePasskeySelectedWhenEnabled() {
+        setScreen(loaded { copy(showPasskeyAuth = true) })
+
+        scrollToText(string(R.string.profile_passkeys_create))
+        composeRule
+            .onNode(hasText(string(R.string.profile_passkeys_create)) and hasClickAction())
+            .performClick()
+
+        assertTrue(ProfileEditState.Event.CreatePasskeySelected in events)
+    }
+
+    @Test
     fun passwordValidationErrorIsShown() {
         setScreen(loaded { copy(passwordValidationError = true) })
 

@@ -8,6 +8,7 @@ import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
+import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.utils.YANI_HCAPTCHA_SITE_KEY
 
 class AccountState {
@@ -23,6 +24,9 @@ class AccountState {
         val login: String = "",
         val password: String = "",
         val isLoading: Boolean = false,
+        val isPasskeyLoading: Boolean = false,
+        /** Показывать кнопку входа по ключу доступа (настройка Настройки → API; по умолчанию выключена). */
+        val showPasskeyAuth: Boolean = false,
         val signInCompleted: Boolean = false,
         val isLogoutInProgress: Boolean = false,
         val selectedTab: AccountTab = AccountTab.STATS,
@@ -62,6 +66,21 @@ class AccountState {
 
         /** Пользователь отправил форму входа. */
         data object LoginSelected : Event
+
+        /** Пользователь нажал вход по ключу доступа (passkey). */
+        data object PasskeyLoginSelected : Event
+
+        /** Системный менеджер ключей вернул подписанный ответ для завершения входа. */
+        data class PasskeyCredentialReceived(
+            val challengeId: Long,
+            val authenticationResponseJson: String,
+        ) : Event
+
+        /** Пользователь закрыл системное окно выбора passkey без входа. */
+        data object PasskeyLoginCancelled : Event
+
+        /** Системный менеджер ключей завершился ошибкой до отправки подписи на сервер. */
+        data class PasskeyLoginClientFailed(val error: PasskeyClientError) : Event
 
         /** Пользователь успешно решил капчу и передал токен проверки. */
         data class CaptchaSolved(val token: String) : Event
@@ -119,5 +138,11 @@ class AccountState {
 
         /** Попытка не удалась — сбросить введённые данные, чтобы менеджер паролей не предложил их сохранить. */
         data object DiscardAutofill : Effect
+
+        /** Открыть системное окно Android Credential Manager для выбора и проверки passkey. */
+        data class LaunchPasskeyLogin(
+            val challengeId: Long,
+            val requestJson: String,
+        ) : Effect
     }
 }

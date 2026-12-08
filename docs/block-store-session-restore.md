@@ -42,13 +42,13 @@ Backup-правила не меняются. Block Store не синхрониз
 Одна запись с ключом `yani_refresh_token`, `setShouldBackupToCloud(true)`. Токен пишется при каждом
 изменении: сервер может ротировать его на refresh.
 
-| Когда                                            | Что делаем                 | Где                                              |
-|--------------------------------------------------|----------------------------|--------------------------------------------------|
-| Вход (пароль, QR/NSD, подтверждение регистрации) | `save(token)` после успеха | `YaniAccountRepository.signInWithTokenInternal`  |
-| Обновление токена                                | `save(token)`              | `YaniAccountRepository.refreshToken`             |
-| Смена пароля                                     | `save(token)`              | `YaniProfileSettingsRepository.changePassword`   |
-| Явный выход                                      | `clear()`                  | `YaniAccountRepository.logout`                   |
-| Старт главного экрана без сессии                 | `restore()` → вход         | `MainViewModel` → `RestoreAccountSessionUseCase` |
+| Когда                                                     | Что делаем                 | Где                                              |
+|-----------------------------------------------------------|----------------------------|--------------------------------------------------|
+| Вход (пароль, Passkey, QR/NSD, подтверждение регистрации) | `save(token)` после успеха | `YaniAccountRepository.signInWithTokenInternal`  |
+| Обновление токена                                         | `save(token)`              | `YaniAccountRepository.refreshToken`             |
+| Смена пароля                                              | `save(token)`              | `YaniProfileSettingsRepository.changePassword`   |
+| Явный выход                                               | `clear()`                  | `YaniAccountRepository.logout`                   |
+| Старт главного экрана без сессии                          | `restore()` → вход         | `MainViewModel` → `RestoreAccountSessionUseCase` |
 
 Файлы:
 

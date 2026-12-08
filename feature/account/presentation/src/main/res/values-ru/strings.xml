@@ -305,4 +305,15 @@
     <string name="account_manage_viewers">Управление аккаунтами</string>
     <string name="account_manage_viewers_done">Готово</string>
     <string name="account_active_viewer_badge">Текущий</string>
+    <string name="account_mobile_sign_in_passkey">Войти по ключу доступа</string>
+    <string name="account_error_passkey_no_credentials">На этом устройстве не найден сохранённый ключ доступа для YummyAnime.</string>
+    <string name="account_error_passkey_origin_not_verified">Проверка ключа отклонена: домен сервера ещё не привязан к приложению (assetlinks.json).</string>
+    <string name="account_error_passkey_unavailable">Ключи доступа недоступны на устройстве. Проверьте сервисы Google Play и блокировку экрана.</string>
+    <string name="account_error_passkey_sign_in_failed">Не удалось войти по ключу доступа</string>
+    <string name="profile_passkeys_title">Ключи доступа (Passkey)</string>
+    <string name="profile_passkeys_description">Добавьте ключ доступа на этом устройстве, чтобы быстро входить по отпечатку пальца или блокировке экрана без ввода пароля.</string>
+    <string name="profile_passkeys_create">Создать ключ доступа</string>
+    <string name="profile_passkey_created">Ключ доступа добавлен</string>
+    <string name="profile_passkey_already_registered">Ключ доступа для этого устройства уже добавлен</string>
+    <string name="profile_passkey_create_failed">Не удалось создать ключ доступа</string>
 </resources>

@@ -15,14 +15,17 @@ import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
 import su.afk.yummy.tv.domain.account.model.EditableProfile
 import su.afk.yummy.tv.domain.account.model.LinkedAccountProvider
+import su.afk.yummy.tv.domain.account.model.PasskeyCreationOptions
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
 import su.afk.yummy.tv.domain.account.model.ProfileListPrivacy
 import su.afk.yummy.tv.domain.account.model.ProfileUpdate
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
+import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState.Effect
 import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState.Event
 import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState.MessageType
@@ -34,6 +37,7 @@ class ProfileEditViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
     private val handler: ProfileEditHandler = mockk()
+    private val settingsStore: YaniAccountSettingsStore = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -45,6 +49,7 @@ class ProfileEditViewModelTest : BaseUnitTest() {
         retryStorage = retryStorage,
         nav = nav,
         handler = handler,
+        settingsStore = settingsStore,
     )
 
     private fun profile(
@@ -312,5 +317,52 @@ class ProfileEditViewModelTest : BaseUnitTest() {
         createViewModel().setEvent(Event.BackSelected)
 
         verify(exactly = 1) { nav.back() }
+    }
+
+    @Test
+    fun `create passkey launches Credential Manager effect and registers returned credential`() = runTest {
+        coEvery {
+            handler.getPasskeyCreationOptions()
+        } returns PasskeyCreationOptions(requestJson = """{"challenge":"gen-1"}""")
+        coEvery { handler.registerPasskey("""{"id":"new-cred"}""") } returns Unit
+
+        val vm = createViewModel()
+        val effects = collectEmissions(vm.effect)
+
+        vm.setEvent(Event.CreatePasskeySelected)
+        assertTrue(vm.currentState.isPasskeyCreating)
+        assertEquals(listOf<Effect>(Effect.LaunchPasskeyCreation("""{"challenge":"gen-1"}""")), effects)
+
+        vm.setEvent(Event.PasskeyCreatedOnDevice("""{"id":"new-cred"}"""))
+        assertFalse(vm.currentState.isPasskeyCreating)
+        assertEquals(
+            listOf<Effect>(
+                Effect.LaunchPasskeyCreation("""{"challenge":"gen-1"}"""),
+                Effect.Message(MessageType.PASSKEY_CREATED),
+            ),
+            effects,
+        )
+    }
+
+    @Test
+    fun `passkey creation cancellation is silent and duplicate device error emits specific message`() = runTest {
+        coEvery {
+            handler.getPasskeyCreationOptions()
+        } returns PasskeyCreationOptions(requestJson = """{"challenge":"gen-2"}""")
+        val vm = createViewModel()
+        val effects = collectEmissions(vm.effect)
+
+        vm.setEvent(Event.CreatePasskeySelected)
+        vm.setEvent(Event.PasskeyCreationCancelled)
+        assertFalse(vm.currentState.isPasskeyCreating)
+        assertEquals(listOf<Effect>(Effect.LaunchPasskeyCreation("""{"challenge":"gen-2"}""")), effects)
+
+        vm.setEvent(Event.CreatePasskeySelected)
+        vm.setEvent(Event.PasskeyCreationClientFailed(PasskeyClientError.ALREADY_REGISTERED))
+        assertFalse(vm.currentState.isPasskeyCreating)
+        assertEquals(
+            Effect.Message(MessageType.PASSKEY_ALREADY_REGISTERED),
+            effects.last(),
+        )
     }
 }

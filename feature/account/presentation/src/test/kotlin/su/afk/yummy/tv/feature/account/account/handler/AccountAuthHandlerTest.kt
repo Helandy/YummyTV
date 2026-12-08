@@ -18,13 +18,17 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.account.model.AccountCaptchaRequiredException
 import su.afk.yummy.tv.domain.account.model.LoginException
+import su.afk.yummy.tv.domain.account.model.PasskeyLoginRequest
 import su.afk.yummy.tv.domain.account.model.YaniAccount
+import su.afk.yummy.tv.domain.account.usecase.GetPasskeyLoginRequestUseCase
 import su.afk.yummy.tv.domain.account.usecase.LoginUseCase
+import su.afk.yummy.tv.domain.account.usecase.LoginWithPasskeyUseCase
 import su.afk.yummy.tv.domain.account.usecase.LogoutUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.SyncVideoWatchesUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
 import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
+import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.utils.AccountLoginCredentials
 import java.io.IOException
 import java.security.KeyStoreException
@@ -32,6 +36,8 @@ import java.security.KeyStoreException
 class AccountAuthHandlerTest : BaseUnitTest() {
 
     private val login: LoginUseCase = mockk()
+    private val getPasskeyLoginRequest: GetPasskeyLoginRequestUseCase = mockk()
+    private val loginWithPasskey: LoginWithPasskeyUseCase = mockk()
     private val logout: LogoutUseCase = mockk(relaxed = true)
     private val refreshAccount: RefreshAccountUseCase = mockk()
     private val syncVideoWatches: SyncVideoWatchesUseCase = mockk()
@@ -113,6 +119,24 @@ class AccountAuthHandlerTest : BaseUnitTest() {
         assertEquals(AccountRefreshResult.Failure, handler.refreshProfile())
     }
 
+    @Test
+    fun `preparePasskeyLogin and loginWithPasskey sync local watches and map errors`() = runTest {
+        val handler = createHandler()
+        val request = PasskeyLoginRequest(challengeId = 15L, requestJson = """{"challenge":"abc"}""")
+        coEvery { getPasskeyLoginRequest() } returns request
+        coEvery { loginWithPasskey(15L, """{"id":"cred"}""") } returns account
+
+        assertEquals(PasskeyLoginPrepareResult.Ready(request), handler.preparePasskeyLogin())
+        assertEquals(AccountLoginResult.Success(account), handler.loginWithPasskey(15L, """{"id":"cred"}"""))
+        coVerify { refreshHomeFeed() }
+
+        coEvery { getPasskeyLoginRequest() } throws LoginException("Challenge unavailable")
+        assertEquals(PasskeyLoginPrepareResult.Failure("Challenge unavailable"), handler.preparePasskeyLogin())
+
+        coEvery { loginWithPasskey(any(), any()) } throws LoginException("Signature rejected")
+        assertEquals(AccountLoginResult.Failure("Signature rejected"), handler.loginWithPasskey(15L, """{"id":"cred"}"""))
+    }
+
     private fun progress(videoId: Int, positionMs: Long, updatedAt: Long) = AnimeWatchProgress(
         animeId = 1,
         episode = "1",
@@ -125,6 +149,8 @@ class AccountAuthHandlerTest : BaseUnitTest() {
 
     private fun createHandler() = AccountAuthHandler(
         loginUseCase = login,
+        getPasskeyLoginRequestUseCase = getPasskeyLoginRequest,
+        loginWithPasskeyUseCase = loginWithPasskey,
         logoutUseCase = logout,
         refreshAccountUseCase = refreshAccount,
         syncVideoWatches = syncVideoWatches,

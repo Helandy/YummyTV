@@ -23,6 +23,8 @@ import su.afk.yummy.tv.feature.account.account.handler.AccountLoginResult
 import su.afk.yummy.tv.feature.account.account.handler.AccountRefreshResult
 import su.afk.yummy.tv.feature.account.account.handler.AccountSessionHandler
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
+import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
+import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthAnalytics
 import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.utils.loginCredentialsOrNull
@@ -92,6 +94,9 @@ class AccountViewModel @Inject internal constructor(
         settingsStore.yaniUnreadNotificationsCount
             .onEach { setState { copy(unreadNotificationCount = it) } }
             .launchIn(viewModelScope)
+        settingsStore.yaniPasskeyAuthVisible
+            .onEach { setState { copy(showPasskeyAuth = it) } }
+            .launchIn(viewModelScope)
     }
 
     override fun onEvent(event: AccountState.Event) {
@@ -132,6 +137,25 @@ class AccountViewModel @Inject internal constructor(
             AccountState.Event.LoginSelected -> {
                 analytics.eventLoginSelected()
                 login()
+            }
+
+            AccountState.Event.PasskeyLoginSelected -> startPasskeyLogin()
+
+            is AccountState.Event.PasskeyCredentialReceived ->
+                completePasskeyLogin(event.challengeId, event.authenticationResponseJson)
+
+            AccountState.Event.PasskeyLoginCancelled ->
+                setState { copy(isPasskeyLoading = false) }
+
+            is AccountState.Event.PasskeyLoginClientFailed -> {
+                analytics.eventPasskeyLoginFailure()
+                setState {
+                    copy(
+                        isPasskeyLoading = false,
+                        error = event.error.toAccountUiError(),
+                        errorMessage = null,
+                    )
+                }
             }
 
             is AccountState.Event.CaptchaSolved -> {
@@ -309,6 +333,7 @@ class AccountViewModel @Inject internal constructor(
     }
 
     private fun login(captchaResponse: String? = null) {
+        if (currentState.isLoading || currentState.isPasskeyLoading) return
         val credentials = currentState.loginCredentialsOrNull()
         if (credentials == null) {
             setState {
@@ -393,6 +418,102 @@ class AccountViewModel @Inject internal constructor(
                 }
             }
         }
+    }
+
+    private fun startPasskeyLogin() {
+        if (currentState.isLoading || currentState.isPasskeyLoading) return
+        analytics.eventPasskeyLoginSelected()
+        setEffect(AccountState.Effect.HideKeyboard)
+        viewModelScope.launch {
+            setState {
+                copy(
+                    isPasskeyLoading = true,
+                    error = null,
+                    errorMessage = null,
+                    isCaptchaRequired = false,
+                    captchaChallengeId = currentState.captchaChallengeId + 1,
+                    captchaError = null,
+                )
+            }
+            when (val prepared = sessionHandler.preparePasskeyLogin()) {
+                is PasskeyLoginPrepareResult.Ready -> {
+                    setEffect(
+                        AccountState.Effect.LaunchPasskeyLogin(
+                            challengeId = prepared.request.challengeId,
+                            requestJson = prepared.request.requestJson,
+                        ),
+                    )
+                }
+
+                is PasskeyLoginPrepareResult.Failure -> {
+                    analytics.eventPasskeyLoginFailure()
+                    setState {
+                        copy(
+                            isPasskeyLoading = false,
+                            error = AccountUiError.PASSKEY_SIGN_IN_FAILED,
+                            errorMessage = prepared.message,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun completePasskeyLogin(challengeId: Long, authenticationResponseJson: String) {
+        viewModelScope.launch {
+            setState { copy(isPasskeyLoading = true, error = null, errorMessage = null) }
+            when (val result = sessionHandler.loginWithPasskey(challengeId, authenticationResponseJson)) {
+                is AccountLoginResult.Success -> {
+                    analytics.eventPasskeyLoginSuccess()
+                    setState {
+                        copy(
+                            isLoading = false,
+                            isPasskeyLoading = false,
+                            isSignedIn = result.account.id > 0,
+                            signInCompleted = true,
+                            isCaptchaRequired = false,
+                            captchaChallengeId = captchaChallengeId + 1,
+                            captchaError = null,
+                            userId = result.account.id,
+                            nickname = result.account.nickname,
+                            avatarUrl = result.account.avatarUrl.orEmpty(),
+                        )
+                    }
+                    maybeLoadHub()
+                }
+
+                is AccountLoginResult.CaptchaRequired -> {
+                    analytics.eventPasskeyLoginFailure()
+                    setState {
+                        copy(
+                            isPasskeyLoading = false,
+                            error = AccountUiError.PASSKEY_SIGN_IN_FAILED,
+                            errorMessage = null,
+                        )
+                    }
+                }
+
+                is AccountLoginResult.Failure -> {
+                    analytics.eventPasskeyLoginFailure()
+                    setState {
+                        copy(
+                            isPasskeyLoading = false,
+                            error = AccountUiError.PASSKEY_SIGN_IN_FAILED,
+                            errorMessage = result.message,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun PasskeyClientError.toAccountUiError(): AccountUiError = when (this) {
+        PasskeyClientError.NO_CREDENTIALS -> AccountUiError.PASSKEY_NO_CREDENTIALS
+        PasskeyClientError.ORIGIN_NOT_VERIFIED -> AccountUiError.PASSKEY_ORIGIN_NOT_VERIFIED
+        PasskeyClientError.UNAVAILABLE -> AccountUiError.PASSKEY_UNAVAILABLE
+        PasskeyClientError.ALREADY_REGISTERED,
+        PasskeyClientError.FAILED,
+            -> AccountUiError.PASSKEY_SIGN_IN_FAILED
     }
 
     private fun recoverMissingProfileIfNeeded() {

@@ -10,6 +10,7 @@ import su.afk.yummy.tv.domain.account.model.LinkedAccountProvider
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
 import su.afk.yummy.tv.domain.account.model.ProfileListPrivacy
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
+import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.profileedit.mapper.toForm
 import su.afk.yummy.tv.feature.account.profileedit.model.ProfileForm
 
@@ -41,6 +42,9 @@ class ProfileEditState {
         val confirmPassword: String = "",
         val isPasswordSaving: Boolean = false,
         val passwordValidationError: Boolean = false,
+        val isPasskeyCreating: Boolean = false,
+        /** Показывать блок создания ключа доступа (настройка Настройки → API; по умолчанию выключена). */
+        val showPasskeyAuth: Boolean = false,
         val linkedAccounts: ImmutableSet<LinkedAccountProvider> = persistentSetOf(),
         val pendingUnlinkAccount: LinkedAccountProvider? = null,
         val unlinkingAccount: LinkedAccountProvider? = null,
@@ -75,6 +79,10 @@ class ProfileEditState {
         data class NewPasswordChanged(val value: String) : Event
         data class ConfirmPasswordChanged(val value: String) : Event
         data object ChangePasswordSelected : Event
+        data object CreatePasskeySelected : Event
+        data class PasskeyCreatedOnDevice(val registrationResponseJson: String) : Event
+        data object PasskeyCreationCancelled : Event
+        data class PasskeyCreationClientFailed(val error: PasskeyClientError) : Event
         data class UnlinkAccountSelected(val provider: LinkedAccountProvider) : Event
         data object UnlinkAccountConfirmed : Event
         data object UnlinkAccountDismissed : Event
@@ -82,6 +90,7 @@ class ProfileEditState {
 
     sealed interface Effect : UiEffect {
         data class Message(val type: MessageType) : Effect
+        data class LaunchPasskeyCreation(val requestJson: String) : Effect
     }
 
     enum class MessageType {
@@ -91,6 +100,11 @@ class ProfileEditState {
         IMAGE_SAVE_FAILED,
         PASSWORD_CHANGED,
         PASSWORD_CHANGE_FAILED,
+        PASSKEY_CREATED,
+        PASSKEY_ALREADY_REGISTERED,
+        PASSKEY_ORIGIN_NOT_VERIFIED,
+        PASSKEY_UNAVAILABLE,
+        PASSKEY_CREATE_FAILED,
         ACCOUNT_UNLINKED,
         ACCOUNT_UNLINK_FAILED,
     }

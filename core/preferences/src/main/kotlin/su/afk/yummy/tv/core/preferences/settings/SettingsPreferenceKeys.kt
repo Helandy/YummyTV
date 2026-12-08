@@ -97,6 +97,7 @@ internal object SettingsPreferenceKeys {
     val backgroundStyleKey = stringPreferencesKey("background_style")
     val navTransitionStyleKey = stringPreferencesKey("nav_transition_style")
     val yaniApplicationTokenKey = stringPreferencesKey("yani_application_token")
+    val yaniPasskeyAuthVisibleKey = booleanPreferencesKey("yani_passkey_auth_visible")
     val yaniAccessTokenKey = stringPreferencesKey("yani_access_token")
     val yaniUserIdKey = intPreferencesKey("yani_user_id")
     val yaniNicknameKey = stringPreferencesKey("yani_nickname")

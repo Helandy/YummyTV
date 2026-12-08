@@ -2,6 +2,8 @@ package su.afk.yummy.tv.feature.account.profileedit
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
@@ -9,8 +11,10 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.error.toDisplayDetails
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.account.model.EditableProfile
 import su.afk.yummy.tv.domain.account.model.ProfileUpdate
+import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.profileedit.handler.ProfileEditHandler
 import su.afk.yummy.tv.feature.account.profileedit.mapper.toForm
 import su.afk.yummy.tv.feature.account.profileedit.utils.toIsoDate
@@ -22,10 +26,14 @@ class ProfileEditViewModel @Inject constructor(
     override val retryStorage: RetryStorage,
     private val nav: INavigationManager,
     private val handler: ProfileEditHandler,
+    private val settingsStore: YaniAccountSettingsStore,
 ) : BaseViewModel<ProfileEditState.State, ProfileEditState.Event, ProfileEditState.Effect>() {
     override fun createInitialState() = ProfileEditState.State()
 
     init {
+        settingsStore.yaniPasskeyAuthVisible
+            .onEach { visible -> setState { copy(showPasskeyAuth = visible) } }
+            .launchIn(viewModelScope)
         load()
     }
 
@@ -59,6 +67,18 @@ class ProfileEditViewModel @Inject constructor(
             }
 
             ProfileEditState.Event.ChangePasswordSelected -> changePassword()
+            ProfileEditState.Event.CreatePasskeySelected -> startPasskeyCreation()
+            is ProfileEditState.Event.PasskeyCreatedOnDevice ->
+                registerPasskey(event.registrationResponseJson)
+
+            ProfileEditState.Event.PasskeyCreationCancelled ->
+                setState { copy(isPasskeyCreating = false) }
+
+            is ProfileEditState.Event.PasskeyCreationClientFailed -> {
+                setState { copy(isPasskeyCreating = false) }
+                setEffect(ProfileEditState.Effect.Message(event.error.toPasskeyMessageType()))
+            }
+
             is ProfileEditState.Event.UnlinkAccountSelected -> {
                 if (event.provider in currentState.linkedAccounts && currentState.unlinkingAccount == null) {
                     setState { copy(pendingUnlinkAccount = event.provider) }
@@ -196,6 +216,41 @@ class ProfileEditViewModel @Inject constructor(
                 setState { copy(isPasswordSaving = false) }
                 setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.PASSWORD_CHANGE_FAILED))
             }
+    }
+
+    private fun startPasskeyCreation() = viewModelScope.launch {
+        if (currentState.isPasskeyCreating) return@launch
+        setState { copy(isPasskeyCreating = true) }
+        runSuspendCatching { handler.getPasskeyCreationOptions() }
+            .onSuccess { options ->
+                setEffect(ProfileEditState.Effect.LaunchPasskeyCreation(options.requestJson))
+            }
+            .onFailure {
+                setState { copy(isPasskeyCreating = false) }
+                setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.PASSKEY_CREATE_FAILED))
+            }
+    }
+
+    private fun registerPasskey(registrationResponseJson: String) = viewModelScope.launch {
+        setState { copy(isPasskeyCreating = true) }
+        runSuspendCatching { handler.registerPasskey(registrationResponseJson) }
+            .onSuccess {
+                setState { copy(isPasskeyCreating = false) }
+                setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.PASSKEY_CREATED))
+            }
+            .onFailure {
+                setState { copy(isPasskeyCreating = false) }
+                setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.PASSKEY_CREATE_FAILED))
+            }
+    }
+
+    private fun PasskeyClientError.toPasskeyMessageType(): ProfileEditState.MessageType = when (this) {
+        PasskeyClientError.ALREADY_REGISTERED -> ProfileEditState.MessageType.PASSKEY_ALREADY_REGISTERED
+        PasskeyClientError.ORIGIN_NOT_VERIFIED -> ProfileEditState.MessageType.PASSKEY_ORIGIN_NOT_VERIFIED
+        PasskeyClientError.UNAVAILABLE -> ProfileEditState.MessageType.PASSKEY_UNAVAILABLE
+        PasskeyClientError.NO_CREDENTIALS,
+        PasskeyClientError.FAILED,
+            -> ProfileEditState.MessageType.PASSKEY_CREATE_FAILED
     }
 
     /** Первичная загрузка: применяем профиль целиком. */

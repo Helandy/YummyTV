@@ -30,6 +30,7 @@ import su.afk.yummy.tv.data.account.repository.DefaultAccountMutationErrorNotifi
 import su.afk.yummy.tv.data.account.repository.NsdLocalAuthRepository
 import su.afk.yummy.tv.data.account.repository.YaniAccountRepository
 import su.afk.yummy.tv.data.account.repository.YaniAnimeExtrasRepository
+import su.afk.yummy.tv.data.account.repository.YaniPasskeyRepository
 import su.afk.yummy.tv.data.account.repository.YaniProfileNotificationsRepository
 import su.afk.yummy.tv.data.account.repository.YaniProfileSettingsRepository
 import su.afk.yummy.tv.data.account.repository.YaniUserDirectoryRepository
@@ -45,6 +46,7 @@ import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.repository.AnimeExtrasRepository
 import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
+import su.afk.yummy.tv.domain.account.repository.PasskeyRepository
 import su.afk.yummy.tv.domain.account.repository.ProfileNotificationsRepository
 import su.afk.yummy.tv.domain.account.repository.ProfileSettingsRepository
 import su.afk.yummy.tv.domain.account.repository.UserDirectoryRepository
@@ -206,6 +208,14 @@ object AccountDataModule {
         authTokenBackup: AuthTokenBackup,
     ): ProfileSettingsRepository =
         YaniProfileSettingsRepository(api, accountRepository, yaniAuthPreferences, authTokenBackup)
+
+    @Provides
+    @Singleton
+    internal fun providePasskeyRepository(
+        api: YaniAccountApi,
+        accountRepository: AccountRepository,
+    ): PasskeyRepository =
+        YaniPasskeyRepository(api, accountRepository)
 
     /** Таймауты короткие: ТВ стоит в той же сети, долгого ожидания тут быть не должно. */
     @Provides

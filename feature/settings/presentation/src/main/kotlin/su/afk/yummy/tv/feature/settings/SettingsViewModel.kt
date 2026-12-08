@@ -163,6 +163,9 @@ class SettingsViewModel @Inject internal constructor(
         settingsStore.playerSubtitleStyle
             .onEach { style -> setState { copy(subtitleStyle = style) } }
             .launchIn(viewModelScope)
+        settingsStore.yaniPasskeyAuthVisible
+            .onEach { visible -> setState { copy(yaniPasskeyAuthVisible = visible) } }
+            .launchIn(viewModelScope)
         settingsStore.mobilePlayerGestureTutorialDismissed
             .onEach { dismissed ->
                 setState { copy(mobilePlayerGestureTutorialDismissed = dismissed) }
@@ -548,6 +551,10 @@ class SettingsViewModel @Inject internal constructor(
                 viewModelScope.launch {
                     settingsStore.setYaniApplicationToken(event.token)
                 }
+            }
+
+            SettingsState.Event.YaniPasskeyAuthVisibleToggled -> viewModelScope.launch {
+                settingsStore.setYaniPasskeyAuthVisible(!currentState.yaniPasskeyAuthVisible)
             }
 
             is SettingsState.Event.InterfaceLanguageSelected -> {

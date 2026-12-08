@@ -399,6 +399,16 @@ class SettingsViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `passkey auth toggle is off by default and writes opposite value`() {
+        val vm = createViewModel()
+        assertFalse(vm.currentState.yaniPasskeyAuthVisible)
+
+        vm.setEvent(Event.YaniPasskeyAuthVisibleToggled)
+
+        coVerify(exactly = 1) { settingsStore.setYaniPasskeyAuthVisible(true) }
+    }
+
+    @Test
     fun `video export directory picker is requested`() = runTest {
         val vm = createViewModel()
         val effects = collectEmissions(vm.effect)

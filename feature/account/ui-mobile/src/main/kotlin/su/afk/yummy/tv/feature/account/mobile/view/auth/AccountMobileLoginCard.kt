@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -17,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,10 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -43,15 +47,17 @@ import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.mobile.account.utils.isPasskeySupportedOnDevice
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
 @Composable
 internal fun AccountMobileLoginCard(
     state: AccountState.State,
     onEvent: (AccountState.Event) -> Unit,
     modifier: Modifier = Modifier,
+    isPasskeySupported: Boolean = isPasskeySupportedOnDevice(),
 ) {
     AccountMobileSurfacePanel(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -86,7 +92,8 @@ internal fun AccountMobileLoginCard(
                     .semantics { contentType = ContentType.Username + ContentType.EmailAddress },
             )
             var isPasswordVisible by rememberSaveable { mutableStateOf(false) }
-            val canSubmit = !state.isCaptchaRequired && !state.isLoading
+            val isAuthBusy = state.isLoading || state.isPasskeyLoading
+            val canSubmit = !state.isCaptchaRequired && !isAuthBusy
             OutlinedTextField(
                 value = state.password,
                 onValueChange = { onEvent(AccountState.Event.PasswordChanged(it)) },
@@ -98,7 +105,10 @@ internal fun AccountMobileLoginCard(
                     PasswordVisualTransformation()
                 },
                 trailingIcon = {
-                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                    IconButton(
+                        onClick = { isPasswordVisible = !isPasswordVisible },
+                        modifier = Modifier.testTag("account_mobile_password_toggle"),
+                    ) {
                         Icon(
                             imageVector = if (isPasswordVisible) {
                                 Icons.Filled.VisibilityOff
@@ -133,19 +143,45 @@ internal fun AccountMobileLoginCard(
                 ) {
                     TextButton(
                         onClick = { onEvent(AccountState.Event.PasswordResetSelected) },
-                        modifier = Modifier.weight(1f),
+                        enabled = !isAuthBusy,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("account_mobile_forgot_password"),
                     ) {
                         Text(stringResource(R.string.account_forgot_password))
                     }
                     Button(
                         onClick = { onEvent(AccountState.Event.LoginSelected) },
-                        enabled = !state.isLoading,
-                        modifier = Modifier.weight(1f),
+                        enabled = !isAuthBusy,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("account_mobile_sign_in"),
                     ) {
                         if (state.isLoading) {
                             YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         } else {
                             Text(stringResource(CoreR.string.common_sign_in))
+                        }
+                    }
+                }
+                if (state.showPasskeyAuth && isPasskeySupported) {
+                    OutlinedButton(
+                        onClick = { onEvent(AccountState.Event.PasskeyLoginSelected) },
+                        enabled = !isAuthBusy,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("account_mobile_login_passkey"),
+                    ) {
+                        if (state.isPasskeyLoading) {
+                            YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Key,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.account_mobile_sign_in_passkey))
                         }
                     }
                 }
@@ -164,8 +200,10 @@ internal fun AccountMobileLoginCard(
                 }
                 FilledTonalButton(
                     onClick = { onEvent(AccountState.Event.RegistrationSelected) },
-                    enabled = !state.isLoading,
-                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isAuthBusy,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("account_mobile_register"),
                 ) {
                     Text(stringResource(R.string.account_mobile_register))
                 }

@@ -7,19 +7,24 @@ import su.afk.yummy.tv.core.model.error.isNetworkError
 import su.afk.yummy.tv.domain.account.model.AccountCaptchaRequiredException
 import su.afk.yummy.tv.domain.account.model.LoginException
 import su.afk.yummy.tv.domain.account.model.YaniAccount
+import su.afk.yummy.tv.domain.account.usecase.GetPasskeyLoginRequestUseCase
 import su.afk.yummy.tv.domain.account.usecase.LoginUseCase
+import su.afk.yummy.tv.domain.account.usecase.LoginWithPasskeyUseCase
 import su.afk.yummy.tv.domain.account.usecase.LogoutUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.SyncVideoWatchesUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
 import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
 import su.afk.yummy.tv.feature.account.account.mapper.toVideoWatchSyncItem
+import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.utils.AccountLoginCredentials
 import javax.inject.Inject
 
 /** Wraps account authentication actions and maps domain failures to account-screen results. */
 internal class AccountAuthHandler @Inject constructor(
     private val loginUseCase: LoginUseCase,
+    private val getPasskeyLoginRequestUseCase: GetPasskeyLoginRequestUseCase,
+    private val loginWithPasskeyUseCase: LoginWithPasskeyUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val refreshAccountUseCase: RefreshAccountUseCase,
     private val syncVideoWatches: SyncVideoWatchesUseCase,
@@ -44,6 +49,42 @@ internal class AccountAuthHandler @Inject constructor(
                 when {
                     error is AccountCaptchaRequiredException ->
                         AccountLoginResult.CaptchaRequired(rejected = captchaResponse != null)
+
+                    error is LoginException -> AccountLoginResult.Failure(error.message)
+                    else -> AccountLoginResult.Failure(describeUnexpectedLoginFailure(error))
+                }
+            },
+        )
+
+    suspend fun preparePasskeyLogin(): PasskeyLoginPrepareResult =
+        runSuspendCatching { getPasskeyLoginRequestUseCase() }.fold(
+            onSuccess = { request -> PasskeyLoginPrepareResult.Ready(request) },
+            onFailure = { error ->
+                val message = if (error is LoginException) {
+                    error.message
+                } else {
+                    describeUnexpectedLoginFailure(error)
+                }
+                PasskeyLoginPrepareResult.Failure(message)
+            },
+        )
+
+    suspend fun loginWithPasskey(
+        challengeId: Long,
+        authenticationResponseJson: String,
+    ): AccountLoginResult =
+        runSuspendCatching {
+            loginWithPasskeyUseCase(challengeId, authenticationResponseJson)
+        }.fold(
+            onSuccess = { account ->
+                syncLocalWatchesAfterLogin()
+                refreshHomeFeedAfterLogin()
+                AccountLoginResult.Success(account)
+            },
+            onFailure = { error ->
+                when {
+                    error is AccountCaptchaRequiredException ->
+                        AccountLoginResult.CaptchaRequired(rejected = false)
 
                     error is LoginException -> AccountLoginResult.Failure(error.message)
                     else -> AccountLoginResult.Failure(describeUnexpectedLoginFailure(error))

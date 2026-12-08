@@ -31,24 +31,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
+import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
+import su.afk.yummy.tv.feature.account.mobile.account.model.PasskeyCredentialOutcome
+import su.afk.yummy.tv.feature.account.mobile.account.utils.isPasskeySupportedOnDevice
 import su.afk.yummy.tv.feature.account.mobile.account.utils.label
+import su.afk.yummy.tv.feature.account.mobile.account.utils.requestPasskeyCreation
 import su.afk.yummy.tv.feature.account.mobile.profileedit.utils.messageRes
 import su.afk.yummy.tv.feature.account.mobile.profileedit.utils.prepareProfileImage
-import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.LinkedAccountsSection
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfileImageCropDialog
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfileMainSection
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfileMediaSection
+import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfilePasskeySection
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfilePasswordSection
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfilePrivacySection
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfileSaveButton
+import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.presentation.R
 import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 import java.time.Instant
@@ -77,8 +81,26 @@ fun ProfileEditMobileScreen(
         }
 
     effect.collectAsEffect { event ->
-        if (event is ProfileEditState.Effect.Message) {
-            Toast.makeText(context, event.type.messageRes(), Toast.LENGTH_SHORT).show()
+        when (event) {
+            is ProfileEditState.Effect.Message -> {
+                Toast.makeText(context, event.type.messageRes(), Toast.LENGTH_SHORT).show()
+            }
+
+            is ProfileEditState.Effect.LaunchPasskeyCreation -> {
+                scope.launch {
+                    when (val outcome = requestPasskeyCreation(context, event.requestJson)) {
+                        is PasskeyCredentialOutcome.Success -> onEvent(
+                            ProfileEditState.Event.PasskeyCreatedOnDevice(outcome.responseJson),
+                        )
+
+                        PasskeyCredentialOutcome.Cancelled ->
+                            onEvent(ProfileEditState.Event.PasskeyCreationCancelled)
+
+                        is PasskeyCredentialOutcome.Failed ->
+                            onEvent(ProfileEditState.Event.PasskeyCreationClientFailed(outcome.error))
+                    }
+                }
+            }
         }
     }
 
@@ -217,6 +239,14 @@ fun ProfileEditMobileScreen(
                             onSave = { onEvent(ProfileEditState.Event.ChangePasswordSelected) },
                         )
                     }
+                    if (state.showPasskeyAuth && isPasskeySupportedOnDevice()) {
+                        item(key = "passkeys") {
+                            ProfilePasskeySection(
+                                isCreating = state.isPasskeyCreating,
+                                onCreatePasskey = { onEvent(ProfileEditState.Event.CreatePasskeySelected) },
+                            )
+                        }
+                    }
                     item(key = "linked_accounts") {
                         LinkedAccountsSection(
                             linkedAccounts = state.linkedAccounts,
@@ -268,9 +298,9 @@ fun ProfileEditMobileScreen(
             title = { Text(stringResource(R.string.profile_delete_image_title)) },
             confirmText = stringResource(CoreR.string.common_delete),
             onConfirm = {
-                    deleteImageKind = null
-                    onEvent(ProfileEditState.Event.DeleteImageSelected(kind))
-                },
+                deleteImageKind = null
+                onEvent(ProfileEditState.Event.DeleteImageSelected(kind))
+            },
             dismissText = stringResource(android.R.string.cancel),
             onDismiss = { deleteImageKind = null },
             content = { Text(stringResource(R.string.profile_delete_image_message)) },

@@ -94,6 +94,27 @@ class AccountMobileScreenTest {
     }
 
     @Test
+    fun passkeySignInButtonHiddenByDefault() {
+        setScreen(signedOut())
+
+        composeRule
+            .onNodeWithText(string(R.string.account_mobile_sign_in_passkey))
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun passkeySignInButtonSendsPasskeyLoginSelectedWhenEnabled() {
+        setScreen(signedOut().copy(showPasskeyAuth = true))
+
+        composeRule
+            .onNode(hasText(string(R.string.account_mobile_sign_in_passkey)) and hasClickAction())
+            .performScrollTo()
+            .performClick()
+
+        assertTrue(AccountState.Event.PasskeyLoginSelected in events)
+    }
+
+    @Test
     fun registerButtonSendsRegistrationSelected() {
         setScreen(signedOut())
 

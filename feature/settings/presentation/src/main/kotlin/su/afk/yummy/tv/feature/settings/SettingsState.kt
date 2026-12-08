@@ -104,6 +104,8 @@ class SettingsState {
         val videoExportAutoEnabled: Boolean = false,
         val videoDownloadWifiOnly: Boolean = false,
         val yaniApplicationToken: String = "",
+        /** Показывать вход и создание ключа доступа (Passkey) в мобильном аккаунте; по умолчанию выключено. */
+        val yaniPasskeyAuthVisible: Boolean = false,
         val contentLanguage: YaniContentLanguage = YaniContentLanguage.DEFAULT,
         val interfaceLanguage: AppInterfaceLanguage = AppInterfaceLanguage.DEFAULT,
         val libraryTabOrder: ImmutableList<LibraryTabKind> =
@@ -297,6 +299,9 @@ class SettingsState {
 
         /** Пользователь изменил токен приложения Yani. */
         data class YaniApplicationTokenChanged(val token: String) : Event
+
+        /** Пользователь переключил отображение входа и создания ключа доступа (Passkey). */
+        data object YaniPasskeyAuthVisibleToggled : Event
 
         /** Пользователь выбрал язык интерфейса приложения; для применения нужен перезапуск. */
         data class InterfaceLanguageSelected(val language: AppInterfaceLanguage) : Event

@@ -300,4 +300,15 @@
     <string name="account_manage_viewers">Manage accounts</string>
     <string name="account_manage_viewers_done">Done</string>
     <string name="account_active_viewer_badge">Current</string>
+    <string name="account_mobile_sign_in_passkey">Sign in with passkey</string>
+    <string name="account_error_passkey_no_credentials">No saved passkey found for YummyAnime on this device.</string>
+    <string name="account_error_passkey_origin_not_verified">Passkey verification failed: server domain is not linked to the app (assetlinks.json).</string>
+    <string name="account_error_passkey_unavailable">Passkeys are unavailable on this device. Check Google Play services or screen lock.</string>
+    <string name="account_error_passkey_sign_in_failed">Could not sign in with passkey</string>
+    <string name="profile_passkeys_title">Passkeys</string>
+    <string name="profile_passkeys_description">Add a passkey on this device to sign in quickly with biometrics or screen lock without entering a password.</string>
+    <string name="profile_passkeys_create">Create passkey</string>
+    <string name="profile_passkey_created">Passkey added</string>
+    <string name="profile_passkey_already_registered">A passkey is already added on this device</string>
+    <string name="profile_passkey_create_failed">Could not create passkey</string>
 </resources>
