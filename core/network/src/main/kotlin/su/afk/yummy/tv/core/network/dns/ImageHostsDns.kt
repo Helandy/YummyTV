@@ -55,6 +55,17 @@ fun imageHostTimeouts(): Interceptor =
     )
 
 /**
+ * Таймауты 5 с / 5 с для не-картинок (JSON-снапшоты) только на хостах статического S3/CDN-зеркала. Картинки зеркала
+ * остаются под [imageHostTimeouts], остальные хосты не затрагиваются.
+ */
+fun mirrorHostTimeouts(): Interceptor =
+    HostTimeoutInterceptor(
+        isTarget = { url -> StaticMirrorAuthConfig.isMirrorHost(url.host) && !isImageCdnRequest(url) },
+        connectTimeoutSeconds = NetworkTimeouts.MIRROR_CONNECT_SECONDS,
+        readTimeoutSeconds = NetworkTimeouts.MIRROR_READ_SECONDS,
+    )
+
+/**
  * Память о сбое хоста картинок: см. [HostFailureMemoryInterceptor]. Цели те же, что у [imageHostTimeouts]: картинки CDN TMDB,
  * любого поддомена `yani.tv`, кроме API, и хостов статического S3/CDN-зеркала.
  */

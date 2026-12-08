@@ -22,6 +22,7 @@ import su.afk.yummy.tv.core.network.applyTimeouts
 import su.afk.yummy.tv.core.network.dns.imageHostFailureMemory
 import su.afk.yummy.tv.core.network.dns.imageHostTimeouts
 import su.afk.yummy.tv.core.network.dns.imageHostsDns
+import su.afk.yummy.tv.core.network.dns.mirrorHostTimeouts
 import su.afk.yummy.tv.core.network.okHttpKtorClient
 import su.afk.yummy.tv.core.network.progress.ResolveProgressPlugin
 import su.afk.yummy.tv.core.network.yani.SensitiveDataMaskingLogger
@@ -56,6 +57,7 @@ object NetworkModule {
             .addInterceptor(StaticMirrorAuthInterceptor())
             .addInterceptor(imageHostFailureMemory())
             .addInterceptor(imageHostTimeouts())
+            .addInterceptor(mirrorHostTimeouts())
             .build()
 
     @Provides

@@ -14,4 +14,10 @@ interface S3MirrorHttpClient {
     suspend fun fetchText(relativePath: String): Result<String>
     suspend fun fetchBytes(relativePath: String): Result<ByteArray>
     suspend fun fetchBytesConditional(relativePath: String, ifNoneMatch: String?): Result<ConditionalBytesResult>
+
+    /**
+     * Лёгкая проверка доступности зеркал на старте
+     * недоступное зеркало понижается в порядке попыток. По умолчанию ничего не делает.
+     */
+    suspend fun probeEndpoints() {}
 }

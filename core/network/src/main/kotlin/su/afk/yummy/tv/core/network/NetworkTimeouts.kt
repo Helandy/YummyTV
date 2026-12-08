@@ -50,6 +50,10 @@ object NetworkTimeouts {
     /** Картинки с CDN, у которых есть запасные источники: упавший узел отваливается за секунды. */
     const val IMAGE_HOST_CONNECT_SECONDS = 3
     const val IMAGE_HOST_READ_SECONDS = 5
+
+    /** JSON и прочие не-картинки статического S3/CDN-зеркала: при сбое быстро уходим на резервное зеркало. */
+    const val MIRROR_CONNECT_SECONDS = 5
+    const val MIRROR_READ_SECONDS = 5
 }
 
 /** Применяет [timeouts] к OkHttp: соединение и чтение. */

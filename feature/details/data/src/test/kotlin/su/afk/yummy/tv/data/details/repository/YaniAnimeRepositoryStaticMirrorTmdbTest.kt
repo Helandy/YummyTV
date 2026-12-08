@@ -94,6 +94,65 @@ class YaniAnimeRepositoryStaticMirrorTmdbTest : BaseUnitTest() {
         assertEquals("Описание RU", infoUk["1"]?.description)
     }
 
+    @Test
+    fun `falls back to en when ru title or overview is missing`() = runBlocking {
+        val mirrorJson = """
+            {
+              "malId": 52991,
+              "episodes": [
+                {
+                  "episodeNumber": 1,
+                  "translations": {
+                    "ru": { "title": "Путешествие" },
+                    "en": { "title": "The Journey", "overview": "Overview EN" }
+                  }
+                },
+                {
+                  "episodeNumber": 2,
+                  "translations": {
+                    "en": { "title": "Episode 2 EN", "overview": "Overview 2 EN" }
+                  }
+                }
+              ]
+            }
+        """.trimIndent()
+        val staticSource = object : StaticMirrorTmdbMetadataSource {
+            override suspend fun fetchEpisodesJson(malId: Int): String = mirrorJson
+        }
+        val repoRu = createRepository(setOf(staticSource), langCode = "ru")
+        val infoRu = repoRu.getAnimeEpisodeInfo(ANIME_ID)
+        assertEquals("Путешествие", infoRu["1"]?.title)
+        assertEquals("Overview EN", infoRu["1"]?.description)
+        assertEquals("Episode 2 EN", infoRu["2"]?.title)
+        assertEquals("Overview 2 EN", infoRu["2"]?.description)
+    }
+
+    @Test
+    fun `uk falls back to en before ru when uk fields are missing`() = runBlocking {
+        val mirrorJson = """
+            {
+              "malId": 52991,
+              "episodes": [
+                {
+                  "episodeNumber": 1,
+                  "translations": {
+                    "ru": { "title": "Путешествие", "overview": "Описание RU" },
+                    "en": { "title": "The Journey", "overview": "Overview EN" },
+                    "uk": { "title": "Подорож" }
+                  }
+                }
+              ]
+            }
+        """.trimIndent()
+        val staticSource = object : StaticMirrorTmdbMetadataSource {
+            override suspend fun fetchEpisodesJson(malId: Int): String = mirrorJson
+        }
+        val repoUk = createRepository(setOf(staticSource), langCode = "uk")
+        val infoUk = repoUk.getAnimeEpisodeInfo(ANIME_ID)
+        assertEquals("Подорож", infoUk["1"]?.title)
+        assertEquals("Overview EN", infoUk["1"]?.description)
+    }
+
     private fun createRepository(
         staticMirrorSources: Set<StaticMirrorTmdbMetadataSource>,
         langCode: String = "en",

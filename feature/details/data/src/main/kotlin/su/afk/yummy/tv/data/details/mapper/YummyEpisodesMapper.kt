@@ -18,8 +18,10 @@ internal fun YummyEpisodesDto.toAnimeEpisodeInfoByNumber(): Map<String, AnimeEpi
         .toMap()
 
 /**
- * Накладывает перевод из [YummyEpisodeDto.translations] для [language] (`en`, `uk`/`ua`),
- * сохраняя русский текст там, где перевода нет.
+ * Накладывает перевод из [YummyEpisodeDto.translations] для [language] (`ru`, `en`, `uk`/`ua`):
+ * - `ru`: `ru -> en`
+ * - `uk`: `uk -> en -> ru`
+ * - `en`: `en -> ru`
  */
 internal fun YummyEpisodesDto.applyLanguage(language: String): YummyEpisodesDto {
     val normalized = when (val code = language.trim().lowercase().substringBefore('-').substringBefore('_')) {
@@ -29,14 +31,39 @@ internal fun YummyEpisodesDto.applyLanguage(language: String): YummyEpisodesDto 
     }
     return copy(
         episodes = episodes.map { ep ->
-            val fallback = ep.translations?.get("ru")
-            val tr = if (normalized == "ru") fallback else ep.translations?.get(normalized)
-            val baseTitle = ep.title ?: fallback?.title
-            val baseOverview = ep.overview ?: fallback?.overview
-            ep.copy(
-                title = tr?.title?.takeIf { it.isNotBlank() } ?: baseTitle,
-                overview = tr?.overview?.takeIf { it.isNotBlank() } ?: baseOverview,
-            )
+            val ru = ep.translations?.get("ru")
+            val en = ep.translations?.get("en")
+            val ruTitle = ep.title?.takeIf { it.isNotBlank() } ?: ru?.title?.takeIf { it.isNotBlank() }
+            val ruOverview = ep.overview?.takeIf { it.isNotBlank() } ?: ru?.overview?.takeIf { it.isNotBlank() }
+            val enTitle = en?.title?.takeIf { it.isNotBlank() }
+            val enOverview = en?.overview?.takeIf { it.isNotBlank() }
+
+            val title: String?
+            val overview: String?
+            when (normalized) {
+                "ru" -> {
+                    title = ruTitle ?: enTitle
+                    overview = ruOverview ?: enOverview
+                }
+
+                "uk" -> {
+                    val uk = ep.translations?.get("uk")
+                    title = uk?.title?.takeIf { it.isNotBlank() } ?: enTitle ?: ruTitle
+                    overview = uk?.overview?.takeIf { it.isNotBlank() } ?: enOverview ?: ruOverview
+                }
+
+                "en" -> {
+                    title = enTitle ?: ruTitle
+                    overview = enOverview ?: ruOverview
+                }
+
+                else -> {
+                    val tr = ep.translations?.get(normalized)
+                    title = tr?.title?.takeIf { it.isNotBlank() } ?: ruTitle ?: enTitle
+                    overview = tr?.overview?.takeIf { it.isNotBlank() } ?: ruOverview ?: enOverview
+                }
+            }
+            ep.copy(title = title, overview = overview)
         },
     )
 }

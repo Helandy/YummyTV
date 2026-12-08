@@ -36,6 +36,13 @@ class S3PosterFallbackRegistrar(
     override fun register() {
         applyCurrentConfig(forceRefresh = true)
         observeConfigUpdatesIfNeeded()
+        probeInBackground()
+    }
+
+    /** Заранее выясняет, какое зеркало живо, чтобы первый JSON в деталке тайтла не ждал таймаута упавшего. */
+    private fun probeInBackground() {
+        if (baseUrlsProvider().size < 2) return
+        scope.launch { runCatching { httpClient.probeEndpoints() } }
     }
 
     private fun observeConfigUpdatesIfNeeded() {

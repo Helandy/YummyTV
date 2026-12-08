@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Call
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
 import java.time.ZonedDateTime
@@ -98,6 +99,25 @@ class OkHttpS3MirrorHttpClient(
             }
         }
         Result.failure(lastError ?: IOException("Failed to fetch $relativePath from S3 mirror"))
+    }
+
+    /**
+     * Дёргает `<origin>/cdn-cgi/trace`: его отдаёт сам edge Cloudflare
+     * Любой HTTP-ответ означает, что edge достижим; зеркало понижается только при
+     * сетевом сбое или таймауте (5xx/403 понижает общий перехватчик, как и для остальных запросов).
+     */
+    override suspend fun probeEndpoints() = withContext(Dispatchers.IO) {
+        for (base in endpointSelector.orderedBaseUrls()) {
+            val origin = base.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}:${it.port}" } ?: continue
+            try {
+                val request = Request.Builder().url("$origin/cdn-cgi/trace").get().build()
+                callFactory.newCall(request).execute().use { }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Exception) {
+                endpointSelector.markUnavailable(base)
+            }
+        }
     }
 
     private fun parseLastModifiedSec(header: String?): Long? {

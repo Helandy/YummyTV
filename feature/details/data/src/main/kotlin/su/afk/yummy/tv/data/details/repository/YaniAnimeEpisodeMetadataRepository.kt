@@ -34,8 +34,8 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
-// v5: смещение считает сервер, ключ без него.
-private const val ANIME_EPISODE_INFO_CACHE_NAMESPACE = "anime-episode-info-v5"
+// v6: добавлен фолбэк на en для отсутствующих названий и описаний серий.
+private const val ANIME_EPISODE_INFO_CACHE_NAMESPACE = "anime-episode-info-v6"
 private const val ANIME_EPISODE_INFO_TTL_MS = 7 * 24 * 60 * 60 * 1000L
 
 // v4: документ — только пометки (EpisodeFlagsBackupDto), независимо от источника.
