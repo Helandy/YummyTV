@@ -10,23 +10,23 @@ import org.json.JSONObject
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.OkCdnHostFailover
+import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.cdnHostOrNull
 import su.afk.yummy.tv.core.common.player.isCvhPlayerUrl
 import su.afk.yummy.tv.core.common.player.isIpv4Host
 import su.afk.yummy.tv.core.common.player.withCdnHost
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
+import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.feature.player.extractor.common.fetchJson
 import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.network.streamHeaders
-import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
-import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import java.net.URLDecoder
 import javax.inject.Inject
-import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 // CVH (CdnVideoHub) iframe URL format:
 //   //ru.yummyani.me/iframeCVH.html?dubbing_code=AnilibriaTV&anime_id=31240&episode=1
@@ -45,6 +45,7 @@ internal class CvhExtractor @Inject constructor(
     private val PUBLISHER_ID = "745"
     private val AGGREGATOR = "mali"
     private val REFERER = "https://ru.yummyani.me/"
+    private val ORIGIN = "https://ru.yummyani.me"
 
     override val reportsOwnProgress: Boolean = true
 
@@ -228,6 +229,7 @@ internal class CvhExtractor @Inject constructor(
         }.toMap()
 
     private fun jsonHeaders(referer: String): Map<String, String> = mapOf(
+        "Origin" to ORIGIN,
         "Referer" to referer,
         HttpHeaderNames.USER_AGENT to userAgents.userAgent,
         "Accept" to "application/json",

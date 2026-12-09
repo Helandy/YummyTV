@@ -13,11 +13,11 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import su.afk.yummy.tv.feature.player.extractor.testing.FakePlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.streamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 
 /**
  * `CvhExtractor.extract` целиком: плейлист → видео → лестница mp4. Выбор элемента плейлиста и
@@ -185,12 +185,15 @@ class CvhExtractorTest : BaseUnitTest() {
             "https://plapi.cdnvideohub.com/api/v1/player/sv/playlist?pub=745&id=31240&aggr=mali",
             playlistCall.url,
         )
+        assertEquals("https://ru.yummyani.me", playlistCall.headers["Origin"])
         assertEquals("https://ru.yummyani.me/", playlistCall.headers["Referer"])
         assertEquals("application/json", playlistCall.headers["Accept"])
+        val videoCall = http.callsTo("GET", "sv/video/").single()
         assertEquals(
             "https://plapi.cdnvideohub.com/api/v1/player/sv/video/vk1",
-            http.callsTo("GET", "sv/video/").single().url,
+            videoCall.url,
         )
+        assertEquals("https://ru.yummyani.me", videoCall.headers["Origin"])
     }
 
     @Test
