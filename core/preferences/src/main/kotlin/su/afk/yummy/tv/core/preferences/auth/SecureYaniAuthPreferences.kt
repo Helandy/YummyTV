@@ -31,6 +31,7 @@ internal class SecureYaniAuthPreferences @Inject constructor(
     @ApplicationContext context: Context,
     private val settingsStore: SettingsDataStore,
     private val analyticsTracker: AnalyticsTracker,
+    private val cipherFactory: TokenCipherFactory,
 ) : YaniAuthPreferences {
     private val appContext = context.applicationContext
     private val prefs: SharedPreferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
@@ -52,12 +53,7 @@ internal class SecureYaniAuthPreferences @Inject constructor(
 
     private fun tokenStorage(recordKey: String, modeKey: String) = AuthTokenStorage(
         store = prefsRecordStore(recordKey, modeKey),
-        cipherFactory = { mode ->
-            when (mode) {
-                TokenStorageMode.KEYSTORE -> KeystoreTokenCipher()
-                TokenStorageMode.FALLBACK -> FallbackTokenCipher()
-            }
-        },
+        cipherFactory = cipherFactory::create,
         onStorageFailure = ::reportStorageFailure,
         onDegraded = ::trackStorageDegraded,
         removeCorruptRecord = true,
@@ -89,12 +85,17 @@ internal class SecureYaniAuthPreferences @Inject constructor(
     override suspend fun setRefreshToken(token: String) {
         withContext(Dispatchers.IO) {
             storageMutex.withLock {
-                val sessions = readSavedSessionsLocked()
-                if (sessions == null) {
-                    check(storage.write(token))
-                } else {
-                    val userId = checkNotNull(sessions.activeUserId)
-                    persistSessionsLocked(SavedYaniSessions(userId, sessions.tokensByUserId + (userId to token)))
+                when (val result = readSavedSessionsResultLocked()) {
+                    SavedSessionsReadResult.Absent,
+                    SavedSessionsReadResult.Unavailable,
+                    -> check(storage.write(token))
+
+                    is SavedSessionsReadResult.Present -> {
+                        val userId = checkNotNull(result.sessions.activeUserId)
+                        persistSessionsLocked(
+                            SavedYaniSessions(userId, result.sessions.tokensByUserId + (userId to token)),
+                        )
+                    }
                 }
             }
         }
@@ -108,7 +109,12 @@ internal class SecureYaniAuthPreferences @Inject constructor(
 
     override suspend fun readSavedSessions(): SavedYaniSessions? = withContext(Dispatchers.IO) {
         storageMutex.withLock {
-            readSavedSessionsLocked()
+            when (val result = readSavedSessionsResultLocked()) {
+                is SavedSessionsReadResult.Present -> result.sessions
+                SavedSessionsReadResult.Absent,
+                SavedSessionsReadResult.Unavailable,
+                -> null
+            }
         }
     }
 
@@ -123,14 +129,16 @@ internal class SecureYaniAuthPreferences @Inject constructor(
         cachedSessions = sessions
     }
 
-    private suspend fun readSavedSessionsLocked(): SavedYaniSessions? {
-        cachedSessions?.let { return it }
-        if (!prefs.contains(KEY_SAVED_ACCOUNTS)) return null
+    private suspend fun readSavedSessionsResultLocked(): SavedSessionsReadResult {
+        cachedSessions?.let { return SavedSessionsReadResult.Present(it) }
+        if (!prefs.contains(KEY_SAVED_ACCOUNTS)) return SavedSessionsReadResult.Absent
         val record = accountStorage.read()
         if (record.isBlank()) {
             // Битую запись AuthTokenStorage удалил сам (после успешного selfTest) — начинаем чисто.
-            if (!prefs.contains(KEY_SAVED_ACCOUNTS)) return null
-            error("Saved account sessions are unavailable")
+            if (!prefs.contains(KEY_SAVED_ACCOUNTS)) return SavedSessionsReadResult.Absent
+            // Шифр недоступен (selfTest() == false): AuthTokenStorage уже однократно отправил
+            // репорт и запомнил unreadableRecord — не дублируем ошибку на каждом чтении.
+            return SavedSessionsReadResult.Unavailable
         }
         return runCatching { SavedYaniSessionsCodec.decode(record) }
             .onFailure { error ->
@@ -139,17 +147,25 @@ internal class SecureYaniAuthPreferences @Inject constructor(
             }
             .getOrNull()
             ?.also { cachedSessions = it }
+            ?.let(SavedSessionsReadResult::Present)
+            ?: SavedSessionsReadResult.Absent
     }
 
     private suspend fun readActiveSession(): YaniSessionSnapshot = storageMutex.withLock {
-        val sessions = runCatching { readSavedSessionsLocked() }
+        val result = runCatching { readSavedSessionsResultLocked() }
             .onFailure { error ->
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 reportStorageFailure("Failed to read active saved session", error)
             }
             .getOrElse { return@withLock YaniSessionSnapshot(0, "") }
-            ?: return@withLock YaniSessionSnapshot(null, storage.read())
-        YaniSessionSnapshot(sessions.activeUserId ?: 0, sessions.tokensByUserId[sessions.activeUserId].orEmpty())
+        when (result) {
+            SavedSessionsReadResult.Absent -> YaniSessionSnapshot(null, storage.read())
+            SavedSessionsReadResult.Unavailable -> YaniSessionSnapshot(0, "")
+            is SavedSessionsReadResult.Present -> YaniSessionSnapshot(
+                result.sessions.activeUserId ?: 0,
+                result.sessions.tokensByUserId[result.sessions.activeUserId].orEmpty(),
+            )
+        }
     }
 
     private suspend fun clearLegacyTokenIfNeeded() {
@@ -218,6 +234,12 @@ internal class SecureYaniAuthPreferences @Inject constructor(
                 STORAGE_GROUP,
             )
         }
+    }
+
+    private sealed interface SavedSessionsReadResult {
+        data object Absent : SavedSessionsReadResult
+        data object Unavailable : SavedSessionsReadResult
+        data class Present(val sessions: SavedYaniSessions) : SavedSessionsReadResult
     }
 
     companion object {

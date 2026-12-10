@@ -6,7 +6,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
+import su.afk.yummy.tv.core.preferences.auth.DefaultTokenCipherFactory
 import su.afk.yummy.tv.core.preferences.auth.SecureYaniAuthPreferences
+import su.afk.yummy.tv.core.preferences.auth.TokenCipherFactory
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_language.SharedPreferencesAppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
@@ -97,6 +99,10 @@ internal interface PreferencesModule {
     fun bindAppInterfaceLanguagePreferences(
         impl: SharedPreferencesAppInterfaceLanguagePreferences,
     ): AppInterfaceLanguagePreferences
+
+    @Binds
+    @Singleton
+    fun bindTokenCipherFactory(impl: DefaultTokenCipherFactory): TokenCipherFactory
 
     @Binds
     @Singleton
