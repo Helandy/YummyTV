@@ -64,7 +64,7 @@ interface PlayerSettingsStore {
     /** Стабилизация громкости (сжатие динамического диапазона аудио). */
     val volumeStabilizationEnabled: Flow<Boolean>
 
-    /** Улучшение картинки в плеере: выключено, резкость или Anime4K. */
+    /** Улучшение картинки в плеере: выключено, резкость или апскейл. */
     val videoEnhancementMode: Flow<VideoEnhancementMode>
 
     /** Не отключать улучшение картинки автоматически при дропе кадров. */

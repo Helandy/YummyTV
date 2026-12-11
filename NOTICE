@@ -16,7 +16,7 @@ Third-party code
 
 Anime4K — https://github.com/bloc97/Anime4K
   Copyright (c) 2019-2021 bloc97. MIT License.
-  Video enhancement shaders in the player: Restore CNN S ("Anime4K" mode) and
+  Video enhancement shaders in the player: Restore CNN S ("Upscale" mode) and
   Deblur DoG ("Sharpen" mode). The full MIT text ships with the shader in
   feature/player/ui-common/src/main/assets/video-enhancement/Anime4K_Restore_CNN_S.glsl.
 

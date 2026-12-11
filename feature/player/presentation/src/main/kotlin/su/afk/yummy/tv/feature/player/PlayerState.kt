@@ -103,7 +103,7 @@ class PlayerState {
         val tvPlayerVolumeKeysEnabled: Boolean = false,
         val advancedPlayerVolumeEnabled: Boolean = false,
         val volumeStabilizationEnabled: Boolean = false,
-        /** Улучшение картинки: выключено, резкость или Anime4K. */
+        /** Улучшение картинки: выключено, резкость или апскейл. */
         val videoEnhancementMode: VideoEnhancementMode = VideoEnhancementMode.OFF,
         /** Пользователь принимает дроп кадров: улучшение картинки автоматически не отключаем. */
         val keepVideoEnhancementOnFrameDrops: Boolean = false,

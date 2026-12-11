@@ -164,8 +164,8 @@
     <string name="settings_video_enhancement_label">Улучшение видео</string>
     <string name="settings_video_enhancement_off">Выкл</string>
     <string name="settings_video_enhancement_sharpen">Резкость</string>
-    <string name="settings_video_enhancement_quality">Anime4K</string>
-    <string name="settings_video_enhancement_hint">Резкость и Anime4K обрабатывают кадр на GPU: настройки изображения телевизора (режим картинки, яркость, цвет) при этом не действуют</string>
+    <string name="settings_video_enhancement_quality">Апскейл</string>
+    <string name="settings_video_enhancement_hint">Резкость и Апскейл обрабатывают кадр на GPU: настройки изображения телевизора (режим картинки, яркость, цвет) при этом не действуют</string>
     <string name="settings_keep_video_enhancement_on_drops_title">Не отключать улучшение при дропе кадров</string>
     <string name="settings_keep_video_enhancement_on_drops_hint">Улучшение видео остаётся включённым, даже если пропускаются кадры. Автоматического отключения не будет</string>
     <string name="settings_audio_focus_label">Отключить аудиофокус</string>
