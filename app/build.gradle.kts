@@ -33,19 +33,20 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             resValue("string", "search_suggest_authority", "$baseApplicationId.debug.search")
+
             isMinifyEnabled = false
         }
 
         release {
+            isDebuggable = false
             resValue("string", "search_suggest_authority", "$baseApplicationId.search")
+
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-
-            isDebuggable = false
         }
 
         // Релизная сборка (R8 + shrinkResources), но подписанная debug-ключом —

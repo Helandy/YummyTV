@@ -8,7 +8,7 @@ import java.util.Properties
  * Не найден — пустая строка: сборка проходит, соответствующий SDK не инициализируется.
  */
 fun Project.buildConfigSecret(property: String): String {
-    val value = rootProject.localProperties().getProperty(property).orEmpty()
+    val value = localProperties().getProperty(property).orEmpty()
     return value.toBuildConfigString()
 }
 
@@ -17,12 +17,12 @@ fun Project.buildConfigSecret(property: String): String {
  * не задана — [default], чтобы в git лежал только заглушечный адрес.
  */
 fun Project.buildConfigProperty(property: String, default: String): String {
-    val value = rootProject.localProperties().getProperty(property).orEmpty().trim()
+    val value = localProperties().getProperty(property).orEmpty().trim()
     return (value.ifEmpty { default }).toBuildConfigString()
 }
 
 private fun Project.localProperties(): Properties = Properties().apply {
-    file("local.properties").takeIf { it.isFile }?.reader()?.use(::load)
+    rootDir.resolve("local.properties").takeIf { it.isFile }?.reader()?.use(::load)
 }
 
 private fun String.toBuildConfigString(): String =

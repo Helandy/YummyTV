@@ -32,7 +32,7 @@ dependencies {
 // после правки чужого модуля и не запускал бы сторожа.
 tasks.withType<Test>().configureEach {
     inputs.files(
-        rootProject.fileTree(rootProject.layout.projectDirectory) {
+        fileTree(rootDir) {
             include("**/src/main/**/*.kt", "**/src/main/**/*.java")
             exclude("**/build/**")
         },
