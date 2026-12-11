@@ -1,17 +1,11 @@
 package su.afk.yummy.tv.core.designsystem.seasonal
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -39,59 +33,54 @@ fun Modifier.seasonalSideMenuDecor(
 ): Modifier {
     val theme = rememberSeasonalTheme()
     val animationsEnabled = rememberAnimationsEnabled()
-    val phase: State<Float> = if (theme == SeasonalTheme.NEW_YEAR && animationsEnabled) {
-        rememberInfiniteTransition(label = "sideGarland").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(TwinkleMillis, easing = LinearEasing)),
-            label = "sideGarlandPhase",
-        )
-    } else {
-        remember { mutableFloatStateOf(0f) }
-    }
+    val phase = rememberGarlandPhase(animated = theme == SeasonalTheme.NEW_YEAR && animationsEnabled)
     return when (theme) {
         SeasonalTheme.NONE -> this
-        SeasonalTheme.NEW_YEAR -> drawWithContent {
-            drawContent()
-            drawVerticalGarland(phase.value)
+        SeasonalTheme.NEW_YEAR -> drawWithCache {
+            val segmentHeight = SegmentHeight.toPx()
+            val sag = 14.dp.toPx()
+            val radius = 2.6.dp.toPx()
+            val glowRadius = radius * 2.1f
+            val socketSize = Size(radius * 0.9f, radius)
+            val wireStroke = Stroke(width = 1.dp.toPx())
+            val x = size.width
+            val segments = (size.height / segmentHeight).toInt().coerceAtLeast(1)
+            val step = size.height / segments
+            val wirePath = Path()
+            val anchors = ArrayList<Offset>(segments * BulbsPerSegment)
+            for (segment in 0 until segments) {
+                val y0 = segment * step
+                val y1 = y0 + step
+                val control = Offset(x - sag * 2f, (y0 + y1) / 2f)
+                wirePath.moveTo(x, y0)
+                wirePath.quadraticTo(control.x, control.y, x, y1)
+                for (i in 1..BulbsPerSegment) {
+                    anchors.add(quadraticPoint(Offset(x, y0), control, Offset(x, y1), i / (BulbsPerSegment + 1f)))
+                }
+            }
+            onDrawWithContent {
+                drawContent()
+                drawPath(wirePath, WireColor, style = wireStroke)
+                val currentPhase = phase.value
+                for (bulbIndex in anchors.indices) {
+                    val point = anchors[bulbIndex]
+                    val color = BulbColors[bulbIndex % BulbColors.size]
+                    val twinkle = 0.55f + 0.45f * sin(2.0 * PI * (currentPhase + bulbIndex * 0.25f)).toFloat()
+                    val center = Offset(point.x - radius * 1.8f, point.y)
+                    drawRect(
+                        WireColor,
+                        Offset(point.x - radius * 0.9f, point.y - radius * 0.5f),
+                        socketSize,
+                    )
+                    drawCircle(color.copy(alpha = twinkle * 0.25f), glowRadius, center)
+                    drawCircle(color.copy(alpha = twinkle), radius, center)
+                }
+            }
         }
+
         SeasonalTheme.HALLOWEEN -> drawWithContent {
             drawContent()
             drawHalloweenSideMenu(expandProgress(), topOffset.toPx(), bottomOffset?.toPx())
-        }
-    }
-}
-
-private fun DrawScope.drawVerticalGarland(phase: Float) {
-    val segmentHeight = SegmentHeight.toPx()
-    val sag = 14.dp.toPx()
-    val radius = 2.6.dp.toPx()
-    val x = size.width
-    val segments = (size.height / segmentHeight).toInt().coerceAtLeast(1)
-    val step = size.height / segments
-    var bulbIndex = 0
-    for (segment in 0 until segments) {
-        val y0 = segment * step
-        val y1 = y0 + step
-        val control = Offset(x - sag * 2f, (y0 + y1) / 2f)
-        val wire = Path().apply {
-            moveTo(x, y0)
-            quadraticTo(control.x, control.y, x, y1)
-        }
-        drawPath(wire, WireColor, style = Stroke(width = 1.dp.toPx()))
-        for (i in 1..BulbsPerSegment) {
-            val point = quadraticPoint(Offset(x, y0), control, Offset(x, y1), i / (BulbsPerSegment + 1f))
-            val color = BulbColors[bulbIndex % BulbColors.size]
-            val twinkle = 0.55f + 0.45f * sin(2.0 * PI * (phase + bulbIndex * 0.25f)).toFloat()
-            val center = Offset(point.x - radius * 1.8f, point.y)
-            drawRect(
-                WireColor,
-                Offset(point.x - radius * 0.9f, point.y - radius * 0.5f),
-                androidx.compose.ui.geometry.Size(radius * 0.9f, radius),
-            )
-            drawCircle(color.copy(alpha = twinkle * 0.25f), radius * 2.1f, center)
-            drawCircle(color.copy(alpha = twinkle), radius, center)
-            bulbIndex++
         }
     }
 }

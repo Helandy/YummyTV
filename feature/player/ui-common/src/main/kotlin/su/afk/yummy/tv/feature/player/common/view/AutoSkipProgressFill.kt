@@ -4,7 +4,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -19,19 +18,20 @@ import su.afk.yummy.tv.feature.player.common.PlayerSkipUiState
  */
 @Composable
 fun Modifier.autoSkipProgressFill(progress: Float?, color: Color, cornerRadius: Dp): Modifier {
+    if (progress == null) return this
     // Отсчёт тикает шагами; линейная анимация на тот же шаг делает заливку плавной.
-    val animated by animateFloatAsState(
-        targetValue = progress ?: 0f,
-        animationSpec = if (progress == null || progress == 0f) {
+    // Читаем animated.value только в drawBehind, чтобы кнопка не рекомпоновалась на каждом кадре.
+    val animated = animateFloatAsState(
+        targetValue = progress,
+        animationSpec = if (progress == 0f) {
             tween(0)
         } else {
             tween(PlayerSkipUiState.AUTO_SKIP_TICK_MS.toInt(), easing = LinearEasing)
         },
         label = "autoSkipProgressFill",
     )
-    if (progress == null) return this
     return drawBehind {
-        clipRect(right = size.width * animated) {
+        clipRect(right = size.width * animated.value) {
             drawRoundRect(color = color, cornerRadius = CornerRadius(cornerRadius.toPx()))
         }
     }

@@ -16,12 +16,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun HoldTutorialIllustration(accent: Color) {
-    val progress = rememberTutorialLoopProgress("hold")
+    val progressState = rememberTutorialLoopProgress("hold")
     Box(
         modifier = Modifier
             .fillMaxWidth(0.9f)
@@ -29,6 +28,7 @@ internal fun HoldTutorialIllustration(accent: Color) {
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
+            val progress = progressState.value
             drawTutorialScreenFrame()
             drawCircle(Color.White.copy(alpha = 0.14f), 58f, center)
             drawCircle(Color.White.copy(alpha = 0.95f), 15f, center)

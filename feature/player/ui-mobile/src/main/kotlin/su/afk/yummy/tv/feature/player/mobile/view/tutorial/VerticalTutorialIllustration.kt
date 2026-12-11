@@ -23,13 +23,14 @@ import su.afk.yummy.tv.feature.player.presentation.R
 
 @Composable
 internal fun VerticalTutorialIllustration(accent: Color) {
-    val progress = rememberTutorialLoopProgress("vertical")
+    val progressState = rememberTutorialLoopProgress("vertical")
     Box(
         Modifier
             .fillMaxWidth(0.9f)
             .aspectRatio(16f / 9f),
     ) {
         Canvas(Modifier.fillMaxSize()) {
+            val progress = progressState.value
             drawTutorialScreenFrame()
             drawVerticalRail(size.width * 0.19f, progress, accent)
             drawVerticalRail(size.width * 0.81f, progress, accent)

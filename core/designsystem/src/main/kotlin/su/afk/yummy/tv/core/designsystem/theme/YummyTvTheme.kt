@@ -16,7 +16,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -345,16 +346,24 @@ fun YummyTvTheme(
         val lightBars = !darkTheme
         val applyBars = {
             view.context.findActivity()?.window?.let { window ->
-                WindowCompat.getInsetsController(window, view).apply {
-                    isAppearanceLightStatusBars = lightBars
-                    isAppearanceLightNavigationBars = lightBars
+                val controller = WindowCompat.getInsetsController(window, view)
+                if (controller.isAppearanceLightStatusBars != lightBars) {
+                    controller.isAppearanceLightStatusBars = lightBars
+                }
+                if (controller.isAppearanceLightNavigationBars != lightBars) {
+                    controller.isAppearanceLightNavigationBars = lightBars
                 }
             }
             Unit
         }
-        DisposableEffect(lightBars, view) {
-            applyBars()
-            onDispose { }
+        val lastApplied = remember(view) { BooleanArray(1) to BooleanArray(1) }
+        SideEffect {
+            val (initialized, lastValue) = lastApplied
+            if (!initialized[0] || lastValue[0] != lightBars) {
+                initialized[0] = true
+                lastValue[0] = lightBars
+                applyBars()
+            }
         }
         // Возврат из плеера/фона/PiP может сбросить флаги окна — ключ lightBars при этом не менялся.
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { applyBars() }

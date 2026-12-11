@@ -14,12 +14,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 
 @Composable
 internal fun ZoomTutorialIllustration(accent: Color) {
-    val progress = rememberTutorialLoopProgress("zoom", reverse = true)
+    val progressState = rememberTutorialLoopProgress("zoom", reverse = true)
     Canvas(
         Modifier
             .fillMaxWidth(0.9f)
             .aspectRatio(16f / 9f)
     ) {
+        val progress = progressState.value
         drawTutorialScreenFrame()
         val scale = 0.62f + progress * 0.24f
         val frameSize = Size(size.width * scale, size.height * scale)

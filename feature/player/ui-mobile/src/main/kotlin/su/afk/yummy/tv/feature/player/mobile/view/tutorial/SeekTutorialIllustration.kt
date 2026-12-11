@@ -11,12 +11,13 @@ import androidx.compose.ui.graphics.Color
 
 @Composable
 internal fun SeekTutorialIllustration(accent: Color) {
-    val progress = rememberTutorialLoopProgress("seek")
+    val progressState = rememberTutorialLoopProgress("seek")
     Canvas(
         Modifier
             .fillMaxWidth(0.9f)
             .aspectRatio(16f / 9f)
     ) {
+        val progress = progressState.value
         drawTutorialScreenFrame()
         drawRect(
             color = Color.White.copy(alpha = 0.055f),

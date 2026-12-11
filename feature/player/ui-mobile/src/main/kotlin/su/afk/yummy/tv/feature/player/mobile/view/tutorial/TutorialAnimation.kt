@@ -7,15 +7,15 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 
 @Composable
 internal fun rememberTutorialLoopProgress(
     label: String,
     reverse: Boolean = false,
-): Float {
+): State<Float> {
     val transition = rememberInfiniteTransition(label = label)
-    val progress by transition.animateFloat(
+    return transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -24,5 +24,4 @@ internal fun rememberTutorialLoopProgress(
         ),
         label = "${label}Progress",
     )
-    return progress
 }

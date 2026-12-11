@@ -13,12 +13,13 @@ import kotlin.math.abs
 
 @Composable
 internal fun TapTutorialIllustration(accent: Color) {
-    val progress = rememberTutorialLoopProgress("tap")
+    val progressState = rememberTutorialLoopProgress("tap")
     Canvas(
         Modifier
             .fillMaxWidth(0.9f)
             .aspectRatio(16f / 9f)
     ) {
+        val progress = progressState.value
         drawTutorialScreenFrame()
         val alpha = 1f - progress
         drawCircle(
