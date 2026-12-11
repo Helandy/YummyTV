@@ -11,7 +11,7 @@ internal enum class MobilePlayerSettingsPage {
     Resize,
     Display,
 
-    /** Выбор режима улучшения видео; открывается из [Display] и возвращает туда же. */
+    /** Выбор режима улучшения видео. */
     VideoEnhancement,
     CastAndPip,
 }

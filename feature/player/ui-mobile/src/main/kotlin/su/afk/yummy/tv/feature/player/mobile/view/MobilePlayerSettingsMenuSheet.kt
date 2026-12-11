@@ -59,7 +59,6 @@ internal fun MobilePlayerSettingsMenuSheet(
     val goBack = {
         when {
             initialPage != MobilePlayerSettingsPage.Root && page == initialPage -> onDismiss()
-            page == MobilePlayerSettingsPage.VideoEnhancement -> page = MobilePlayerSettingsPage.Display
             else -> page = MobilePlayerSettingsPage.Root
         }
     }
@@ -178,13 +177,6 @@ internal fun MobilePlayerSettingsMenuSheet(
                         onClick = { actions.onStabilizationChange(!model.stabilizationEnabled) },
                     )
                 }
-                MobilePlayerMenuRow(
-                    icon = Icons.Filled.HighQuality,
-                    label = stringResource(R.string.player_video_enhancement_title),
-                    subtitle = stringResource(R.string.player_video_enhancement_hint),
-                    trailing = MobilePlayerMenuRowTrailing.Navigate(model.videoEnhancementMode.label()),
-                    onClick = { page = MobilePlayerSettingsPage.VideoEnhancement },
-                )
             }
 
             // Режимы взаимоисключающие: список с одной отметкой, как у масштаба.
@@ -272,6 +264,12 @@ private fun MobilePlayerMenuRoot(
             label = stringResource(R.string.player_menu_display),
             trailing = MobilePlayerMenuRowTrailing.Navigate(),
             onClick = { onNavigate(MobilePlayerSettingsPage.Display) },
+        )
+        MobilePlayerMenuRow(
+            icon = Icons.Filled.HighQuality,
+            label = stringResource(R.string.player_video_enhancement_title),
+            trailing = MobilePlayerMenuRowTrailing.Navigate(model.videoEnhancementMode.label()),
+            onClick = { onNavigate(MobilePlayerSettingsPage.VideoEnhancement) },
         )
         if (model.showPictureInPicture || model.showCast) {
             MobilePlayerMenuRow(
