@@ -94,6 +94,10 @@
     <string name="settings_details_button_move_up">Move up</string>
     <string name="settings_details_button_move_down">Move down</string>
     <string name="settings_watch_next_label">Continue watching</string>
+    <string name="settings_seasonal_auto">Automatic (by date)</string>
+    <string name="settings_seasonal_halloween">Halloween</string>
+    <string name="settings_seasonal_new_year">New Year</string>
+    <string name="settings_seasonal_selected">Selected</string>
     <string name="settings_seasonal_decorations">Seasonal decorations</string>
     <string name="settings_seasonal_decorations_halloween">Halloween decorations: Oct 20 – Nov 2</string>
     <string name="settings_seasonal_decorations_new_year">New Year decorations: Dec 15 – Jan 20</string>

@@ -2,11 +2,11 @@ package su.afk.yummy.tv.core.designsystem.dialog
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -34,9 +34,14 @@ object ChoiceDialogCenter {
     }
 
     /** Возвращает [ChoiceDialogItem.id] выбранной строки, [RETRY_ID] или `null`, если диалог закрыли без выбора. */
-    suspend fun pick(title: String, cancelText: String, state: StateFlow<ChoiceDialogState>): String? {
+    suspend fun pick(
+        title: String,
+        cancelText: String,
+        state: StateFlow<ChoiceDialogState>,
+        openedByLongPress: Boolean = false,
+    ): String? {
         if (!hostAttached) return null
-        val request = ChoiceDialogRequest(title, cancelText, state)
+        val request = ChoiceDialogRequest(title, cancelText, state, openedByLongPress)
         pendingState.value?.result?.complete(null)
         pendingState.value = request
         return try {

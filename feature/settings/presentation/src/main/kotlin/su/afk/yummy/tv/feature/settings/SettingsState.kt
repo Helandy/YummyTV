@@ -56,6 +56,7 @@ class SettingsState {
         val minimalDetails: Boolean = false,
         val newEpisodesSectionEnabled: Boolean = true,
         val seasonalDecorationsEnabled: Boolean = true,
+        val seasonalThemeOverride: SeasonalTheme? = null,
         val seasonalTheme: SeasonalTheme = SeasonalTheme.NONE,
         val newEpisodesSources: Set<NewEpisodesSource> = NewEpisodesSource.DEFAULT,
         val showLibraryTitleYear: Boolean = false,
@@ -178,6 +179,7 @@ class SettingsState {
 
         /** Пользователь включил или выключил праздничное оформление. */
         data object SeasonalDecorationsToggled : Event
+        data class SeasonalThemeSelected(val theme: SeasonalTheme?) : Event
 
         /** Пользователь включил или выключил блок новых серий на главной. */
         data object NewEpisodesSectionToggled : Event

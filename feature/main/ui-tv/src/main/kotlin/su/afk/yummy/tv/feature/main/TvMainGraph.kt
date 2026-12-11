@@ -18,6 +18,7 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalPosterCardSize
 import su.afk.yummy.tv.core.designsystem.locals.LocalYaniMirrorActive
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalDecorationsEnabled
+import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalThemeOverride
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
@@ -71,6 +72,7 @@ class TvMainGraph @Inject constructor(
                     LocalPosterCardSize provides state.posterCardSize,
                     LocalIsOffline provides !state.isOnline,
                     LocalYaniMirrorActive provides state.isYaniMirrorActive,
+                    LocalSeasonalThemeOverride provides state.seasonalThemeOverride,
                     LocalSeasonalDecorationsEnabled provides state.seasonalDecorationsEnabled,
                     LocalNowMillis provides appClock::nowMillis,
                     LocalLibraryListStatuses provides state.libraryListStatuses,

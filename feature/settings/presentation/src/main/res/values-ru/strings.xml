@@ -94,6 +94,10 @@
     <string name="settings_details_button_move_up">Переместить выше</string>
     <string name="settings_details_button_move_down">Переместить ниже</string>
     <string name="settings_watch_next_label">Продолжить просмотр</string>
+    <string name="settings_seasonal_auto">Автоматически (по дате)</string>
+    <string name="settings_seasonal_halloween">Хэллоуин</string>
+    <string name="settings_seasonal_new_year">Новый год</string>
+    <string name="settings_seasonal_selected">Выбрано</string>
     <string name="settings_seasonal_decorations">Праздничное оформление</string>
     <string name="settings_seasonal_decorations_halloween">Хэллоуинское оформление: с 20.10 по 02.11</string>
     <string name="settings_seasonal_decorations_new_year">Новогоднее оформление: с 15.12 по 20.01</string>

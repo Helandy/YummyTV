@@ -8,6 +8,7 @@ class ChoiceDialogRequest(
     val title: String,
     val cancelText: String,
     val state: StateFlow<ChoiceDialogState>,
+    val openedByLongPress: Boolean = false,
 ) {
     internal val result = CompletableDeferred<String?>()
 }

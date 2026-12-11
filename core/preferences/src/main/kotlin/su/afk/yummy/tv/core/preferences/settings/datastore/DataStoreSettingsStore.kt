@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.preferences.settings.datastore
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
@@ -52,6 +53,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.posterCa
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.preferredVideoQualityKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.seasonalAnnouncedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.seasonalDecorationsEnabledKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.seasonalThemeOverrideKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showCatalogTitleYearKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showEpisodeFlagsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showLibraryTitleYearKey
@@ -131,10 +133,10 @@ internal class DataStoreSettingsStore @Inject constructor(
             showOpeningOnTimeline = prefs[showOpeningOnTimelineKey] ?: false,
             autoPlayNextEpisode = prefs[autoPlayNextEpisodeKey] ?: false,
             nextEpisodeSwitchDelaySeconds =
-            (prefs[nextEpisodeSwitchDelaySecondsKey] ?: 10).coerceIn(0, 30),
+                (prefs[nextEpisodeSwitchDelaySecondsKey] ?: 10).coerceIn(0, 30),
             playerControlsAutoHideSeconds =
-            (prefs[playerControlsAutoHideSecondsKey] ?: (if (BuildConfig.DEBUG) 30000 else 4))
-                .coerceIn(1, 30000),
+                (prefs[playerControlsAutoHideSecondsKey] ?: (if (BuildConfig.DEBUG) 30000 else 4))
+                    .coerceIn(1, 30000),
             pictureInPictureEnabled = prefs[pictureInPictureEnabledKey] ?: true,
             holdToConfirmEnabled = prefs[holdToConfirmEnabledKey] ?: true,
             playerOrientationMode = prefs.enum(
@@ -163,6 +165,7 @@ internal class DataStoreSettingsStore @Inject constructor(
             libraryTabOrder = prefs[libraryTabOrderKey].toLibraryTabOrder(),
             homeBlocks = prefs[homeBlocksKey].toHomeBlocks(prefs[newEpisodesSectionEnabledKey] ?: true),
             detailsSections = prefs[detailsSectionsKey].toDetailsSections(),
+            seasonalThemeOverride = SeasonalTheme.entries.firstOrNull { it.name == prefs[seasonalThemeOverrideKey] },
             seasonalDecorationsEnabled = prefs[seasonalDecorationsEnabledKey] ?: true,
         )
     }
@@ -177,6 +180,7 @@ internal class DataStoreSettingsStore @Inject constructor(
             yaniNickname = prefs[yaniNicknameKey].orEmpty(),
             yaniAvatarUrl = prefs[yaniAvatarUrlKey].orEmpty(),
             yaniUnreadNotificationsCount = prefs[yaniUnreadNotificationsCountKey] ?: 0,
+            seasonalThemeOverride = SeasonalTheme.entries.firstOrNull { it.name == prefs[seasonalThemeOverrideKey] },
             seasonalDecorationsEnabled = prefs[seasonalDecorationsEnabledKey] ?: true,
             seasonalAnnouncedKey = prefs[seasonalAnnouncedKey].orEmpty(),
         )

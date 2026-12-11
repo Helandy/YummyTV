@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.core.model.settings
 
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+
 data class SettingsSnapshot(
     val appTheme: AppTheme,
     val backgroundStyle: BackgroundStyle,
@@ -43,6 +45,7 @@ data class SettingsSnapshot(
     val yaniApplicationToken: String,
     val contentLanguage: YaniContentLanguage,
     val seasonalDecorationsEnabled: Boolean = true,
+    val seasonalThemeOverride: SeasonalTheme? = null,
     val libraryTabOrder: List<LibraryTabKind> = LibraryTabKind.entries,
     val homeBlocks: List<HomeBlockConfig> = HomeBlockConfig.default,
     val detailsSections: List<DetailsSectionConfig> = DetailsSectionConfig.default,

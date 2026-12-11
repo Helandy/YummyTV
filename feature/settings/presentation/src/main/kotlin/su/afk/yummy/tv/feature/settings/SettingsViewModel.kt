@@ -113,8 +113,9 @@ class SettingsViewModel @Inject internal constructor(
                         },
                         homeBlocks = snapshot.homeBlocks.toImmutableList(),
                         detailsSections = snapshot.detailsSections.toImmutableList(),
+                        seasonalThemeOverride = snapshot.seasonalThemeOverride,
                         seasonalDecorationsEnabled = snapshot.seasonalDecorationsEnabled,
-                        seasonalTheme = seasonalThemeAt(appClock.nowMillis()),
+                        seasonalTheme = snapshot.seasonalThemeOverride ?: seasonalThemeAt(appClock.nowMillis()),
                         newEpisodesSources = snapshot.newEpisodesSources,
                         showLibraryTitleYear = snapshot.showLibraryTitleYear,
                         libraryContinueWatchingCardSize = snapshot.libraryContinueWatchingCardSize,
@@ -295,6 +296,10 @@ class SettingsViewModel @Inject internal constructor(
             is SettingsState.Event.TitleCardLayoutSelected -> viewModelScope.launch {
                 analytics.eventTitleCardLayoutSelected(event.layout)
                 settingsStore.setTitleCardLayout(event.layout)
+            }
+
+            is SettingsState.Event.SeasonalThemeSelected -> viewModelScope.launch {
+                settingsStore.selectSeasonalTheme(event.theme)
             }
 
             SettingsState.Event.SeasonalDecorationsToggled -> viewModelScope.launch {

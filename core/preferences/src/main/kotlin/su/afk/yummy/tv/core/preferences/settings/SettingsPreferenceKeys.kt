@@ -17,6 +17,7 @@ internal object SettingsPreferenceKeys {
     val minimalDetailsKey = booleanPreferencesKey("minimal_details")
     val newEpisodesSectionEnabledKey = booleanPreferencesKey("new_episodes_section_enabled")
     val seasonalDecorationsEnabledKey = booleanPreferencesKey("seasonal_decorations_enabled")
+    val seasonalThemeOverrideKey = stringPreferencesKey("seasonal_theme_override")
     val seasonalAnnouncedKey = stringPreferencesKey("seasonal_announced_key")
     val newEpisodesSourcesKey = stringSetPreferencesKey("new_episodes_sources")
     val showLibraryTitleYearKey = booleanPreferencesKey("show_library_title_year")

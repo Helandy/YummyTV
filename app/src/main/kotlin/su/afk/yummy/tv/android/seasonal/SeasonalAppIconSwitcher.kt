@@ -42,8 +42,14 @@ class SeasonalAppIconSwitcher @Inject constructor(
         super.start()
         scope.launch {
             runSuspendCatching {
-                settingsStore.seasonalDecorationsEnabled
-                    .map { enabled -> if (enabled) seasonalThemeAt(appClock.nowMillis()) else SeasonalTheme.NONE }
+                settingsStore.mainSettingsSnapshot
+                    .map { snapshot ->
+                        if (snapshot.seasonalDecorationsEnabled) {
+                            snapshot.seasonalThemeOverride ?: seasonalThemeAt(appClock.nowMillis())
+                        } else {
+                            SeasonalTheme.NONE
+                        }
+                    }
                     .distinctUntilChanged()
                     .collect { theme -> desiredTheme = theme }
             }

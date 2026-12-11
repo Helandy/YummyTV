@@ -94,6 +94,10 @@
     <string name="settings_details_button_move_up">Перемістити вище</string>
     <string name="settings_details_button_move_down">Перемістити нижче</string>
     <string name="settings_watch_next_label">Продовжити перегляд</string>
+    <string name="settings_seasonal_auto">Автоматично (за датою)</string>
+    <string name="settings_seasonal_halloween">Гелловін</string>
+    <string name="settings_seasonal_new_year">Новий рік</string>
+    <string name="settings_seasonal_selected">Вибрано</string>
     <string name="settings_seasonal_decorations">Святкове оформлення</string>
     <string name="settings_seasonal_decorations_halloween">Оформлення до Гелловіну: з 20.10 по 02.11</string>
     <string name="settings_seasonal_decorations_new_year">Новорічне оформлення: з 15.12 по 20.01</string>

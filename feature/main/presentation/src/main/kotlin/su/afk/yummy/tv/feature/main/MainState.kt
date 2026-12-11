@@ -20,6 +20,7 @@ class MainState {
         val navTransitionStyle: NavTransitionStyle = NavTransitionStyle.FADE_SCALE,
         val mobileNavigationBarStyle: MobileNavigationBarStyle = MobileNavigationBarStyle.STANDARD,
         val seasonalDecorationsEnabled: Boolean = true,
+        val seasonalThemeOverride: SeasonalTheme? = null,
         /** Праздничная тема, включившаяся автоматически, о которой пользователю ещё не сообщили. */
         val seasonalPrompt: SeasonalTheme? = null,
         /** Тур по главным вкладкам ещё не пройден. */

@@ -144,7 +144,7 @@ class MainViewModel @Inject internal constructor(
                 val nowMillis = appClock.nowMillis()
                 val seasonalPrompt = seasonalThemeAt(nowMillis).takeIf { theme ->
                     theme != SeasonalTheme.NONE &&
-                        snapshot.seasonalDecorationsEnabled &&
+                        snapshot.seasonalDecorationsEnabled && snapshot.seasonalThemeOverride == null &&
                         snapshot.seasonalAnnouncedKey != seasonalAnnouncementKey(nowMillis)
                 }
                 setState {
@@ -154,6 +154,7 @@ class MainViewModel @Inject internal constructor(
                         backgroundStyle = snapshot.backgroundStyle,
                         navTransitionStyle = snapshot.navTransitionStyle,
                         mobileNavigationBarStyle = snapshot.mobileNavigationBarStyle,
+                        seasonalThemeOverride = snapshot.seasonalThemeOverride,
                         seasonalDecorationsEnabled = snapshot.seasonalDecorationsEnabled,
                         posterCardSize = snapshot.posterCardSize,
                         yaniNickname = snapshot.yaniNickname,

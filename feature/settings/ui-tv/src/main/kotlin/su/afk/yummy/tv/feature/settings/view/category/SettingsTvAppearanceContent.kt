@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
@@ -13,6 +14,7 @@ import su.afk.yummy.tv.feature.settings.common.utils.enabledHint
 import su.afk.yummy.tv.feature.settings.common.utils.hint
 import su.afk.yummy.tv.feature.settings.common.utils.icon
 import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.common.view.rememberSeasonalThemePicker
 import su.afk.yummy.tv.feature.settings.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.presentation.R
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
@@ -52,7 +54,10 @@ internal fun SettingsTvAppearanceContent(
         },
         enabled = state.seasonalDecorationsEnabled,
         onClick = { onEvent(SettingsState.Event.SeasonalDecorationsToggled) },
-        modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
+        onLongClick = rememberSeasonalThemePicker(state.seasonalThemeOverride, onEvent),
+        modifier = Modifier
+            .testTag("settings_seasonal_decorations")
+            .restoreCategoryFocusOnLeft(tabFocusRequester),
     )
     SettingsBlockGap()
     SettingsSectionTitle(text = stringResource(R.string.settings_section_posters))

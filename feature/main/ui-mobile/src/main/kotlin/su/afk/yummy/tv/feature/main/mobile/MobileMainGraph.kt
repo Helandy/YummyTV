@@ -25,6 +25,7 @@ import su.afk.yummy.tv.core.designsystem.onboarding.OnboardingSpotlightOverlay
 import su.afk.yummy.tv.core.designsystem.onboarding.OnboardingTourEffect
 import su.afk.yummy.tv.core.designsystem.onboarding.rememberOnboardingController
 import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalDecorationsEnabled
+import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalThemeOverride
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
@@ -95,6 +96,7 @@ class MobileMainGraph @Inject internal constructor(
                     LocalPosterCardSize provides state.posterCardSize,
                     LocalIsOffline provides !state.isOnline,
                     LocalYaniMirrorActive provides state.isYaniMirrorActive,
+                    LocalSeasonalThemeOverride provides state.seasonalThemeOverride,
                     LocalSeasonalDecorationsEnabled provides state.seasonalDecorationsEnabled,
                     LocalNowMillis provides appClock::nowMillis,
                     LocalLibraryListStatuses provides state.libraryListStatuses,
