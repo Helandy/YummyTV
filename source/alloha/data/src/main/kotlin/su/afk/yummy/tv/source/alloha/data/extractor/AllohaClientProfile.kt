@@ -35,7 +35,7 @@ private const val PLAYER_ASPECT_WIDTH = 16
 
 /** Builds the profile from the device. Blocking (reads preferences); call from an IO dispatcher. */
 internal fun allohaClientProfile(context: Context, userAgent: String): AllohaClientProfile {
-    val seed = installSeed(context)
+    val seed = allohaInstallSeed(context)
     val metrics = context.resources.displayMetrics
     val density = metrics.density.toDouble().takeIf { it > 0.0 } ?: 1.0
     val cssWidth = (metrics.widthPixels / density).roundToInt()
@@ -64,8 +64,8 @@ internal fun allohaClientProfile(context: Context, userAgent: String): AllohaCli
     )
 }
 
-/** One random number per install, kept so the fingerprint survives restarts. */
-private fun installSeed(context: Context): Long {
+/** One random number per install, kept so the fingerprint and UA survive restarts. */
+internal fun allohaInstallSeed(context: Context): Long {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     if (prefs.contains(SEED_KEY)) return prefs.getLong(SEED_KEY, 0L)
     return SecureRandom().nextLong().also { prefs.edit().putLong(SEED_KEY, it).apply() }

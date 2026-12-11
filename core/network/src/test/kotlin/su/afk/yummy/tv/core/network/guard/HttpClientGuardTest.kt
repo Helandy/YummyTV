@@ -130,7 +130,7 @@ class HttpClientGuardTest : BaseUnitTest() {
             Allowed(
                 pathSuffix = "source/alloha/data/src/main/kotlin/su/afk/yummy/tv/source/alloha/data/extractor/AllohaExtractor.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
-                reason = "Alloha: запасной UA, только если не читается UA системного WebView",
+                reason = "Alloha: системный Android WebView UA без запуска Chromium (и запасной UA)",
             ),
             Allowed(
                 pathSuffix = "core/utils/src/main/kotlin/su/afk/yummy/tv/core/utils/network/HttpHeaderUtils.kt",

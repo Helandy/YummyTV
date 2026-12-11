@@ -2,7 +2,8 @@
 package su.afk.yummy.tv.source.alloha.data.extractor
 
 import android.content.Context
-import android.webkit.WebSettings
+import android.content.res.Configuration
+import android.os.Build
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -39,13 +40,10 @@ internal class AllohaExtractor @Inject constructor(
     @Volatile
     private var appContext: Context? = null
 
-    // The system WebView's own user agent, read as a string (no WebView is created), like the site's player
-    // in a WebView sends it. Picked once and reused for every session: re-randomising it on each open would
-    // present the site a fresh browser identity from one address every time, which is what a bot farm looks like.
+    // Android WebView UA built from Build.* and a per-install seeded Chrome version from a pool of
+    // real WebView releases (no android.webkit.WebView dependency or Chromium startup).
     private val sessionUserAgent: String by lazy {
-        val context = appContext
-        val system = context?.let { runCatching { WebSettings.getDefaultUserAgent(it) }.getOrNull() }
-        system ?: FALLBACK_USER_AGENT
+        buildSystemWebViewUserAgent(appContext)
     }
 
     // Read once per process; the seed behind it is saved per install.
@@ -231,15 +229,46 @@ internal class AllohaExtractor @Inject constructor(
         throw checkNotNull(lastError)
     }
 
+    // Да - дичь но работает ведь, если будет желание переписать кидайте PR, я не против но главное проверьте все раз 20
     private companion object {
         const val LOG_TAG = PersistedLogTags.ALLOHA_EXTRACTOR
         val CHROME_MAJOR = Regex("""Chrome/(\d+)""")
 
-        // Only when the system WebView's user agent cannot be read.
+        // Запасной UA, если на устройстве не удалось прочитать Build.*.
         const val FALLBACK_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0"
+        const val TABLET_MIN_WIDTH_DP = 600
         const val MAX_ATTEMPTS = 2
         const val RETRY_DELAY_MS = 500L
         const val MAX_REASON_LENGTH = 80
+
+        /** Реальные релизные версии Android System WebView: выбирается одна на установку по seed. */
+        val WEBVIEW_CHROME_VERSIONS = listOf(
+            "131.0.6778.200",
+            "132.0.6834.163",
+            "133.0.6943.137",
+            "134.0.6998.135",
+            "135.0.7049.111",
+            "136.0.7103.125",
+        )
+
+        /**
+         * Собирает стандартный UA Android WebView из `Build.*` и детерминированной версии Chrome
+         * на установку — вообще без обращения к `android.webkit.WebView`.
+         */
+        fun buildSystemWebViewUserAgent(context: Context?): String {
+            val release = Build.VERSION.RELEASE?.takeIf { it.isNotBlank() } ?: return FALLBACK_USER_AGENT
+            val model = Build.MODEL?.takeIf { it.isNotBlank() } ?: return FALLBACK_USER_AGENT
+            val buildId = Build.ID?.takeIf { it.isNotBlank() } ?: return FALLBACK_USER_AGENT
+            val seed = context?.let(::allohaInstallSeed)?.toInt() ?: 0
+            val chromeVersion = WEBVIEW_CHROME_VERSIONS[Math.floorMod(seed, WEBVIEW_CHROME_VERSIONS.size)]
+            val isMobile = context?.resources?.configuration?.let { cfg ->
+                val isTv = (cfg.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+                !isTv && cfg.smallestScreenWidthDp < TABLET_MIN_WIDTH_DP
+            } ?: true
+            val mobileToken = if (isMobile) " Mobile" else ""
+            return "Mozilla/5.0 (Linux; Android $release; $model Build/$buildId; wv) " +
+                "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/$chromeVersion$mobileToken Safari/537.36"
+        }
 
         /**
          * Наши ошибки открытия уже несут текст вида «Alloha: bnsi HTTP 403» — префикс снимаем;
