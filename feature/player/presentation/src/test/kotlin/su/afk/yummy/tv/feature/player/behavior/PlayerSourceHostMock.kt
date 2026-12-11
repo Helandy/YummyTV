@@ -34,6 +34,7 @@ internal class PlayerSourceHostMock(
         every { changePlayerHint } returns PlayerChangePlayerHint(scope, this@PlayerSourceHostMock::update)
         every { loadStream(capture(loadRequests)) } just Runs
         every { streamErrorMessage() } returns STREAM_ERROR
+        every { allohaBlockedErrorMessage() } returns ALLOHA_BLOCKED_ERROR
     }
 
     fun update(reducer: PlayerState.State.() -> PlayerState.State) {
@@ -42,6 +43,7 @@ internal class PlayerSourceHostMock(
 
     companion object {
         const val STREAM_ERROR = "stream error"
+        const val ALLOHA_BLOCKED_ERROR = "alloha blocked error"
     }
 }
 

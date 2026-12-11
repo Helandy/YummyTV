@@ -20,12 +20,12 @@ import org.json.JSONObject
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.pow
-import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /** What `bnsi` hands out to open the player's WebSocket: its address and the session key. */
 internal data class AllohaSocketTicket(val url: String, val key: String)
@@ -81,6 +81,7 @@ internal class AllohaPlaybackSocket(
         this.ticket = ticket
         this.resolution = resolution
         this.audioId = audioId
+        AllohaEdgeHash.wsStartedAtMs = startedAtMs
         connect()
         watchPlayerState()
         heartbeat = scope.launch {
@@ -90,6 +91,20 @@ internal class AllohaPlaybackSocket(
             }
         }
         return withTimeoutOrNull(FIRST_HASH_TIMEOUT_MS) { firstEdgeHash.await() }
+    }
+
+    /** Updates active resolution / audio track and notifies the server with a fresh `playback_start`. */
+    fun updateTrack(newResolution: String?, newAudioId: String?) {
+        if (closed) return
+        val normalizedRes = newResolution?.filter(Char::isDigit)?.takeIf(String::isNotBlank)
+        val normalizedAudio = newAudioId?.takeIf(String::isNotBlank)
+        val resChanged = normalizedRes != null && normalizedRes != resolution
+        val audioChanged = normalizedAudio != null && normalizedAudio != audioId
+        if (!resChanged && !audioChanged) return
+        if (normalizedRes != null) resolution = normalizedRes
+        if (normalizedAudio != null) audioId = normalizedAudio
+        analytics.log(LOG_TAG) { "ws track update resolution=$resolution audioId=$audioId pos=${positionSeconds()}s" }
+        send("playback_start", positionSeconds())
     }
 
     /** Reads the player's state from the position once a second and tells the server about changes. */
@@ -141,6 +156,7 @@ internal class AllohaPlaybackSocket(
     private val listener = object : WebSocketListener() {
         override fun onOpen(webSocket: WebSocket, response: Response) {
             reconnectAttempts = 0
+            if (!closed) AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_OPEN
             analytics.log(LOG_TAG) { "ws open at ${elapsedSeconds()}s" }
             webSocket.send(payload("playback_start", positionSeconds()))
             webSocket.send(payload("init", positionSeconds()))
@@ -150,7 +166,10 @@ internal class AllohaPlaybackSocket(
             val message = runCatching { JSONObject(text) }.getOrNull() ?: return
             val hash = message.optString("edge_hash").takeIf { it.isNotBlank() && it != "null" }
             if (message.optString("type") == "config_update" && hash != null) {
-                if (!closed) AllohaEdgeHash.current = hash
+                if (!closed) {
+                    AllohaEdgeHash.current = hash
+                    AllohaEdgeHash.wsHashCount.incrementAndGet()
+                }
                 analytics.log(LOG_TAG) { "ws config_update at ${elapsedSeconds()}s pos=${positionSeconds()}s hash=${hash.take(HASH_LOG_CHARS)}" }
                 if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(hash)
             } else {
@@ -159,12 +178,14 @@ internal class AllohaPlaybackSocket(
         }
 
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            if (!closed) AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_FAILED
             analytics.log(LOG_TAG) { "ws failure at ${elapsedSeconds()}s ${t.javaClass.simpleName} http=${response?.code ?: "-"}" }
             if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
             scheduleReconnect()
         }
 
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+            if (!closed) AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_CLOSED
             analytics.log(LOG_TAG) { "ws closed code=$code at ${elapsedSeconds()}s" }
             if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
             if (code != NORMAL_CLOSURE) scheduleReconnect()
@@ -177,6 +198,7 @@ internal class AllohaPlaybackSocket(
         reconnect = scope.launch {
             val delayMs = min((1_000.0 * 1.5.pow(reconnectAttempts)).toLong(), MAX_RECONNECT_DELAY_MS)
             reconnectAttempts++
+            AllohaEdgeHash.wsReconnects.incrementAndGet()
             delay(delayMs)
             connect()
         }

@@ -57,6 +57,17 @@ class PlayerAllohaRecoveryHandlerTest : BaseUnitTest() {
         handler.reset()
 
         assertNull(handler.lastFailure)
+        assertNull(handler.lastXVd)
+    }
+
+    @Test
+    fun `backoff delay grows across attempts`() {
+        val handler = PlayerAllohaRecoveryHandler()
+
+        assertEquals(1_000L, handler.backoffDelayMs(1))
+        assertEquals(2_000L, handler.backoffDelayMs(2))
+        assertEquals(4_000L, handler.backoffDelayMs(3))
+        assertEquals(4_000L, handler.backoffDelayMs(99))
     }
 
     private fun handlerAt(time: LongArray) = PlayerAllohaRecoveryHandler().apply { clock = { time[0] } }

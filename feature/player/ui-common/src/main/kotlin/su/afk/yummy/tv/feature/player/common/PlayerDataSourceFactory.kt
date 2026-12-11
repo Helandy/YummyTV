@@ -24,17 +24,22 @@ class PlayerDataSourceFactory @Inject constructor(
         okHttpClient.newBuilder()
             .addInterceptor(OkCdnFailoverInterceptor())
             .addInterceptor { chain ->
-                // Alloha's edge hash rotates during playback; only requests that carry it are touched.
+                // Alloha's edge hash rotates during playback; only requests marked as Alloha are touched.
+                // Checking REQUEST_MARKER in addition to HEADER ensures we still inject a fresh edge_hash
+                // and count loaded bytes even if the initial WebSocket hash missed the startup timeout.
                 val fresh = AllohaEdgeHash.current
                 val request = chain.request()
-                val alloha = request.header(AllohaEdgeHash.HEADER) != null
-                val response = chain.proceed(
-                    if (fresh != null && alloha) {
-                        request.newBuilder().header(AllohaEdgeHash.HEADER, fresh).build()
-                    } else {
-                        request
-                    },
-                )
+                val hasMarker = request.header(AllohaEdgeHash.REQUEST_MARKER) != null
+                val alloha = hasMarker || request.header(AllohaEdgeHash.HEADER) != null
+                val outgoing = if (alloha) {
+                    request.newBuilder().apply {
+                        if (hasMarker) removeHeader(AllohaEdgeHash.REQUEST_MARKER)
+                        if (fresh != null) header(AllohaEdgeHash.HEADER, fresh)
+                    }.build()
+                } else {
+                    request
+                }
+                val response = chain.proceed(outgoing)
                 if (alloha && response.isSuccessful) {
                     response.body.contentLength().takeIf { it > 0 }?.let(AllohaEdgeHash.bytesLoaded::addAndGet)
                 }

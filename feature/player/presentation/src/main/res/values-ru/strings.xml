@@ -17,7 +17,9 @@
     <string name="player_change_player">Сменить плеер</string>
     <string name="player_change_dubbing">Сменить озвучку</string>
     <string name="player_stream_error">Не удалось получить поток плеера, попробуйте сменить плеер или озвучку</string>
+    <string name="player_alloha_blocked_error">Плеер Alloha ограничил воспроизведение — выберите другой плеер или озвучку</string>
     <string name="player_decoder_error">Устройство не смогло декодировать видео, попробуйте другое качество или источник</string>
+    <string name="player_audio_output_error">Не удалось запустить звук на устройстве. Попробуйте перезапустить воспроизведение или проверить аудиовыход</string>
     <string name="player_change_quality">Сменить качество</string>
     <string name="player_no_connection">Нет подключения к интернету. Воспроизведение продолжится, когда сеть появится</string>
     <string name="player_recovery_hint_title">Не удаётся восстановить воспроизведение</string>

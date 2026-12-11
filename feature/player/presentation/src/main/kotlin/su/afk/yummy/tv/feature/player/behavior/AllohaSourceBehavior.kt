@@ -3,6 +3,7 @@ package su.afk.yummy.tv.feature.player.behavior
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.domain.player.model.AllohaAudioTrack
 import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
@@ -17,6 +18,7 @@ import su.afk.yummy.tv.feature.player.utils.activeBalancerName
 import su.afk.yummy.tv.feature.player.utils.activeDubbingName
 import su.afk.yummy.tv.feature.player.utils.activeIframeUrl
 import su.afk.yummy.tv.feature.player.utils.awaitOnline
+import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
 import su.afk.yummy.tv.feature.player.utils.recoveryFailureSummary
 import su.afk.yummy.tv.feature.player.utils.withAllohaAudio
@@ -51,8 +53,20 @@ internal class AllohaSourceBehavior @Inject constructor(
         !state.isOfflinePlayback && state.isAllohaSource()
 
     override fun onPlaybackError(event: PlayerState.Event.PlaybackError): Boolean {
-        if (event.errorCode.isDecoderErrorCode()) return false
+        if (event.errorCode.isDecoderErrorCode() || event.errorCode.isAudioOutputErrorCode()) return false
         recovery.lastFailure = event.recoveryFailureSummary()
+        recovery.lastXVd = event.xVd
+        if (event.xVd.equals(X_VD_CLIENT_BLOCKED, ignoreCase = true)) {
+            // CDN явно заблокировал клиента/IP: быстрые переоткрытия сессии только усугубят блок.
+            // Сразу сдаёмся и предлагаем сменить плеер или озвучку.
+            host.cancelStreamLoad()
+            recoveryJob?.cancel()
+            giveUpRecovery(
+                attempts = recovery.retryCount,
+                positionMs = event.positionMs.takeIf { it > 0L } ?: host.state.playbackPositionMs,
+            )
+            return true
+        }
         if (recovery.isRecovering) {
             analytics.debugLog {
                 "Ignoring duplicate Alloha playback error during fresh-session recovery " +
@@ -63,7 +77,7 @@ internal class AllohaSourceBehavior @Inject constructor(
         startRecovery(
             positionMs = event.positionMs,
             selectedQuality = host.state.selectedQuality,
-            initialDelayMs = PLAYBACK_RECOVERY_DELAY_MS,
+            immediate = false,
         )
         return true
     }
@@ -73,7 +87,7 @@ internal class AllohaSourceBehavior @Inject constructor(
         startRecovery(
             positionMs = state.playbackPositionMs.takeIf { it > 0L } ?: state.resumeFromMs,
             selectedQuality = state.selectedQuality,
-            initialDelayMs = 0L,
+            immediate = true,
         )
         return true
     }
@@ -100,10 +114,11 @@ internal class AllohaSourceBehavior @Inject constructor(
     override fun retriesFailedResolve(): Boolean {
         if (!recovery.isRecovering || !handles(host.state)) return false
         recovery.lastFailure = RESOLVE_FAILED_SUMMARY
+        recovery.lastXVd = null
         // Провал резолва во время восстановления считается такой же попыткой, как ошибка
         // воспроизведения: бюджет [PlayerAllohaRecoveryHandler.MAX_ATTEMPTS] общий, после его
         // исчерпания scheduleFreshAttempt покажет ошибку и подсказку сменить плеер/озвучку.
-        scheduleFreshAttempt(PLAYBACK_RECOVERY_DELAY_MS)
+        scheduleFreshAttempt(immediate = false)
         return true
     }
 
@@ -139,20 +154,23 @@ internal class AllohaSourceBehavior @Inject constructor(
         recoveryJob?.cancel()
     }
 
-    /** Идущее восстановление подхватит выбранное качество. */
+    /** Идущее восстановление подхватит выбранное качество; живой WS обновит `resolution`. */
     fun onQualitySelected(quality: String) {
         if (recovery.isRecovering) {
             recovery.selectedQuality = quality
+        } else if (handles(host.state)) {
+            AllohaEdgeHash.onTrackChanged?.invoke(quality, null)
         }
     }
 
     fun onAudioTrackSelected(audioId: String, positionMs: Long) {
         val position = positionMs.coerceAtLeast(0L)
         // Same loaded stream, different dubbing ladder - no re-extraction, like quality.
-        if (host.state.withAllohaAudio(audioId) == null) return
+        val updated = host.state.withAllohaAudio(audioId) ?: return
         host.update {
             (withAllohaAudio(audioId) ?: this).copy(resumeFromMs = position, playbackPositionMs = position)
         }
+        AllohaEdgeHash.onTrackChanged?.invoke(updated.selectedQuality, audioId)
         saveAudioPreference(audioId)
     }
 
@@ -173,7 +191,7 @@ internal class AllohaSourceBehavior @Inject constructor(
     private fun startRecovery(
         positionMs: Long,
         selectedQuality: String?,
-        initialDelayMs: Long,
+        immediate: Boolean,
     ) {
         host.cancelStreamLoad()
         recoveryJob?.cancel()
@@ -197,57 +215,23 @@ internal class AllohaSourceBehavior @Inject constructor(
             "Starting fresh Alloha playback recovery positionMs=$resumePosition " +
                 "quality=${selectedQuality ?: "auto"}"
         }
-        scheduleFreshAttempt(initialDelayMs)
+        scheduleFreshAttempt(immediate = immediate)
     }
 
-    private fun scheduleFreshAttempt(delayMs: Long) {
+    private fun scheduleFreshAttempt(immediate: Boolean) {
         recoveryJob?.cancel()
         if (!recovery.canRetry()) {
-            // Попытки исчерпаны: снимаем оверлей восстановления и показываем настоящую ошибку с
-            // действиями, вместо того чтобы крутиться дальше без шанса на успех.
-            // Пользователь увидит ошибку, а обычный путь PlaybackError сюда не доходит
-            // (ошибку перехватило восстановление) — отправляем её явно.
-            val giveUpMessage = "Alloha playback recovery giving up after " +
-                "${PlayerAllohaRecoveryHandler.MAX_ATTEMPTS} attempts"
-            if (recovery.lastFailure == RESOLVE_FAILED_SUMMARY) {
-                // Свежая сессия не открылась: причина (404 «серии нет», сеть, TLS) уже учтена
-                // `player_stream_resolve_failed` и решено, ошибка это или состояние контента.
-                // Второй non-fatal на тот же сбой только раздувал error-лог.
-                analytics.eventRecoveryGaveUp(
-                    state = host.state,
-                    message = giveUpMessage,
-                    errorType = ALLOHA_RECOVERY_EXHAUSTED_ERROR_TYPE,
-                    positionMs = host.state.playbackPositionMs,
-                    retryAttempts = PlayerAllohaRecoveryHandler.MAX_ATTEMPTS,
-                )
-            } else {
-                analytics.eventPlaybackError(
-                    state = host.state,
-                    message = giveUpMessage,
-                    errorCode = null,
-                    errorType = ALLOHA_RECOVERY_EXHAUSTED_ERROR_TYPE,
-                    positionMs = host.state.playbackPositionMs,
-                    retryAttempts = PlayerAllohaRecoveryHandler.MAX_ATTEMPTS,
-                    // Код исходной ошибки — в cause, а не в errorCode: сетевые коды в errorCode
-                    // глушатся аналитикой, и отчёт об исчерпании пропал бы целиком.
-                    errorCause = recovery.lastFailure,
-                )
-            }
-            recovery.reset()
-            host.changePlayerHint.cancel()
-            host.update {
-                copy(
-                    isPlaybackRecovering = false,
-                    showChangePlayerHint = true,
-                    playerError = host.streamErrorMessage(),
-                )
-            }
+            giveUpRecovery(
+                attempts = PlayerAllohaRecoveryHandler.MAX_ATTEMPTS,
+                positionMs = host.state.playbackPositionMs,
+            )
             return
         }
         val iframeUrl = activeIframeUrl(host.state)
         val attempt = recovery.nextAttempt()
+        val delayMs = if (immediate) 0L else recovery.backoffDelayMs(attempt)
         recoveryJob = host.scope.launch {
-            delay(delayMs)
+            if (delayMs > 0L) delay(delayMs)
             // Без сети свежая сессия заведомо не откроется и лишь сожжёт бюджет попыток.
             if (!connectivity.isOnline.value) {
                 analytics.debugLog { "Alloha recovery waits for network" }
@@ -258,10 +242,10 @@ internal class AllohaSourceBehavior @Inject constructor(
                 handles(host.state) &&
                 recovery.isRecovering
             ) {
-                        analytics.debugLog {
+                analytics.debugLog {
                     "Opening fresh Alloha playback session " +
                         "attempt=$attempt/${PlayerAllohaRecoveryHandler.MAX_ATTEMPTS} " +
-                        "positionMs=${recovery.positionMs}"
+                        "delayMs=$delayMs positionMs=${recovery.positionMs}"
                 }
                 host.loadStream(
                     PlayerStreamLoadRequest(
@@ -271,6 +255,52 @@ internal class AllohaSourceBehavior @Inject constructor(
                     ),
                 )
             }
+        }
+    }
+
+    private fun giveUpRecovery(attempts: Int, positionMs: Long) {
+        val lastFailure = recovery.lastFailure
+        val lastXVd = recovery.lastXVd
+        val isBlockedByCdn = lastXVd.isAllohaCdnBlock()
+        val giveUpMessage = if (lastXVd.equals(X_VD_CLIENT_BLOCKED, ignoreCase = true) && attempts == 0) {
+            "Alloha playback blocked by CDN (client_blocked)"
+        } else {
+            "Alloha playback recovery giving up after $attempts attempts"
+        }
+        val diagSummary = AllohaEdgeHash.diagnosticSummary()
+        val detailedCause = listOfNotNull(lastFailure, "diag=$diagSummary").joinToString(" ")
+        if (lastFailure == RESOLVE_FAILED_SUMMARY) {
+            // Свежая сессия не открылась: причина (404 «серии нет», сеть, TLS) уже учтена
+            // `player_stream_resolve_failed` и решено, ошибка это или состояние контента.
+            // Второй non-fatal на тот же сбой только раздувал error-лог.
+            analytics.eventRecoveryGaveUp(
+                state = host.state,
+                message = giveUpMessage,
+                errorType = ALLOHA_RECOVERY_EXHAUSTED_ERROR_TYPE,
+                positionMs = positionMs,
+                retryAttempts = attempts,
+                errorCause = detailedCause,
+            )
+        } else {
+            analytics.eventAllohaRecoveryExhausted(
+                state = host.state,
+                message = giveUpMessage,
+                errorType = ALLOHA_RECOVERY_EXHAUSTED_ERROR_TYPE,
+                positionMs = positionMs,
+                retryAttempts = attempts,
+                // Код исходной ошибки + X-VD + снимок живой сессии — в cause, а не в errorCode:
+                // сетевые коды в errorCode глушатся аналитикой, и отчёт об исчерпании пропал бы целиком.
+                errorCause = detailedCause,
+            )
+        }
+        recovery.reset()
+        host.changePlayerHint.cancel()
+        host.update {
+            copy(
+                isPlaybackRecovering = false,
+                showChangePlayerHint = true,
+                playerError = if (isBlockedByCdn) host.allohaBlockedErrorMessage() else host.streamErrorMessage(),
+            )
         }
     }
 
@@ -293,7 +323,9 @@ internal class AllohaSourceBehavior @Inject constructor(
 
         val audioId = match.audioId
         if (audioId != null && audioId != host.state.selectedAllohaAudioId) {
+            val updated = host.state.withAllohaAudio(audioId)
             host.update { withAllohaAudio(audioId) ?: this }
+            AllohaEdgeHash.onTrackChanged?.invoke(updated?.selectedQuality, audioId)
         }
 
         if (match.applySubtitleChange && match.subtitleIndex != host.state.selectedAllohaSubtitleIndex) {
@@ -347,10 +379,15 @@ internal class AllohaSourceBehavior @Inject constructor(
         private const val ALLOHA_PLAYER_NAME = "alloha"
         private const val ALLOHA_RECOVERY_EXHAUSTED_ERROR_TYPE = "alloha_recovery_exhausted"
         private const val RESOLVE_FAILED_SUMMARY = "resolve_failed"
-        private const val PLAYBACK_RECOVERY_DELAY_MS = 1_000L
+        private const val X_VD_CLIENT_BLOCKED = "client_blocked"
+        private const val X_VD_SESSION_BLOCKED = "session_blocked"
         private const val RECOVERY_HINT_DELAY_MS = 15_000L
 
         // Дольше не ждём: монитор может ошибаться (VPN, captive portal), а попытка всё равно честно упадёт.
         private const val NETWORK_WAIT_TIMEOUT_MS = 30_000L
+
+        private fun String?.isAllohaCdnBlock(): Boolean =
+            equals(X_VD_CLIENT_BLOCKED, ignoreCase = true) ||
+                equals(X_VD_SESSION_BLOCKED, ignoreCase = true)
     }
 }

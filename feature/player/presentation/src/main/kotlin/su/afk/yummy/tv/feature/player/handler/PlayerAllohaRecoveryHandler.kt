@@ -18,6 +18,9 @@ internal class PlayerAllohaRecoveryHandler @Inject constructor() {
      */
     var lastFailure: String? = null
 
+    /** Last `X-VD` refusal marker received from the CDN in this cycle (e.g. `session_blocked`, `client_blocked`). */
+    var lastXVd: String? = null
+
     /** Time source; replaced in tests. */
     internal var clock: () -> Long = System::currentTimeMillis
 
@@ -50,6 +53,10 @@ internal class PlayerAllohaRecoveryHandler @Inject constructor() {
      */
     fun canRetry(): Boolean = retryCount < MAX_ATTEMPTS
 
+    /** Backoff delay before the upcoming attempt (1-based): `1s -> 2s -> 4s`. */
+    fun backoffDelayMs(attempt: Int): Long =
+        BACKOFF_DELAYS_MS.getOrElse((attempt - 1).coerceAtLeast(0)) { BACKOFF_DELAYS_MS.last() }
+
     /** The cycle ended with a resolved stream; returns how many attempts it took. */
     fun complete(): Int {
         val attempts = retryCount
@@ -67,13 +74,16 @@ internal class PlayerAllohaRecoveryHandler @Inject constructor() {
         selectedQuality = null
         positionMs = 0L
         lastFailure = null
+        lastXVd = null
         lastRecovery = null
     }
 
     private data class FinishedRecovery(val attempts: Int, val finishedAtMs: Long, val positionMs: Long)
 
     companion object {
-        const val MAX_ATTEMPTS = 4
+        const val MAX_ATTEMPTS = 3
+
+        private val BACKOFF_DELAYS_MS = longArrayOf(1_000L, 2_000L, 4_000L)
 
         // A new error this soon after a recovery, at about the same position, is the same failure.
         private const val STREAK_WINDOW_MS = 60_000L

@@ -3,7 +3,6 @@ package su.afk.yummy.tv.feature.player.behavior
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -59,6 +58,18 @@ class DefaultSourceBehaviorTest : BaseUnitTest() {
 
         val handled = behavior.onPlaybackError(
             playbackError().copy(errorCode = "ERROR_CODE_DECODER_INIT_FAILED"),
+        )
+
+        assertFalse(handled)
+        assertFalse(harness.state.isPlaybackRecovering)
+    }
+
+    @Test
+    fun `audio output error is not retried silently`() = runTest {
+        val (behavior, harness) = createBehavior()
+
+        val handled = behavior.onPlaybackError(
+            playbackError().copy(errorCode = "ERROR_CODE_AUDIO_TRACK_INIT_FAILED"),
         )
 
         assertFalse(handled)

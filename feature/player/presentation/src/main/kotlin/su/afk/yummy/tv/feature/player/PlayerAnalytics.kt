@@ -41,6 +41,11 @@ internal class PlayerAnalytics @Inject constructor(
     // source combo is reported; a successful resolve clears it so a later failure reports again.
     private var lastReportedStreamFailureSource: PlayerAnalyticsSource? = null
 
+    // Pressing "Retry" repeatedly on a blocked Alloha stream exhausts recovery each time at the
+    // same source/episode. Report the first exhaustion as non-fatal and downgrade duplicates to
+    // eventRecoveryGaveUp until playback starts again.
+    private var lastReportedAllohaExhaustedSource: PlayerAnalyticsSource? = null
+
     /** Отладочная диагностика плеера: пишется только debug-трекером, в прод-аналитику не уходит. */
     fun debugLog(message: () -> String) {
         tracker.log(DEBUG_LOG_TAG, message = message)
@@ -308,12 +313,79 @@ internal class PlayerAnalytics @Inject constructor(
     }
 
     /**
+     * Сбой инициализации аудиовыхода устройства (`ERROR_CODE_AUDIO_TRACK_INIT_FAILED` и др.).
+     * Это проблема системного AudioFlinger / HDMI-выхода приставки, а не баг приложения: обычное
+     * событие, а не non-fatal.
+     */
+    fun eventAudioOutputError(
+        state: PlayerState.State,
+        message: String,
+        errorCode: String?,
+        errorType: String?,
+        positionMs: Long,
+        errorCause: String? = null,
+    ) {
+        val source = state.analyticsSource()
+        tracker.track(
+            EVENT_AUDIO_OUTPUT_ERROR,
+            sourceParams(source) +
+                analyticsParamsOf(
+                    PARAM_ERROR_CODE to errorCode,
+                    PARAM_ERROR_TYPE to errorType,
+                    PARAM_ERROR_MESSAGE to message.analyticsMessage(),
+                    PARAM_ERROR_CAUSE to errorCause,
+                    PARAM_QUALITY to state.selectedQuality,
+                    PARAM_POSITION to positionMs.formatPlaybackTimecode(),
+                    PARAM_POSITION_MS to positionMs.coerceAtLeast(0L),
+                ),
+        )
+    }
+
+    /**
+     * Восстановление Alloha исчерпало попытки на живой сессии (обычно CDN 403).
+     * Первый отчёт по источнику идёт в non-fatal `player_error` (с `X-VD` и диагностикой сессии);
+     * повторные нажатия «Повторить» на той же серии до следующего успешного старта — в обычное
+     * событие `player_recovery_gave_up`, чтобы не плодить дубликаты в error-логах.
+     */
+    fun eventAllohaRecoveryExhausted(
+        state: PlayerState.State,
+        message: String,
+        errorType: String,
+        positionMs: Long,
+        retryAttempts: Int,
+        errorCause: String? = null,
+    ) {
+        val source = state.analyticsSource()
+        if (source == lastReportedAllohaExhaustedSource) {
+            eventRecoveryGaveUp(
+                state = state,
+                message = message,
+                errorType = errorType,
+                positionMs = positionMs,
+                retryAttempts = retryAttempts,
+                errorCause = errorCause,
+            )
+            return
+        }
+        lastReportedAllohaExhaustedSource = source
+        eventPlaybackError(
+            state = state,
+            message = message,
+            errorCode = null,
+            errorType = errorType,
+            positionMs = positionMs,
+            retryAttempts = retryAttempts,
+            errorCause = errorCause,
+        )
+    }
+
+    /**
      * Восстановление Alloha исчерпало попытки, потому что свежая сессия не открывалась (resolve_failed).
      * Сам сбой резолва уже учтён `player_stream_resolve_failed` (там же решено, ошибка это или состояние
      * контента), поэтому здесь обычное событие, а не второй non-fatal на то же самое.
      *
      * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, error_type,
-     * error_message, retry_attempts, quality, position, position_ms.
+     * error_message, error_cause, retry_attempts, quality, position, position_ms.
      */
     fun eventRecoveryGaveUp(
         state: PlayerState.State,
@@ -321,6 +393,7 @@ internal class PlayerAnalytics @Inject constructor(
         errorType: String?,
         positionMs: Long,
         retryAttempts: Int,
+        errorCause: String? = null,
     ) {
         val source = state.analyticsSource()
         tracker.track(
@@ -329,6 +402,7 @@ internal class PlayerAnalytics @Inject constructor(
                 analyticsParamsOf(
                     PARAM_ERROR_TYPE to errorType,
                     PARAM_ERROR_MESSAGE to message.analyticsMessage(),
+                    PARAM_ERROR_CAUSE to errorCause,
                     PARAM_RETRY_ATTEMPTS to retryAttempts,
                     PARAM_QUALITY to state.selectedQuality,
                     PARAM_POSITION to positionMs.formatPlaybackTimecode(),
@@ -458,6 +532,7 @@ internal class PlayerAnalytics @Inject constructor(
      */
     fun eventStreamStarted(state: PlayerState.State) {
         lastReportedStreamFailureSource = null
+        lastReportedAllohaExhaustedSource = null
         tracker.track(EVENT_STREAM_STARTED, sourceParams(state.analyticsSource()))
     }
 
@@ -646,6 +721,7 @@ internal class PlayerAnalytics @Inject constructor(
         const val EVENT_EPISODE_FULLY_COMPLETED = "player_episode_fully_completed"
         const val EVENT_PLAYER_ERROR = "player_error"
         const val EVENT_DECODER_ERROR = "player_decoder_error"
+        const val EVENT_AUDIO_OUTPUT_ERROR = "player_audio_output_error"
         const val EVENT_RECOVERY_GAVE_UP = "player_recovery_gave_up"
         const val EVENT_END_OF_STREAM_ERROR = "player_end_of_stream_error"
         const val EVENT_DECODER_QUALITY_CHANGED = "player_decoder_quality_changed"

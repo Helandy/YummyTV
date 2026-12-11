@@ -3,6 +3,8 @@ package su.afk.yummy.tv.feature.player.handler
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
+import su.afk.yummy.tv.core.common.player.ResolveDetail
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.anime.isContinueWatchingProgress
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
@@ -10,26 +12,25 @@ import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.domain.player.model.AllohaAudioTrack
 import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
-import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
-import su.afk.yummy.tv.core.common.player.ResolveDetail
-import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
-import su.afk.yummy.tv.feature.player.utils.toText
-import su.afk.yummy.tv.feature.player.mapper.failedStepTextRes
-import su.afk.yummy.tv.feature.player.mapper.resolveProblemText
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.domain.player.usecase.GetWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.ForgetExtraSourceSelectionUseCase
+import su.afk.yummy.tv.domain.player.usecase.GetWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.InvalidatePlayerStreamCacheUseCase
 import su.afk.yummy.tv.domain.player.usecase.ReleasePlayerStreamSessionsUseCase
 import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.mapper.failedStepTextRes
+import su.afk.yummy.tv.feature.player.mapper.resolveProblemText
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
 import su.afk.yummy.tv.feature.player.utils.activeDubbingName
 import su.afk.yummy.tv.feature.player.utils.activeEpisode
 import su.afk.yummy.tv.feature.player.utils.activeIframeUrl
+import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
+import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
 import su.afk.yummy.tv.feature.player.utils.qualityHeight
 import su.afk.yummy.tv.feature.player.utils.toMessage
+import su.afk.yummy.tv.feature.player.utils.toText
 import javax.inject.Inject
 
 /** Resolves the active player iframe into a playable stream and presentation-ready stream errors. */
@@ -191,7 +192,11 @@ internal class PlayerStreamHandler @Inject constructor(
         return buildString {
             append(
                 strings.get(
-                    if (errorCode.isDecoderErrorCode()) R.string.player_decoder_error else R.string.player_stream_error,
+                    when {
+                        errorCode.isDecoderErrorCode() -> R.string.player_decoder_error
+                        errorCode.isAudioOutputErrorCode() -> R.string.player_audio_output_error
+                        else -> R.string.player_stream_error
+                    },
                 ),
             )
             if (detail != null) {

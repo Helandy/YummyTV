@@ -59,6 +59,24 @@ fun PlaybackException.httpStatusCode(): Int? =
         .firstOrNull()
         ?.responseCode
 
+/**
+ * Заголовок `X-VD` из HTTP-ответа CDN (например `session_blocked`, `client_blocked`, `token_decrypt`),
+ * или null — если ошибка не от HTTP-источника или заголовка нет.
+ */
+@OptIn(UnstableApi::class)
+fun PlaybackException.xVdHeader(): String? =
+    generateSequence(cause) { it.cause }
+        .take(CAUSE_SUMMARY_DEPTH)
+        .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+        .firstOrNull()
+        ?.headerFields
+        ?.entries
+        ?.firstOrNull { it.key.equals("X-VD", ignoreCase = true) }
+        ?.value
+        ?.firstOrNull()
+        ?.trim()
+        ?.takeIf { it.isNotBlank() }
+
 @OptIn(UnstableApi::class)
 private fun Throwable.describeCause(): String = when (this) {
     is ParserException ->
@@ -68,7 +86,14 @@ private fun Throwable.describeCause(): String = when (this) {
         val contentType = headerFields.entries
             .firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }
             ?.value?.firstOrNull()
-        "HttpStatus($responseCode, contentType=$contentType)"
+        val xVd = headerFields.entries
+            .firstOrNull { it.key.equals("X-VD", ignoreCase = true) }
+            ?.value?.firstOrNull()?.trim()?.takeIf { it.isNotBlank() }
+        buildString {
+            append("HttpStatus($responseCode, contentType=$contentType")
+            if (xVd != null) append(", xVd=$xVd")
+            append(")")
+        }
     }
 
     is HttpDataSource.HttpDataSourceException ->

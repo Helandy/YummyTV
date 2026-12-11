@@ -15,9 +15,9 @@ import org.json.JSONObject
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import java.io.IOException
 import java.util.UUID
-import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /** What the player page carries for its HTTP reports: the page's own token, the embedding domain and the file id. */
 internal data class AllohaViewTicket(val token: String, val domain: String, val fileId: String)
@@ -237,8 +237,17 @@ internal class AllohaViewReporter(
             .build()
         try {
             http.newCall(request).execute().use { response ->
-                analytics.log(LOG_TAG) { "view report $path http=${response.code}" }
-                if (response.code == 403 || response.code == 429) restricted = true
+                val code = response.code
+                if (path == "/events") AllohaEdgeHash.reporterEventsHttp = code
+                if (path == "/stat") AllohaEdgeHash.reporterStatHttp = code
+                val xVd = response.header("X-VD")?.takeIf(String::isNotBlank)
+                analytics.log(LOG_TAG) {
+                    if (xVd != null) "view report $path http=$code xVd=$xVd" else "view report $path http=$code"
+                }
+                if (code == 403 || code == 429) {
+                    restricted = true
+                    AllohaEdgeHash.reporterRestricted = true
+                }
             }
         } catch (error: IOException) {
             analytics.log(LOG_TAG) { "view report $path failed ${error.javaClass.simpleName}" }

@@ -121,7 +121,7 @@ class AllohaSourceBehaviorTest : BaseUnitTest() {
 
         repeat(PlayerAllohaRecoveryHandler.MAX_ATTEMPTS - 1) {
             assertTrue(behavior.retriesFailedResolve())
-            advanceTimeBy(1_001L)
+            advanceTimeBy(4_001L)
         }
         assertEquals(PlayerAllohaRecoveryHandler.MAX_ATTEMPTS, harness.loadRequests.size)
 
@@ -184,5 +184,39 @@ class AllohaSourceBehaviorTest : BaseUnitTest() {
         behavior.onAudioTrackSelected("zzz", positionMs = 5_000L)
 
         assertEquals(before, harness.state)
+    }
+
+    @Test
+    fun `client_blocked gives up immediately without retrying and shows blocked message`() = runTest {
+        val (behavior, harness) = createBehavior()
+
+        val handled = behavior.onPlaybackError(
+            playbackError(positionMs = 45_000L).copy(
+                errorCode = "ERROR_CODE_IO_BAD_HTTP_STATUS",
+                httpStatusCode = 403,
+                xVd = "client_blocked",
+            ),
+        )
+
+        assertTrue(handled)
+        assertFalse(behavior.isRecovering)
+        assertFalse(harness.state.isPlaybackRecovering)
+        assertTrue(harness.state.showChangePlayerHint)
+        assertEquals(PlayerSourceHostMock.ALLOHA_BLOCKED_ERROR, harness.state.playerError)
+        advanceTimeBy(10_000L)
+        assertTrue(harness.loadRequests.isEmpty())
+    }
+
+    @Test
+    fun `audio output error is not retried by Alloha recovery`() = runTest {
+        val (behavior, harness) = createBehavior()
+
+        val handled = behavior.onPlaybackError(
+            playbackError().copy(errorCode = "ERROR_CODE_AUDIO_TRACK_INIT_FAILED"),
+        )
+
+        assertFalse(handled)
+        assertFalse(behavior.isRecovering)
+        assertFalse(harness.state.isPlaybackRecovering)
     }
 }

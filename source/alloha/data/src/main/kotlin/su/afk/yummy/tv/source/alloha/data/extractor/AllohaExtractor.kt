@@ -11,13 +11,13 @@ import okhttp3.OkHttpClient
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
-import su.afk.yummy.tv.core.network.di.AllohaOkHttp
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.isAllohaPlayerUrl
-import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
-import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
+import su.afk.yummy.tv.core.network.di.AllohaOkHttp
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
+import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -64,6 +64,7 @@ internal class AllohaExtractor @Inject constructor(
             userAgent = sessionUserAgent,
             fingerprint = clientProfile.fingerprint,
             analytics = analyticsTracker,
+            appPackageName = appContext?.packageName,
         )
     }
 
@@ -81,11 +82,13 @@ internal class AllohaExtractor @Inject constructor(
             activeReporter = null
             current
         }
-        if (socket == null && reporter == null) return false
+        if (socket == null && reporter == null) {
+            AllohaEdgeHash.resetDiagnostics()
+            return false
+        }
         socket?.close()
         reporter?.close()
-        AllohaEdgeHash.current = null
-        AllohaEdgeHash.bytesLoaded.set(0L)
+        AllohaEdgeHash.resetDiagnostics()
         return true
     }
 
@@ -112,8 +115,22 @@ internal class AllohaExtractor @Inject constructor(
         }
         request.onStatus(PlayerStreamResolveStatus.RequestingStream)
         // A WebView adds the app package as X-Requested-With to its requests, media ones included.
-        val identified = opened.copy(headers = opened.headers + ("x-requested-with" to context.packageName))
-        return buildAllohaStream(withSocket(identified, iframeUrl, request.positionMs, request.durationMs), request.autoQualityLabel)
+        // REQUEST_MARKER is stripped by PlayerDataSourceFactory before hitting the network.
+        val identified = opened.copy(
+            headers = opened.headers +
+                ("x-requested-with" to context.packageName) +
+                (AllohaEdgeHash.REQUEST_MARKER to "1"),
+        )
+        return buildAllohaStream(
+            withSocket(
+                opened = identified,
+                iframeUrl = iframeUrl,
+                preferredQualityLabel = request.autoQualityLabel,
+                positionMs = request.positionMs,
+                durationMs = request.durationMs,
+            ),
+            request.autoQualityLabel,
+        )
     }
 
     /**
@@ -124,14 +141,28 @@ internal class AllohaExtractor @Inject constructor(
     private suspend fun withSocket(
         opened: AllohaOpenedSession,
         iframeUrl: String,
+        preferredQualityLabel: String?,
         positionMs: () -> Long,
         durationMs: () -> Long,
     ): AllohaOpenedSession {
-        val ticket = opened.socketTicket ?: return opened
         releaseSession()
+        AllohaEdgeHash.authKeyPresent = opened.authKeyPresent
+        AllohaEdgeHash.mirrorPicked = opened.mirrorPicked
+        val ticket = opened.socketTicket ?: return opened
         val track = opened.sources.audioTracks.let { tracks -> tracks.firstOrNull { it.isDefault } ?: tracks.first() }
-        val resolution = track.qualities.keys.maxByOrNull { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
+        val selectedEntry = preferredQualityLabel?.let { label ->
+            track.qualities[label]?.let { url -> label to url }
+        } ?: track.qualities.entries.maxByOrNull {
+            it.key.filter(Char::isDigit).toIntOrNull() ?: 0
+        }?.toPair()
+        val resolution = selectedEntry?.first
             ?.filter(Char::isDigit).orEmpty().ifEmpty { "1080" }
+        val manifestUrl = selectedEntry?.second.orEmpty()
+        analyticsTracker.log(LOG_TAG) {
+            val chromeMajor = CHROME_MAJOR.find(sessionUserAgent)?.groupValues?.get(1) ?: "-"
+            "session start uaChrome=$chromeMajor resolution=$resolution audioId=${track.id} " +
+                "authKey=${opened.authKeyPresent} mirror=${opened.mirrorPicked ?: "-"}"
+        }
         val socket = AllohaPlaybackSocket(
             client = httpClient,
             userAgent = sessionUserAgent,
@@ -145,9 +176,7 @@ internal class AllohaExtractor @Inject constructor(
                 client = httpClient,
                 ticket = view,
                 stream = AllohaPlayedStream(
-                    manifestUrl = track.qualities.entries.maxByOrNull {
-                        it.key.filter(Char::isDigit).toIntOrNull() ?: 0
-                    }?.value.orEmpty(),
+                    manifestUrl = manifestUrl,
                     audioLabel = track.label,
                     qualityHeight = resolution.toIntOrNull() ?: 0,
                 ),
@@ -163,6 +192,9 @@ internal class AllohaExtractor @Inject constructor(
         synchronized(sessionLock) {
             activeSocket = socket
             activeReporter = reporter
+        }
+        AllohaEdgeHash.onTrackChanged = { newResolution, newAudioId ->
+            socket.updateTrack(newResolution, newAudioId)
         }
         val hash = try {
             socket.open(ticket, resolution = resolution, audioId = track.id)
@@ -201,6 +233,7 @@ internal class AllohaExtractor @Inject constructor(
 
     private companion object {
         const val LOG_TAG = PersistedLogTags.ALLOHA_EXTRACTOR
+        val CHROME_MAJOR = Regex("""Chrome/(\d+)""")
 
         // Only when the system WebView's user agent cannot be read.
         const val FALLBACK_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0"

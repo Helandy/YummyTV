@@ -78,4 +78,41 @@ class PlayerAnalyticsTest {
         }
         assertTrue(throwableSlot.captured is IllegalStateException)
     }
+
+    @Test
+    fun `duplicate alloha recovery exhausted for same source downgrades to plain event until stream starts`() {
+        val state = PlayerState.State(animeId = 19627, animeTitle = "Re:Zero")
+
+        analytics.eventAllohaRecoveryExhausted(
+            state = state,
+            message = "Alloha playback recovery giving up after 3 attempts",
+            errorType = "alloha_recovery_exhausted",
+            positionMs = 343_834L,
+            retryAttempts = 3,
+            errorCause = "http=403 xVd=session_blocked",
+        )
+        analytics.eventAllohaRecoveryExhausted(
+            state = state,
+            message = "Alloha playback recovery giving up after 3 attempts",
+            errorType = "alloha_recovery_exhausted",
+            positionMs = 343_834L,
+            retryAttempts = 3,
+            errorCause = "http=403 xVd=session_blocked",
+        )
+
+        verify(exactly = 1) { tracker.reportError(any(), any(), PlayerAnalytics.EVENT_PLAYER_ERROR) }
+        verify(exactly = 1) { tracker.track(PlayerAnalytics.EVENT_RECOVERY_GAVE_UP, any()) }
+
+        analytics.eventStreamStarted(state)
+        analytics.eventAllohaRecoveryExhausted(
+            state = state,
+            message = "Alloha playback recovery giving up after 3 attempts",
+            errorType = "alloha_recovery_exhausted",
+            positionMs = 500_000L,
+            retryAttempts = 3,
+            errorCause = "http=403 xVd=session_blocked",
+        )
+
+        verify(exactly = 2) { tracker.reportError(any(), any(), PlayerAnalytics.EVENT_PLAYER_ERROR) }
+    }
 }

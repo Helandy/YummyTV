@@ -40,6 +40,9 @@ internal interface PlayerSourceHost : PlayerStateHost {
 
     /** Текст общей ошибки потока для оверлея «повторить/сменить». */
     fun streamErrorMessage(): String
+
+    /** Текст ошибки при ограничении воспроизведения со стороны CDN Alloha (`session_blocked`/`client_blocked`). */
+    fun allohaBlockedErrorMessage(): String
 }
 
 /** Параметры [PlayerSourceHost.loadStream]; значения по умолчанию — обычная загрузка. */

@@ -17,7 +17,9 @@
     <string name="player_change_player">Change player</string>
     <string name="player_change_dubbing">Change dubbing</string>
     <string name="player_stream_error">Could not load the player stream, try switching the player or voice-over</string>
+    <string name="player_alloha_blocked_error">Alloha restricted playback — try switching the player or voice-over</string>
     <string name="player_decoder_error">This device could not decode the video, try another quality or source</string>
+    <string name="player_audio_output_error">Could not initialize audio output on this device. Try restarting playback or checking the audio output</string>
     <string name="player_change_quality">Change quality</string>
     <string name="player_no_connection">No internet connection. Playback will resume when the network is back</string>
     <string name="player_recovery_hint_title">Playback is taking long to restore</string>

@@ -5,6 +5,7 @@ import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.common.utils.analyticsType
 import su.afk.yummy.tv.feature.player.common.utils.causeSummary
 import su.afk.yummy.tv.feature.player.common.utils.httpStatusCode
+import su.afk.yummy.tv.feature.player.common.utils.xVdHeader
 
 fun PlaybackException.toPlaybackErrorEvent(positionMs: Long): PlayerState.Event.PlaybackError =
     PlayerState.Event.PlaybackError(
@@ -16,5 +17,6 @@ fun PlaybackException.toPlaybackErrorEvent(positionMs: Long): PlayerState.Event.
         positionMs = positionMs,
         cause = causeSummary(),
         httpStatusCode = httpStatusCode(),
+        xVd = xVdHeader(),
         throwable = this,
     )
