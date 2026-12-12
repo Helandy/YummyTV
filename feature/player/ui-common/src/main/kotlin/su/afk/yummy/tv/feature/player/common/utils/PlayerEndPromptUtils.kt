@@ -32,7 +32,7 @@ const val PLAYER_END_PROMPT_COUNTDOWN_SECONDS = 10
 const val PLAYER_END_POSITION_TOLERANCE_MS = 500L
 
 /** Ошибка источника в хвосте потока всё ещё считается концом серии, если до duration не больше этого. */
-const val PLAYER_END_ERROR_TOLERANCE_MS = 2_000L
+const val PLAYER_END_ERROR_TOLERANCE_MS = 5_000L
 
 // Битый или обрезанный последний сегмент (Kodik отдаёт хвост в пару КБ, иногда с зависшим редиректом) и
 // отказ CDN на нём: плеер дошёл до конца, но не смог дочитать контейнер.

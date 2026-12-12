@@ -11,11 +11,13 @@ class PlayerEndPromptUtilsTest : BaseUnitTest() {
     fun `malformed container at the very end of the stream is the end of the episode`() {
         // Реальный отчёт: position_ms=1455060 при манифесте на 1455.1 с.
         assertTrue(isEndOfStreamError("ERROR_CODE_PARSING_CONTAINER_MALFORMED", 1_455_060L, 1_455_100L))
+        assertTrue(isEndOfStreamError("ERROR_CODE_PARSING_CONTAINER_MALFORMED", 1_450_100L, 1_455_100L))
     }
 
     @Test
     fun `malformed container in the middle is a real error`() {
         assertFalse(isEndOfStreamError("ERROR_CODE_PARSING_CONTAINER_MALFORMED", 793_041L, 1_455_100L))
+        assertFalse(isEndOfStreamError("ERROR_CODE_PARSING_CONTAINER_MALFORMED", 1_450_099L, 1_455_100L))
     }
 
     @Test
