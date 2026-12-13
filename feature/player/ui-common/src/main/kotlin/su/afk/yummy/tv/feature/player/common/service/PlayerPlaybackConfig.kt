@@ -33,6 +33,12 @@ interface PlayerPlaybackConfig {
      * (у неё свой fresh-session recovery) и для офлайна/локальных файлов.
      */
     fun silentReconnectEnabled(): Boolean
+
+    /** Текущий сдвиг тайминга субтитров в миллисекундах (читается [OffsettableTextRenderer]). */
+    fun subtitleSyncOffsetMs(): Long = 0L
+
+    /** Обновляет сдвиг тайминга субтитров без переподготовки потока. */
+    fun setSubtitleSyncOffsetMs(offsetMs: Long) {}
 }
 
 data class PlayerTrackSelectionConfig(
@@ -69,6 +75,9 @@ class DefaultPlayerPlaybackConfig @Inject constructor(
     @Volatile
     private var silentReconnectEnabled: Boolean = false
 
+    @Volatile
+    private var subtitleSyncOffsetMsValue: Long = 0L
+
     override fun updateStream(
         headers: Map<String, String>,
         offlineCacheKey: String?,
@@ -98,6 +107,12 @@ class DefaultPlayerPlaybackConfig @Inject constructor(
 
     override fun silentReconnectEnabled(): Boolean = silentReconnectEnabled
 
+    override fun subtitleSyncOffsetMs(): Long = subtitleSyncOffsetMsValue
+
+    override fun setSubtitleSyncOffsetMs(offsetMs: Long) {
+        subtitleSyncOffsetMsValue = offsetMs
+    }
+
     override fun dataSourceFactory(): DataSource.Factory = DataSource.Factory {
         val offline = offlineCacheConfig
         if (isLocalFile) {
@@ -105,18 +120,22 @@ class DefaultPlayerPlaybackConfig @Inject constructor(
             // сам обслуживает content/file/asset/rawresource-схемы.
             DefaultDataSource.Factory(context).createDataSource()
         } else if (offline != null) {
-            CacheDataSource.Factory()
-                .setCache(downloadPlaybackCache.cache)
-                .apply {
-                    downloadPlaybackCache.downloadCacheKeyFactory(
-                        downloadCacheKey = offline.cacheKey,
-                        manifestUri = offline.manifestUri,
-                        cacheKeyScheme = offline.cacheKeyScheme,
-                        legacyRotating = offline.useRotatingHlsCacheKeys,
-                    )?.let(::setCacheKeyFactory)
-                }
-                .setFlags(CacheDataSource.FLAG_BLOCK_ON_CACHE)
-                .createDataSource()
+            // Офлайн-кэш + маршрутизация `file:` для локальных субтитров OpenSubtitles.
+            SchemeRoutingDataSource(
+                dataUriSource = DataSchemeDataSource(),
+                other = CacheDataSource.Factory()
+                    .setCache(downloadPlaybackCache.cache)
+                    .apply {
+                        downloadPlaybackCache.downloadCacheKeyFactory(
+                            downloadCacheKey = offline.cacheKey,
+                            manifestUri = offline.manifestUri,
+                            cacheKeyScheme = offline.cacheKeyScheme,
+                            legacyRotating = offline.useRotatingHlsCacheKeys,
+                        )?.let(::setCacheKeyFactory)
+                    }
+                    .setFlags(CacheDataSource.FLAG_BLOCK_ON_CACHE)
+                    .createDataSource(),
+            )
         } else {
             // `data:`-URI синтетического master читается из самой ссылки, мимо кэша и сети.
             SchemeRoutingDataSource(

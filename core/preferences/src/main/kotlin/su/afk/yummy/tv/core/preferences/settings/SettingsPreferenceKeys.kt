@@ -90,6 +90,7 @@ internal object SettingsPreferenceKeys {
     val subtitleBackgroundKey = stringPreferencesKey("subtitle_background")
     val subtitleOffsetKey = intPreferencesKey("subtitle_offset_percent")
     val subtitleEdgeKey = stringPreferencesKey("subtitle_edge")
+    val openSubtitlesLanguageKey = stringPreferencesKey("open_subtitles_language")
     val libraryTabOrderKey = stringPreferencesKey("library_tab_order")
     val homeBlocksKey = stringPreferencesKey("home_blocks")
     val detailsSectionsKey = stringPreferencesKey("details_sections")

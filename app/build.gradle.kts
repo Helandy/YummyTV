@@ -147,6 +147,8 @@ dependencies {
     findProject(":external:tenrai")?.let { implementation(it) }
     // Необязательный модуль «S3/CDN-зеркало»: нет каталога external/s3mirror, нет и зависимости.
     findProject(":external:s3mirror")?.let { implementation(it) }
+    // Необязательный модуль «OpenSubtitles» (поиск субтитров): нет каталога external/opensubtitles, нет и зависимости.
+    findProject(":external:opensubtitles")?.let { implementation(it) }
 
     implementation(project(":core:analytics"))
     implementation(project(":core:deeplink"))

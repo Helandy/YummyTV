@@ -254,4 +254,37 @@
     <string name="player_diag_buffer">Buffer: %1$ss ahead, total %2$ss, %3$s, play=%4$s</string>
     <string name="player_diag_video">Video: %1$dx%2$d, %3$s Mbps %4$s, dropped %5$d, net %6$s Mbps</string>
     <string name="player_diag_system">Device: %1$s, Android %2$s (API %3$d), RAM %4$d/%5$d MB, %6$s</string>
+    <string name="player_opensubtitles_title">OpenSubtitles</string>
+    <string name="player_opensubtitles_find_action">Find on OpenSubtitles</string>
+    <string name="player_opensubtitles_language_label">Language</string>
+    <string name="player_opensubtitles_language_hint">ru, en, uk, ja…</string>
+    <string name="player_opensubtitles_other_language">Other</string>
+    <string name="player_opensubtitles_show_all">Show all (%1$d)</string>
+    <string name="player_opensubtitles_manual_query_toggle">Edit query</string>
+    <string name="player_opensubtitles_manual_query_hide">Hide</string>
+    <string name="player_opensubtitles_query_label">Anime title</string>
+    <string name="player_opensubtitles_query_hint">e.g. Hunter x Hunter</string>
+    <string name="player_opensubtitles_type_label">Type</string>
+    <string name="player_opensubtitles_type_series">Series</string>
+    <string name="player_opensubtitles_type_movie">Movie</string>
+    <string name="player_opensubtitles_season_label">Season</string>
+    <string name="player_opensubtitles_episode_label">Episode</string>
+    <string name="player_opensubtitles_season_short">S%1$d</string>
+    <string name="player_opensubtitles_episode_short">E%1$d</string>
+    <string name="player_opensubtitles_season_episode_summary">Season %1$d, Ep. %2$d</string>
+    <string name="player_opensubtitles_other_matches">Other matches</string>
+    <string name="player_opensubtitles_search_button">Search</string>
+    <string name="player_opensubtitles_candidates_title">Titles</string>
+    <string name="player_opensubtitles_results_title">Subtitles</string>
+    <string name="player_opensubtitles_searching">Searching subtitles…</string>
+    <string name="player_opensubtitles_empty">No subtitles found. Try editing the title or episode.</string>
+    <string name="player_opensubtitles_empty_for_language">No subtitles for «%1$s» (available in other languages: %2$d).</string>
+    <string name="player_opensubtitles_search_error">Failed to search OpenSubtitles</string>
+    <string name="player_opensubtitles_download_error">Failed to download subtitle file</string>
+    <string name="player_opensubtitles_retry">Retry</string>
+    <string name="player_subtitle_sync_title">Timing offset</string>
+    <string name="player_subtitle_sync_seconds_short">s</string>
+    <string name="player_subtitle_sync_minus_step">-0.5 s</string>
+    <string name="player_subtitle_sync_plus_step">+0.5 s</string>
+    <string name="player_subtitle_sync_reset">Reset</string>
 </resources>

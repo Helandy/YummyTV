@@ -13,8 +13,10 @@ import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
+import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 import su.afk.yummy.tv.feature.player.model.PanelReturnFocusTarget
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.model.TvPlayerFocusRequesters
 import su.afk.yummy.tv.feature.player.model.TvPlayerPanel
 import su.afk.yummy.tv.feature.player.model.TvPlayerPanelsState
@@ -35,6 +37,11 @@ internal fun BoxScope.TvPlayerPanelsHost(
     volumePercent: Int,
     showVolume: Boolean,
     subtitleStyle: PlayerSubtitleStyleSettings,
+    subtitleSyncOffsetMs: Long,
+    activeExternalSubtitleId: String?,
+    openSubtitlesAvailable: Boolean,
+    openSubtitles: OpenSubtitlesUiState,
+    openSubtitlesActions: TvOpenSubtitlesActions,
     showStabilization: Boolean,
     stabilizationEnabled: Boolean,
     showAdaptiveQuality: Boolean,
@@ -51,6 +58,7 @@ internal fun BoxScope.TvPlayerPanelsHost(
     onZoomLevelSelected: (PlayerZoomLevel) -> Unit,
     onVolumeChange: (Int) -> Unit,
     onSubtitleStyleChange: (PlayerSubtitleStyleSettings) -> Unit,
+    onSubtitleSyncOffsetChange: (Long) -> Unit,
     onStabilizationChange: (Boolean) -> Unit,
     videoEnhancementMode: VideoEnhancementMode,
     onVideoEnhancementModeChange: (VideoEnhancementMode) -> Unit,
@@ -126,6 +134,12 @@ internal fun BoxScope.TvPlayerPanelsHost(
         onSubtitleTrackSelected = onSubtitleTrackSelected,
         subtitleStyle = subtitleStyle,
         onSubtitleStyleChange = onSubtitleStyleChange,
+        subtitleSyncOffsetMs = subtitleSyncOffsetMs,
+        onSubtitleSyncOffsetChange = onSubtitleSyncOffsetChange,
+        activeExternalSubtitleId = activeExternalSubtitleId,
+        openSubtitlesAvailable = openSubtitlesAvailable,
+        openSubtitles = openSubtitles,
+        openSubtitlesActions = openSubtitlesActions,
         showVolume = showVolume,
         volumePercent = volumePercent,
         onVolumeChange = onVolumeChange,

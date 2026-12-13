@@ -356,3 +356,7 @@ if (externalEnabled("tenrai")) {
 if (externalEnabled("s3mirror")) {
     include(":external:s3mirror")
 }
+
+if (externalEnabled("opensubtitles")) {
+    include(":external:opensubtitles")
+}

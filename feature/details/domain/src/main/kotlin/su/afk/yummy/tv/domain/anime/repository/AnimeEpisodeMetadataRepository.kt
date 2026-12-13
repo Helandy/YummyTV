@@ -3,6 +3,7 @@ package su.afk.yummy.tv.domain.anime.repository
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
+import su.afk.yummy.tv.core.model.anime.AnimeSubtitleTarget
 import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
 
@@ -20,4 +21,7 @@ interface AnimeEpisodeMetadataRepository {
      * затем полный список; пустая мапа, если данных нет.
      */
     fun observeAnimeEpisodeFlags(animeId: Int): Flow<Map<String, EpisodeFlags>>
+
+    /** Метаданные тайтла для автопоиска субтитров (IMDb id, сезон, смещение серий); null, если данных нет. */
+    suspend fun getAnimeSubtitleTarget(animeId: Int): AnimeSubtitleTarget? = null
 }

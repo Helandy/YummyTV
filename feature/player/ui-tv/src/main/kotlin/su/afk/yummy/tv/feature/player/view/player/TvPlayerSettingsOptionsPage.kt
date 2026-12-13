@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.player.view.player
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -94,6 +93,8 @@ internal fun TvPlayerSettingsOptionsPage(
             selectedIndex = selectedSubtitleTrackIndex
             onSelect = onSubtitleTrackSelected
         }
+
+        TvPlayerSettingsPage.OpenSubtitles -> return
 
         TvPlayerSettingsPage.SubtitleSize -> {
             val values = PlayerSubtitleStyleOptions.textSizeValues

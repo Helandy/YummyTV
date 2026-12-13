@@ -4,8 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.player.model.AllohaAudioTrack
-import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 
 /** Поток, с которого стартует плеер: озвучка по умолчанию, её ладдер и ладдеры остальных озвучек. */
 class AllohaStreamFactoryTest : BaseUnitTest() {

@@ -6,6 +6,7 @@ internal enum class MobilePlayerSettingsPage {
     Quality,
     Speed,
     Subtitles,
+    OpenSubtitles,
     AudioTrack,
     SleepTimer,
     Resize,

@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
+import su.afk.yummy.tv.core.model.anime.AnimeSubtitleTarget
 import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
@@ -95,6 +96,18 @@ internal class YaniAnimeEpisodeMetadataRepository @Inject constructor(
         val flags = loadEpisodeFlags(animeId) { firstPage -> send(firstPage) }
         send(flags.orEmpty())
     }
+
+    override suspend fun getAnimeSubtitleTarget(animeId: Int): AnimeSubtitleTarget? =
+        withContext(Dispatchers.IO) {
+            runSuspendCatching {
+                val dto = loadYummyEpisodes(animeId) ?: return@runSuspendCatching null
+                AnimeSubtitleTarget(
+                    imdbId = dto.imdbId?.trim()?.takeIf { it.startsWith("tt") },
+                    seasonNumber = dto.seasonNumber?.takeIf { it > 0 },
+                    episodeOffset = (dto.episodeOffset ?: 0).coerceAtLeast(0),
+                )
+            }.getOrNull()
+        }
 
     /**
      * Один документ YummyTV API на тайтл: из него берутся и названия серий, и картинки TMDB.

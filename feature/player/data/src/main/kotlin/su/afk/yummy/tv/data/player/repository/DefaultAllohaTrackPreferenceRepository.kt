@@ -2,7 +2,7 @@ package su.afk.yummy.tv.data.player.repository
 
 import su.afk.yummy.tv.core.storage.allohatrack.AllohaTrackPreferenceStorage
 import su.afk.yummy.tv.data.player.mapper.toDomain
-import su.afk.yummy.tv.domain.player.model.AllohaTrackPreference
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
 import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
 import javax.inject.Inject
 

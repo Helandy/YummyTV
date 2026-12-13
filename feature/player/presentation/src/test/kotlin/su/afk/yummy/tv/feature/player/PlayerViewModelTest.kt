@@ -143,6 +143,7 @@ class PlayerViewModelTest : BaseUnitTest() {
         analytics = analytics,
         allohaSource = allohaSource,
         defaultSource = defaultSource,
+        openSubtitlesHandler = mockk(relaxed = true),
         connectivity = connectivity,
     )
 

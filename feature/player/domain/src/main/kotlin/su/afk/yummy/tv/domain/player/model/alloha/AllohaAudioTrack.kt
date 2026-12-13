@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.domain.player.model
+package su.afk.yummy.tv.domain.player.model.alloha
 
 /**
  * One dubbing/voice-over Alloha offers for the current episode, taken from the `hlsSource` array of

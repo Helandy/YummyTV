@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.domain.player.model
 
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
+
 sealed interface PlayerStreamResolveResult {
     data class Stream(
         val url: String,

@@ -12,6 +12,8 @@ import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.common.PlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.label
+import su.afk.yummy.tv.feature.player.common.utils.SUBTITLE_SYNC_OFFSET_STEP_MS
+import su.afk.yummy.tv.feature.player.common.utils.formatSubtitleSyncOffsetSeconds
 import su.afk.yummy.tv.feature.player.common.utils.label
 import su.afk.yummy.tv.feature.player.model.TvPlayerSettingsPage
 import su.afk.yummy.tv.feature.player.presentation.R
@@ -31,6 +33,10 @@ internal fun TvPlayerSettingsRoot(
     subtitleTrackNames: List<String>,
     selectedSubtitleTrackIndex: Int,
     subtitleStyle: PlayerSubtitleStyleSettings,
+    subtitleSyncOffsetMs: Long,
+    onSubtitleSyncOffsetChange: (Long) -> Unit,
+    openSubtitlesAvailable: Boolean,
+    openSubtitlesLanguage: String,
     showVolume: Boolean,
     volumePercent: Int,
     onVolumeChange: (Int) -> Unit,
@@ -93,6 +99,26 @@ internal fun TvPlayerSettingsRoot(
             value = subtitleTrackNames.getOrNull(selectedSubtitleTrackIndex).orEmpty(),
         )
     }
+    if (openSubtitlesAvailable) {
+        PageRow(
+            page = TvPlayerSettingsPage.OpenSubtitles,
+            label = stringResource(R.string.player_opensubtitles_find_action),
+            value = openSubtitlesLanguage.ifBlank { "*" }.uppercase(),
+        )
+    }
+    TvPlayerSettingsStepperRow(
+        label = stringResource(R.string.player_subtitle_sync_title),
+        value = formatSubtitleSyncOffsetSeconds(
+            offsetMs = subtitleSyncOffsetMs,
+            secondsSuffix = stringResource(R.string.player_subtitle_sync_seconds_short),
+        ),
+        onStep = { direction ->
+            onSubtitleSyncOffsetChange(
+                subtitleSyncOffsetMs + direction * SUBTITLE_SYNC_OFFSET_STEP_MS,
+            )
+        },
+        onClick = { onSubtitleSyncOffsetChange(0L) },
+    )
     PageRow(
         page = TvPlayerSettingsPage.SubtitleSize,
         label = stringResource(R.string.player_subtitle_size_title),

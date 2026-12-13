@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.data.player.mapper
 
 import su.afk.yummy.tv.core.storage.allohatrack.AllohaTrackPreferenceEntry
-import su.afk.yummy.tv.domain.player.model.AllohaTrackPreference
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
 
 internal fun AllohaTrackPreferenceEntry.toDomain(): AllohaTrackPreference =
     AllohaTrackPreference(

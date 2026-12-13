@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.feature.player.common
 
 import androidx.media3.common.MimeTypes
-import su.afk.yummy.tv.domain.player.model.AllohaAudioTrack
-import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 
 /**
  * Alloha's own per-episode dubbing and subtitle lists (what its player shows behind the gear icon),

@@ -14,6 +14,8 @@ data class YummyEpisodesDto(
     val seasonNumber: Int? = null,
     /** Смещение, применённое сервером к сериям TMDB; номера в [episodes] уже сдвинуты. */
     val episodeOffset: Int? = null,
+    /** IMDb id (формат `tt...`) из датасета Fribb; null, если не указан. */
+    val imdbId: String? = null,
     val episodes: List<YummyEpisodeDto> = emptyList(),
 )
 

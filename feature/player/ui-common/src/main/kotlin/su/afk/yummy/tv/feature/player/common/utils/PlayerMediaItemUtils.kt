@@ -2,6 +2,7 @@ package su.afk.yummy.tv.feature.player.common.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.media3.common.MimeTypes
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.common.buildPlayerPlaybackKey
 import su.afk.yummy.tv.feature.player.common.mediaMimeType
@@ -50,7 +51,7 @@ fun playerPlaybackKey(state: PlayerState.State, url: String): String =
         // Side-loaded subtitles live on the MediaItem itself, so a different pick must produce a
         // different playback key for the player to re-prepare with it.
         offlineCacheKeySegment = state.offlineCacheKey.orEmpty() +
-            "|sub=${state.selectedAllohaSubtitle()?.url.orEmpty()}",
+            "|sub=${state.activeExternalSubtitle?.localFileUri ?: state.selectedAllohaSubtitle()?.url.orEmpty()}",
     )
 
 /** Ключ метаданных: их смена обновляет media item без переподготовки плеера. */
@@ -79,7 +80,13 @@ fun buildPlayerMediaItemConfig(
     playbackPositionMs: Long,
 ): PlayerMediaItemConfig {
     val episodeUrl = playback.activeIframeUrl
-    val subtitle = state.selectedAllohaSubtitle()
+    val externalSubtitle = state.activeExternalSubtitle
+    val allohaSubtitle = if (externalSubtitle == null) state.selectedAllohaSubtitle() else null
+    val subtitleUrl = externalSubtitle?.localFileUri ?: allohaSubtitle?.url
+    val subtitleMimeType = externalSubtitle?.format?.let(::subtitleFormatToMimeType)
+        ?: allohaSubtitle?.mediaMimeType()
+    val subtitleLanguage = externalSubtitle?.language ?: allohaSubtitle?.language
+    val subtitleLabel = externalSubtitle?.label ?: allohaSubtitle?.label
     return PlayerMediaItemConfig(
         playbackKey = playbackKey,
         mediaItemKey = mediaItemKey,
@@ -104,14 +111,21 @@ fun buildPlayerMediaItemConfig(
         resumeFromMs = state.resumeFromMs,
         videoHeightCap = playback.videoHeightCap,
         videoHeightPinned = playback.videoHeightPinned,
-        subtitleUrl = subtitle?.url,
-        subtitleMimeType = subtitle?.mediaMimeType(),
-        subtitleLanguage = subtitle?.language,
-        subtitleLabel = subtitle?.label,
+        subtitleUrl = subtitleUrl,
+        subtitleMimeType = subtitleMimeType,
+        subtitleLanguage = subtitleLanguage,
+        subtitleLabel = subtitleLabel,
         silentReconnectEnabled = playerSilentReconnectEnabled(
             episodeUrl = episodeUrl,
             isOfflinePlayback = state.isOfflinePlayback,
             isLocalFile = state.isLocalFile,
         ),
     )
+}
+
+private fun subtitleFormatToMimeType(format: String): String = when (format.lowercase()) {
+    "srt" -> MimeTypes.APPLICATION_SUBRIP
+    "ass", "ssa" -> MimeTypes.TEXT_SSA
+    "ttml", "xml", "dfxp" -> MimeTypes.APPLICATION_TTML
+    else -> MimeTypes.TEXT_VTT
 }

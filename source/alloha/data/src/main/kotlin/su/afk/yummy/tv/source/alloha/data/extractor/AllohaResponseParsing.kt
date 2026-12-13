@@ -3,8 +3,8 @@ package su.afk.yummy.tv.source.alloha.data.extractor
 import org.json.JSONObject
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
-import su.afk.yummy.tv.domain.player.model.AllohaAudioTrack
-import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 
 private const val LOG_TAG = PersistedLogTags.ALLOHA_EXTRACTOR
 

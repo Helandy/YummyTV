@@ -7,7 +7,6 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -53,7 +52,7 @@ internal class PlayerExoPlayerFactory @Inject constructor(
         // флага Media3 просто кидает ошибку вместо попытки со следующим декодером в списке -
         // а для Alloha это уводит в бесконечный fresh-session recovery loop, каждый раз
         // упирающийся в тот же самый сломанный железный декодер.
-        val renderersFactory = DefaultRenderersFactory(context)
+        val renderersFactory = PlayerRenderersFactory(context, playbackConfig)
             .setEnableDecoderFallback(true)
             .setMediaCodecSelector(emulatorSoftwareFirstSelector())
         val bufferProfile = readBufferProfile()

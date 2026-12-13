@@ -14,8 +14,13 @@ import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
 import su.afk.yummy.tv.core.utils.system.PlatformInfo
-import su.afk.yummy.tv.domain.player.model.AllohaAudioTrack
-import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.opensubtitles.ExternalSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesCandidateTitle
+import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesItem
+import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesMediaType
+import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
@@ -63,6 +68,14 @@ class PlayerState {
         val allohaSubtitles: List<AllohaSubtitleTrack> = emptyList(),
         /** Index into [allohaSubtitles]; null means subtitles are off. */
         val selectedAllohaSubtitleIndex: Int? = null,
+        /** Подключённая внешняя дорожка субтитров (OpenSubtitles); имеет приоритет над встроенными/Alloha. */
+        val activeExternalSubtitle: ExternalSubtitleTrack? = null,
+        /** Сдвиг тайминга субтитров в миллисекундах (шаг ±500 мс, 0 — без сдвига). */
+        val subtitleSyncOffsetMs: Long = 0L,
+        /** Доступен ли поиск субтитров в OpenSubtitles (подключён ли `:external:opensubtitles`). */
+        val openSubtitlesAvailable: Boolean = true,
+        /** Состояние поиска субтитров в OpenSubtitles. */
+        val openSubtitles: OpenSubtitlesUiState = OpenSubtitlesUiState(),
         val selectedSpeed: Float = 1f,
         val resizeMode: PlayerResizeMode = PlayerResizeMode.FIT,
         val zoomLevel: PlayerZoomLevel = PlayerZoomLevel.PERCENT_10,
@@ -341,6 +354,39 @@ class PlayerState {
 
         /** Пользователь перешёл к управлению уведомлениями о новых сериях. */
         data object ManageSubscriptions : Event
+
+        /** Пользователь открыл страницу поиска субтитров OpenSubtitles. */
+        data object OpenSubtitlesSheetOpened : Event
+
+        /** Пользователь изменил язык поиска OpenSubtitles (например, `ru`, `en`, `ru,en`). */
+        data class OpenSubtitlesLanguageChanged(val language: String) : Event
+
+        /** Пользователь изменил строку поиска (название или IMDb id `tt...`). */
+        data class OpenSubtitlesQueryChanged(val query: String) : Event
+
+        /** Пользователь изменил номер сезона для поиска OpenSubtitles. */
+        data class OpenSubtitlesSeasonChanged(val season: Int) : Event
+
+        /** Пользователь изменил номер серии для поиска OpenSubtitles. */
+        data class OpenSubtitlesEpisodeChanged(val episode: Int) : Event
+
+        /** Пользователь переключил тип контента (Сериал / Фильм) для поиска OpenSubtitles. */
+        data class OpenSubtitlesMediaTypeChanged(val mediaType: OpenSubtitlesMediaType) : Event
+
+        /** Пользователь выбрал конкретный тайтл из найденных кандидатов Cinemeta. */
+        data class OpenSubtitlesCandidateSelected(val candidate: OpenSubtitlesCandidateTitle) : Event
+
+        /** Пользователь подтвердил ручной поиск субтитров. */
+        data object OpenSubtitlesSearchSubmitted : Event
+
+        /** Пользователь выбрал дорожку OpenSubtitles — скачать и подключить к плееру. */
+        data class OpenSubtitlesTrackSelected(val item: OpenSubtitlesItem, val currentPosMs: Long) : Event
+
+        /** Пользователь выключил внешние субтитры или переключился на встроенную дорожку. */
+        data class ExternalSubtitleCleared(val currentPosMs: Long) : Event
+
+        /** Пользователь изменил сдвиг тайминга субтитров в мс. */
+        data class SubtitleSyncOffsetChanged(val offsetMs: Long) : Event
     }
 
     sealed interface Effect : UiEffect {

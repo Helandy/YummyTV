@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.domain.player.model
+package su.afk.yummy.tv.domain.player.model.alloha
 
 /** A subtitle file (`tracks` entry of the `bnsi` response), served as an external side-loaded track. */
 data class AllohaSubtitleTrack(

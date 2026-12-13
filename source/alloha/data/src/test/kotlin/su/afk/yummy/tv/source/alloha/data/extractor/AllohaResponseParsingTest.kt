@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 
 class AllohaResponseParsingTest : BaseUnitTest() {
 

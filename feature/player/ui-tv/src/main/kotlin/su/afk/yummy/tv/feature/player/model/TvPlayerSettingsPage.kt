@@ -5,6 +5,7 @@ internal enum class TvPlayerSettingsPage {
     Speed,
     Scale,
     SubtitleTrack,
+    OpenSubtitles,
     SubtitleSize,
     SubtitleOffset,
     SubtitleColor,

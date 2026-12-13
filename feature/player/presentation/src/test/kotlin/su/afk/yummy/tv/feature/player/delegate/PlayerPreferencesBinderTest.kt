@@ -45,6 +45,7 @@ class PlayerPreferencesBinderTest {
                 every { adaptiveVideoQualityEnabled } returns emptyFlow()
                 every { preferredVideoQuality } returns emptyFlow()
                 every { playerSubtitleStyle } returns emptyFlow()
+                every { openSubtitlesLanguage } returns emptyFlow()
                 every { playerPlaybackSpeed } returns emptyFlow()
                 every { playerDiagnosticsOverlayEnabled } returns overlayEnabled
             }

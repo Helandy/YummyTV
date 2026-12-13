@@ -3,9 +3,12 @@ package su.afk.yummy.tv.feature.player.common
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.media3.common.Player
+import kotlinx.coroutines.delay
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.common.service.PlayerMediaItemUpdater
 import su.afk.yummy.tv.feature.player.common.service.rememberPlayerPlaybackConfig
@@ -25,6 +28,7 @@ fun rememberPlayerPlaybackKey(state: PlayerState.State, url: String): String =
         state.retryKey,
         // Side-loaded subtitles are part of the MediaItem, so a new pick has to rebuild the key.
         state.selectedAllohaSubtitleIndex,
+        state.activeExternalSubtitle?.localFileUri,
     ) {
         playerPlaybackKey(state = state, url = url)
     }
@@ -58,6 +62,21 @@ fun PlayerMediaItemEffect(
     val currentState by rememberUpdatedState(state)
     val currentPlayback by rememberUpdatedState(playback)
     val currentShouldPlay by rememberUpdatedState(shouldPlay)
+    var appliedSyncOffsetMs by remember { mutableLongStateOf(state.subtitleSyncOffsetMs) }
+
+    LaunchedEffect(player, state.subtitleSyncOffsetMs) {
+        val targetOffsetMs = state.subtitleSyncOffsetMs
+        playbackConfig.setSubtitleSyncOffsetMs(targetOffsetMs)
+        val activePlayer = player ?: return@LaunchedEffect
+        if (targetOffsetMs == appliedSyncOffsetMs) return@LaunchedEffect
+        // Короткий дебаунс для серии быстрых нажатий ±0.5 с: внутри уже загруженного буфера
+        // seekTo(currentPosition) мгновенно пересчитает текущую реплику без сетевого ребуфера.
+        delay(SUBTITLE_SYNC_SEEK_DEBOUNCE_MS)
+        appliedSyncOffsetMs = targetOffsetMs
+        if (activePlayer.playbackState == Player.STATE_READY) {
+            activePlayer.seekTo(activePlayer.currentPosition)
+        }
+    }
 
     LaunchedEffect(player, playbackKey, mediaItemKey, playback.activeIframeUrl, playback.videoHeightCap, playback.videoHeightPinned) {
         val activePlayer = player ?: return@LaunchedEffect
@@ -78,3 +97,5 @@ fun PlayerMediaItemEffect(
         activePlayer.playWhenReady = currentShouldPlay()
     }
 }
+
+private const val SUBTITLE_SYNC_SEEK_DEBOUNCE_MS = 300L

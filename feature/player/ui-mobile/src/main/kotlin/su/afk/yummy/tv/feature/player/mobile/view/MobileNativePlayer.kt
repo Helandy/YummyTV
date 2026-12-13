@@ -79,7 +79,6 @@ import su.afk.yummy.tv.feature.player.common.rememberPlayerSystemVolumeControlle
 import su.afk.yummy.tv.feature.player.common.rememberPlayerTrackMenu
 import su.afk.yummy.tv.feature.player.common.rememberPlayerVolumeController
 import su.afk.yummy.tv.feature.player.common.service.rememberPlayerMediaController
-import su.afk.yummy.tv.feature.player.common.toastIcon
 import su.afk.yummy.tv.feature.player.common.utils.hasOtherSource
 import su.afk.yummy.tv.feature.player.common.utils.isVisible
 import su.afk.yummy.tv.feature.player.common.utils.playerContentScale
@@ -952,6 +951,10 @@ internal fun MobileNativePlayer(
                     selectedSubtitleTrackIndex = trackMenu.selectedSubtitleIndex,
                     showSubtitleTracks = trackMenu.showSubtitleChoice,
                     subtitleStyle = state.subtitleStyle,
+                    subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
+                    activeExternalSubtitleId = state.activeExternalSubtitle?.id,
+                    openSubtitlesAvailable = state.openSubtitlesAvailable,
+                    openSubtitles = state.openSubtitles,
                     resizeMode = state.resizeMode,
                     autoBrightness = gestures.autoBrightness,
                     showVolume = advancedVolumeEnabled,
@@ -990,6 +993,23 @@ internal fun MobileNativePlayer(
                         trackMenu.selectSubtitle(index, player.currentPosition.coerceAtLeast(0L), onEvent)
                     },
                     onSubtitleStyleChange = { onEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
+                    onSubtitleSyncOffsetChange = { onEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it)) },
+                    onOpenSubtitlesOpened = { onEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
+                    onOpenSubtitlesLanguageChange = { onEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
+                    onOpenSubtitlesQueryChange = { onEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
+                    onOpenSubtitlesSeasonChange = { onEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
+                    onOpenSubtitlesEpisodeChange = { onEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
+                    onOpenSubtitlesMediaTypeChange = { onEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
+                    onOpenSubtitlesCandidateSelected = { onEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
+                    onOpenSubtitlesSearchSubmit = { onEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
+                    onOpenSubtitlesTrackSelected = { item ->
+                        onEvent(
+                            PlayerState.Event.OpenSubtitlesTrackSelected(
+                                item = item,
+                                currentPosMs = player.currentPosition.coerceAtLeast(0L),
+                            ),
+                        )
+                    },
                     onResizeModeSelected = { onEvent(PlayerState.Event.ResizeModeSelected(it)) },
                     onAutoBrightnessChange = { gestures.setAutoBrightness(it) },
                     onVolumeChange = { volumeController.setPercent(it) },

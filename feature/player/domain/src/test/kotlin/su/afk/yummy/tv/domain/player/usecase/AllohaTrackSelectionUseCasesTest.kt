@@ -6,7 +6,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.player.model.AllohaTrackPreference
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
 import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
 
 class AllohaTrackSelectionUseCasesTest : BaseUnitTest() {

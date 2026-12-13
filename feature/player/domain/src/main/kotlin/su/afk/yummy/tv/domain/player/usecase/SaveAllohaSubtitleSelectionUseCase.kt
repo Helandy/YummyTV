@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.domain.player.usecase
 
-import su.afk.yummy.tv.domain.player.model.AllohaTrackPreference
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
 import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
 import javax.inject.Inject
 

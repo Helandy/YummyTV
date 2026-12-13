@@ -180,6 +180,7 @@ internal fun PlayerSelectionItem(
     selected: Boolean,
     enabled: Boolean,
     modifier: Modifier = Modifier,
+    labelMaxLines: Int = 1,
     accentLabel: Boolean = false,
     /**
      * Цвет самого варианта (например, цвет субтитров): им красится название, пока строка не в
@@ -316,7 +317,7 @@ internal fun PlayerSelectionItem(
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = labelColor,
-                        maxLines = 1,
+                        maxLines = labelMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                     metaContent(contentColor)

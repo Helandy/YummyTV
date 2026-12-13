@@ -1,12 +1,12 @@
 package su.afk.yummy.tv.feature.player.utils
 
-import su.afk.yummy.tv.core.common.player.withoutPlayerPrefix
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.common.episode.episodeNumberOrNull
 import su.afk.yummy.tv.core.common.player.isStarredBalancer
 import su.afk.yummy.tv.core.common.player.isStarredDubbing
 import su.afk.yummy.tv.core.common.player.starredFirst
-import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
+import su.afk.yummy.tv.core.common.player.withoutPlayerPrefix
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 import su.afk.yummy.tv.feature.player.PlayerSourceBalancer
 import su.afk.yummy.tv.feature.player.PlayerSourceDubbing
 import su.afk.yummy.tv.feature.player.PlayerSourceEpisode

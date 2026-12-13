@@ -59,6 +59,9 @@ internal class PlayerPreferencesBinder @Inject constructor(
                 copy(adaptiveCeilingHeight = it.height ?: QualityAdaptationPolicy.DEFAULT_CEILING_HEIGHT)
             }
             host.bind(playerSubtitleStyle) { copy(subtitleStyle = it) }
+            host.bind(openSubtitlesLanguage) { lang ->
+                copy(openSubtitles = openSubtitles.copy(language = lang))
+            }
             host.bind(playerPlaybackSpeed) { copy(selectedSpeed = it) }
         }
     }

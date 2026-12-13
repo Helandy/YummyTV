@@ -5,19 +5,22 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.Player
+import su.afk.yummy.tv.domain.player.model.opensubtitles.ExternalSubtitleTrack
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /**
  * Меню аудиодорожек и субтитров, общее для ТВ и мобилки. Alloha отдаёт собственные списки
- * (выбор уходит во ViewModel и пересобирает поток), остальные источники — дорожки из самого
- * потока (выбор применяется к плееру напрямую).
+ * (выбор уходит во ViewModel и пересобирает поток), внешние субтитры (OpenSubtitles) подключаются
+ * поверх любого источника, остальные источники — дорожки из самого потока.
  */
 @Stable
 class PlayerTrackMenu internal constructor(
     private val alloha: PlayerAllohaTracks,
     private val inStream: PlayerTrackSelectionState,
     private val offerInStreamTracks: Boolean,
+    private val externalSubtitle: ExternalSubtitleTrack?,
+    private val subtitlesOffLabel: String,
 ) {
     /** Источник — Alloha: списки и выбор идут через неё. */
     val usesAlloha: Boolean get() = alloha.isAvailable
@@ -27,16 +30,40 @@ class PlayerTrackMenu internal constructor(
     val showAudioChoice: Boolean
         get() = if (usesAlloha) alloha.hasAudioChoice else offerInStreamTracks && inStream.hasSelectableAudio
     val showSubtitleChoice: Boolean
-        get() = if (usesAlloha) alloha.hasSubtitleChoice else offerInStreamTracks && inStream.hasSelectableText
+        get() = externalSubtitle != null ||
+            if (usesAlloha) alloha.hasSubtitleChoice else offerInStreamTracks && inStream.hasSelectableText
 
     val audioOptions: List<PlayerTrackOption>
         get() = if (usesAlloha) alloha.audioOptions else inStream.audioOptions
+
+    private val baseSubtitleOptions: List<PlayerTrackOption>
+        get() = when {
+            usesAlloha && alloha.hasSubtitleChoice -> alloha.subtitleOptions
+            offerInStreamTracks && inStream.hasSelectableText -> inStream.textOptions
+            else -> listOf(PlayerTrackOption(PLAYER_TEXT_TRACK_OFF_INDEX, subtitlesOffLabel))
+        }
+
     val subtitleOptions: List<PlayerTrackOption>
-        get() = if (usesAlloha) alloha.subtitleOptions else inStream.textOptions
+        get() {
+            val external = externalSubtitle ?: return baseSubtitleOptions
+            val base = baseSubtitleOptions
+            return buildList {
+                add(base.first())
+                add(PlayerTrackOption(EXTERNAL_SUBTITLE_OPTION_INDEX, external.label))
+                base.drop(1).forEachIndexed { idx, opt ->
+                    add(opt.copy(index = idx + 2))
+                }
+            }
+        }
+
     val selectedAudioIndex: Int
         get() = if (usesAlloha) alloha.selectedAudioIndex else inStream.selectedAudioIndex
     val selectedSubtitleIndex: Int
-        get() = if (usesAlloha) alloha.selectedSubtitleOptionIndex else inStream.selectedTextIndex
+        get() = when {
+            externalSubtitle != null -> EXTERNAL_SUBTITLE_OPTION_INDEX
+            usesAlloha -> alloha.selectedSubtitleOptionIndex
+            else -> inStream.selectedTextIndex
+        }
 
     /**
      * @param positionMs позиция, с которой продолжить, если выбор пересоберёт поток (Alloha):
@@ -61,11 +88,31 @@ class PlayerTrackMenu internal constructor(
         positionMs: Long,
         onEvent: (PlayerState.Event) -> Unit,
     ) {
+        if (externalSubtitle != null) {
+            if (index == EXTERNAL_SUBTITLE_OPTION_INDEX) return
+            if (index == PLAYER_TEXT_TRACK_OFF_INDEX) {
+                onEvent(PlayerState.Event.ExternalSubtitleCleared(positionMs))
+                if (!usesAlloha) inStream.selectText(PLAYER_TEXT_TRACK_OFF_INDEX)
+                return
+            }
+            val originalIndex = index - 1
+            onEvent(PlayerState.Event.ExternalSubtitleCleared(positionMs))
+            if (usesAlloha) {
+                onEvent(PlayerState.Event.AllohaSubtitleSelected(alloha.subtitleIndexAt(originalIndex), positionMs))
+            } else {
+                inStream.selectText(originalIndex)
+            }
+            return
+        }
         if (!usesAlloha) {
             inStream.selectText(index)
             return
         }
         onEvent(PlayerState.Event.AllohaSubtitleSelected(alloha.subtitleIndexAt(index), positionMs))
+    }
+
+    private companion object {
+        const val EXTERNAL_SUBTITLE_OPTION_INDEX = 1
     }
 }
 
@@ -98,7 +145,8 @@ fun rememberPlayerTrackMenu(
     }
     // Метку раздачи ставит только торрент-источник: это файл с набором дорожек, а не HLS-манифест.
     val offerInStreamTracks = !state.streamSourceLabel.isNullOrBlank()
-    return remember(alloha, inStream, offerInStreamTracks) {
-        PlayerTrackMenu(alloha, inStream, offerInStreamTracks)
+    val externalSubtitle = state.activeExternalSubtitle
+    return remember(alloha, inStream, offerInStreamTracks, externalSubtitle, subtitlesOffLabel) {
+        PlayerTrackMenu(alloha, inStream, offerInStreamTracks, externalSubtitle, subtitlesOffLabel)
     }
 }

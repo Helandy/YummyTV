@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.domain.player.model
+package su.afk.yummy.tv.domain.player.model.alloha
 
 /**
  * Ранее выбранная пользователем аудиодорожка/субтитры внутри Alloha-плеера для конкретной

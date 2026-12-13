@@ -254,4 +254,37 @@
     <string name="player_diag_buffer">Буфер: %1$s с уперед, усього %2$s с, %3$s, play=%4$s</string>
     <string name="player_diag_video">Відео: %1$dx%2$d, %3$s Мбіт/с %4$s, пропущено %5$d, мережа %6$s Мбіт/с</string>
     <string name="player_diag_system">Пристрій: %1$s, Android %2$s (API %3$d), RAM %4$d/%5$d МБ, %6$s</string>
+    <string name="player_opensubtitles_title">OpenSubtitles</string>
+    <string name="player_opensubtitles_find_action">Знайти в OpenSubtitles</string>
+    <string name="player_opensubtitles_language_label">Мова</string>
+    <string name="player_opensubtitles_language_hint">uk, ru, en, ja…</string>
+    <string name="player_opensubtitles_other_language">Інша</string>
+    <string name="player_opensubtitles_show_all">Показати всі (%1$d)</string>
+    <string name="player_opensubtitles_manual_query_toggle">Змінити запит</string>
+    <string name="player_opensubtitles_manual_query_hide">Сховати</string>
+    <string name="player_opensubtitles_query_label">Назва аніме</string>
+    <string name="player_opensubtitles_query_hint">Наприклад: Hunter x Hunter</string>
+    <string name="player_opensubtitles_type_label">Тип</string>
+    <string name="player_opensubtitles_type_series">Серіал</string>
+    <string name="player_opensubtitles_type_movie">Фільм</string>
+    <string name="player_opensubtitles_season_label">Сезон</string>
+    <string name="player_opensubtitles_episode_label">Серія</string>
+    <string name="player_opensubtitles_season_short">S%1$d</string>
+    <string name="player_opensubtitles_episode_short">E%1$d</string>
+    <string name="player_opensubtitles_season_episode_summary">Сезон %1$d, серія %2$d</string>
+    <string name="player_opensubtitles_other_matches">Інші збіги</string>
+    <string name="player_opensubtitles_search_button">Знайти</string>
+    <string name="player_opensubtitles_candidates_title">Тайтли</string>
+    <string name="player_opensubtitles_results_title">Субтитри</string>
+    <string name="player_opensubtitles_searching">Пошук субтитрів…</string>
+    <string name="player_opensubtitles_empty">Субтитри не знайдено. Спробуйте змінити назву або серію.</string>
+    <string name="player_opensubtitles_empty_for_language">Немає субтитрів для «%1$s» (іншими мовами знайдено: %2$d).</string>
+    <string name="player_opensubtitles_search_error">Не вдалося виконати пошук в OpenSubtitles</string>
+    <string name="player_opensubtitles_download_error">Не вдалося завантажити файл субтитрів</string>
+    <string name="player_opensubtitles_retry">Повторити</string>
+    <string name="player_subtitle_sync_title">Зсув таймінгу</string>
+    <string name="player_subtitle_sync_seconds_short">с</string>
+    <string name="player_subtitle_sync_minus_step">-0.5 с</string>
+    <string name="player_subtitle_sync_plus_step">+0.5 с</string>
+    <string name="player_subtitle_sync_reset">Скинути</string>
 </resources>

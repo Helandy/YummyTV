@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.player.handler
 
-import su.afk.yummy.tv.domain.player.model.AllohaAudioTrack
-import su.afk.yummy.tv.domain.player.model.AllohaSubtitleTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
+import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 import su.afk.yummy.tv.domain.player.usecase.GetAllohaTrackPreferenceUseCase
 import su.afk.yummy.tv.domain.player.usecase.SaveAllohaAudioSelectionUseCase
 import su.afk.yummy.tv.domain.player.usecase.SaveAllohaSubtitleSelectionUseCase

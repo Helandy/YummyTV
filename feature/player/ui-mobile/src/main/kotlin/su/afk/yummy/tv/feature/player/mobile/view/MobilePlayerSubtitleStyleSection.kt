@@ -1,13 +1,17 @@
 package su.afk.yummy.tv.feature.player.mobile.view
 
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,9 +56,11 @@ internal fun MobilePlayerSubtitleStyleSection(
                 onValueCommitted = { onStyleChange(style.copy(offset = it)) },
             )
             MobilePlayerSidePanelLabel(stringResource(R.string.player_subtitle_color_title))
-            FlowRow(
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 PlayerSubtitleTextColor.entries.forEach { color ->
                     MobilePlayerSubtitleColorSwatch(
