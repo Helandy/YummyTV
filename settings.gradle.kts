@@ -310,6 +310,11 @@ if (sourceEnabled("anilibria") && sourceEnabled("availability")) {
     include(":source:anilibria:data")
 }
 
+if (sourceEnabled("collaps") && sourceEnabled("availability")) {
+    include(":source:collaps:domain")
+    include(":source:collaps:data")
+}
+
 // Экстракторы iframe-балансеров yani (контракт и общая часть — :feature:player:extractor).
 // Нет каталога или false — ссылка такого балансера получает PlayerStreamResolveResult.Unsupported.
 if (sourceEnabled("kodik")) {

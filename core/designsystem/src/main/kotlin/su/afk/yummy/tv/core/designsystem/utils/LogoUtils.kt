@@ -189,6 +189,7 @@ private val EXTERNAL_SOURCE_KEYS = setOf(
     "mikai",
     "ashdi",
     "fenix",
+    "collaps",
 )
 
 /** Нормализованный ключ названия: без служебных префиксов («Озвучка », «Плеер »), регистра и знаков. */

@@ -22,8 +22,11 @@ class PlayerTrackMenu internal constructor(
     private val externalSubtitle: ExternalSubtitleTrack?,
     private val subtitlesOffLabel: String,
 ) {
-    /** Источник — Alloha: списки и выбор идут через неё. */
+    /** Источник отдаёт собственный список озвучек (Alloha). */
     val usesAlloha: Boolean get() = alloha.isAvailable
+
+    /** Источник отдаёт собственные внешние субтитры (Alloha, Collaps). */
+    private val usesSideLoadedSubtitles: Boolean get() = alloha.hasSubtitleChoice
 
     // Дорожки внутри потока предлагаем только там, где это настоящий файл с несколькими дорожками
     // (торрент): у Kodik и прочих HLS лишние дорожки бывают служебными.
@@ -31,14 +34,14 @@ class PlayerTrackMenu internal constructor(
         get() = if (usesAlloha) alloha.hasAudioChoice else offerInStreamTracks && inStream.hasSelectableAudio
     val showSubtitleChoice: Boolean
         get() = externalSubtitle != null ||
-            if (usesAlloha) alloha.hasSubtitleChoice else offerInStreamTracks && inStream.hasSelectableText
+            if (usesSideLoadedSubtitles) true else offerInStreamTracks && inStream.hasSelectableText
 
     val audioOptions: List<PlayerTrackOption>
         get() = if (usesAlloha) alloha.audioOptions else inStream.audioOptions
 
     private val baseSubtitleOptions: List<PlayerTrackOption>
         get() = when {
-            usesAlloha && alloha.hasSubtitleChoice -> alloha.subtitleOptions
+            usesSideLoadedSubtitles -> alloha.subtitleOptions
             offerInStreamTracks && inStream.hasSelectableText -> inStream.textOptions
             else -> listOf(PlayerTrackOption(PLAYER_TEXT_TRACK_OFF_INDEX, subtitlesOffLabel))
         }
@@ -61,7 +64,7 @@ class PlayerTrackMenu internal constructor(
     val selectedSubtitleIndex: Int
         get() = when {
             externalSubtitle != null -> EXTERNAL_SUBTITLE_OPTION_INDEX
-            usesAlloha -> alloha.selectedSubtitleOptionIndex
+            usesSideLoadedSubtitles -> alloha.selectedSubtitleOptionIndex
             else -> inStream.selectedTextIndex
         }
 
@@ -92,19 +95,19 @@ class PlayerTrackMenu internal constructor(
             if (index == EXTERNAL_SUBTITLE_OPTION_INDEX) return
             if (index == PLAYER_TEXT_TRACK_OFF_INDEX) {
                 onEvent(PlayerState.Event.ExternalSubtitleCleared(positionMs))
-                if (!usesAlloha) inStream.selectText(PLAYER_TEXT_TRACK_OFF_INDEX)
+                if (!usesSideLoadedSubtitles) inStream.selectText(PLAYER_TEXT_TRACK_OFF_INDEX)
                 return
             }
             val originalIndex = index - 1
             onEvent(PlayerState.Event.ExternalSubtitleCleared(positionMs))
-            if (usesAlloha) {
+            if (usesSideLoadedSubtitles) {
                 onEvent(PlayerState.Event.AllohaSubtitleSelected(alloha.subtitleIndexAt(originalIndex), positionMs))
             } else {
                 inStream.selectText(originalIndex)
             }
             return
         }
-        if (!usesAlloha) {
+        if (!usesSideLoadedSubtitles) {
             inStream.selectText(index)
             return
         }
