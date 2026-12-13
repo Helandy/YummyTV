@@ -31,9 +31,15 @@ LICENSE:
 - Это одно наблюдение, не гарантия: на других тайтлах, CDN-хостах и приставках не проверено. Какой
   из
   элементов профиля решающий, не выяснено: по отдельности они блок не снимали.
-- Не проверено: приставки с кастомными прошивками, другие CDN (раньше часть отвечала 403
-  `token_decrypt` на сыром URL), долгие серии (больше 14 минут), возобновление после паузы или
-  перемотки.
+- **Актуализация протокола (13.12.2026, по `app.9c1d61e2.js`)**: Alloha ввела раздельные токены для
+  манифестов (`playlist_hash` / `pnc`) и сегментов (`edge_hash` с окном `pnw = 90 с` и
+  `ttl = 60 с`),
+  принудительное продление через `playback_start`, а также поля `_ref` (`refToken`) и `lid`
+  (`loadId`)
+  в `bnsi`/`/events`. Без этого на `*.userplay.live` после загрузки `index.m3u8` прилетал
+  `403 X-VD: stream_token_invalid`, а при 3 зеркалах `AllohaMirrorPicker` перепрыгивал с `1/3` сразу
+  на `3/3` (`reserve-stream.com`, `403 X-VD: token_decrypt`). Всё синхронизировано с актуальным
+  `app.js`.
 
 ## 1. Схема
 
@@ -72,8 +78,8 @@ Accepts-Controls (AllohaEdgeHash.current) и считает номер сегм�
 | `AllohaExtractor`                                      | Оркестратор: открыть сессию с повтором, поднять WS и репортёр, собрать поток; флаги профиля, выбор UA      |
 | `AllohaHttpSessionOpener`                              | Один HTTP-цикл: страница плеера, ключ `Authorizations`, `Borth`, `POST /bnsi/movies/{id}`, проверка зеркал |
 | `AllohaBorth`                                          | `viewporti` → заголовок `Borth` (fingerprint + три перестановки символов)                                  |
-| `AllohaFingerprint` | Алгоритм fingerprint сайта: SHA-256 от признаков, canvas и WebGL по `seed` |
-| `AllohaClientProfile` | Профиль установки: fingerprint, экран, платформа; `seed` в `SharedPreferences` |
+| `AllohaFingerprint`                                    | Алгоритм fingerprint сайта: SHA-256 от признаков, canvas и WebGL по `seed`                                 |
+| `AllohaClientProfile`                                  | Профиль установки: fingerprint, экран, платформа; `seed` в `SharedPreferences`                             |
 | `AllohaCdnHeaders`                                     | Заголовки CDN: Origin/Referer, UA, Accept-Language, `sec-fetch-*`, client hints                            |
 | `AllohaResponseParsing`                                | Разбор `bnsi`: озвучки с лесенками, субтитры, зеркала                                                      |
 | `AllohaMirrorPicker`                                   | Какое из зеркал `url1 or url2` играть (проба первого, кэш вердикта по хосту)                               |
@@ -82,7 +88,7 @@ Accepts-Controls (AllohaEdgeHash.current) и считает номер сегм�
 | `AllohaStreamFactory`                                  | `Stream` из открытой сессии: озвучка по умолчанию, её качество                                             |
 | `AllohaSourceUnavailableException`                     | Открылось, но источника для этой озвучки/серии нет                                                         |
 | `core/common/.../AllohaEdgeHash`                       | Глобальное состояние одного воспроизведения: живой `edge_hash`, номер сегмента, байты                      |
-| `feature/player/ui-common/.../PlayerDataSourceFactory` | Подмена `Accepts-Controls` на каждом запросе, счётчик байтов                        |
+| `feature/player/ui-common/.../PlayerDataSourceFactory` | Подмена `Accepts-Controls` на каждом запросе, счётчик байтов                                               |
 
 В presentation: `AllohaSourceBehavior` (восстановление, сохранённые дорожки),
 `PlayerAllohaRecoveryHandler`, `PlayerAllohaTrackPreferenceHandler`, `PlayerAllohaAudioUtils`
@@ -100,17 +106,21 @@ Accepts-Controls (AllohaEdgeHash.current) и считает номер сегм�
     - `<meta name="viewporti" content="…">` — зерно этой загрузки страницы;
     - `const fileList = JSON.parse("…")` → `active.id` — числовой id для пути `bnsi`;
     - `<script src=".../app.<хеш>.js">` — скрипт плеера, из него берётся ключ `Authorizations` (§5);
-    - `userParam = {token:'…', domain:'…'}` — токен и домен для `/events` и `/stat`;
+    - `userParam = {token:'…', domain:'…', refToken:'…', loadId:'…'}` — токен, домен, `refToken` и
+      `loadId` для `bnsi`, `/events` и `/stat`;
     - `token` для `bnsi` берётся из query самой iframe-ссылки.
 3. `Borth = <fingerprint>|<перестановка viewporti>` (`allohaBorthHeader`, §4).
 4. `POST https://alloha.yani.tv/bnsi/movies/{activeId}`, форма `token`, `av1=false`, `autoplay=0`,
-   `audio=`, `subtitle=`; заголовки `Borth`, `Referer` (iframe), `Origin`, `X-Requested-With:
-   XMLHttpRequest`, `Accept-Language`, UA. `av1=false`: AV1 на приставках не декодируется. Пустой
-   `audio` значит «все озвучки»: сервер отдаёт лесенки всех.
-5. Ответ в `parseSources()`; для каждого качества с двумя зеркалами `AllohaMirrorPicker` проверяет
-   первое запросом к плейлисту (статус, таймаут 4 с) и при отказе берёт последнее.
-6. Из ответа выделяется `AllohaSocketTicket(pnr, pnk)` для WS и `AllohaViewTicket(token, domain,
-   fileId)` для репортёра.
+   `audio=`, `subtitle=`, плюс `_ref` (из `userParam.refToken`) и `lid` (из `userParam.loadId`);
+   заголовки `Borth`, `Referer` (iframe), `Origin`, `X-Requested-With: XMLHttpRequest`,
+   `Accept-Language`, UA. `av1=false`: AV1 на приставках не декодируется. Пустой `audio` значит
+   «все озвучки»: сервер отдаёт лесенки всех.
+5. Из ответа выделяется `AllohaSocketTicket(pnr, pnk, pnw, pnc)` для WS и `AllohaViewTicket(token,
+   domain, fileId, loadId)` для репортёра.
+6. Ответ в `parseSources()`; для каждого качества с несколькими зеркалами (сейчас 2–3:
+   `*.userplay.live`, `*.play-revers.live`, `*.reserve-stream.com`) `AllohaMirrorPicker` проверяет
+   зеркала по порядку (кроме последнего — оно остаётся fallback) запросом к плейлисту с
+   `Accepts-Controls` из `pnc` (или `fingerprint`), таймаут 4 с, кэш вердикта по хосту.
 
 Сбой сети повторяется один раз (`MAX_ATTEMPTS = 2`, пауза 500 мс). Отсутствие источника
 (`AllohaSourceUnavailableException`) не повторяется.
@@ -142,19 +152,29 @@ Accepts-Controls (AllohaEdgeHash.current) и считает номер сегм�
 | случайный 64-hex (в `Borth` или `Accepts-Controls`) | `client_blocked` на первом `master.m3u8`        |
 | настоящий fingerprint устройства                    | проходит на старте, но блок через ~6 минут тоже |
 
-**Свой fingerprint на установку** (`AllohaFingerprint.kt`, `AllohaClientProfile.kt`). Приложение считает его
-тем же алгоритмом, что сайт, только признаки берёт с устройства: UA WebView без версий, часовой пояс,
-размер экрана в CSS-пикселях (`max x min`, из `displayMetrics`), `ru-RU`, `deviceMemory` (RAM, округлённая
-вниз до степени двойки, максимум 8), число ядер, длина аудио-буфера 44100. Canvas и WebGL взять нельзя, поэтому
-они подставляются: canvas это псевдослучайная строка вида `data:image/png;base64,iVBORw0KGgo…` по `seed`,
-WebGL-рендерер выбирается по `seed` из списка реальных (Mali, Adreno, PowerVR). `seed` случайное число,
-создаётся при первом запуске и хранится в `SharedPreferences` (`alloha_client`/`seed`), поэтому fingerprint
+**Свой fingerprint на установку** (`AllohaFingerprint.kt`, `AllohaClientProfile.kt`). Приложение
+считает его
+тем же алгоритмом, что сайт, только признаки берёт с устройства: UA WebView без версий, часовой
+пояс,
+размер экрана в CSS-пикселях (`max x min`, из `displayMetrics`), `ru-RU`, `deviceMemory` (RAM,
+округлённая
+вниз до степени двойки, максимум 8), число ядер, длина аудио-буфера 44100. Canvas и WebGL взять
+нельзя, поэтому
+они подставляются: canvas это псевдослучайная строка вида `data:image/png;base64,iVBORw0KGgo…` по
+`seed`,
+WebGL-рендерер выбирается по `seed` из списка реальных (Mali, Adreno, PowerVR). `seed` случайное
+число,
+создаётся при первом запуске и хранится в `SharedPreferences` (`alloha_client`/`seed`), поэтому
+fingerprint
 стабилен между запусками и различается между установками. Те же размеры экрана, `devicePixelRatio` и
-платформа (`Linux armv81`…) идут в `/events` и `/stat` (`AllohaClientProfile`), чтобы данные сходились.
+платформа (`Linux armv81`…) идут в `/events` и `/stat` (`AllohaClientProfile`), чтобы данные
+сходились.
 
-Проверка (H14/H15): хеш, собранный по алгоритму из правдоподобных признаков, принят: первый манифест без
+Проверка (H14/H15): хеш, собранный по алгоритму из правдоподобных признаков, принят: первый манифест
+без
 `client_blocked`, 840+ с без блока; так же с хешем, который приложение сгенерировало само (серия 8,
-эмулятор). Чисто случайный 64-hex по-прежнему отбивается. Не проверено: много разных fingerprint с одного
+эмулятор). Чисто случайный 64-hex по-прежнему отбивается. Не проверено: много разных fingerprint с
+одного
 IP, разные устройства и приставки.
 
 ## 5. Формат `bnsi` и ключ `Authorizations`
@@ -178,6 +198,8 @@ JSON — источник правды о том, какие озвучки ес
     { "kind": "captions", "label": "Русский", "language": "rus", "src": "//…/sub.vtt" }
   ],
   "pnr": "wss://alloha.yani.tv/ws/", "pnk": "…",
+  "pnw": 90,
+  "pnc": ["431986c13b89123018689721f33cdaf2", "…"],
   "time": 1730000000000
 }
 ```
@@ -185,7 +207,8 @@ JSON — источник правды о том, какие озвучки ес
 `parseSources()`:
 
 - `hlsSource[]` даёт список озвучек, у каждой своя лесенка качеств.
-- У качества может быть два CDN через ` or `; выбор — `AllohaMirrorPicker`.
+- У качества может быть 2–3 CDN через ` or `; выбор — `AllohaMirrorPicker` (последовательная проба,
+  последнее — fallback).
 - Метки качеств нормализуются (`1080` → `1080p`), сортировка по числу в метке.
 - Если `audioId` нет, id равен индексу, чтобы дорожка осталась выбираемой.
 - `//host/path` → `https://host/path` (`normalizeStreamUrl`).
@@ -193,32 +216,48 @@ JSON — источник правды о том, какие озвучки ес
 - Пустой `hlsSource` или ноль качеств → `AllohaSourceUnavailableException`: у этой озвучки нет
   источника, пользователю предлагается выбрать другую.
 
-`pnr`/`pnk` — адрес и ключ WebSocket сессии (§6). `time` — подсказка срока сессии; клиент её не
-использует (рабочее соединение живёт дольше).
+`pnr`/`pnk` — адрес и ключ WebSocket сессии (§6), `pnw` — окно жизни токена в секундах (сейчас 90
+с),
+`pnc` — пул 32-hex хешей для `Accepts-Controls` на запросах `.m3u8`. `time` — подсказка срока
+сессии;
+клиент её не использует (рабочее соединение живёт дольше).
 
 **Ключ `Authorizations`.** В `app.js` лежит длинная константа (340-420 символов `[a-zA-Z0-9]`; у
 YummyDroid она вынимается из функции `Xk` и проверяется по хешу нормализованного бандла), которую
 сайт шлёт к CDN как `Authorizations: Bearer <ключ>` рядом с `Accepts-Controls`. Имя скрипта несёт
 хеш содержимого, поэтому ключ читается один раз на скрипт и кэшируется (`apiKeyCache`).
 
-## 6. WebSocket сессии и `edge_hash`
+## 6. WebSocket сессии, `edge_hash` и `playlist_hash`/`pnc`
 
-Сайт держит открытым WS, пока играет серия. Сервер присылает `config_update` с `edge_hash`, который
-плеер кладёт в заголовок `Accepts-Controls` каждого запроса к CDN. Хеш меняется каждые 2-6 минут;
-устаревший CDN отклоняет `403 session_blocked`.
+Сайт держит открытым WS, пока играет серия. Сервер присылает `config_update` с `edge_hash`, `ttl`
+(сейчас 60 с) и опционально `playlist_hash`. Плеер кладёт токен в заголовок `Accepts-Controls`
+каждого запроса к CDN, но **разные токены для манифестов и сегментов**
+(`AllohaEdgeHash.tokenForRequest`):
 
-`AllohaPlaybackSocket(client, userAgent, origin, analytics, positionMs, guard, guardAsAcceptsControls)`:
+- **`.m3u8` (манифесты)**: `playlist_hash` из `config_update`, а если его нет — следующий хеш по
+  кругу из `bnsi.pnc` (fallback: `fingerprint`).
+- **Сегменты (`.m4s`/`.ts`)**: `edge_hash` из `config_update` (fallback: `fingerprint`).
+
+`AllohaPlaybackSocket(client, userAgent, origin, analytics, positionMs)`:
 
 - URL: `{pnr}?sid={pnk}&v=2.1&t={ms}`; заголовки `User-Agent`, `Origin`, `Accept-Language`; пинг 20
   с.
-- Рукопожатие: `playback_start`, затем `init`. Схема сообщения:
+- Рукопожатие при `onOpen`: **только `playback_start`** (сообщение `init` актуальный `app.js` не
+  шлёт).
+  Схема сообщения:
   `{"type":…, "current_time": секунды, "resolution":"1080", "track_id":"<audioId>", "speed":1, "subtitle":-1, "ts": мс}`.
-- Первый `edge_hash` ждётся до `FIRST_HASH_TIMEOUT_MS = 4 с`; без него поток всё равно отдаётся
-  (сырые
-  ссылки играли и без него, пока сессия не блокировалась).
-- Каждый `config_update` с `edge_hash` пишется в `AllohaEdgeHash.current`; запросы к CDN читают его
-  на
-  лету, не из карты заголовков, замороженной при резолве.
+- Первый `edge_hash` ждётся до `FIRST_HASH_TIMEOUT_MS = 4 с`; без него поток всё равно отдаётся.
+- Каждый `config_update` обновляет `AllohaEdgeHash.current` (`edge_hash`), `playlistHash` (если
+  пришёл, иначе сдвигает курсор `pnc`), `ttl` и время получения токена.
+- **Продление и защита от протухания (`pnw`/`ttl`)**: порог обновления `refreshAfterMs` берётся из
+  `ttl` (или `0.9 * pnw`, минимум 30 с; при `ttl > pnw` — `max(30 с, pnw - 30 с)`). В 30-секундном
+  `heartbeat` вместе с `playing` повторно отправляется `playback_start`, когда `pnw > 0`,
+  `ttl == 0 || ttl > pnw` и возраст токена ≥ `refreshAfterMs` (если `ttl <= pnw`, сервер сам пушит
+  `config_update`). Если токен всё-таки протух (`stale`) или сменилась дорожка/качество
+  (`updateTrack`),
+  запросы сегментов в `PlayerDataSourceFactory` кратковременно придерживаются (`awaitFreshToken`,
+  аналог `waitStreamToken()` в `app.js`) до прихода свежего `config_update` (при `stale` — с
+  переподключением WS).
 - Переподключение: до 30 попыток, задержка `1.5^n` секунд, максимум 15 с.
 
 **Состояние плеера выводится из позиции** . Приложение не передаёт экстрактору
@@ -239,15 +278,19 @@ YummyDroid она вынимается из функции `Xk` и провер�
 раз в 30 с только при воспроизведении. Прежние варианты считали время иначе (секунды с открытия,
 номер сегмента `(seg-25)*6`, нули) и блока не снимали.
 
-**Номер сегмента и байты.** `PlayerDataSourceFactory` на каждом запросе к CDN Alloha: подставляет `AllohaEdgeHash.current`, на успешном ответе добавляет
+**Номер сегмента и байты.** `PlayerDataSourceFactory` на каждом запросе к CDN Alloha: подставляет
+`AllohaEdgeHash.current`, на успешном ответе добавляет
 `Content-Length` в `AllohaEdgeHash.bytesLoaded`. Счётчик `bytesLoaded` нужен
-репортёру (`bytesLoadedTotal`). Всё, что ходит к Alloha, использует `@AllohaOkHttp`, а сегменты `@StreamingOkHttp` (см. [network-and-auth.md](network-and-auth.md)); WS тоже на OkHttp. Cronet (TLS Chrome) раньше
+репортёру (`bytesLoadedTotal`). Всё, что ходит к Alloha, использует `@AllohaOkHttp`, а сегменты
+`@StreamingOkHttp` (см. [network-and-auth.md](network-and-auth.md)); WS тоже на OkHttp. Cronet (TLS
+Chrome) раньше
 использовался для CDN Alloha, но прогон на 20 минут без него прошёл без блока (H16), и он удалён
 вместе с зависимостями `media3-datasource-cronet` и `play-services-cronet`.
 
 ## 7. Профиль клиента «как YummyDroid» (текущий)
 
-Флагов больше нет: это единственный режим, ветки прежних экспериментов (davy, Aladin, Guard, пульс по
+Флагов больше нет: это единственный режим, ветки прежних экспериментов (davy, Aladin, Guard, пульс
+по
 сегментам) удалены вместе с кодом.
 
 Что получается в итоге:
@@ -274,7 +317,8 @@ YummyDroid она вынимается из функции `Xk` и провер�
 (тип соединения, размеры экрана и окна, `devicePixelRatio`…) и результаты проверок возможностей
 (`statType`, `statInfo`), а затем нативная часть продолжает уже без WebView. Мы **WebView не
 используем** (решение владельца), поэтому размеры экрана, `devicePixelRatio` и платформа берутся из
-`displayMetrics` и `Build` (`AllohaClientProfile`), а canvas, WebGL и результаты проверок возможностей
+`displayMetrics` и `Build` (`AllohaClientProfile`), а canvas, WebGL и результаты проверок
+возможностей
 синтетические (§4). Если блок вернётся, первое подозрение: настоящий `env` и fingerprint.
 Вернуться к WebView-bootstrap можно только решением владельца.
 
@@ -294,8 +338,10 @@ YummyDroid она вынимается из функции `Xk` и провер�
 - вехи `view_percent` при 10/30/60/97 % длительности;
 - при закрытии `pause` и `view_finish` (`watchTimeSec`, `completed`).
 
-Конверт: `token`, `domain`, `isTrailer`, `dropped`, `playerInitAt`, `clientSessionId`,
-`clientRequestId` (две случайные 32-символьные строки на сессию), `env`, `events[]`. Каждое событие
+Конверт: `token`, `domain`, `loadId` (из `userParam.loadId`), `isTrailer`, `dropped`,
+`playerInitAt`,
+`clientSessionId`, `clientRequestId` (две случайные 32-символьные строки на сессию), `env`,
+`events[]`. Каждое событие
 несёт `manifestUrl`, `currentTime`, `duration`, `paused`, `audioTrack`, `quality`, `event_type`,
 `at`,
 `since`. Отправляется только то, что приложение знает: позиция, длительность, поток; остальное
@@ -311,7 +357,8 @@ YummyDroid она вынимается из функции `Xk` и провер�
 
 ## 9. Guard (`/sarn` → `/vorf`): не используется
 
-Проверка браузера, которую знают плагин Aladin и alpac_source: `GET /sarn` → `{challenge, nonce, uap}`,
+Проверка браузера, которую знают плагин Aladin и alpac_source: `GET /sarn` →
+`{challenge, nonce, uap}`,
 `proof = SHA-256(nonce || "||" || uap || "|||")`, `POST /vorf {challenge, proof, parentOrigin:"",
 referrer}` → `{ok, token}` (238 символов, TTL 90 с). Эндпоинты живые, но собственный JS Alloha их не
 вызывает (`L1` в `app.js` сразу возвращает). Как `Accepts-Controls` CDN токен принимал, но блок не
@@ -349,10 +396,12 @@ referrer}` → `{ok, token}` (238 символов, TTL 90 с). Эндпоинт
 
 Признаки блока на стороне CDN (заголовок `X-VD`, виден в `PlayerBuffering` как `xVd=`):
 
-| `X-VD`            | Когда                                                                                          |
-|-------------------|------------------------------------------------------------------------------------------------|
-| `session_blocked` | сессию отрезали посреди воспроизведения; свежие `bnsi`-сессии после этого тоже отбиваются      |
-| `client_blocked`  | эскалация после серии блоков подряд или неизвестный fingerprint; отбивается даже `master.m3u8` |
+| `X-VD`                 | Когда                                                                                                               |
+|------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `stream_token_invalid` | неверный, протухший (`ttl`/`pnw`) или несовпадающий с дорожкой `Accepts-Controls` на сегментах (`*.userplay.live`)  |
+| `token_decrypt`        | CDN не смог расшифровать токен ссылки (часто на резервном зеркале `reserve-stream.com` / `play-revers.live` без WS) |
+| `session_blocked`      | сессию отрезали посреди воспроизведения; свежие `bnsi`-сессии после этого тоже отбиваются                           |
+| `client_blocked`       | эскалация после серии блоков подряд или неизвестный fingerprint; отбивается даже `master.m3u8`                      |
 
 Свежий резолв после `session_blocked` открывает новую сессию, но если блок накопился, её тоже
 отбивают: пауза в часы помогает больше, чем повторы.
@@ -437,7 +486,8 @@ Alloha, `Target.setAutoAttach` (flatten) + `Network.enable` ловит запр�
 окружением (один раз дошли до конца 15-минутной серии с 15:00, не воспроизвелось); `Authorizations`
 отдельно; Android Chrome и Firefox UA; client hints; Mac Chrome UA (Aladin); реальный fingerprint
 устройства; нули и чужие константы; 480p вместо 1080p; HTTP/1.1; `OPTIONS`-preflight; метрономное
-скачивание 1 сегмент за 6 с с запасом 67 с (как hls.js); Cronet (TLS Chrome, удалён после H16); Guard (`/sarn`,
+скачивание 1 сегмент за 6 с с запасом 67 с (как hls.js); Cronet (TLS Chrome, удалён после H16);
+Guard (`/sarn`,
 `/vorf`) как `Accepts-Controls`; полный профиль Aladin (451 с); путь `api/movies/{id}` из плагина
 nb557 `online_mod.js` (404 на всех хостах). Вывод журнала: блок снимает **комбинация** «реальное
 состояние в WS + `edge_hash` с `Authorizations` + отчёты + идентичность WebView», а не отдельный

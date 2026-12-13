@@ -57,4 +57,24 @@ class AllohaMirrorPickerTest : BaseUnitTest() {
         assertEquals("https://c/1.m3u8", second)
         assertEquals(listOf("https://a/1.m3u8", "https://c/1.m3u8"), probed)
     }
+
+    @Test
+    fun `three mirrors probe the second before falling back to the third`() {
+        val picker = picker("https://a/")
+
+        val picked = picker.pick(listOf("https://a/1.m3u8", "https://b/1.m3u8", "https://c/1.m3u8"))
+
+        assertEquals("https://b/1.m3u8", picked)
+        assertEquals(listOf("https://a/1.m3u8", "https://b/1.m3u8"), probed)
+    }
+
+    @Test
+    fun `three mirrors fall back to the last when earlier two are dead`() {
+        val picker = picker("https://a/", "https://b/")
+
+        val picked = picker.pick(listOf("https://a/1.m3u8", "https://b/1.m3u8", "https://c/1.m3u8"))
+
+        assertEquals("https://c/1.m3u8", picked)
+        assertEquals(listOf("https://a/1.m3u8", "https://b/1.m3u8"), probed)
+    }
 }

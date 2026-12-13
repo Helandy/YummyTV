@@ -22,20 +22,28 @@ import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import java.net.URLEncoder
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-/** What `bnsi` hands out to open the player's WebSocket: its address and the session key. */
-internal data class AllohaSocketTicket(val url: String, val key: String)
+/** What `bnsi` hands out to open the player's WebSocket: its address, session key, token window and playlist hashes. */
+internal data class AllohaSocketTicket(
+    val url: String,
+    val key: String,
+    val windowSeconds: Int = 0,
+    val playlistTokens: List<String> = emptyList(),
+)
 
 /**
- * The player page keeps a WebSocket open while a video plays: it reports `playback_start`, `init`,
- * then `resumed`/`paused`/`seeked` as the player changes and `playing` every 30 s while it moves; the
- * server answers with `config_update` carrying an `edge_hash` that the page puts into the
- * `Accepts-Controls` header of every media request. The player's state is not handed over, so it is
- * read from the position: moving = playing, a jump = a seek.
+ * The player page keeps a WebSocket open while a video plays: it reports `playback_start`,
+ * then `resumed`/`paused`/`seeked` as the player changes and `playing` every 30 s while it moves
+ * (re-sending `playback_start` before the `pnw`/`ttl` window expires); the server answers with
+ * `config_update` carrying an `edge_hash` (and optional `playlist_hash`/`ttl`) that the page puts
+ * into the `Accepts-Controls` header of media requests. The player's state is not handed over, so
+ * it is read from the position: moving = playing, a jump = a seek.
  *
  * One instance serves one playback: [close] it when the next session replaces it.
  */
@@ -76,21 +84,85 @@ internal class AllohaPlaybackSocket(
     @Volatile
     private var moving = false
 
+    @Volatile
+    private var windowMs = 0L
+
+    @Volatile
+    private var ttlMs = 0L
+
+    @Volatile
+    private var refreshAfterMs = DEFAULT_REFRESH_MS
+
+    @Volatile
+    private var lastTokenAtMs = 0L
+
+    @Volatile
+    private var lastStaleReconnectAtMs = 0L
+
+    private val gateLock = Any()
+    private var tokenGate: TokenGate? = null
+
+    private class TokenGate(
+        val latch: CountDownLatch = CountDownLatch(1),
+        @Volatile var deadlineMs: Long,
+    )
+
     /** Opens the socket and waits for the first `edge_hash`; null when none arrived in time. */
     suspend fun open(ticket: AllohaSocketTicket, resolution: String, audioId: String): String? {
         this.ticket = ticket
         this.resolution = resolution
         this.audioId = audioId
+        windowMs = ticket.windowSeconds * 1_000L
+        ttlMs = 0L
+        refreshAfterMs = if (windowMs > 0L) {
+            max(MIN_REFRESH_MS, (windowMs * WINDOW_REFRESH_RATIO).toLong())
+        } else {
+            DEFAULT_REFRESH_MS
+        }
         AllohaEdgeHash.wsStartedAtMs = startedAtMs
         connect()
         watchPlayerState()
         heartbeat = scope.launch {
             while (isActive && !closed) {
                 delay(HEARTBEAT_MS)
-                if (moving) send("playing", positionSeconds())
+                if (moving) {
+                    send("playing", positionSeconds())
+                    if (needsTokenRefresh()) {
+                        send("playback_start", positionSeconds())
+                    }
+                }
             }
         }
         return withTimeoutOrNull(FIRST_HASH_TIMEOUT_MS) { firstEdgeHash.await() }
+    }
+
+    /**
+     * Blocks an OkHttp segment request briefly while a fresh `edge_hash` is in flight (after a
+     * track switch or stale-token reconnect), mirroring `waitStreamToken()` in Alloha's player script.
+     */
+    fun awaitFreshToken() {
+        if (closed) return
+        if (isTokenStale()) {
+            val now = System.currentTimeMillis()
+            if (now - lastStaleReconnectAtMs >= STALE_RECONNECT_COOLDOWN_MS) {
+                lastStaleReconnectAtMs = now
+                analytics.log(LOG_TAG) {
+                    val ageSec = ((now - lastTokenAtMs) / 1_000L).coerceAtLeast(0L)
+                    "ws stale token age=${ageSec}s, refreshing"
+                }
+                holdSegments(STALE_WAIT_MS)
+                forceReconnect()
+            }
+        }
+        val gate = synchronized(gateLock) { tokenGate } ?: return
+        val remaining = gate.deadlineMs - System.currentTimeMillis()
+        if (remaining > 0L) {
+            try {
+                gate.latch.await(remaining, TimeUnit.MILLISECONDS)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
     }
 
     /** Updates active resolution / audio track and notifies the server with a fresh `playback_start`. */
@@ -103,6 +175,9 @@ internal class AllohaPlaybackSocket(
         if (!resChanged && !audioChanged) return
         if (normalizedRes != null) resolution = normalizedRes
         if (normalizedAudio != null) audioId = normalizedAudio
+        AllohaEdgeHash.playlistHash = null
+        AllohaEdgeHash.advanceManifestCursor()
+        holdSegments(TRACK_SWITCH_WAIT_MS)
         analytics.log(LOG_TAG) { "ws track update resolution=$resolution audioId=$audioId pos=${positionSeconds()}s" }
         send("playback_start", positionSeconds())
     }
@@ -129,12 +204,60 @@ internal class AllohaPlaybackSocket(
     fun close() {
         if (closed) return
         closed = true
+        releaseSegments()
         reconnect?.cancel()
         heartbeat?.cancel()
         socket?.close(NORMAL_CLOSURE, null)
         socket = null
         scope.cancel()
         analytics.log(LOG_TAG) { "ws closed after ${elapsedSeconds()}s" }
+    }
+
+    private fun needsTokenRefresh(nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (lastTokenAtMs <= 0L || AllohaEdgeHash.current == null) return false
+        if (windowMs <= 0L) return false
+        if (ttlMs in 1L..windowMs) return false
+        return nowMs - lastTokenAtMs >= refreshAfterMs
+    }
+
+    private fun isTokenStale(nowMs: Long = System.currentTimeMillis()): Boolean {
+        val last = lastTokenAtMs
+        if (last <= 0L || AllohaEdgeHash.current == null) return false
+        val threshold = if (windowMs > 0L) {
+            min(refreshAfterMs + STALE_GRACE_MS, max(STALE_GRACE_MS, windowMs - WINDOW_STALE_MARGIN_MS))
+        } else {
+            refreshAfterMs + STALE_GRACE_MS
+        }
+        return nowMs - last > threshold
+    }
+
+    private fun holdSegments(timeoutMs: Long) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        synchronized(gateLock) {
+            val existing = tokenGate
+            if (existing != null && existing.latch.count > 0L) {
+                existing.deadlineMs = max(existing.deadlineMs, deadline)
+            } else {
+                tokenGate = TokenGate(deadlineMs = deadline)
+            }
+        }
+    }
+
+    private fun releaseSegments() {
+        synchronized(gateLock) {
+            tokenGate?.latch?.countDown()
+            tokenGate = null
+        }
+    }
+
+    private fun forceReconnect() {
+        if (closed) return
+        reconnect?.cancel()
+        socket?.close(NORMAL_CLOSURE, null)
+        socket = null
+        reconnectAttempts = 0
+        AllohaEdgeHash.wsReconnects.incrementAndGet()
+        connect()
     }
 
     private fun elapsedSeconds(): Long = (System.currentTimeMillis() - startedAtMs) / 1_000L
@@ -159,18 +282,37 @@ internal class AllohaPlaybackSocket(
             if (!closed) AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_OPEN
             analytics.log(LOG_TAG) { "ws open at ${elapsedSeconds()}s" }
             webSocket.send(payload("playback_start", positionSeconds()))
-            webSocket.send(payload("init", positionSeconds()))
         }
 
         override fun onMessage(webSocket: WebSocket, text: String) {
             val message = runCatching { JSONObject(text) }.getOrNull() ?: return
             val hash = message.optString("edge_hash").takeIf { it.isNotBlank() && it != "null" }
             if (message.optString("type") == "config_update" && hash != null) {
+                val ttlSec = message.optInt("ttl", 0).coerceAtLeast(0)
+                val playlistHash = message.optString("playlist_hash").takeIf { it.isNotBlank() && it != "null" }
                 if (!closed) {
+                    lastTokenAtMs = System.currentTimeMillis()
+                    if (ttlSec > 0) {
+                        ttlMs = ttlSec * 1_000L
+                        refreshAfterMs = if (windowMs > 0L && ttlMs > windowMs) {
+                            max(MIN_REFRESH_MS, windowMs - REFRESH_MARGIN_MS)
+                        } else {
+                            ttlMs
+                        }
+                    }
                     AllohaEdgeHash.current = hash
-                    AllohaEdgeHash.wsHashCount.incrementAndGet()
+                    val count = AllohaEdgeHash.wsHashCount.incrementAndGet()
+                    if (playlistHash != null) {
+                        AllohaEdgeHash.playlistHash = playlistHash
+                    } else if (count > 1) {
+                        AllohaEdgeHash.advanceManifestCursor()
+                    }
+                    releaseSegments()
                 }
-                analytics.log(LOG_TAG) { "ws config_update at ${elapsedSeconds()}s pos=${positionSeconds()}s hash=${hash.take(HASH_LOG_CHARS)}" }
+                analytics.log(LOG_TAG) {
+                    "ws config_update at ${elapsedSeconds()}s pos=${positionSeconds()}s " +
+                        "ttl=$ttlSec hash=${hash.take(HASH_LOG_CHARS)}"
+                }
                 if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(hash)
             } else {
                 analytics.log(LOG_TAG) { "ws message at ${elapsedSeconds()}s ${text.take(MESSAGE_LOG_CHARS)}" }
@@ -223,6 +365,15 @@ internal class AllohaPlaybackSocket(
         const val STATE_POLL_MS = 1_000L
         const val SEEK_JUMP_MS = 3_000L
         const val FIRST_HASH_TIMEOUT_MS = 4_000L
+        const val DEFAULT_REFRESH_MS = 270_000L
+        const val MIN_REFRESH_MS = 30_000L
+        const val REFRESH_MARGIN_MS = 30_000L
+        const val WINDOW_REFRESH_RATIO = 0.9
+        const val STALE_GRACE_MS = 20_000L
+        const val WINDOW_STALE_MARGIN_MS = 5_000L
+        const val STALE_RECONNECT_COOLDOWN_MS = 30_000L
+        const val STALE_WAIT_MS = 5_000L
+        const val TRACK_SWITCH_WAIT_MS = 1_500L
         const val NORMAL_CLOSURE = 1000
         const val MAX_RECONNECTS = 30
         const val MAX_RECONNECT_DELAY_MS = 15_000L

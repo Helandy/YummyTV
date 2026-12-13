@@ -146,7 +146,9 @@ internal class AllohaExtractor @Inject constructor(
         releaseSession()
         AllohaEdgeHash.authKeyPresent = opened.authKeyPresent
         AllohaEdgeHash.mirrorPicked = opened.mirrorPicked
+        AllohaEdgeHash.fingerprintFallback = clientProfile.fingerprint
         val ticket = opened.socketTicket ?: return opened
+        AllohaEdgeHash.manifestTokens = ticket.playlistTokens
         val track = opened.sources.audioTracks.let { tracks -> tracks.firstOrNull { it.isDefault } ?: tracks.first() }
         val selectedEntry = preferredQualityLabel?.let { label ->
             track.qualities[label]?.let { url -> label to url }
@@ -194,6 +196,7 @@ internal class AllohaExtractor @Inject constructor(
         AllohaEdgeHash.onTrackChanged = { newResolution, newAudioId ->
             socket.updateTrack(newResolution, newAudioId)
         }
+        AllohaEdgeHash.awaitStreamToken = socket::awaitFreshToken
         val hash = try {
             socket.open(ticket, resolution = resolution, audioId = track.id)
         } catch (cancelled: CancellationException) {

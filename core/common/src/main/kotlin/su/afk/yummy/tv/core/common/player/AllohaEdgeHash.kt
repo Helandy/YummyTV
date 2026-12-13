@@ -22,6 +22,27 @@ object AllohaEdgeHash {
     @Volatile
     var current: String? = null
 
+    /** Latest `playlist_hash` from WS `config_update`, used for `.m3u8` manifest requests. */
+    @Volatile
+    var playlistHash: String? = null
+
+    /** Pool of manifest tokens (`pnc`) from `bnsi`, rotated when `playlist_hash` is absent. */
+    @Volatile
+    var manifestTokens: List<String> = emptyList()
+
+    private val manifestTokenCursor = AtomicInteger(0)
+
+    /** Client fingerprint fallback for `Accepts-Controls` when no WS/manifest token is available yet. */
+    @Volatile
+    var fingerprintFallback: String? = null
+
+    /**
+     * Blocking gate called on OkHttp IO threads before segment requests: mirrors `waitStreamToken()`
+     * in Alloha's player script when a token refresh or track switch is in flight.
+     */
+    @Volatile
+    var awaitStreamToken: (() -> Unit)? = null
+
     /** Bytes of media the player has loaded from the CDN in this playback; reported to Alloha as `bytesLoadedTotal`. */
     val bytesLoaded = AtomicLong(0L)
 
@@ -53,9 +74,41 @@ object AllohaEdgeHash {
     @Volatile
     var reporterRestricted: Boolean = false
 
+    /**
+     * Returns the `Accepts-Controls` token for [url]:
+     * - for `.m3u8` playlists: `playlist_hash`, else round-robin from `pnc`, else `edge_hash` / fingerprint;
+     * - for media segments: waits on [awaitStreamToken] if a refresh is pending, then returns `edge_hash` / fingerprint.
+     */
+    fun tokenForRequest(url: String): String? {
+        if (isManifestUrl(url)) {
+            playlistHash?.let { return it }
+            val pool = manifestTokens
+            if (pool.isNotEmpty()) {
+                val index = Math.floorMod(manifestTokenCursor.getAndIncrement(), pool.size)
+                return pool[index]
+            }
+            return fingerprintFallback ?: current
+        }
+        awaitStreamToken?.invoke()
+        return current ?: fingerprintFallback
+    }
+
+    /** Advances the `pnc` rotation cursor when a new WS config arrives without `playlist_hash` or on track switch. */
+    fun advanceManifestCursor() {
+        manifestTokenCursor.incrementAndGet()
+    }
+
+    /** Matches `.m3u8` playlists the same way Alloha's `xhrSetup`/`fetchSetup` checks them. */
+    fun isManifestUrl(url: String): Boolean = MANIFEST_URL_REGEX.containsMatchIn(url)
+
     /** Resets per-session live state and diagnostics when a session is released or replaced. */
     fun resetDiagnostics() {
         current = null
+        playlistHash = null
+        manifestTokens = emptyList()
+        manifestTokenCursor.set(0)
+        fingerprintFallback = null
+        awaitStreamToken = null
         bytesLoaded.set(0L)
         onTrackChanged = null
         authKeyPresent = false
@@ -97,4 +150,6 @@ object AllohaEdgeHash {
     const val WS_STATE_OPEN = "open"
     const val WS_STATE_CLOSED = "closed"
     const val WS_STATE_FAILED = "failed"
+
+    private val MANIFEST_URL_REGEX = Regex("""\.m3u8(\?|$)""", RegexOption.IGNORE_CASE)
 }

@@ -9,6 +9,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
+import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import java.io.IOException
 import java.util.Locale
@@ -54,11 +55,23 @@ internal class AllohaHttpSessionOpener(
             ?: throw IOException("Alloha: active media id is missing")
 
         val origin = originOf(iframeUrl)
+        val pageParams = parsePageParams(page)
         val authHeader = authorizationHeader(origin, page, iframeUrl)
         val packageHeader = appPackageName?.takeIf(String::isNotBlank)?.let { mapOf("x-requested-with" to it) }.orEmpty()
         val headers = allohaCdnHeaders(origin, userAgent) + authHeader + packageHeader
-        val bnsi = fetchBnsi(origin, iframeUrl, activeId, token, allohaBorthHeader(fingerprint, viewporti))
-        val picker = AllohaMirrorPicker { url -> isReachable(url, headers) }
+        val bnsi = fetchBnsi(
+            origin = origin,
+            iframeUrl = iframeUrl,
+            activeId = activeId,
+            token = token,
+            borth = allohaBorthHeader(fingerprint, viewporti),
+            refToken = pageParams?.refToken,
+            loadId = pageParams?.loadId,
+        )
+        val socketTicket = parseSocketTicket(bnsi)
+        val probeToken = socketTicket?.playlistTokens?.firstOrNull() ?: fingerprint
+        val probeHeaders = headers + (AllohaEdgeHash.HEADER to probeToken)
+        val picker = AllohaMirrorPicker { url -> isReachable(url, probeHeaders) }
         var pickedMirrorSummary: String? = null
         val sources = try {
             parseSources(bnsi, analytics) { mirrors ->
@@ -74,8 +87,8 @@ internal class AllohaHttpSessionOpener(
         return AllohaOpenedSession(
             sources = sources,
             headers = headers,
-            socketTicket = parseSocketTicket(bnsi),
-            viewTicket = parseViewTicket(page, activeId),
+            socketTicket = socketTicket,
+            viewTicket = pageParams?.toViewTicket(activeId),
             authKeyPresent = authHeader.isNotEmpty(),
             mirrorPicked = pickedMirrorSummary,
         )
@@ -178,6 +191,8 @@ internal class AllohaHttpSessionOpener(
         activeId: Long,
         token: String,
         borth: String,
+        refToken: String?,
+        loadId: String?,
     ): String {
         val body = FormBody.Builder()
             .add("token", token)
@@ -185,6 +200,10 @@ internal class AllohaHttpSessionOpener(
             .add("autoplay", "0")
             .add("audio", "")
             .add("subtitle", "")
+            .apply {
+                refToken?.takeIf(String::isNotBlank)?.let { add("_ref", it) }
+                loadId?.takeIf(String::isNotBlank)?.let { add("lid", it) }
+            }
             .build()
         val request = Request.Builder().url("$origin/bnsi/movies/$activeId")
             .post(body)
@@ -203,11 +222,13 @@ internal class AllohaHttpSessionOpener(
         }
     }
 
-    private fun parseViewTicket(page: String, activeId: Long): AllohaViewTicket? {
+    private fun parsePageParams(page: String): PageUserParams? {
         val block = USER_PARAM.find(page)?.value ?: return null
         val token = PARAM_TOKEN.find(block)?.groupValues?.get(1) ?: return null
         val domain = PARAM_DOMAIN.find(block)?.groupValues?.get(1) ?: return null
-        return AllohaViewTicket(token = token, domain = domain, fileId = activeId.toString())
+        val refToken = PARAM_REF_TOKEN.find(block)?.groupValues?.get(1)?.takeIf(String::isNotBlank)
+        val loadId = PARAM_LOAD_ID.find(block)?.groupValues?.get(1)?.takeIf(String::isNotBlank)
+        return PageUserParams(token = token, domain = domain, refToken = refToken, loadId = loadId)
     }
 
     private fun parseSocketTicket(bnsi: String): AllohaSocketTicket? {
@@ -215,7 +236,35 @@ internal class AllohaHttpSessionOpener(
         fun field(name: String) = if (root.isNull(name)) null else root.optString(name).takeIf(String::isNotBlank)
         val url = field("pnr") ?: return null
         val key = field("pnk") ?: return null
-        return AllohaSocketTicket(url = url, key = key)
+        val windowSeconds = root.optInt("pnw", 0).coerceAtLeast(0)
+        val playlistTokens = buildList {
+            val array = root.optJSONArray("pnc") ?: return@buildList
+            for (index in 0 until array.length()) {
+                if (!array.isNull(index)) {
+                    array.optString(index).takeIf(String::isNotBlank)?.let(::add)
+                }
+            }
+        }
+        return AllohaSocketTicket(
+            url = url,
+            key = key,
+            windowSeconds = windowSeconds,
+            playlistTokens = playlistTokens,
+        )
+    }
+
+    private data class PageUserParams(
+        val token: String,
+        val domain: String,
+        val refToken: String?,
+        val loadId: String?,
+    ) {
+        fun toViewTicket(activeId: Long): AllohaViewTicket = AllohaViewTicket(
+            token = token,
+            domain = domain,
+            fileId = activeId.toString(),
+            loadId = loadId,
+        )
     }
 
     private fun originOf(iframeUrl: String): String {
@@ -245,6 +294,8 @@ internal class AllohaHttpSessionOpener(
         val USER_PARAM = Regex("userParam\\s*=\\s*\\{[^}]*\\}")
         val PARAM_TOKEN = Regex("token:\\s*'([^']+)'")
         val PARAM_DOMAIN = Regex("domain:\\s*'([^']*)'")
+        val PARAM_REF_TOKEN = Regex("refToken:\\s*'([^']*)'")
+        val PARAM_LOAD_ID = Regex("loadId:\\s*'([^']*)'")
         val VIEWPORTI = Regex("""<meta\s+name="viewporti"\s+content="([^"]+)"""")
         val FILE_LIST = Regex(
             """const\s+fileList\s*=\s*JSON\.parse\(\s*(["'`])(.*?)\1\s*\)""",
