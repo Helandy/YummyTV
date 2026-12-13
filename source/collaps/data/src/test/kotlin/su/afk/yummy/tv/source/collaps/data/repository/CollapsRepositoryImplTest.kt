@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
 import su.afk.yummy.tv.source.collaps.data.network.CollapsApi
 import su.afk.yummy.tv.source.collaps.data.utils.COLLAPS_DASH_DATA_URI_PREFIX
 import su.afk.yummy.tv.source.collaps.data.utils.COLLAPS_HLS_DATA_URI_PREFIX
@@ -53,7 +54,7 @@ class CollapsRepositoryImplTest {
     """.trimIndent()
 
     @Test
-    fun `prefers DASH VP9 1080p when supported and passes subtitles`() = runTest {
+    fun `prefers DASH VP9 1080p when supported and passes subtitles and user agent`() = runTest {
         val client = HttpClient(MockEngine { request ->
             when (request.url.toString()) {
                 "https://api.luxembd.ws/embed/imdb/tt1" -> respond(seriesHtml, HttpStatusCode.OK)
@@ -64,6 +65,7 @@ class CollapsRepositoryImplTest {
         val repo = CollapsRepositoryImpl(
             api = CollapsApi(client),
             codecSupport = fakeCodecs(vp9 = true, av1 = false),
+            userAgents = fakeUserAgents(),
         )
 
         val res = repo.resolveStreams(CollapsTarget("imdb", "tt1", 1, "1", "KANSAI"))
@@ -73,6 +75,7 @@ class CollapsRepositoryImplTest {
         assertTrue(streams.url.startsWith(COLLAPS_DASH_DATA_URI_PREFIX))
         assertEquals(1, streams.subtitles.size)
         assertEquals("https://kinokrad.my", streams.headers["Origin"])
+        assertEquals("test-collaps-ua", streams.headers["User-Agent"])
     }
 
     @Test
@@ -88,6 +91,7 @@ class CollapsRepositoryImplTest {
         val repo = CollapsRepositoryImpl(
             api = CollapsApi(client),
             codecSupport = fakeCodecs(vp9 = true, av1 = false),
+            userAgents = fakeUserAgents(),
         )
 
         val res = repo.resolveStreams(CollapsTarget("imdb", "tt1", 1, "1", "StudioBand"))
@@ -95,10 +99,15 @@ class CollapsRepositoryImplTest {
         val streams = (res as CollapsStreamsResult.Success).streams
         assertEquals(listOf("720p"), streams.qualities.keys.toList())
         assertTrue(streams.url.startsWith(COLLAPS_HLS_DATA_URI_PREFIX))
+        assertEquals("test-collaps-ua", streams.headers["User-Agent"])
     }
 
     private fun fakeCodecs(vp9: Boolean, av1: Boolean) = object : CollapsCodecSupport {
         override fun supportsVp9() = vp9
         override fun supportsHardwareAv1() = av1
+    }
+
+    private fun fakeUserAgents() = object : BrowserUserAgentProvider {
+        override val userAgent: String = "test-collaps-ua"
     }
 }

@@ -3,6 +3,7 @@ package su.afk.yummy.tv.source.collaps.data.repository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
 import su.afk.yummy.tv.source.collaps.data.network.CollapsApi
 import su.afk.yummy.tv.source.collaps.data.utils.CollapsCodecSupport
 import su.afk.yummy.tv.source.collaps.data.utils.CollapsEmbedUtils
@@ -22,13 +23,16 @@ import javax.inject.Inject
 internal class CollapsRepositoryImpl @Inject constructor(
     private val api: CollapsApi,
     private val codecSupport: CollapsCodecSupport,
+    private val userAgents: BrowserUserAgentProvider,
 ) : CollapsRepository {
 
     private val cacheLock = Mutex()
     private val embedCache = LinkedHashMap<String, CachedEmbed>()
 
     override suspend fun resolveStreams(target: CollapsTarget): CollapsStreamsResult = try {
-        val episodes = loadEpisodes(target.kind, target.externalId)
+        val userAgent = userAgents.userAgent
+        val headers = CollapsApi.streamHeaders(userAgent)
+        val episodes = loadEpisodes(target.kind, target.externalId, userAgent)
             ?: return CollapsStreamsResult.NotFound
 
         val episode = episodes.firstOrNull {
@@ -36,7 +40,7 @@ internal class CollapsRepositoryImpl @Inject constructor(
         } ?: return CollapsStreamsResult.NotFound
 
         val audioIndex = CollapsEmbedUtils.resolveAudioIndex(episode.audioNames, target.dubbing)
-        val qualities = resolveQualities(episode, audioIndex)
+        val qualities = resolveQualities(episode, audioIndex, userAgent)
         if (qualities.isEmpty()) {
             // Фолбэк на прямой URL, если манифест не удалось разобрать по высотам.
             val fallbackUrl = episode.hls ?: episode.dash ?: episode.dasha
@@ -44,7 +48,7 @@ internal class CollapsRepositoryImpl @Inject constructor(
             CollapsStreamsResult.Success(
                 CollapsStreams(
                     url = fallbackUrl,
-                    headers = CollapsApi.STREAM_HEADERS,
+                    headers = headers,
                     qualities = LinkedHashMap(),
                     subtitles = episode.subtitles,
                 ),
@@ -53,7 +57,7 @@ internal class CollapsRepositoryImpl @Inject constructor(
             CollapsStreamsResult.Success(
                 CollapsStreams(
                     url = qualities.values.last(),
-                    headers = CollapsApi.STREAM_HEADERS,
+                    headers = headers,
                     qualities = qualities,
                     subtitles = episode.subtitles,
                 ),
@@ -68,11 +72,12 @@ internal class CollapsRepositoryImpl @Inject constructor(
     private suspend fun resolveQualities(
         episode: CollapsParsedEpisode,
         audioIndex: Int,
+        userAgent: String,
     ): LinkedHashMap<String, String> {
         // 1. DASH VP9 (до 1080p)
         if (!episode.dash.isNullOrBlank() && codecSupport.supportsVp9()) {
             runCatching {
-                val mpd = api.getManifest(episode.dash)
+                val mpd = api.getManifest(episode.dash, userAgent)
                 CollapsManifestUtils.buildDashQualities(mpd, audioIndex)
             }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
         }
@@ -80,7 +85,7 @@ internal class CollapsRepositoryImpl @Inject constructor(
         // 2. DASH AV1 (до 1080p) — только при аппаратном декодере AV1
         if (!episode.dasha.isNullOrBlank() && codecSupport.supportsHardwareAv1()) {
             runCatching {
-                val mpd = api.getManifest(episode.dasha)
+                val mpd = api.getManifest(episode.dasha, userAgent)
                 CollapsManifestUtils.buildDashQualities(mpd, audioIndex)
             }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
         }
@@ -88,7 +93,7 @@ internal class CollapsRepositoryImpl @Inject constructor(
         // 3. HLS H.264 (до 720p) — универсальный фолбэк
         if (!episode.hls.isNullOrBlank()) {
             runCatching {
-                val m3u8 = api.getManifest(episode.hls)
+                val m3u8 = api.getManifest(episode.hls, userAgent)
                 CollapsManifestUtils.buildHlsQualities(m3u8, audioIndex)
             }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
         }
@@ -96,8 +101,8 @@ internal class CollapsRepositoryImpl @Inject constructor(
         return LinkedHashMap()
     }
 
-    private suspend fun loadEpisodes(kind: String, externalId: String): List<CollapsParsedEpisode>? {
-        val key = "$kind:$externalId"
+    private suspend fun loadEpisodes(kind: String, externalId: String, userAgent: String): List<CollapsParsedEpisode>? {
+        val key = "$kind:$externalId:$userAgent"
         val now = System.currentTimeMillis()
         cacheLock.withLock {
             val cached = embedCache[key]
@@ -107,7 +112,7 @@ internal class CollapsRepositoryImpl @Inject constructor(
         }
 
         val embedHost = api.resolveEmbedHost()
-        val html = api.getEmbed(embedHost, kind, externalId) ?: return null
+        val html = api.getEmbed(embedHost, kind, externalId, userAgent) ?: return null
         val episodes = CollapsEmbedUtils.parseEpisodes(html)
         if (episodes.isEmpty()) return null
 
