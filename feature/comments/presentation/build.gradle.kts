@@ -23,6 +23,8 @@ dependencies {
 
     implementation(libs.androidx.paging.runtime)
     implementation(libs.bundles.compose.presentation)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
 
     testImplementation(project(":core:testing"))
 }
