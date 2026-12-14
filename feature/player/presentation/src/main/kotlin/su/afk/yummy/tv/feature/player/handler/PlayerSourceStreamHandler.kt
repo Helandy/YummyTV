@@ -1,11 +1,11 @@
 package su.afk.yummy.tv.feature.player.handler
 
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import kotlinx.collections.immutable.persistentListOf
-import su.afk.yummy.tv.core.common.player.ResolveDetail
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
+import su.afk.yummy.tv.core.common.player.ResolveDetail
 import su.afk.yummy.tv.domain.player.usecase.GetPlayerSourceGraphUseCase
 import su.afk.yummy.tv.feature.player.PlayerAnalytics
 import su.afk.yummy.tv.feature.player.PlayerSourceGraph
@@ -134,6 +134,7 @@ internal class PlayerSourceStreamHandler @Inject constructor(
         return state.copy(
             streamUrl = null,
             streamHeaders = emptyMap(),
+            servers = null,
             streamQualityMap = null,
             streamFailoverHost = null,
             streamSourceLabel = null,
@@ -169,6 +170,7 @@ internal class PlayerSourceStreamHandler @Inject constructor(
         } else state.copy(
             streamUrl = null,
             streamHeaders = emptyMap(),
+            servers = null,
             streamQualityMap = null,
             streamFailoverHost = null,
             streamSourceLabel = null,
@@ -242,6 +244,7 @@ internal class PlayerSourceStreamHandler @Inject constructor(
                     state.copy(
                         streamUrl = null,
                         streamHeaders = emptyMap(),
+                        servers = null,
                         streamQualityMap = null,
                         playerError = streamHandler.withFailedStep(
                             streamHandler.playbackErrorMessage(
@@ -263,12 +266,13 @@ internal class PlayerSourceStreamHandler @Inject constructor(
                 PlayerStreamLoadResult.State(
                     state.copy(
                         streamHeaders = result.headers,
+                        servers = result.servers,
                         streamQualityMap = result.qualities,
                         selectedQuality = result.selectedQuality,
                         allohaAudioTracks = result.allohaAudioTracks,
                         selectedAllohaAudioId = result.selectedAllohaAudioId,
                         allohaSubtitles = result.allohaSubtitles,
-                        selectedAllohaSubtitleIndex = null,
+                        selectedAllohaSubtitleIndex = result.defaultSubtitleIndex,
                         streamUrl = result.url,
                         streamFailoverHost = result.failoverHost,
                         streamSourceLabel = result.sourceLabel,
@@ -314,13 +318,15 @@ internal class PlayerSourceStreamHandler @Inject constructor(
                     PlayerStreamLoadResult.RefreshSources(resumeMode)
                 } else {
                     PlayerStreamLoadResult.State(
-                        state.copy(playerError = streamHandler.withFailedStep(
+                        state.copy(
+                            playerError = streamHandler.withFailedStep(
                                 result.message,
                                 lastStatus,
                                 details.toList(),
                                 replaceGenericMessage = result.reason == PlayerStreamResult.REASON_FAILED,
                                 technicalReason = result.detail,
-                            )),
+                            )
+                        ),
                         consumedDestinationResume = false,
                     )
                 }
@@ -331,6 +337,8 @@ internal class PlayerSourceStreamHandler @Inject constructor(
     /** Форматирует ошибки ExoPlayer, не запуская логику обновления источников. */
     fun playbackErrorMessage(message: String, errorCode: String? = null): String =
         streamHandler.playbackErrorMessage(message, errorCode)
+
+    suspend fun rememberServer(server: String) = streamHandler.rememberServer(server)
 
     /** Забывает закэшированный поток источника: его ссылки ведут на отказавший узел CDN. */
     fun invalidateStreamCache(iframeUrl: String) = streamHandler.invalidateCache(iframeUrl)

@@ -26,6 +26,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.model.PlayerProgressSnapshot
 import su.afk.yummy.tv.feature.player.model.PlayerResolveLogEntry
+import su.afk.yummy.tv.feature.player.model.PlayerServers
 import su.afk.yummy.tv.feature.player.model.PlayerSkipType
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
@@ -44,6 +45,7 @@ class PlayerState {
         val streamUrl: String? = null,
         val streamHeaders: Map<String, String> = emptyMap(),
         val streamQualityMap: LinkedHashMap<String, String>? = null,
+        val servers: PlayerServers? = null,
         val selectedQuality: String? = null,
         /** Адаптивное качество включено в настройках (общее с экраном настроек). */
         val adaptiveQualityEnabled: Boolean = true,
@@ -200,6 +202,8 @@ class PlayerState {
          * индексу графа — перевод делает ViewModel), сохранив текущую позицию.
          */
         data class BalancerSelected(val index: Int, val currentPosMs: Long) : Event
+
+        data class ServerSelected(val server: String, val currentPosMs: Long) : Event
 
         /**
          * Выбрано качество потока с сохранением текущей позиции. [auto] — переключение адаптивным

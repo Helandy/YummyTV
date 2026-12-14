@@ -53,6 +53,8 @@
     <string name="player_audio_track_title">Аудіодоріжка</string>
     <string name="player_subtitles_off">Вимкнено</string>
     <string name="player_track_fallback">Доріжка %1$d</string>
+    <string name="player_server_title">Сервер</string>
+    <string name="player_server_active">Поточний сервер</string>
     <string name="player_quality_meta">Відеопотік</string>
     <string name="player_dubbing_meta">Доріжка озвучення</string>
     <string name="player_balancer_meta">Балансер</string>

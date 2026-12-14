@@ -73,10 +73,12 @@ import su.afk.yummy.tv.feature.player.utils.displayedBalancerIndices
 import su.afk.yummy.tv.feature.player.utils.globalDubbingNames
 import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
+import su.afk.yummy.tv.feature.player.utils.isServerTimeout
 import su.afk.yummy.tv.feature.player.utils.lowerQualityLabel
 import su.afk.yummy.tv.feature.player.utils.preferredQualityForLabel
 import su.afk.yummy.tv.feature.player.utils.qualityHeight
 import su.afk.yummy.tv.feature.player.utils.streamQualities
+import su.afk.yummy.tv.feature.player.utils.switchServer
 import su.afk.yummy.tv.feature.player.utils.withResolveDetail
 import su.afk.yummy.tv.feature.player.utils.withResolveStep
 
@@ -381,6 +383,9 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             is PlayerState.Event.PlaybackError -> {
+                if (currentState.servers != null && event.isServerTimeout() &&
+                    changeServer(null, event.positionMs)
+                ) return
                 if (activeSourceBehavior()?.onPlaybackError(event) == true) return
                 // Тихие ретраи исчерпаны (или offline) — сейчас юзеру показывается окно
                 // «повторить/сменить». Логируем именно здесь, а не на каждую ошибку плеера,
@@ -493,7 +498,9 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             PlayerState.Event.PlaybackStalled -> {
-                activeSourceBehavior()?.onPlaybackStalled()
+                if (!changeServer(null, currentState.playbackPositionMs)) {
+                    activeSourceBehavior()?.onPlaybackStalled()
+                }
             }
 
             PlayerState.Event.PlaybackReady -> {
@@ -626,6 +633,8 @@ class PlayerViewModel @AssistedInject internal constructor(
                 )
                 applySourceSelection(nextState, sourceScopeChanged = true)
             }
+
+            is PlayerState.Event.ServerSelected -> changeServer(event.server, event.currentPosMs)
 
             is PlayerState.Event.QualitySelected -> {
                 if (event.quality == activeQuality(currentState)) return
@@ -799,6 +808,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                 livePositionMs = position
                 liveDurationMs = duration
                 if (event.isPlayed) {
+                    confirmServer(position)
                     playbackProgressHandler.recordWatchedTick(currentState, position, duration)
                 }
                 saveWatchedProgressIfNeeded(position, duration)
@@ -867,6 +877,23 @@ class PlayerViewModel @AssistedInject internal constructor(
                 playbackDurationMs = duration,
             )
         }
+    }
+
+    /** Меняем только поток серии, сохраняя дорожку субтитров и позицию. */
+    private fun changeServer(server: String?, positionMs: Long): Boolean {
+        if (server == null && (currentState.servers == null || connectivity.isOffline.value)) return false
+        val next = currentState.switchServer(server, positionMs) ?: return false
+        defaultSource.reset()
+        setState { next }
+        return true
+    }
+
+    /** Запоминаем сервер только после реального воспроизведения, а не при загрузке плейлиста. */
+    private fun confirmServer(positionMs: Long) {
+        val servers = currentState.servers ?: return
+        if (servers.confirmed || positionMs <= 0L) return
+        setState { copy(servers = servers.copy(confirmed = true)) }
+        viewModelScope.launch { sourceStreamHandler.rememberServer(servers.selected) }
     }
 
     private fun resetSourceBehaviors() {
@@ -1234,6 +1261,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             copy(
                 streamUrl = result.state.streamUrl,
                 streamHeaders = result.state.streamHeaders,
+                servers = result.state.servers,
                 streamQualityMap = result.state.streamQualityMap,
                 selectedQuality = result.state.selectedQuality,
                 streamFailoverHost = result.state.streamFailoverHost,

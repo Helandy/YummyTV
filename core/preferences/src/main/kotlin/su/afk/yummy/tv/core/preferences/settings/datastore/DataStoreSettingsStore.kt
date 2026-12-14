@@ -41,6 +41,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.libraryC
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.libraryTabOrderKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.minimalDetailsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobileNavigationBarStyleKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.movyEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.navTransitionStyleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.newEpisodesSectionEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.newEpisodesSourcesKey
@@ -130,6 +131,7 @@ internal class DataStoreSettingsStore @Inject constructor(
             watchNextEnabled = prefs[watchNextEnabledKey] ?: true,
             autoSkipOpeningsEndings = prefs[autoSkipOpeningsEndingsKey] ?: false,
             autoSkipDelaySeconds = (prefs[autoSkipDelaySecondsKey] ?: 5).coerceIn(1, 15),
+            movyEnabled = prefs[movyEnabledKey] ?: true,
             showOpeningOnTimeline = prefs[showOpeningOnTimelineKey] ?: false,
             autoPlayNextEpisode = prefs[autoPlayNextEpisodeKey] ?: false,
             nextEpisodeSwitchDelaySeconds =

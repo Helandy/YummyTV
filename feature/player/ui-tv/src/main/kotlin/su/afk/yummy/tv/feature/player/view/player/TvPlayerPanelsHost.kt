@@ -28,6 +28,9 @@ internal fun BoxScope.TvPlayerPanelsHost(
     panels: TvPlayerPanelsState,
     focus: TvPlayerFocusRequesters,
     playback: PlayerPlaybackUiState,
+    servers: List<String>,
+    selectedServer: String?,
+    onServerSelected: (String) -> Unit,
     qualities: List<String>,
     activeQuality: String?,
     speeds: List<Float>,
@@ -70,14 +73,23 @@ internal fun BoxScope.TvPlayerPanelsHost(
     TvPlayerSelectionPanel(
         visible = panels.isOpen(TvPlayerPanel.Quality),
         title = stringResource(R.string.player_quality_title),
-        items = qualities,
+        items = qualities + servers,
         selectedIndex = qualities.indexOf(activeQuality),
         selectedFocusRequester = focus.selectedQuality,
         modifier = Modifier
             .align(Alignment.BottomEnd)
             .padding(end = 48.dp, bottom = 72.dp),
-        itemMeta = { stringResource(R.string.player_quality_meta) },
-        onItemSelected = onQualitySelected,
+        itemMeta = { index ->
+            when {
+                index < qualities.size -> stringResource(R.string.player_quality_meta)
+                servers[index - qualities.size] == selectedServer -> stringResource(R.string.player_server_active)
+                else -> stringResource(R.string.player_server_title)
+            }
+        },
+        itemTag = { index -> servers.getOrNull(index - qualities.size)?.let { "player_server_$it" } },
+        onItemSelected = { index ->
+            if (index < qualities.size) onQualitySelected(index) else onServerSelected(servers[index - qualities.size])
+        },
         onExitDown = { onExitPanelDown(PanelReturnFocusTarget.Quality) },
     )
 

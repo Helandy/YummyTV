@@ -400,4 +400,5 @@
     <string name="settings_mobile_navigation_bar_standard">Стандартна</string>
     <string name="settings_mobile_navigation_bar_floating">Плавуча</string>
     <string name="settings_tv_viewer_picker_on_start">Показувати вибір глядача під час запуску ТВ</string>
+    <string name="settings_movy_hint">Англійська озвучка та субтитри через Vidy</string>
 </resources>

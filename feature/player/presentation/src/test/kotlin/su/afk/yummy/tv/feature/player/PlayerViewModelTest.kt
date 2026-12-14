@@ -43,6 +43,7 @@ import su.afk.yummy.tv.feature.player.mapper.PlayerDestinationStateMapper
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerProgressSnapshot
+import su.afk.yummy.tv.feature.player.model.PlayerServers
 import su.afk.yummy.tv.feature.player.model.PlayerSkipType
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.presentation.R
@@ -119,6 +120,43 @@ class PlayerViewModelTest : BaseUnitTest() {
             ),
             consumedDestinationResume = false,
         )
+    }
+
+    @Test
+    fun `server timeout preserves subtitles quality and position and only playing confirms the server`() {
+        val streams = linkedMapOf(
+            "A" to linkedMapOf("720p" to STREAM_URL),
+            "B" to linkedMapOf("360p" to "b360"),
+            "C" to linkedMapOf("720p" to "c720"),
+        )
+        coEvery { sourceStreamHandler.rememberServer(any()) } returns Unit
+        coEvery {
+            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns PlayerStreamLoadResult.State(
+            state = streamState.copy(
+                servers = PlayerServers(streams, "A"),
+                streamQualityMap = streams.getValue("A"),
+                selectedAllohaSubtitleIndex = 2,
+            ),
+            consumedDestinationResume = false,
+        )
+        val vm = createViewModel()
+        vm.setEvent(PlayerState.Event.PlaybackError("timeout", "ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT", positionMs = 4567L))
+        assertEquals("C", vm.currentState.servers?.selected)
+        assertEquals("720p", vm.currentState.selectedQuality)
+        assertEquals("c720", vm.currentState.streamUrl)
+        assertEquals(4567L, vm.currentState.resumeFromMs)
+        assertEquals(2, vm.currentState.selectedAllohaSubtitleIndex)
+        vm.setEvent(PlayerState.Event.PlaybackReady)
+        coVerify(exactly = 0) { sourceStreamHandler.rememberServer(any()) }
+        repeat(2) {
+            vm.setEvent(PlayerState.Event.PlaybackPositionChanged(positionMs = 6000L, durationMs = 60000L, isPlayed = true))
+        }
+        coVerify(exactly = 1) { sourceStreamHandler.rememberServer("C") }
+        vm.setEvent(PlayerState.Event.ServerSelected("B", 6400L))
+        assertEquals("360p", vm.currentState.selectedQuality)
+        assertEquals(6400L, vm.currentState.resumeFromMs)
+        assertEquals("B", vm.currentState.servers?.selected)
     }
 
     private fun createViewModel(dest: PlayerDestination = dest()) = PlayerViewModel(

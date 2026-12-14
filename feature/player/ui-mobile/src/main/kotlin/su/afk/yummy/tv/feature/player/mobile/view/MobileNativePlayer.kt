@@ -938,6 +938,8 @@ internal fun MobileNativePlayer(
         if (settingsMenuOpen && !isInPictureInPictureMode && !tutorialBlocksPlayback) {
             MobilePlayerSettingsMenuSheet(
                 model = MobilePlayerSettingsMenuModel(
+                    servers = state.servers?.streams?.keys?.toList().orEmpty(),
+                    selectedServer = state.servers?.selected,
                     qualities = ui.qualityLabels,
                     selectedQuality = selectedQuality,
                     adaptiveQuality = ui.adaptiveQuality,
@@ -970,6 +972,11 @@ internal fun MobileNativePlayer(
                     showCast = castSupported,
                 ),
                 actions = MobilePlayerSettingsMenuActions(
+                    onServerSelected = { server ->
+                        val position = player.currentPosition.coerceAtLeast(0L)
+                        reporter.saveProgress(position, progress.duration)
+                        onEvent(PlayerState.Event.ServerSelected(server, position))
+                    },
                     onQualitySelected = { quality ->
                         val position = player.currentPosition.coerceAtLeast(0)
                         reporter.saveProgress(position, progress.duration)

@@ -3,16 +3,16 @@ package su.afk.yummy.tv.feature.player.delegate
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.anime.isContinueWatchingProgress
 import su.afk.yummy.tv.domain.player.usecase.GetWatchProgressUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.GetDownloadedEpisodesUseCase
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
+import su.afk.yummy.tv.domain.videodownload.usecase.GetDownloadedEpisodesUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.GetVideoDownloadUseCase
-import su.afk.yummy.tv.feature.player.mapper.toPlayerSkips
 import su.afk.yummy.tv.feature.player.PlayerSourceBalancer
 import su.afk.yummy.tv.feature.player.PlayerSourceDubbing
 import su.afk.yummy.tv.feature.player.PlayerSourceEpisode
 import su.afk.yummy.tv.feature.player.PlayerSourceGraph
 import su.afk.yummy.tv.feature.player.PlayerSourceSelection
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.mapper.toPlayerSkips
 import su.afk.yummy.tv.feature.player.presentation.R
 import javax.inject.Inject
 
@@ -76,6 +76,7 @@ internal class PlayerOfflineSourceLoader @Inject constructor(
             ),
             sourceSelection = PlayerSourceSelection(episodeIndex = episodes.indexOfFirst { it.id == item.id }),
             resumeFromMs = resumeFromMs.coerceAtLeast(0L),
+            servers = null,
             streamUrl = item.streamUrl,
             streamHeaders = item.headers,
             selectedQuality = item.qualityLabel,
@@ -112,6 +113,7 @@ internal class PlayerOfflineSourceLoader @Inject constructor(
         sourceSelection = PlayerSourceSelection(),
         streamUrl = uri,
         streamHeaders = emptyMap(),
+        servers = null,
         streamQualityMap = null,
         selectedQuality = null,
         allohaAudioTracks = emptyList(),

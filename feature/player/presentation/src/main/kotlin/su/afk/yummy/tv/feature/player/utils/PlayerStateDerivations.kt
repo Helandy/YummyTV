@@ -23,6 +23,7 @@ internal fun PlayerState.State.withEpisodeSelection(
     selection: PlayerSourceSelection,
 ): PlayerState.State = copy(
     sourceSelection = selection,
+    servers = null,
     dubbingResumeMs = -1L,
     resumeFromMs = 0L,
     playbackPositionMs = 0L,

@@ -21,6 +21,7 @@ import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.mapper.failedStepTextRes
 import su.afk.yummy.tv.feature.player.mapper.resolveProblemText
+import su.afk.yummy.tv.feature.player.model.PlayerServers
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
 import su.afk.yummy.tv.feature.player.utils.activeDubbingName
@@ -47,6 +48,8 @@ internal class PlayerStreamHandler @Inject constructor(
     /** Ссылка последнего разрешённого видео: источникам важно знать, откуда пришёл переход. */
     @Volatile
     private var lastResolvedIframeUrl: String? = null
+
+    suspend fun rememberServer(server: String) = settingsStore.setLastMovyServer(server)
 
     /** Забывает закэшированный поток источника: его ссылки ведут на отказавший узел CDN. */
     fun invalidateCache(iframeUrl: String) = invalidatePlayerStreamCache(iframeUrl)
@@ -97,20 +100,30 @@ internal class PlayerStreamHandler @Inject constructor(
 
         when (val result = resolvePlayerStream(request)) {
             is PlayerStreamResolveResult.Stream -> {
+                val servers = if (result.serverQualities.isEmpty()) null else {
+                    val preferred = settingsStore.lastMovyServer.first()
+                    val selected = preferred?.takeIf { it in result.serverQualities }
+                        ?: result.serverQualities.entries.firstOrNull { it.value == result.qualities }?.key
+                        ?: result.serverQualities.keys.first()
+                    PlayerServers(result.serverQualities, selected)
+                }
+                val qualities = servers?.let { it.streams.getValue(it.selected) } ?: result.qualities
                 val selectedQuality = selectedQualityOverride
-                    ?.takeIf { quality -> result.qualities?.containsKey(quality) == true }
-                    ?: selectedQuality(result.qualities, preferredHeightAsync.await())
+                    ?.takeIf { quality -> qualities?.containsKey(quality) == true }
+                    ?: selectedQuality(qualities, preferredHeightAsync.await())
                 rememberAnime4kDubbing(state, request.iframeUrl)
                 PlayerStreamResult.Stream(
-                    url = result.url,
+                    url = servers?.let { it.streams.getValue(it.selected).values.last() } ?: result.url,
                     headers = result.headers,
-                    qualities = result.qualities,
+                    servers = servers,
+                    qualities = qualities,
                     selectedQuality = selectedQuality,
                     resumeFromMs = resumeAsync.await() ?: 0L,
                     consumedPendingResume = pendingResumeMs != null,
                     allohaAudioTracks = result.allohaAudioTracks,
                     selectedAllohaAudioId = result.selectedAllohaAudioId,
                     allohaSubtitles = result.allohaSubtitles,
+                    defaultSubtitleIndex = result.defaultSubtitleIndex,
                     failoverHost = result.failoverHost,
                     sourceLabel = result.sourceLabel,
                 )
@@ -246,6 +259,7 @@ internal sealed interface PlayerStreamResult {
         val url: String,
         val headers: Map<String, String>,
         val qualities: LinkedHashMap<String, String>?,
+        val servers: PlayerServers? = null,
         val selectedQuality: String?,
         val resumeFromMs: Long,
         val consumedPendingResume: Boolean,
@@ -256,6 +270,7 @@ internal sealed interface PlayerStreamResult {
         val failoverHost: String? = null,
         /** Подпись источника для чипа озвучки (название раздачи); null — показывается имя озвучки. */
         val sourceLabel: String? = null,
+        val defaultSubtitleIndex: Int? = null,
     ) : PlayerStreamResult
 
     data class KodikBlocked(val message: String) : PlayerStreamResult

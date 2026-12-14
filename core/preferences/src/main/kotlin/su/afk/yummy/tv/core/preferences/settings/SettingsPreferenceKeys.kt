@@ -40,6 +40,7 @@ internal object SettingsPreferenceKeys {
         booleanPreferencesKey("player_diagnostics_overlay_enabled")
     val autoSkipOpeningsEndingsKey = booleanPreferencesKey("auto_skip_openings_endings")
     val autoSkipDelaySecondsKey = intPreferencesKey("auto_skip_delay_seconds")
+    val movyEnabledKey = booleanPreferencesKey("movy_enabled")
     val showOpeningOnTimelineKey = booleanPreferencesKey("show_opening_on_timeline_enabled")
     val autoPlayNextEpisodeKey = booleanPreferencesKey("auto_play_next_episode")
     val nextEpisodeSwitchDelaySecondsKey =

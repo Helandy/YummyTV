@@ -26,6 +26,12 @@ interface PlayerSettingsStore {
     /** Задержка перед автопропуском опенинга/эндинга, сек (1..15). */
     val autoSkipDelaySeconds: Flow<Int>
 
+    val lastMovyServer: Flow<String?>
+    suspend fun setLastMovyServer(server: String)
+
+    val movyEnabled: Flow<Boolean>
+    suspend fun setMovyEnabled(enabled: Boolean)
+
     /** Показывать участок опенинга на полосе прогресса плеера. */
     val showOpeningOnTimeline: Flow<Boolean>
     val autoPlayNextEpisode: Flow<Boolean>

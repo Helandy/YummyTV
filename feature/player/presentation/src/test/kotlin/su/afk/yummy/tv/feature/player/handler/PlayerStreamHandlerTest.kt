@@ -199,6 +199,29 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
         verify { invalidateCache(KODIK_URL) }
     }
 
+    @Test
+    fun `restore confirmed server if still available and otherwise use default`() = runTest {
+        val preferred = MutableStateFlow<String?>("HD-2")
+        every { settingsStore.lastMovyServer } returns preferred
+        val default = linkedMapOf("720p" to "a")
+        val alternate = linkedMapOf("720p" to "b")
+        coEvery { resolvePlayerStream(any()) } returns PlayerStreamResolveResult.Stream(
+            url = "a",
+            qualities = default,
+            serverQualities = linkedMapOf("Vidstream-2" to default, "HD-2" to alternate),
+        )
+        val handler = createHandler()
+        val state = state("source://movy/test/3/sub")
+        val saved = handler.resolve(state, null) as PlayerStreamResult.Stream
+        assertEquals("HD-2", saved.servers?.selected)
+        assertEquals("b", saved.url)
+        assertEquals(alternate, saved.qualities)
+        preferred.value = "missing"
+        val fallback = handler.resolve(state, null) as PlayerStreamResult.Stream
+        assertEquals("Vidstream-2", fallback.servers?.selected)
+        assertEquals("a", fallback.url)
+    }
+
     private fun stream(vararg qualities: String) = PlayerStreamResolveResult.Stream(
         url = "https://cdn/master.m3u8",
         qualities = linkedMapOf(*qualities.map { it to "https://cdn/$it.m3u8" }.toTypedArray()),

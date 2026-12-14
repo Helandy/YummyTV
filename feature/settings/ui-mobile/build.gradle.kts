@@ -9,6 +9,7 @@ android {
     namespace = "su.afk.yummy.tv.feature.settings.mobile"
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "HAS_MOVY", (findProject(":source:movy:data") != null).toString())
         buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
     }
     buildFeatures {

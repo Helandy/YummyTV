@@ -114,6 +114,7 @@ dependencies {
     // Необязательный источник «AnimeVost» (нужен source/availability): нет каталога, нет и зависимости.
     findProject(":source:animevost:data")?.let { implementation(it) }
     // Необязательный источник «Mikai» (нужны source/availability, source/ashdi, source/fenix и source/moon): нет каталога, нет и зависимости.
+    findProject(":source:movy:data")?.let { implementation(it) }
     findProject(":source:mikai:data")?.let { implementation(it) }
     // Необязательный источник «Animebesst» (нужен source/availability): нет каталога, нет и зависимости.
     findProject(":source:animebesst:data")?.let { implementation(it) }

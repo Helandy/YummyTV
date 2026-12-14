@@ -352,11 +352,13 @@ class SettingsViewModelTest : BaseUnitTest() {
         val vm = createViewModel()
 
         vm.setEvent(Event.AutoPlayNextEpisodeToggled)
+        vm.setEvent(Event.MovyToggled)
         vm.setEvent(Event.WatchNextToggled)
         vm.setEvent(Event.SaveLastSearchToggled)
         vm.setEvent(Event.BetaUpdatesToggled)
 
         coVerify(exactly = 1) { settingsStore.setAutoPlayNextEpisode(true) }
+        coVerify(exactly = 1) { settingsStore.setMovyEnabled(false) }
         coVerify(exactly = 1) { settingsStore.setWatchNextEnabled(true) }
         coVerify(exactly = 1) { settingsStore.setSaveLastSearchEnabled(true) }
         coVerify(exactly = 1) { settingsStore.setBetaUpdatesEnabled(true) }

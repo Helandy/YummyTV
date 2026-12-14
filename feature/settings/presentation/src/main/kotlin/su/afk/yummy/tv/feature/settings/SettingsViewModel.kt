@@ -125,6 +125,7 @@ class SettingsViewModel @Inject internal constructor(
                         watchNextEnabled = snapshot.watchNextEnabled,
                         autoSkipOpeningsEndings = snapshot.autoSkipOpeningsEndings,
                         autoSkipDelaySeconds = snapshot.autoSkipDelaySeconds,
+                        movyEnabled = snapshot.movyEnabled,
                         showOpeningOnTimeline = snapshot.showOpeningOnTimeline,
                         autoPlayNextEpisode = snapshot.autoPlayNextEpisode,
                         nextEpisodeSwitchDelaySeconds = snapshot.nextEpisodeSwitchDelaySeconds,
@@ -394,6 +395,9 @@ class SettingsViewModel @Inject internal constructor(
                 settingsStore.setAutoSkipDelaySeconds(event.seconds)
             }
 
+            SettingsState.Event.MovyToggled -> viewModelScope.launch {
+                settingsStore.setMovyEnabled(!currentState.movyEnabled)
+            }
             SettingsState.Event.ShowOpeningOnTimelineToggled -> viewModelScope.launch {
                 settingsStore.setShowOpeningOnTimeline(!currentState.showOpeningOnTimeline)
             }

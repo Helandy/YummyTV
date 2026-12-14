@@ -400,4 +400,5 @@
     <string name="settings_mobile_navigation_bar_standard">Стандартная</string>
     <string name="settings_mobile_navigation_bar_floating">Плавающая</string>
     <string name="settings_tv_viewer_picker_on_start">Показывать выбор зрителя при запуске ТВ</string>
+    <string name="settings_movy_hint">Английская озвучка и субтитры через Vidy</string>
 </resources>

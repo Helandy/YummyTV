@@ -3,6 +3,8 @@ package su.afk.yummy.tv.feature.settings.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.settings.SettingsState
@@ -40,6 +42,15 @@ internal fun SettingsMobilePlaybackContent(
                     onEvent(SettingsState.Event.AutoSkipDelayChanged(it))
                 },
             )
+            if (BuildConfig.HAS_MOVY) {
+                SettingsMobileToggleRow(
+                    label = stringResource(R.string.settings_movy_label),
+                    hint = stringResource(R.string.settings_movy_hint),
+                    enabled = state.movyEnabled,
+                    onClick = { onEvent(SettingsState.Event.MovyToggled) },
+                    modifier = Modifier.testTag("settings_movy"),
+                )
+            }
             SettingsMobileToggleRow(
                 label = stringResource(R.string.settings_show_opening_on_timeline_label),
                 hint = if (state.showOpeningOnTimeline) {

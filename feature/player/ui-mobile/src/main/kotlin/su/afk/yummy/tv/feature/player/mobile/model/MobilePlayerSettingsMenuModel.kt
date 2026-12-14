@@ -10,6 +10,8 @@ import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 
 /** Всё, что единое меню настроек показывает: значения пунктов и доступность необязательных. */
 internal data class MobilePlayerSettingsMenuModel(
+    val servers: List<String>,
+    val selectedServer: String?,
     val qualities: List<String>,
     val selectedQuality: String?,
     val adaptiveQuality: Boolean,
@@ -43,6 +45,7 @@ internal data class MobilePlayerSettingsMenuModel(
 
 /** Действия единого меню настроек. */
 internal class MobilePlayerSettingsMenuActions(
+    val onServerSelected: (String) -> Unit,
     val onQualitySelected: (String) -> Unit,
     val onAdaptiveQualityChange: (Boolean) -> Unit,
     val onAdaptiveLimitSelected: (String) -> Unit,

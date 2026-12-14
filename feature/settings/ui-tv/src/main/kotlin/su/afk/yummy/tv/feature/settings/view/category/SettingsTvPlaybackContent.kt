@@ -4,17 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.feature.settings.BuildConfig
 import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.common.utils.toNextEpisodeSwitchDelayText
 import su.afk.yummy.tv.feature.settings.presentation.R
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.view.SettingsDivider
 import su.afk.yummy.tv.feature.settings.view.SettingsSliderRow
 import su.afk.yummy.tv.feature.settings.view.ToggleRow
-import su.afk.yummy.tv.feature.settings.common.utils.hint
-import su.afk.yummy.tv.feature.settings.common.utils.label
-import su.afk.yummy.tv.feature.settings.common.utils.toNextEpisodeSwitchDelayText
 
 @Composable
 internal fun SettingsTvPlaybackContent(
@@ -51,6 +50,16 @@ internal fun SettingsTvPlaybackContent(
         },
     )
     SettingsDivider()
+    if (BuildConfig.HAS_MOVY) {
+        ToggleRow(
+            label = stringResource(R.string.settings_movy_label),
+            hint = stringResource(R.string.settings_movy_hint),
+            enabled = state.movyEnabled,
+            onClick = { onEvent(SettingsState.Event.MovyToggled) },
+            modifier = Modifier.testTag("settings_movy"),
+        )
+        SettingsDivider()
+    }
     ToggleRow(
         label = stringResource(R.string.settings_show_opening_on_timeline_label),
         hint = if (state.showOpeningOnTimeline) {

@@ -48,6 +48,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,6 +74,7 @@ internal fun TvPlayerSelectionPanel(
     logoFallbackIcon: ImageVector = Icons.Filled.PlayCircle,
     /** Значок по названию пункта; перекрывает [logoFallbackIcon]. */
     logoFallbackFor: ((String) -> ImageVector)? = null,
+    itemTag: (Int) -> String? = { null },
     itemMeta: @Composable (index: Int) -> String? = { null },
     itemMetaContent: @Composable (index: Int, contentColor: Color) -> Unit = { index, contentColor ->
         val meta = itemMeta(index)
@@ -160,7 +162,8 @@ internal fun TvPlayerSelectionPanel(
                         logoName = if (logoFor != null) label else null,
                         logoRes = logoFor?.invoke(label),
                         logoFallbackIcon = logoFallbackFor?.invoke(label) ?: logoFallbackIcon,
-                        modifier = if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier,
+                        modifier = (if (selected) Modifier.focusRequester(selectedFocusRequester) else Modifier)
+                            .then(itemTag(idx)?.let { Modifier.testTag(it) } ?: Modifier),
                         onExitDown = if (idx == lastEnabledIndex) onExitDown else null,
                         starred = starredItems.getOrElse(idx) { false },
                         onLongClick = onItemStarToggled?.let { toggle -> { toggle(idx) } },

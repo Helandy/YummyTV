@@ -590,6 +590,8 @@ internal fun TvExoPlayerView(
             panels = panels,
             focus = focus,
             playback = playback,
+            servers = state.servers?.streams?.keys?.toList().orEmpty(),
+            selectedServer = state.servers?.selected,
             qualities = playback.qualityLabels,
             activeQuality = activeQuality,
             speeds = speeds,
@@ -636,6 +638,13 @@ internal fun TvExoPlayerView(
                 emptyList()
             },
             selectedSubtitleTrackIndex = trackMenu.selectedSubtitleIndex,
+            onServerSelected = { server ->
+                val position = player.currentPosition.coerceAtLeast(0L)
+                reporter.saveProgress(position, progress.duration)
+                onPlayerEvent(PlayerState.Event.ServerSelected(server, position))
+                panels.close(PanelReturnFocusTarget.Quality)
+                onInteraction()
+            },
             onQualitySelected = { idx ->
                 val position = player.currentPosition.coerceAtLeast(0L)
                 reporter.saveProgress(position, progress.duration)
