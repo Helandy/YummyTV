@@ -22,6 +22,7 @@ import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.utils.formatting.toParagraphs
 import su.afk.yummy.tv.feature.comments.model.CommentTextPart
 import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.ui.CommentEmojiText
 import su.afk.yummy.tv.feature.comments.utils.parseCommentText
 
 /**
@@ -65,7 +66,7 @@ internal fun CommentBodyText(text: String, nextFocusRequester: FocusRequester) {
         parts.forEachIndexed { index, part ->
             when (part) {
                 is CommentTextPart.Plain -> part.text.toParagraphs().forEach { paragraph ->
-                    Text(
+                    CommentEmojiText(
                         text = paragraph,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -104,7 +105,7 @@ internal fun CommentBodyText(text: String, nextFocusRequester: FocusRequester) {
                     )
                     if (visible) {
                         part.text.toParagraphs().forEach { paragraph ->
-                            Text(
+                            CommentEmojiText(
                                 text = paragraph,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,

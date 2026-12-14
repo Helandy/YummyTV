@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.comments.model.CommentTextPart
 import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.ui.CommentEmojiText
 import su.afk.yummy.tv.feature.comments.utils.splitSpoilers
 import su.afk.yummy.tv.feature.comments.utils.stripBbCode
 
@@ -34,7 +35,7 @@ internal fun CommentBodyText(text: String) {
     ) {
         parts.forEachIndexed { index, part ->
             when (part) {
-                is CommentTextPart.Plain -> Text(
+                is CommentTextPart.Plain -> CommentEmojiText(
                     text = part.text.stripBbCode(),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -57,7 +58,7 @@ internal fun CommentBodyText(text: String) {
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                     if (visible) {
-                        Text(
+                        CommentEmojiText(
                             text = part.text.stripBbCode(),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
