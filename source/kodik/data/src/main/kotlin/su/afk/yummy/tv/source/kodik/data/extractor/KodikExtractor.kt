@@ -13,22 +13,22 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.isKodikPlayerUrl
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import su.afk.yummy.tv.core.utils.network.RU_ACCEPT_LANGUAGE
+import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.feature.player.extractor.network.streamHeaders
-import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
-import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 internal sealed interface KodikResult {
     data class Stream(
@@ -147,7 +147,9 @@ internal class KodikExtractor @Inject constructor(
                         val afterScheme = url.substring(schemeEnd + 3)
                         val slashIdx = afterScheme.indexOf('/')
                         if (slashIdx >= 0) url.substring(0, schemeEnd + 3 + slashIdx) else url
-                    } else url
+                    } else {
+                        url
+                    }
                 }
                 val playerScriptUrl = when {
                     playerSrc.startsWith("//") -> "https:$playerSrc"
@@ -190,6 +192,7 @@ internal class KodikExtractor @Inject constructor(
                     endpointPathByScriptUrl.remove(playerScriptUrl)
                     throw e
                 }
+
                 var response = requestEndpoint()
                 if (response.statusCode >= HTTP_SERVER_ERROR) {
                     // Кратковременные 5xx у Kodik: те же серии через секунду отдают ссылки, один быстрый повтор их снимает.
@@ -206,6 +209,14 @@ internal class KodikExtractor @Inject constructor(
                         qualities = qualities,
                         headers = userAgents.streamHeaders(),
                     )
+                } else if (response.statusCode >= HTTP_SERVER_ERROR) {
+                    // Устойчивый 5xx на эндпоинте (например, «Error Кэш: Ошибка манифеста») — сбой
+                    // на стороне Kodik, а не ошибка парсера; отдаём так же, как 5xx самой страницы.
+                    endpointPathByScriptUrl.remove(playerScriptUrl)
+                    KodikResult.Blocked(
+                        message = null,
+                        statusCode = response.statusCode,
+                    )
                 } else {
                     // Путь эндпоинта мог устареть на стороне Kodik — следующий resolve перечитает
                     // скрипт плеера.
@@ -213,7 +224,7 @@ internal class KodikExtractor @Inject constructor(
                     analyticsTracker.logExtractorFailure(
                         "Kodik",
                         endpointUrl,
-                        "stream URL was not found in endpoint response"
+                        "stream URL was not found in endpoint response",
                     )
                     KodikResult.Failed(
                         "no stream URL in endpoint response: HTTP ${response.statusCode}, ${responseText.length} chars" +
@@ -231,7 +242,7 @@ internal class KodikExtractor @Inject constructor(
                     "Kodik",
                     fullUrl,
                     "unexpected extractor error",
-                    e
+                    e,
                 )
                 KodikResult.Failed("${e::class.java.simpleName}: ${e.message.orEmpty()}")
             }
@@ -324,20 +335,20 @@ internal class KodikExtractor @Inject constructor(
         }.getOrDefault(false)
 
     // Stream URLs from /ftor are encoded: ROT18 applied to letters, then base64 decoded
-    private fun decodeKodikSrc(src: String): String? {
-        return try {
-            val rotated = src.map { c ->
-                if (c.isLetter()) {
-                    val shifted = c.code + 18
-                    val limit = if (c <= 'Z') 90 else 122
-                    if (shifted <= limit) shifted.toChar() else (shifted - 26).toChar()
-                } else c
-            }.joinToString("")
-            val padded = rotated + "=".repeat((4 - rotated.length % 4) % 4)
-            String(Base64.decode(padded, Base64.DEFAULT))
-        } catch (_: Exception) {
-            null
-        }
+    private fun decodeKodikSrc(src: String): String? = try {
+        val rotated = src.map { c ->
+            if (c.isLetter()) {
+                val shifted = c.code + 18
+                val limit = if (c <= 'Z') 90 else 122
+                if (shifted <= limit) shifted.toChar() else (shifted - 26).toChar()
+            } else {
+                c
+            }
+        }.joinToString("")
+        val padded = rotated + "=".repeat((4 - rotated.length % 4) % 4)
+        String(Base64.decode(padded, Base64.DEFAULT))
+    } catch (_: Exception) {
+        null
     }
 
     private fun fixProtocol(src: String) = when {
@@ -387,7 +398,7 @@ internal class KodikExtractor @Inject constructor(
         url: String,
         body: String,
         referer: String,
-        cookies: String
+        cookies: String,
     ): PlayerHttpResponse =
         httpClient.postText(
             url = url,

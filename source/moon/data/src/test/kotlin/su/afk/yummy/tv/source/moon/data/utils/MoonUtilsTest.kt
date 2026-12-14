@@ -17,6 +17,14 @@ class MoonUtilsTest {
     }
 
     @Test
+    fun `aes-gcm wrapped page is decrypted and inflated before extracting the manifest`() {
+        val result = manifest(MoonTestPage.wrappedPage("https://cdn.example/v/wrapped.m3u8?t=2"))
+
+        assertEquals("https://cdn.example/v/wrapped.m3u8?t=2", result?.url)
+        assertNull(result?.qualities)
+    }
+
+    @Test
     fun `labeled list plays the best quality up to 1080 and keeps the map ascending`() {
         val result = manifest(MoonTestPage.page("[1080p]https://c/1080.mp4,[480p]https://c/480.mp4,[2160p]https://c/2160.mp4"))
 

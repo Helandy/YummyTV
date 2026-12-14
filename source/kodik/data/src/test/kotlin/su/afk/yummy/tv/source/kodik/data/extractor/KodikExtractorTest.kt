@@ -12,13 +12,13 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.FakePlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.streamRequest
 import su.afk.yummy.tv.feature.player.extractor.testing.stubAndroidBase64
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import java.io.IOException
 
 /**
@@ -167,7 +167,7 @@ class KodikExtractorTest : BaseUnitTest() {
     }
 
     @Test
-    fun `server error of the endpoint is retried once and reports what the body says`() = runTest {
+    fun `server error of the endpoint is retried once and becomes blocked with the status`() = runTest {
         stubPage()
         stubScript()
         stubEndpoint("<html><body><h1>Internal   Server Error</h1></body></html>", status = 500)
@@ -175,9 +175,24 @@ class KodikExtractorTest : BaseUnitTest() {
         val result = extract()
 
         assertEquals(2, http.callsTo("POST").size)
+        assertEquals(
+            PlayerStreamResolveResult.KodikBlocked(message = null, statusCode = 500),
+            result,
+        )
+    }
+
+    @Test
+    fun `client error of the endpoint reports what the body says`() = runTest {
+        stubPage()
+        stubScript()
+        stubEndpoint("<html><body><h1>Bad   Request</h1></body></html>", status = 400)
+
+        val result = extract()
+
+        assertEquals(1, http.callsTo("POST").size)
         val reason = (result as PlayerStreamResolveResult.Failed).reason.orEmpty()
-        assertTrue(reason, reason.startsWith("no stream URL in endpoint response: HTTP 500, "))
-        assertTrue(reason, reason.endsWith(": \"Internal Server Error\""))
+        assertTrue(reason, reason.startsWith("no stream URL in endpoint response: HTTP 400, "))
+        assertTrue(reason, reason.endsWith(": \"Bad Request\""))
     }
 
     @Test

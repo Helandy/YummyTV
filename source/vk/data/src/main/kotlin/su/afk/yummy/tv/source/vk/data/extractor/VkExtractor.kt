@@ -10,6 +10,10 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.common.player.isVkPlayerUrl
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
+import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.feature.player.extractor.common.ExtractedStream
 import su.afk.yummy.tv.feature.player.extractor.common.decodeUnicodeEscapes
@@ -21,13 +25,10 @@ import su.afk.yummy.tv.feature.player.extractor.common.resolveRelativeUrl
 import su.afk.yummy.tv.feature.player.extractor.common.withAutoQualityLabel
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
-import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import java.net.URL
 import java.net.URLDecoder
+import java.net.URLEncoder
 import javax.inject.Inject
-import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /** Итог разбора VK: отдельно «видео нет на VK» (контент) и «не смогли разобрать» (сбой). */
 private sealed interface VkOutcome {
@@ -57,6 +58,7 @@ internal class VkExtractor @Inject constructor(
     private val VK_ID_DELIMITER = "_"
     private val VIDEO_EXT_MAX_ATTEMPTS = 5
     private val VIDEO_EXT_RETRY_DELAY_MS = 400L
+    private val VK_API_VERSION = "5.291"
 
     private val NAMED_STREAM_PATTERNS = listOf(
         "1080p" to Regex("(?i)\\b(?:url1080|mp4_1080)\\b\\s*[:=]\\s*['\"]([^'\"]+)['\"]"),
@@ -144,6 +146,39 @@ internal class VkExtractor @Inject constructor(
                         }
                 }
                 candidates = collectCandidates(sourceHtml, sourceUrl)
+                // Новая SPA-страница `video_ext.php` не кладёт потоки в HTML, но отдаёт анонимный
+                // `webToken`: запрашиваем `video.get` у VK API напрямую и не тратим 5 ретраев впустую.
+                if (candidates.isEmpty() && videoExtFailure == null &&
+                    VIDEO_UNAVAILABLE_MARKER !in sourceHtml && !sourceHtml.isVkAccessDenied()
+                ) {
+                    val webToken = sourceHtml.vkSpaWebToken()
+                    val videoSpec = videoSpecFromUrl(sourceUrl)
+                    if (webToken != null && videoSpec != null) {
+                        var apiUnavailable = false
+                        runSuspendCatching { fetchVideoGetApi(webToken, videoSpec) }
+                            .onSuccess { apiResponse ->
+                                val apiPayload = normalizePayload(apiResponse.body)
+                                candidates = collectCandidates(apiPayload, sourceUrl)
+                                if (candidates.isEmpty() && apiPayload.isVkApiVideoUnavailable()) {
+                                    apiUnavailable = true
+                                }
+                            }
+                            .onFailure {
+                                videoExtFailure = it
+                                analyticsTracker.logExtractorFailure(
+                                    "VK",
+                                    "https://${webToken.apiDomain}/method/video.get",
+                                    "failed to load video.get API",
+                                    it,
+                                )
+                            }
+                        if (apiUnavailable) {
+                            analyticsTracker.logExtractorFailure("VK", sourceUrl, "video is unavailable on VK API")
+                            return@withContext VkOutcome.VideoUnavailable(null)
+                        }
+                        break
+                    }
+                }
                 // VK примерно в половине запросов отдаёт урезанную страницу плеера без ссылок на поток;
                 // повтор того же запроса обычно возвращает полную, поэтому пустой ответ без маркера
                 // «видео недоступно» перезапрашиваем. Ошибки сети не повторяем: таймаут уже долгий.
@@ -471,6 +506,45 @@ internal class VkExtractor @Inject constructor(
             check(response.isSuccess) { "HTTP ${response.statusCode}: ${response.body.take(80)}" }
         }
 
+    private fun videoSpecFromUrl(url: String): String? {
+        val oid = parseQueryParam(url, "oid")?.takeIf { it.isNotBlank() }
+        val id = parseQueryParam(url, "id")?.takeIf { it.isNotBlank() }
+        val pair = if (oid != null && id != null) {
+            oid to id
+        } else {
+            parseVideoPairFromText(url)
+        } ?: return null
+        val hash = parseQueryParam(url, "hash")?.takeIf { it.isNotBlank() }
+        return if (hash != null) {
+            "${pair.first}_${pair.second}_$hash"
+        } else {
+            "${pair.first}_${pair.second}"
+        }
+    }
+
+    private suspend fun fetchVideoGetApi(
+        webToken: VkSpaWebToken,
+        videoSpec: String,
+    ): PlayerHttpResponse {
+        val body = buildString {
+            append("videos=").append(URLEncoder.encode(videoSpec, "UTF-8"))
+            append("&v=").append(VK_API_VERSION)
+            append("&access_token=").append(URLEncoder.encode(webToken.accessToken, "UTF-8"))
+        }
+        return httpClient.postText(
+            url = "https://${webToken.apiDomain}/method/video.get",
+            body = body,
+            headers = mapOf(
+                "Origin" to DEFAULT_REFERER.removeSuffix("/"),
+                "Referer" to DEFAULT_REFERER,
+                HttpHeaderNames.USER_AGENT to userAgents.userAgent,
+                "Content-Type" to "application/x-www-form-urlencoded",
+            ),
+        ).also { response ->
+            check(response.isSuccess) { "HTTP ${response.statusCode}: ${response.body.take(80)}" }
+        }
+    }
+
     private fun VkOutcome.VideoUnavailable.toResolveResult(): PlayerStreamResolveResult.Unavailable =
         when {
             message == null || message.isVkVideoNotFoundMessage() -> PlayerStreamResolveResult.Unavailable(
@@ -489,5 +563,6 @@ internal class VkExtractor @Inject constructor(
 /** Короткая сводка страницы для отчёта: по ней видно, пустая ли это заглушка VK, а не нужна ли правка парсера. */
 private fun String.pageDiagnostics(viaVideoExt: Boolean): String {
     val title = Regex("<title[^>]*>([^<]{1,40})").find(this)?.groupValues?.get(1)?.trim().orEmpty()
-    return "videoExt=$viaVideoExt, title=\"$title\""
+    val hasToken = vkSpaWebToken() != null
+    return "videoExt=$viaVideoExt, title=\"$title\", hasToken=$hasToken"
 }

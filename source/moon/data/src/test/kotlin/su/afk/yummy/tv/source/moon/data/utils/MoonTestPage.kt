@@ -1,5 +1,10 @@
 package su.afk.yummy.tv.source.moon.data.utils
 
+import java.io.ByteArrayOutputStream
+import java.util.zip.DeflaterOutputStream
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import kotlin.io.encoding.Base64
 
 /** Страница Moon для тестов: скрипт плеера, зашифрованный так же, как на сайте. */
@@ -29,5 +34,24 @@ internal object MoonTestPage {
     fun page(file: String, key: String = "s3cr3t"): String {
         val script = "var k = \"$key\"; player({file: f(\"${xorFile(file, key)}\")});"
         return "<script>eval(atob(\"${encodePayload(script)}\"))</script>"
+    }
+
+    /** Внешняя AES-256-GCM + deflate обёртка страницы Moon (`<script type="application/octet-stream">`). */
+    fun wrappedPage(file: String, key: String = "s3cr3t"): String {
+        val innerHtml = "<!DOCTYPE html><html><body>${page(file, key)}</body></html>"
+        val deflated = ByteArrayOutputStream().also { out ->
+            DeflaterOutputStream(out).use { it.write(innerHtml.encodeToByteArray()) }
+        }.toByteArray()
+        val iv = ByteArray(12) { (it + 1).toByte() }
+        val share1 = ByteArray(32) { (it * 3 + 5).toByte() }
+        val share2 = ByteArray(32) { (it * 11 + 7).toByte() }
+        val aesKey = ByteArray(32) { i -> (share1[i].toInt() xor share2[i].toInt()).toByte() }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(aesKey, "AES"), GCMParameterSpec(128, iv))
+        val body = iv + cipher.doFinal(deflated)
+        val splitAt = 16
+        val raw = body.copyOfRange(0, splitAt) + share1 + body.copyOfRange(splitAt, body.size)
+        return """<!DOCTYPE html><html><body><script type="application/octet-stream" id="_test">${Base64.Default.encode(raw)}</script>""" +
+            """<script>(function(){var a=b.slice($splitAt,${splitAt + 32}),c=atob('${Base64.Default.encode(share2)}');})();</script></body></html>"""
     }
 }

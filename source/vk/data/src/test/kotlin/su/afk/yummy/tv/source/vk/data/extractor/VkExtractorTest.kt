@@ -12,11 +12,11 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import java.nio.charset.Charset
 
 class VkExtractorTest : BaseUnitTest() {
@@ -136,7 +136,65 @@ class VkExtractorTest : BaseUnitTest() {
         assertEquals(PlayerStreamResolveResult.Failed("SocketTimeoutException: timeout"), result)
     }
 
+    @Test
+    fun `spa page with webToken resolves streams via video get api`() = runTest {
+        stubPages(SPA_PAGE_HTML)
+        coEvery {
+            httpClient.postText(
+                url = "https://api.vk.com/method/video.get",
+                body = match { "videos=-227475776_456244574" in it && "access_token=anonym.tok" in it },
+                headers = any(),
+            )
+        } returns PlayerHttpResponse(
+            200,
+            """{"response":{"items":[{"files":{"mp4_480":"https://vkvd1.okcdn.ru/?q=480","mp4_720":"https://vkvd1.okcdn.ru/?q=720"}}]}}""",
+            emptyMap(),
+        )
+
+        val result = extractor().extract(request(), context) as PlayerStreamResolveResult.Stream
+
+        assertEquals("https://vkvd1.okcdn.ru/?q=720", result.url)
+        assertEquals(listOf("480p", "720p"), result.qualities?.keys?.toList())
+    }
+
+    @Test
+    fun `spa page where video get returns empty items becomes unavailable`() = runTest {
+        stubPages(SPA_PAGE_HTML)
+        coEvery {
+            httpClient.postText(
+                url = "https://api.vk.com/method/video.get",
+                body = any(),
+                headers = any(),
+            )
+        } returns PlayerHttpResponse(200, """{"response":{"count":0,"items":[]}}""", emptyMap())
+
+        val result = extractor().extract(request(), context)
+
+        assertEquals(
+            PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.VideoNotFound),
+            result,
+        )
+    }
+
+    @Test
+    fun `spa page where video get throws network error reports network failure`() = runTest {
+        stubPages(SPA_PAGE_HTML)
+        coEvery {
+            httpClient.postText(
+                url = "https://api.vk.com/method/video.get",
+                body = any(),
+                headers = any(),
+            )
+        } throws java.net.SocketTimeoutException("api timeout")
+
+        val result = extractor().extract(request(), context)
+
+        assertEquals(PlayerStreamResolveResult.Failed("SocketTimeoutException: api timeout"), result)
+    }
+
     private companion object {
         const val IFRAME_URL = "//ru.yummyani.me/iframeVK.html?id=-227475776_456244574"
+        const val SPA_PAGE_HTML =
+            """<html><head><title>VK</title><script>window.vk = { apiConfigDomains: {"apiDomain":"api.vk.com"}, webToken: {"access_token":"anonym.tok"} };</script></head></html>"""
     }
 }
