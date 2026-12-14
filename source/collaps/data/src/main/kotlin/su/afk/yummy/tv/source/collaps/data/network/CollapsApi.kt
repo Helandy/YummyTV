@@ -9,6 +9,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import java.io.IOException
 import javax.inject.Inject
 
@@ -61,7 +62,7 @@ internal class CollapsApi @Inject constructor(
          * Один и тот же UA из `BrowserUserAgentProvider` передаётся в Ktor и в ExoPlayer.
          */
         fun streamHeaders(userAgent: String): Map<String, String> = mapOf(
-            "User-Agent" to userAgent,
+            HttpHeaderNames.USER_AGENT to userAgent,
             "Origin" to DEFAULT_ORIGIN,
             "Accept" to "*/*",
         )
