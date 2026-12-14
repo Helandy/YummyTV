@@ -199,9 +199,11 @@
 
 - выбор качества, озвучки и балансера (Kodik, Aksor, Alloha, CVH, VK, Rutube, Sibnet, Zedfilm,
   Aniboom, Anistar, Amedia, AniLibria, AniDub, AiLiberty, Studio MIR, Sameband, AnimeVost, Animebesst, Ashdi,
-  Fenix, Dream Cast, 4K);
+  Fenix, Dream Cast, Collaps, Movy, AnimeON, Mikai, 4K);
 - скорость, масштаб и зум, автопропуск опенинга/эндинга;
 - улучшение качества видео шейдерами (Anime4K);
+- внешние субтитры через OpenSubtitles;
+- пометки «Филлер/Рекап» из Tenrai;
 - переход между сериями и автовоспроизведение следующей;
 - жесты на мобильных (яркость, громкость, перемотка, зум) и управление мышью на TV;
 - Picture-in-Picture, воспроизведение локальных файлов и предложение оценить тайтл.

@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(project(":feature:details:domain"))
     implementation(project(":feature:player:domain"))
+    implementation(project(":feature:player:extractor"))
 
     implementation(libs.kotlinx.coroutines.android)
 
