@@ -14,13 +14,13 @@ private const val ISO_DATE_LENGTH = 10
  * Релиз без приложенного APK установить нельзя, поэтому такой релиз (как и черновик) маппится
  * в null — для вызывающего это «обновления нет».
  *
- * Все релизы публикуются с тегом `v<версия>`. Принадлежность к бете определяется исключительно
+ * Встречаются теги `v<версия>` и старые `b<версия>`. Принадлежность к бете определяется исключительно
  * флагом `prerelease` на GitHub: у pre-release версия получает суффикс `-beta` (`1.32-beta`),
  * чтобы стабильная той же версии (`1.32`) считалась новее.
  */
 internal fun GitHubReleaseDto.toDomain(): AppRelease? {
     if (draft) return null
-    val apkUrl = (assets.firstOrNull { it.browserDownloadUrl.endsWith(".apk", ignoreCase = true) } ?: assets.firstOrNull())
+    val apkUrl = assets.firstOrNull { it.browserDownloadUrl.endsWith(".apk", ignoreCase = true) }
         ?.browserDownloadUrl
         ?: return null
     return AppRelease(
@@ -42,7 +42,7 @@ internal fun GitHubReleaseDto.toReleaseNotes(): AppReleaseNotes? {
     )
 }
 
-private fun GitHubReleaseDto.domainVersion(): String {
-    val version = tagName.removePrefix(TAG_PREFIX)
+internal fun GitHubReleaseDto.domainVersion(): String {
+    val version = tagName.removePrefix(TAG_PREFIX).removePrefix("b")
     return if (prerelease && '-' !in version) version + PRERELEASE_VERSION_SUFFIX else version
 }

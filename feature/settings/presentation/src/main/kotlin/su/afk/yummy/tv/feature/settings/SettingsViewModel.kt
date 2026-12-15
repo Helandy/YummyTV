@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
 import su.afk.yummy.tv.core.common.coroutines.AppClock
@@ -699,6 +700,7 @@ class SettingsViewModel @Inject internal constructor(
                 analytics.eventBetaUpdatesToggled(enabled)
                 settingsStore.setBetaUpdatesEnabled(enabled)
                 // История зависит от бета-канала — при следующем открытии загрузим заново.
+                releaseNotesJob?.cancel()
                 setState { copy(releaseNotes = ReleaseNotesStatus.Idle) }
             }
 
@@ -732,6 +734,7 @@ class SettingsViewModel @Inject internal constructor(
             }
 
             SettingsState.Event.ReleaseNotesRequested -> loadReleaseNotes()
+            SettingsState.Event.MoreReleaseNotesRequested -> loadReleaseNotes(more = true)
 
             SettingsState.Event.ShareLogsClicked -> viewModelScope.launch {
                 runSuspendCatching { appLogExporter.shareUri(appLogExporter.buildDump()).toString() }
@@ -747,22 +750,34 @@ class SettingsViewModel @Inject internal constructor(
         }
     }
 
-    private fun loadReleaseNotes() {
-        when (currentState.releaseNotes) {
-            ReleaseNotesStatus.Loading, is ReleaseNotesStatus.Loaded -> return
-            ReleaseNotesStatus.Idle, ReleaseNotesStatus.Error -> Unit
+    private var releaseNotesJob: Job? = null
+
+    // При повторном открытии сохраняем список, следующую страницу запрашиваем только по кнопке.
+    private fun loadReleaseNotes(more: Boolean = false) {
+        val status = currentState.releaseNotes
+        val loaded = status as? ReleaseNotesStatus.Loaded
+        if (status == ReleaseNotesStatus.Loading || loaded?.loadingMore == true) return
+        if (!more && loaded != null) return
+        val page = if (more) loaded?.nextPage ?: return else 1
+        setState {
+            copy(releaseNotes = loaded?.copy(loadingMore = true, loadMoreFailed = false) ?: ReleaseNotesStatus.Loading)
         }
-        setState { copy(releaseNotes = ReleaseNotesStatus.Loading) }
-        viewModelScope.launch {
-            val status = runSuspendCatching {
-                getAppReleaseHistory(versionName, includePrerelease = settingsStore.betaUpdatesEnabled.first())
+        releaseNotesJob = viewModelScope.launch {
+            val result = runSuspendCatching {
+                getAppReleaseHistory(versionName, settingsStore.betaUpdatesEnabled.first(), page)
             }.fold(
-                onSuccess = { releases ->
-                    ReleaseNotesStatus.Loaded(releases.map { it.toReleaseNoteItem(versionName) }.toImmutableList())
+                onSuccess = { history ->
+                    val items = loaded?.items.orEmpty() + history.items.map { it.toReleaseNoteItem(versionName) }
+                    ReleaseNotesStatus.Loaded(
+                        items = items.distinctBy { it.version to it.isPrerelease }.toImmutableList(),
+                        nextPage = if (history.hasNext) page + 1 else null,
+                    )
                 },
-                onFailure = { ReleaseNotesStatus.Error },
+                onFailure = {
+                    loaded?.copy(loadingMore = false, loadMoreFailed = true) ?: ReleaseNotesStatus.Error
+                },
             )
-            setState { copy(releaseNotes = status) }
+            setState { copy(releaseNotes = result) }
         }
     }
 }

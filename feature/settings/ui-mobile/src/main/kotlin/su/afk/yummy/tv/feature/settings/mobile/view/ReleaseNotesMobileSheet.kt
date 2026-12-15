@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
@@ -29,6 +30,7 @@ import su.afk.yummy.tv.feature.settings.common.utils.color
 internal fun ReleaseNotesMobileSheet(
     status: ReleaseNotesStatus,
     onRetry: () -> Unit,
+    onMore: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     BaseBottomSheet(
@@ -58,7 +60,7 @@ internal fun ReleaseNotesMobileSheet(
                 }
             }
 
-            is ReleaseNotesStatus.Loaded -> if (status.items.isEmpty()) {
+            is ReleaseNotesStatus.Loaded -> if (status.items.isEmpty() && status.nextPage == null) {
                 ReleaseNotesMessage(
                     text = stringResource(R.string.settings_release_notes_empty),
                     modifier = Modifier.padding(vertical = 24.dp),
@@ -70,6 +72,22 @@ internal fun ReleaseNotesMobileSheet(
                 ) {
                     items(status.items, key = { "release_${it.version}_${it.isPrerelease}" }) { item ->
                         ReleaseNoteMobileItem(item)
+                    }
+                    if (status.nextPage != null) {
+                        item(key = "more") {
+                            TextButton(
+                                onClick = onMore,
+                                enabled = !status.loadingMore,
+                                modifier = Modifier.fillMaxWidth().testTag("release_notes_more"),
+                            ) {
+                                val label = when {
+                                    status.loadingMore -> CoreR.string.common_loading
+                                    status.loadMoreFailed -> CoreR.string.common_retry
+                                    else -> R.string.settings_release_notes_more
+                                }
+                                Text(stringResource(label))
+                            }
+                        }
                     }
                 }
             }

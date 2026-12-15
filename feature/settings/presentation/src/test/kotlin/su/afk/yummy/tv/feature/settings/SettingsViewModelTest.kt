@@ -54,6 +54,7 @@ import su.afk.yummy.tv.core.utils.logging.AppLogExporter
 import su.afk.yummy.tv.core.utils.system.CacheStorageInspector
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
+import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
@@ -440,19 +441,33 @@ class SettingsViewModelTest : BaseUnitTest() {
         assertEquals(ReleaseNotesStatus.Error, vm.currentState.releaseNotes)
 
         coEvery { updateRepository.releaseHistory("1.0.0", false) } returns
-            listOf(AppReleaseNotes("1.0.0", "2026-09-20", "notes", isPrerelease = false))
+            AppReleaseHistoryPage(listOf(AppReleaseNotes("1.0.0", "2026-09-20", "notes", false)), true)
         vm.setEvent(Event.ReleaseNotesRequested)
         val loaded = vm.currentState.releaseNotes as ReleaseNotesStatus.Loaded
         assertEquals("20.09.2026", loaded.items.single().date)
         assertTrue(loaded.items.single().isCurrent)
 
         vm.setEvent(Event.ReleaseNotesRequested)
-        coVerify(exactly = 2) { updateRepository.releaseHistory(any(), any()) }
+        coVerify(exactly = 2) { updateRepository.releaseHistory(any(), any(), any()) }
+
+        coEvery { updateRepository.releaseHistory("1.0.0", false, 2) } throws IllegalStateException()
+        vm.setEvent(Event.MoreReleaseNotesRequested)
+        assertEquals(loaded.copy(loadMoreFailed = true), vm.currentState.releaseNotes)
+
+        val older = AppReleaseNotes("0.9", "2026-09-10", "older", false)
+        coEvery { updateRepository.releaseHistory("1.0.0", false, 2) } returns
+            AppReleaseHistoryPage(listOf(older), false)
+        vm.setEvent(Event.MoreReleaseNotesRequested)
+        val complete = vm.currentState.releaseNotes as ReleaseNotesStatus.Loaded
+        assertEquals(2, complete.items.size)
+        assertEquals(null, complete.nextPage)
+        vm.setEvent(Event.MoreReleaseNotesRequested)
+        coVerify(exactly = 4) { updateRepository.releaseHistory(any(), any(), any()) }
     }
 
     @Test
     fun `beta channel toggle invalidates the loaded release notes`() {
-        coEvery { updateRepository.releaseHistory(any(), any()) } returns emptyList()
+        coEvery { updateRepository.releaseHistory(any(), any()) } returns AppReleaseHistoryPage(emptyList(), false)
         val vm = createViewModel()
         vm.setEvent(Event.ReleaseNotesRequested)
 

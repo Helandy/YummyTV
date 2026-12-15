@@ -9,5 +9,10 @@ sealed interface ReleaseNotesStatus {
     data object Idle : ReleaseNotesStatus
     data object Loading : ReleaseNotesStatus
     data object Error : ReleaseNotesStatus
-    data class Loaded(val items: ImmutableList<ReleaseNoteItem>) : ReleaseNotesStatus
+    data class Loaded(
+        val items: ImmutableList<ReleaseNoteItem>,
+        val nextPage: Int? = null,
+        val loadingMore: Boolean = false,
+        val loadMoreFailed: Boolean = false,
+    ) : ReleaseNotesStatus
 }

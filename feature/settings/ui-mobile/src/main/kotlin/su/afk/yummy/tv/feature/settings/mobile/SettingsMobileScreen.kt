@@ -75,6 +75,7 @@ fun SettingsMobileScreen(
         ReleaseNotesMobileSheet(
             status = state.releaseNotes,
             onRetry = { onEvent(SettingsState.Event.ReleaseNotesRequested) },
+            onMore = { onEvent(SettingsState.Event.MoreReleaseNotesRequested) },
             onDismiss = { showReleaseNotes = false },
         )
     }

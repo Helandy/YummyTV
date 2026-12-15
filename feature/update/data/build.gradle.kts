@@ -17,7 +17,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.ktor.client.core)
+    implementation(libs.jsoup)
     implementation(libs.kotlinx.serialization.json)
 
+    testImplementation(libs.ktor.client.mock)
     testImplementation(project(":core:testing"))
 }

@@ -161,8 +161,6 @@ class SettingsState {
         /** Пользователь подтвердил смену типа интерфейса. */
         data class InterfaceModeSelected(val mode: AppInterfaceMode) : Event
 
-        /** Пользователь выбрал качество постеров. */
-
         /** Пользователь выбрал размер карточек постеров. */
         data class PosterCardSizeSelected(val size: PosterCardSize) : Event
 
@@ -195,8 +193,6 @@ class SettingsState {
         data class LibraryContinueWatchingCardSizeSelected(
             val size: LibraryContinueWatchingCardSize,
         ) : Event
-
-        /** Пользователь выбрал предпочитаемый плеер. */
 
         /** Пользователь выбрал предпочитаемое качество видео. */
         data class PreferredVideoQualitySelected(val quality: PreferredVideoQuality) : Event
@@ -232,15 +228,11 @@ class SettingsState {
         /** Пользователь переключил автовоспроизведение следующей серии. */
         data object AutoPlayNextEpisodeToggled : Event
 
-        /** Пользователь переключил автовыключение экрана после конца видео. */
-
         /** Пользователь изменил задержку перед авто-переключением на следующую серию. */
         data class NextEpisodeSwitchDelayChanged(val seconds: Int) : Event
 
         /** Пользователь изменил время, через которое скрываются контролы плеера. */
         data class PlayerControlsAutoHideChanged(val seconds: Int) : Event
-
-        /** Пользователь переключил запрос выбора озвучки при нажатии "Смотреть". */
 
         /** Пользователь включил или выключил плавающий режим мобильного плеера. */
         data object PictureInPictureToggled : Event
@@ -407,6 +399,7 @@ class SettingsState {
 
         /** Пользователь открыл «Что нового»: загрузить историю релизов, если её ещё нет. */
         data object ReleaseNotesRequested : Event
+        data object MoreReleaseNotesRequested : Event
 
         /** Пользователь хочет передать дамп логов приложения (Share). */
         data object ShareLogsClicked : Event

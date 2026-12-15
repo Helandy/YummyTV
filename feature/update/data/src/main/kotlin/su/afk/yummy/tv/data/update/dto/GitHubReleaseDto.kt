@@ -2,6 +2,7 @@ package su.afk.yummy.tv.data.update.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class GitHubReleaseDto(
@@ -11,6 +12,7 @@ data class GitHubReleaseDto(
     @SerialName("draft") val draft: Boolean = false,
     @SerialName("published_at") val publishedAt: String? = null,
     @SerialName("assets") val assets: List<Asset> = emptyList(),
+    @Transient val needsAssetLookup: Boolean = false,
 ) {
     @Serializable
     data class Asset(

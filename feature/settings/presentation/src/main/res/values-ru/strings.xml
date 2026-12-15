@@ -260,6 +260,7 @@
     <string name="settings_release_notes_label">Что нового</string>
     <string name="settings_release_notes_hint">Изменения в прошлых версиях</string>
         <string name="settings_release_notes_error">Не удалось загрузить историю релизов</string>
+    <string name="settings_release_notes_more">Показать ещё</string>
     <string name="settings_release_notes_empty">Истории изменений пока нет</string>
     <string name="settings_release_notes_current">Установлена</string>
     <string name="settings_release_notes_beta">Бета</string>

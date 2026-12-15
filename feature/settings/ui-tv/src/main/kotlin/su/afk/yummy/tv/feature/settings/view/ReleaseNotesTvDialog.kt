@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -59,18 +60,19 @@ private val DIALOG_MAX_WIDTH = 960.dp
 /**
  * Диалог «Что нового» на ТВ. Список изменений прокручивается DPAD, пока в нём фокус; упёршись в
  * край, нажатие отдаётся обычному поиску фокуса — так из начала списка можно подняться к «Закрыть»
- * в шапке. «Повторить» внизу появляется только при ошибке, когда списка нет.
+ * в шапке. Внизу доступна подгрузка следующей страницы или повтор запроса.
  */
 @Composable
 internal fun ReleaseNotesTvDialog(
     status: ReleaseNotesStatus,
     onRetry: () -> Unit,
+    onMore: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val listFocusRequester = remember { FocusRequester() }
     val closeFocusRequester = remember { FocusRequester() }
     val hasItems = status is ReleaseNotesStatus.Loaded && status.items.isNotEmpty()
-    LaunchedEffect(hasItems) {
+    LaunchedEffect(hasItems, (status as? ReleaseNotesStatus.Loaded)?.items?.size) {
         runCatching { if (hasItems) listFocusRequester.requestFocus() else closeFocusRequester.requestFocus() }
     }
 
@@ -124,6 +126,20 @@ internal fun ReleaseNotesTvDialog(
             {
                 TvDialogButton(onClick = onRetry) {
                     Text(stringResource(CoreR.string.common_retry))
+                }
+            }
+        } else if (status is ReleaseNotesStatus.Loaded && status.nextPage != null) {
+            {
+                TvDialogButton(
+                    onClick = onMore,
+                    modifier = Modifier.testTag("release_notes_more"),
+                ) {
+                    val label = when {
+                        status.loadingMore -> CoreR.string.common_loading
+                        status.loadMoreFailed -> CoreR.string.common_retry
+                        else -> R.string.settings_release_notes_more
+                    }
+                    Text(stringResource(label))
                 }
             }
         } else {
@@ -194,6 +210,7 @@ private fun ReleaseNotesTvDialogErrorPreview() = ScreenPreviewTheme {
     ReleaseNotesTvDialog(
         status = ReleaseNotesStatus.Error,
         onRetry = {},
+        onMore = {},
         onDismiss = {},
     )
 }

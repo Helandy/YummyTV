@@ -1,77 +1,88 @@
 package su.afk.yummy.tv.data.update.repository
 
-import su.afk.yummy.tv.domain.update.model.ReleasesUnavailableException
-import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.parameter
-import io.ktor.client.statement.HttpResponse
-import io.ktor.http.isSuccess
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
-import su.afk.yummy.tv.data.update.UpdateConfig
-import su.afk.yummy.tv.data.update.dto.GitHubReleaseDto
-import su.afk.yummy.tv.data.update.mapper.toDomain
-import su.afk.yummy.tv.data.update.mapper.toReleaseNotes
-import su.afk.yummy.tv.domain.update.model.AppRelease
-import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
-import su.afk.yummy.tv.domain.update.repository.UpdateRepository
-import su.afk.yummy.tv.domain.update.utils.compareVersions
-import su.afk.yummy.tv.domain.update.utils.isVersionNewer
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
-import javax.inject.Inject
+import su.afk.yummy.tv.data.update.dto.GitHubReleaseDto
+import su.afk.yummy.tv.data.update.mapper.domainVersion
+import su.afk.yummy.tv.data.update.mapper.toDomain
+import su.afk.yummy.tv.data.update.mapper.toReleaseNotes
+import su.afk.yummy.tv.data.update.network.GitHubReleaseSource
+import su.afk.yummy.tv.domain.update.model.AppRelease
+import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
+import su.afk.yummy.tv.domain.update.model.ReleasesUnavailableException
+import su.afk.yummy.tv.domain.update.repository.UpdateRepository
+import su.afk.yummy.tv.domain.update.utils.compareVersions
+import su.afk.yummy.tv.domain.update.utils.isVersionNewer
 
-/**
- * Релизы из GitHub Releases: самый новый для проверки обновлений и история изменений
- * (pre-release — только для бета-канала).
- * Клиент намеренно неавторизованный: api.github.com — публичный сторонний сервис, токен приложения ему отправлять незачем.
- */
 internal class GitHubUpdateRepository @Inject constructor(
-    @param:UnauthenticatedJsonClient private val httpClient: HttpClient,
+    private val source: GitHubReleaseSource,
     private val featureToggleProvider: FeatureToggleProvider,
 ) : UpdateRepository {
 
-    override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? {
-        // Стабильный канал: один маленький запрос вместо списка из сотни релизов (на слабых приставках список не успевал).
-        if (!includePrerelease) {
-            latestStableRelease(currentVersion)?.let { return it }
+    // Общий бюджет на GitHub оставляет время для резервного обновления из флагов.
+    override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? =
+        withTimeoutOrNull(GITHUB_TIMEOUT_MS) {
+            var missingApkTag: String? = null
+            if (!includePrerelease) {
+                val stable = githubOrNull { source.latest() }?.takeUnless { it.prerelease || it.draft }
+                if (stable != null) {
+                    val release = githubOrNull {
+                        val result = stable.withApk()
+                        if (result == null) missingApkTag = stable.tagName
+                        result
+                    }
+                    if (release != null) {
+                        val count = if (isVersionNewer(currentVersion, release.version)) 1 else 0
+                        return@withTimeoutOrNull release.copy(updatesCount = count)
+                    }
+                }
+            }
+            githubOrNull { latestFromList(currentVersion, includePrerelease, missingApkTag) }
+        } ?: fallbackRelease(currentVersion)
+
+    // Проверяем вложения по убыванию версии до первого доступного APK.
+    private suspend fun latestFromList(
+        currentVersion: String,
+        includePrerelease: Boolean,
+        skippedTag: String?,
+    ): AppRelease? {
+        val candidates = source.page(1).releases
+            .filter { !it.draft && it.tagName != skippedTag && (includePrerelease || !it.prerelease) }
+            .sortedWith { a, b -> compareVersions(b.domainVersion(), a.domainVersion()) }
+        for ((index, candidate) in candidates.withIndex()) {
+            val release = candidate.withApk() ?: continue
+            val count = candidates.drop(index).count { isVersionNewer(currentVersion, it.domainVersion()) }
+            return release.copy(updatesCount = count)
         }
-        // GitHub недоступен (ошибка, таймаут, пустой ответ) — резервный релиз по прямой ссылке из флагов.
-        val releases = fetchReleasesOrNull()
-            ?.mapNotNull { it.toDomain() }
-            ?.filter { includePrerelease || !it.isPrerelease }
-            ?.takeIf { it.isNotEmpty() }
-            ?: return fallbackRelease(currentVersion)
-        val latest = releases.maxWithOrNull { a, b -> compareVersions(a.version, b.version) }
-            ?: return fallbackRelease(currentVersion)
-        val updatesCount = releases.count { isVersionNewer(currentVersion, it.version) }
-        return latest.copy(updatesCount = updatesCount)
+        return null
     }
 
-    private suspend fun latestStableRelease(currentVersion: String): AppRelease? {
-        val release = try {
-            withTimeoutOrNull(GITHUB_TIMEOUT_MS) { fetchLatestRelease() }
+    private suspend fun GitHubReleaseDto.withApk(): AppRelease? {
+        if (!needsAssetLookup) return toDomain()
+        val apk = source.apk(tagName) ?: return null
+        return copy(assets = listOf(apk)).toDomain()
+    }
+
+    override suspend fun releaseHistory(currentVersion: String, includePrerelease: Boolean, page: Int): AppReleaseHistoryPage =
+        try {
+            val result = source.page(page)
+            val items = result.releases
+                .mapNotNull { it.toReleaseNotes() }
+                .filter { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
+                .sortedWith { a, b -> compareVersions(b.version, a.version) }
+            AppReleaseHistoryPage(items, result.hasNext)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            null
-        }?.toDomain()?.takeUnless { it.isPrerelease } ?: return null
-        return release.copy(updatesCount = if (isVersionNewer(currentVersion, release.version)) 1 else 0)
-    }
+            throw ReleasesUnavailableException().apply { initCause(e) }
+        }
 
-    override suspend fun releaseHistory(currentVersion: String, includePrerelease: Boolean): List<AppReleaseNotes> =
-        (fetchReleases() ?: throw ReleasesUnavailableException())
-            .mapNotNull { it.toReleaseNotes() }
-            .filter { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
-            .sortedWith { a, b -> compareVersions(b.version, a.version) }
-
-    /** Короче общего таймаута проверки в MainSideEffectsHandler, чтобы на резерв осталось время. */
-    private suspend fun fetchReleasesOrNull(): List<GitHubReleaseDto>? =
+    private suspend fun <T> githubOrNull(block: suspend () -> T): T? =
         try {
-            withTimeoutOrNull(GITHUB_TIMEOUT_MS) { fetchReleases() }
+            block()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -90,39 +101,7 @@ internal class GitHubUpdateRepository @Inject constructor(
         )
     }
 
-    /** null, когда репозиторий обновлений не сконфигурирован или GitHub ответил ошибкой. */
-    private suspend fun fetchReleases(): List<GitHubReleaseDto>? {
-        val url = RELEASES_URL ?: return null
-        val response: HttpResponse = httpClient.get(url) {
-            header("Accept", GITHUB_ACCEPT)
-            parameter("per_page", RELEASES_PER_PAGE)
-        }
-        if (!response.status.isSuccess()) return null
-        return response.body<List<GitHubReleaseDto>>()
-    }
-
-    /** `/releases/latest` — последний опубликованный не-prerelease и не-draft релиз. */
-    private suspend fun fetchLatestRelease(): GitHubReleaseDto? {
-        val url = RELEASES_URL?.plus("/latest") ?: return null
-        val response: HttpResponse = httpClient.get(url) { header("Accept", GITHUB_ACCEPT) }
-        if (!response.status.isSuccess()) return null
-        return response.body<GitHubReleaseDto>()
-    }
-
     private companion object {
         const val GITHUB_TIMEOUT_MS = 10_000L
-        const val GITHUB_ACCEPT = "application/vnd.github+json"
-
-        /** Максимум GitHub на страницу: беты идут часто и не должны вытеснять последний стабильный релиз. */
-        const val RELEASES_PER_PAGE = 100
-
-        /** null, когда репозиторий обновлений не сконфигурирован — проверка просто выключена. */
-        val RELEASES_URL: String? =
-            if (UpdateConfig.GITHUB_OWNER.isNotBlank() && UpdateConfig.GITHUB_REPO.isNotBlank()) {
-                "https://api.github.com/repos/" +
-                        "${UpdateConfig.GITHUB_OWNER}/${UpdateConfig.GITHUB_REPO}/releases"
-            } else {
-                null
-            }
     }
 }

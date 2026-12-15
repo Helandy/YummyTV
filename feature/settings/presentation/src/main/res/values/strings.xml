@@ -263,6 +263,7 @@
     <string name="settings_release_notes_label">What\'s new</string>
     <string name="settings_release_notes_hint">Changes in previous versions</string>
         <string name="settings_release_notes_error">Couldn\'t load the release history</string>
+    <string name="settings_release_notes_more">Show more</string>
     <string name="settings_release_notes_empty">No release notes yet</string>
     <string name="settings_release_notes_current">Installed</string>
     <string name="settings_release_notes_beta">Beta</string>
