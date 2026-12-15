@@ -14,6 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +55,18 @@ internal fun AccountMobileProfileIdentity(
                 AccountMobileProfileMetaChip(
                     icon = Icons.Filled.CalendarMonth,
                     value = summary.registerDateSeconds.formatProfileDate(),
+                    modifier = Modifier
+                        .testTag("mobile_profile_registration")
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            layout(
+                                placeable.width,
+                                placeable.height,
+                                alignmentLines = mapOf(RegistrationBottomLine to placeable.height),
+                            ) {
+                                placeable.placeRelative(0, 0)
+                            }
+                        },
                 )
                 AccountMobileProfileMetaChip(
                     icon = Icons.Filled.Cake,
@@ -67,3 +82,6 @@ internal fun AccountMobileProfileIdentity(
         }
     }
 }
+
+/** Линия нижнего края даты регистрации передаётся шапке даже через FlowRow и Column. */
+internal val RegistrationBottomLine = HorizontalAlignmentLine(::maxOf)

@@ -35,7 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -160,13 +162,23 @@ internal fun AccountMobileProfileHero(
             // На очень узком экране аватар и текст важнее украшения; ни один элемент не накладывается на другой.
             val season = rememberSeasonalTheme()
             val showTree = showChristmasTree && season == SeasonalTheme.NEW_YEAR && maxWidth >= 252.dp
+            val density = LocalDensity.current
+            val fallbackLine = with(density) { (AvatarSize + AvatarRing * 2 + 55.dp).roundToPx() }
+            val treeBelowDate = with(density) { 4.dp.roundToPx() }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(if (showTree) 12.dp else 0.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 Column(
-                    modifier = Modifier.weight(1f).testTag("mobile_profile_identity_column"),
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (showTree) Modifier.alignBy { measured ->
+                                measured[RegistrationBottomLine].takeIf { it != AlignmentLine.Unspecified } ?: fallbackLine
+                            } else Modifier,
+                        )
+                        .testTag("mobile_profile_identity_column"),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     SeasonalAvatarFrame(avatarSize = AvatarSize + AvatarRing * 2) {
@@ -196,6 +208,8 @@ internal fun AccountMobileProfileHero(
                         modifier = Modifier
                             .width(92.dp)
                             .aspectRatio(320f / 420f)
+                            // В эскизе основание находится на 394-й единице из 420, а не на краю Canvas.
+                            .alignBy { it.measuredHeight * 394 / 420 - treeBelowDate }
                             .testTag("mobile_profile_christmas_tree"),
                     )
                 }
