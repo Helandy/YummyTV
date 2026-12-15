@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":source:availability:domain"))
     implementation(project(":core:model"))
     implementation(project(":core:network"))
+    implementation(project(":core:utils"))
     implementation(project(":feature:details:domain"))
     implementation(project(":feature:player:domain"))
 

@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import okhttp3.OkHttpClient
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import su.afk.yummy.tv.source.zetflix.data.network.ZetflixBrowser
@@ -25,7 +26,7 @@ class ZetflixDeviceTest {
         val kp = InstrumentationRegistry.getArguments().getString("zetflixKp")?.toLongOrNull()
         assumeTrue(kp != null)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val browser = ZetflixBrowser(context)
+        val browser = ZetflixBrowser(context, OkHttpClient())
         val host = checkNotNull(browser.resolveMirror("https://zet-flix.online/serials/"))
         val stream = checkNotNull(
             browser.load(
@@ -76,7 +77,7 @@ class ZetflixDeviceTest {
         assumeTrue(kp != null)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val target = ZetflixTarget("kp", kp.toString(), 1, "1", "Wakanim", "https://zet-flix.online/serials/")
-        val browser = ZetflixBrowser(context)
+        val browser = ZetflixBrowser(context, OkHttpClient())
         val host = checkNotNull(browser.resolveMirror(target.catalogUrl))
         val stream = browser.load(
             "$host/iplayer/videodb.php?kp=$kp&season=1",

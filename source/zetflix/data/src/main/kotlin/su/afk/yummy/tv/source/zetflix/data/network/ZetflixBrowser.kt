@@ -16,7 +16,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.OkHttpClient
 import org.json.JSONTokener
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import su.afk.yummy.tv.source.zetflix.data.utils.hasPublicAddress
 import su.afk.yummy.tv.source.zetflix.data.utils.mirrorOrigin
 import su.afk.yummy.tv.source.zetflix.data.utils.publicHttps
@@ -26,6 +28,7 @@ import javax.inject.Inject
 
 internal class ZetflixBrowser @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val okHttpClient: OkHttpClient,
 ) {
     private val session = Mutex()
 
@@ -125,8 +128,8 @@ internal class ZetflixBrowser @Inject constructor(
                         if (path.endsWith(".m3u8", true) && !result.isCompleted) {
                             val headers = request.requestHeaders.filterKeys {
                                 it.equals("Referer", true) || it.equals("Origin", true)
-                            } + ("User-Agent" to agent)
-                            if (runCatching { verifyManifest(uri, headers) }.getOrDefault(false)) {
+                            } + (HttpHeaderNames.USER_AGENT to agent)
+                            if (runCatching { verifyManifest(okHttpClient, uri, headers) }.getOrDefault(false)) {
                                 result.complete(ZetflixStreams(uri.toString(), headers, linkedMapOf()))
                             }
                         }

@@ -52,7 +52,7 @@ class ZetflixMirrorTest {
             val voice = source.getJSONArray("variants").getJSONObject(0).getString("title")
             val target = ZetflixTarget("kp", key[1], 0, "1", voice, source.getString("url"))
             HttpClient(OkHttp).use { ktor ->
-                val repository = ZetflixRepositoryImpl(ktor, ZetflixBrowser(context))
+                val repository = ZetflixRepositoryImpl(ktor, ZetflixBrowser(context, OkHttpClient()))
                 val result = repository.resolveStreams(target)
                 check(result is ZetflixStreamsResult.Success) { "Cannot resolve on mirror ${endpoints.indexOf(endpoint)}" }
                 ZetflixDeviceTest().verifyPlayback(result.streams)
