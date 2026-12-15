@@ -10,7 +10,12 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -43,7 +48,7 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
                 x = random.nextFloat(),
                 offset = random.nextFloat(),
                 speed = 0.05f + random.nextFloat() * 0.07f,
-                radiusDp = 1.2f + random.nextFloat() * 1.8f,
+                radiusDp = 3.5f + random.nextFloat() * 2.5f,
                 alpha = 0.45f + random.nextFloat() * 0.45f,
                 sway = 0.6f + random.nextFloat() * 0.9f,
                 phase = random.nextFloat() * 6.28f,
@@ -51,6 +56,8 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
             )
         }
     }
+    val snowflake = remember { snowflakePath() }
+    val stroke = remember { Stroke(width = 0.16f, cap = StrokeCap.Round) }
     val nanos = remember { mutableLongStateOf(0L) }
     // Используем время с первого кадра и Double: абсолютное время устройства в Float теряет
     // точность по мере его работы, из-за чего положение может обновляться рывками.
@@ -72,8 +79,31 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
             val y = progress * (size.height + radius * 4f) - radius * 2f
             val x = flake.x * size.width + sin(t * flake.sway + flake.phase).toFloat() * flake.swayDp.dp.toPx()
             val alpha = flake.alpha * dissolveFactor(index, travelled.toInt(), progress)
-            if (alpha > 0f) drawCircle(Color.White.copy(alpha = alpha), radius, Offset(x, y))
+            if (alpha > 0f) {
+                withTransform({
+                    translate(x, y)
+                    scale(radius, radius, pivot = Offset.Zero)
+                }) {
+                    drawPath(snowflake, Color.White, alpha = alpha, style = stroke)
+                }
+            }
         }
+    }
+}
+
+/** Шесть лучей с ответвлениями; один нормализованный контур используется всеми снежинками. */
+private fun snowflakePath(): Path = Path().apply {
+    repeat(6) { arm ->
+        val angle = arm * Math.PI / 3.0
+        val x = cos(angle).toFloat()
+        val y = sin(angle).toFloat()
+        moveTo(0f, 0f)
+        lineTo(x, y)
+        // Пара коротких веточек направлена к центру, образуя узнаваемый силуэт.
+        moveTo(x * 0.64f, y * 0.64f)
+        lineTo(x * 0.39f - y * 0.22f, y * 0.39f + x * 0.22f)
+        moveTo(x * 0.64f, y * 0.64f)
+        lineTo(x * 0.39f + y * 0.22f, y * 0.39f - x * 0.22f)
     }
 }
 
