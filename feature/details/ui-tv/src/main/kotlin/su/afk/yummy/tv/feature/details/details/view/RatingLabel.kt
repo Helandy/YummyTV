@@ -13,7 +13,7 @@ import su.afk.yummy.tv.feature.details.details.model.ExternalRatingLabel
 internal fun RatingLabel(rating: ExternalRatingLabel) {
     Text(
         text = rating.label,
-        style = MaterialTheme.typography.labelLarge.tabularNumerals(),
+        style = MaterialTheme.typography.labelMedium.tabularNumerals(),
         maxLines = 1,
         color = rating.rating.toRatingTextColor(),
     )

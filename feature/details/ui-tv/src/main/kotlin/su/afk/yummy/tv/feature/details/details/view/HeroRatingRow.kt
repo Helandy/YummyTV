@@ -1,41 +1,57 @@
 package su.afk.yummy.tv.feature.details.details.view
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.model.anime.AnimeDetails
+import kotlin.math.roundToInt
+import su.afk.yummy.tv.core.model.anime.AnimeRating
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.feature.details.details.model.ExternalRatingLabel
 import su.afk.yummy.tv.feature.details.presentation.R
 
-/** Рейтинг yani крупной звездой, внешние — следом; без разделителей, чтобы перенос строки не оставлял висящих точек. */
 @Composable
-internal fun HeroRatingRow(details: AnimeDetails) {
-    val yaniRating = details.rating.average
+internal fun HeroRatingRow(rating: AnimeRating) {
+    val yaniRating = rating.average
     val ratings = buildList {
-        details.rating.kinopoisk?.let {
+        rating.kinopoisk?.let {
             add(ExternalRatingLabel(stringResource(R.string.details_kinopoisk_rating, it.formatRating()), it))
         }
-        details.rating.shikimori?.let {
+        rating.shikimori?.let {
             add(ExternalRatingLabel(stringResource(R.string.details_shikimori_rating_short, it.formatRating()), it))
         }
-        details.rating.myAnimeList?.let {
+        rating.myAnimeList?.let {
             add(ExternalRatingLabel(stringResource(R.string.details_mal_rating, it.formatRating()), it))
         }
     }
     if (yaniRating == null && ratings.isEmpty()) return
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                // Измеряем все подписи без переноса и уменьшаем строку целиком до ширины постера.
+                val row = measurable.measure(Constraints())
+                val width = constraints.maxWidth
+                val scale = (width.toFloat() / row.width.coerceAtLeast(1)).coerceAtMost(1f)
+                val height = constraints.constrainHeight((row.height * scale).roundToInt())
+                layout(width, height) {
+                    row.placeWithLayer((width - row.width) / 2, (height - row.height) / 2) {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                }
+            },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        yaniRating?.let { rating -> YaniRatingLabel(rating) }
-        ratings.forEach { rating -> RatingLabel(rating) }
+        yaniRating?.let { YaniRatingLabel(it) }
+        ratings.forEach { RatingLabel(it) }
     }
 }

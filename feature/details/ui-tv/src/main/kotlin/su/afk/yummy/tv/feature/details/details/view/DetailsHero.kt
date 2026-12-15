@@ -400,7 +400,7 @@ internal fun DetailsHero(
                         )
                     }
 
-                    HeroRatingRow(details)
+                    HeroRatingRow(details.rating)
                 }
             }
             if (descriptionTail.isNotEmpty()) {
