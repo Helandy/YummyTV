@@ -48,8 +48,8 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
                 x = random.nextFloat(),
                 offset = random.nextFloat(),
                 speed = 0.05f + random.nextFloat() * 0.07f,
-                radiusDp = 3.5f + random.nextFloat() * 2.5f,
-                alpha = 0.45f + random.nextFloat() * 0.45f,
+                radiusDp = 2.2f + random.nextFloat() * 1.8f,
+                alpha = 0.25f + random.nextFloat() * 0.35f,
                 sway = 0.6f + random.nextFloat() * 0.9f,
                 phase = random.nextFloat() * 6.28f,
                 swayDp = 6f + random.nextFloat() * 10f,
@@ -57,7 +57,7 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
         }
     }
     val snowflake = remember { snowflakePath() }
-    val stroke = remember { Stroke(width = 0.16f, cap = StrokeCap.Round) }
+    val stroke = remember { Stroke(width = 0.22f, cap = StrokeCap.Round) }
     val nanos = remember { mutableLongStateOf(0L) }
     // Используем время с первого кадра и Double: абсолютное время устройства в Float теряет
     // точность по мере его работы, из-за чего положение может обновляться рывками.
@@ -91,19 +91,14 @@ internal fun Snowfall(modifier: Modifier = Modifier) {
     }
 }
 
-/** Шесть лучей с ответвлениями; один нормализованный контур используется всеми снежинками. */
+/** Простая шестилучевая снежинка без ответвлений; один нормализованный контур для всех снежинок. */
 private fun snowflakePath(): Path = Path().apply {
-    repeat(6) { arm ->
+    repeat(3) { arm ->
         val angle = arm * Math.PI / 3.0
         val x = cos(angle).toFloat()
         val y = sin(angle).toFloat()
-        moveTo(0f, 0f)
+        moveTo(-x, -y)
         lineTo(x, y)
-        // Пара коротких веточек направлена к центру, образуя узнаваемый силуэт.
-        moveTo(x * 0.64f, y * 0.64f)
-        lineTo(x * 0.39f - y * 0.22f, y * 0.39f + x * 0.22f)
-        moveTo(x * 0.64f, y * 0.64f)
-        lineTo(x * 0.39f + y * 0.22f, y * 0.39f - x * 0.22f)
     }
 }
 
