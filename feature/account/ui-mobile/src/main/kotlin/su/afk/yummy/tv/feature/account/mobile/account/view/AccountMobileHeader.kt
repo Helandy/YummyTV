@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
@@ -34,6 +36,7 @@ internal fun AccountMobileHeader(
         bannerWideUrl = profileSummary?.bannerWideUrl,
         avatarUrl = profileSummary?.avatarUrl ?: state.avatarUrl,
         nickname = nickname,
+        showChristmasTree = true,
         modifier = modifier,
         topExtra = topExtra,
         topActions = {
@@ -60,6 +63,7 @@ internal fun AccountMobileHeader(
         AccountMobileProfileIdentity(
             nickname = nickname.ifBlank { stringResource(R.string.account_unknown_user) },
             summary = profileSummary,
+            wrapNickname = rememberSeasonalTheme() == SeasonalTheme.NEW_YEAR,
         )
     }
 }

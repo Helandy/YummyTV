@@ -28,6 +28,7 @@ internal fun AccountMobileProfileIdentity(
     nickname: String?,
     summary: UserProfileSummary?,
     modifier: Modifier = Modifier,
+    wrapNickname: Boolean = false,
 ) {
     Column(
         modifier = modifier,
@@ -39,8 +40,8 @@ internal fun AccountMobileProfileIdentity(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = if (wrapNickname) Int.MAX_VALUE else 1,
+                overflow = if (wrapNickname) TextOverflow.Clip else TextOverflow.Ellipsis,
             )
         }
         if (summary != null) {
