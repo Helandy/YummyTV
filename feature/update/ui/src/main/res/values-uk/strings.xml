@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="update_available_title">Доступне оновлення</string>
+    <string name="update_ready_title">Оновлення готове до встановлення</string>
+    <string name="update_ready_message">Оновлення вже завантажено</string>
     <string name="update_required_title">Потрібне оновлення</string>
     <string name="update_version">Вийшла нова версія %1$s</string>
     <string name="update_version_beta">Вийшла нова бета-версія %1$s</string>
@@ -20,4 +22,5 @@
         <item quantity="many">%1$d оновлень з часу вашої версії</item>
         <item quantity="other">%1$d оновлення з часу вашої версії</item>
     </plurals>
+    <string name="update_install_ready">Встановити</string>
 </resources>

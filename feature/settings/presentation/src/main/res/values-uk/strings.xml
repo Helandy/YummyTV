@@ -21,6 +21,7 @@
     <string name="settings_category_storage">Сховище</string>
     <string name="settings_mobile_category_storage_hint">Кеш, експорт відео, імпорт та експорт списку</string>
     <string name="settings_category_api">API</string>
+    <string name="settings_mobile_category_about_hint">Версія, оновлення, зворотний зв’язок</string>
     <string name="settings_mobile_category_api_hint">Токен застосунку yani</string>
     <string name="settings_mobile_section_devices">Пристрої</string>
     <string name="settings_mobile_login_on_tv">Увійти на ТВ</string>
@@ -402,4 +403,9 @@
     <string name="settings_mobile_navigation_bar_floating">Плавуча</string>
     <string name="settings_tv_viewer_picker_on_start">Показувати вибір глядача під час запуску ТВ</string>
     <string name="settings_movy_hint">Англійська озвучка та субтитри через Vidy</string>
+    <string name="settings_update_check">Перевірити оновлення</string>
+    <string name="settings_update_hint">Пошук нової версії застосунку</string>
+    <string name="settings_update_checking">Перевіряємо…</string>
+    <string name="settings_update_current">Встановлено останню версію</string>
+    <string name="settings_update_failed">Не вдалося перевірити оновлення</string>
 </resources>

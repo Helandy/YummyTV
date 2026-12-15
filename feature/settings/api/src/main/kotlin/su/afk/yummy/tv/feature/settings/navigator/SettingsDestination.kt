@@ -28,6 +28,7 @@ enum class SettingsCategory {
     STORAGE,
     TORRENT,
     API,
+    ABOUT,
 }
 
 @Serializable

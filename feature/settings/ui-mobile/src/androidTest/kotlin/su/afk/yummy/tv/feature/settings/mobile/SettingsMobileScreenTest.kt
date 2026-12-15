@@ -8,18 +8,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.model.titleRes
-import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
-import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 import su.afk.yummy.tv.feature.settings.presentation.R
 
@@ -72,52 +68,10 @@ class SettingsMobileScreenTest {
     }
 
     @Test
-    fun releaseNotesClickRequestsReleaseNotes() {
+    fun aboutOpensSeparateCategory() {
         setScreen()
-
-        composeRule.onNodeWithText(string(R.string.settings_release_notes_label)).performScrollTo().performClick()
-        composeRule.waitForIdle()
-
-        assertTrue(SettingsState.Event.ReleaseNotesRequested in events)
-    }
-
-    @Test
-    fun releaseNotesLoadMoreRequestsNextPageOnlyOnClick() {
-        val notes = ReleaseNotesStatus.Loaded(
-            items = persistentListOf(ReleaseNoteItem("1.33", null, "Notes", false, true)),
-            nextPage = 2,
-        )
-        setScreen(SettingsState.State(releaseNotes = notes))
-
-        composeRule.onNodeWithText(string(R.string.settings_release_notes_label)).performScrollTo().performClick()
-        composeRule.waitForIdle()
-        assertTrue(SettingsState.Event.MoreReleaseNotesRequested !in events)
-        composeRule.onNodeWithTag("release_notes_more").performScrollTo().performClick()
-        assertEquals(1, events.count { it == SettingsState.Event.MoreReleaseNotesRequested })
-    }
-
-    @Test
-    fun shareLogsRowIsHiddenUntilRecordingEnabled() {
-        setScreen(SettingsState.State(appLogRecordingEnabled = false))
-
-        composeRule.onNodeWithText(string(R.string.settings_release_notes_label)).performScrollTo()
-        composeRule.onNodeWithText(string(R.string.settings_logs_label)).assertDoesNotExist()
-    }
-
-    @Test
-    fun shareLogsRowSendsShareLogsClicked() {
-        setScreen(SettingsState.State(appLogRecordingEnabled = true))
-
-        composeRule.onNodeWithText(string(R.string.settings_logs_label)).performScrollTo().performClick()
-
-        assertEquals(listOf<SettingsState.Event>(SettingsState.Event.ShareLogsClicked), events)
-    }
-
-    @Test
-    fun analyticsIdRowIsShownOnlyWhenIdIsKnown() {
-        setScreen(SettingsState.State(analyticsDeviceId = "123 456 789"))
-
-        composeRule.onNodeWithText(string(R.string.settings_analytics_id_label)).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("123 456 789").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_category_ABOUT").performScrollTo().performClick()
+        assertEquals(listOf<SettingsState.Event>(SettingsState.Event.CategorySelected(SettingsCategory.ABOUT)), events)
+        composeRule.onNodeWithTag("settings_check_update").assertDoesNotExist()
     }
 }

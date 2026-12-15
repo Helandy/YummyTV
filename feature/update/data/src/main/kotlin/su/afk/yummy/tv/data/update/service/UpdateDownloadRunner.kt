@@ -2,27 +2,44 @@ package su.afk.yummy.tv.data.update.service
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import su.afk.yummy.tv.data.update.R
-import su.afk.yummy.tv.domain.update.model.UpdateDownloadState
-import su.afk.yummy.tv.domain.update.repository.ApkDownloadRepository
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
-import java.io.File
-import javax.inject.Inject
-import kotlin.math.roundToInt
+import su.afk.yummy.tv.data.update.R
+import su.afk.yummy.tv.data.update.apk.PrefetchedApk
+import su.afk.yummy.tv.domain.update.model.UpdateDownloadState
+import su.afk.yummy.tv.domain.update.repository.ApkDownloadRepository
 
 /** Скачивает APK и публикует прогресс и итог в [UpdateDownloadStateHolder]; общий для сервиса и запасного пути. */
+@Singleton
 internal class UpdateDownloadRunner @Inject constructor(
     @ApplicationContext private val context: Context,
     private val apkDownloadRepository: ApkDownloadRepository,
+    private val cache: PrefetchedApk,
     private val stateHolder: UpdateDownloadStateHolder,
     private val featureToggleProvider: FeatureToggleProvider,
 ) {
+    private val lock = Mutex()
+
     /** [onPercent] вызывается при изменении целого процента прогресса. Возвращает итоговое состояние. */
-    suspend fun run(url: String, onPercent: (Int) -> Unit = {}): UpdateDownloadState {
+    suspend fun run(
+        url: String,
+        prefetchVersion: String? = null,
+        onPercent: (Int) -> Unit = {},
+    ): UpdateDownloadState = lock.withLock {
+        val existing = stateHolder.current(url) as? UpdateDownloadState.Downloaded
+        if (existing != null && existing.file.isFile) return@withLock existing
+        if (prefetchVersion != null && (cache.url != url || cache.version != prefetchVersion)) {
+            return@withLock UpdateDownloadState.Idle
+        }
         stateHolder.update(url, UpdateDownloadState.Downloading(progress = 0f))
         val result = try {
             val file = try {
@@ -35,14 +52,16 @@ internal class UpdateDownloadRunner @Inject constructor(
                 stateHolder.update(url, UpdateDownloadState.Downloading(progress = 0f))
                 download(fallback, url, onPercent)
             }
-            UpdateDownloadState.Downloaded(file)
+            val ready = if (prefetchVersion == null) file else cache.save(file, url, prefetchVersion)
+            UpdateDownloadState.Downloaded(ready)
         } catch (e: CancellationException) {
+            stateHolder.update(url, UpdateDownloadState.Idle)
             throw e
         } catch (e: Exception) {
             UpdateDownloadState.Failed(e.message ?: context.getString(R.string.update_download_error_unknown))
         }
         stateHolder.update(url, result)
-        return result
+        result
     }
 
     private suspend fun download(

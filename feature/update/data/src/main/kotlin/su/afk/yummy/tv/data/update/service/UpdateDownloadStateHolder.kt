@@ -15,6 +15,9 @@ internal class UpdateDownloadStateHolder @Inject constructor() {
 
     private val current = MutableStateFlow<Entry?>(null)
 
+    fun current(url: String): UpdateDownloadState =
+        current.value?.takeIf { it.url == url }?.state ?: UpdateDownloadState.Idle
+
     fun update(url: String, state: UpdateDownloadState) {
         current.value = Entry(url, state)
     }

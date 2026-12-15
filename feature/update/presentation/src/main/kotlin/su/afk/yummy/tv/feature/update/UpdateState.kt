@@ -19,6 +19,7 @@ class UpdateState {
                 val required: Boolean = false,
                 val updatesCount: Int = 0,
                 val isPrerelease: Boolean = false,
+                val ready: Boolean = false,
             ) : Status()
             data class Downloading(val progress: Float) : Status()
             data object Installing : Status()

@@ -1,7 +1,11 @@
 package su.afk.yummy.tv.feature.settings
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.Optional
+import javax.inject.Inject
+import javax.inject.Named
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -9,13 +13,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.featuretoggle.api.VersionSupportChecker
 import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.DetailsSectionConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
@@ -36,6 +40,7 @@ import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.core.utils.logging.AppLogExporter
 import su.afk.yummy.tv.core.utils.system.CacheStorageInspector
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
+import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
@@ -45,6 +50,7 @@ import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.settings.mapper.toReleaseNoteItem
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
+import su.afk.yummy.tv.feature.settings.model.UpdateCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsHomeBlocksDestination
@@ -55,9 +61,7 @@ import su.afk.yummy.tv.feature.settings.utils.movedHomeBlock
 import su.afk.yummy.tv.feature.settings.utils.movedLibraryTab
 import su.afk.yummy.tv.feature.settings.utils.toggledDetailsSection
 import su.afk.yummy.tv.feature.settings.utils.toggledHomeBlock
-import java.util.Optional
-import javax.inject.Inject
-import javax.inject.Named
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 @HiltViewModel
 class SettingsViewModel @Inject internal constructor(
@@ -82,6 +86,8 @@ class SettingsViewModel @Inject internal constructor(
     private val storageCleanup: StorageCleanup,
     private val imageCacheCleaner: ImageCacheCleaner,
     private val appLogExporter: AppLogExporter,
+    private val checkAppUpdate: CheckAppUpdateUseCase,
+    private val versionSupportChecker: VersionSupportChecker,
     private val getAppReleaseHistory: GetAppReleaseHistoryUseCase,
     private val analyticsDeviceIdProvider: AnalyticsDeviceIdProvider,
     private val torrServerChecker: Optional<TorrServerChecker>,
@@ -695,10 +701,15 @@ class SettingsViewModel @Inject internal constructor(
                 settingsStore.setSaveLastSearchEnabled(enabled)
             }
 
+            SettingsState.Event.CheckUpdate -> checkForUpdates()
+
             SettingsState.Event.BetaUpdatesToggled -> viewModelScope.launch {
                 val enabled = !currentState.betaUpdatesEnabled
                 analytics.eventBetaUpdatesToggled(enabled)
+                updateCheckJob?.cancel()
+                setState { copy(updateCheck = UpdateCheckStatus.Idle) }
                 settingsStore.setBetaUpdatesEnabled(enabled)
+                runSuspendCatching { checkAppUpdate.resetChannel() }.getOrNull()
                 // История зависит от бета-канала — при следующем открытии загрузим заново.
                 releaseNotesJob?.cancel()
                 setState { copy(releaseNotes = ReleaseNotesStatus.Idle) }
@@ -746,6 +757,38 @@ class SettingsViewModel @Inject internal constructor(
                 runSuspendCatching { appLogExporter.saveToStorage(appLogExporter.buildDump()) }
                     .onSuccess { setEffect(SettingsState.Effect.LogsSaved(it)) }
                     .onFailure { setEffect(SettingsState.Effect.LogsFailed) }
+            }
+        }
+    }
+
+    private var updateCheckJob: Job? = null
+
+    // Ручная проверка сразу открывает диалог, включая прогресс уже запущенной загрузки.
+    private fun checkForUpdates() {
+        if (updateCheckJob?.isActive == true) return
+        setState { copy(updateCheck = UpdateCheckStatus.Checking) }
+        updateCheckJob = viewModelScope.launch {
+            val required = !versionSupportChecker.isCurrentVersionSupported()
+            val result = runSuspendCatching {
+                checkAppUpdate(settingsStore.betaUpdatesEnabled.first(), required, manual = true)
+            }
+            val release = result.getOrNull()
+            val status = when {
+                result.isFailure -> UpdateCheckStatus.Error
+                release == null -> UpdateCheckStatus.Current
+                else -> UpdateCheckStatus.Idle
+            }
+            setState { copy(updateCheck = status) }
+            if (release != null) {
+                val destination = UpdateDestination(
+                    version = release.version,
+                    apkUrl = release.apkUrl,
+                    changelog = release.changelog,
+                    required = required,
+                    updatesCount = release.updatesCount,
+                    isPrerelease = release.isPrerelease,
+                )
+                if (required) nav.replace(destination) else nav.navigate(destination)
             }
         }
     }

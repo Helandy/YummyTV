@@ -21,6 +21,7 @@
     <string name="settings_category_storage">Storage</string>
     <string name="settings_mobile_category_storage_hint">Cache, video export, anime list import &amp; export</string>
     <string name="settings_category_api">API</string>
+    <string name="settings_mobile_category_about_hint">Version, updates, feedback</string>
     <string name="settings_mobile_category_api_hint">Yani application token</string>
     <string name="settings_mobile_section_devices">Devices</string>
     <string name="settings_mobile_login_on_tv">Sign in on TV</string>
@@ -406,4 +407,9 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_tv_viewer_picker_on_start">Show viewer picker when TV app starts</string>
     <string name="settings_movy_label" translatable="false">Movy</string>
     <string name="settings_movy_hint">English dub and subtitles via Vidy</string>
+    <string name="settings_update_check">Check for updates</string>
+    <string name="settings_update_hint">Check for a newer version</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_current">The latest version is installed</string>
+    <string name="settings_update_failed">Could not check for updates</string>
 </resources>

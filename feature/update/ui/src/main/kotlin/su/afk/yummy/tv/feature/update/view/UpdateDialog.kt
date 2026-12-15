@@ -16,10 +16,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +48,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -145,7 +150,11 @@ private fun AvailableContent(
     Column {
         Text(
             text = stringResource(
-                if (status.required) R.string.update_required_title else R.string.update_available_title,
+                when {
+                    status.ready -> R.string.update_ready_title
+                    status.required -> R.string.update_required_title
+                    else -> R.string.update_available_title
+                },
             ),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
@@ -160,6 +169,26 @@ private fun AvailableContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
         )
+
+        if (status.ready) {
+            Spacer(Modifier.height(8.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    tint = Color(0xFF43A047),
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(R.string.update_ready_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
 
         if (status.updatesCount > 1) {
             Text(
@@ -252,9 +281,10 @@ private fun AvailableContent(
                     onClick = { onEvent(UpdateState.Event.ConfirmUpdate(status.apkUrl)) },
                     modifier = Modifier
                         .widthIn(min = 160.dp)
+                        .testTag("update_confirm")
                         .focusRequester(updateFocus),
                 ) {
-                    Text(text = stringResource(R.string.update_install))
+                    Text(text = stringResource(if (status.ready) R.string.update_install_ready else R.string.update_install))
                 }
             }
         } else {
@@ -302,6 +332,7 @@ private fun AvailableContent(
                 Box(
                     modifier = Modifier
                         .weight(1f)
+                        .testTag("update_confirm")
                         .focusRequester(updateFocus)
                         .background(updateButtonBackground, buttonShape)
                         .tvFocusableClick(
@@ -314,7 +345,7 @@ private fun AvailableContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = stringResource(R.string.update_install),
+                        text = stringResource(if (status.ready) R.string.update_install_ready else R.string.update_install),
                         color = updateButtonContentColor,
                         style = MaterialTheme.typography.labelLarge,
                     )
@@ -322,8 +353,10 @@ private fun AvailableContent(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
-        ManualUpdateHint(isTelevision = isTelevision)
+        if (!status.ready) {
+            Spacer(Modifier.height(16.dp))
+            ManualUpdateHint(isTelevision = isTelevision)
+        }
     }
 }
 

@@ -39,6 +39,7 @@ import su.afk.yummy.tv.core.utils.system.PlatformInfo
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
+import su.afk.yummy.tv.feature.settings.model.UpdateCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 
 class SettingsState {
@@ -120,6 +121,7 @@ class SettingsState {
         val isCacheStorageLoading: Boolean = false,
         val isCacheClearing: Boolean = false,
         val saveLastSearchEnabled: Boolean = false,
+        val updateCheck: UpdateCheckStatus = UpdateCheckStatus.Idle,
         val betaUpdatesEnabled: Boolean = false,
         /** Настройки торрент-источника (TorrServer + индексатор). */
         val torrent: TorrentSettings = TorrentSettings(),
@@ -383,6 +385,7 @@ class SettingsState {
 
         /** Пользователь переключил сохранение последнего поиска. */
         data object SaveLastSearchToggled : Event
+        data object CheckUpdate : Event
         data object BetaUpdatesToggled : Event
 
         /** Пользователь переключил запись логов приложения в файл. */

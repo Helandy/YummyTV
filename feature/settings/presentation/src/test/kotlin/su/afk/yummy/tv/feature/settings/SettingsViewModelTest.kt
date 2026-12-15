@@ -54,9 +54,11 @@ import su.afk.yummy.tv.core.utils.logging.AppLogExporter
 import su.afk.yummy.tv.core.utils.system.CacheStorageInspector
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
+import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
+import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportDestination
 import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadExportRepository
@@ -71,8 +73,10 @@ import su.afk.yummy.tv.feature.settings.SettingsState.Effect
 import su.afk.yummy.tv.feature.settings.SettingsState.Event
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
+import su.afk.yummy.tv.feature.settings.model.UpdateCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 class SettingsViewModelTest : BaseUnitTest() {
 
@@ -95,6 +99,7 @@ class SettingsViewModelTest : BaseUnitTest() {
     private val storageCleanup: StorageCleanup = mockk(relaxed = true)
     private val imageCacheCleaner: ImageCacheCleaner = mockk(relaxed = true)
     private val appLogExporter: AppLogExporter = mockk()
+    private val checkUpdate: CheckAppUpdateUseCase = mockk(relaxed = true)
     private val updateRepository: UpdateRepository = mockk()
     private val analyticsDeviceIdProvider: AnalyticsDeviceIdProvider = mockk()
 
@@ -167,6 +172,8 @@ class SettingsViewModelTest : BaseUnitTest() {
         storageCleanup = storageCleanup,
         imageCacheCleaner = imageCacheCleaner,
         appLogExporter = appLogExporter,
+        checkAppUpdate = checkUpdate,
+        versionSupportChecker = mockk { every { isCurrentVersionSupported() } returns true },
         getAppReleaseHistory = GetAppReleaseHistoryUseCase(updateRepository),
         analyticsDeviceIdProvider = analyticsDeviceIdProvider,
         torrServerChecker = java.util.Optional.ofNullable(torrServerChecker.takeIf { withTorrServerChecker }),
@@ -204,6 +211,21 @@ class SettingsViewModelTest : BaseUnitTest() {
         yaniApplicationToken = "token",
         contentLanguage = YaniContentLanguage.entries.first(),
     )
+
+    @Test
+    fun `manual check distinguishes current failed and available updates`() {
+        val vm = createViewModel()
+        coEvery { checkUpdate(false, false, true) } returns null
+        vm.setEvent(Event.CheckUpdate)
+        assertEquals(UpdateCheckStatus.Current, vm.currentState.updateCheck)
+        coEvery { checkUpdate(false, false, true) } throws IllegalStateException()
+        vm.setEvent(Event.CheckUpdate)
+        assertEquals(UpdateCheckStatus.Error, vm.currentState.updateCheck)
+        coEvery { checkUpdate(false, false, true) } returns AppRelease("2.0", "notes", "url")
+        vm.setEvent(Event.CheckUpdate)
+        verify { nav.navigate(UpdateDestination("2.0", "url", "notes", updatesCount = 1)) }
+        assertEquals(UpdateCheckStatus.Idle, vm.currentState.updateCheck)
+    }
 
     @Test
     fun `snapshot and the stored values are mirrored into the state`() {

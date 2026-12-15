@@ -4,6 +4,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -15,16 +16,18 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.model.NotificationCount
-import su.afk.yummy.tv.domain.account.usecase.GetNotificationCountsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
+import su.afk.yummy.tv.domain.account.usecase.GetNotificationCountsUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.RestoreAccountSessionUseCase
 import su.afk.yummy.tv.domain.update.model.AppRelease
+import su.afk.yummy.tv.domain.update.repository.UpdatePrefetchRepository
+import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.domain.update.usecase.GetLatestAppReleaseUseCase
-import kotlin.time.Duration.Companion.hours
 
 class MainSideEffectsHandlerTest : BaseUnitTest() {
 
+    private val prefetch: UpdatePrefetchRepository = mockk(relaxed = true)
     private val getLatestAppRelease: GetLatestAppReleaseUseCase = mockk()
     private val versionSupportChecker: VersionSupportChecker = mockk()
     private val getAccountSession: GetAccountSessionUseCase = mockk()
@@ -35,8 +38,32 @@ class MainSideEffectsHandlerTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
+        coEvery { prefetch.cachedRelease() } returns null
         every { versionSupportChecker.isCurrentVersionSupported() } returns true
         every { settingsStore.betaUpdatesEnabled } returns flowOf(false)
+    }
+
+    @Test
+    fun `automatic download defers optional offer but never a required update`() = runTest {
+        val release = release("1.26.0")
+        coEvery { getLatestAppRelease(CURRENT, false) } returns release
+        coEvery { prefetch.prepare(release, true) } returns true
+        val handler = createHandler()
+        assertEquals(MainUpdateCheckResult.NotAvailable, handler.checkForUpdates())
+        every { versionSupportChecker.isCurrentVersionSupported() } returns false
+        assertEquals(true, (handler.checkForUpdates() as MainUpdateCheckResult.Available).required)
+        coVerify { prefetch.prepare(release, false) }
+    }
+
+    @Test
+    fun `offline launch restores the cached apk unless the installed version caught up`() = runTest {
+        coEvery { getLatestAppRelease(CURRENT, false) } returns null
+        coEvery { prefetch.cachedRelease() } returns release("1.26.0")
+        val handler = createHandler()
+        assertEquals("1.26.0", (handler.checkForUpdates() as MainUpdateCheckResult.Available).version)
+        coEvery { prefetch.cachedRelease() } returns release(CURRENT)
+        assertEquals(MainUpdateCheckResult.NotAvailable, handler.checkForUpdates())
+        coVerify { prefetch.clear() }
     }
 
     @Test
@@ -128,7 +155,7 @@ class MainSideEffectsHandlerTest : BaseUnitTest() {
     private fun release(version: String) = AppRelease(version = version, changelog = "notes", apkUrl = "https://apk")
 
     private fun createHandler() = MainSideEffectsHandler(
-        getLatestAppRelease = getLatestAppRelease,
+        checkAppUpdate = CheckAppUpdateUseCase(getLatestAppRelease, prefetch, CURRENT),
         versionSupportChecker = versionSupportChecker,
         getAccountSession = getAccountSession,
         refreshAccount = refreshAccount,
@@ -136,7 +163,6 @@ class MainSideEffectsHandlerTest : BaseUnitTest() {
         settingsStore = settingsStore,
         syncRemoteLibrary = mockk(relaxed = true),
         getNotificationCounts = getNotificationCounts,
-        versionName = CURRENT,
     )
 
     private companion object {

@@ -48,6 +48,7 @@ class UpdateViewModel @Inject internal constructor(
 
             UpdateState.Event.Dismiss -> {
                 if (availableStatus?.required == true) return
+                downloadJob?.cancel()
                 analytics.eventDismiss(currentUpdateVersion())
                 setState { copy(status = UpdateState.State.Status.Idle) }
                 nav.back()
@@ -56,7 +57,7 @@ class UpdateViewModel @Inject internal constructor(
             is UpdateState.Event.ConfirmUpdate -> {
                 if (currentState.status.isBusy()) return
                 analytics.eventConfirm(currentUpdateVersion())
-                downloadAndInstall(event.apkUrl)
+                retryInstall(event.apkUrl)
             }
 
             is UpdateState.Event.RetryUpdate -> {
@@ -96,13 +97,9 @@ class UpdateViewModel @Inject internal constructor(
         installTriggered = false
         setState { copy(status = UpdateState.State.Status.Downloading(0f)) }
         updateInstallHandler.startDownload(apkUrl)
-        observeDownload(apkUrl)
     }
 
-    /**
-     * Подписывается на фоновую загрузку этого APK. Сама загрузка живёт в WorkManager, поэтому
-     * диалог можно закрыть или открыть заново (например, по уведомлению) и продолжить с того же места.
-     */
+    // Одна подписка на весь диалог: повторная подписка при подтверждении может вернуть старый Idle.
     private fun observeDownload(apkUrl: String) {
         downloadJob?.cancel()
         downloadJob = viewModelScope.launch {
@@ -113,10 +110,19 @@ class UpdateViewModel @Inject internal constructor(
                         copy(status = UpdateState.State.Status.Downloading(download.progress))
                     }
 
-                    is UpdateDownloadState.Downloaded -> installDownloaded(download.file, apkUrl)
+                    is UpdateDownloadState.Downloaded -> if (userStartedDownload) {
+                        installDownloaded(download.file, apkUrl)
+                    } else {
+                        downloadedApk = download.file
+                        availableStatus?.let { offer ->
+                            setState { copy(status = offer.copy(ready = download.file.exists())) }
+                        }
+                    }
                     is UpdateDownloadState.Failed -> if (userStartedDownload) {
                         updateInstallHandler.reportDownloadError(currentUpdateVersion(), download.message)
                         setUpdateError(UpdateDownloadException(download.message), apkUrl)
+                    } else {
+                        restoreAvailableIfDownloading()
                     }
                 }
             }

@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.feature.main.handler
 
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.featuretoggle.api.VersionSupportChecker
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
@@ -11,17 +10,14 @@ import su.afk.yummy.tv.domain.account.usecase.GetNotificationCountsUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.RestoreAccountSessionUseCase
 import su.afk.yummy.tv.domain.library.usecase.SyncRemoteLibraryUseCase
-import su.afk.yummy.tv.domain.update.usecase.GetLatestAppReleaseUseCase
-import su.afk.yummy.tv.domain.update.utils.isVersionNewer
+import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.feature.main.utils.firstOrZero
 import javax.inject.Inject
-import javax.inject.Named
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.seconds
 
 /** Checks for app updates and refreshes the account session. */
 internal class MainSideEffectsHandler @Inject constructor(
-    private val getLatestAppRelease: GetLatestAppReleaseUseCase,
+    private val checkAppUpdate: CheckAppUpdateUseCase,
     private val versionSupportChecker: VersionSupportChecker,
     private val getAccountSession: GetAccountSessionUseCase,
     private val refreshAccount: RefreshAccountUseCase,
@@ -29,26 +25,23 @@ internal class MainSideEffectsHandler @Inject constructor(
     private val settingsStore: SettingsStore,
     private val syncRemoteLibrary: SyncRemoteLibraryUseCase,
     private val getNotificationCounts: GetNotificationCountsUseCase,
-    @param:Named("appVersionName") private val versionName: String,
 ) {
     suspend fun checkForUpdates(): MainUpdateCheckResult =
         runSuspendCatching {
             val isCurrentVersionSupported = versionSupportChecker.isCurrentVersionSupported()
-            val release = withTimeoutOrNull(GITHUB_UPDATE_TIMEOUT) {
-                getLatestAppRelease(versionName, includePrerelease = settingsStore.betaUpdatesEnabled.first())
-            } ?: return@runSuspendCatching MainUpdateCheckResult.NotAvailable
-            if (!isCurrentVersionSupported || isVersionNewer(versionName, release.version)) {
-                MainUpdateCheckResult.Available(
-                    version = release.version,
-                    apkUrl = release.apkUrl,
-                    changelog = release.changelog,
-                    required = !isCurrentVersionSupported,
-                    updatesCount = release.updatesCount,
-                    isPrerelease = release.isPrerelease,
-                )
-            } else {
-                MainUpdateCheckResult.NotAvailable
-            }
+            val release = checkAppUpdate(
+                includePrerelease = settingsStore.betaUpdatesEnabled.first(),
+                required = !isCurrentVersionSupported,
+                manual = false,
+            ) ?: return@runSuspendCatching MainUpdateCheckResult.NotAvailable
+            MainUpdateCheckResult.Available(
+                version = release.version,
+                apkUrl = release.apkUrl,
+                changelog = release.changelog,
+                required = !isCurrentVersionSupported,
+                updatesCount = release.updatesCount,
+                isPrerelease = release.isPrerelease,
+            )
         }.getOrDefault(MainUpdateCheckResult.NotAvailable)
 
     suspend fun restoreAccountIfMissing() {
@@ -83,7 +76,6 @@ internal class MainSideEffectsHandler @Inject constructor(
     }
 
     private companion object {
-        val GITHUB_UPDATE_TIMEOUT = 12.seconds
         val FORTY_EIGHT_HOURS = 48.hours
     }
 }

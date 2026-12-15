@@ -17,4 +17,5 @@ dependencies {
     implementation(libs.bundles.compose.screen)
     implementation(libs.bundles.navigation.serialization)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.material.icons.core)
 }

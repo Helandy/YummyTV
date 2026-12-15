@@ -123,6 +123,32 @@ class UpdateViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `background completion waits for confirmation and reuses the apk`() = runTest {
+        val file = temporaryFolder.newFile("prefetched.apk")
+        coEvery { updateInstallHandler.install(file, "2.0") } returns UpdateInstallResult.Success(file)
+        val vm = createViewModel()
+        vm.init()
+        download.emit(UpdateDownloadState.Downloading(0.7f))
+        download.emit(UpdateDownloadState.Downloaded(file))
+
+        assertTrue((vm.currentState.status as Status.Available).ready)
+        coVerify(exactly = 0) { updateInstallHandler.install(any(), any()) }
+        vm.setEvent(Event.ConfirmUpdate(APK))
+        verify(exactly = 0) { updateInstallHandler.startDownload(any()) }
+        coVerify(exactly = 1) { updateInstallHandler.install(file, "2.0") }
+    }
+
+    @Test
+    fun `background failure restores manual offer`() = runTest {
+        val vm = createViewModel()
+        vm.init()
+        download.emit(UpdateDownloadState.Downloading(0.7f))
+        download.emit(UpdateDownloadState.Failed(null))
+        assertTrue(vm.currentState.status is Status.Available)
+        verify(exactly = 0) { updateInstallHandler.reportDownloadError(any(), any()) }
+    }
+
+    @Test
     fun `finished download is installed once`() = runTest {
         val file = temporaryFolder.newFile("update.apk")
         coEvery { updateInstallHandler.install(file, "2.0") } returns UpdateInstallResult.Success(file)

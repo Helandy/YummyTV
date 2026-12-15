@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="update_available_title">Update available</string>
+    <string name="update_ready_title">Update ready to install</string>
+    <string name="update_ready_message">Update already downloaded</string>
     <string name="update_required_title">Update required</string>
     <string name="update_version">New version %1$s is available</string>
     <string name="update_version_beta">New beta version %1$s is available</string>
@@ -18,4 +20,5 @@
         <item quantity="one">%1$d update since your version</item>
         <item quantity="other">%1$d updates since your version</item>
     </plurals>
+    <string name="update_install_ready">Install</string>
 </resources>

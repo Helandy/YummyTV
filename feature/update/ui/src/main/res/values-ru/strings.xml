@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="update_available_title">Доступно обновление</string>
+    <string name="update_ready_title">Обновление готово к установке</string>
+    <string name="update_ready_message">Обновление уже скачано</string>
     <string name="update_required_title">Требуется обновление</string>
     <string name="update_version">Вышла новая версия %1$s</string>
     <string name="update_version_beta">Вышла новая бета-версия %1$s</string>
@@ -20,4 +22,5 @@
         <item quantity="many">Вышло %1$d обновлений с вашей версии</item>
         <item quantity="other">Вышло %1$d обновления с вашей версии</item>
     </plurals>
+    <string name="update_install_ready">Установить</string>
 </resources>

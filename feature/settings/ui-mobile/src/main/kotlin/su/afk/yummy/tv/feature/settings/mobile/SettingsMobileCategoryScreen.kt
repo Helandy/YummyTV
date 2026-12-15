@@ -23,6 +23,7 @@ import su.afk.yummy.tv.feature.settings.mobile.model.SettingsMobilePicker
 import su.afk.yummy.tv.feature.settings.mobile.model.titleRes
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileDialogsHost
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileEffects
+import su.afk.yummy.tv.feature.settings.mobile.view.category.SettingsMobileAboutContent
 import su.afk.yummy.tv.feature.settings.mobile.view.category.SettingsMobileApiContent
 import su.afk.yummy.tv.feature.settings.mobile.view.category.SettingsMobileTorrentContent
 import su.afk.yummy.tv.feature.settings.mobile.view.category.SettingsMobileAppearanceContent
@@ -109,6 +110,8 @@ fun SettingsMobileCategoryScreen(
                         SettingsMobileTorrentContent(state, onEvent, onPickerRequested)
 
                     SettingsCategory.API -> SettingsMobileApiContent(state, onEvent)
+
+                    SettingsCategory.ABOUT -> SettingsMobileAboutContent(state, onEvent)
                 }
             }
         }

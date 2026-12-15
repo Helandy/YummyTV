@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.utils.system.BOOSTY_URL
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_HANDLE
@@ -52,6 +53,13 @@ internal fun SettingsTvAboutContent(
         label = stringResource(R.string.settings_version_label),
         hint = BuildConfig.VERSION_NAME,
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
+    )
+    SettingsDivider()
+    AboutRow(
+        label = stringResource(R.string.settings_update_check),
+        hint = stringResource(state.updateCheck.hint),
+        modifier = Modifier.testTag("settings_check_update").restoreCategoryFocusOnLeft(tabFocusRequester),
+        onClick = { onEvent(SettingsState.Event.CheckUpdate) },
     )
     state.analyticsDeviceId?.let { deviceId ->
         SettingsDivider()

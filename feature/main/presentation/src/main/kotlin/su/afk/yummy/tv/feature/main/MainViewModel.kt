@@ -195,17 +195,19 @@ class MainViewModel @Inject internal constructor(
         val initialActivationId = featureToggleUpdateObserver.currentActivationId
         featureToggleUpdateObserver.updates
             .filter { activationId -> activationId > initialActivationId }
-            .onEach { checkForUpdates() }
+            .onEach { checkForUpdates(startup = false) }
             .launchIn(viewModelScope)
     }
 
     private var updateCheckJob: Job? = null
 
-    private fun checkForUpdates() {
+    private fun checkForUpdates(startup: Boolean = true) {
         if (updateCheckJob?.isActive == true) return
         updateCheckJob = viewModelScope.launch {
             when (val result = mainSideEffectsHandler.checkForUpdates()) {
                 is MainUpdateCheckResult.Available -> {
+                    // Повторная активация флагов не должна открывать готовое обновление поверх плеера.
+                    if (!startup && !result.required) return@launch
                     val destination = UpdateDestination(
                         version = result.version,
                         apkUrl = result.apkUrl,

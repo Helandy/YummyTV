@@ -8,6 +8,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:featuretoggle"))
+    implementation(project(":feature:update:api"))
     implementation(project(":core:analytics"))
     implementation(project(":core:error:api"))
     implementation(project(":core:model"))

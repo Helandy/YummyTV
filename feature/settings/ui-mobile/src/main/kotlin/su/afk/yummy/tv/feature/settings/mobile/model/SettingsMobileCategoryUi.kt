@@ -3,6 +3,7 @@ package su.afk.yummy.tv.feature.settings.mobile.model
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
@@ -29,6 +30,7 @@ internal val SettingsCategory.titleRes: Int
         SettingsCategory.STORAGE -> R.string.settings_category_storage
         SettingsCategory.TORRENT -> R.string.settings_category_torrent
         SettingsCategory.API -> R.string.settings_category_api
+        SettingsCategory.ABOUT -> R.string.settings_section_about
     }
 
 @get:StringRes
@@ -44,6 +46,7 @@ internal val SettingsCategory.hintRes: Int
         SettingsCategory.STORAGE -> R.string.settings_mobile_category_storage_hint
         SettingsCategory.TORRENT -> R.string.settings_mobile_category_torrent_hint
         SettingsCategory.API -> R.string.settings_mobile_category_api_hint
+        SettingsCategory.ABOUT -> R.string.settings_mobile_category_about_hint
     }
 
 internal val SettingsCategory.icon: ImageVector
@@ -58,4 +61,5 @@ internal val SettingsCategory.icon: ImageVector
         SettingsCategory.STORAGE -> Icons.Outlined.Storage
         SettingsCategory.TORRENT -> TorrentIcon
         SettingsCategory.API -> Icons.Outlined.Key
+        SettingsCategory.ABOUT -> Icons.Outlined.Info
     }

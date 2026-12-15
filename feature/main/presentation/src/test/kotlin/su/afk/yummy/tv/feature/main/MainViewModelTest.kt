@@ -227,6 +227,17 @@ class MainViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `late optional update waits for the next launch`() = runTest {
+        createViewModel()
+        coEvery { mainSideEffectsHandler.checkForUpdates() } returns update(required = false)
+        toggleUpdates.emit(2L)
+        verify(exactly = 0) { nav.navigate(any()) }
+        coEvery { mainSideEffectsHandler.checkForUpdates() } returns update(required = true)
+        toggleUpdates.emit(3L)
+        verify(exactly = 1) { nav.replace(any()) }
+    }
+
+    @Test
     fun `newer feature toggle activation rechecks updates`() = runTest {
         createViewModel()
         coVerify(exactly = 1) { mainSideEffectsHandler.checkForUpdates() }

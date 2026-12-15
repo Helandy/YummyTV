@@ -9,6 +9,10 @@ android {
 }
 
 dependencies {
+    implementation(libs.hilt.work)
+    implementation(libs.work.runtime.ktx)
+    add("ksp", libs.hilt.work.compiler)
+
     implementation(project(":core:featuretoggle"))
     implementation(project(":core:network"))
     implementation(project(":feature:update:domain"))
