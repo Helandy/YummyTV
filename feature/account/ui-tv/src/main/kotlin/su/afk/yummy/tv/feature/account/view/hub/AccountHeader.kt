@@ -3,12 +3,15 @@
 package su.afk.yummy.tv.feature.account.view.hub
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -47,6 +50,9 @@ import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
+import su.afk.yummy.tv.core.designsystem.seasonal.ChristmasTree
+import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
@@ -82,84 +88,97 @@ internal fun AccountHeader(
         bannerWideUrl = summary?.bannerWideUrl,
         modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 28.dp, vertical = 24.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            AccountAvatar(avatarUrl = summary?.avatarUrl?.ifBlank { null } ?: state.avatarUrl, nickname = state.nickname)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = summary?.nickname?.ifBlank { null }
-                        ?: state.nickname.ifBlank { stringResource(R.string.account_unknown_user) },
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    summary?.let { AccountHeaderProfileMeta(summary = it) }
-                    val unreadCount = state.unreadNotificationCount
-                    if (unreadCount > 0) {
-                        AccountHeaderMetaLine(
-                            icon = Icons.Filled.Notifications,
-                            value = stringResource(R.string.account_unread_count, unreadCount),
-                            color = MaterialTheme.colorScheme.primary,
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val season = rememberSeasonalTheme()
+            // Сохраняем место под аватар, имя и кнопки; при тесной шапке украшение скрывается.
+            val showTree = season == SeasonalTheme.NEW_YEAR && maxWidth >= 520.dp
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 28.dp, vertical = 24.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                AccountAvatar(avatarUrl = summary?.avatarUrl?.ifBlank { null } ?: state.avatarUrl, nickname = state.nickname)
+                Column(modifier = Modifier.weight(1f).testTag("tv_profile_identity_column"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = summary?.nickname?.ifBlank { null }
+                            ?: state.nickname.ifBlank { stringResource(R.string.account_unknown_user) },
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = if (showTree) Int.MAX_VALUE else 1,
+                        overflow = if (showTree) TextOverflow.Clip else TextOverflow.Ellipsis,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        summary?.let { AccountHeaderProfileMeta(summary = it) }
+                        val unreadCount = state.unreadNotificationCount
+                        if (unreadCount > 0) {
+                            AccountHeaderMetaLine(
+                                icon = Icons.Filled.Notifications,
+                                value = stringResource(R.string.account_unread_count, unreadCount),
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    if (summary != null && summary.about.isNotBlank()) {
+                        Text(
+                            text = summary.about,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 760.dp),
                         )
                     }
                 }
-                if (summary != null && summary.about.isNotBlank()) {
-                    Text(
-                        text = summary.about,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 760.dp),
+                if (showTree) {
+                    ChristmasTree(
+                        modifier = Modifier
+                            .width(104.dp)
+                            .aspectRatio(320f / 420f)
+                            .testTag("tv_profile_christmas_tree"),
                     )
                 }
-            }
-            val openChooser = LocalOpenAccountChooser.current
-            val switchFocus = remember { FocusRequester() }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (openChooser != null) {
+                val openChooser = LocalOpenAccountChooser.current
+                val switchFocus = remember { FocusRequester() }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (openChooser != null) {
+                        AccountAction(
+                            label = stringResource(R.string.account_switch_viewer),
+                            icon = Icons.Filled.Person,
+                            iconOnly = true,
+                            onClick = openChooser,
+                            onDirectionLeft = ::requestMainMenuFocus,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .testTag("tv_account_switch")
+                                .focusRequester(switchFocus)
+                                .focusProperties {
+                                    down = logoutFocusRequester
+                                    mainMenuFocusRequester?.let { left = it }
+                                },
+                        )
+                    }
                     AccountAction(
-                        label = stringResource(R.string.account_switch_viewer),
-                        icon = Icons.Filled.Person,
+                        label = stringResource(R.string.account_logout),
+                        icon = Icons.AutoMirrored.Filled.Logout,
                         iconOnly = true,
-                        onClick = openChooser,
+                        onClick = { showLogoutConfirm = true },
                         onDirectionLeft = ::requestMainMenuFocus,
                         modifier = Modifier
                             .size(64.dp)
-                            .testTag("tv_account_switch")
-                            .focusRequester(switchFocus)
+                            .testTag("tv_account_logout")
+                            .focusRequester(logoutFocusRequester)
                             .focusProperties {
-                                down = logoutFocusRequester
+                                if (openChooser != null) up = switchFocus
+                                downFocusRequester?.let { down = it }
                                 mainMenuFocusRequester?.let { left = it }
                             },
                     )
                 }
-                AccountAction(
-                    label = stringResource(R.string.account_logout),
-                    icon = Icons.AutoMirrored.Filled.Logout,
-                    iconOnly = true,
-                    onClick = { showLogoutConfirm = true },
-                    onDirectionLeft = ::requestMainMenuFocus,
-                    modifier = Modifier
-                        .size(64.dp)
-                        .testTag("tv_account_logout")
-                        .focusRequester(logoutFocusRequester)
-                        .focusProperties {
-                            if (openChooser != null) up = switchFocus
-                            downFocusRequester?.let { down = it }
-                            mainMenuFocusRequester?.let { left = it }
-                        },
-                )
             }
         }
     }
