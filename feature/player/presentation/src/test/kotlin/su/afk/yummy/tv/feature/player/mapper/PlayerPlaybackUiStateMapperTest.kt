@@ -9,7 +9,6 @@ import su.afk.yummy.tv.feature.player.PlayerSourceEpisode
 import su.afk.yummy.tv.feature.player.PlayerSourceGraph
 import su.afk.yummy.tv.feature.player.PlayerSourceSelection
 import su.afk.yummy.tv.feature.player.PlayerState
-import su.afk.yummy.tv.feature.player.utils.isSyntheticMasterUrl
 
 class PlayerPlaybackUiStateMapperTest : BaseUnitTest() {
 
@@ -42,13 +41,36 @@ class PlayerPlaybackUiStateMapperTest : BaseUnitTest() {
         org.junit.Assert.assertTrue(ui.episodes.isEmpty())
     }
 
+    @Test
+    fun `DreamersCast keeps audio master when switching between adaptive and fixed quality`() {
+        val master = "https://play.dreamerscast.com/hls/test/master.m3u8?token=test"
+        val state = PlayerState.State(
+            streamUrl = master,
+            streamQualityMap = linkedMapOf(
+                "720p" to "$master#yummy-max-height=720",
+                "1080p" to "$master#yummy-max-height=1080",
+            ),
+            selectedQuality = "1080p",
+        )
+        val auto = state.toPlayerPlaybackUiState("Плеер ", NO_CONNECTION)
+        val fixed = state.copy(selectedQuality = "720p", adaptiveQualityEnabled = false)
+            .toPlayerPlaybackUiState("Плеер ", NO_CONNECTION)
+
+        org.junit.Assert.assertEquals(master, auto.playbackUrl)
+        org.junit.Assert.assertEquals(master, fixed.playbackUrl)
+        org.junit.Assert.assertEquals(1080, auto.videoHeightCap)
+        org.junit.Assert.assertEquals(720, fixed.videoHeightCap)
+        org.junit.Assert.assertFalse(auto.videoHeightPinned)
+        org.junit.Assert.assertTrue(fixed.videoHeightPinned)
+    }
+
     private val kodikQualities = linkedMapOf(
         "360p" to "https://cdn.test/v/360.mp4:hls:manifest.m3u8",
         "720p" to "https://cdn.test/v/720.mp4:hls:manifest.m3u8",
     )
 
     @Test
-    fun `адаптивный режим играет синтетический master с потолком по выбранному качеству`() {
+    fun `адаптация Kodik использует прямую ссылку выбранного качества`() {
         val state = PlayerState.State(
             adaptiveQualityEnabled = true,
             streamUrl = kodikQualities.getValue("720p"),
@@ -58,8 +80,8 @@ class PlayerPlaybackUiStateMapperTest : BaseUnitTest() {
 
         val ui = state.toPlayerPlaybackUiState(playerNamePrefix = "Плеер ", connectionErrorMessage = NO_CONNECTION)
 
-        org.junit.Assert.assertTrue(ui.playbackUrl.isSyntheticMasterUrl())
-        org.junit.Assert.assertEquals(720, ui.videoHeightCap)
+        org.junit.Assert.assertEquals(kodikQualities.getValue("720p"), ui.playbackUrl)
+        assertNull(ui.videoHeightCap)
         org.junit.Assert.assertFalse(ui.videoHeightPinned)
     }
 
@@ -79,7 +101,7 @@ class PlayerPlaybackUiStateMapperTest : BaseUnitTest() {
     }
 
     @Test
-    fun `ручной выбор качества закрепляет вариант master без пересоздания потока`() {
+    fun `ручной выбор Kodik использует прямую ссылку`() {
         val state = PlayerState.State(
             adaptiveQualityEnabled = false,
             streamUrl = kodikQualities.getValue("720p"),
@@ -89,9 +111,9 @@ class PlayerPlaybackUiStateMapperTest : BaseUnitTest() {
 
         val ui = state.toPlayerPlaybackUiState(playerNamePrefix = "Плеер ", connectionErrorMessage = NO_CONNECTION)
 
-        org.junit.Assert.assertTrue(ui.playbackUrl.isSyntheticMasterUrl())
-        org.junit.Assert.assertEquals(360, ui.videoHeightCap)
-        org.junit.Assert.assertTrue(ui.videoHeightPinned)
+        org.junit.Assert.assertEquals(kodikQualities.getValue("360p"), ui.playbackUrl)
+        assertNull(ui.videoHeightCap)
+        org.junit.Assert.assertFalse(ui.videoHeightPinned)
     }
 
     private fun offlineState(episodeCount: Int) = PlayerState.State(

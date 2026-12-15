@@ -103,18 +103,17 @@ class PlayerViewModelTest : BaseUnitTest() {
         )
     }
 
-    /** Поток Kodik: у каждого качества свой HLS-плейлист, значит играет синтетический master. */
-    private fun useKodikStream(selected: String) {
+    private fun useDreamerscastStream(selected: String) {
         val qualities = linkedMapOf(
-            "480p" to "https://cdn.test/v/480.mp4:hls:manifest.m3u8",
-            "720p" to "https://cdn.test/v/720.mp4:hls:manifest.m3u8",
-            "1080p" to "https://cdn.test/v/1080.mp4:hls:manifest.m3u8",
+            "480p" to "https://cdn.test/v/480.m3u8",
+            "720p" to "https://cdn.test/v/720.m3u8",
+            "1080p" to "https://cdn.test/v/1080.m3u8",
         )
         coEvery {
             sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns PlayerStreamLoadResult.State(
             state = streamState.copy(
-                streamUrl = qualities.getValue(selected),
+                streamUrl = "https://play.dreamerscast.com/hls/test/master.m3u8",
                 selectedQuality = selected,
                 streamQualityMap = qualities,
             ),
@@ -620,7 +619,7 @@ class PlayerViewModelTest : BaseUnitTest() {
 
     @Test
     fun `raising the adaptive limit lifts the master ceiling at once`() {
-        useKodikStream(selected = "480p")
+        useDreamerscastStream(selected = "480p")
         val vm = createViewModel()
 
         vm.setEvent(PlayerState.Event.AdaptiveQualityLimitBestSelected)
@@ -630,7 +629,7 @@ class PlayerViewModelTest : BaseUnitTest() {
 
     @Test
     fun `raising the limit to a middle step lifts the ceiling only that far`() {
-        useKodikStream(selected = "480p")
+        useDreamerscastStream(selected = "480p")
         val vm = createViewModel()
 
         vm.setEvent(PlayerState.Event.AdaptiveQualityLimitSelected("720p", currentPosMs = 5_000L))
@@ -640,7 +639,7 @@ class PlayerViewModelTest : BaseUnitTest() {
 
     @Test
     fun `raising the limit does nothing after a manual quality choice`() {
-        useKodikStream(selected = "720p")
+        useDreamerscastStream(selected = "720p")
         val vm = createViewModel()
         vm.setEvent(PlayerState.Event.QualitySelected("480p", currentPosMs = 1_000L, auto = false))
 

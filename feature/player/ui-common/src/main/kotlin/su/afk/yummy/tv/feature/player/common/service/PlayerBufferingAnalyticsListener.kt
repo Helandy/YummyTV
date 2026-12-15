@@ -104,12 +104,36 @@ internal class PlayerBufferingAnalyticsListener(
 
     // Медленная загрузка сегмента — главный подозреваемый в остановках: сам загрузчик Media3 о ней
     // молчит. Быстрые загрузки не пишем, чтобы не шуметь.
+    override fun onDownstreamFormatChanged(
+        eventTime: AnalyticsListener.EventTime,
+        mediaLoadData: MediaLoadData,
+    ) {
+        if (currentUriHost() != "play.dreamerscast.com" || mediaLoadData.trackType != C.TRACK_TYPE_VIDEO) return
+        tracker.log(LOG_TAG) {
+            val reason = when (mediaLoadData.trackSelectionReason) {
+                C.SELECTION_REASON_ADAPTIVE -> "adaptive"
+                C.SELECTION_REASON_INITIAL -> "initial"
+                C.SELECTION_REASON_MANUAL -> "manual"
+                else -> "other"
+            }
+            "DreamersCast height=${mediaLoadData.trackFormat?.height} reason=$reason " +
+                "estimateBps=$lastBandwidthBps bufferedMs=${eventTime.totalBufferedDurationMs}"
+        }
+    }
+
     override fun onLoadCompleted(
         eventTime: AnalyticsListener.EventTime,
         loadEventInfo: LoadEventInfo,
         mediaLoadData: MediaLoadData,
     ) {
         if (mediaLoadData.dataType != C.DATA_TYPE_MEDIA) return
+        if (currentUriHost() == "play.dreamerscast.com" && mediaLoadData.trackType == C.TRACK_TYPE_VIDEO) {
+            tracker.log(LOG_TAG) {
+                val ms = loadEventInfo.loadDurationMs.coerceAtLeast(1L)
+                "DreamersCast height=${mediaLoadData.trackFormat?.height} loadMs=$ms " +
+                    "kbps=${loadEventInfo.bytesLoaded * 8 / ms} bufferedMs=${eventTime.totalBufferedDurationMs}"
+            }
+        }
         if (loadEventInfo.loadDurationMs < SLOW_LOAD_MS) return
         tracker.log(LOG_TAG) {
             "load slow ${loadEventInfo.describe()} bytes=${loadEventInfo.bytesLoaded} " +
@@ -223,6 +247,7 @@ internal class PlayerBufferingAnalyticsListener(
     private fun labelOf(host: String?): String =
         when {
             host == null -> "unknown"
+            host == "play.dreamerscast.com" -> "dreamerscast"
             host.isOkCdnHost() -> "okcdn"
             else -> "other"
         }

@@ -10,7 +10,7 @@ import androidx.media3.datasource.FileDataSource
 import androidx.media3.datasource.TransferListener
 
 /**
- * Направляет `data:`-URI (синтетический HLS master) в [dataUriSource], `file:`-URI (локальные
+ * Направляет `data:`-URI (манифесты Collaps) в [dataUriSource], `file:`-URI (локальные
  * внешние субтитры OpenSubtitles) в [fileUriSource], а всё остальное — в [other] (кэш и сеть).
  * Выбор делается при каждом open(), поэтому один экземпляр обслуживает и поток, и субтитры.
  */

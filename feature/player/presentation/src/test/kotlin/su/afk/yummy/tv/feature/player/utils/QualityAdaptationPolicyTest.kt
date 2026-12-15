@@ -6,6 +6,27 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 
 class QualityAdaptationPolicyTest : BaseUnitTest() {
 
+    @Test
+    fun `adaptive playback limits stalled master before watchdog and restores one step at a time`() {
+        val abr = QualityAdaptationPolicy(master = true)
+        val variants = listOf("480p", "720p", "1080p")
+        fun evaluate(label: String, ms: Long, buffer: Long = 0L) = abr.evaluate(label, variants, buffer, ms)
+        abr.syncBuffering(true, 0)
+        assertEquals(QualityAdaptationDecision.Keep, evaluate("1080p", 7999))
+        assertEquals(QualityAdaptationDecision.Switch("720p", true), evaluate("1080p", 8000))
+        abr.onQualityChanged(8000)
+        assertEquals(QualityAdaptationDecision.Switch("480p", true), evaluate("720p", 16000))
+        abr.onQualityChanged(16000)
+        abr.syncBuffering(false, 17000)
+        abr.onBandwidth(30_000_000L)
+        assertEquals(QualityAdaptationDecision.Keep, evaluate("480p", 47000, 30000))
+        assertEquals(QualityAdaptationDecision.Switch("720p", false), evaluate("480p", 56000, 30000))
+        abr.onQualityChanged(56000)
+        abr.onBandwidth(30_000_000L)
+        assertEquals(QualityAdaptationDecision.Keep, evaluate("720p", 57000, 30000))
+        assertEquals(QualityAdaptationDecision.Switch("1080p", false), evaluate("720p", 73000, 30000))
+    }
+
     private val policy = QualityAdaptationPolicy()
     private val levels = listOf("360p", "480p", "720p", "1080p")
 
@@ -73,10 +94,10 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
     fun `slow startup steps down only after the startup timeout`() {
         policy.onStallStarted(0L, startup = true)
 
-        assertEquals(QualityAdaptationDecision.Keep, decide("1080p", now = 14_000L))
+        assertEquals(QualityAdaptationDecision.Keep, decide("1080p", now = 9_999L))
         assertEquals(
             QualityAdaptationDecision.Switch("720p", isDowngrade = true),
-            decide("1080p", now = 15_000L),
+            decide("1080p", now = 10_000L),
         )
     }
 
@@ -121,10 +142,10 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
         policy.onQualityChanged(10_000L)
         policy.onStallStarted(11_000L, afterSeek = true)
 
-        assertEquals(QualityAdaptationDecision.Keep, decide("720p", now = 30_000L))
+        assertEquals(QualityAdaptationDecision.Keep, decide("720p", now = 20_999L))
         assertEquals(
             QualityAdaptationDecision.Switch("480p", isDowngrade = true),
-            decide("720p", now = 36_000L),
+            decide("720p", now = 21_000L),
         )
     }
 
@@ -157,10 +178,10 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
         )
         policy.onQualityChanged(10_000L)
 
-        assertEquals(QualityAdaptationDecision.Keep, decide("720p", now = 30_000L))
+        assertEquals(QualityAdaptationDecision.Keep, decide("720p", now = 19_999L))
         assertEquals(
             QualityAdaptationDecision.Switch("480p", isDowngrade = true),
-            decide("720p", now = 35_000L),
+            decide("720p", now = 20_000L),
         )
     }
 
@@ -228,7 +249,7 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
         policy.onQualityChanged(0L)
         goodNetwork("480p", from = 1_000L, to = 14_000L)
 
-        assertEquals(QualityAdaptationDecision.Keep, decide("480p", now = 14_000L))
+        assertEquals(QualityAdaptationDecision.Keep, decide("480p", now = 9_999L))
 
         goodNetwork("480p", from = 15_000L, to = 25_000L)
         assertEquals(
@@ -371,52 +392,52 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
         )
     }
 
-    private val deviceOnly = QualityAdaptationPolicy(deviceOnly = true)
+    private val masterPolicy = QualityAdaptationPolicy(master = true)
 
     @Test
-    fun `master mode ignores stalls and leaves the network to the player`() {
-        deviceOnly.onStallStarted(1_000L)
-        deviceOnly.onStallStarted(2_000L)
-        deviceOnly.onStallStarted(3_000L)
+    fun `master mode ignores short stalls and leaves the network to the player`() {
+        masterPolicy.onStallStarted(1_000L)
+        masterPolicy.onStallStarted(2_000L)
+        masterPolicy.onStallStarted(3_000L)
 
         assertEquals(
             QualityAdaptationDecision.Keep,
-            deviceOnly.evaluate("1080p", levels, 30_000L, 40_000L),
+            masterPolicy.evaluate("1080p", levels, 30_000L, 9_000L),
         )
     }
 
     @Test
     fun `master mode steps down on dropped frames`() {
-        deviceOnly.onDroppedFrames(40, nowMs = 5_000L)
+        masterPolicy.onDroppedFrames(40, nowMs = 5_000L)
 
         assertEquals(
             QualityAdaptationDecision.Switch("720p", isDowngrade = true),
-            deviceOnly.evaluate("1080p", levels, 30_000L, 6_000L),
+            masterPolicy.evaluate("1080p", levels, 30_000L, 6_000L),
         )
     }
 
     @Test
     fun `master mode keeps the lowered ceiling while the device limit lasts`() {
-        deviceOnly.onDroppedFrames(40, nowMs = 5_000L)
-        deviceOnly.evaluate("1080p", levels, 30_000L, 6_000L)
-        deviceOnly.onQualityChanged(6_000L)
+        masterPolicy.onDroppedFrames(40, nowMs = 5_000L)
+        masterPolicy.evaluate("1080p", levels, 30_000L, 6_000L)
+        masterPolicy.onQualityChanged(6_000L)
 
         assertEquals(
             QualityAdaptationDecision.Keep,
-            deviceOnly.evaluate("720p", levels, 30_000L, 120_000L),
+            masterPolicy.evaluate("720p", levels, 30_000L, 120_000L),
         )
     }
 
     @Test
     fun `master mode returns the ceiling at once after the device limit expires`() {
-        deviceOnly.onDroppedFrames(40, nowMs = 5_000L)
-        deviceOnly.evaluate("1080p", levels, 30_000L, 6_000L)
-        deviceOnly.onQualityChanged(6_000L)
+        masterPolicy.onDroppedFrames(40, nowMs = 5_000L)
+        masterPolicy.evaluate("1080p", levels, 30_000L, 6_000L)
+        masterPolicy.onQualityChanged(6_000L)
 
         // Лимит устройства 3 минуты: без ожидания полосы и буфера потолок возвращается к максимуму.
         assertEquals(
             QualityAdaptationDecision.Switch("1080p", isDowngrade = false),
-            deviceOnly.evaluate("720p", levels, 0L, 190_000L),
+            masterPolicy.evaluate("720p", levels, 0L, 190_000L),
         )
     }
 
@@ -424,7 +445,7 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
     fun `master mode does not climb on its own when nothing lowered the ceiling`() {
         assertEquals(
             QualityAdaptationDecision.Keep,
-            deviceOnly.evaluate("480p", levels, 30_000L, 100_000L),
+            masterPolicy.evaluate("480p", levels, 30_000L, 100_000L),
         )
     }
 

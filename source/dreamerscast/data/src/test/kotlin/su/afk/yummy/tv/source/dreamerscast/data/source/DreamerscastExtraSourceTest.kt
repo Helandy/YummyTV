@@ -68,13 +68,13 @@ class DreamerscastExtraSourceTest : BaseUnitTest() {
     }
 
     @Test
-    fun `stream plays the best quality and carries the map`() = runTest {
+    fun `stream preserves original master and quality map`() = runTest {
         coEvery { repository.getStreams(DreamerscastTarget("618-tensei-goblin", 2)) } returns
             DreamerscastStreams(linkedMapOf("720p" to "https://a/720.m3u8", "1080p" to "https://a/1080.m3u8"), "https://a/master.m3u8")
 
         val result = streamRepository().resolve("source://dreamerscast/618-tensei-goblin/2") as PlayerStreamResolveResult.Stream
 
-        assertEquals("https://a/1080.m3u8", result.url)
+        assertEquals("https://a/master.m3u8", result.url)
         assertEquals(listOf("720p", "1080p"), result.qualities?.keys?.toList())
     }
 

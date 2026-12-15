@@ -29,6 +29,7 @@ import su.afk.yummy.tv.feature.player.utils.activeEpisode
 import su.afk.yummy.tv.feature.player.utils.activeIframeUrl
 import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
+import su.afk.yummy.tv.feature.player.utils.playbackQualities
 import su.afk.yummy.tv.feature.player.utils.qualityHeight
 import su.afk.yummy.tv.feature.player.utils.toMessage
 import su.afk.yummy.tv.feature.player.utils.toText
@@ -107,7 +108,8 @@ internal class PlayerStreamHandler @Inject constructor(
                         ?: result.serverQualities.keys.first()
                     PlayerServers(result.serverQualities, selected)
                 }
-                val qualities = servers?.let { it.streams.getValue(it.selected) } ?: result.qualities
+                val qualities = servers?.let { it.streams.getValue(it.selected) }
+                    ?: playbackQualities(result.url, result.qualities)
                 val selectedQuality = selectedQualityOverride
                     ?.takeIf { quality -> qualities?.containsKey(quality) == true }
                     ?: selectedQuality(qualities, preferredHeightAsync.await())

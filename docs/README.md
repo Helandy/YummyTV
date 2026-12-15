@@ -53,9 +53,7 @@
   User-Agent, Cast.
 - [player-buffering.md](player-buffering.md) — буфер `DefaultLoadControl`, различия Kodik, CVH и
   Alloha, диагностика остановок.
-- [task/all-players-synthetic-master.md](task/all-players-synthetic-master.md) — статус перевода
-  всех
-  плееров на общий HLS master: переведено, можно перевести, нельзя.
+- [task/all-players-synthetic-master.md](task/all-players-synthetic-master.md) — выбор качества и восстановление при зависании.
 - [video-download.md](video-download.md) — офлайн-загрузки: воркер, стратегии, ключи кэша, экспорт.
 - [offline.md](offline.md) — поведение без сети и при нестабильной связи: что работает, что нет, как
   проверять.

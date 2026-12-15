@@ -20,12 +20,8 @@ sealed interface QualityAdaptationDecision {
 class QualityAdaptationPolicy(
     /** Верхняя граница: выше этой высоты не поднимаемся (по умолчанию — до 4K, если сеть и декодер тянут). */
     private val ceilingHeight: Int = DEFAULT_CEILING_HEIGHT,
-    /**
-     * Играет синтетический master: вариант по сети выбирает ABR плеера, а политика держит только потолок
-     * по возможностям устройства. Остановки и оценка полосы потолок не трогают (иначе он держал бы качество
-     * ниже, чем уже готов играть ABR), а после истечения лимита устройства потолок возвращается сразу.
-     */
-    private val deviceOnly: Boolean = false,
+    /** В master сетью управляет ExoPlayer. Ограничиваем высоту только при долгой остановке или дропах. */
+    private val master: Boolean = false,
 ) {
     private val stallTimesMs = ArrayDeque<Long>()
     private val droppedFrames = ArrayDeque<Pair<Long, Int>>()
@@ -64,10 +60,11 @@ class QualityAdaptationPolicy(
      * (сервер не отдаёт нужный кусок) понижает качество так же, как обычная долгая остановка.
      */
     fun onStallStarted(nowMs: Long, startup: Boolean = false, afterSeek: Boolean = false) {
-        if (!startup && !afterSeek) stallTimesMs.addLast(nowMs)
+        if (!master && !startup && !afterSeek) stallTimesMs.addLast(nowMs)
         stallStartedAtMs = nowMs
         stallAfterSeek = afterSeek && !startup
         stallLimitMs = when {
+            master -> LONG_STALL_MS
             startup -> LONG_STARTUP_MS
             // Замена item при смене качества тоже даёт «перемотку»: новому потоку остаётся его
             // пауза на загрузку, а не короткий порог.
@@ -76,6 +73,15 @@ class QualityAdaptationPolicy(
             else -> LONG_STALL_MS
         }
         trim(nowMs)
+    }
+
+    /** Восстанавливает таймер при подключении к уже буферизующемуся плееру и после паузы. */
+    fun syncBuffering(buffering: Boolean, nowMs: Long) {
+        if (!buffering) {
+            onStallEnded()
+        } else if (stallStartedAtMs == null) {
+            onStallStarted(nowMs, startup = true)
+        }
     }
 
     /** Остановка закончилась: воспроизведение возобновилось или остановлено. */
@@ -111,7 +117,7 @@ class QualityAdaptationPolicy(
         // даём время, иначе одна и та же остановка каскадом столкнёт качество на несколько ступеней.
         if (stallStartedAtMs != null) {
             stallStartedAtMs = nowMs
-            stallLimitMs = LONG_AFTER_SWITCH_MS
+            stallLimitMs = if (master) LONG_STALL_MS else LONG_AFTER_SWITCH_MS
             stallAfterSeek = false
         }
     }
@@ -140,7 +146,11 @@ class QualityAdaptationPolicy(
             networkStrikes.remove(currentHeight)
         }
 
-        if (deviceOnly) return evaluateDeviceOnly(currentHeight, levels, nowMs)
+        val longStall = stallStartedAtMs?.let { nowMs - it >= effectiveStallLimitMs(currentHeight) } == true
+        // Пока не было сетевого ограничения, обычные колебания скорости обрабатывает сам ExoPlayer.
+        if (master && !longStall && networkBanUntilMs.isEmpty()) {
+            return evaluateDeviceLimit(currentHeight, levels, nowMs)
+        }
 
         // С какого тика последняя оценка полосы покрывает с запасом хотя бы одну ступень выше.
         val upTarget = upgradeTarget(currentHeight, available, nowMs)
@@ -149,8 +159,7 @@ class QualityAdaptationPolicy(
         val deviceStruggles = droppedFrames.sumOf { it.second } >= DEVICE_DROPPED_FRAMES_LIMIT
         // Одна затянувшаяся остановка — тот же сигнал, что и две короткие: второго захода в
         // буферизацию на очень медленной сети можно не дождаться.
-        val longStall = stallStartedAtMs?.let { nowMs - it >= effectiveStallLimitMs(currentHeight) } == true
-        val networkStruggles = stallTimesMs.size >= NETWORK_STALLS_LIMIT || longStall
+        val networkStruggles = longStall || (!master && stallTimesMs.size >= NETWORK_STALLS_LIMIT)
         if (deviceStruggles || networkStruggles) {
             val lower = levels.filter { it.second < currentHeight }.maxByOrNull { it.second }
                 ?: return QualityAdaptationDecision.Keep
@@ -165,19 +174,23 @@ class QualityAdaptationPolicy(
             return QualityAdaptationDecision.Switch(lower.first, isDowngrade = true)
         }
 
+        if (stallStartedAtMs != null) return QualityAdaptationDecision.Keep
         if (nowMs - lastSwitchAtMs < MIN_SWITCH_INTERVAL_MS) return QualityAdaptationDecision.Keep
         if (stallTimesMs.isNotEmpty() || droppedFrames.isNotEmpty()) return QualityAdaptationDecision.Keep
         if (bufferedAheadMs < UP_MIN_BUFFER_MS) return QualityAdaptationDecision.Keep
         val goodSince = goodBandwidthSinceMs
         val estimateCovers = goodSince != null && nowMs - goodSince >= UP_STABLE_MS
-        val higher = (if (estimateCovers) upTarget else probeTarget(currentHeight, available, bufferedAheadMs, nowMs))
-            ?: return QualityAdaptationDecision.Keep
+        val higher = when {
+            !estimateCovers -> probeTarget(currentHeight, available, bufferedAheadMs, nowMs)
+            master -> eligibleHeights(currentHeight, available, nowMs).minOrNull()
+            else -> upTarget
+        } ?: return QualityAdaptationDecision.Keep
         val label = levels.first { it.second == higher }.first
         return QualityAdaptationDecision.Switch(label, isDowngrade = false)
     }
 
-    /** Режим [deviceOnly]: понижаем только по дропу кадров, возвращаем потолок после истечения лимита устройства. */
-    private fun evaluateDeviceOnly(
+    /** Обычный режим master: понижаем только по дропу кадров, возвращаем потолок после истечения лимита устройства. */
+    private fun evaluateDeviceLimit(
         currentHeight: Int,
         levels: List<Pair<String, Int>>,
         nowMs: Long,
@@ -279,10 +292,10 @@ class QualityAdaptationPolicy(
         const val LONG_SEEK_STALL_HEALTHY_MS = 10_000L
 
         /** Старт воспроизведения дольше этого срока — лучшее качество сети не по силам. */
-        const val LONG_STARTUP_MS = 15_000L
+        const val LONG_STARTUP_MS = 10_000L
 
         /** Сколько ждать новую загрузку после смены качества, прежде чем снова понижать. */
-        const val LONG_AFTER_SWITCH_MS = 25_000L
+        const val LONG_AFTER_SWITCH_MS = 10_000L
 
         /** 30 пропущенных кадров за 10 с (~3 к/с) — декодер или GPU не успевают. */
         const val DEVICE_DROPPED_FRAMES_LIMIT = 30

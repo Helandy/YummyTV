@@ -21,12 +21,13 @@ import su.afk.yummy.tv.feature.player.PlayerState
 @Composable
 fun PlayerStallWatchdogEffect(
     player: Player,
+    recoveryKey: String? = null,
     onEvent: (PlayerState.Event) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
     val scope = rememberCoroutineScope()
 
-    DisposableEffect(player) {
+    DisposableEffect(player, recoveryKey) {
         var watchdog: Job? = null
 
         fun update() {

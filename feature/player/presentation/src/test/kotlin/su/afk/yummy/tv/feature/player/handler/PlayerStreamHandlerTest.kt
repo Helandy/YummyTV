@@ -56,6 +56,23 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
     }
 
     @Test
+    fun `DreamersCast caps the original master and keeps download variants intact`() = runTest {
+        val master = "https://play.dreamerscast.com/hls/id/master.m3u8?token=test"
+        val source = stream("480p", "720p", "1080p").copy(url = master)
+        coEvery { resolvePlayerStream(any()) } returns source
+
+        val result = createHandler().resolve(state("source://dreamerscast/612-test/3"), null) as PlayerStreamResult.Stream
+
+        assertEquals(master, result.url)
+        assertEquals("720p", result.selectedQuality)
+        assertEquals(
+            listOf(480, 720, 1080).map { "$master#yummy-max-height=$it" },
+            result.qualities?.values?.toList(),
+        )
+        assertEquals("https://cdn/720p.m3u8", source.qualities?.get("720p"))
+    }
+
+    @Test
     fun `preferred quality is picked exactly when available`() = runTest {
         coEvery { resolvePlayerStream(any()) } returns stream("360p", "720p", "1080p")
 

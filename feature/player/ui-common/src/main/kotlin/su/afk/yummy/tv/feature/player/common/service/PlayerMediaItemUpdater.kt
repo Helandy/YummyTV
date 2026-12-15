@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.player.common.service
 import androidx.media3.common.Player
 import su.afk.yummy.tv.domain.player.utils.maxVideoHeightOrNull
 import su.afk.yummy.tv.feature.player.common.PlayerMediaItemFactory
-import su.afk.yummy.tv.feature.player.utils.isSyntheticMasterUrl
+import su.afk.yummy.tv.feature.player.utils.isDreamerscastMaster
 
 enum class PlayerAudioTrackPolicy {
     Default,
@@ -36,9 +36,9 @@ data class PlayerMediaItemConfig(
     val subtitleLanguage: String? = null,
     val subtitleLabel: String? = null,
     val silentReconnectEnabled: Boolean = false,
-    /** Потолок высоты для синтетического master (адаптивный режим); `null` — берётся из ссылки. */
+    /** Потолок высоты для исходного master (адаптивный режим); `null` — берётся из ссылки. */
     val videoHeightCap: Int? = null,
-    /** Ручной выбор качества в синтетическом master: играть именно этот вариант. */
+    /** Ручной выбор качества в исходном master: играть именно этот вариант. */
     val videoHeightPinned: Boolean = false,
 )
 
@@ -79,7 +79,7 @@ class PlayerMediaItemUpdater {
             silentReconnectEnabled = config.silentReconnectEnabled,
         )
         player.applyVideoHeightCap(config.videoHeightCap ?: config.url.maxVideoHeightOrNull(), config.videoHeightPinned)
-        applyAdaptiveBitrate(player, adaptive = config.url.isSyntheticMasterUrl())
+        applyAdaptiveBitrate(player, adaptive = config.url.isDreamerscastMaster())
         val resume = config.playbackPositionMs.takeIf { it > 0L } ?: config.resumeFromMs
         val currentUri = player.currentMediaItem?.localConfiguration?.uri?.toString()
         if (currentUri != config.url || playbackKey != config.playbackKey) {
@@ -98,7 +98,7 @@ class PlayerMediaItemUpdater {
     }
 
     /**
-     * Синтетический master отдаёт выбор варианта ExoPlayer: принудительный максимум битрейта (по умолчанию
+     * Адаптивный master отдаёт выбор варианта ExoPlayer: принудительный максимум битрейта (по умолчанию
      * на обычных устройствах) выключаем. Для остальных потоков возвращаем исходное значение плеера.
      */
     private fun applyAdaptiveBitrate(player: Player, adaptive: Boolean) {

@@ -56,7 +56,6 @@ import su.afk.yummy.tv.feature.player.common.PlayerListenerEffect
 import su.afk.yummy.tv.feature.player.common.PlayerMediaItemEffect
 import su.afk.yummy.tv.feature.player.common.PlayerProgressPollingEffect
 import su.afk.yummy.tv.feature.player.common.PlayerQualityAdaptationEffect
-import su.afk.yummy.tv.feature.player.common.PlayerStallWatchdogEffect
 import su.afk.yummy.tv.feature.player.common.PlayerSubtitleOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerTrackOption
 import su.afk.yummy.tv.feature.player.common.PlayerVideoEnhancementOverloadEffect
@@ -117,6 +116,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.presentation.R
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
+import su.afk.yummy.tv.feature.player.common.rememberRenderedQuality
 
 /** Высота горизонтальной ленты серий: карточка 16:9 шириной 150dp, подпись и отступ. */
 private val EPISODES_STRIP_HEIGHT = 128.dp
@@ -150,7 +150,6 @@ internal fun MobileNativePlayer(
             state.showMobileGestureTutorial &&
             !isInPictureInPictureMode
     val pipSession = remember { MobilePlayerPipController.createSession() }
-    val selectedQuality = ui.activeQuality
     val selectedSpeed = state.selectedSpeed
     // Новая серия/стрим начинают со значений из state (позиция возобновления).
     val progress = rememberPlayerPlaybackProgressState(
@@ -388,7 +387,8 @@ internal fun MobileNativePlayer(
         },
     )
 
-    PlayerStallWatchdogEffect(player = player, onEvent = onEvent)
+    val masterUrl = ui.playbackUrl.takeIf { ui.videoHeightCap != null }
+    val renderedQuality = rememberRenderedQuality(player, masterUrl, ui.activeQuality)
     PlayerDecoderCapabilityEffect(player = player, onEvent = onEvent)
 
     PlayerVideoEnhancementOverloadEffect(
@@ -404,7 +404,7 @@ internal fun MobileNativePlayer(
         qualities = ui.qualityLabels,
         activeQuality = ui.activeQuality,
         ceilingHeight = ui.adaptiveCeilingHeight,
-        deviceOnly = ui.videoHeightCap != null,
+        masterUrl = masterUrl,
         onEvent = onEvent,
     )
 
@@ -941,7 +941,7 @@ internal fun MobileNativePlayer(
                     servers = state.servers?.streams?.keys?.toList().orEmpty(),
                     selectedServer = state.servers?.selected,
                     qualities = ui.qualityLabels,
-                    selectedQuality = selectedQuality,
+                    selectedQuality = renderedQuality,
                     adaptiveQuality = ui.adaptiveQuality,
                     adaptiveLimitQuality = ui.adaptiveLimitLabel,
                     adaptiveLimitBest = ui.adaptiveLimitBest,

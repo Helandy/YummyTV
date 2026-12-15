@@ -5,6 +5,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
+import su.afk.yummy.tv.domain.player.utils.maxVideoHeightOrNull
 import su.afk.yummy.tv.feature.player.PlayerSkips
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeItem
@@ -22,8 +23,6 @@ import su.afk.yummy.tv.feature.player.utils.activeIframeUrl
 import su.afk.yummy.tv.feature.player.utils.activeQuality
 import su.afk.yummy.tv.feature.player.utils.activeScreenshotUrl
 import su.afk.yummy.tv.feature.player.utils.activeVideoId
-import su.afk.yummy.tv.feature.player.utils.buildSyntheticHlsMasterUrl
-import su.afk.yummy.tv.feature.player.utils.qualityHeight
 import su.afk.yummy.tv.feature.player.utils.adaptiveLimitLabel
 import su.afk.yummy.tv.feature.player.utils.adaptiveQualityActive
 import su.afk.yummy.tv.feature.player.utils.displayedBalancerIndices
@@ -33,6 +32,7 @@ import su.afk.yummy.tv.feature.player.utils.globalDubbingNames
 import su.afk.yummy.tv.feature.player.utils.globalDubbingSourceNames
 import su.afk.yummy.tv.feature.player.utils.globalDubbingViews
 import su.afk.yummy.tv.feature.player.utils.isBalancerAvailableForEpisode
+import su.afk.yummy.tv.feature.player.utils.isDreamerscastMaster
 import su.afk.yummy.tv.feature.player.utils.isDubbingAvailableForEpisode
 import su.afk.yummy.tv.feature.player.utils.isExtraSourceBalancer
 import su.afk.yummy.tv.feature.player.utils.isFinalAvailableEpisode
@@ -77,12 +77,10 @@ fun PlayerState.State.toPlayerPlaybackUiState(
     }
     val url = streamUrl.orEmpty()
     val qualities = streamQualities(this)
-    // Источник с отдельным HLS-плейлистом на качество: общий master вместо пересоздания потока при каждой
-    // смене качества (адаптивной и ручной). Только по реальной карте качеств источника.
-    val syntheticMaster = streamQualityMap
-        ?.takeIf { !isOfflinePlayback && !isLocalFile }
-        ?.let(::buildSyntheticHlsMasterUrl)
     val activeQuality = activeQuality(this)
+    val selectedUrl = activeQuality?.let(qualities::get) ?: url
+    // Метку высоты читаем отдельно, чтобы смена лимита не меняла ключ MediaItem и не сбрасывала буфер.
+    val playbackMaster = url.takeIf { !isOfflinePlayback && !isLocalFile && it.isDreamerscastMaster() }
     // Имена для показа: без общего префикса «Плеер», как во всех списках и кнопках UI.
     val balancerNames = availableBalancerIndices.map { index ->
         sourceGraph.balancers.getOrNull(index)?.name.orEmpty().removePrefix(playerNamePrefix).withoutPlayerPrefix()
@@ -157,9 +155,9 @@ fun PlayerState.State.toPlayerPlaybackUiState(
         adaptiveCeilingHeight = adaptiveCeilingHeight,
         adaptiveLimitLabel = adaptiveLimitLabel(qualities.keys, adaptiveCeilingHeight),
         adaptiveLimitBest = adaptiveCeilingHeight >= QualityAdaptationPolicy.DEFAULT_CEILING_HEIGHT,
-        playbackUrl = syntheticMaster ?: activeQuality?.let(qualities::get) ?: url,
-        videoHeightCap = activeQuality?.qualityHeight()?.takeIf { syntheticMaster != null },
-        videoHeightPinned = syntheticMaster != null && !adaptiveQualityActive(this),
+        playbackUrl = playbackMaster ?: selectedUrl,
+        videoHeightCap = selectedUrl.maxVideoHeightOrNull()?.takeIf { playbackMaster != null },
+        videoHeightPinned = playbackMaster != null && !adaptiveQualityActive(this),
         errorBalancerLabel = activeBalancerName(this).removePrefix(playerNamePrefix).withoutPlayerPrefix()
             .withExtraSourceName(activeIframeUrl(this))
             .takeIf { it.isNotBlank() && !isOfflinePlayback && !isConnectionError },

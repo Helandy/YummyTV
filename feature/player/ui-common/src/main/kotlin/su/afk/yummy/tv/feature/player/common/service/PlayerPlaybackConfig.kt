@@ -137,7 +137,7 @@ class DefaultPlayerPlaybackConfig @Inject constructor(
                     .createDataSource(),
             )
         } else {
-            // `data:`-URI синтетического master читается из самой ссылки, мимо кэша и сети.
+            // `data:`-URI манифеста Collaps читается из самой ссылки, мимо кэша и сети.
             SchemeRoutingDataSource(
                 dataUriSource = DataSchemeDataSource(),
                 other = CacheDataSource.Factory()

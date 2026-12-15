@@ -68,11 +68,11 @@ import su.afk.yummy.tv.feature.player.utils.activeVideoId
 import su.afk.yummy.tv.feature.player.utils.adaptiveLimitLabel
 import su.afk.yummy.tv.feature.player.utils.adaptiveQualityActive
 import su.afk.yummy.tv.feature.player.utils.artworkSource
-import su.afk.yummy.tv.feature.player.utils.buildSyntheticHlsMasterUrl
 import su.afk.yummy.tv.feature.player.utils.displayedBalancerIndices
 import su.afk.yummy.tv.feature.player.utils.globalDubbingNames
 import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
+import su.afk.yummy.tv.feature.player.utils.isDreamerscastMaster
 import su.afk.yummy.tv.feature.player.utils.isServerTimeout
 import su.afk.yummy.tv.feature.player.utils.lowerQualityLabel
 import su.afk.yummy.tv.feature.player.utils.preferredQualityForLabel
@@ -191,13 +191,13 @@ class PlayerViewModel @AssistedInject internal constructor(
     }
 
     /**
-     * В синтетическом master выбранное качество — только потолок для ABR, поток не пересоздаётся. Пользователь
+     * В адаптивном master выбранное качество — только потолок для ABR, поток не пересоздаётся. Пользователь
      * поднял лимит — поднимаем потолок сразу, а не ждём, пока адаптация сама решит повысить (это десятки секунд).
      */
     private fun raiseMasterCeiling(state: PlayerState.State, ceiling: Int, positionMs: Long) {
         if (!adaptiveQualityActive(state)) return
         val qualities = streamQualities(state)
-        if (state.streamQualityMap == null || buildSyntheticHlsMasterUrl(qualities) == null) return
+        if (!state.streamUrl.isDreamerscastMaster()) return
         val target = adaptiveLimitLabel(qualities.keys, ceiling) ?: return
         if ((target.qualityHeight() ?: 0) > (activeQuality(state)?.qualityHeight() ?: 0)) {
             onEvent(PlayerState.Event.QualitySelected(target, positionMs, auto = true))
@@ -385,7 +385,9 @@ class PlayerViewModel @AssistedInject internal constructor(
             is PlayerState.Event.PlaybackError -> {
                 if (currentState.servers != null && event.isServerTimeout() &&
                     changeServer(null, event.positionMs)
-                ) return
+                ) {
+                    return
+                }
                 if (activeSourceBehavior()?.onPlaybackError(event) == true) return
                 // Тихие ретраи исчерпаны (или offline) — сейчас юзеру показывается окно
                 // «повторить/сменить». Логируем именно здесь, а не на каждую ошибку плеера,
@@ -637,7 +639,9 @@ class PlayerViewModel @AssistedInject internal constructor(
             is PlayerState.Event.ServerSelected -> changeServer(event.server, event.currentPosMs)
 
             is PlayerState.Event.QualitySelected -> {
-                if (event.quality == activeQuality(currentState)) return
+                val pinCurrent = !event.auto && currentState.streamUrl.isDreamerscastMaster() &&
+                    adaptiveQualityActive(currentState)
+                if (!pinCurrent && event.quality == activeQuality(currentState)) return
                 // Ответ на уже отменённую адаптацией ситуацию: пользователь успел выбрать вручную.
                 if (event.auto && !adaptiveQualityActive(currentState)) return
                 analytics.eventQualitySelected(currentState.animeId, event.quality, animeName = currentState.animeTitle)

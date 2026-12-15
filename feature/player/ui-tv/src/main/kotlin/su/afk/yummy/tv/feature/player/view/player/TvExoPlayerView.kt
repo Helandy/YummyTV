@@ -46,7 +46,6 @@ import su.afk.yummy.tv.feature.player.common.PlayerMediaItemEffect
 import su.afk.yummy.tv.feature.player.common.PlayerProgressPollingEffect
 import su.afk.yummy.tv.feature.player.common.PlayerQualityAdaptationEffect
 import su.afk.yummy.tv.feature.player.common.PlayerSpeedOptions
-import su.afk.yummy.tv.feature.player.common.PlayerStallWatchdogEffect
 import su.afk.yummy.tv.feature.player.common.PlayerSubtitleOverlay
 import su.afk.yummy.tv.feature.player.common.PlayerTrackOption
 import su.afk.yummy.tv.feature.player.common.PlayerVideoEnhancementOverloadEffect
@@ -87,6 +86,7 @@ import su.afk.yummy.tv.feature.player.utils.tvPlayerContentScale
 import su.afk.yummy.tv.feature.player.view.TvPlayerRecoveryHint
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
+import su.afk.yummy.tv.feature.player.common.rememberRenderedQuality
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -303,7 +303,8 @@ internal fun TvExoPlayerView(
         onInteraction()
     }
 
-    PlayerStallWatchdogEffect(player = player, onEvent = onPlayerEvent)
+    val masterUrl = playback.playbackUrl.takeIf { playback.videoHeightCap != null }
+    val renderedQuality = rememberRenderedQuality(player, masterUrl, playback.activeQuality)
     PlayerDecoderCapabilityEffect(player = player, onEvent = onPlayerEvent)
 
     PlayerVideoEnhancementOverloadEffect(
@@ -319,7 +320,7 @@ internal fun TvExoPlayerView(
         qualities = playback.qualityLabels,
         activeQuality = playback.activeQuality,
         ceilingHeight = playback.adaptiveCeilingHeight,
-        deviceOnly = playback.videoHeightCap != null,
+        masterUrl = masterUrl,
         onEvent = onPlayerEvent,
     )
 
@@ -550,7 +551,7 @@ internal fun TvExoPlayerView(
             showOpeningOnTimeline = state.showOpeningOnTimeline,
             highlightedSkipKey = skipUi.highlightedSkipKey,
             qualityCount = playback.qualityLabels.size,
-            currentQualityLabel = activeQuality.orEmpty(),
+            currentQualityLabel = renderedQuality.orEmpty(),
             adaptiveQuality = playback.adaptiveQuality,
             showAllohaButton = trackMenu.showAudioChoice,
             onPlayPause = { if (wantsPlay) player.pause() else player.play() },

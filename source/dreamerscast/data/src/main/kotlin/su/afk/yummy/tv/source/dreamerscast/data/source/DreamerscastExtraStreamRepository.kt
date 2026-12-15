@@ -10,8 +10,8 @@ import su.afk.yummy.tv.source.dreamerscast.domain.usecase.ResolveDreamerscastStr
 import javax.inject.Inject
 
 /**
- * Превращает `source://dreamerscast/…` в HLS-поток. Заголовков плееру не нужно. Мастер разобран на варианты: отдаётся карта качеств
- * по возрастанию (лучшее по умолчанию — последнее), иначе мастер играет адаптивно («Авто»).
+ * Превращает `source://dreamerscast/…` в HLS-поток. Заголовков плееру не нужно. Мастер сохраняет отдельную аудиогруппу.
+ * Карта вариантов нужна для меню качества и ограничений высоты.
  */
 internal class DreamerscastExtraStreamRepository @Inject constructor(
     private val resolveStreams: ResolveDreamerscastStreamsUseCase,
@@ -32,6 +32,6 @@ internal class DreamerscastExtraStreamRepository @Inject constructor(
     private fun DreamerscastStreams.toStream(): PlayerStreamResolveResult.Stream {
         if (qualities.isEmpty()) return PlayerStreamResolveResult.Stream(url = masterUrl)
         // Конвенция плеера: карта идёт по возрастанию качества, последнее считается лучшим.
-        return PlayerStreamResolveResult.Stream(url = qualities.values.last(), qualities = LinkedHashMap(qualities))
+        return PlayerStreamResolveResult.Stream(url = masterUrl, qualities = LinkedHashMap(qualities))
     }
 }
