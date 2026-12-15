@@ -8,15 +8,14 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -206,6 +205,7 @@ fun DetailsMobileScreen(
                             onPosterClick = { onEvent(DetailsState.Event.PosterClicked) },
                             onInfoClick = { onEvent(DetailsState.Event.InfoSelected) },
                             onWatchSelected = { onEvent(DetailsState.Event.WatchSelected) },
+                            onWatchLongClick = { onEvent(DetailsState.Event.WatchLongClicked(it)) },
                             onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                             onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                             topExtra = with(LocalDensity.current) { bannerHeightPx.toDp() },
@@ -256,6 +256,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.DESCRIPTION -> {
                             if (details.description.isNotBlank()) {
                                 // Сразу под студиями и жанрами описание стоит плотнее, как одна карточка с ними.
@@ -271,6 +272,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.SCREENSHOTS -> {
                             if (state.screenshots.isNotEmpty()) {
                                 item(key = "screenshots") {
@@ -281,6 +283,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.VIDEO -> {
                             val isTrailersLoading = state.isExtrasLoading && details.trailersCount > 0
                             // Пустой элемент всё равно занял бы шаг ленты и удвоил отступ между соседями.
@@ -298,6 +301,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.RATING -> {
                             val ratingOverview = state.ratingOverview
                             if (ratingOverview != null) {
@@ -315,6 +319,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.UNIVERSE -> {
                             state.details?.takeIf { it.viewingOrder.size > 1 }?.let { details ->
                                 item(key = "universe") {
@@ -327,6 +332,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.SIMILAR -> {
                             // Ближе к «Вселенной» выше и к коллекциям ниже, чем общий шаг ленты.
                             val previous = state.sections.getOrNull(index - 1)
@@ -349,6 +355,7 @@ fun DetailsMobileScreen(
                                 )
                             }
                         }
+
                         DetailsSectionKind.COLLECTIONS -> {
                             if (state.collections.isNotEmpty()) {
                                 item(key = "collections") {
@@ -360,6 +367,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.REVIEWS -> {
                             if (details.reviewsCount > 0) {
                                 item(key = "links") {
@@ -373,6 +381,7 @@ fun DetailsMobileScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.COMMENTS -> {
                             item(key = "comments") {
                                 DetailsCommentsBar(

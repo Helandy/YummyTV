@@ -82,6 +82,7 @@ internal fun DetailsButtonBar(
     libraryList: UserAnimeList?,
     videosState: VideosUiState,
     isWatchLoading: Boolean,
+    showContinueDubbingHint: Boolean,
     watchProgress: DetailsWatchProgressIndex,
     canSubscribe: Boolean,
     restoreFocusRequest: Int,
@@ -92,6 +93,7 @@ internal fun DetailsButtonBar(
     /** Первая кнопка нижнего ряда — вход в бар снизу (из описания, из ленты). */
     lastRowEntryFocusRequester: FocusRequester,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     onSubscriptionsSelected: () -> Unit,
@@ -125,13 +127,15 @@ internal fun DetailsButtonBar(
             status = details.status,
         )
     }
+    val continueEpisode = continueTarget?.video?.episode?.takeIf {
+        it.isNotBlank() && watchRestart == null && !isWatchLoading
+    }
     val watchLabel = when {
         isWatchLoading -> stringResource(R.string.details_loading_episodes)
         videosState is VideosUiState.Empty -> stringResource(R.string.details_watch_not_found)
         watchRestart == DetailsWatchRestart.Restart -> stringResource(R.string.details_watch_restart)
         watchRestart == DetailsWatchRestart.Again -> stringResource(R.string.details_watch_again)
-        continueTarget != null && continueTarget.video.episode.isNotBlank() ->
-            stringResource(R.string.details_continue_episode, continueTarget.video.episode)
+        continueEpisode != null -> stringResource(R.string.details_continue_episode, continueEpisode)
 
         else -> stringResource(R.string.details_watch)
     }
@@ -401,6 +405,13 @@ internal fun DetailsButtonBar(
                                 onClick = {
                                     focusedAction = button.action
                                     button.onClick()
+                                },
+                                onLongClick = continueEpisode?.takeIf { button.action == DetailsButtonAction.WATCH }
+                                    ?.let { episode -> { onWatchLongClick(episode) } },
+                                hint = if (button.action == DetailsButtonAction.WATCH && continueEpisode != null && showContinueDubbingHint) {
+                                    stringResource(R.string.details_continue_dubbing_hint)
+                                } else {
+                                    null
                                 },
                                 iconOnly = button.action == DetailsButtonAction.FAVORITE,
                                 modifier = Modifier

@@ -71,6 +71,7 @@ class DetailsState {
         val notificationPermissionRequested: Boolean = false,
         /** Приглашение включить пуши о новых сериях ещё не показывали и пользователь их не выключал. */
         val episodePushPromptAvailable: Boolean = false,
+        val showContinueDubbingHint: Boolean = false,
         /** Показывать ТВ-подсказку «нажмите вниз — там доп. секции», пока её не закрыли. */
         val showSectionsHint: Boolean = false,
         /** Тур по деталке ещё не пройден и приветственные слайды уже закрыты. */
@@ -122,6 +123,7 @@ class DetailsState {
 
         /** Пользователь выбрал запуск просмотра. */
         data object WatchSelected : Event
+        data class WatchLongClicked(val episode: String) : Event
 
         /** Пользователь выбрал связанное аниме с указанным идентификатором. */
         data class AnimeSelected(val seriesId: Int) : Event

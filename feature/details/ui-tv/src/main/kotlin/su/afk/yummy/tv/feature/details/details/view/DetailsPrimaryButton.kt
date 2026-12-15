@@ -3,11 +3,13 @@ package su.afk.yummy.tv.feature.details.details.view
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.seasonal.seasonalButtonDecor
 import su.afk.yummy.tv.feature.details.details.model.ButtonData
@@ -30,6 +33,8 @@ internal fun DetailsPrimaryButton(
     focusedScale: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    hint: String? = null,
     iconOnly: Boolean = false,
 ) {
     // Неактивную кнопку приглушаем цветами, а не Modifier.alpha: слой с alpha < 1 рисуется в буфер
@@ -66,6 +71,7 @@ internal fun DetailsPrimaryButton(
             .fillMaxHeight()
             .tvFocusableClick(
                 onClick = { if (button.enabled) onClick() },
+                onLongClick = onLongClick,
                 shape = PrimaryButtonShape,
                 focusedScale = focusedScale,
                 // На акцентной заливке рамка цвета акцента не видна.
@@ -85,14 +91,25 @@ internal fun DetailsPrimaryButton(
             modifier = Modifier.size(if (isFilled || iconOnly) 26.dp else 22.dp),
         )
         if (!iconOnly) {
-            Text(
-                text = button.label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (isFilled) FontWeight.Bold else FontWeight.SemiBold,
-                color = content,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = button.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = if (isFilled) FontWeight.Bold else FontWeight.SemiBold,
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (hint != null) {
+                    Text(
+                        text = hint,
+                        style = MaterialTheme.typography.labelSmall,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 12.sp),
+                        color = content.copy(alpha = 0.8f),
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.feature.details.details
 
-import su.afk.yummy.tv.core.preferences.settings.SourceStarsSettingsStore
-import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
+import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -9,9 +8,13 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -27,12 +30,13 @@ import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
+import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
-import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.SourceStarsSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
 import su.afk.yummy.tv.domain.account.model.AccountSession
@@ -51,21 +55,21 @@ import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.animeDetails
 import su.afk.yummy.tv.feature.details.details.DetailsState.Event
 import su.afk.yummy.tv.feature.details.details.handler.DetailsExtrasHandler
-import su.afk.yummy.tv.feature.details.details.model.DetailsCollections
 import su.afk.yummy.tv.feature.details.details.handler.DetailsLibraryHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsLibraryMutationResult
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayerNavigationHandler
-import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
 import su.afk.yummy.tv.feature.details.details.handler.DetailsScreenDataHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsSubscriptionHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsVideoHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsVideosResult
 import su.afk.yummy.tv.feature.details.details.handler.DetailsWatchTarget
-import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
+import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
+import su.afk.yummy.tv.feature.details.details.model.DetailsCollections
 import su.afk.yummy.tv.feature.details.details.model.DetailsRatingOverview
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
+import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 
 class DetailsViewModelTest : BaseUnitTest() {
@@ -84,6 +88,7 @@ class DetailsViewModelTest : BaseUnitTest() {
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore = mockk(relaxed = true) {
         every { notificationPermissionRequested } returns permissionRequested
         every { episodePushPromptShown } returns this@DetailsViewModelTest.episodePushPromptShown
+        every { continueDubbingHintDismissed } returns MutableStateFlow(false)
         every { detailsSectionsHintDismissed } returns sectionsHintDismissed
         every { onboardingToursSeen } returns this@DetailsViewModelTest.onboardingToursSeen
     }
@@ -159,6 +164,14 @@ class DetailsViewModelTest : BaseUnitTest() {
         every { bloggerVideosNavigator.anime(any()) } returns navKey
     }
 
+    private val viewModels = mutableListOf<DetailsViewModel>()
+
+    // Завершаем фоновые подписки до сброса Dispatchers.Main в BaseUnitTest.
+    @After
+    fun stopViewModels() = runBlocking {
+        viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() }
+    }
+
     private fun createViewModel(fromRandom: Boolean = false) = DetailsViewModel(
         animeId = ANIME_ID,
         fromRandom = fromRandom,
@@ -184,7 +197,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         analytics = DetailsAnalytics(tracker),
         appLifecycleSettingsStore = appLifecycleSettingsStore,
         episodePushSettingsStore = episodePushSettingsStore,
-    )
+    ).also { viewModels.add(it) }
 
     private fun videosResult(
         vararg subscriptions: SubscriptionOption,
@@ -501,6 +514,23 @@ class DetailsViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `holding continue opens dubbing for the displayed episode without navigating`() {
+        val vm = createViewModel()
+
+        assertTrue(vm.currentState.showContinueDubbingHint)
+        vm.setEvent(Event.WatchLongClicked("missing"))
+        assertTrue(vm.currentState.showContinueDubbingHint)
+        vm.setEvent(Event.WatchLongClicked(video.episode))
+        assertFalse(vm.currentState.showContinueDubbingHint)
+        coVerify(exactly = 1) { appLifecycleSettingsStore.dismissContinueDubbingHint() }
+
+        val picker = requireNotNull(vm.currentState.pendingDubbingSelection)
+        assertEquals(video.episode, picker.episode)
+        assertTrue(picker.openedByLongPress)
+        verify(exactly = 0) { nav.navigate(any()) }
+    }
+
+    @Test
     fun `watch without a saved target asks for dubbing instead of opening the player`() {
         every { videoHandler.resolveWatchTarget(any(), any(), any()) } returns DetailsWatchTarget.Initial(video)
         val vm = createViewModel()
@@ -671,6 +701,13 @@ class DetailsViewModelTest : BaseUnitTest() {
         episodePushPromptShown.value = false
         episodePushEnabled.value = false
         assertFalse(vm.currentState.episodePushPromptAvailable)
+    }
+
+    @Test
+    fun `continue hint stays hidden when the picker was previously opened by holding continue`() {
+        every { appLifecycleSettingsStore.continueDubbingHintDismissed } returns MutableStateFlow(true)
+
+        assertFalse(createViewModel().currentState.showContinueDubbingHint)
     }
 
     @Test

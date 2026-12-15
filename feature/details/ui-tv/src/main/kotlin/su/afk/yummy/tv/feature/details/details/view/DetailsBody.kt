@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material3.MaterialTheme
@@ -76,6 +73,7 @@ internal fun DetailsBody(
     restoreButtonFocusRequest: Int,
     onEvent: (DetailsState.Event) -> Unit,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     onSubscriptionsSelected: () -> Unit,
@@ -176,6 +174,7 @@ internal fun DetailsBody(
                 Lifecycle.Event.ON_PAUSE -> {
                     restoreTarget = lastFocusTarget
                 }
+
                 Lifecycle.Event.ON_RESUME -> restoreTarget?.let { key ->
                     scope.launch {
                         requestFocusUntilTimeout(requesterFor(key))
@@ -184,6 +183,7 @@ internal fun DetailsBody(
                         isRestoringFocus = false
                     }
                 }
+
                 else -> Unit
             }
         }
@@ -330,6 +330,7 @@ internal fun DetailsBody(
                         userRating = userRating,
                         videosState = videosState,
                         isWatchLoading = isWatchLoading,
+                        showContinueDubbingHint = state.showContinueDubbingHint,
                         watchProgress = watchProgress,
                         canSubscribe = canSubscribe,
                         restoreButtonFocusRequest = restoreButtonFocusRequest,
@@ -339,6 +340,7 @@ internal fun DetailsBody(
                         showSectionsHint = state.showSectionsHint,
                         onSectionsHintDismissed = { onEvent(DetailsState.Event.SectionsHintDismissed) },
                         onWatchSelected = onWatchSelected,
+                        onWatchLongClick = onWatchLongClick,
                         onLibraryToggle = onLibraryToggle,
                         onFavoriteToggle = onFavoriteToggle,
                         onSubscriptionsSelected = onSubscriptionsSelected,
@@ -388,6 +390,7 @@ internal fun DetailsBody(
                                 itemFocusModifier = rowItemFocus(section.focusKey),
                             )
                         }
+
                         DetailsSectionKind.VIDEO -> item(key = "video") {
                             DetailsVideoSection(
                                 trailers = state.trailers,
@@ -399,14 +402,18 @@ internal fun DetailsBody(
                                 itemFocusModifier = rowItemFocus(section.focusKey),
                             )
                         }
+
                         DetailsSectionKind.RATING -> item(key = "rating") {
                             DetailsRatingOverviewSection(
                                 overview = ratingOverview,
                                 userRating = userRating,
                                 onClick = onRatingScreenSelected,
-                                modifier = neighbors.sectionFocus(section.focusKey).tvWholeItemBringIntoView(),
+                                modifier = neighbors
+                                    .sectionFocus(section.focusKey)
+                                    .tvWholeItemBringIntoView(),
                             )
                         }
+
                         DetailsSectionKind.UNIVERSE -> item(key = "universe") {
                             DetailsUniverseRow(
                                 items = details.viewingOrder,
@@ -417,14 +424,18 @@ internal fun DetailsBody(
                                 itemFocusModifier = rowItemFocus(section.focusKey),
                             )
                         }
+
                         DetailsSectionKind.SIMILAR -> item(key = "similar") {
                             DetailsLinkRow(
                                 label = stringResource(R.string.details_mobile_recommended_title),
                                 icon = Icons.Filled.AutoAwesome,
                                 onClick = onSimilarSelected,
-                                modifier = neighbors.sectionFocus(section.focusKey).tvWholeItemBringIntoView(),
+                                modifier = neighbors
+                                    .sectionFocus(section.focusKey)
+                                    .tvWholeItemBringIntoView(),
                             )
                         }
+
                         DetailsSectionKind.COLLECTIONS -> item(key = "collections") {
                             DetailsCollectionsRow(
                                 collections = state.collections,
@@ -434,21 +445,27 @@ internal fun DetailsBody(
                                 itemFocusModifier = rowItemFocus(section.focusKey),
                             )
                         }
+
                         DetailsSectionKind.REVIEWS -> item(key = "reviews") {
                             DetailsLinkRow(
                                 label = stringResource(R.string.details_reviews),
                                 icon = Icons.Filled.RateReview,
                                 badge = details.reviewsCount.toCompactCount(),
                                 onClick = onReviewsSelected,
-                                modifier = neighbors.sectionFocus(section.focusKey).tvWholeItemBringIntoView(),
+                                modifier = neighbors
+                                    .sectionFocus(section.focusKey)
+                                    .tvWholeItemBringIntoView(),
                             )
                         }
+
                         DetailsSectionKind.COMMENTS -> item(key = "comments") {
                             DetailsCommentsRow(
                                 commentsBadge = details.commentsCount.takeIf { it > 0 }?.toCompactCount(),
                                 onCommentsClick = onCommentsSelected,
                                 onSearchClick = { onEvent(DetailsState.Event.NewSearchSelected) },
-                                modifier = neighbors.sectionFocus(section.focusKey).tvWholeItemBringIntoView(),
+                                modifier = neighbors
+                                    .sectionFocus(section.focusKey)
+                                    .tvWholeItemBringIntoView(),
                             )
                         }
                     }

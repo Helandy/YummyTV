@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.details
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -18,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import su.afk.yummy.tv.core.designsystem.error.asString
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.details.model.DetailsScreenState
@@ -25,11 +25,11 @@ import su.afk.yummy.tv.feature.details.details.view.DetailsBody
 import su.afk.yummy.tv.feature.details.details.view.DetailsMinimalBody
 import su.afk.yummy.tv.feature.details.details.view.DetailsTvSkeleton
 import su.afk.yummy.tv.feature.details.details.view.LibraryListPickerOverlay
+import su.afk.yummy.tv.feature.details.details.view.OtherTitlesDialog
 import su.afk.yummy.tv.feature.details.details.view.SubscriptionsPickerOverlay
 import su.afk.yummy.tv.feature.details.view.common.BalancerPickerOverlay
 import su.afk.yummy.tv.feature.details.view.common.DetailsError
 import su.afk.yummy.tv.feature.details.view.common.DubbingPickerOverlay
-import su.afk.yummy.tv.feature.details.details.view.OtherTitlesDialog
 import java.io.IOException
 
 @Preview(
@@ -76,7 +76,7 @@ fun DetailsTvScreen(
     effect: Flow<DetailsState.Effect>,
     onEvent: (DetailsState.Event) -> Unit,
 
-) {
+    ) {
     var restoreButtonFocusRequest by remember { mutableIntStateOf(0) }
     fun restoreButtonFocus() {
         restoreButtonFocusRequest += 1
@@ -137,6 +137,7 @@ fun DetailsTvScreen(
                             restoreButtonFocusRequest = restoreButtonFocusRequest,
                             onEvent = onEvent,
                             onWatchSelected = { onEvent(DetailsState.Event.WatchSelected) },
+                            onWatchLongClick = { onEvent(DetailsState.Event.WatchLongClicked(it)) },
                             onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                             onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                             onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsSelected) },
@@ -173,6 +174,7 @@ fun DetailsTvScreen(
                             restoreButtonFocusRequest = restoreButtonFocusRequest,
                             onEvent = onEvent,
                             onWatchSelected = { onEvent(DetailsState.Event.WatchSelected) },
+                            onWatchLongClick = { onEvent(DetailsState.Event.WatchLongClicked(it)) },
                             onLibraryToggle = { onEvent(DetailsState.Event.LibraryToggled) },
                             onFavoriteToggle = { onEvent(DetailsState.Event.FavoriteToggled) },
                             onSubscriptionsSelected = { onEvent(DetailsState.Event.SubscriptionsSelected) },

@@ -8,4 +8,5 @@ data class DubbingPickerState(
     val episode: String,
     val options: ImmutableList<DubbingOption>,
     val episodeTitle: String? = null,
+    val openedByLongPress: Boolean = false,
 )

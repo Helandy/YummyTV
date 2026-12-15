@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +48,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.shape.RoundedCornerShape
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.UserRatingChip
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
@@ -72,6 +72,7 @@ internal fun DetailsHero(
     userRating: Int?,
     videosState: VideosUiState,
     isWatchLoading: Boolean,
+    showContinueDubbingHint: Boolean,
     watchProgress: DetailsWatchProgressIndex,
     canSubscribe: Boolean,
     restoreButtonFocusRequest: Int,
@@ -80,6 +81,7 @@ internal fun DetailsHero(
     showSectionsHint: Boolean,
     onSectionsHintDismissed: () -> Unit,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     onSubscriptionsSelected: () -> Unit,
@@ -285,6 +287,7 @@ internal fun DetailsHero(
                         libraryList = libraryList,
                         videosState = videosState,
                         isWatchLoading = isWatchLoading,
+                        showContinueDubbingHint = showContinueDubbingHint,
                         watchProgress = watchProgress,
                         canSubscribe = canSubscribe,
                         restoreFocusRequest = restoreButtonFocusRequest,
@@ -294,6 +297,7 @@ internal fun DetailsHero(
                         bottomFocusRequester = chipsEntryFocusRequester,
                         lastRowEntryFocusRequester = barLastRowFocusRequester,
                         onWatchSelected = onWatchSelected,
+                        onWatchLongClick = onWatchLongClick,
                         onLibraryToggle = onLibraryToggle,
                         onFavoriteToggle = onFavoriteToggle,
                         onSubscriptionsSelected = onSubscriptionsSelected,

@@ -147,6 +147,9 @@ class DetailsViewModel @AssistedInject internal constructor(
         ) { shown, enabled -> !shown && enabled }
             .onEach { available -> setState { copy(episodePushPromptAvailable = available) } }
             .launchIn(viewModelScope)
+        appLifecycleSettingsStore.continueDubbingHintDismissed
+            .onEach { dismissed -> setState { copy(showContinueDubbingHint = !dismissed) } }
+            .launchIn(viewModelScope)
         appLifecycleSettingsStore.detailsSectionsHintDismissed
             .onEach { dismissed -> setState { copy(showSectionsHint = !dismissed) } }
             .launchIn(viewModelScope)
@@ -259,6 +262,13 @@ class DetailsViewModel @AssistedInject internal constructor(
             DetailsState.Event.RetrySelected -> {
                 analytics.eventDetailsRetry(animeId, animeName = currentState.details?.title)
                 load()
+            }
+
+            is DetailsState.Event.WatchLongClicked -> {
+                val videos = (currentState.videosState as? VideosUiState.Content)?.videos
+                videos?.firstOrNull { it.episode == event.episode }?.let {
+                    showDubbingPicker(it, openedByLongPress = true)
+                }
             }
 
             DetailsState.Event.WatchSelected -> {
@@ -897,7 +907,7 @@ class DetailsViewModel @AssistedInject internal constructor(
         }
     }
 
-    private fun showDubbingPicker(video: AnimeVideo) {
+    private fun showDubbingPicker(video: AnimeVideo, openedByLongPress: Boolean = false) {
         val allVideos = (currentState.videosState as? VideosUiState.Content)?.videos ?: return
         val episode = video.episode
         val options = allVideos.episodeDubbingItems(episode).mapNotNull { item ->
@@ -912,11 +922,16 @@ class DetailsViewModel @AssistedInject internal constructor(
         }
         setState {
             copy(
+                showContinueDubbingHint = showContinueDubbingHint && !openedByLongPress,
                 pendingDubbingSelection = DubbingPickerState(
+                    openedByLongPress = openedByLongPress,
                     episode = episode,
                     options = options.toImmutableList(),
                 ).withStars(starredDubbings),
             )
+        }
+        if (openedByLongPress) {
+            viewModelScope.launch { appLifecycleSettingsStore.dismissContinueDubbingHint() }
         }
     }
 

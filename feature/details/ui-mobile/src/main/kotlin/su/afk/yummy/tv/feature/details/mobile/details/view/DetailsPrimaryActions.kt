@@ -1,8 +1,10 @@
 package su.afk.yummy.tv.feature.details.mobile.details.view
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,12 +14,13 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -25,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.input.popOnSelect
@@ -37,7 +41,7 @@ import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.mobile.details.utils.MOBILE_DETAILS_WATCH_TARGET
 import su.afk.yummy.tv.feature.details.mobile.details.utils.libraryLabel
-import su.afk.yummy.tv.feature.details.mobile.details.utils.watchLabel
+import su.afk.yummy.tv.feature.details.mobile.details.utils.watchAction
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
@@ -48,33 +52,59 @@ internal fun DetailsPrimaryActions(
     state: DetailsState.State,
     details: AnimeDetails,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val watchLabel = state.watchLabel(details)
+    val (watchLabel, episode) = state.watchAction(details)
+    val showHint = episode != null && state.showContinueDubbingHint
     Column(
         modifier = modifier.fillMaxWidth(),
         // Между «Смотреть» и рядом «В список»/«Любимое»: 8dp выглядело слитно (issue #69).
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Button(
-            onClick = onWatchSelected,
-            enabled = !state.isWatchDataLoading,
+        val enabled = !state.isWatchDataLoading
+        val colors = ButtonDefaults.buttonColors()
+        Surface(
+            shape = ButtonDefaults.shape,
+            color = if (enabled) colors.containerColor else colors.disabledContainerColor,
+            contentColor = if (enabled) colors.contentColor else colors.disabledContentColor,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(if (showHint) 60.dp else 50.dp)
                 .seasonalButtonDecor()
-                .testTag("watch_button")
                 .onboardingTarget(MOBILE_DETAILS_WATCH_TARGET),
         ) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = watchLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                modifier = Modifier
+                    .testTag("watch_button")
+                    .combinedClickable(
+                        enabled = enabled,
+                        role = Role.Button,
+                        onClick = onWatchSelected,
+                        onLongClick = episode?.let { { onWatchLongClick(it) } },
+                    ),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = watchLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (showHint) {
+                        Text(
+                            text = stringResource(R.string.details_continue_dubbing_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+            }
         }
         val libraryStatusColor = state.libraryList?.takeIf { state.isInLibrary }?.statusColor()
         ButtonGroup(

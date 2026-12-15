@@ -42,6 +42,9 @@ interface AppLifecycleSettingsStore {
     /** Закрыл ли пользователь подсказку «листайте вниз — там доп. секции» на ТВ-деталях. */
     val detailsSectionsHintDismissed: Flow<Boolean>
 
+    /** Открывал ли пользователь выбор озвучки удержанием «Продолжить». */
+    val continueDubbingHintDismissed: Flow<Boolean>
+
     /** Идентификаторы уже пройденных спотлайт-туров онбординга. */
     val onboardingToursSeen: Flow<Set<String>>
 
@@ -72,6 +75,8 @@ interface AppLifecycleSettingsStore {
 
     /** Помечает подсказку про секции на ТВ-деталях как закрытую навсегда. */
     suspend fun dismissDetailsSectionsHint()
+
+    suspend fun dismissContinueDubbingHint()
 
     /** Помечает тур [tourId] как пройденный. */
     suspend fun markOnboardingTourSeen(tourId: String)

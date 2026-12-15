@@ -33,6 +33,7 @@
     <string name="details_watch_not_found">Видео не найдено</string>
     <string name="details_loading_episodes">Загружаем серии…</string>
     <string name="details_continue_episode">Продолжить · Серия %1$s</string>
+    <string name="details_continue_dubbing_hint">Для выбора озвучки зажмите кнопку</string>
     <string name="details_mobile_add_library">В список</string>
     <string name="details_add_favorite">Любимое</string>
         <string name="details_mobile_sections">Разделы</string>

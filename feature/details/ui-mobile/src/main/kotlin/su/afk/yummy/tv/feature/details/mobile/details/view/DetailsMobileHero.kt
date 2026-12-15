@@ -61,6 +61,7 @@ internal fun DetailsMobileHero(
     onPosterClick: () -> Unit,
     onInfoClick: () -> Unit,
     onWatchSelected: () -> Unit,
+    onWatchLongClick: (String) -> Unit,
     onLibraryToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
     /** Высота плашки поверх шапки: контент сдвигается вниз, фон остаётся под статус-баром. */
@@ -244,6 +245,7 @@ internal fun DetailsMobileHero(
                 state = state,
                 details = details,
                 onWatchSelected = onWatchSelected,
+                onWatchLongClick = onWatchLongClick,
                 onLibraryToggle = onLibraryToggle,
                 onFavoriteToggle = onFavoriteToggle,
                 // Нижний зазор до «Серии/Подписки» — только 24dp общего spacedBy списка (было 12+24=36dp).

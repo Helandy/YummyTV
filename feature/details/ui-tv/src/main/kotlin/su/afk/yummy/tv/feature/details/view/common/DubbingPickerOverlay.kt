@@ -1,13 +1,10 @@
 package su.afk.yummy.tv.feature.details.view.common
 
-import androidx.compose.foundation.lazy.rememberLazyListState
-import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
-import su.afk.yummy.tv.core.designsystem.components.TvSourceStarButton
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -24,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
@@ -51,7 +49,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -62,7 +59,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import su.afk.yummy.tv.core.designsystem.components.LogoBadge
+import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
+import su.afk.yummy.tv.core.designsystem.components.TvSourceStarButton
+import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
@@ -71,7 +72,6 @@ import su.afk.yummy.tv.feature.details.details.model.DubbingOption
 import su.afk.yummy.tv.feature.details.details.model.DubbingPickerState
 import su.afk.yummy.tv.feature.details.presentation.R
 import su.afk.yummy.tv.feature.details.utils.formatCompactCount
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -81,7 +81,6 @@ internal fun DubbingPickerOverlay(
     onStarToggled: (DubbingOption) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val focusManager = LocalFocusManager.current
     val firstFocusRequester = remember { FocusRequester() }
     var focusedOptionIndex by remember(selection.options) { mutableIntStateOf(0) }
     val listState = rememberLazyListState()
@@ -89,7 +88,6 @@ internal fun DubbingPickerOverlay(
 
     LaunchedEffect(selection.options) {
         if (selection.options.isNotEmpty()) {
-            focusManager.clearFocus(force = true)
             requestFocusUntilTimeout(firstFocusRequester)
         }
     }
@@ -99,10 +97,12 @@ internal fun DubbingPickerOverlay(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
-            modifier = Modifier.tvBackKeyForwarding()
+            modifier = Modifier
+                .tvBackKeyForwarding()
                 // диалог — отдельное окно: теги как resource-id для сценариев профиля включаем в нём заново
                 .semantics { testTagsAsResourceId = true }
                 .fillMaxSize()
+                .then(if (selection.openedByLongPress) Modifier.consumeLongPressRelease() else Modifier)
                 .background(Color.Black.copy(alpha = 0.82f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },

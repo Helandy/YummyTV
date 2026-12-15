@@ -13,6 +13,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.betaUpda
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.boostyPromptDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.communityPromptDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.communityPromptFirstUseTimeMsKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.continueDubbingHintDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.detailsSectionsHintDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.episodePushPromptShownKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.lastSeenAnnouncementIdKey
@@ -77,6 +78,9 @@ internal class DataStoreAppLifecycleSettingsStore @Inject constructor(
     override val previewChannelPromptAnswered: Flow<Boolean> =
         store.boolean(previewChannelPromptAnsweredKey, false)
 
+    override val continueDubbingHintDismissed: Flow<Boolean> =
+        store.boolean(continueDubbingHintDismissedKey, false)
+
     override val detailsSectionsHintDismissed: Flow<Boolean> =
         store.boolean(detailsSectionsHintDismissedKey, false)
 
@@ -133,6 +137,9 @@ internal class DataStoreAppLifecycleSettingsStore @Inject constructor(
 
     override suspend fun markPreviewChannelPromptAnswered() =
         store.setBoolean(previewChannelPromptAnsweredKey, true)
+
+    override suspend fun dismissContinueDubbingHint() =
+        store.setBoolean(continueDubbingHintDismissedKey, true)
 
     override suspend fun dismissDetailsSectionsHint() =
         store.setBoolean(detailsSectionsHintDismissedKey, true)
