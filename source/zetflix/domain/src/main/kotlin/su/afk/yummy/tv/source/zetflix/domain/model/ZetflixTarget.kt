@@ -14,5 +14,5 @@ data class ZetflixTarget(
     val season: Int,
     val episode: String,
     val dubbing: String,
-    val catalogUrl: String = "https://zet-flix.online/serials/",
+    val catalogUrl: String,
 )

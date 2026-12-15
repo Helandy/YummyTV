@@ -5,7 +5,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixTarget
-import java.net.URI
 
 private val quality = Regex("""\[(\d{3,4})p]([^,\s]+)""")
 private val playerFile = Regex("""\bfile\s*:\s*(\[.*])\s*,?\s*$""", RegexOption.MULTILINE)
@@ -28,9 +27,6 @@ internal fun parseZetflixPlaylist(script: String, target: ZetflixTarget): Linked
         val (height, url) = match.destructured
         height.toInt() to url
     }
-        .filter { (_, url) -> runCatching {
-            val uri = URI(url)
-            uri.scheme == "https" && uri.host == "prosto.hdvideobox.me" && uri.userInfo == null && uri.port == -1
-        }.getOrDefault(false) }
+        .filter { (_, url) -> publicHttps(url)?.path?.endsWith(".mp4", true) == true }
         .sortedBy { it.first }.associateTo(linkedMapOf()) { (height, url) -> "${height}p" to url }
 }

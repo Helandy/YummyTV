@@ -2,8 +2,8 @@ package su.afk.yummy.tv.source.zetflix.data
 
 import androidx.media3.common.MediaItem
 import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.test.platform.app.InstrumentationRegistry
@@ -27,9 +27,12 @@ class ZetflixDeviceTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val browser = ZetflixBrowser(context)
         val host = checkNotNull(browser.resolveMirror("https://zet-flix.online/serials/"))
-        val stream = checkNotNull(browser.load(
-            "$host/iplayer/videodb.php?kp=$kp", true,
-        ) { null }) { "No HLS playlist" }
+        val stream = checkNotNull(
+            browser.load(
+                "$host/iplayer/videodb.php?kp=$kp",
+                true,
+            ) { null },
+        ) { "No HLS playlist" }
         verifyPlayback(stream)
     }
 
@@ -72,11 +75,12 @@ class ZetflixDeviceTest {
         val kp = InstrumentationRegistry.getArguments().getString("zetflixSeasonKp")?.toLongOrNull()
         assumeTrue(kp != null)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val target = ZetflixTarget("kp", kp.toString(), 1, "1", "Wakanim")
+        val target = ZetflixTarget("kp", kp.toString(), 1, "1", "Wakanim", "https://zet-flix.online/serials/")
         val browser = ZetflixBrowser(context)
         val host = checkNotNull(browser.resolveMirror(target.catalogUrl))
         val stream = browser.load(
-            "$host/iplayer/videodb.php?kp=$kp&season=1", false,
+            "$host/iplayer/videodb.php?kp=$kp&season=1",
+            false,
         ) { script ->
             val qualities = parseZetflixPlaylist(script, target)
             qualities.values.lastOrNull()?.let { ZetflixStreams(it, emptyMap(), qualities) }

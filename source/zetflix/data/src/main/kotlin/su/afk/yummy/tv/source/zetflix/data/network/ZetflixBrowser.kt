@@ -2,7 +2,7 @@ package su.afk.yummy.tv.source.zetflix.data.network
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.net.Uri
+import android.graphics.Bitmap
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -17,6 +17,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONTokener
+import su.afk.yummy.tv.source.zetflix.data.utils.hasPublicAddress
+import su.afk.yummy.tv.source.zetflix.data.utils.mirrorOrigin
+import su.afk.yummy.tv.source.zetflix.data.utils.publicHttps
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreams
 import java.io.ByteArrayInputStream
 import javax.inject.Inject
@@ -28,7 +31,8 @@ internal class ZetflixBrowser @Inject constructor(
 
     // Забираем адрес из редиректа каталога, не загружая страницу со скриптами и рекламой.
     suspend fun resolveMirror(catalogUrl: String): String? = session.withLock {
-        if (catalogUrl != "https://zet-flix.online/serials/") return@withLock null
+        val catalog = publicHttps(catalogUrl) ?: return@withLock null
+        if (!withContext(Dispatchers.IO) { catalog.hasPublicAddress() }) return@withLock null
         withContext(Dispatchers.Main.immediate) {
             val result = CompletableDeferred<String?>()
             val browser = WebView(context)
@@ -37,12 +41,12 @@ internal class ZetflixBrowser @Inject constructor(
                 browser.settings.allowFileAccess = false
                 browser.webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        if (request.isForMainFrame) result.complete(mirrorOrigin(request.url))
+                        if (request.isForMainFrame) result.complete(mirrorOrigin(request.url.toString(), catalog.host))
                         return true
                     }
 
                     override fun onPageFinished(view: WebView, url: String) {
-                        result.complete(mirrorOrigin(Uri.parse(url)))
+                        result.complete(mirrorOrigin(url, catalog.host))
                     }
                 }
                 browser.loadUrl(catalogUrl, mapOf("Referer" to "https://www.google.com/"))
@@ -52,13 +56,9 @@ internal class ZetflixBrowser @Inject constructor(
                 browser.webViewClient = WebViewClient()
                 browser.destroy()
             }
+        }.takeIf { address ->
+            address != null && withContext(Dispatchers.IO) { publicHttps(address)?.hasPublicAddress() == true }
         }
-    }
-
-    private fun mirrorOrigin(uri: Uri): String? {
-        val host = uri.host ?: return null
-        if (uri.scheme != "https" || uri.userInfo != null || uri.port !in listOf(-1, 443)) return null
-        return "https://$host".takeIf { host.matches(Regex("[a-zA-Z0-9-]+[.]zet-flix[.]online")) }
     }
 
     // WebView работает только до появления плейлиста. Видео воспроизводит штатный плеер.
@@ -68,6 +68,7 @@ internal class ZetflixBrowser @Inject constructor(
     @SuppressLint("SetJavaScriptEnabled")
     private suspend fun loadPage(url: String, movie: Boolean, parse: suspend (String) -> ZetflixStreams?): ZetflixStreams? =
         withContext(Dispatchers.Main.immediate) {
+            val mirror = publicHttps(url)?.host ?: return@withContext null
             val result = CompletableDeferred<ZetflixStreams?>()
             val browser = WebView(context)
             try {
@@ -82,26 +83,58 @@ internal class ZetflixBrowser @Inject constructor(
                 browser.layout(0, 0, 1280, 720)
                 val agent = browser.settings.userAgentString
                 browser.webViewClient = object : WebViewClient() {
-                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                        val uri = request.url
-                        val host = uri.host.orEmpty()
-                        val cdn = host.endsWith(".sevstar933krop.com")
-                        val allowed = host.endsWith(".zet-flix.online") || host.endsWith(".fotpro135alto.com") ||
-                            cdn || (host == "cdn.jsdelivr.net" && uri.path.orEmpty().contains("p2p-media-loader"))
-                        if (uri.scheme != "https" || !allowed || uri.port !in listOf(-1, 443)) {
-                            return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(byteArrayOf()))
+                    @Volatile
+                    private var playerHost: String? = null
+
+                    override fun onPageStarted(view: WebView, address: String, favicon: Bitmap?) {
+                        val page = publicHttps(address)
+                        playerHost = page?.host?.takeIf { movie && page.path.startsWith("/movie/") }
+                    }
+
+                    override fun doUpdateVisitedHistory(view: WebView, address: String, isReload: Boolean) {
+                        val page = publicHttps(address) ?: return
+                        if (movie && page.path.startsWith("/movie/")) playerHost = page.host
+                    }
+
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                        if (!request.isForMainFrame || playerHost != null) return true
+                        val page = publicHttps(request.url.toString()) ?: return true
+                        if (movie && page.path.startsWith("/movie/")) {
+                            playerHost = page.host
+                            return false
                         }
-                        if (movie && cdn && uri.path?.endsWith("/index.m3u8") == true) {
+                        return page.toString() != url
+                    }
+
+                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                        fun blocked() = WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(byteArrayOf()))
+                        val uri = publicHttps(request.url.toString()) ?: return blocked()
+                        val path = uri.path
+                        // Перед редиректом зеркало повторяет запрос с другими параметрами.
+                        val embed = playerHost == null && uri.host == mirror && path == "/iplayer/videodb.php"
+                        if (request.isForMainFrame || embed) {
+                            if (request.isForMainFrame && uri.toString() != url && !(movie && path.startsWith("/movie/"))) return blocked()
+                            return if (uri.hasPublicAddress()) null else blocked()
+                        }
+                        val referer = request.requestHeaders.entries.firstOrNull { it.key.equals("Referer", true) }?.value
+                        val player = playerHost
+                        if (player == null || referer?.let(::publicHttps)?.host != player) return blocked()
+                        val script = path.endsWith(".js") &&
+                            (path.startsWith("/content/stream/scripts/") || path.substringAfterLast('/').startsWith("p2p-media-loader"))
+                        if (script || path.endsWith(".txt")) return if (uri.hasPublicAddress()) null else blocked()
+                        if (path.endsWith(".m3u8", true) && !result.isCompleted) {
                             val headers = request.requestHeaders.filterKeys {
                                 it.equals("Referer", true) || it.equals("Origin", true)
                             } + ("User-Agent" to agent)
-                            result.complete(ZetflixStreams(uri.toString(), headers, linkedMapOf()))
+                            if (runCatching { verifyManifest(uri, headers) }.getOrDefault(false)) {
+                                result.complete(ZetflixStreams(uri.toString(), headers, linkedMapOf()))
+                            }
                         }
-                        return null
+                        return blocked()
                     }
 
-                    override fun onPageFinished(view: WebView, url: String) {
-                        if (result.isCompleted || !url.startsWith("https://") || !url.contains("/iplayer/videodb.php")) return
+                    override fun onPageFinished(view: WebView, address: String) {
+                        if (result.isCompleted || address != url) return
                         view.evaluateJavascript(
                             """document.body && document.body.innerText.trim() === 'video_not_found' ?
                                 'missing' : Array.from(document.scripts).find(s=>s.textContent.includes('new Playerjs('))?.textContent""",

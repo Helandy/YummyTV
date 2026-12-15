@@ -8,7 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.source.zetflix.data.network.ZetflixBrowser
+import su.afk.yummy.tv.source.zetflix.data.utils.hasPublicAddress
 import su.afk.yummy.tv.source.zetflix.data.utils.parseZetflixPlaylist
+import su.afk.yummy.tv.source.zetflix.data.utils.publicHttps
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreams
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreamsResult
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixTarget
@@ -38,8 +40,9 @@ internal class ZetflixRepositoryImpl @Inject constructor(
         ZetflixStreamsResult.Failed("Zetflix: ${e.javaClass.simpleName}")
     }
 
-    private suspend fun parse(body: String, target: ZetflixTarget, host: String) = withContext(Dispatchers.Default) {
+    private suspend fun parse(body: String, target: ZetflixTarget, host: String) = withContext(Dispatchers.IO) {
         val qualities = parseZetflixPlaylist(body, target)
+        qualities.entries.removeAll { publicHttps(it.value)?.hasPublicAddress() != true }
         val best = qualities.values.lastOrNull() ?: return@withContext null
         ZetflixStreams(best, mapOf("Referer" to "$host/", "Origin" to host), qualities)
     }

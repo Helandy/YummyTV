@@ -42,15 +42,17 @@ internal fun parseZetflixSourceUrl(url: String): ZetflixTarget? {
         ?.takeIf { it.isNotEmpty() }
         ?: return null
 
-    val target = ZetflixTarget(
+    val catalog = queryPart.split('&').singleOrNull { it.startsWith("catalog=") } ?: return null
+    val address = decodeUtf8(catalog.removePrefix("catalog="))
+    if (publicHttps(address) == null) return null
+    return ZetflixTarget(
         kind = kind,
         externalId = externalId,
         season = season,
         episode = episode,
         dubbing = dubbing,
+        catalogUrl = address,
     )
-    val entry = queryPart.split('&').firstOrNull { it.startsWith("catalog=") } ?: return target
-    return target.copy(catalogUrl = decodeUtf8(entry.removePrefix("catalog=")))
 }
 
 private fun decodeUtf8(value: String): String =
