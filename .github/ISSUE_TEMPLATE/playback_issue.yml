@@ -6,9 +6,21 @@ body:
     -   type: markdown
         attributes:
             value: |
-                YummyTV зависит от доступности YummyAnime и сторонних видеобалансеров.
-                Если сайт, API или источник временно недоступны, воспроизведение может не работать.
+                **Сначала проверь плеер на [old.yummy-ani.me](https://old.yummy-ani.me/).**
+                Открой в браузере ту же серию, выбери ту же озвучку и тот же плеер (балансер).
+
+                **Если проблема повторяется и на сайте, не создавай заявку.**
+                Возможно, сам плеер временно недоступен. Попробуй другой плеер или повтори попытку позже.
+
                 За пределами СНГ часть балансеров блокируется по IP-адресу.
+
+    -   type: checkboxes
+        id: works-on-site
+        attributes:
+            label: Проверка на сайте
+            options:
+                -   label: Я проверил ту же серию с той же озвучкой в том же плеере на old.yummy-ani.me. На сайте проблемы нет.
+                    required: true
 
     -   type: input
         id: version
@@ -66,17 +78,6 @@ body:
                 - Sibnet
                 - Zedfilm
                 - Не знаю / все сразу
-        validations:
-            required: true
-
-    -   type: dropdown
-        id: works-on-site
-        attributes:
-            label: Играет ли эта серия на сайте yummyani.me в браузере
-            options:
-                - Да
-                - Нет
-                - Не проверял
         validations:
             required: true
 

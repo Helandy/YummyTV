@@ -3,6 +3,12 @@ description: "Что-то работает не так, как ожидаетс�
 title: "[Баг]: "
 labels: [ "bug" ]
 body:
+    -   type: markdown
+        attributes:
+            value: |
+                **Проблема с видео?** Сначала проверь ту же серию с той же озвучкой в том же плеере на [old.yummy-ani.me](https://old.yummy-ani.me/).
+                Если проблема повторяется на сайте, не создавай заявку. Если только в приложении, выбери шаблон «Видео не играет / проблема с балансером».
+
     -   type: checkboxes
         id: preflight
         attributes:
