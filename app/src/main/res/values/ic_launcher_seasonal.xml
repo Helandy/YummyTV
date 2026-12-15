@@ -14,6 +14,6 @@
   ~ limitations under the License.
   -->
 <resources>
-    <color name="ic_launcher_halloween_background">#FF8A1F</color>
-    <color name="ic_launcher_new_year_background">#FF6666</color>
+    <color name="ic_launcher_halloween_background">#F1615A</color>
+    <color name="ic_launcher_new_year_background">#F1625B</color>
 </resources>
