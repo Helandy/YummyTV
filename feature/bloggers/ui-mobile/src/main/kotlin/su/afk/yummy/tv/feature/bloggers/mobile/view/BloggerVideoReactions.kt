@@ -1,13 +1,14 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.view
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_reactions_title
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionSelection
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionsCard
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoReaction
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoVote
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 
 @Composable
 internal fun BloggerVideoReactions(
@@ -17,7 +18,7 @@ internal fun BloggerVideoReactions(
     modifier: Modifier = Modifier,
 ) {
     MobileReactionsCard(
-        title = stringResource(R.string.blogger_video_reactions_title),
+        title = stringResource(Res.string.blogger_video_reactions_title),
         likes = reaction.likes,
         dislikes = reaction.dislikes,
         selection = when (reaction.vote) {

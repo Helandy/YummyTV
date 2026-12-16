@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.comments.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -23,8 +27,14 @@ import su.afk.yummy.tv.domain.comments.model.CommentAuthor
 import su.afk.yummy.tv.domain.comments.model.CommentSort
 import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.feature.comments.CommentsState
-import su.afk.yummy.tv.feature.comments.presentation.R
-
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_delete_title
+import su.afk.yummy.tv.feature.comments.resources.comments_empty
+import su.afk.yummy.tv.feature.comments.resources.comments_send
+import su.afk.yummy.tv.feature.comments.resources.comments_sign_in_hint
+import su.afk.yummy.tv.feature.comments.resources.comments_sort_best
+import su.afk.yummy.tv.feature.comments.resources.comments_sort_new
+import su.afk.yummy.tv.feature.comments.resources.comments_title
 class CommentsMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -50,6 +60,9 @@ class CommentsMobileScreenTest {
         roles = emptyList(),
         deletedAtEpochSeconds = null,
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -77,10 +90,10 @@ class CommentsMobileScreenTest {
     fun showsTitleSortsAndEmptyMessage() {
         setScreen(stateWith())
 
-        composeRule.onNodeWithText(string(R.string.comments_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.comments_sort_new)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.comments_sort_best)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.comments_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_new)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_best)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -95,7 +108,7 @@ class CommentsMobileScreenTest {
     fun sortClickSendsSortSelected() {
         setScreen(stateWith())
 
-        composeRule.onNodeWithText(string(R.string.comments_sort_new)).performClick()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_new)).performClick()
         composeRule.waitForIdle()
 
         assertTrue(CommentsState.Event.SortSelected(CommentSort.NEW) in events)
@@ -105,7 +118,7 @@ class CommentsMobileScreenTest {
     fun signedOutUserSeesSignInHint() {
         setScreen(stateWith(currentUserId = 0))
 
-        composeRule.onNodeWithText(string(R.string.comments_sign_in_hint)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_sign_in_hint)).assertIsDisplayed()
     }
 
     @Test
@@ -121,7 +134,7 @@ class CommentsMobileScreenTest {
     fun sendButtonSendsSubmitSelected() {
         setScreen(stateWith(currentUserId = 1).copy(composerText = "Привет"))
 
-        composeRule.onNodeWithContentDescription(string(R.string.comments_send)).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.comments_send)).performClick()
 
         assertTrue(CommentsState.Event.SubmitSelected in events)
     }
@@ -130,7 +143,7 @@ class CommentsMobileScreenTest {
     fun deleteDialogConfirmSendsDeleteConfirmed() {
         setScreen(stateWith(comment, currentUserId = 3).copy(pendingDelete = comment))
 
-        composeRule.onNodeWithText(string(R.string.comments_delete_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_delete_title)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_delete)).performClick()
 
         assertTrue(CommentsState.Event.DeleteConfirmed in events)

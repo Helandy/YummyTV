@@ -6,10 +6,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Bounded on-disk cache for regular (non-offline) playback, kept separate from
@@ -17,9 +14,9 @@ import javax.inject.Singleton
  * unbounded and reserved for user-initiated downloads.
  */
 @OptIn(UnstableApi::class)
-@Singleton
-class PlayerStreamingCacheProvider @Inject constructor(
-    @ApplicationContext context: Context,
+
+class PlayerStreamingCacheProvider(
+    context: Context,
 ) {
     val cache: SimpleCache by lazy {
         SimpleCache(

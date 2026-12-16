@@ -13,14 +13,12 @@ import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.model.settings.TorrentIndexer
 import su.afk.yummy.tv.core.model.settings.TorrentIndexerCheckResult
 import su.afk.yummy.tv.core.model.settings.TorrentSettings
-import su.afk.yummy.tv.core.network.di.TorrentHttpClient
 import su.afk.yummy.tv.source.torrent.data.utils.basicAuthHeaders
 import su.afk.yummy.tv.source.torrent.data.utils.normalizeBaseUrl
-import javax.inject.Inject
 
 /** Проверяет TorrServer запросом `GET /echo`: он отвечает версией сервера и требует авторизацию, если она включена. */
-internal class TorrServerCheckerImpl @Inject constructor(
-    @TorrentHttpClient private val client: HttpClient,
+internal class TorrServerCheckerImpl(
+    private val client: HttpClient,
 ) : TorrServerChecker {
 
     override suspend fun check(settings: TorrentSettings): TorrServerCheckResult {

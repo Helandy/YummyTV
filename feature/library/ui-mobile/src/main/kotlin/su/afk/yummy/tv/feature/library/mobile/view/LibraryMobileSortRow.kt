@@ -22,13 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
 import su.afk.yummy.tv.feature.library.mobile.utils.mobileLabel
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_mobile_sort_direction_content_description
+import su.afk.yummy.tv.feature.library.resources.library_mobile_sort_label
 /** Порядок вариантов сортировки в меню. */
 private val librarySortOrder = listOf(
     LibrarySort.ADDED_DATE,
@@ -66,7 +67,7 @@ internal fun LibraryMobileSortRow(
                 label = {
                     Text(
                         text = stringResource(
-                            R.string.library_mobile_sort_label,
+                            Res.string.library_mobile_sort_label,
                             sort.mobileLabel()
                         )
                     )
@@ -121,7 +122,7 @@ internal fun LibraryMobileSortRow(
                         LibrarySortDirection.ASC -> Icons.Default.KeyboardArrowUp
                     },
                     contentDescription = stringResource(
-                        R.string.library_mobile_sort_direction_content_description,
+                        Res.string.library_mobile_sort_direction_content_description,
                     ),
                     modifier = Modifier.size(18.dp),
                 )

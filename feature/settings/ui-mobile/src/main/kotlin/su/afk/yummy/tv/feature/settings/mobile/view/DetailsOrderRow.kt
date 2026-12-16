@@ -22,11 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_details_button_move_down
+import su.afk.yummy.tv.feature.settings.resources.settings_details_button_move_up
+import su.afk.yummy.tv.feature.settings.resources.settings_details_button_position
 @Composable
 internal fun DetailsOrderRow(
     label: String,
@@ -67,7 +69,7 @@ internal fun DetailsOrderRow(
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = stringResource(R.string.settings_details_button_position, position),
+                text = stringResource(Res.string.settings_details_button_position, position),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -76,13 +78,13 @@ internal fun DetailsOrderRow(
         IconButton(onClick = onMoveUp, enabled = canMoveUp) {
             Icon(
                 imageVector = Icons.Filled.KeyboardArrowUp,
-                contentDescription = stringResource(R.string.settings_details_button_move_up),
+                contentDescription = stringResource(Res.string.settings_details_button_move_up),
             )
         }
         IconButton(onClick = onMoveDown, enabled = canMoveDown) {
             Icon(
                 imageVector = Icons.Filled.KeyboardArrowDown,
-                contentDescription = stringResource(R.string.settings_details_button_move_down),
+                contentDescription = stringResource(Res.string.settings_details_button_move_down),
             )
         }
     }

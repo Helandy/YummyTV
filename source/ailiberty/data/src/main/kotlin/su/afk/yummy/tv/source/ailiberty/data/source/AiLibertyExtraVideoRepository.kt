@@ -7,14 +7,13 @@ import su.afk.yummy.tv.source.ailiberty.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyTarget
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «AiLiberty» (нейро-озвучка AniLiberty). Наличие тайтла и число озвученных серий приходят из общей ручки
  * наличия на сервере YummyTV (одним запросом на все балансеры); ссылок на файлы здесь нет: подписанный плейлист забирается со
  * страницы релиза при открытии плеера.
  */
-internal class AiLibertyExtraVideoRepository @Inject constructor(
+internal class AiLibertyExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

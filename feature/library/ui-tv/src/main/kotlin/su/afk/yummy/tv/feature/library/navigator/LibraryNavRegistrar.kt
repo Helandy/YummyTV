@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.library.tv.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -15,26 +15,25 @@ import su.afk.yummy.tv.feature.library.navigator.LibraryHistoryDestination
 import su.afk.yummy.tv.feature.library.navigator.LibraryListTransferDestination
 import su.afk.yummy.tv.feature.library.transfer.ListTransferTvScreen
 import su.afk.yummy.tv.feature.library.transfer.ListTransferViewModel
-import javax.inject.Inject
 
-class LibraryNavRegistrar @Inject constructor() : ITvLibraryEntry {
+class LibraryNavRegistrar() : ITvLibraryEntry {
 
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<LibraryDestination> { _ ->
-                val viewModel = hiltViewModel<LibraryViewModel>()
+                val viewModel = appViewModel<LibraryViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     LibraryTvScreen(state = state, effect = effect, onEvent = onEvent)
                 }
             }
             entry<LibraryHistoryDestination> { _ ->
-                val viewModel = hiltViewModel<LibraryHistoryViewModel>()
+                val viewModel = appViewModel<LibraryHistoryViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     LibraryHistoryTvScreen(state = state, effect = effect, onEvent = onEvent)
                 }
             }
             entry<LibraryListTransferDestination> { _ ->
-                val viewModel = hiltViewModel<ListTransferViewModel>()
+                val viewModel = appViewModel<ListTransferViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     ListTransferTvScreen(state = state, effect = effect, onEvent = onEvent)
                 }

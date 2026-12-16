@@ -1,5 +1,14 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.details
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_details_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribers
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_unsubscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_count
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_section
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
@@ -38,7 +48,6 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.bloggers.details.BloggerDetailsState
 import su.afk.yummy.tv.feature.bloggers.mobile.view.BloggerVideoMobileCard
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,15 +73,15 @@ fun BloggerDetailsMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = blogger?.nickname ?: stringResource(R.string.blogger_details_title),
+                title = blogger?.nickname ?: stringResource(Res.string.blogger_details_title),
                 onBack = { onEvent(BloggerDetailsState.Event.BackSelected) },
             )
         },
     ) {
         when {
             error != null -> MobileMessage(
-                title = error.ifBlank { stringResource(R.string.blogger_videos_error) },
-                actionLabel = stringResource(CoreR.string.common_retry),
+                title = error.ifBlank { stringResource(Res.string.blogger_videos_error) },
+                actionLabel = androidStringResource(CoreR.string.common_retry),
                 onAction = { onEvent(BloggerDetailsState.Event.RetrySelected) },
             )
 
@@ -104,8 +113,8 @@ fun BloggerDetailsMobileScreen(
                             verticalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Text(blogger.nickname, style = MaterialTheme.typography.headlineSmall)
-                            Text(stringResource(R.string.blogger_subscribers, blogger.subscribers))
-                            Text(stringResource(R.string.blogger_videos_count, blogger.videosCount))
+                            Text(stringResource(Res.string.blogger_subscribers, blogger.subscribers))
+                            Text(stringResource(Res.string.blogger_videos_count, blogger.videosCount))
                         }
                     }
                 }
@@ -115,22 +124,22 @@ fun BloggerDetailsMobileScreen(
                             onClick = { onEvent(BloggerDetailsState.Event.SubscribeSelected) },
                             enabled = !state.subscribing,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(R.string.blogger_unsubscribe)) }
+                        ) { Text(stringResource(Res.string.blogger_unsubscribe)) }
                     } else {
                         Button(
                             onClick = { onEvent(BloggerDetailsState.Event.SubscribeSelected) },
                             enabled = !state.subscribing,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(R.string.blogger_subscribe)) }
+                        ) { Text(stringResource(Res.string.blogger_subscribe)) }
                     }
                 }
                 item {
                     Text(
-                        stringResource(R.string.blogger_videos_section),
+                        stringResource(Res.string.blogger_videos_section),
                         style = MaterialTheme.typography.titleLarge,
                     )
                 }
-                if (state.videos.isEmpty()) item { Text(stringResource(R.string.blogger_videos_empty)) }
+                if (state.videos.isEmpty()) item { Text(stringResource(Res.string.blogger_videos_empty)) }
                 items(state.videos, key = { lazyKey("bloggervideo", it.id) }) { video ->
                     BloggerVideoMobileCard(
                         video,

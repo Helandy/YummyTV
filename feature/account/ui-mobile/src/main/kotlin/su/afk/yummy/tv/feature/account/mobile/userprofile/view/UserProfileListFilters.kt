@@ -8,7 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -26,7 +27,9 @@ import su.afk.yummy.tv.domain.account.model.UserReviewSummary
 import su.afk.yummy.tv.feature.account.mobile.userprofile.utils.toMobileListFilterUi
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileEmptyText
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.user_profile_section_empty
+import su.afk.yummy.tv.feature.account.resources.user_profile_section_error
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
@@ -167,15 +170,15 @@ internal fun <T> LazyListScope.pagedStateItems(
 
         content.error && content.items.isEmpty() -> item(key = "error") {
             UserProfileMessage(
-                text = stringResource(R.string.user_profile_section_error),
-                action = stringResource(CoreR.string.common_retry),
+                text = stringResource(Res.string.user_profile_section_error),
+                action = androidStringResource(CoreR.string.common_retry),
                 onAction = onRetry,
             )
         }
 
         content.loaded && content.items.isEmpty() -> item(key = "empty") {
             AccountMobileEmptyText(
-                text = stringResource(R.string.user_profile_section_empty),
+                text = stringResource(Res.string.user_profile_section_empty),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
@@ -202,14 +205,14 @@ internal fun <T : Any> LazyListScope.pagedStateItems(
         refreshState is LoadState.Error && content.itemCount == 0 -> item(key = "error") {
             UserProfileMessage(
                 text = refreshState.error.uiMessage(),
-                action = stringResource(CoreR.string.common_retry),
+                action = androidStringResource(CoreR.string.common_retry),
                 onAction = onRetry,
             )
         }
 
         refreshState !is LoadState.Loading && content.itemCount == 0 -> item(key = "empty") {
             AccountMobileEmptyText(
-                text = stringResource(R.string.user_profile_section_empty),
+                text = stringResource(Res.string.user_profile_section_empty),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
@@ -235,7 +238,7 @@ internal fun <T : Any> LazyListScope.appendStateItem(
         is LoadState.Error -> item(key = "append_error") {
             UserProfileMessage(
                 text = appendState.error.uiMessage(),
-                action = stringResource(CoreR.string.common_retry),
+                action = androidStringResource(CoreR.string.common_retry),
                 onAction = onRetry,
             )
         }

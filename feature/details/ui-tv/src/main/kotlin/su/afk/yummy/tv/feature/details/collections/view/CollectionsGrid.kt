@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
@@ -46,8 +46,8 @@ import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.tv.TvCollectionCard
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.account.model.AnimeCollectionSummary
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_collections_title
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CollectionsGrid(
@@ -146,7 +146,7 @@ internal fun CollectionsGrid(
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = stringResource(R.string.details_collections_title),
+                        text = stringResource(Res.string.details_collections_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = gridStartExtent.measure,

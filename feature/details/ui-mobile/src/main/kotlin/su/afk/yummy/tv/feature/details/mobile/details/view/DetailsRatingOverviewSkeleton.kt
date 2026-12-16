@@ -11,13 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
 import su.afk.yummy.tv.core.designsystem.skeleton.SkeletonBlock
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberSkeletonShimmer
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
 /** Скелетон карточки рейтинга, пока сводка и статистика списков грузятся. */
 @Composable
 internal fun DetailsRatingOverviewSkeleton(modifier: Modifier = Modifier) {
@@ -26,7 +26,7 @@ internal fun DetailsRatingOverviewSkeleton(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        MobileSectionHeader(title = stringResource(R.string.details_rating_button))
+        MobileSectionHeader(title = stringResource(Res.string.details_rating_button))
         Column(
             modifier = Modifier
                 .fillMaxWidth()

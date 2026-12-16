@@ -16,12 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_mobile_search_placeholder
 /**
  * Строка поиска вверху Главной. Сама ввод не принимает: по нажатию открывается Каталог
  * с фокусом в настоящем поле, поэтому внешне повторяет его поле запроса.
@@ -32,7 +32,7 @@ internal fun HomeMobileSearchBar(
     modifier: Modifier = Modifier,
 ) {
     val shape = MaterialTheme.shapes.large
-    val label = stringResource(R.string.home_mobile_search_placeholder)
+    val label = stringResource(Res.string.home_mobile_search_placeholder)
     Row(
         modifier = modifier
             .fillMaxWidth()

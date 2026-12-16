@@ -1,14 +1,15 @@
 package su.afk.yummy.tv.feature.account.view.stats
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.UserRatingStat
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_stats_ratings
 import su.afk.yummy.tv.feature.account.common.utils.label
 
 @Composable
 internal fun RatingStats(ratingsByValue: Map<Int, UserRatingStat>) {
-    StatSection(title = stringResource(R.string.account_stats_ratings)) {
+    StatSection(title = stringResource(Res.string.account_stats_ratings)) {
         val max = ratingsByValue.values.maxOfOrNull { it.count }?.coerceAtLeast(1) ?: 1
         (1..10).forEach { rating ->
             val count = ratingsByValue[rating]?.count ?: 0

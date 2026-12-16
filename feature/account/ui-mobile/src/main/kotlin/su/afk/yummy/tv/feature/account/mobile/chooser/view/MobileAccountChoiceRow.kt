@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -34,8 +34,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.domain.account.model.YaniAccount
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_active_viewer_badge
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer
 @Composable
 internal fun MobileAccountChoiceRow(
     account: YaniAccount,
@@ -125,7 +126,7 @@ internal fun MobileAccountChoiceRow(
             )
             if (selected) {
                 Text(
-                    text = stringResource(R.string.account_active_viewer_badge),
+                    text = stringResource(Res.string.account_active_viewer_badge),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.primary,
                 )
@@ -156,7 +157,7 @@ internal fun MobileAccountChoiceRow(
         ) {
             Icon(
                 imageVector = Icons.Default.DeleteOutline,
-                contentDescription = stringResource(R.string.account_remove_viewer),
+                contentDescription = stringResource(Res.string.account_remove_viewer),
                 tint = colors.onSurfaceVariant.copy(alpha = 0.72f),
                 modifier = Modifier.size(20.dp),
             )

@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.settings.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.model.SettingsMobilePicker
@@ -12,7 +12,14 @@ import su.afk.yummy.tv.feature.settings.mobile.utils.label
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileOptionRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSliderRow
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_edge_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_offset_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_size_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_alloha_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_title
+import su.afk.yummy.tv.feature.settings.resources.settings_tab_background
 import su.afk.yummy.tv.feature.settings.common.utils.color
 import su.afk.yummy.tv.feature.settings.common.utils.label
 import su.afk.yummy.tv.feature.settings.common.utils.toSubtitlePercentText
@@ -25,11 +32,11 @@ internal fun SettingsMobileSubtitlesContent(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         SettingsMobileSection(
-            title = stringResource(R.string.settings_subtitle_style_title),
-            subtitle = stringResource(R.string.settings_subtitle_style_alloha_hint),
+            title = stringResource(Res.string.settings_subtitle_style_title),
+            subtitle = stringResource(Res.string.settings_subtitle_style_alloha_hint),
         ) {
             SettingsMobileSliderRow(
-                label = stringResource(R.string.settings_subtitle_size_title),
+                label = stringResource(Res.string.settings_subtitle_size_title),
                 valueLabel = { it.toSubtitlePercentText() },
                 value = state.subtitleStyle.textSize,
                 valueRange = 50..200,
@@ -43,7 +50,7 @@ internal fun SettingsMobileSubtitlesContent(
                 },
             )
             SettingsMobileSliderRow(
-                label = stringResource(R.string.settings_subtitle_offset_title),
+                label = stringResource(Res.string.settings_subtitle_offset_title),
                 valueLabel = { it.toSubtitlePercentText() },
                 value = state.subtitleStyle.offset,
                 valueRange = 0..20,
@@ -57,20 +64,20 @@ internal fun SettingsMobileSubtitlesContent(
                 },
             )
             SettingsMobileOptionRow(
-                label = stringResource(R.string.settings_subtitle_color_title),
+                label = stringResource(Res.string.settings_subtitle_color_title),
                 value = state.subtitleStyle.textColor.label(),
                 valueColor = state.subtitleStyle.textColor.color,
                 valueIcon = state.subtitleStyle.textColor.icon(),
                 onClick = { onPickerRequested(SettingsMobilePicker.SUBTITLE_COLOR) },
             )
             SettingsMobileOptionRow(
-                label = stringResource(R.string.settings_tab_background),
+                label = stringResource(Res.string.settings_tab_background),
                 value = state.subtitleStyle.background.label(),
                 valueIcon = state.subtitleStyle.background.icon(),
                 onClick = { onPickerRequested(SettingsMobilePicker.SUBTITLE_BACKGROUND) },
             )
             SettingsMobileOptionRow(
-                label = stringResource(R.string.settings_subtitle_edge_title),
+                label = stringResource(Res.string.settings_subtitle_edge_title),
                 value = state.subtitleStyle.edge.label(),
                 valueIcon = state.subtitleStyle.edge.icon(),
                 onClick = { onPickerRequested(SettingsMobilePicker.SUBTITLE_EDGE) },

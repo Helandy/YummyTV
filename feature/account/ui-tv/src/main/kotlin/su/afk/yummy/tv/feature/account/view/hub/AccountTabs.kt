@@ -19,14 +19,15 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
+import su.afk.yummy.tv.feature.account.resources.account_tab_stats
 @Composable
 internal fun AccountTabs(
     selected: AccountState.AccountTab,
@@ -68,7 +69,7 @@ internal fun AccountTabs(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             AccountTabButton(
-                label = stringResource(R.string.account_tab_stats),
+                label = stringResource(Res.string.account_tab_stats),
                 icon = Icons.Filled.QueryStats,
                 selected = selected == AccountState.AccountTab.STATS,
                 onClick = { activateTab(AccountState.AccountTab.STATS) },
@@ -93,7 +94,7 @@ internal fun AccountTabs(
                     ),
             )
             AccountTabButton(
-                label = stringResource(R.string.account_tab_notifications),
+                label = stringResource(Res.string.account_tab_notifications),
                 icon = Icons.Filled.Notifications,
                 badgeCount = unreadCount,
                 selected = selected == AccountState.AccountTab.NOTIFICATIONS,

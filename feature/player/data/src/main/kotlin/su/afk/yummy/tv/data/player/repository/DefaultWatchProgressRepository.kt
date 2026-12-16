@@ -8,9 +8,8 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.data.player.mapper.toDomain
 import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
-import javax.inject.Inject
 
-internal class DefaultWatchProgressRepository @Inject constructor(
+internal class DefaultWatchProgressRepository(
     private val store: WatchProgressStorage,
 ) : WatchProgressRepository {
 

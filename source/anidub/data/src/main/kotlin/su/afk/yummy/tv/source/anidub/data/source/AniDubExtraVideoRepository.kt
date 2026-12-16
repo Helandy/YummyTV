@@ -7,14 +7,13 @@ import su.afk.yummy.tv.source.anidub.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.anidub.domain.model.AniDubTarget
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «AniDub» (дубляж студии АниДаб). Наличие тайтла и число озвученных серий приходят из общей ручки наличия на
  * сервере YummyTV (одним запросом на все балансеры); сервер отдаёт только тайтлы с плеером ladonyvesna. Ссылок на файлы здесь нет:
  * подписанный HLS забирается со страницы тайтла при открытии плеера.
  */
-internal class AniDubExtraVideoRepository @Inject constructor(
+internal class AniDubExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

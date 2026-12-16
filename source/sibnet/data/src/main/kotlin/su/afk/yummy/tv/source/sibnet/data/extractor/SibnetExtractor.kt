@@ -17,10 +17,9 @@ import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import java.net.URL
-import javax.inject.Inject
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
-internal class SibnetExtractor @Inject constructor(
+internal class SibnetExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,

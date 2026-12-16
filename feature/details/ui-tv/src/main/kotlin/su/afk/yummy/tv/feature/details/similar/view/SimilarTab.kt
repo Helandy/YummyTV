@@ -36,7 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.error.asString
@@ -52,7 +52,10 @@ import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_similar_ai
+import su.afk.yummy.tv.feature.details.resources.details_similar_empty
+import su.afk.yummy.tv.feature.details.resources.details_similar_users
 import su.afk.yummy.tv.feature.details.view.common.RelatedTitleCardWidth
 
 private val RelatedCardWidth = 188.dp
@@ -115,7 +118,7 @@ internal fun SimilarTab(
                 contentAlignment = Alignment.Center,
             ) {
                 TvStateMessage(
-                    title = stringResource(R.string.details_similar_empty),
+                    title = stringResource(Res.string.details_similar_empty),
                     icon = Icons.Outlined.Recommend,
                 )
             }
@@ -275,13 +278,13 @@ private fun SourceToggle(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         ToggleChip(
-            label = stringResource(R.string.details_similar_users),
+            label = stringResource(Res.string.details_similar_users),
             selected = !fromAi,
             onClick = { if (fromAi) onToggle() },
             modifier = if (fromAi) Modifier else selectedModifier,
         )
         ToggleChip(
-            label = stringResource(R.string.details_similar_ai),
+            label = stringResource(Res.string.details_similar_ai),
             selected = fromAi,
             onClick = { if (!fromAi) onToggle() },
             modifier = if (fromAi) selectedModifier else Modifier,

@@ -9,12 +9,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.permissions.LocalNetworkPermissionStep
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_allow
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_blocked_message
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_later
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_message
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_open_settings
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_title
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
 /**
@@ -37,21 +43,21 @@ internal fun LocalNetworkPermissionTvDialog(
 
     TvAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_local_network_permission_title)) },
+        title = { Text(stringResource(Res.string.account_local_network_permission_title)) },
         text = {
             Text(
                 stringResource(
                     if (isBlocked) {
-                        R.string.account_local_network_permission_blocked_message
+                        Res.string.account_local_network_permission_blocked_message
                     } else {
-                        R.string.account_local_network_permission_message
+                        Res.string.account_local_network_permission_message
                     },
                 ),
             )
         },
         buttons = {
             TvDialogButton(onClick = onDismiss) {
-                Text(stringResource(R.string.account_local_network_permission_later))
+                Text(stringResource(Res.string.account_local_network_permission_later))
             }
             TvDialogButton(
                 onClick = if (isBlocked) onOpenSettings else onConfirm,
@@ -60,9 +66,9 @@ internal fun LocalNetworkPermissionTvDialog(
                 Text(
                     stringResource(
                         if (isBlocked) {
-                            R.string.account_local_network_permission_open_settings
+                            Res.string.account_local_network_permission_open_settings
                         } else {
-                            R.string.account_local_network_permission_allow
+                            Res.string.account_local_network_permission_allow
                         },
                     ),
                 )

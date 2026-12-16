@@ -15,13 +15,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_empty
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_error
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_label
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_more
 import su.afk.yummy.tv.feature.settings.common.utils.color
 
 /** Шторка «Что нового»: история изменений установленной и предыдущих версий. */
@@ -35,7 +40,7 @@ internal fun ReleaseNotesMobileSheet(
 ) {
     BaseBottomSheet(
         onDismissRequest = onDismiss,
-        title = stringResource(R.string.settings_release_notes_label),
+        title = stringResource(Res.string.settings_release_notes_label),
     ) {
         when (status) {
             ReleaseNotesStatus.Idle, ReleaseNotesStatus.Loading -> Box(
@@ -54,15 +59,15 @@ internal fun ReleaseNotesMobileSheet(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ReleaseNotesMessage(stringResource(R.string.settings_release_notes_error))
+                ReleaseNotesMessage(stringResource(Res.string.settings_release_notes_error))
                 TextButton(onClick = onRetry) {
-                    Text(stringResource(CoreR.string.common_retry))
+                    Text(androidStringResource(CoreR.string.common_retry))
                 }
             }
 
             is ReleaseNotesStatus.Loaded -> if (status.items.isEmpty() && status.nextPage == null) {
                 ReleaseNotesMessage(
-                    text = stringResource(R.string.settings_release_notes_empty),
+                    text = stringResource(Res.string.settings_release_notes_empty),
                     modifier = Modifier.padding(vertical = 24.dp),
                 )
             } else {
@@ -81,11 +86,11 @@ internal fun ReleaseNotesMobileSheet(
                                 modifier = Modifier.fillMaxWidth().testTag("release_notes_more"),
                             ) {
                                 val label = when {
-                                    status.loadingMore -> CoreR.string.common_loading
-                                    status.loadMoreFailed -> CoreR.string.common_retry
-                                    else -> R.string.settings_release_notes_more
+                                    status.loadingMore -> androidStringResource(CoreR.string.common_loading)
+                                    status.loadMoreFailed -> androidStringResource(CoreR.string.common_retry)
+                                    else -> stringResource(Res.string.settings_release_notes_more)
                                 }
-                                Text(stringResource(label))
+                                Text(label)
                             }
                         }
                     }

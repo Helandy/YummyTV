@@ -8,11 +8,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_flag_filler
+import su.afk.yummy.tv.feature.details.resources.details_episode_flag_recap
 private val FillerColor = Color(0xFFFFC107)
 private val RecapColor = Color(0xFF90CAF9)
 
@@ -23,8 +24,8 @@ internal fun EpisodeTvFlagBadge(
     modifier: Modifier = Modifier,
 ) {
     val (label, color) = when {
-        flags.filler -> stringResource(R.string.details_episode_flag_filler) to FillerColor
-        flags.recap -> stringResource(R.string.details_episode_flag_recap) to RecapColor
+        flags.filler -> stringResource(Res.string.details_episode_flag_filler) to FillerColor
+        flags.recap -> stringResource(Res.string.details_episode_flag_recap) to RecapColor
         else -> return
     }
     Text(

@@ -7,19 +7,17 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import java.io.IOException
-import javax.inject.Inject
 
 /**
  * Сетевой клиент Collaps: забирает актуальный embed-домен из `availability/mirrors.json` (с фолбэком
  * на `https://api.luxembd.ws`), читает HTML-эмбед и манифесты DASH/HLS с заголовком `Origin` и
  * единым `User-Agent` из `BrowserUserAgentProvider`.
  */
-internal class CollapsApi @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class CollapsApi(
+    private val client: HttpClient,
     private val staticMirrorAvailabilitySources: Set<@JvmSuppressWildcards StaticMirrorAvailabilitySource> = emptySet(),
 ) {
     suspend fun resolveEmbedHost(): String {

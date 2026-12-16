@@ -28,13 +28,14 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_other_titles
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
 
 @Composable
@@ -64,7 +65,7 @@ internal fun OtherTitlesDialog(titles: List<String>, onDismiss: () -> Unit) {
                     .padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(stringResource(R.string.details_mobile_other_titles), style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                Text(stringResource(Res.string.details_mobile_other_titles), style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 LazyColumn(
                     modifier = Modifier.heightIn(max = 520.dp).focusRequester(focusRequester).focusable(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.collection.tv.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -12,14 +12,13 @@ import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogTvScreen
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogViewModel
 import su.afk.yummy.tv.feature.collection.navigator.CollectionDestination
 import su.afk.yummy.tv.feature.collection.navigator.CollectionsCatalogDestination
-import javax.inject.Inject
 
-class CollectionNavRegistrar @Inject constructor() : ITvCollectionEntry {
+class CollectionNavRegistrar() : ITvCollectionEntry {
 
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<CollectionDestination> { dest ->
-                val viewModel = hiltViewModel<CollectionViewModel, CollectionViewModel.Factory>(
+                val viewModel = appViewModel<CollectionViewModel, CollectionViewModel.Factory>(
                     key = "collection_${dest.collectionId}",
                     creationCallback = { factory -> factory.create(dest.collectionId) },
                 )
@@ -28,7 +27,7 @@ class CollectionNavRegistrar @Inject constructor() : ITvCollectionEntry {
                 }
             }
             entry<CollectionsCatalogDestination> {
-                val viewModel = hiltViewModel<CollectionsCatalogViewModel>()
+                val viewModel = appViewModel<CollectionsCatalogViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     CollectionsCatalogTvScreen(
                         state = state,

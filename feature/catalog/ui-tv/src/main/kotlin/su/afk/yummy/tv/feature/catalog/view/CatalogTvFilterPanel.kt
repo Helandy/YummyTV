@@ -36,7 +36,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
@@ -46,7 +47,24 @@ import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.domain.catalog.model.SearchSort
 import su.afk.yummy.tv.feature.catalog.model.GenrePickerMode
-import su.afk.yummy.tv.feature.catalog.presentation.R
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_age
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_exclude_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_genre_screen_title
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_open_exclude_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_open_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_season
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_sort
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_status
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_type
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_year
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_year_from
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_year_to
+import su.afk.yummy.tv.feature.catalog.resources.search_filters
+import su.afk.yummy.tv.feature.catalog.resources.search_filters_apply
+import su.afk.yummy.tv.feature.catalog.resources.search_filters_loading
+import su.afk.yummy.tv.feature.catalog.resources.search_filters_reset
 import su.afk.yummy.tv.feature.catalog.utils.ageOptions
 import su.afk.yummy.tv.feature.catalog.utils.label
 import su.afk.yummy.tv.feature.catalog.utils.seasonOptions
@@ -159,8 +177,8 @@ internal fun FilterPanel(
         if (currentGenrePickerMode != null) {
             GenrePickerScreen(
                 title = when (currentGenrePickerMode) {
-                    GenrePickerMode.INCLUDE -> stringResource(R.string.search_filter_genres)
-                    GenrePickerMode.EXCLUDE -> stringResource(R.string.search_filter_exclude_genres)
+                    GenrePickerMode.INCLUDE -> stringResource(Res.string.search_filter_genres)
+                    GenrePickerMode.EXCLUDE -> stringResource(Res.string.search_filter_exclude_genres)
                 },
                 selectedIds = when (currentGenrePickerMode) {
                     GenrePickerMode.INCLUDE -> draftFilters.genres
@@ -186,7 +204,7 @@ internal fun FilterPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.search_filters),
+                text = stringResource(Res.string.search_filters),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -195,7 +213,7 @@ internal fun FilterPanel(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SelectableRow(
-                    label = stringResource(R.string.search_filters_apply),
+                    label = stringResource(Res.string.search_filters_apply),
                     selected = true,
                     onClick = onApply,
                     modifier = Modifier
@@ -208,7 +226,7 @@ internal fun FilterPanel(
                         },
                 )
                 SelectableRow(
-                    label = stringResource(R.string.search_filters_reset),
+                    label = stringResource(Res.string.search_filters_reset),
                     selected = false,
                     onClick = onReset,
                     modifier = Modifier
@@ -221,7 +239,7 @@ internal fun FilterPanel(
                         },
                 )
                 SelectableRow(
-                    label = stringResource(CoreR.string.common_close),
+                    label = androidStringResource(CoreR.string.common_close),
                     selected = false,
                     onClick = onClose,
                     modifier = Modifier
@@ -238,17 +256,17 @@ internal fun FilterPanel(
 
         if (isLoadingFilterOptions) {
             Text(
-                text = stringResource(R.string.search_filters_loading),
+                text = stringResource(Res.string.search_filters_loading),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_genre_screen_title)) {
+        FilterSection(title = stringResource(Res.string.search_filter_genre_screen_title)) {
             ChipFlow {
                 SelectableRow(
                     label = stringResource(
-                        R.string.search_filter_open_genres,
+                        Res.string.search_filter_open_genres,
                         draftFilters.genres.size
                     ),
                     selected = draftFilters.genres.isNotEmpty(),
@@ -264,7 +282,7 @@ internal fun FilterPanel(
                 )
                 SelectableRow(
                     label = stringResource(
-                        R.string.search_filter_open_exclude_genres,
+                        Res.string.search_filter_open_exclude_genres,
                         draftFilters.excludedGenres.size,
                     ),
                     selected = draftFilters.excludedGenres.isNotEmpty(),
@@ -281,7 +299,7 @@ internal fun FilterPanel(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_sort)) {
+        FilterSection(title = stringResource(Res.string.search_filter_sort)) {
             ChipFlow {
                 SearchSort.options.forEachIndexed { index, sort ->
                     val selected = draftFilters.sort == sort
@@ -307,7 +325,7 @@ internal fun FilterPanel(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_type)) {
+        FilterSection(title = stringResource(Res.string.search_filter_type)) {
             ChipFlow {
                 filterOptions.types.forEachIndexed { index, type ->
                     SelectableRow(
@@ -331,7 +349,7 @@ internal fun FilterPanel(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_status)) {
+        FilterSection(title = stringResource(Res.string.search_filter_status)) {
             ChipFlow {
                 statusOptions().forEachIndexed { index, option ->
                     SelectableRow(
@@ -355,7 +373,7 @@ internal fun FilterPanel(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_age)) {
+        FilterSection(title = stringResource(Res.string.search_filter_age)) {
             ChipFlow {
                 ageOptions().forEachIndexed { index, option ->
                     SelectableRow(
@@ -379,7 +397,7 @@ internal fun FilterPanel(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_season)) {
+        FilterSection(title = stringResource(Res.string.search_filter_season)) {
             ChipFlow {
                 seasonOptions().forEachIndexed { index, option ->
                     SelectableRow(
@@ -403,10 +421,10 @@ internal fun FilterPanel(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_year)) {
+        FilterSection(title = stringResource(Res.string.search_filter_year)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 YearField(
-                    label = stringResource(R.string.search_filter_year_from),
+                    label = stringResource(Res.string.search_filter_year_from),
                     value = draftFilters.fromYear,
                     onValueChanged = onFromYearChanged,
                     focusRequester = fromYearFocusRequester,
@@ -415,7 +433,7 @@ internal fun FilterPanel(
                     modifier = Modifier.weight(1f),
                 )
                 YearField(
-                    label = stringResource(R.string.search_filter_year_to),
+                    label = stringResource(Res.string.search_filter_year_to),
                     value = draftFilters.toYear,
                     onValueChanged = onToYearChanged,
                     focusRequester = toYearFocusRequester,

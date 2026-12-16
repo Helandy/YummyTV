@@ -9,12 +9,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_less
+import su.afk.yummy.tv.feature.details.resources.details_mobile_more
 internal val DetailsDescriptionPadding = 12.dp
 
 /** Начало описания: стоит рядом с постером, по OK раскрывает остаток. */
@@ -66,7 +67,7 @@ internal fun DetailsDescriptionTail(
         if (overflows || expanded) {
             Text(
                 text = stringResource(
-                    if (expanded) R.string.details_mobile_less else R.string.details_mobile_more,
+                    if (expanded) Res.string.details_mobile_less else Res.string.details_mobile_more,
                 ),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,

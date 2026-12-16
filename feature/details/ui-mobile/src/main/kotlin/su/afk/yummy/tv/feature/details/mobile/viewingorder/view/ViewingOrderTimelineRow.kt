@@ -25,7 +25,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -39,8 +39,8 @@ import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileRatingBadge
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.feature.details.mobile.details.view.drawSegment
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_universe_you_are_here
 /**
  * Строка вертикального таймлайна франшизы: слева нода с номером и линия (сплошная до текущего тайтла, дальше
  * пунктир), справа горизонтальная карточка. Линия продолжается на половину [gap] вверх и вниз, чтобы соседние
@@ -136,7 +136,7 @@ internal fun ViewingOrderTimelineRow(
             ) {
                 if (isCurrent) {
                     Text(
-                        text = stringResource(R.string.details_universe_you_are_here),
+                        text = stringResource(Res.string.details_universe_you_are_here),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = primary,

@@ -1,32 +1,42 @@
 package su.afk.yummy.tv.feature.account.mobile.userprofile.utils
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.FriendshipStatus
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_collections
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_friends
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_reviews
+import su.afk.yummy.tv.feature.account.resources.user_profile_accept_friend
+import su.afk.yummy.tv.feature.account.resources.user_profile_add_friend
+import su.afk.yummy.tv.feature.account.resources.user_profile_cancel_friend_request
+import su.afk.yummy.tv.feature.account.resources.user_profile_remove_friend
+import su.afk.yummy.tv.feature.account.resources.user_profile_tab_lists
+import su.afk.yummy.tv.feature.account.resources.user_profile_tab_overview
+import su.afk.yummy.tv.feature.account.resources.user_profile_tab_posts
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.feature.account.common.utils.label
 
 @Composable
 internal fun FriendshipStatus.friendshipActionLabel(): String = stringResource(
     when (this) {
-        FriendshipStatus.NONE -> R.string.user_profile_add_friend
+        FriendshipStatus.NONE -> Res.string.user_profile_add_friend
         FriendshipStatus.FOLLOWERS,
-        FriendshipStatus.REQUESTS -> R.string.user_profile_accept_friend
+        FriendshipStatus.REQUESTS -> Res.string.user_profile_accept_friend
 
         FriendshipStatus.FOLLOWING,
-        FriendshipStatus.SENT_REQUESTS -> R.string.user_profile_cancel_friend_request
+        FriendshipStatus.SENT_REQUESTS -> Res.string.user_profile_cancel_friend_request
 
-        FriendshipStatus.FRIENDS -> R.string.user_profile_remove_friend
+        FriendshipStatus.FRIENDS -> Res.string.user_profile_remove_friend
     }
 )
 
 @Composable
 internal fun UserProfileState.Tab.label(): String = when (this) {
-    UserProfileState.Tab.OVERVIEW -> stringResource(R.string.user_profile_tab_overview)
-    UserProfileState.Tab.LISTS -> stringResource(R.string.user_profile_tab_lists)
-    UserProfileState.Tab.COLLECTIONS -> stringResource(R.string.account_profile_social_collections)
-    UserProfileState.Tab.POSTS -> stringResource(R.string.user_profile_tab_posts)
-    UserProfileState.Tab.REVIEWS -> stringResource(R.string.account_profile_social_reviews)
-    UserProfileState.Tab.FRIENDS -> stringResource(R.string.account_profile_social_friends)
+    UserProfileState.Tab.OVERVIEW -> stringResource(Res.string.user_profile_tab_overview)
+    UserProfileState.Tab.LISTS -> stringResource(Res.string.user_profile_tab_lists)
+    UserProfileState.Tab.COLLECTIONS -> stringResource(Res.string.account_profile_social_collections)
+    UserProfileState.Tab.POSTS -> stringResource(Res.string.user_profile_tab_posts)
+    UserProfileState.Tab.REVIEWS -> stringResource(Res.string.account_profile_social_reviews)
+    UserProfileState.Tab.FRIENDS -> stringResource(Res.string.account_profile_social_friends)
 }

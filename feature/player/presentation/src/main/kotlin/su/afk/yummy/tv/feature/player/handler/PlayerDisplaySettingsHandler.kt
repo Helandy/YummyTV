@@ -10,7 +10,6 @@ import su.afk.yummy.tv.core.model.settings.PlayerResizeSettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
 import su.afk.yummy.tv.feature.player.model.PlayerResizeSettingsScope
-import javax.inject.Inject
 
 /**
  * Настройки картинки (TV-размер/зум и мобильный transform), хранящиеся на пару тайтл/плеер.
@@ -18,7 +17,7 @@ import javax.inject.Inject
  * Owns scoped resize/transform subscriptions and persistence jobs. Мобильный transform приходит
  * одним событием в конце pinch-жеста, не покадрово.
  */
-internal class PlayerDisplaySettingsHandler @Inject constructor(
+internal class PlayerDisplaySettingsHandler(
     private val settings: PlayerSettingsHandler,
     private val sourceSelection: PlayerSourceSelectionHandler,
 ) {

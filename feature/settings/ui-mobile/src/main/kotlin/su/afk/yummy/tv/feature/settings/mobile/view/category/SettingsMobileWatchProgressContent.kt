@@ -3,14 +3,23 @@ package su.afk.yummy.tv.feature.settings.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.settings.WatchedThresholds
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSliderRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileToggleRow
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_manage_library_lists_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_manage_library_lists_label
+import su.afk.yummy.tv.feature.settings.resources.settings_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_suggest_next_episode_on_watched_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_suggest_next_episode_on_watched_label
+import su.afk.yummy.tv.feature.settings.resources.settings_watched_long_label
+import su.afk.yummy.tv.feature.settings.resources.settings_watched_medium_label
+import su.afk.yummy.tv.feature.settings.resources.settings_watched_minutes_value
+import su.afk.yummy.tv.feature.settings.resources.settings_watched_short_label
 import su.afk.yummy.tv.feature.settings.common.utils.hint
 import su.afk.yummy.tv.feature.settings.common.utils.label
 
@@ -22,11 +31,11 @@ internal fun SettingsMobileWatchProgressContent(
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         SettingsMobileSection {
             SettingsMobileToggleRow(
-                label = stringResource(R.string.settings_suggest_next_episode_on_watched_label),
+                label = stringResource(Res.string.settings_suggest_next_episode_on_watched_label),
                 hint = if (state.suggestNextEpisodeOnWatched) {
-                    stringResource(R.string.settings_suggest_next_episode_on_watched_enabled)
+                    stringResource(Res.string.settings_suggest_next_episode_on_watched_enabled)
                 } else {
-                    stringResource(R.string.settings_disabled)
+                    stringResource(Res.string.settings_disabled)
                 },
                 enabled = state.suggestNextEpisodeOnWatched,
                 onClick = {
@@ -34,11 +43,11 @@ internal fun SettingsMobileWatchProgressContent(
                 },
             )
             SettingsMobileToggleRow(
-                label = stringResource(R.string.settings_auto_manage_library_lists_label),
+                label = stringResource(Res.string.settings_auto_manage_library_lists_label),
                 hint = if (state.autoManageLibraryLists) {
-                    stringResource(R.string.settings_auto_manage_library_lists_hint)
+                    stringResource(Res.string.settings_auto_manage_library_lists_hint)
                 } else {
-                    stringResource(R.string.settings_disabled)
+                    stringResource(Res.string.settings_disabled)
                 },
                 enabled = state.autoManageLibraryLists,
                 onClick = {
@@ -46,8 +55,8 @@ internal fun SettingsMobileWatchProgressContent(
                 },
             )
             SettingsMobileSliderRow(
-                label = stringResource(R.string.settings_watched_short_label),
-                valueLabel = { stringResource(R.string.settings_watched_minutes_value, it) },
+                label = stringResource(Res.string.settings_watched_short_label),
+                valueLabel = { stringResource(Res.string.settings_watched_minutes_value, it) },
                 value = state.watchedThresholds.shortMinutes,
                 valueRange = WatchedThresholds.SHORT_MINUTES_RANGE,
                 enabled = true,
@@ -60,8 +69,8 @@ internal fun SettingsMobileWatchProgressContent(
                 },
             )
             SettingsMobileSliderRow(
-                label = stringResource(R.string.settings_watched_medium_label),
-                valueLabel = { stringResource(R.string.settings_watched_minutes_value, it) },
+                label = stringResource(Res.string.settings_watched_medium_label),
+                valueLabel = { stringResource(Res.string.settings_watched_minutes_value, it) },
                 value = state.watchedThresholds.mediumMinutes,
                 valueRange = WatchedThresholds.MEDIUM_MINUTES_RANGE,
                 enabled = true,
@@ -74,8 +83,8 @@ internal fun SettingsMobileWatchProgressContent(
                 },
             )
             SettingsMobileSliderRow(
-                label = stringResource(R.string.settings_watched_long_label),
-                valueLabel = { stringResource(R.string.settings_watched_minutes_value, it) },
+                label = stringResource(Res.string.settings_watched_long_label),
+                valueLabel = { stringResource(Res.string.settings_watched_minutes_value, it) },
                 value = state.watchedThresholds.longMinutes,
                 valueRange = WatchedThresholds.LONG_MINUTES_RANGE,
                 enabled = true,

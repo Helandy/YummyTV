@@ -5,11 +5,8 @@ import androidx.media3.datasource.DataSchemeDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.cache.CacheDataSource
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.feature.player.common.PlayerDataSourceFactory
 import su.afk.yummy.tv.feature.videodownload.playback.VideoDownloadPlaybackCache
-import javax.inject.Inject
-import javax.inject.Singleton
 
 interface PlayerPlaybackConfig {
     fun updateStream(
@@ -53,9 +50,8 @@ private data class OfflineCacheConfig(
     val useRotatingHlsCacheKeys: Boolean,
 )
 
-@Singleton
-class DefaultPlayerPlaybackConfig @Inject constructor(
-    @ApplicationContext private val context: Context,
+class DefaultPlayerPlaybackConfig(
+    private val context: Context,
     private val downloadPlaybackCache: VideoDownloadPlaybackCache,
     private val streamingCacheProvider: PlayerStreamingCacheProvider,
     private val httpDataSourceFactory: PlayerDataSourceFactory,

@@ -1,17 +1,15 @@
 package su.afk.yummy.tv.core.analytics.appmetrica
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import io.appmetrica.analytics.AppMetrica
 import io.appmetrica.analytics.StartupParamsCallback
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
-import javax.inject.Inject
 import kotlin.coroutines.resume
 
-internal class AppMetricaDeviceIdProvider @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class AppMetricaDeviceIdProvider(
+    private val context: Context,
     private val activationState: AppMetricaActivationState,
 ) : AnalyticsDeviceIdProvider {
 

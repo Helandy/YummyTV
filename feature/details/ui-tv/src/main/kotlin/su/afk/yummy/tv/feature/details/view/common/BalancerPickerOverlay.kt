@@ -53,7 +53,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -72,7 +72,13 @@ import su.afk.yummy.tv.core.designsystem.utils.balancerLogoRes
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.details.details.model.BalancerOption
 import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_balancer_external
+import su.afk.yummy.tv.feature.details.resources.details_balancer_open
+import su.afk.yummy.tv.feature.details.resources.details_balancer_title
+import su.afk.yummy.tv.feature.details.resources.details_balancer_unsupported_hint
+import su.afk.yummy.tv.feature.details.resources.details_player_prefix
+import su.afk.yummy.tv.feature.details.resources.details_unsupported
 import su.afk.yummy.tv.feature.details.utils.formatCompactCount
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
@@ -144,14 +150,14 @@ internal fun BalancerPickerOverlay(
                 ) {
                     Text(
                         text = stringResource(
-                            R.string.details_balancer_title,
+                            Res.string.details_balancer_title,
                             picker.episodeNumber,
                         ),
                         style = MaterialTheme.typography.titleSmall,
                         color = Color.White.copy(alpha = 0.70f),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                     )
-                    val playerPrefix = stringResource(R.string.details_player_prefix)
+                    val playerPrefix = stringResource(Res.string.details_player_prefix)
                     // как у диалога озвучки: список ограничен по высоте, чтобы карточка не липла к краям экрана
                     LazyColumn(
                         modifier = Modifier
@@ -258,7 +264,7 @@ private fun BalancerOptionItem(
                         )
                         Text(
                             text = if (isExternal) {
-                                stringResource(R.string.details_balancer_external)
+                                stringResource(Res.string.details_balancer_external)
                             } else {
                                 (views ?: 0).formatCompactCount()
                             },
@@ -292,7 +298,7 @@ private fun BalancerOptionItem(
                     }
                 }
                 Text(
-                    text = stringResource(R.string.details_balancer_open),
+                    text = stringResource(Res.string.details_balancer_open),
                     style = MaterialTheme.typography.labelSmall,
                     color = textColor.copy(alpha = 0.64f),
                     maxLines = 1,
@@ -312,13 +318,13 @@ private fun BalancerOptionItem(
         ) {
             BalancerOptionTexts(
                 label = label,
-                meta = stringResource(R.string.details_balancer_unsupported_hint),
+                meta = stringResource(Res.string.details_balancer_unsupported_hint),
                 color = Color.White.copy(alpha = 0.36f),
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(4.dp))
             Text(
-                text = stringResource(R.string.details_unsupported),
+                text = stringResource(Res.string.details_unsupported),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.30f),
                 maxLines = 1,

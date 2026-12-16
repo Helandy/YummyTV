@@ -20,7 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,7 +38,11 @@ import su.afk.yummy.tv.domain.library.model.ExternalListFormat
 import su.afk.yummy.tv.feature.library.model.ListTransferExportSummaryUi
 import su.afk.yummy.tv.feature.library.model.ListTransferPreviewUi
 import su.afk.yummy.tv.feature.library.model.ListTransferStatusCountUi
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_transfer_account_guest
+import su.afk.yummy.tv.feature.library.resources.library_transfer_account_signed_in
+import su.afk.yummy.tv.feature.library.resources.library_transfer_subtitle
+import su.afk.yummy.tv.feature.library.resources.library_transfer_title
 import su.afk.yummy.tv.feature.library.transfer.view.ListTransferTvEffects
 import su.afk.yummy.tv.feature.library.transfer.view.ListTransferTvErrorBanner
 import su.afk.yummy.tv.feature.library.transfer.view.ListTransferTvExitImportDialog
@@ -140,7 +144,7 @@ fun ListTransferTvScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.library_transfer_title),
+                    text = stringResource(Res.string.library_transfer_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = colors.onBackground,
@@ -148,7 +152,7 @@ fun ListTransferTvScreen(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(R.string.library_transfer_subtitle),
+                    text = stringResource(Res.string.library_transfer_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                     maxLines = 2,
@@ -158,9 +162,9 @@ fun ListTransferTvScreen(
             Text(
                 text = stringResource(
                     if (state.isSignedIn) {
-                        R.string.library_transfer_account_signed_in
+                        Res.string.library_transfer_account_signed_in
                     } else {
-                        R.string.library_transfer_account_guest
+                        Res.string.library_transfer_account_guest
                     },
                 ),
                 style = MaterialTheme.typography.labelMedium,

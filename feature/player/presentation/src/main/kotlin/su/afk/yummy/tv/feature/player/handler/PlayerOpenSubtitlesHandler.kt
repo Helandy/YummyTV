@@ -19,13 +19,12 @@ import su.afk.yummy.tv.feature.player.host.PlayerStateHost
 import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.activeEpisode
-import javax.inject.Inject
 
 /**
  * Управляет поиском, выбором, скачиванием и сбросом внешних субтитров OpenSubtitles,
  * а также сдвигом тайминга субтитров в плеере.
  */
-internal class PlayerOpenSubtitlesHandler @Inject constructor(
+internal class PlayerOpenSubtitlesHandler(
     private val searchOpenSubtitles: SearchOpenSubtitlesUseCase,
     private val downloadOpenSubtitles: DownloadOpenSubtitlesTrackUseCase,
     private val episodeMetadataRepository: AnimeEpisodeMetadataRepository,

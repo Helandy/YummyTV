@@ -11,14 +11,15 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
 import su.afk.yummy.tv.core.designsystem.tv.TvCollectionCard
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.account.model.AnimeCollectionSummary
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_collections_button
+import su.afk.yummy.tv.feature.details.resources.details_mobile_universe_show_all
 /** Коллекции с тайтлом; данные уже загружены вместе с бэйджем кнопки. */
 @Composable
 internal fun DetailsCollectionsRow(
@@ -35,9 +36,9 @@ internal fun DetailsCollectionsRow(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         DetailsSectionHeader(
-            title = stringResource(R.string.details_collections_button),
+            title = stringResource(Res.string.details_collections_button),
             modifier = Modifier.padding(horizontal = DetailsSectionHorizontalPadding),
-            actionLabel = stringResource(R.string.details_mobile_universe_show_all),
+            actionLabel = stringResource(Res.string.details_mobile_universe_show_all),
             onActionClick = onShowAllClick,
             actionFocus = showAllFocus,
         )

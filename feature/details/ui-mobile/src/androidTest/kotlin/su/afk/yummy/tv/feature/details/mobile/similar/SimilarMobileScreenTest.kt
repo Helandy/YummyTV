@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.similar
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,7 +18,14 @@ import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_ignore_recommendation
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_mobile_similar_empty
+import su.afk.yummy.tv.feature.details.resources.details_mobile_similar_source_ai
+import su.afk.yummy.tv.feature.details.resources.details_mobile_similar_source_site
+import su.afk.yummy.tv.feature.details.resources.details_restore_recommendation
+import su.afk.yummy.tv.feature.details.resources.details_similar
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
 import su.afk.yummy.tv.feature.details.similar.SimilarState
 
@@ -23,6 +34,9 @@ class SimilarMobileScreenTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<SimilarState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -43,22 +57,22 @@ class SimilarMobileScreenTest {
     fun showsTitleAndSourceTabs() {
         setScreen(SimilarState.State(similarState = SimilarUiState.Empty))
 
-        composeRule.onNodeWithText(string(R.string.details_similar)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.details_mobile_similar_source_ai)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.details_mobile_similar_source_site)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_similar)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_mobile_similar_source_ai)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_mobile_similar_source_site)).assertIsDisplayed()
     }
 
     @Test
     fun emptyStateShowsMessage() {
         setScreen(SimilarState.State(similarState = SimilarUiState.Empty))
 
-        composeRule.onNodeWithText(string(R.string.details_mobile_similar_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_mobile_similar_empty)).assertIsDisplayed()
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
         setScreen(
-            SimilarState.State(similarState = SimilarUiState.Error(UiText.Res(R.string.details_load_error))),
+            SimilarState.State(similarState = SimilarUiState.Error(UiText.ComposeRes(Res.string.details_load_error))),
         )
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
@@ -70,7 +84,7 @@ class SimilarMobileScreenTest {
     fun ignoreButtonSendsVisibilityToggled() {
         setScreen(SimilarState.State(similarState = SimilarUiState.Empty))
 
-        composeRule.onNodeWithText(string(R.string.details_ignore_recommendation)).performClick()
+        composeRule.onNodeWithText(string(Res.string.details_ignore_recommendation)).performClick()
 
         assertEquals(listOf<SimilarState.Event>(SimilarState.Event.RecommendationVisibilityToggled), events)
     }
@@ -79,14 +93,14 @@ class SimilarMobileScreenTest {
     fun ignoredStateShowsRestoreButton() {
         setScreen(SimilarState.State(similarState = SimilarUiState.Empty, isRecommendationIgnored = true))
 
-        composeRule.onNodeWithText(string(R.string.details_restore_recommendation)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_restore_recommendation)).assertIsDisplayed()
     }
 
     @Test
     fun aiTabSendsSourceSelected() {
         setScreen(SimilarState.State(similarState = SimilarUiState.Empty))
 
-        composeRule.onNodeWithText(string(R.string.details_mobile_similar_source_ai)).performClick()
+        composeRule.onNodeWithText(string(Res.string.details_mobile_similar_source_ai)).performClick()
         composeRule.waitForIdle()
 
         assertTrue(SimilarState.Event.SourceSelected(true) in events)

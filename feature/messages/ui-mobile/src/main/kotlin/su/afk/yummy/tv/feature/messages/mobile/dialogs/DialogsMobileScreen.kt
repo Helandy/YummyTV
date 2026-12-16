@@ -14,7 +14,8 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -33,8 +34,11 @@ import su.afk.yummy.tv.feature.messages.dialogs.DialogsState
 import su.afk.yummy.tv.feature.messages.mobile.view.DialogMobileAvatarItem
 import su.afk.yummy.tv.feature.messages.mobile.view.DialogMobileRow
 import su.afk.yummy.tv.feature.messages.mobile.view.MessagesScreenLifecycleEffect
-import su.afk.yummy.tv.feature.messages.presentation.R
-
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_auth_required
+import su.afk.yummy.tv.feature.messages.resources.messages_empty
+import su.afk.yummy.tv.feature.messages.resources.messages_error
+import su.afk.yummy.tv.feature.messages.resources.messages_title
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DialogsMobileScreen(
@@ -54,7 +58,7 @@ fun DialogsMobileScreen(
             isScroll = false,
             customTopBar = {
                 MobileTopBar(
-                    title = if (isCompact) "" else stringResource(R.string.messages_title),
+                    title = if (isCompact) "" else stringResource(Res.string.messages_title),
                     onBack = { onEvent(DialogsState.Event.BackSelected) },
                 )
             },
@@ -68,8 +72,8 @@ fun DialogsMobileScreen(
                 }
 
                 !state.isAuthorized -> StateMessage(
-                    title = stringResource(R.string.messages_auth_required),
-                    actionLabel = stringResource(CoreR.string.common_sign_in),
+                    title = stringResource(Res.string.messages_auth_required),
+                    actionLabel = androidStringResource(CoreR.string.common_sign_in),
                     onAction = { onEvent(DialogsState.Event.LoginSelected) },
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -105,8 +109,8 @@ fun DialogsMobileScreen(
 
                             dialogs.loadState.refresh is LoadState.Error -> item {
                                 StateMessage(
-                                    title = stringResource(R.string.messages_error),
-                                    actionLabel = stringResource(CoreR.string.common_retry),
+                                    title = stringResource(Res.string.messages_error),
+                                    actionLabel = androidStringResource(CoreR.string.common_retry),
                                     onAction = dialogs::retry,
                                     fillMaxSize = false,
                                 )
@@ -120,7 +124,7 @@ fun DialogsMobileScreen(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     StateMessage(
-                                        title = stringResource(R.string.messages_empty),
+                                        title = stringResource(Res.string.messages_empty),
                                         fillMaxSize = false,
                                     )
                                 }

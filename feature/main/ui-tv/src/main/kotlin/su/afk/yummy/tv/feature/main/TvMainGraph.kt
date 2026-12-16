@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.designsystem.components.rememberGlobalToastState
@@ -32,11 +32,8 @@ import su.afk.yummy.tv.feature.main.navigation.tvNavTransitionSpec
 import su.afk.yummy.tv.feature.main.view.TvMainScaffold
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class TvMainGraph @Inject constructor(
+class TvMainGraph(
     private val appClock: AppClock,
     private val navManager: INavigationManager,
     private val backStackHost: BackStackHost,
@@ -47,7 +44,7 @@ class TvMainGraph @Inject constructor(
 
     @Composable
     override fun MainGraph() {
-        val viewModel: MainViewModel = hiltViewModel()
+        val viewModel: MainViewModel = appViewModel()
         val inAppFlow = navManager.appBackStack.isNotEmpty()
         val atRoot = !inAppFlow && navManager.backStack.size <= 1
         val currentDestination = navManager.backStack.lastOrNull()

@@ -9,11 +9,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.utils.cast.CastSupport
 import su.afk.yummy.tv.feature.player.common.utils.PLAYER_SERVICE_LOG_TAG
-import javax.inject.Inject
 
 /** Оборачивает локальный ExoPlayer в CastPlayer там, где Cast поддерживается. */
 @OptIn(UnstableApi::class)
-internal class PlayerCastPlayerFactory @Inject constructor(
+internal class PlayerCastPlayerFactory(
     private val analyticsTracker: AnalyticsTracker,
 ) {
     /**

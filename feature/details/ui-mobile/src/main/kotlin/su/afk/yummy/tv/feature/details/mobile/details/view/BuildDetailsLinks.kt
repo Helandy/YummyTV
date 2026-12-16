@@ -5,10 +5,12 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.details.mobile.details.model.DetailsLink
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_recommended_title
+import su.afk.yummy.tv.feature.details.resources.details_mobile_show_comments
+import su.afk.yummy.tv.feature.details.resources.details_reviews
 /** Рецензии показываются только когда они есть ([reviewsCount] > 0). */
 @Composable
 internal fun buildDetailsLinks(
@@ -17,7 +19,7 @@ internal fun buildDetailsLinks(
     onReviewsSelected: () -> Unit,
 ): List<DetailsLink> = listOfNotNull(
     DetailsLink(
-        label = stringResource(R.string.details_reviews),
+        label = stringResource(Res.string.details_reviews),
         icon = Icons.Filled.RateReview,
         testTag = "details_link_reviews",
         onClick = onReviewsSelected,
@@ -28,7 +30,7 @@ internal fun buildDetailsLinks(
 
 @Composable
 internal fun commentsDetailsLink(commentsBadge: String?, onCommentsSelected: () -> Unit) = DetailsLink(
-    label = stringResource(R.string.details_mobile_show_comments),
+    label = stringResource(Res.string.details_mobile_show_comments),
     icon = Icons.Filled.ChatBubbleOutline,
     testTag = "details_link_comments",
     onClick = onCommentsSelected,
@@ -37,7 +39,7 @@ internal fun commentsDetailsLink(commentsBadge: String?, onCommentsSelected: () 
 
 @Composable
 internal fun similarDetailsLink(onSimilarSelected: () -> Unit) = DetailsLink(
-    label = stringResource(R.string.details_mobile_recommended_title),
+    label = stringResource(Res.string.details_mobile_recommended_title),
     icon = Icons.Filled.AutoAwesome,
     testTag = "details_link_similar",
     onClick = onSimilarSelected,

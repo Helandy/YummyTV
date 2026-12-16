@@ -14,12 +14,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.feature.catalog.model.GenrePickerMode
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_exclude_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_genre_screen_title
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_selected_count
 @Composable
 internal fun ColumnScope.CatalogMobileGenrePickerBody(
     mode: GenrePickerMode,
@@ -30,14 +33,14 @@ internal fun ColumnScope.CatalogMobileGenrePickerBody(
 ) {
     SheetHeader(
         title = when (mode) {
-            GenrePickerMode.INCLUDE -> stringResource(R.string.search_filter_genres)
-            GenrePickerMode.EXCLUDE -> stringResource(R.string.search_filter_exclude_genres)
+            GenrePickerMode.INCLUDE -> stringResource(Res.string.search_filter_genres)
+            GenrePickerMode.EXCLUDE -> stringResource(Res.string.search_filter_exclude_genres)
         },
         onBack = onBack,
         backIcon = Icons.AutoMirrored.Filled.ArrowForward,
     )
     Text(
-        text = stringResource(R.string.search_filter_selected_count, selectedIds.size),
+        text = stringResource(Res.string.search_filter_selected_count, selectedIds.size),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -69,7 +72,7 @@ internal fun ColumnScope.CatalogMobileGenrePickerBody(
         }
         if (ungroupedGenres.isNotEmpty()) {
             CatalogMobileGenreGroup(
-                title = stringResource(R.string.search_filter_genre_screen_title),
+                title = stringResource(Res.string.search_filter_genre_screen_title),
                 genres = ungroupedGenres,
                 selectedIds = selectedIds,
                 onGenreToggled = onGenreToggled,

@@ -17,7 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
@@ -26,8 +26,23 @@ import su.afk.yummy.tv.feature.catalog.mobile.utils.ageOptions
 import su.afk.yummy.tv.feature.catalog.mobile.utils.label
 import su.afk.yummy.tv.feature.catalog.mobile.utils.seasonOptions
 import su.afk.yummy.tv.feature.catalog.mobile.utils.statusOptions
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_age
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_exclude_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_genre_screen_title
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_genres
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_season
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_sort
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_status
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_type
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_year
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_year_from
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_year_to
+import su.afk.yummy.tv.feature.catalog.resources.search_filters
+import su.afk.yummy.tv.feature.catalog.resources.search_filters_apply
+import su.afk.yummy.tv.feature.catalog.resources.search_filters_loading
+import su.afk.yummy.tv.feature.catalog.resources.search_filters_reset
+import su.afk.yummy.tv.feature.catalog.resources.search_mobile_filters_apply_with_count
 @Composable
 internal fun ColumnScope.CatalogMobileFilterBody(
     draftFilters: SearchFilters,
@@ -48,17 +63,17 @@ internal fun ColumnScope.CatalogMobileFilterBody(
     onSortDirectionToggled: () -> Unit,
 ) {
     SheetHeader(
-        title = stringResource(R.string.search_filters),
+        title = stringResource(Res.string.search_filters),
         onBack = onBack,
         backIcon = Icons.AutoMirrored.Filled.ArrowForward,
-        actionLabel = stringResource(R.string.search_filters_reset),
+        actionLabel = stringResource(Res.string.search_filters_reset),
         actionVisible = draftFilters.activeCount > 0,
         onClose = onReset,
     )
 
     if (isLoadingFilterOptions) {
         Text(
-            text = stringResource(R.string.search_filters_loading),
+            text = stringResource(Res.string.search_filters_loading),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -72,16 +87,16 @@ internal fun ColumnScope.CatalogMobileFilterBody(
             .padding(bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        FilterSection(title = stringResource(R.string.search_filter_genre_screen_title)) {
+        FilterSection(title = stringResource(Res.string.search_filter_genre_screen_title)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterNavigationRow(
-                    title = stringResource(R.string.search_filter_genres),
+                    title = stringResource(Res.string.search_filter_genres),
                     icon = Icons.Filled.Sell,
                     selectedCount = draftFilters.genres.size,
                     onClick = onOpenGenres,
                 )
                 FilterNavigationRow(
-                    title = stringResource(R.string.search_filter_exclude_genres),
+                    title = stringResource(Res.string.search_filter_exclude_genres),
                     icon = Icons.Filled.Block,
                     selectedCount = draftFilters.excludedGenres.size,
                     onClick = onOpenExcludedGenres,
@@ -89,7 +104,7 @@ internal fun ColumnScope.CatalogMobileFilterBody(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_sort)) {
+        FilterSection(title = stringResource(Res.string.search_filter_sort)) {
             ChipFlow {
                 SearchSort.options.forEach { sort ->
                     val selected = draftFilters.sort == sort
@@ -103,7 +118,7 @@ internal fun ColumnScope.CatalogMobileFilterBody(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_type)) {
+        FilterSection(title = stringResource(Res.string.search_filter_type)) {
             ChipFlow {
                 filterOptions.types.forEach { type ->
                     FilterChip(
@@ -115,7 +130,7 @@ internal fun ColumnScope.CatalogMobileFilterBody(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_status)) {
+        FilterSection(title = stringResource(Res.string.search_filter_status)) {
             ChipFlow {
                 statusOptions().forEach { option ->
                     FilterChip(
@@ -127,7 +142,7 @@ internal fun ColumnScope.CatalogMobileFilterBody(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_age)) {
+        FilterSection(title = stringResource(Res.string.search_filter_age)) {
             ChipFlow {
                 ageOptions().forEach { option ->
                     FilterChip(
@@ -139,7 +154,7 @@ internal fun ColumnScope.CatalogMobileFilterBody(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_season)) {
+        FilterSection(title = stringResource(Res.string.search_filter_season)) {
             ChipFlow {
                 seasonOptions().forEach { option ->
                     FilterChip(
@@ -151,16 +166,16 @@ internal fun ColumnScope.CatalogMobileFilterBody(
             }
         }
 
-        FilterSection(title = stringResource(R.string.search_filter_year)) {
+        FilterSection(title = stringResource(Res.string.search_filter_year)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 YearField(
-                    label = stringResource(R.string.search_filter_year_from),
+                    label = stringResource(Res.string.search_filter_year_from),
                     value = draftFilters.fromYear,
                     onValueChanged = onFromYearChanged,
                     modifier = Modifier.weight(1f),
                 )
                 YearField(
-                    label = stringResource(R.string.search_filter_year_to),
+                    label = stringResource(Res.string.search_filter_year_to),
                     value = draftFilters.toYear,
                     onValueChanged = onToYearChanged,
                     modifier = Modifier.weight(1f),
@@ -176,11 +191,11 @@ internal fun ColumnScope.CatalogMobileFilterBody(
         Text(
             if (draftFilters.activeCount > 0) {
                 stringResource(
-                    R.string.search_mobile_filters_apply_with_count,
+                    Res.string.search_mobile_filters_apply_with_count,
                     draftFilters.activeCount,
                 )
             } else {
-                stringResource(R.string.search_filters_apply)
+                stringResource(Res.string.search_filters_apply)
             },
         )
     }

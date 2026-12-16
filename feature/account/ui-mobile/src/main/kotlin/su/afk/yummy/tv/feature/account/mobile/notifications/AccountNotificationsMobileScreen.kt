@@ -16,7 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.R as CoreR
@@ -29,8 +30,8 @@ import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.mobile.notifications.view.AccountMobileNotificationOpeningLoader
 import su.afk.yummy.tv.feature.account.mobile.notifications.view.AccountMobileNotificationsTab
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
 /** Отдельный экран уведомлений: «Мои подписки», бейджи типов, действия над списком и сам список. */
 @Composable
 fun AccountNotificationsMobileScreen(
@@ -56,7 +57,7 @@ fun AccountNotificationsMobileScreen(
         contentPadding = PaddingValues(16.dp),
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.account_tab_notifications),
+                title = stringResource(Res.string.account_tab_notifications),
                 onBack = { onEvent(NotificationsState.Event.BackSelected) },
             )
         },
@@ -68,7 +69,7 @@ fun AccountNotificationsMobileScreen(
                     title = message,
                     description = state.errorDetails,
                     icon = Icons.Filled.Warning,
-                    actionLabel = stringResource(CoreR.string.common_retry),
+                    actionLabel = androidStringResource(CoreR.string.common_retry),
                     onAction = { onEvent(NotificationsState.Event.RefreshSelected) },
                     fillMaxSize = false,
                 )

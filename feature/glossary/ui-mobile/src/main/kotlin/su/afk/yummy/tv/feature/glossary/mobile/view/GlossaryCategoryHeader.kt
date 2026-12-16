@@ -13,11 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.glossary.presentation.R
-
+import su.afk.yummy.tv.feature.glossary.resources.Res
+import su.afk.yummy.tv.feature.glossary.resources.glossary_category_collapse
+import su.afk.yummy.tv.feature.glossary.resources.glossary_category_expand
 @Composable
 internal fun GlossaryCategoryHeader(
     title: String,
@@ -48,7 +49,7 @@ internal fun GlossaryCategoryHeader(
         Icon(
             imageVector = if (collapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
             contentDescription = stringResource(
-                if (collapsed) R.string.glossary_category_expand else R.string.glossary_category_collapse,
+                if (collapsed) Res.string.glossary_category_expand else Res.string.glossary_category_collapse,
             ),
             tint = MaterialTheme.colorScheme.primary,
         )

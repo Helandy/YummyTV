@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.settings.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,13 +21,16 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.model.titleRes
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_title
 class SettingsMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<SettingsState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -44,7 +51,7 @@ class SettingsMobileScreenTest {
     fun showsTitleAndCategories() {
         setScreen()
 
-        composeRule.onNodeWithText(string(R.string.settings_mobile_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.settings_mobile_title)).assertIsDisplayed()
         composeRule.onNodeWithText(string(SettingsCategory.entries.first().titleRes)).assertIsDisplayed()
     }
 

@@ -15,7 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.error.asString
@@ -27,8 +28,8 @@ import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_similar_empty
 private const val SIMILAR_SKELETON_COUNT = 6
 
 @Composable
@@ -66,7 +67,7 @@ internal fun SimilarRecommendationsGrid(
 
             SimilarUiState.Empty -> item(span = { GridItemSpan(maxLineSpan) }) {
                 MobileMessage(
-                    title = stringResource(R.string.details_mobile_similar_empty),
+                    title = stringResource(Res.string.details_mobile_similar_empty),
                     fillMaxSize = false,
                 )
             }
@@ -75,7 +76,7 @@ internal fun SimilarRecommendationsGrid(
                 MobileMessage(
                     title = similarState.message.asString(),
                     icon = Icons.Filled.Warning,
-                    actionLabel = onRetry?.let { stringResource(CoreR.string.common_retry) },
+                    actionLabel = onRetry?.let { androidStringResource(CoreR.string.common_retry) },
                     onAction = onRetry,
                     fillMaxSize = false,
                 )

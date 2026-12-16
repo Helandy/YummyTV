@@ -47,7 +47,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,7 +67,31 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.details.utils.label
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 import su.afk.yummy.tv.feature.details.model.DetailsWatchRestart
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_add_favorite
+import su.afk.yummy.tv.feature.details.resources.details_add_library
+import su.afk.yummy.tv.feature.details.resources.details_blogger_videos
+import su.afk.yummy.tv.feature.details.resources.details_collections_button
+import su.afk.yummy.tv.feature.details.resources.details_comments
+import su.afk.yummy.tv.feature.details.resources.details_comments_count
+import su.afk.yummy.tv.feature.details.resources.details_continue_dubbing_hint
+import su.afk.yummy.tv.feature.details.resources.details_continue_episode
+import su.afk.yummy.tv.feature.details.resources.details_episodes
+import su.afk.yummy.tv.feature.details.resources.details_full_details
+import su.afk.yummy.tv.feature.details.resources.details_loading_episodes
+import su.afk.yummy.tv.feature.details.resources.details_random_anime
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_reviews
+import su.afk.yummy.tv.feature.details.resources.details_reviews_count
+import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
+import su.afk.yummy.tv.feature.details.resources.details_similar
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions
+import su.afk.yummy.tv.feature.details.resources.details_trailers
+import su.afk.yummy.tv.feature.details.resources.details_viewing_order
+import su.afk.yummy.tv.feature.details.resources.details_watch
+import su.afk.yummy.tv.feature.details.resources.details_watch_again
+import su.afk.yummy.tv.feature.details.resources.details_watch_not_found
+import su.afk.yummy.tv.feature.details.resources.details_watch_restart
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsWatchRestart
 import su.afk.yummy.tv.feature.details.utils.statusColor
@@ -131,13 +155,13 @@ internal fun DetailsButtonBar(
         it.isNotBlank() && watchRestart == null && !isWatchLoading
     }
     val watchLabel = when {
-        isWatchLoading -> stringResource(R.string.details_loading_episodes)
-        videosState is VideosUiState.Empty -> stringResource(R.string.details_watch_not_found)
-        watchRestart == DetailsWatchRestart.Restart -> stringResource(R.string.details_watch_restart)
-        watchRestart == DetailsWatchRestart.Again -> stringResource(R.string.details_watch_again)
-        continueEpisode != null -> stringResource(R.string.details_continue_episode, continueEpisode)
+        isWatchLoading -> stringResource(Res.string.details_loading_episodes)
+        videosState is VideosUiState.Empty -> stringResource(Res.string.details_watch_not_found)
+        watchRestart == DetailsWatchRestart.Restart -> stringResource(Res.string.details_watch_restart)
+        watchRestart == DetailsWatchRestart.Again -> stringResource(Res.string.details_watch_again)
+        continueEpisode != null -> stringResource(Res.string.details_continue_episode, continueEpisode)
 
-        else -> stringResource(R.string.details_watch)
+        else -> stringResource(Res.string.details_watch)
     }
 
     val watchButton = ButtonData(
@@ -153,7 +177,7 @@ internal fun DetailsButtonBar(
         label = if (isInLibrary) {
             (libraryList ?: UserAnimeList.WATCHING).label()
         } else {
-            stringResource(R.string.details_add_library)
+            stringResource(Res.string.details_add_library)
         },
         icon = if (isInLibrary) {
             (libraryList ?: UserAnimeList.WATCHING).statusIcon()
@@ -175,9 +199,9 @@ internal fun DetailsButtonBar(
         action = DetailsButtonAction.FAVORITE,
         label = stringResource(
             if (isFavorite) {
-                R.string.details_add_favorite
+                Res.string.details_add_favorite
             } else {
-                R.string.details_add_favorite
+                Res.string.details_add_favorite
             },
         ),
         icon = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
@@ -188,7 +212,7 @@ internal fun DetailsButtonBar(
     val secondaryButtons = listOf(
         ButtonData(
             DetailsButtonAction.EPISODES,
-            stringResource(R.string.details_episodes),
+            stringResource(Res.string.details_episodes),
             Icons.Filled.VideoLibrary,
             ButtonStyle.Normal,
             onEpisodesSelected,
@@ -197,7 +221,7 @@ internal fun DetailsButtonBar(
         listOf(
             ButtonData(
                 action = DetailsButtonAction.SUBSCRIPTIONS,
-                label = stringResource(R.string.details_subscriptions),
+                label = stringResource(Res.string.details_subscriptions),
                 icon = Icons.Filled.Notifications,
                 style = ButtonStyle.Normal,
                 onClick = onSubscriptionsSelected,
@@ -208,42 +232,42 @@ internal fun DetailsButtonBar(
     } + listOf(
         ButtonData(
             DetailsButtonAction.FULL_DETAILS,
-            stringResource(R.string.details_full_details),
+            stringResource(Res.string.details_full_details),
             Icons.Filled.Info,
             ButtonStyle.Normal,
             onDetailsSelected,
         ),
         ButtonData(
             DetailsButtonAction.TRAILERS,
-            stringResource(R.string.details_trailers),
+            stringResource(Res.string.details_trailers),
             Icons.Filled.Movie,
             ButtonStyle.Normal,
             onTrailersSelected,
         ),
         ButtonData(
             DetailsButtonAction.SIMILAR,
-            stringResource(R.string.details_similar),
+            stringResource(Res.string.details_similar),
             Icons.Filled.AutoAwesome,
             ButtonStyle.Normal,
             onSimilarSelected,
         ),
         ButtonData(
             DetailsButtonAction.VIEWING_ORDER,
-            stringResource(R.string.details_viewing_order),
+            stringResource(Res.string.details_viewing_order),
             Icons.Filled.FormatListNumbered,
             ButtonStyle.Normal,
             onViewingOrderSelected,
         ),
         ButtonData(
             DetailsButtonAction.RATING,
-            stringResource(R.string.details_rating_button),
+            stringResource(Res.string.details_rating_button),
             Icons.Filled.Star,
             ButtonStyle.Normal,
             onRatingSelected,
         ),
         ButtonData(
             DetailsButtonAction.COLLECTIONS,
-            stringResource(R.string.details_collections_button),
+            stringResource(Res.string.details_collections_button),
             Icons.Filled.CollectionsBookmark,
             ButtonStyle.Normal,
             onCollectionsSelected,
@@ -251,9 +275,9 @@ internal fun DetailsButtonBar(
         ButtonData(
             DetailsButtonAction.COMMENTS,
             if (details.commentsCount > 0) {
-                stringResource(R.string.details_comments_count, details.commentsCount.toCompactCount())
+                stringResource(Res.string.details_comments_count, details.commentsCount.toCompactCount())
             } else {
-                stringResource(R.string.details_comments)
+                stringResource(Res.string.details_comments)
             },
             Icons.AutoMirrored.Filled.Comment,
             ButtonStyle.Normal,
@@ -264,11 +288,11 @@ internal fun DetailsButtonBar(
             DetailsButtonAction.REVIEWS,
             if (details.reviewsCount > 0) {
                 stringResource(
-                    R.string.details_reviews_count,
+                    Res.string.details_reviews_count,
                     details.reviewsCount,
                 )
             } else {
-                stringResource(R.string.details_reviews)
+                stringResource(Res.string.details_reviews)
             },
             Icons.Filled.RateReview,
             ButtonStyle.Normal,
@@ -277,7 +301,7 @@ internal fun DetailsButtonBar(
         ),
         ButtonData(
             DetailsButtonAction.BLOGGER_VIDEOS,
-            stringResource(R.string.details_blogger_videos),
+            stringResource(Res.string.details_blogger_videos),
             Icons.Filled.VideoCameraFront,
             ButtonStyle.Normal,
             onBloggerVideosSelected,
@@ -286,7 +310,7 @@ internal fun DetailsButtonBar(
         listOf(
             ButtonData(
                 DetailsButtonAction.SCREENSHOTS,
-                stringResource(R.string.details_screenshots_title),
+                stringResource(Res.string.details_screenshots_title),
                 Icons.Filled.PhotoLibrary,
                 ButtonStyle.Normal,
                 onScreenshotsSelected,
@@ -300,7 +324,7 @@ internal fun DetailsButtonBar(
         listOf(
             ButtonData(
                 action = DetailsButtonAction.RANDOM_ANIME,
-                label = stringResource(R.string.details_random_anime),
+                label = stringResource(Res.string.details_random_anime),
                 icon = Icons.Filled.Casino,
                 style = ButtonStyle.Normal,
                 onClick = onRandomAnimeSelected,
@@ -409,7 +433,7 @@ internal fun DetailsButtonBar(
                                 onLongClick = continueEpisode?.takeIf { button.action == DetailsButtonAction.WATCH }
                                     ?.let { episode -> { onWatchLongClick(episode) } },
                                 hint = if (button.action == DetailsButtonAction.WATCH && continueEpisode != null && showContinueDubbingHint) {
-                                    stringResource(R.string.details_continue_dubbing_hint)
+                                    stringResource(Res.string.details_continue_dubbing_hint)
                                 } else {
                                     null
                                 },

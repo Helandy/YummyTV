@@ -11,10 +11,9 @@ import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import java.io.IOException
 import java.net.SocketTimeoutException
-import javax.inject.Inject
 
 /** Default error mapper for network, HTTP, and generic application failures. */
-internal class ErrorHandlerImpl @Inject constructor(
+internal class ErrorHandlerImpl(
     private val strings: StringProvider,
     private val errorDestination: ErrorDestinationFactory,
     private val navigationManager: INavigationManager,

@@ -11,7 +11,10 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.feature.library.model.CreateExportDocumentRequest
-import su.afk.yummy.tv.feature.library.presentation.R
+import org.jetbrains.compose.resources.getString
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_saved_path
+import su.afk.yummy.tv.feature.library.resources.library_transfer_file_saved_toast
 import su.afk.yummy.tv.feature.library.transfer.ListTransferState
 import su.afk.yummy.tv.feature.library.utils.CreateExportDocumentContract
 import su.afk.yummy.tv.feature.library.utils.IMPORT_LIST_DOCUMENT_MIME_TYPES
@@ -80,10 +83,11 @@ internal fun ListTransferTvEffects(
             }
 
             is ListTransferState.Effect.ShowExportSavedToast -> {
-                val text = if (item.savedPath != null) {
-                    resources.getString(R.string.library_transfer_export_saved_path, item.savedPath)
+                val savedPath = item.savedPath
+                val text = if (savedPath != null) {
+                    getString(Res.string.library_transfer_export_saved_path, savedPath)
                 } else {
-                    resources.getString(R.string.library_transfer_file_saved_toast)
+                    getString(Res.string.library_transfer_file_saved_toast)
                 }
                 Toast.makeText(context, text, Toast.LENGTH_LONG).show()
             }

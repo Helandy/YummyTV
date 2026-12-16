@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.external.opensubtitles.source
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
@@ -10,7 +9,6 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.domain.player.model.opensubtitles.ExternalSubtitleTrack
 import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesCandidateTitle
 import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesItem
@@ -25,13 +23,10 @@ import su.afk.yummy.tv.external.opensubtitles.mapper.toDomain
 import su.afk.yummy.tv.external.opensubtitles.utils.OpenSubtitlesLanguageUtils
 import java.io.File
 import java.net.URLEncoder
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class StremioOpenSubtitlesRepository @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-    @param:UnauthenticatedJsonClient private val httpClient: HttpClient,
+internal class StremioOpenSubtitlesRepository(
+    private val context: Context,
+    private val httpClient: HttpClient,
 ) : OpenSubtitlesRepository {
 
     private val json = Json { ignoreUnknownKeys = true }

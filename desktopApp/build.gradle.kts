@@ -1,0 +1,73 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    id("yummytv.compose.multiplatform")
+}
+
+kotlin { jvmToolchain(21) }
+
+dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:model"))
+    implementation(project(":core:error:api"))
+    implementation(project(":core:preferences"))
+    implementation(project(":core:storage"))
+    implementation(project(":core:network:transport"))
+    implementation(project(":feature:schedule:presentation"))
+    implementation(project(":feature:catalog:presentation"))
+    implementation(project(":feature:home:domain"))
+    implementation(project(":feature:home:data"))
+    implementation(project(":feature:home:presentation"))
+    implementation(project(":feature:library:presentation"))
+    implementation(project(":feature:details:domain"))
+    implementation(project(":feature:details:data"))
+    implementation(project(":feature:details:presentation"))
+    implementation(project(":feature:account:presentation"))
+    implementation(project(":feature:comments:domain"))
+    implementation(project(":feature:comments:data"))
+    implementation(project(":feature:comments:presentation"))
+    implementation(project(":feature:reviews:domain"))
+    implementation(project(":feature:reviews:data"))
+    implementation(project(":feature:reviews:presentation"))
+    implementation(project(":feature:account:domain"))
+    implementation(project(":feature:catalog:domain"))
+    implementation(project(":feature:library:domain"))
+    implementation(project(":feature:schedule:domain"))
+    implementation(project(":feature:settings:api"))
+    implementation(project(":source:dreamerscast:parser"))
+    implementation(project(":feature:player:desktop-engine"))
+    implementation(project(":feature:catalog:data"))
+    implementation(project(":feature:library:data"))
+    implementation(project(":feature:schedule:data"))
+    implementation(compose.desktop.currentOs)
+    implementation(libs.desktopMaterial)
+    implementation(project(":feature:main:ui-desktop"))
+    implementation(project(":feature:account:data"))
+    implementation(project(":core:designsystem-desktop"))
+    implementation(project(":feature:settings:data"))
+    implementation(project(":feature:video-download:data"))
+    implementation(libs.coil.network.ktor3)
+    implementation(libs.koinCore)
+    implementation(libs.datastore.preferences.core)
+    implementation(libs.kotlinx.coroutines.swing)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.desktopUiTest)
+    testImplementation(libs.ktor.client.mock)
+    testImplementation(libs.kotlinx.coroutines.test)
+}
+
+compose.desktop {
+    application {
+        mainClass = "su.afk.yummy.desktop.MainKt"
+        nativeDistributions {
+            targetFormats(TargetFormat.Dmg, TargetFormat.Exe, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
+            packageName = "YummyTV"
+            packageVersion = providers.gradleProperty("yummytv.versionName").get()
+                .substringBefore('-').split('.').take(3).plus("0").take(3).joinToString(".")
+            modules("java.desktop", "java.net.http", "java.prefs", "jdk.crypto.ec", "jdk.unsupported")
+            macOS { bundleID = "su.afk.yummy.desktop" }
+            windows { upgradeUuid = "76334c22-a62c-4c65-9854-47b6bf0301f7" }
+        }
+    }
+}

@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.screenshots
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,7 +17,9 @@ import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsState
 
@@ -22,6 +28,9 @@ class ScreenshotsMobileScreenTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<ScreenshotsState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
@@ -42,7 +51,7 @@ class ScreenshotsMobileScreenTest {
     fun blankTitleFallsBackToDefault() {
         setScreen(ScreenshotsState.State(isLoading = false))
 
-        composeRule.onNodeWithText(string(R.string.details_screenshots_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_screenshots_title)).assertIsDisplayed()
     }
 
     @Test
@@ -64,7 +73,7 @@ class ScreenshotsMobileScreenTest {
             ),
         )
 
-        composeRule.onNodeWithContentDescription(string(R.string.details_episode_number, "4")).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.details_episode_number, "4")).performClick()
 
         assertEquals(listOf<ScreenshotsState.Event>(ScreenshotsState.Event.ScreenshotSelected(1)), events)
     }

@@ -4,14 +4,10 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.VersionSupportChecker
-import javax.inject.Inject
-import javax.inject.Named
-import javax.inject.Singleton
 
-@Singleton
-internal class FeatureToggleVersionSupportChecker @Inject constructor(
+internal class FeatureToggleVersionSupportChecker(
     private val featureToggleProvider: FeatureToggleProvider,
-    @param:Named("appVersionName") private val versionName: String,
+    private val versionName: String,
     private val analyticsTracker: AnalyticsTracker,
 ) : VersionSupportChecker {
 

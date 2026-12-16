@@ -32,7 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
@@ -48,7 +48,10 @@ import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_empty_list
+import su.afk.yummy.tv.feature.library.resources.library_episode
+import su.afk.yummy.tv.feature.library.resources.library_episode_number
 import su.afk.yummy.tv.feature.library.utils.continueWatchingFocusKey
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -153,7 +156,7 @@ internal fun ContinueWatchingGrid(
 
     if (entries.isEmpty()) {
         TvStateMessage(
-            title = stringResource(R.string.library_empty_list),
+            title = stringResource(Res.string.library_empty_list),
             icon = Icons.AutoMirrored.Filled.List,
             modifier = modifier,
         )
@@ -208,9 +211,9 @@ internal fun ContinueWatchingGrid(
                     entries,
                     key = { _, entry -> entry.continueWatchingFocusKey() }) { index, entry ->
                     val episodeLabel = if (entry.episode.isNotBlank()) {
-                        stringResource(R.string.library_episode_number, entry.episode)
+                        stringResource(Res.string.library_episode_number, entry.episode)
                     } else {
-                        stringResource(R.string.library_episode)
+                        stringResource(Res.string.library_episode)
                     }
                     val stableOnClick = remember(entry, index) {
                         {

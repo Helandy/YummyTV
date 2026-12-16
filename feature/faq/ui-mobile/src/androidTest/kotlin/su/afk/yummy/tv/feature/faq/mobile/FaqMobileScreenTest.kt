@@ -14,7 +14,7 @@ import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.faq.FaqState
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
-import su.afk.yummy.tv.feature.faq.presentation.R
+import su.afk.yummy.tv.feature.faq.mobile.R
 
 class FaqMobileScreenTest {
     @get:Rule

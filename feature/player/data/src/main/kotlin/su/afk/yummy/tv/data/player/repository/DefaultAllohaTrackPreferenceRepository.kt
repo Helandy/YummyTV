@@ -4,9 +4,8 @@ import su.afk.yummy.tv.core.storage.allohatrack.AllohaTrackPreferenceStorage
 import su.afk.yummy.tv.data.player.mapper.toDomain
 import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
 import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
-import javax.inject.Inject
 
-internal class DefaultAllohaTrackPreferenceRepository @Inject constructor(
+internal class DefaultAllohaTrackPreferenceRepository(
     private val store: AllohaTrackPreferenceStorage,
 ) : AllohaTrackPreferenceRepository {
 

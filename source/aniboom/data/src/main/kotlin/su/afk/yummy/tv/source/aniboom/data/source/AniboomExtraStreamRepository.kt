@@ -7,13 +7,12 @@ import su.afk.yummy.tv.source.aniboom.data.utils.parseAniboomSourceUrl
 import su.afk.yummy.tv.source.aniboom.domain.model.AniboomStreams
 import su.afk.yummy.tv.source.aniboom.domain.model.AniboomStreamsResult
 import su.afk.yummy.tv.source.aniboom.domain.usecase.ResolveAniboomStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://aniboom/…` в HLS-поток. Заголовков плееру не нужно: CDN отдаёт плейлист без Referer и Origin
  * (с ними отвечает 400). Без списка качеств плеер играет мастер адаптивно («Авто»), со списком — лучшее качество по умолчанию.
  */
-internal class AniboomExtraStreamRepository @Inject constructor(
+internal class AniboomExtraStreamRepository(
     private val resolveStreams: ResolveAniboomStreamsUseCase,
     private val messages: AniboomMessages,
 ) : ExtraStreamRepository {

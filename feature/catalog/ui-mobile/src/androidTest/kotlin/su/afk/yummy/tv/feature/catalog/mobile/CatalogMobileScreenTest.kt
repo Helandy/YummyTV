@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.catalog.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -23,8 +27,10 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.catalog.model.SearchItem
 import su.afk.yummy.tv.feature.catalog.CatalogState
 import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_empty
+import su.afk.yummy.tv.feature.catalog.resources.search_mobile_submit
+import su.afk.yummy.tv.feature.catalog.resources.search_random_anime
 class CatalogMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -38,6 +44,9 @@ class CatalogMobileScreenTest {
     )
 
     private val item = SearchItem(id = 90, title = "Найденное аниме", poster = null, rating = 7.5, year = 2021)
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -78,7 +87,7 @@ class CatalogMobileScreenTest {
 
         // подпись «Поиск» есть в топ-баре, в поле и на кнопке: кнопка — кликабельная и не поле ввода
         composeRule
-            .onNode(hasText(string(R.string.search_mobile_submit)) and hasClickAction() and !hasSetTextAction())
+            .onNode(hasText(string(Res.string.search_mobile_submit)) and hasClickAction() and !hasSetTextAction())
             .performClick()
 
         assertTrue(CatalogState.Event.SearchSubmitted in events)
@@ -96,7 +105,7 @@ class CatalogMobileScreenTest {
     fun activeSearchWithoutResultsShowsNothingFound() {
         setScreen(stateWith())
 
-        composeRule.onNodeWithText(string(R.string.search_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.search_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -113,7 +122,7 @@ class CatalogMobileScreenTest {
     fun randomButtonSendsRandomAnimeSelected() {
         setScreen(CatalogState.State())
 
-        composeRule.onNodeWithContentDescription(string(R.string.search_random_anime)).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.search_random_anime)).performClick()
 
         assertTrue(CatalogState.Event.RandomAnimeSelected in events)
     }

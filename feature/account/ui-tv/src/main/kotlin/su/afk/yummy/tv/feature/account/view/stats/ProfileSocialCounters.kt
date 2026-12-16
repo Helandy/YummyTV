@@ -23,11 +23,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserSocialCounts
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_collections
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_comments
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_friends
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_posts
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_reviews
 import su.afk.yummy.tv.feature.account.common.utils.label
 
 private data class ProfileSocialItem(
@@ -44,27 +49,27 @@ internal fun ProfileSocialCounters(
     val items = listOf(
         ProfileSocialItem(
             icon = Icons.Filled.Groups,
-            label = stringResource(R.string.account_profile_social_friends),
+            label = stringResource(Res.string.account_profile_social_friends),
             count = counts.friends,
         ),
         ProfileSocialItem(
             icon = Icons.Filled.RateReview,
-            label = stringResource(R.string.account_profile_social_reviews),
+            label = stringResource(Res.string.account_profile_social_reviews),
             count = counts.reviews,
         ),
         ProfileSocialItem(
             icon = Icons.Filled.ChatBubbleOutline,
-            label = stringResource(R.string.account_profile_social_comments),
+            label = stringResource(Res.string.account_profile_social_comments),
             count = counts.comments,
         ),
         ProfileSocialItem(
             icon = Icons.Filled.Article,
-            label = stringResource(R.string.account_profile_social_posts),
+            label = stringResource(Res.string.account_profile_social_posts),
             count = counts.posts,
         ),
         ProfileSocialItem(
             icon = Icons.Filled.CollectionsBookmark,
-            label = stringResource(R.string.account_profile_social_collections),
+            label = stringResource(Res.string.account_profile_social_collections),
             count = counts.collections,
         ),
     )

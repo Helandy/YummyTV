@@ -20,11 +20,8 @@ import su.afk.yummy.tv.source.fenix.domain.model.FenixStreamsResult
 import su.afk.yummy.tv.source.fenix.domain.repository.FenixRepository
 import su.afk.yummy.tv.source.moon.domain.model.MoonStreamsResult
 import su.afk.yummy.tv.source.moon.domain.repository.MoonRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class AnimeOnRepositoryImpl @Inject constructor(
+internal class AnimeOnRepositoryImpl(
     private val api: AnimeOnApi,
     private val ashdi: AshdiRepository,
     private val fenix: FenixRepository,

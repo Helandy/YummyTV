@@ -20,7 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -31,7 +31,16 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.feature.account.mobile.view.auth.AccountMobileHCaptcha
 import su.afk.yummy.tv.feature.account.passwordreset.PasswordResetState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.password_reset_captcha_error
+import su.afk.yummy.tv.feature.account.resources.password_reset_description
+import su.afk.yummy.tv.feature.account.resources.password_reset_email
+import su.afk.yummy.tv.feature.account.resources.password_reset_error
+import su.afk.yummy.tv.feature.account.resources.password_reset_invalid_email
+import su.afk.yummy.tv.feature.account.resources.password_reset_send
+import su.afk.yummy.tv.feature.account.resources.password_reset_success
+import su.afk.yummy.tv.feature.account.resources.password_reset_success_description
+import su.afk.yummy.tv.feature.account.resources.password_reset_title
 import su.afk.yummy.tv.feature.account.common.utils.label
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,15 +55,15 @@ fun PasswordResetMobileScreen(
         contentModifier = Modifier.navigationBarsPadding(),
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.password_reset_title),
+                title = stringResource(Res.string.password_reset_title),
                 onBack = { onEvent(PasswordResetState.Event.BackSelected) },
             )
         },
     ) {
         if (state.isSuccess) {
             MobileMessage(
-                title = stringResource(R.string.password_reset_success),
-                description = stringResource(R.string.password_reset_success_description),
+                title = stringResource(Res.string.password_reset_success),
+                description = stringResource(Res.string.password_reset_success_description),
                 icon = Icons.Default.MarkEmailRead,
             )
         } else {
@@ -65,19 +74,19 @@ fun PasswordResetMobileScreen(
                     .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.password_reset_description))
+                Text(stringResource(Res.string.password_reset_description))
                 OutlinedTextField(
                     shape = MaterialTheme.shapes.large,
                     value = state.email,
                     onValueChange = { onEvent(PasswordResetState.Event.EmailChanged(it)) },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.password_reset_email)) },
+                    label = { Text(stringResource(Res.string.password_reset_email)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
                     enabled = !state.isLoading,
                     isError = state.validationError,
                     supportingText = if (state.validationError) {
-                        { Text(stringResource(R.string.password_reset_invalid_email)) }
+                        { Text(stringResource(Res.string.password_reset_invalid_email)) }
                     } else {
                         null
                     },
@@ -90,7 +99,7 @@ fun PasswordResetMobileScreen(
                     if (state.isLoading) {
                         YummyLoadingIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Text(stringResource(R.string.password_reset_send))
+                        Text(stringResource(Res.string.password_reset_send))
                     }
                 }
                 if (state.isCaptchaRequired) {
@@ -108,13 +117,13 @@ fun PasswordResetMobileScreen(
                 }
                 if (state.requestError) {
                     InlineError(
-                        message = stringResource(R.string.password_reset_error),
+                        message = stringResource(Res.string.password_reset_error),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 if (state.captchaError) {
                     InlineError(
-                        message = stringResource(R.string.password_reset_captcha_error),
+                        message = stringResource(Res.string.password_reset_captcha_error),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

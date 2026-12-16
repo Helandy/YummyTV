@@ -7,7 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.NotificationPermissionGateHost
 import su.afk.yummy.tv.core.designsystem.mobile.NotificationPermissionGateState
@@ -16,7 +17,12 @@ import su.afk.yummy.tv.core.designsystem.mobile.rememberNotificationPermissionGr
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileToggleRow
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_episode_push_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_episode_push_label
+import su.afk.yummy.tv.feature.settings.resources.settings_library_episode_push_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_library_episode_push_label
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
@@ -32,8 +38,8 @@ internal fun SettingsMobileNotificationsContent(
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         SettingsMobileSection {
             EpisodePushToggle(
-                label = stringResource(R.string.settings_episode_push_label),
-                hint = stringResource(R.string.settings_episode_push_hint),
+                label = stringResource(Res.string.settings_episode_push_label),
+                hint = stringResource(Res.string.settings_episode_push_hint),
                 checked = state.episodePushEnabled && hasNotificationPermission,
                 gate = notificationPermissionGate,
                 onToggled = { enabled ->
@@ -42,8 +48,8 @@ internal fun SettingsMobileNotificationsContent(
                 },
             )
             EpisodePushToggle(
-                label = stringResource(R.string.settings_library_episode_push_label),
-                hint = stringResource(R.string.settings_library_episode_push_hint),
+                label = stringResource(Res.string.settings_library_episode_push_label),
+                hint = stringResource(Res.string.settings_library_episode_push_hint),
                 checked = state.libraryEpisodePushEnabled && hasNotificationPermission,
                 gate = notificationPermissionGate,
                 onToggled = { enabled ->
@@ -72,7 +78,7 @@ private fun EpisodePushToggle(
 ) {
     SettingsMobileToggleRow(
         label = label,
-        hint = if (checked) hint else stringResource(R.string.settings_disabled),
+        hint = if (checked) hint else stringResource(Res.string.settings_disabled),
         enabled = checked,
         onClick = {
             if (checked) {

@@ -15,12 +15,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.feature.account.common.utils.hasAny
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_section_social
 import su.afk.yummy.tv.feature.account.view.common.ProfileSectionHeader
 import su.afk.yummy.tv.feature.account.view.common.SurfacePanel
 
@@ -80,7 +81,7 @@ internal fun AccountProfileOverviewPanel(
             SurfacePanel(modifier = Modifier.fillMaxWidth()) {
                 ProfileSectionHeader(
                     icon = Icons.Filled.Groups,
-                    title = stringResource(R.string.account_section_social),
+                    title = stringResource(Res.string.account_section_social),
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 ProfileSocialCounters(counts = summary.socialCounts)

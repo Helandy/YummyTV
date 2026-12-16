@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.utils.balancerFallbackIcon
@@ -19,8 +19,9 @@ import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.mobile.details.model.MobilePickerItem
 import su.afk.yummy.tv.feature.details.mobile.details.view.MobilePickerItems
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.blocksNewDownload
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_balancer_title
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_balancer_empty
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadBalancerSheet(
@@ -35,7 +36,7 @@ internal fun EpisodeDownloadBalancerSheet(
         titleContent = {
             EpisodeDownloadSheetTitle(
                 title = stringResource(
-                    R.string.details_balancer_title,
+                    Res.string.details_balancer_title,
                     selection.episode,
                 ),
                 subtitle = selection.dubbing.dubbingDisplayName(),
@@ -44,7 +45,7 @@ internal fun EpisodeDownloadBalancerSheet(
     ) {
         if (selection.options.isEmpty()) {
             MobileMessage(
-                title = stringResource(R.string.details_mobile_download_balancer_empty),
+                title = stringResource(Res.string.details_mobile_download_balancer_empty),
                 icon = Icons.Filled.Info,
                 fillMaxSize = false,
             )

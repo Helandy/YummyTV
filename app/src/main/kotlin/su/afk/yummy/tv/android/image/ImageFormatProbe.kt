@@ -3,7 +3,6 @@ package su.afk.yummy.tv.android.image
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.SystemClock
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -11,17 +10,15 @@ import kotlinx.coroutines.withContext
 import org.aomedia.avif.android.AvifDecoder
 import su.afk.yummy.tv.core.model.settings.ImageFormatSupport
 import java.nio.ByteBuffer
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Реализация [ImageFormatSupport]: проверяет, что устройство реально декодирует AVIF: прогоняет крошечную эталонную
  * картинку из assets через тот же декодер, что использует приложение (libavif). AVIF считается рабочим, только если
  * декод успешен и уложился в [AVIF_MAX_DECODE_MS] — на слабой приставке медленный декодер хуже, чем полный JPEG.
  */
-@Singleton
-class ImageFormatProbe @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class ImageFormatProbe(
+    private val context: Context,
 ) : ImageFormatSupport {
 
     private val avifMutex = Mutex()

@@ -10,13 +10,12 @@ import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import su.afk.yummy.tv.source.torrent.data.utils.isTorrentSourceUrl
 import su.afk.yummy.tv.source.torrent.data.utils.parseTorrentSourceUrl
 import su.afk.yummy.tv.source.torrent.domain.usecase.BuildTorrentStreamUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://torrent/…` в адрес потока TorrServer. Выбор раздачи обычно уже сделан в деталке; если его
  * нет (вход через «Продолжить», выбор устарел), диалог показывается здесь.
  */
-internal class TorrentExtraStreamRepository @Inject constructor(
+internal class TorrentExtraStreamRepository(
     private val settingsStore: TorrentSettingsStore,
     private val selections: TorrentSelectionHolder,
     private val picker: TorrentPicker,

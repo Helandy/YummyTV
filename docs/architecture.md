@@ -22,7 +22,7 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 - Модули `ui-mobile` и `ui-tv` каждой фичи компилируются в один APK; детали — в
   [mobile-tv-ui-sharing.md](mobile-tv-ui-sharing.md).
 - ViewModel, `State` и handler'ы лежат в `presentation` и используются обоими интерфейсами.
-- DI — Hilt (`yummytv.android.hilt`, KSP).
+- DI — Koin, модули подключаются через список в app/build.gradle.kts.
 
 ## Слои фичи
 
@@ -31,9 +31,10 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 | Модуль         | Тип                       | Что внутри                                                                     | Может зависеть от                               |
 |----------------|---------------------------|--------------------------------------------------------------------------------|-------------------------------------------------|
 | `api`          | Android library           | `NavKey`-destination'ы, контракты `I*Navigator`, `ITv*Entry` / `IMobile*Entry` | `core:navigation`                               |
-| `domain`       | чистый JVM (`kotlin.jvm`) | `.model`, `.repository` (интерфейсы), `.usecase`                               | `core:model`, coroutines, `javax.inject`        |
-| `data`         | Android library           | Ktor/Room/DataStore, DTO, мапперы, реализации репозиториев                     | `core:*`, свой `domain`                         |
-| `presentation` | Android library + Compose | ViewModel, `State/Event/Effect`, `handler`, UI-модели, мапперы                 | свой `domain`, `core:mvi`, чужие `api`/`domain` |
+| `domain`       | чистый JVM (`kotlin.jvm`) | `.model`, `.repository` (интерфейсы), `.usecase`                               | `core:model`, coroutines, Koin        |
+| `data`         | KMP или Android library | Ktor/Room/DataStore, DTO, мапперы, реализации репозиториев                     | `core:*`, свой `domain`                         |
+| `presentation` | KMP или Android library | ViewModel, `State/Event/Effect`, `handler`, UI-модели, мапперы                 | свой `domain`, `core:mvi`, чужие `api`/`domain` |
+| `ui-desktop` | Compose Multiplatform JVM | Экраны Desktop | Общие presentation и контракты фич |
 | `ui-tv`        | Android library + Compose | ТВ-экраны, `view`, регистратор навигации                                       | `presentation`, `core:designsystem`             |
 | `ui-mobile`    | Android library + Compose | Экраны телефона, то же самое                                                   | `presentation`, `core:designsystem`             |
 | `ui-common`    | Android library + Compose | Общее для `ui-tv` и `ui-mobile` (есть у `player`)                              | `presentation`                                  |
@@ -43,7 +44,7 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 
 Что видно из `build.gradle.kts` модулей:
 
-- `domain` — `kotlin.jvm` без Android; зависит от `core:model`, coroutines и `javax.inject`.
+- `domain` — `kotlin.jvm` без Android; зависит от `core:model`, coroutines и Koin.
 - Ни один `data` не зависит от `presentation` или UI, ни одна `presentation` не зависит от `data`.
 - Зависимости между фичами: на `api` (116 ссылок) и на `domain` (45 ссылок). Ссылки на чужие
   `ui-mobile` / `ui-tv` есть только у `feature:main:ui-mobile` и `feature:main:ui-tv` (сборка графов).
@@ -93,7 +94,6 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 | `yummytv.android.library`                                                       | Android library: compileSdk/minSdk из каталога, Java 21, desugaring  |
 | `yummytv.android.library.compose`                                               | + Compose compiler, BOM, `kotlinx.collections.immutable` (как `api`) |
 | `yummytv.android.application`                                                   | Приложение: Compose, BOM, Java 21                                    |
-| `yummytv.android.hilt`                                                          | Hilt + KSP                                                           |
 | `yummytv.android.application.baselineprofile` / `yummytv.baselineprofile.tasks` | Baseline profile, см. [baseline-profile.md](baseline-profile.md)     |
 
 Версии Compose задаёт только BOM. Отчёты стабильности Compose включаются
@@ -105,9 +105,9 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 
 1. Экран объявляется как `@Serializable data object/class XxxDestination : NavKey` в `api` фичи.
 2. Регистратор в `ui-tv` / `ui-mobile` реализует `ITvXxxEntry` / `IMobileXxxEntry`
-   (наследники `NavRegistrar`) и вызывает `entry<XxxDestination> { … }`, внутри `hiltViewModel()` и
+   (наследники `NavRegistrar`) и вызывает `entry<XxxDestination> { … }`, внутри `appViewModel()` и
    экран.
-3. Hilt-модуль биндит регистратор (`@Binds ... : ITvXxxEntry`).
+3. Модуль Koin регистрирует точку входа (`factory<ITvXxxEntry> { get<XxxNavRegistrar>() }`).
 4. `TvNavigationHolder` / `MobileNavigationHolder` в `feature:main` явно собирают регистраторы всех
    фич.
 5. Между фичами переходят через `I*Navigator` из `api` и `INavigationManager`, а не по ссылкам на
@@ -123,3 +123,5 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 | Вход, подписки, восстановление сессии | [local-auth-session-transfer.md](local-auth-session-transfer.md), [subscriptions.md](subscriptions.md), [block-store-session-restore.md](block-store-session-restore.md) |
 | Релизы и бета                         | [beta-updates.md](beta-updates.md)                                                                                                                                       |
 | Unit-тесты                            | [unit.md](unit.md)                                                                                                                                                       |
+
+Платформы и границы переноса фич описаны в [журнале KMP](kmp-migration.md#общие-модули-фич). Для KMP тесты общего кода находятся в commonTest, Android-тесты на JVM в androidHostTest.

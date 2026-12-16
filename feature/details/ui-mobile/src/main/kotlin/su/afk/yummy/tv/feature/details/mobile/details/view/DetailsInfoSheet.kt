@@ -16,15 +16,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.utils.system.copyToClipboard
 import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_other_titles
+import su.afk.yummy.tv.feature.details.resources.details_mobile_title_copied
 /** Шторка (i) у названия: другие названия тайтла, сгруппированные по письменности. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,13 +34,14 @@ internal fun DetailsInfoSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val copyLabel = stringResource(R.string.details_mobile_other_titles)
+    val copyLabel = stringResource(Res.string.details_mobile_other_titles)
+    val copiedText = stringResource(Res.string.details_mobile_title_copied)
     val groups = remember(titles) { titles.groupTitlesByScript() }
     BaseBottomSheet(
         onDismissRequest = onDismiss,
         titleContent = {
             Text(
-                text = stringResource(R.string.details_mobile_other_titles),
+                text = stringResource(Res.string.details_mobile_other_titles),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Start,
@@ -80,7 +82,7 @@ internal fun DetailsInfoSheet(
                                     .fillMaxWidth()
                                     .clickable {
                                         if (context.copyToClipboard(copyLabel, title)) {
-                                            Toast.makeText(context, R.string.details_mobile_title_copied, Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),

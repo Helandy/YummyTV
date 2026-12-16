@@ -23,18 +23,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_details
 @Composable
 internal fun LibraryDeleteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     LibraryActionButton(
-        label = stringResource(CoreR.string.common_delete),
+        label = androidStringResource(CoreR.string.common_delete),
         icon = Icons.Filled.Delete,
         focusedContainerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.92f),
         focusedContentColor = MaterialTheme.colorScheme.onError,
@@ -47,7 +48,7 @@ internal fun LibraryDeleteButton(onClick: () -> Unit, modifier: Modifier = Modif
 @Composable
 internal fun LibraryDetailsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     LibraryActionButton(
-        label = stringResource(R.string.library_details),
+        label = stringResource(Res.string.library_details),
         icon = Icons.Filled.Info,
         focusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
         focusedContentColor = MaterialTheme.colorScheme.onPrimary,

@@ -7,14 +7,11 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.tvprovider.media.tv.Channel
 import androidx.tvprovider.media.tv.TvContractCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import su.afk.yummy.tv.core.tv.api.TvChannelContent
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private const val PREFS_NAME = "tv_provider_prefs"
 private const val KEY_CHANNEL_ID = "preview_channel_id"
@@ -25,9 +22,8 @@ private const val PROGRAM_COLUMN_POSTER_ART_URI = "poster_art_uri"
 
 private const val MAX_PROGRAMS = 20
 
-@Singleton
-internal class PreviewChannelManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class PreviewChannelManager(
+    private val context: Context,
 ) {
     private val resolver = context.contentResolver
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

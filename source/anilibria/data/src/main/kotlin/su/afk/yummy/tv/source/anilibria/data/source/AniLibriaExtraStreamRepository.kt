@@ -8,10 +8,9 @@ import su.afk.yummy.tv.source.anilibria.data.utils.preferRuCdnHost
 import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaStreams
 import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaStreamsResult
 import su.afk.yummy.tv.source.anilibria.domain.usecase.ResolveAniLibriaStreamsUseCase
-import javax.inject.Inject
 
 /** Превращает `source://anilibria/…` в HLS-поток с выбором качества. */
-internal class AniLibriaExtraStreamRepository @Inject constructor(
+internal class AniLibriaExtraStreamRepository(
     private val resolveStreams: ResolveAniLibriaStreamsUseCase,
     private val messages: AniLibriaMessages,
 ) : ExtraStreamRepository {

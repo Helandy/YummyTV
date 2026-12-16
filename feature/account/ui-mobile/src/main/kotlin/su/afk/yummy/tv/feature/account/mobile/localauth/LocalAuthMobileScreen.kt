@@ -25,7 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.R as CoreR
@@ -43,7 +44,14 @@ import su.afk.yummy.tv.feature.account.mobile.localauth.utils.rememberLocalAuthQ
 import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthDeviceCard
 import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthSearchStatus
 import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthTransferredContent
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_discovery_hint
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_enter_pin
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_login_on_tv
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_search_again
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_permission_denied
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_transfer_button
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_transfer_success
 import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthPinInput
 import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthScanQrButton
 import su.afk.yummy.tv.feature.account.mobile.localauth.view.LocalAuthWaitingDevice
@@ -57,8 +65,8 @@ fun LocalAuthMobileScreen(
     onEvent: (LocalAuthState.Event) -> Unit,
 ) {
     val context = LocalContext.current
-    val transferSuccessMessage = stringResource(R.string.account_local_auth_transfer_success)
-    val permissionDeniedMessage = stringResource(R.string.account_local_auth_permission_denied)
+    val transferSuccessMessage = stringResource(Res.string.account_local_auth_transfer_success)
+    val permissionDeniedMessage = stringResource(Res.string.account_local_auth_permission_denied)
 
     // Поиск ТВ по NSD требует NEARBY_WIFI_DEVICES (Android 13+), а с Android 16 —
     // ещё и ACCESS_LOCAL_NETWORK. Перед системным запросом объясняем, зачем они.
@@ -110,12 +118,12 @@ fun LocalAuthMobileScreen(
         contentModifier = Modifier.navigationBarsPadding(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.account_local_auth_login_on_tv)) },
+                title = { Text(stringResource(Res.string.account_local_auth_login_on_tv)) },
                 navigationIcon = {
                     IconButton(onClick = { onEvent(LocalAuthState.Event.BackSelected) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(CoreR.string.common_back),
+                            contentDescription = androidStringResource(CoreR.string.common_back),
                         )
                     }
                 },
@@ -125,7 +133,7 @@ fun LocalAuthMobileScreen(
                             Icon(
                                 imageVector = Icons.Default.Refresh,
                                 contentDescription = stringResource(
-                                    R.string.account_local_auth_mobile_search_again,
+                                    Res.string.account_local_auth_mobile_search_again,
                                 ),
                             )
                         }
@@ -147,7 +155,7 @@ fun LocalAuthMobileScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                text = stringResource(R.string.account_local_auth_discovery_hint),
+                text = stringResource(Res.string.account_local_auth_discovery_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -189,7 +197,7 @@ fun LocalAuthMobileScreen(
             if (state.selectedDevice != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = stringResource(R.string.account_local_auth_enter_pin),
+                        text = stringResource(Res.string.account_local_auth_enter_pin),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -215,7 +223,7 @@ fun LocalAuthMobileScreen(
                 if (state.isTransferring) {
                     YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text(stringResource(R.string.account_local_auth_transfer_button))
+                    Text(stringResource(Res.string.account_local_auth_transfer_button))
                 }
             }
         }

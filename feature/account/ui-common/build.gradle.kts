@@ -7,6 +7,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
     implementation(project(":core:utils"))
@@ -14,6 +16,5 @@ dependencies {
     implementation(project(":feature:account:presentation"))
 
     implementation(libs.bundles.compose.core)
-    implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.collections.immutable)
 }

@@ -18,7 +18,6 @@ import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
 import su.afk.yummy.tv.feature.player.utils.streamHost
 import su.afk.yummy.tv.feature.player.utils.withFailoverHost
-import javax.inject.Inject
 
 /**
  * Поведение онлайн-источников без собственной сессии (Kodik, VK, CVH, Rutube, …).
@@ -27,7 +26,7 @@ import javax.inject.Inject
  * «Получаем поток») и молча перерезолвим источник. Новый поток подменяет старый с той же позиции.
  * До [PlayerPlaybackRetryHandler.MAX_ATTEMPTS] раз, дальше — оверлей ошибки.
  */
-internal class DefaultSourceBehavior @Inject constructor(
+internal class DefaultSourceBehavior(
     private val retry: PlayerPlaybackRetryHandler,
     private val analytics: PlayerAnalytics,
     private val purgePlaybackCache: PurgePlayerPlaybackCacheUseCase,

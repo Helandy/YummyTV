@@ -5,10 +5,9 @@ import su.afk.yummy.tv.core.deeplink.api.DeepLinkReference
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkResolver
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
-import javax.inject.Inject
 
 /** Разбирает ссылки на корневые вкладки приложения (`yummytv://home`). */
-internal class RootTabDeepLinkResolver @Inject constructor(
+internal class RootTabDeepLinkResolver(
     private val navManager: INavigationManager,
 ) : DeepLinkResolver {
 

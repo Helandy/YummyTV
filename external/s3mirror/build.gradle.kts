@@ -3,7 +3,6 @@ import su.afk.yummy.tv.buildlogic.buildConfigProperty
 plugins {
     id("yummytv.android.library")
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -21,6 +20,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     implementation(project(":core:featuretoggle"))
     implementation(project(":core:model"))
     implementation(project(":core:network"))

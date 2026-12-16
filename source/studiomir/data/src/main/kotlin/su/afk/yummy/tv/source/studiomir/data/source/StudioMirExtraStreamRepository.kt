@@ -7,13 +7,12 @@ import su.afk.yummy.tv.source.studiomir.data.utils.parseStudioMirSourceUrl
 import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirStreams
 import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirStreamsResult
 import su.afk.yummy.tv.source.studiomir.domain.usecase.ResolveStudioMirStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://studiomir/…` в HLS-поток. Плееру отдаётся карта качеств по возрастанию (лучшее по умолчанию — последнее).
  * Ссылки Studio MIR не подписаны и заголовков не требуют.
  */
-internal class StudioMirExtraStreamRepository @Inject constructor(
+internal class StudioMirExtraStreamRepository(
     private val resolveStreams: ResolveStudioMirStreamsUseCase,
     private val messages: StudioMirMessages,
 ) : ExtraStreamRepository {

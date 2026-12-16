@@ -27,15 +27,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.formatDiskSize
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.visibleProgress
 import su.afk.yummy.tv.feature.videodownload.model.VideoDownloadGroup
-import su.afk.yummy.tv.feature.videodownload.presentation.R
+import su.afk.yummy.tv.feature.videodownload.resources.Res
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_collapse
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_episodes
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_expand
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_summary
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_open_details
 import su.afk.yummy.tv.feature.videodownload.utils.isInProgress
 
 /** Сериал в списке скачанного: заголовок со сводкой и раскрывающийся список его серий. */
@@ -82,9 +87,9 @@ internal fun VideoDownloadGroupCard(
                 )
                 Text(
                     text = stringResource(
-                        R.string.video_download_group_summary,
+                        Res.string.video_download_group_summary,
                         pluralStringResource(
-                            R.plurals.video_download_group_episodes,
+                            Res.plurals.video_download_group_episodes,
                             group.episodeCount,
                             group.episodeCount,
                         ),
@@ -110,13 +115,13 @@ internal fun VideoDownloadGroupCard(
             IconButton(onClick = onDetailsClick, enabled = group.animeId > 0) {
                 Icon(
                     imageVector = Icons.Filled.Info,
-                    contentDescription = stringResource(R.string.video_download_open_details),
+                    contentDescription = stringResource(Res.string.video_download_open_details),
                 )
             }
             Icon(
                 imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                 contentDescription = stringResource(
-                    if (expanded) R.string.video_download_group_collapse else R.string.video_download_group_expand,
+                    if (expanded) Res.string.video_download_group_collapse else Res.string.video_download_group_expand,
                 ),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(end = 8.dp),

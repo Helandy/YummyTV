@@ -15,10 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_transferred_hint
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_transferred_title
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /** Сессия уже на ТВ — вводить больше нечего, показываем итог и выход. */
@@ -38,19 +41,19 @@ internal fun LocalAuthTransferredContent(onDone: () -> Unit) {
             modifier = Modifier.size(72.dp),
         )
         Text(
-            text = stringResource(R.string.account_local_auth_mobile_transferred_title),
+            text = stringResource(Res.string.account_local_auth_mobile_transferred_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = stringResource(R.string.account_local_auth_mobile_transferred_hint),
+            text = stringResource(Res.string.account_local_auth_mobile_transferred_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(CoreR.string.common_done))
+            Text(androidStringResource(CoreR.string.common_done))
         }
     }
 }

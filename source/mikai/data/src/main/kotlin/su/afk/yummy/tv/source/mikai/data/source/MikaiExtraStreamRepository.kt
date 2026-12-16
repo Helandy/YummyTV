@@ -16,14 +16,13 @@ import su.afk.yummy.tv.source.mikai.data.utils.mikaiMoonPageUrl
 import su.afk.yummy.tv.source.mikai.data.utils.parseMikaiMoonSourceUrl
 import su.afk.yummy.tv.source.mikai.data.utils.parseMikaiFenixSourceUrl
 import su.afk.yummy.tv.source.mikai.data.utils.parseMikaiSourceUrl
-import javax.inject.Inject
 
 /**
  * Превращает `source://mikai/moon/{id}` в поток Moon (общий разбор `:source:moon`: расшифровка скрипта страницы, заголовки потока), `source://mikai/ashdi/{id}` в HLS-поток Ashdi, а `source://mikai/fenix/{токен}` — в HLS-мастер Fenix с токеном
  * доступа. Заголовков плееру не нужно. Мастер Ashdi разобран на варианты: отдаётся карта качеств по возрастанию (лучшее по
  * умолчанию — последнее), иначе мастер играет адаптивно («Авто»). У Fenix звук отдельной дорожкой мастера, он всегда адаптивный.
  */
-internal class MikaiExtraStreamRepository @Inject constructor(
+internal class MikaiExtraStreamRepository(
     private val resolveStreams: ResolveAshdiStreamsUseCase,
     private val resolveFenixStreams: ResolveFenixStreamsUseCase,
     private val resolveMoonStreams: ResolveMoonStreamsUseCase,

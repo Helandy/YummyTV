@@ -33,8 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -49,7 +49,9 @@ import su.afk.yummy.tv.feature.account.common.mapper.toWatchHistoryGrid
 import su.afk.yummy.tv.feature.account.common.model.WatchHistoryCell
 import su.afk.yummy.tv.feature.account.common.utils.detailsLabel
 import su.afk.yummy.tv.feature.account.common.utils.weekdayLabels
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mobile_activity_title
+import su.afk.yummy.tv.feature.account.resources.account_mobile_streak_days
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.WeekFields
@@ -83,7 +85,7 @@ internal fun AccountMobileProfileHeatmap(
         ) {
             AccountMobileSectionLabel(
                 icon = Icons.Filled.Insights,
-                title = stringResource(R.string.account_mobile_activity_title),
+                title = stringResource(Res.string.account_mobile_activity_title),
                 modifier = Modifier.weight(1f),
             )
             if (daysOnline > 0) {
@@ -145,7 +147,7 @@ private fun AccountMobileStreakPill(daysOnline: Int) {
             modifier = Modifier.size(16.dp),
         )
         Text(
-            text = pluralStringResource(R.plurals.account_mobile_streak_days, daysOnline, daysOnline),
+            text = pluralStringResource(Res.plurals.account_mobile_streak_days, daysOnline, daysOnline),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,

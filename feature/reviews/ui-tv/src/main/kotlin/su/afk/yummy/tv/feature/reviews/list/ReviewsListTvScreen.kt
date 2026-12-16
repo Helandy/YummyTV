@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -49,7 +49,10 @@ import su.afk.yummy.tv.core.designsystem.tv.TvChip
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingFooter
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
-import su.afk.yummy.tv.feature.reviews.presentation.R
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
+import su.afk.yummy.tv.feature.reviews.resources.reviews_error
+import su.afk.yummy.tv.feature.reviews.resources.reviews_title
 import su.afk.yummy.tv.feature.reviews.utils.labelRes
 import su.afk.yummy.tv.feature.reviews.view.ReviewTvCard
 
@@ -79,7 +82,7 @@ fun ReviewsListTvScreen(
     ) {
         if (!embedded) {
             Text(
-                stringResource(R.string.reviews_title),
+                stringResource(Res.string.reviews_title),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -108,7 +111,7 @@ fun ReviewsListTvScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 TvStateMessage(
-                    title = stringResource(R.string.reviews_error),
+                    title = stringResource(Res.string.reviews_error),
                     icon = Icons.Filled.Warning,
                     onRetry = reviews::retry,
                 )
@@ -121,7 +124,7 @@ fun ReviewsListTvScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 TvStateMessage(
-                    title = stringResource(R.string.reviews_empty),
+                    title = stringResource(Res.string.reviews_empty),
                     icon = Icons.Filled.RateReview,
                 )
             }
@@ -182,7 +185,7 @@ fun ReviewsListTvScreen(
                             is LoadState.Error -> item(span = { GridItemSpan(maxLineSpan) }) {
                                 ErrorBanner(
                                     tv = true,
-                                    message = stringResource(R.string.reviews_error),
+                                    message = stringResource(Res.string.reviews_error),
                                     onRetry = reviews::retry,
                                 )
                             }

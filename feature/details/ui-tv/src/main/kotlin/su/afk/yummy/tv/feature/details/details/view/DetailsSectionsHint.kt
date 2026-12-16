@@ -15,12 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_sections_hint
+import su.afk.yummy.tv.feature.details.resources.details_sections_hint_dismiss
 /** Подсказка под кнопками хиро: вниз по ленте есть дополнительные секции; закрывается навсегда. */
 @Composable
 internal fun DetailsSectionsHint(
@@ -47,13 +48,13 @@ internal fun DetailsSectionsHint(
             modifier = Modifier.size(22.dp),
         )
         Text(
-            text = stringResource(R.string.details_sections_hint),
+            text = stringResource(Res.string.details_sections_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = stringResource(R.string.details_sections_hint_dismiss),
+            text = stringResource(Res.string.details_sections_hint_dismiss),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,

@@ -34,7 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -62,7 +62,9 @@ import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
 import su.afk.yummy.tv.feature.details.episodes.utils.rangeIndexForEpisodeIndex
 import su.afk.yummy.tv.feature.details.episodes.utils.watchStatus
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episodes_count_title
+import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_empty
 import su.afk.yummy.tv.feature.details.utils.isAlloha
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -220,7 +222,7 @@ internal fun EpisodesGrid(
                             ) {
                                 Text(
                                     text = stringResource(
-                                        R.string.details_episodes_count_title,
+                                        Res.string.details_episodes_count_title,
                                         episodeGroups.size,
                                     ),
                                     style = MaterialTheme.typography.headlineSmall,
@@ -252,7 +254,7 @@ internal fun EpisodesGrid(
                             }
                             if (episodeGroups.isEmpty()) {
                                 Text(
-                                    text = stringResource(R.string.details_episodes_filter_empty),
+                                    text = stringResource(Res.string.details_episodes_filter_empty),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(top = 16.dp),

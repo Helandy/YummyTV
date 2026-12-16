@@ -2,9 +2,8 @@ package su.afk.yummy.tv.core.analytics.coroutine
 
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.coroutine.ErrorCoroutineAnalytics
-import javax.inject.Inject
 
-internal class ErrorCoroutineAnalyticsImpl @Inject constructor(
+internal class ErrorCoroutineAnalyticsImpl(
     private val analyticsTracker: AnalyticsTracker,
 ) : ErrorCoroutineAnalytics {
 

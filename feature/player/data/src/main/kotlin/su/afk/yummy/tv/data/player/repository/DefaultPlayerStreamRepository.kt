@@ -2,7 +2,6 @@
 package su.afk.yummy.tv.data.player.repository
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.core.common.player.isExtraSourceUrl
 import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
@@ -10,10 +9,9 @@ import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.core.common.player.ResolveProgress
 import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
-internal class DefaultPlayerStreamRepository @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class DefaultPlayerStreamRepository(
+    private val context: Context,
     private val extractors: Set<@JvmSuppressWildcards PlayerStreamExtractor>,
 ) : PlayerStreamRepository {
 

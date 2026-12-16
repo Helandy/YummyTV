@@ -10,7 +10,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,29 +27,23 @@ import su.afk.yummy.tv.feature.player.common.utils.createPlayerSessionActivityIn
 import su.afk.yummy.tv.feature.player.common.utils.isOutputSurfaceChangeFailure
 import su.afk.yummy.tv.feature.player.common.utils.isVideoEffectFailure
 import su.afk.yummy.tv.feature.player.common.utils.videoEffects
-import javax.inject.Inject
 
 /**
  * Сервис медиа-сессии плеера. Сам только связывает компоненты и отвечает за жизненный цикл и
  * остановку; сборка плеера, подмена дорожек Alloha, стабилизация громкости и Cast вынесены.
  */
 @OptIn(UnstableApi::class)
-@AndroidEntryPoint
+
 class PlayerMediaSessionService : MediaSessionService() {
-    @Inject
-    internal lateinit var playbackConfig: PlayerPlaybackConfig
+    internal val playbackConfig: PlayerPlaybackConfig by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    internal lateinit var settingsStore: PlayerSettingsStore
+    internal val settingsStore: PlayerSettingsStore by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    internal lateinit var analyticsTracker: AnalyticsTracker
+    internal val analyticsTracker: AnalyticsTracker by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    internal lateinit var exoPlayerFactory: PlayerExoPlayerFactory
+    internal val exoPlayerFactory: PlayerExoPlayerFactory by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    internal lateinit var castPlayerFactory: PlayerCastPlayerFactory
+    internal val castPlayerFactory: PlayerCastPlayerFactory by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     private var mediaSession: MediaSession? = null
     private var exoPlayer: ExoPlayer? = null

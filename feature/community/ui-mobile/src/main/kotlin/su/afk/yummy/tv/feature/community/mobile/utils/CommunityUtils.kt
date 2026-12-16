@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.community.mobile.utils
 
-import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.DateRange
@@ -11,8 +10,17 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.ui.graphics.vector.ImageVector
+import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.feature.community.model.CommunitySection
-import su.afk.yummy.tv.feature.community.presentation.R
+import su.afk.yummy.tv.feature.community.resources.Res
+import su.afk.yummy.tv.feature.community.resources.community_section_about
+import su.afk.yummy.tv.feature.community.resources.community_section_chat
+import su.afk.yummy.tv.feature.community.resources.community_section_collections
+import su.afk.yummy.tv.feature.community.resources.community_section_friends
+import su.afk.yummy.tv.feature.community.resources.community_section_glossary
+import su.afk.yummy.tv.feature.community.resources.community_section_reviews
+import su.afk.yummy.tv.feature.community.resources.community_section_schedule
+import su.afk.yummy.tv.feature.community.resources.community_section_users
 
 /** Иконка плитки раздела. */
 internal fun CommunitySection.icon(): ImageVector = when (this) {
@@ -27,14 +35,13 @@ internal fun CommunitySection.icon(): ImageVector = when (this) {
 }
 
 /** Подпись плитки раздела. */
-@StringRes
-internal fun CommunitySection.titleRes(): Int = when (this) {
-    CommunitySection.REVIEWS -> R.string.community_section_reviews
-    CommunitySection.COLLECTIONS -> R.string.community_section_collections
-    CommunitySection.SCHEDULE -> R.string.community_section_schedule
-    CommunitySection.CHAT -> R.string.community_section_chat
-    CommunitySection.FRIENDS -> R.string.community_section_friends
-    CommunitySection.USERS -> R.string.community_section_users
-    CommunitySection.ABOUT -> R.string.community_section_about
-    CommunitySection.GLOSSARY -> R.string.community_section_glossary
+internal fun CommunitySection.titleRes(): StringResource = when (this) {
+    CommunitySection.REVIEWS -> Res.string.community_section_reviews
+    CommunitySection.COLLECTIONS -> Res.string.community_section_collections
+    CommunitySection.SCHEDULE -> Res.string.community_section_schedule
+    CommunitySection.CHAT -> Res.string.community_section_chat
+    CommunitySection.FRIENDS -> Res.string.community_section_friends
+    CommunitySection.USERS -> Res.string.community_section_users
+    CommunitySection.ABOUT -> Res.string.community_section_about
+    CommunitySection.GLOSSARY -> Res.string.community_section_glossary
 }

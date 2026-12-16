@@ -14,13 +14,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.scoreDistributionColor
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.domain.account.model.AnimeRatingBucket
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_rating_distribution
+import su.afk.yummy.tv.feature.details.resources.details_mobile_rating_empty
+import su.afk.yummy.tv.feature.details.resources.details_rating_percent
 import kotlin.math.roundToInt
 
 @Composable
@@ -32,13 +35,13 @@ internal fun MobileRatingDistribution(
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = stringResource(R.string.details_mobile_rating_distribution),
+            text = stringResource(Res.string.details_mobile_rating_distribution),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
         if (total <= 0) {
             Text(
-                text = stringResource(R.string.details_mobile_rating_empty),
+                text = stringResource(Res.string.details_mobile_rating_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -97,7 +100,7 @@ private fun MobileRatingDistributionRow(
         )
         Text(
             text = stringResource(
-                R.string.details_rating_percent,
+                Res.string.details_rating_percent,
                 (fraction * 100).roundToInt()
             ),
             style = MaterialTheme.typography.labelSmall,

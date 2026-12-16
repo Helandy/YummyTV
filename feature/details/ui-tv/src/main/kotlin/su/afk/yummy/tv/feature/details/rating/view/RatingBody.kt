@@ -21,7 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -29,8 +29,11 @@ import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.domain.account.model.AnimeListStats
 import su.afk.yummy.tv.domain.account.model.AnimeRatingSummary
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_rating_delete
+import su.afk.yummy.tv.feature.details.resources.details_rating_not_set
+import su.afk.yummy.tv.feature.details.resources.details_your_rating
 @Composable
 internal fun RatingBody(
     ratingSummary: AnimeRatingSummary,
@@ -67,7 +70,7 @@ internal fun RatingBody(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.details_rating_button),
+                    text = stringResource(Res.string.details_rating_button),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
@@ -76,14 +79,14 @@ internal fun RatingBody(
                 )
                 selectedUserRating?.let { rating ->
                     RatingSummaryPill(
-                        label = stringResource(R.string.details_your_rating, rating),
+                        label = stringResource(Res.string.details_your_rating, rating),
                         highlight = rating.toString(),
                     )
                     RatingAction(
-                        label = stringResource(R.string.details_rating_delete),
+                        label = stringResource(Res.string.details_rating_delete),
                         onClick = onRatingDeleted
                     )
-                } ?: RatingSummaryPill(stringResource(R.string.details_rating_not_set))
+                } ?: RatingSummaryPill(stringResource(Res.string.details_rating_not_set))
             }
 
             Row(

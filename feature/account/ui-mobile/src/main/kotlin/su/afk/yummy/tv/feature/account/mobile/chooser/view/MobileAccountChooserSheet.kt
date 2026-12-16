@@ -35,7 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +50,14 @@ import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.State.Phase
 import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
 import su.afk.yummy.tv.feature.account.common.chooser.AddAccountSignInScope
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_add_viewer
+import su.afk.yummy.tv.feature.account.resources.account_continue_as_guest
+import su.afk.yummy.tv.feature.account.resources.account_mobile_switch_account
+import su.afk.yummy.tv.feature.account.resources.account_reauthenticate_viewer
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer
+import su.afk.yummy.tv.feature.account.resources.account_switch_failed
+import su.afk.yummy.tv.feature.account.resources.account_switch_retry
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,7 +75,7 @@ internal fun MobileAccountChooserSheet(
         title = if (state.phase == Phase.SIGN_IN) {
             null
         } else {
-            stringResource(R.string.account_mobile_switch_account)
+            stringResource(Res.string.account_mobile_switch_account)
         },
         verticalArrangement = Arrangement.spacedBy(10.dp),
         scrollableContent = true,
@@ -98,15 +106,15 @@ internal fun MobileAccountChooserSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(CoreR.string.common_back),
+                                contentDescription = androidStringResource(CoreR.string.common_back),
                             )
                         }
                     }
                     Text(
                         text = if (rejected == null) {
-                            stringResource(R.string.account_add_viewer)
+                            stringResource(Res.string.account_add_viewer)
                         } else {
-                            stringResource(R.string.account_reauthenticate_viewer, rejected.nickname)
+                            stringResource(Res.string.account_reauthenticate_viewer, rejected.nickname)
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
@@ -120,7 +128,7 @@ internal fun MobileAccountChooserSheet(
                         modifier = Modifier.testTag("mobile_account_remove_rejected"),
                     ) {
                         Text(
-                            text = stringResource(R.string.account_remove_viewer),
+                            text = stringResource(Res.string.account_remove_viewer),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -162,7 +170,7 @@ internal fun MobileAccountChooserSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.account_switch_failed),
+                        text = stringResource(Res.string.account_switch_failed),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.error,
@@ -200,7 +208,7 @@ internal fun MobileAccountChooserSheet(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(if (retry) R.string.account_switch_retry else R.string.account_add_viewer))
+                    Text(stringResource(if (retry) Res.string.account_switch_retry else Res.string.account_add_viewer))
                 }
 
                 if (state.activeUserId == 0 && (state.accounts.isNotEmpty() || state.failed)) {
@@ -212,7 +220,7 @@ internal fun MobileAccountChooserSheet(
                             .fillMaxWidth()
                             .testTag("mobile_account_guest"),
                     ) {
-                        Text(stringResource(R.string.account_continue_as_guest))
+                        Text(stringResource(Res.string.account_continue_as_guest))
                     }
                 }
             }

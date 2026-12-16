@@ -28,7 +28,6 @@ import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import java.net.URL
 import java.net.URLDecoder
 import java.net.URLEncoder
-import javax.inject.Inject
 
 /** Итог разбора VK: отдельно «видео нет на VK» (контент) и «не смогли разобрать» (сбой). */
 private sealed interface VkOutcome {
@@ -43,7 +42,7 @@ private sealed interface VkOutcome {
     data class Failed(val reason: String) : VkOutcome
 }
 
-internal class VkExtractor @Inject constructor(
+internal class VkExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,

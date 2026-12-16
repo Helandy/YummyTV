@@ -1,16 +1,19 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.multiplatform)
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+kotlin {
+    jvmToolchain(21)
+    jvm()
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core:common"))
+            api(libs.kotlinx.coroutines.core)
+        }
+        jvmMain.dependencies { implementation(libs.koinCore) }
+        jvmTest.dependencies { implementation(project(":core:testing")) }
     }
-}
-
-dependencies {
-    implementation(libs.javax.inject)
-    implementation(libs.kotlinx.coroutines.core)
-
-    testImplementation(project(":core:testing"))
 }

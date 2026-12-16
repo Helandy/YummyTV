@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.account.mobile.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -39,25 +39,24 @@ import su.afk.yummy.tv.feature.account.registration.RegistrationViewModel
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileResolverViewModel
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileViewModel
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchViewModel
-import javax.inject.Inject
 
-class AccountNavRegistrar @Inject constructor() : IMobileAccountEntry {
+class AccountNavRegistrar() : IMobileAccountEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<AccountDestination> {
-                val viewModel = hiltViewModel<AccountViewModel>()
+                val viewModel = appViewModel<AccountViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     AccountMobileScreen(state = state, effect = effect, onEvent = onEvent)
                 }
             }
             entry<AccountNotificationsDestination> {
-                val viewModel = hiltViewModel<NotificationsViewModel>()
+                val viewModel = appViewModel<NotificationsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     AccountNotificationsMobileScreen(state = state, effect = effect, onEvent = onEvent)
                 }
             }
             entry<UserProfileDestination> { dest ->
-                val viewModel = hiltViewModel<UserProfileViewModel, UserProfileViewModel.Factory>(
+                val viewModel = appViewModel<UserProfileViewModel, UserProfileViewModel.Factory>(
                     key = "mobile-user-profile-${dest.userId}",
                     creationCallback = { factory -> factory.create(dest.userId) },
                 )
@@ -66,7 +65,7 @@ class AccountNavRegistrar @Inject constructor() : IMobileAccountEntry {
                 }
             }
             entry<UserProfileByNicknameDestination> { dest ->
-                val viewModel = hiltViewModel<
+                val viewModel = appViewModel<
                     UserProfileResolverViewModel,
                     UserProfileResolverViewModel.Factory,
                     >(
@@ -78,13 +77,13 @@ class AccountNavRegistrar @Inject constructor() : IMobileAccountEntry {
                 }
             }
             entry<MySubscriptionsDestination> {
-                val viewModel = hiltViewModel<MySubscriptionsViewModel>()
+                val viewModel = appViewModel<MySubscriptionsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     MySubscriptionsMobileScreen(state, effect, onEvent)
                 }
             }
             entry<FriendsDestination> { dest ->
-                val viewModel = hiltViewModel<FriendsViewModel, FriendsViewModel.Factory>(
+                val viewModel = appViewModel<FriendsViewModel, FriendsViewModel.Factory>(
                     key = "mobile-friends-${dest.userId}",
                     creationCallback = { factory -> factory.create(dest.userId) },
                 )
@@ -93,31 +92,31 @@ class AccountNavRegistrar @Inject constructor() : IMobileAccountEntry {
                 }
             }
             entry<UserSearchDestination> {
-                val viewModel = hiltViewModel<UserSearchViewModel>()
+                val viewModel = appViewModel<UserSearchViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     UserSearchMobileScreen(state, effect, onEvent)
                 }
             }
             entry<ProfileEditDestination> {
-                val viewModel = hiltViewModel<ProfileEditViewModel>()
+                val viewModel = appViewModel<ProfileEditViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     ProfileEditMobileScreen(state, effect, onEvent)
                 }
             }
             entry<PasswordResetDestination> {
-                val viewModel = hiltViewModel<PasswordResetViewModel>()
+                val viewModel = appViewModel<PasswordResetViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     PasswordResetMobileScreen(state, effect, onEvent)
                 }
             }
             entry<LocalAuthDestination> {
-                val viewModel = hiltViewModel<LocalAuthViewModel>()
+                val viewModel = appViewModel<LocalAuthViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     LocalAuthMobileScreen(state, effect, onEvent)
                 }
             }
             entry<RegistrationDestination> {
-                val viewModel = hiltViewModel<RegistrationViewModel>()
+                val viewModel = appViewModel<RegistrationViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     RegistrationMobileScreen(state, effect, onEvent)
                 }

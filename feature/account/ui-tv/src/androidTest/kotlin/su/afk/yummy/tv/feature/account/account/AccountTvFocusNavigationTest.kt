@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.account
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,7 +57,14 @@ import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserTvScreen
 import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_choose_viewer
+import su.afk.yummy.tv.feature.account.resources.account_logout
+import su.afk.yummy.tv.feature.account.resources.account_logout_confirm_title
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read
+import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
+import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
+import su.afk.yummy.tv.feature.account.resources.account_tab_stats
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
@@ -65,6 +76,9 @@ class AccountTvFocusNavigationTest {
     fun disableTouchMode() {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
     }
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -148,8 +162,8 @@ class AccountTvFocusNavigationTest {
     @Test
     fun switchingTabsAndPressingUpReachesHeaderButtons() {
         setInteractiveScreen(initialTab = AccountState.AccountTab.STATS)
-        val statsTab = composeRule.onNodeWithText(string(R.string.account_tab_stats))
-        val notificationsTab = composeRule.onNodeWithText(string(R.string.account_tab_notifications))
+        val statsTab = composeRule.onNodeWithText(string(Res.string.account_tab_stats))
+        val notificationsTab = composeRule.onNodeWithText(string(Res.string.account_tab_notifications))
         val logoutButton = composeRule.onNodeWithTag("tv_account_logout")
         val switchButton = composeRule.onNodeWithTag("tv_account_switch")
 
@@ -183,9 +197,9 @@ class AccountTvFocusNavigationTest {
     @Test
     fun notificationsTabDownAndUpTraversesActionsWithoutSkipping() {
         setInteractiveScreen(initialTab = AccountState.AccountTab.NOTIFICATIONS)
-        val notificationsTab = composeRule.onNodeWithText(string(R.string.account_tab_notifications))
-        val mySubscriptions = composeRule.onNodeWithText(string(R.string.account_my_subscriptions))
-        val markAllRead = composeRule.onNodeWithText(string(R.string.account_mark_all_read))
+        val notificationsTab = composeRule.onNodeWithText(string(Res.string.account_tab_notifications))
+        val mySubscriptions = composeRule.onNodeWithText(string(Res.string.account_my_subscriptions))
+        val markAllRead = composeRule.onNodeWithText(string(Res.string.account_mark_all_read))
         val firstNotification = composeRule.onNodeWithText("Серия 1 вышла")
 
         notificationsTab.requestFocus()
@@ -214,7 +228,7 @@ class AccountTvFocusNavigationTest {
     @Test
     fun statsTabDownAndUpReturnsToTabAndRevealsHeader() {
         setInteractiveScreen(initialTab = AccountState.AccountTab.STATS)
-        val statsTab = composeRule.onNodeWithText(string(R.string.account_tab_stats))
+        val statsTab = composeRule.onNodeWithText(string(Res.string.account_tab_stats))
         val logoutButton = composeRule.onNodeWithTag("tv_account_logout")
 
         statsTab.requestFocus()
@@ -360,10 +374,10 @@ class AccountTvFocusNavigationTest {
         }
 
         composeRule.onNodeWithTag("tv_account_logout").performClick()
-        composeRule.onNodeWithText(string(R.string.account_logout_confirm_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_logout_confirm_title)).assertIsDisplayed()
         org.junit.Assert.assertTrue(AccountState.Event.LogoutSelected !in events)
 
-        composeRule.onNodeWithText(string(R.string.account_logout)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_logout)).performClick()
         org.junit.Assert.assertTrue(AccountState.Event.LogoutSelected in events)
     }
 
@@ -389,7 +403,7 @@ class AccountTvFocusNavigationTest {
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(string(R.string.account_choose_viewer)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.account_choose_viewer)).assertDoesNotExist()
         val overlay = composeRule.onNodeWithTag("tv_account_busy_overlay")
         overlay.assertIsDisplayed()
         overlay.assertIsFocused()

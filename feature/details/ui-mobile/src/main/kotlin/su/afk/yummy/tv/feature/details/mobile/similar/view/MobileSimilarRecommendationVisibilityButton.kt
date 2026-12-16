@@ -5,9 +5,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_ignore_recommendation
+import su.afk.yummy.tv.feature.details.resources.details_restore_recommendation
 @Composable
 internal fun MobileSimilarRecommendationVisibilityButton(
     ignored: Boolean,
@@ -22,8 +23,8 @@ internal fun MobileSimilarRecommendationVisibilityButton(
     ) {
         Text(
             stringResource(
-                if (ignored) R.string.details_restore_recommendation
-                else R.string.details_ignore_recommendation
+                if (ignored) Res.string.details_restore_recommendation
+                else Res.string.details_ignore_recommendation
             )
         )
     }

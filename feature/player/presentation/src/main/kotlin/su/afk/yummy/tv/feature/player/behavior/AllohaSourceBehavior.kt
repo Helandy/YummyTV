@@ -22,7 +22,6 @@ import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
 import su.afk.yummy.tv.feature.player.utils.recoveryFailureSummary
 import su.afk.yummy.tv.feature.player.utils.withAllohaAudio
-import javax.inject.Inject
 
 /**
  * Поведение Alloha: открытая по HTTP сессия с прямыми CDN-URL, восстановление воспроизведения
@@ -31,7 +30,7 @@ import javax.inject.Inject
  * Сессия активируется только при успешном резолве, а перед каждой новой попыткой восстановления
  * закрывается: ссылки живут не вечно, и ошибка воспроизведения лечится открытием новой сессии.
  */
-internal class AllohaSourceBehavior @Inject constructor(
+internal class AllohaSourceBehavior(
     private val recovery: PlayerAllohaRecoveryHandler,
     private val trackPreference: PlayerAllohaTrackPreferenceHandler,
     private val analytics: PlayerAnalytics,

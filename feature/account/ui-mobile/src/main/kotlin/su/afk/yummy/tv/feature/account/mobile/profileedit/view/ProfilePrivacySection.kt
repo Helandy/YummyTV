@@ -21,11 +21,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.ProfileListPrivacy
 import su.afk.yummy.tv.feature.account.mobile.account.utils.label
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_edit_lists_privacy
+import su.afk.yummy.tv.feature.account.resources.profile_edit_notifications
+import su.afk.yummy.tv.feature.account.resources.profile_edit_notify_telegram
+import su.afk.yummy.tv.feature.account.resources.profile_edit_notify_vk
+import su.afk.yummy.tv.feature.account.resources.profile_edit_privacy
+import su.afk.yummy.tv.feature.account.resources.profile_edit_show_discord
+import su.afk.yummy.tv.feature.account.resources.profile_edit_show_shikimori
+import su.afk.yummy.tv.feature.account.resources.profile_edit_show_telegram
+import su.afk.yummy.tv.feature.account.resources.profile_edit_show_vk
 import su.afk.yummy.tv.feature.account.common.utils.label
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
@@ -51,7 +61,7 @@ internal fun ProfilePrivacySection(
     AccountMobileSurfacePanel {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                stringResource(R.string.profile_edit_privacy),
+                stringResource(Res.string.profile_edit_privacy),
                 style = MaterialTheme.typography.titleMedium
             )
             var expanded by remember { mutableStateOf(false) }
@@ -67,7 +77,7 @@ internal fun ProfilePrivacySection(
                     modifier = Modifier
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth(),
-                    label = { Text(stringResource(R.string.profile_edit_lists_privacy)) },
+                    label = { Text(stringResource(Res.string.profile_edit_lists_privacy)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
                 )
                 ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -80,42 +90,42 @@ internal fun ProfilePrivacySection(
                 }
             }
             ProfileSwitch(
-                R.string.profile_edit_show_shikimori,
+                Res.string.profile_edit_show_shikimori,
                 showShikimori,
                 enabled,
                 onShowShikimoriChanged
             )
             ProfileSwitch(
-                R.string.profile_edit_show_telegram,
+                Res.string.profile_edit_show_telegram,
                 showTelegram,
                 enabled,
                 onShowTelegramChanged
             )
-            ProfileSwitch(R.string.profile_edit_show_vk, showVk, enabled, onShowVkChanged)
+            ProfileSwitch(Res.string.profile_edit_show_vk, showVk, enabled, onShowVkChanged)
             ProfileSwitch(
-                R.string.profile_edit_show_discord,
+                Res.string.profile_edit_show_discord,
                 showDiscord,
                 enabled,
                 onShowDiscordChanged
             )
             Text(
-                stringResource(R.string.profile_edit_notifications),
+                stringResource(Res.string.profile_edit_notifications),
                 style = MaterialTheme.typography.titleSmall
             )
             ProfileSwitch(
-                R.string.profile_edit_notify_telegram,
+                Res.string.profile_edit_notify_telegram,
                 notifyTelegram,
                 enabled,
                 onNotifyTelegramChanged
             )
-            ProfileSwitch(R.string.profile_edit_notify_vk, notifyVk, enabled, onNotifyVkChanged)
+            ProfileSwitch(Res.string.profile_edit_notify_vk, notifyVk, enabled, onNotifyVkChanged)
         }
     }
 }
 
 @Composable
 private fun ProfileSwitch(
-    labelRes: Int,
+    labelRes: StringResource,
     checked: Boolean,
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,

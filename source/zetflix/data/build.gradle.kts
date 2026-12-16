@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -9,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     androidTestImplementation(libs.androidx.testExt.junit)
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation(libs.media3.exoplayer.hls)

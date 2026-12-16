@@ -11,12 +11,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
-import su.afk.yummy.tv.feature.home.presentation.R
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_announcement_ok
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
@@ -54,7 +55,7 @@ internal fun HomeAnnouncementDialog(
                 TvDialogActionsFlow {
                     TvFocusableButton(
                         text = buttonText?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.home_announcement_ok),
+                            ?: stringResource(Res.string.home_announcement_ok),
                         onClick = onDismiss,
                     )
                 }

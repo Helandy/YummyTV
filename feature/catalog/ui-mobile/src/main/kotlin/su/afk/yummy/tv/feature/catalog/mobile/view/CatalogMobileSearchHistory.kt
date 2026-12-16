@@ -15,12 +15,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_mobile_history_clear
 /** Последние запросы чипами в горизонтальной ленте под пустым полем поиска и кнопка очистки справа. */
 @Composable
 internal fun CatalogMobileSearchHistory(
@@ -52,7 +52,7 @@ internal fun CatalogMobileSearchHistory(
             }
         }
         TextButton(onClick = onClear) {
-            Text(stringResource(R.string.search_mobile_history_clear))
+            Text(stringResource(Res.string.search_mobile_history_clear))
         }
     }
 }

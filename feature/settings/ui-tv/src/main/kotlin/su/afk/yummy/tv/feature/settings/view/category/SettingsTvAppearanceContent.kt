@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
@@ -16,7 +16,23 @@ import su.afk.yummy.tv.feature.settings.common.utils.icon
 import su.afk.yummy.tv.feature.settings.common.utils.label
 import su.afk.yummy.tv.feature.settings.common.view.rememberSeasonalThemePicker
 import su.afk.yummy.tv.feature.settings.model.SettingsTvPicker
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_library_continue_watching_card_size_title
+import su.afk.yummy.tv.feature.settings.resources.settings_minimal_details
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_section_library
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_section
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_section_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_poster_size_title
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations
+import su.afk.yummy.tv.feature.settings.resources.settings_section_general_appearance
+import su.afk.yummy.tv.feature.settings.resources.settings_section_new_episodes
+import su.afk.yummy.tv.feature.settings.resources.settings_section_posters
+import su.afk.yummy.tv.feature.settings.resources.settings_section_sections_order
+import su.afk.yummy.tv.feature.settings.resources.settings_show_catalog_title_year
+import su.afk.yummy.tv.feature.settings.resources.settings_show_episode_flags
+import su.afk.yummy.tv.feature.settings.resources.settings_show_library_title_year
+import su.afk.yummy.tv.feature.settings.resources.settings_title_card_layout_title
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.view.SettingsBlockGap
 import su.afk.yummy.tv.feature.settings.view.SettingsDivider
@@ -33,7 +49,7 @@ internal fun SettingsTvAppearanceContent(
     onEvent: (SettingsState.Event) -> Unit,
     pickerRow: SettingsTvPickerRow,
 ) {
-    SettingsSectionTitle(text = stringResource(R.string.settings_section_general_appearance))
+    SettingsSectionTitle(text = stringResource(Res.string.settings_section_general_appearance))
     pickerRow(
         SettingsTvPicker.THEME,
         Modifier
@@ -46,11 +62,11 @@ internal fun SettingsTvAppearanceContent(
     pickerRow(SettingsTvPicker.NAV_TRANSITION, Modifier)
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_seasonal_decorations),
+        label = stringResource(Res.string.settings_seasonal_decorations),
         hint = if (state.seasonalDecorationsEnabled) {
             state.seasonalTheme.enabledHint()
         } else {
-            stringResource(R.string.settings_disabled)
+            stringResource(Res.string.settings_disabled)
         },
         enabled = state.seasonalDecorationsEnabled,
         onClick = { onEvent(SettingsState.Event.SeasonalDecorationsToggled) },
@@ -60,9 +76,9 @@ internal fun SettingsTvAppearanceContent(
             .restoreCategoryFocusOnLeft(tabFocusRequester),
     )
     SettingsBlockGap()
-    SettingsSectionTitle(text = stringResource(R.string.settings_section_posters))
+    SettingsSectionTitle(text = stringResource(Res.string.settings_section_posters))
     SettingsTvIconChoiceRow(
-        label = stringResource(R.string.settings_poster_size_title),
+        label = stringResource(Res.string.settings_poster_size_title),
         hint = "",
         choices = PosterCardSize.entries.map { SettingsTvIconChoice(it, it.icon(), it.label()) },
         selected = state.posterCardSize,
@@ -71,7 +87,7 @@ internal fun SettingsTvAppearanceContent(
     )
     SettingsDivider()
     SettingsTvIconChoiceRow(
-        label = stringResource(R.string.settings_title_card_layout_title),
+        label = stringResource(Res.string.settings_title_card_layout_title),
         hint = state.titleCardLayout.hint(),
         choices = TitleCardLayout.entries.map { SettingsTvIconChoice(it, it.icon(), it.label()) },
         selected = state.titleCardLayout,
@@ -80,36 +96,36 @@ internal fun SettingsTvAppearanceContent(
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_show_catalog_title_year),
+        label = stringResource(Res.string.settings_show_catalog_title_year),
         enabled = state.showCatalogTitleYear,
         onClick = { onEvent(SettingsState.Event.ShowCatalogTitleYearToggled) },
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_show_episode_flags),
+        label = stringResource(Res.string.settings_show_episode_flags),
         enabled = state.showEpisodeFlags,
         onClick = { onEvent(SettingsState.Event.ShowEpisodeFlagsToggled) },
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_show_library_title_year),
+        label = stringResource(Res.string.settings_show_library_title_year),
         enabled = state.showLibraryTitleYear,
         onClick = { onEvent(SettingsState.Event.ShowLibraryTitleYearToggled) },
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_minimal_details),
+        label = stringResource(Res.string.settings_minimal_details),
         enabled = state.minimalDetails,
         onClick = { onEvent(SettingsState.Event.MinimalDetailsToggled) },
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
     )
     SettingsBlockGap()
-    SettingsSectionTitle(text = stringResource(R.string.settings_mobile_section_library))
+    SettingsSectionTitle(text = stringResource(Res.string.settings_mobile_section_library))
     SettingsTvIconChoiceRow(
-        label = stringResource(R.string.settings_library_continue_watching_card_size_title),
+        label = stringResource(Res.string.settings_library_continue_watching_card_size_title),
         hint = "",
         choices = LibraryContinueWatchingCardSize.entries.map {
             SettingsTvIconChoice(it, it.icon(), it.label())
@@ -119,20 +135,20 @@ internal fun SettingsTvAppearanceContent(
         firstChoiceModifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
     )
     SettingsBlockGap()
-    SettingsSectionTitle(text = stringResource(R.string.settings_section_sections_order))
+    SettingsSectionTitle(text = stringResource(Res.string.settings_section_sections_order))
     pickerRow(SettingsTvPicker.LIBRARY_TAB_ORDER, Modifier)
     SettingsDivider()
     pickerRow(SettingsTvPicker.HOME_BLOCKS, Modifier)
     SettingsDivider()
     pickerRow(SettingsTvPicker.DETAILS_SECTIONS, Modifier)
     SettingsBlockGap()
-    SettingsSectionTitle(text = stringResource(R.string.settings_section_new_episodes))
+    SettingsSectionTitle(text = stringResource(Res.string.settings_section_new_episodes))
     ToggleRow(
-        label = stringResource(R.string.settings_new_episodes_section),
+        label = stringResource(Res.string.settings_new_episodes_section),
         hint = if (state.newEpisodesSectionEnabled) {
-            stringResource(R.string.settings_new_episodes_section_enabled)
+            stringResource(Res.string.settings_new_episodes_section_enabled)
         } else {
-            stringResource(R.string.settings_disabled)
+            stringResource(Res.string.settings_disabled)
         },
         enabled = state.newEpisodesSectionEnabled,
         onClick = { onEvent(SettingsState.Event.NewEpisodesSectionToggled) },

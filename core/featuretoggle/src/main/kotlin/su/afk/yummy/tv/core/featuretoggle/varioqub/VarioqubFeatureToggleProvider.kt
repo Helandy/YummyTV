@@ -3,11 +3,8 @@ package su.afk.yummy.tv.core.featuretoggle.varioqub
 import com.yandex.varioqub.config.Varioqub
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlag
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class VarioqubFeatureToggleProvider @Inject constructor(
+internal class VarioqubFeatureToggleProvider(
     private val featureToggleState: VarioqubFeatureToggleState,
 ) : FeatureToggleProvider {
 

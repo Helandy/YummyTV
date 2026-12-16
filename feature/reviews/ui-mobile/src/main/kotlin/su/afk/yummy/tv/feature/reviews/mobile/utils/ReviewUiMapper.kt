@@ -3,16 +3,18 @@ package su.afk.yummy.tv.feature.reviews.mobile.utils
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.reviews.model.ReviewStatus
-import su.afk.yummy.tv.feature.reviews.presentation.R
-
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.review_approved
+import su.afk.yummy.tv.feature.reviews.resources.review_declined
+import su.afk.yummy.tv.feature.reviews.resources.review_waiting
 @Composable
 internal fun ReviewStatus.reviewStatusLabel(): String = when (this) {
-    ReviewStatus.APPROVED -> stringResource(R.string.review_approved)
-    ReviewStatus.WAITING -> stringResource(R.string.review_waiting)
-    ReviewStatus.DECLINED -> stringResource(R.string.review_declined)
+    ReviewStatus.APPROVED -> stringResource(Res.string.review_approved)
+    ReviewStatus.WAITING -> stringResource(Res.string.review_waiting)
+    ReviewStatus.DECLINED -> stringResource(Res.string.review_declined)
 }
 
 @Composable

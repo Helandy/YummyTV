@@ -25,7 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
@@ -45,7 +46,12 @@ import su.afk.yummy.tv.feature.reviews.mobile.view.ReviewMobileRichParagraph
 import su.afk.yummy.tv.feature.reviews.mobile.view.ReviewRatingCard
 import su.afk.yummy.tv.feature.reviews.mobile.view.ReviewReactionsCard
 import su.afk.yummy.tv.feature.reviews.model.ReviewContentBlock
-import su.afk.yummy.tv.feature.reviews.presentation.R
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.review_comments
+import su.afk.yummy.tv.feature.reviews.resources.review_delete_confirm
+import su.afk.yummy.tv.feature.reviews.resources.review_details_title
+import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
+import su.afk.yummy.tv.feature.reviews.resources.reviews_error
 import su.afk.yummy.tv.feature.reviews.utils.parseReviewBlocks
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,13 +72,13 @@ fun ReviewDetailsMobileScreen(
     if (confirmDelete) {
         MobileAlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.review_delete_confirm)) },
-            confirmText = stringResource(CoreR.string.common_delete),
+            title = { Text(stringResource(Res.string.review_delete_confirm)) },
+            confirmText = androidStringResource(CoreR.string.common_delete),
             onConfirm = {
                     confirmDelete = false
                     onEvent(ReviewDetailsState.Event.DeleteConfirmed)
                 },
-            dismissText = stringResource(CoreR.string.common_cancel),
+            dismissText = androidStringResource(CoreR.string.common_cancel),
             onDismiss = { confirmDelete = false },
         )
     }
@@ -82,17 +88,17 @@ fun ReviewDetailsMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.review_details_title),
+                title = stringResource(Res.string.review_details_title),
                 onBack = { onEvent(ReviewDetailsState.Event.BackSelected) }.takeUnless { isInListDetailPane() },
             )
         },
     ) {
         MobileStateContent(
             isLoading = state.loading,
-            error = state.error?.let { stringResource(R.string.reviews_error) },
+            error = state.error?.let { stringResource(Res.string.reviews_error) },
             onRetry = { onEvent(ReviewDetailsState.Event.RetrySelected) },
             empty = state.details == null,
-            emptyText = stringResource(R.string.reviews_empty),
+            emptyText = stringResource(Res.string.reviews_empty),
         ) {
             val details = requireNotNull(state.details)
             val review = details.review
@@ -163,7 +169,7 @@ fun ReviewDetailsMobileScreen(
                             Icon(Icons.Filled.ChatBubbleOutline, contentDescription = null)
                             Text(
                                 text = stringResource(
-                                    R.string.review_comments,
+                                    Res.string.review_comments,
                                     details.commentsCount.displayCompactReviewCount(),
                                 ),
                                 modifier = Modifier.padding(start = 8.dp),
@@ -178,7 +184,7 @@ fun ReviewDetailsMobileScreen(
                             enabled = !state.deleting,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(CoreR.string.common_delete))
+                            Text(androidStringResource(CoreR.string.common_delete))
                         }
                     }
                 }

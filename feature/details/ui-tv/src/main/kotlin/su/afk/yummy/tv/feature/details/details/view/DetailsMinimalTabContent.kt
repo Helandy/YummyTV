@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
@@ -46,7 +46,7 @@ internal fun DetailsMinimalTabContent(
     Box(modifier = modifier.fillMaxSize()) {
         when (tab) {
             DetailsMinimalTab.EPISODES -> {
-                val vm = hiltViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
+                val vm = appViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
                     key = "minimal-episodes-$animeId",
                     creationCallback = { it.create(animeId, null) },
                 )
@@ -61,7 +61,7 @@ internal fun DetailsMinimalTabContent(
             )
 
             DetailsMinimalTab.SCREENSHOTS -> {
-                val vm = hiltViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
+                val vm = appViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
                     key = "minimal-screenshots-$animeId",
                     creationCallback = { it.create(animeId) },
                 )
@@ -69,7 +69,7 @@ internal fun DetailsMinimalTabContent(
             }
 
             DetailsMinimalTab.VIDEO -> {
-                val vm = hiltViewModel<TrailersViewModel, TrailersViewModel.Factory>(
+                val vm = appViewModel<TrailersViewModel, TrailersViewModel.Factory>(
                     key = "minimal-trailers-$animeId",
                     creationCallback = { it.create(animeId) },
                 )
@@ -77,7 +77,7 @@ internal fun DetailsMinimalTabContent(
             }
 
             DetailsMinimalTab.RATING -> {
-                val vm = hiltViewModel<RatingViewModel, RatingViewModel.Factory>(
+                val vm = appViewModel<RatingViewModel, RatingViewModel.Factory>(
                     key = "minimal-rating-$animeId",
                     creationCallback = { it.create(animeId) },
                 )
@@ -94,7 +94,7 @@ internal fun DetailsMinimalTabContent(
             )
 
             DetailsMinimalTab.SIMILAR -> {
-                val vm = hiltViewModel<SimilarViewModel, SimilarViewModel.Factory>(
+                val vm = appViewModel<SimilarViewModel, SimilarViewModel.Factory>(
                     key = "minimal-similar-$animeId",
                     creationCallback = { it.create(animeId) },
                 )
@@ -108,7 +108,7 @@ internal fun DetailsMinimalTabContent(
             )
 
             DetailsMinimalTab.REVIEWS -> {
-                val vm = hiltViewModel<ReviewsListViewModel, ReviewsListViewModel.Factory>(
+                val vm = appViewModel<ReviewsListViewModel, ReviewsListViewModel.Factory>(
                     key = "minimal-reviews-$animeId",
                     creationCallback = { it.create(animeId) },
                 )
@@ -116,7 +116,7 @@ internal fun DetailsMinimalTabContent(
             }
 
             DetailsMinimalTab.COMMENTS -> {
-                val vm = hiltViewModel<CommentsViewModel, CommentsViewModel.Factory>(
+                val vm = appViewModel<CommentsViewModel, CommentsViewModel.Factory>(
                     key = "minimal-comments-$animeId",
                     creationCallback = {
                         it.create(CommentTargetType.ANIME, animeId, details.commentsCount, false)

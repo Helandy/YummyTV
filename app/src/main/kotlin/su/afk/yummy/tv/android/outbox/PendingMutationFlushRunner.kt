@@ -29,8 +29,6 @@ import su.afk.yummy.tv.domain.account.usecase.SetAnimeListUseCase
 import su.afk.yummy.tv.domain.account.usecase.SetAnimeRatingUseCase
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.domain.reviews.usecase.VoteReviewUseCase
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Дожимает мутации из [PendingMutationOutbox], поставленные в очередь presentation-хендлерами при
@@ -39,8 +37,8 @@ import javax.inject.Singleton
  * нужен доступ к use case'ам сразу нескольких фич — так делает и [su.afk.yummy.tv.android.episodepush.NewEpisodePushWorker].
  * Общий для воркера и выхода из аккаунта: оба прогона разводит один замок.
  */
-@Singleton
-class PendingMutationFlushRunner @Inject constructor(
+
+class PendingMutationFlushRunner(
     private val outbox: PendingMutationOutbox,
     private val settings: YaniAccountSettingsStore,
     private val saveVideoWatchProgress: SaveVideoWatchProgressUseCase,

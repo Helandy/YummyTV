@@ -25,7 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,8 +33,12 @@ import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.utils.formatting.formatCommentDateTime
 import su.afk.yummy.tv.domain.comments.model.Comment
 import su.afk.yummy.tv.domain.comments.model.CommentVote
-import su.afk.yummy.tv.feature.comments.presentation.R
-
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_deleted
+import su.afk.yummy.tv.feature.comments.resources.comments_hide_replies
+import su.afk.yummy.tv.feature.comments.resources.comments_reply
+import su.afk.yummy.tv.feature.comments.resources.comments_show_replies
+import su.afk.yummy.tv.feature.comments.resources.comments_unknown_author
 /** Компенсирует внутренний отступ [InlineTextAction], чтобы текст действий был вровень с текстом комментария. */
 private val ActionStartOffset = (-6).dp
 
@@ -83,7 +87,7 @@ internal fun CommentItem(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = comment.author.name.ifBlank { stringResource(R.string.comments_unknown_author) },
+                        text = comment.author.name.ifBlank { stringResource(Res.string.comments_unknown_author) },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -116,7 +120,7 @@ internal fun CommentItem(
                 }
                 if (comment.deletedAtEpochSeconds != null) {
                     Text(
-                        text = stringResource(R.string.comments_deleted),
+                        text = stringResource(Res.string.comments_deleted),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                     )
@@ -127,7 +131,7 @@ internal fun CommentItem(
                     modifier = Modifier.fillMaxWidth(),
                     start = {
                         InlineTextAction(
-                            text = stringResource(R.string.comments_reply),
+                            text = stringResource(Res.string.comments_reply),
                             icon = Icons.AutoMirrored.Filled.Reply,
                             onClick = { onReply(comment.id) },
                             modifier = Modifier.offset(x = ActionStartOffset),
@@ -151,9 +155,9 @@ internal fun CommentItem(
                 if (comment.childrenCount > 0) {
                     InlineTextAction(
                         text = if (childrenVisible) {
-                            stringResource(R.string.comments_hide_replies)
+                            stringResource(Res.string.comments_hide_replies)
                         } else {
-                            stringResource(R.string.comments_show_replies, comment.childrenCount)
+                            stringResource(Res.string.comments_show_replies, comment.childrenCount)
                         },
                         icon = if (childrenVisible) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                         onClick = { onToggleChildren(comment.id) },

@@ -5,7 +5,6 @@ import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 import su.afk.yummy.tv.domain.player.usecase.GetAllohaTrackPreferenceUseCase
 import su.afk.yummy.tv.domain.player.usecase.SaveAllohaAudioSelectionUseCase
 import su.afk.yummy.tv.domain.player.usecase.SaveAllohaSubtitleSelectionUseCase
-import javax.inject.Inject
 
 /**
  * Найденное совпадение сохранённого выбора с текущим (заново распарсенным) списком дорожек Alloha.
@@ -27,7 +26,7 @@ internal data class AllohaTrackMatch(
  * сопоставление со старым выбором идёт по стабильным полям — `label` дорожки и `language`/`label`
  * субтитров, а не по id/url напрямую.
  */
-internal class PlayerAllohaTrackPreferenceHandler @Inject constructor(
+internal class PlayerAllohaTrackPreferenceHandler(
     private val getPreference: GetAllohaTrackPreferenceUseCase,
     private val saveAudio: SaveAllohaAudioSelectionUseCase,
     private val saveSubtitle: SaveAllohaSubtitleSelectionUseCase,

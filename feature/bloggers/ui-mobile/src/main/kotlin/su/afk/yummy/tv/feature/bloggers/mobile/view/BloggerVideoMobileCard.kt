@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.view
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler_short
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,7 +40,6 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.utils.formatting.formatFeedDateTime
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 
 @Composable
 fun BloggerVideoMobileCard(
@@ -76,7 +78,7 @@ fun BloggerVideoMobileCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = stringResource(R.string.blogger_video_watch),
+                    contentDescription = stringResource(Res.string.blogger_video_watch),
                     modifier = Modifier
                         .padding(12.dp)
                         .size(28.dp),
@@ -91,7 +93,7 @@ fun BloggerVideoMobileCard(
                 VideoBadge(video.category.title, MaterialTheme.colorScheme.primary)
                 if (video.hasSpoiler) {
                     VideoBadge(
-                        stringResource(R.string.blogger_video_spoiler_short),
+                        stringResource(Res.string.blogger_video_spoiler_short),
                         MaterialTheme.colorScheme.error,
                     )
                 }

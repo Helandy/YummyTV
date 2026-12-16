@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -8,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     implementation(project(":source:availability:domain"))
     implementation(project(":core:model"))
     implementation(project(":core:preferences"))

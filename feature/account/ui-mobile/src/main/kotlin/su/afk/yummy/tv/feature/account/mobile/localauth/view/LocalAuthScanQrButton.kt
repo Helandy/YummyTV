@@ -16,11 +16,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_manual_hint
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_scan_qr
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_scanner_loading
 /** Основной путь входа на ТВ: скан QR вместо выбора ТВ и ручного ввода кода. */
 @Composable
 internal fun LocalAuthScanQrButton(
@@ -54,12 +56,12 @@ internal fun LocalAuthScanQrButton(
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 stringResource(
-                    if (isPreparing) R.string.account_local_auth_scanner_loading else R.string.account_local_auth_scan_qr,
+                    if (isPreparing) Res.string.account_local_auth_scanner_loading else Res.string.account_local_auth_scan_qr,
                 ),
             )
         }
         Text(
-            text = stringResource(R.string.account_local_auth_manual_hint),
+            text = stringResource(Res.string.account_local_auth_manual_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

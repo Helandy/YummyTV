@@ -1,17 +1,18 @@
 package su.afk.yummy.tv.feature.messages.mobile.utils
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.messages.model.DialogSummary
-import su.afk.yummy.tv.feature.messages.presentation.R
-
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_global_chat
+import su.afk.yummy.tv.feature.messages.resources.messages_unknown_user
 /** Имя собеседника для списка диалогов: ник, а без него — общий чат или «пользователь N». */
 @Composable
 internal fun DialogSummary.displayName(): String = nickname.ifBlank {
     if (userId == 0) {
-        stringResource(R.string.messages_global_chat)
+        stringResource(Res.string.messages_global_chat)
     } else {
-        stringResource(R.string.messages_unknown_user, userId)
+        stringResource(Res.string.messages_unknown_user, userId)
     }
 }
 

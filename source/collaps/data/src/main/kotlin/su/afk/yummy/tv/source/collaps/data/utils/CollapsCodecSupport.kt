@@ -2,7 +2,6 @@ package su.afk.yummy.tv.source.collaps.data.utils
 
 import android.media.MediaCodecList
 import android.os.Build
-import javax.inject.Inject
 
 /** Проверка аппаратной поддержки видеокодеков DASH Collaps (VP9 и AV1) на текущем устройстве. */
 internal interface CollapsCodecSupport {
@@ -10,7 +9,7 @@ internal interface CollapsCodecSupport {
     fun supportsHardwareAv1(): Boolean
 }
 
-internal class AndroidCollapsCodecSupport @Inject constructor() : CollapsCodecSupport {
+internal class AndroidCollapsCodecSupport() : CollapsCodecSupport {
 
     private val codecInfos by lazy {
         runCatching { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos }.getOrDefault(emptyArray())

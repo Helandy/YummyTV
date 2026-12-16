@@ -9,14 +9,13 @@ import su.afk.yummy.tv.source.sameband.domain.model.SamebandTarget
 import su.afk.yummy.tv.source.sameband.domain.usecase.ListSamebandEpisodesUseCase
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «Sameband» (дубляж). Наличие тайтла приходит из общей ручки наличия на сервере YummyTV, а число серий
  * сервер не знает (может быть `null`), поэтому серии берутся из плейлиста плеера на сайте. Ссылок на файлы здесь нет: HLS
  * забирается при открытии плеера.
  */
-internal class SamebandExtraVideoRepository @Inject constructor(
+internal class SamebandExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
     private val listEpisodes: ListSamebandEpisodesUseCase,
 ) : ExtraVideoRepository {

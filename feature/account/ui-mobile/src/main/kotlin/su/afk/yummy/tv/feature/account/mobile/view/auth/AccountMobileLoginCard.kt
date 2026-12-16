@@ -34,7 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -49,7 +50,17 @@ import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.mobile.account.utils.isPasskeySupportedOnDevice
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_forgot_password
+import su.afk.yummy.tv.feature.account.resources.account_login_placeholder
+import su.afk.yummy.tv.feature.account.resources.account_mobile_or_divider
+import su.afk.yummy.tv.feature.account.resources.account_mobile_password_hide
+import su.afk.yummy.tv.feature.account.resources.account_mobile_password_show
+import su.afk.yummy.tv.feature.account.resources.account_mobile_register
+import su.afk.yummy.tv.feature.account.resources.account_mobile_register_hint
+import su.afk.yummy.tv.feature.account.resources.account_mobile_sign_in_passkey
+import su.afk.yummy.tv.feature.account.resources.account_mobile_title
+import su.afk.yummy.tv.feature.account.resources.account_password_placeholder
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
@@ -71,7 +82,7 @@ internal fun AccountMobileLoginCard(
                 ) {
                     AppBrandIcon(modifier = Modifier.size(76.dp))
                     Text(
-                        text = stringResource(R.string.account_mobile_title),
+                        text = stringResource(Res.string.account_mobile_title),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
                         textAlign = TextAlign.Center,
@@ -83,7 +94,7 @@ internal fun AccountMobileLoginCard(
             OutlinedTextField(
                 value = state.login,
                 onValueChange = { onEvent(AccountState.Event.LoginChanged(it)) },
-                placeholder = { Text(stringResource(R.string.account_login_placeholder)) },
+                placeholder = { Text(stringResource(Res.string.account_login_placeholder)) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -97,7 +108,7 @@ internal fun AccountMobileLoginCard(
             OutlinedTextField(
                 value = state.password,
                 onValueChange = { onEvent(AccountState.Event.PasswordChanged(it)) },
-                placeholder = { Text(stringResource(R.string.account_password_placeholder)) },
+                placeholder = { Text(stringResource(Res.string.account_password_placeholder)) },
                 singleLine = true,
                 visualTransformation = if (isPasswordVisible) {
                     VisualTransformation.None
@@ -117,9 +128,9 @@ internal fun AccountMobileLoginCard(
                             },
                             contentDescription = stringResource(
                                 if (isPasswordVisible) {
-                                    R.string.account_mobile_password_hide
+                                    Res.string.account_mobile_password_hide
                                 } else {
-                                    R.string.account_mobile_password_show
+                                    Res.string.account_mobile_password_show
                                 },
                             ),
                         )
@@ -148,7 +159,7 @@ internal fun AccountMobileLoginCard(
                             .weight(1f)
                             .testTag("account_mobile_forgot_password"),
                     ) {
-                        Text(stringResource(R.string.account_forgot_password))
+                        Text(stringResource(Res.string.account_forgot_password))
                     }
                     Button(
                         onClick = { onEvent(AccountState.Event.LoginSelected) },
@@ -160,7 +171,7 @@ internal fun AccountMobileLoginCard(
                         if (state.isLoading) {
                             YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         } else {
-                            Text(stringResource(CoreR.string.common_sign_in))
+                            Text(androidStringResource(CoreR.string.common_sign_in))
                         }
                     }
                 }
@@ -181,7 +192,7 @@ internal fun AccountMobileLoginCard(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.account_mobile_sign_in_passkey))
+                            Text(stringResource(Res.string.account_mobile_sign_in_passkey))
                         }
                     }
                 }
@@ -192,7 +203,7 @@ internal fun AccountMobileLoginCard(
                 ) {
                     HorizontalDivider(modifier = Modifier.weight(1f))
                     Text(
-                        text = stringResource(R.string.account_mobile_or_divider),
+                        text = stringResource(Res.string.account_mobile_or_divider),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -205,11 +216,11 @@ internal fun AccountMobileLoginCard(
                         .fillMaxWidth()
                         .testTag("account_mobile_register"),
                 ) {
-                    Text(stringResource(R.string.account_mobile_register))
+                    Text(stringResource(Res.string.account_mobile_register))
                 }
             }
             Text(
-                text = stringResource(R.string.account_mobile_register_hint),
+                text = stringResource(Res.string.account_mobile_register_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

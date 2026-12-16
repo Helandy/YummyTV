@@ -2,11 +2,16 @@ package su.afk.yummy.tv.feature.account.mobile.localauth.view
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.permissions.LocalNetworkPermissionStep
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_allow
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_later
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_open_settings
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_title
+import su.afk.yummy.tv.feature.account.resources.account_mobile_local_network_permission_blocked_message
+import su.afk.yummy.tv.feature.account.resources.account_mobile_local_network_permission_message
 /** Объяснение перед системным запросом доступа к локальной сети. */
 @Composable
 internal fun LocalNetworkPermissionMobileDialog(
@@ -21,24 +26,24 @@ internal fun LocalNetworkPermissionMobileDialog(
 
     MobileAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_local_network_permission_title)) },
+        title = { Text(stringResource(Res.string.account_local_network_permission_title)) },
         confirmText = stringResource(
                         if (isBlocked) {
-                            R.string.account_local_network_permission_open_settings
+                            Res.string.account_local_network_permission_open_settings
                         } else {
-                            R.string.account_local_network_permission_allow
+                            Res.string.account_local_network_permission_allow
                         },
                     ),
         onConfirm = if (isBlocked) onOpenSettings else onConfirm,
-        dismissText = stringResource(R.string.account_local_network_permission_later),
+        dismissText = stringResource(Res.string.account_local_network_permission_later),
         onDismiss = onDismiss,
         content = {
             Text(
                 stringResource(
                     if (isBlocked) {
-                        R.string.account_mobile_local_network_permission_blocked_message
+                        Res.string.account_mobile_local_network_permission_blocked_message
                     } else {
-                        R.string.account_mobile_local_network_permission_message
+                        Res.string.account_mobile_local_network_permission_message
                     },
                 ),
             )

@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -45,8 +45,9 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalPreferredContentFocusReques
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.feature.schedule.ScheduleState
 import su.afk.yummy.tv.feature.schedule.model.ScheduleTimelineUi
-import su.afk.yummy.tv.feature.schedule.presentation.R
-
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_filter_in_library_empty
+import su.afk.yummy.tv.feature.schedule.resources.schedule_filter_show_all
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun ScheduleTimeline(
@@ -62,7 +63,7 @@ internal fun ScheduleTimeline(
     val listFocusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val dayKeys = schedule.dayGroups.map { it.date.toEpochDay() }
+    val dayKeys = schedule.dayGroups.map { it.epochDay }
     val dateChipFocusRequesters = remember(dayKeys) {
         dayKeys.associateWith { FocusRequester() }
     }
@@ -230,9 +231,9 @@ internal fun ScheduleTimeline(
                 contentAlignment = Alignment.Center,
             ) {
                 TvStateMessage(
-                    title = stringResource(R.string.schedule_filter_in_library_empty),
+                    title = stringResource(Res.string.schedule_filter_in_library_empty),
                     icon = Icons.Filled.DateRange,
-                    retryLabel = stringResource(R.string.schedule_filter_show_all),
+                    retryLabel = stringResource(Res.string.schedule_filter_show_all),
                     onRetry = {
                         focusFilterOnReset = true
                         onEvent(ScheduleState.Event.InLibraryFilterToggled)
@@ -269,8 +270,8 @@ internal fun ScheduleTimeline(
                     val releaseFocusRequester = releaseFocusRequesters.getValue(releaseKey)
                     ScheduleReleaseRow(
                         release = release,
-                        now = schedule.now,
-                        zone = schedule.zone,
+                        now = java.time.Instant.ofEpochMilli(schedule.nowMillis).atZone(java.time.ZoneId.of(schedule.zoneId)),
+                        zone = java.time.ZoneId.of(schedule.zoneId),
                         focusRequester = releaseFocusRequester,
                         leftFocusRequester = mainMenuFocusRequester,
                         upFocusRequester = if (index == 0) selectedChipFocusRequester else null,

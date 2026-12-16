@@ -28,7 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,8 +41,13 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.utils.formatting.formatCommentDateTime
 import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.feature.comments.CommentsState
-import su.afk.yummy.tv.feature.comments.presentation.R
-
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_deleted
+import su.afk.yummy.tv.feature.comments.resources.comments_hide_replies
+import su.afk.yummy.tv.feature.comments.resources.comments_load_more_replies
+import su.afk.yummy.tv.feature.comments.resources.comments_report
+import su.afk.yummy.tv.feature.comments.resources.comments_show_replies
+import su.afk.yummy.tv.feature.comments.resources.comments_unknown_author
 @Composable
 internal fun CommentCard(
     item: CommentsState.CommentUi,
@@ -83,7 +89,7 @@ internal fun CommentCard(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = comment.author.name.ifBlank {
-                        stringResource(R.string.comments_unknown_author)
+                        stringResource(Res.string.comments_unknown_author)
                     },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -101,7 +107,7 @@ internal fun CommentCard(
 
             if (comment.deletedAtEpochSeconds != null) {
                 Text(
-                    text = stringResource(R.string.comments_deleted),
+                    text = stringResource(Res.string.comments_deleted),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -117,9 +123,9 @@ internal fun CommentCard(
                 if (comment.childrenCount > 0 || item.children.isNotEmpty()) {
                     CommentActionButton(
                         label = if (item.childrenVisible) {
-                            stringResource(R.string.comments_hide_replies)
+                            stringResource(Res.string.comments_hide_replies)
                         } else {
-                            stringResource(R.string.comments_show_replies, comment.childrenCount)
+                            stringResource(Res.string.comments_show_replies, comment.childrenCount)
                         },
                         icon = if (item.childrenVisible) {
                             Icons.Filled.ExpandLess
@@ -151,7 +157,7 @@ internal fun CommentCard(
                     )
                     if (canEdit) {
                         CommentActionButton(
-                            label = stringResource(CoreR.string.common_delete),
+                            label = androidStringResource(CoreR.string.common_delete),
                             icon = Icons.Filled.Delete,
                             enabled = !isMutating,
                             modifier = Modifier.focusRequester(deleteFocusRequester),
@@ -159,7 +165,7 @@ internal fun CommentCard(
                         )
                     }
                     CommentActionButton(
-                        label = stringResource(R.string.comments_report),
+                        label = stringResource(Res.string.comments_report),
                         icon = Icons.Filled.Flag,
                         showLabel = false,
                         enabled = !isMutating,
@@ -197,7 +203,7 @@ internal fun CommentCard(
                         ) {
                             YummyLoadingIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             Text(
-                                text = stringResource(CoreR.string.common_loading),
+                                text = androidStringResource(CoreR.string.common_loading),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -213,7 +219,7 @@ internal fun CommentCard(
                     if (item.childrenHasMore && !item.childrenLoading) {
                         Box {
                             CommentActionButton(
-                                label = stringResource(R.string.comments_load_more_replies),
+                                label = stringResource(Res.string.comments_load_more_replies),
                                 icon = Icons.Filled.ExpandMore,
                                 onClick = { onLoadMoreChildren(comment.id) },
                             )

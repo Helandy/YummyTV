@@ -6,7 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.designsystem.components.rememberGlobalToastState
@@ -46,11 +46,8 @@ import su.afk.yummy.tv.feature.main.mobile.view.MobileMainScaffold
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class MobileMainGraph @Inject internal constructor(
+class MobileMainGraph internal constructor(
     private val appClock: AppClock,
     private val navManager: INavigationManager,
     private val backStackHost: BackStackHost,
@@ -64,7 +61,7 @@ class MobileMainGraph @Inject internal constructor(
 
     @Composable
     fun MainGraph(overlay: @Composable () -> Unit) {
-        val viewModel: MainViewModel = hiltViewModel()
+        val viewModel: MainViewModel = appViewModel()
         val currentDestination = navManager.backStack.lastOrNull()
         val atTabRoot = navManager.appBackStack.isEmpty() && navManager.backStack.size <= 1
         val isRequiredUpdateDestination =

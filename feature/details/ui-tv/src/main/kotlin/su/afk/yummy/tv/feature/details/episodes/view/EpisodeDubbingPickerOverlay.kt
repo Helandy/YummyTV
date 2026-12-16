@@ -48,7 +48,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,7 +62,8 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_dubbings_title
 import su.afk.yummy.tv.feature.details.utils.formatCompactCount
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
@@ -131,7 +132,7 @@ internal fun EpisodeDubbingPickerOverlay(
                 ) {
                     Text(
                         text = stringResource(
-                            R.string.details_episode_dubbings_title,
+                            Res.string.details_episode_dubbings_title,
                             selection.episode,
                         ),
                         style = MaterialTheme.typography.titleSmall,

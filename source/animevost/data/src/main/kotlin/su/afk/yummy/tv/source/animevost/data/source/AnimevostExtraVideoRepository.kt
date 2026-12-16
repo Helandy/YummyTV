@@ -8,14 +8,13 @@ import su.afk.yummy.tv.source.animevost.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.animevost.domain.model.AnimevostTarget
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «AnimeVost» (озвучка студии AnimeVost). Наличие тайтла и число озвученных серий приходят из общей ручки
  * наличия на сервере YummyTV: `key` — `{id}-{slug}`, раздел берётся из адреса страницы. Ссылок на файлы здесь нет: mp4 берётся
  * из плеера серии при открытии.
  */
-internal class AnimevostExtraVideoRepository @Inject constructor(
+internal class AnimevostExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

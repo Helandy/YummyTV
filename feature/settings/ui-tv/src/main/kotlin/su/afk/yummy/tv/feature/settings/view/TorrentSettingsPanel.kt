@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
@@ -46,7 +46,24 @@ import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.feature.settings.common.utils.hintText
 import su.afk.yummy.tv.feature.settings.common.utils.warningText
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_check_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_enabled_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_enabled_on
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_jackett_key_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_jackett_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_jackett_on
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_jackett_url_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_jacred_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_jacred_on
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_jacred_url_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_password_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_server_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_server_placeholder
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_reversed_label
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_title
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_user_label
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 
 /** Секция «Торренты» для ТВ: тумблер, адрес TorrServer и индексатор раздач (JacRed/Jackett). */
@@ -66,7 +83,7 @@ internal fun TorrentSettingsPanel(
     // Local Network Protection (Android 16+): без разрешения сокеты к 192.168.x.x молча виснут до таймаута.
     val requestLocalNetworkAccess = rememberLocalNetworkAccessRequest()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SettingsSectionTitle(stringResource(R.string.settings_torrent_title))
+        SettingsSectionTitle(stringResource(Res.string.settings_torrent_title))
         settings.warningText(checkStatus)?.let { warning ->
             Text(
                 text = warning,
@@ -76,8 +93,8 @@ internal fun TorrentSettingsPanel(
             )
         }
         ToggleRow(
-            label = stringResource(R.string.settings_torrent_enabled_label),
-            hint = if (settings.enabled) stringResource(R.string.settings_torrent_enabled_on) else null,
+            label = stringResource(Res.string.settings_torrent_enabled_label),
+            hint = if (settings.enabled) stringResource(Res.string.settings_torrent_enabled_on) else null,
             enabled = settings.enabled,
             onClick = {
                 if (!settings.enabled) requestLocalNetworkAccess()
@@ -85,7 +102,7 @@ internal fun TorrentSettingsPanel(
             },
             modifier = Modifier.focusRequester(contentFocusRequester).then(leftToTab),
         )
-        val hint = stringResource(R.string.settings_torrent_hint)
+        val hint = stringResource(Res.string.settings_torrent_hint)
         val linkStyle = SpanStyle(
             color = MaterialTheme.colorScheme.primary,
             textDecoration = TextDecoration.Underline,
@@ -103,21 +120,21 @@ internal fun TorrentSettingsPanel(
 
         TorrentTvField(
             value = settings.torrServerUrl,
-            label = stringResource(R.string.settings_torrent_server_label),
-            placeholder = stringResource(R.string.settings_torrent_server_placeholder),
+            label = stringResource(Res.string.settings_torrent_server_label),
+            placeholder = stringResource(Res.string.settings_torrent_server_placeholder),
             keyboardType = KeyboardType.Uri,
             modifier = leftToTab,
             onValueChange = { onChange(settings.copy(torrServerUrl = it.trim())) },
         )
         TorrentTvField(
             value = settings.torrServerUser,
-            label = stringResource(R.string.settings_torrent_user_label),
+            label = stringResource(Res.string.settings_torrent_user_label),
             modifier = leftToTab,
             onValueChange = { onChange(settings.copy(torrServerUser = it.trim())) },
         )
         TorrentTvField(
             value = settings.torrServerPassword,
-            label = stringResource(R.string.settings_torrent_password_label),
+            label = stringResource(Res.string.settings_torrent_password_label),
             keyboardType = KeyboardType.Password,
             isSecret = true,
             modifier = leftToTab,
@@ -125,7 +142,7 @@ internal fun TorrentSettingsPanel(
         )
         if (checkAvailable) {
             TorrentCheckRow(
-                label = stringResource(R.string.settings_torrent_check_label),
+                label = stringResource(Res.string.settings_torrent_check_label),
                 hint = checkStatus.hintText(),
                 enabled = settings.torrServerUrl.isNotBlank(),
                 onClick = {
@@ -139,8 +156,8 @@ internal fun TorrentSettingsPanel(
             )
         }
         ToggleRow(
-            label = stringResource(R.string.settings_torrent_jacred_label),
-            hint = if (settings.jacRedEnabled) stringResource(R.string.settings_torrent_jacred_on) else null,
+            label = stringResource(Res.string.settings_torrent_jacred_label),
+            hint = if (settings.jacRedEnabled) stringResource(Res.string.settings_torrent_jacred_on) else null,
             enabled = settings.jacRedEnabled,
             onClick = { onChange(settings.copy(jacRedEnabled = !settings.jacRedEnabled)) },
             modifier = leftToTab,
@@ -148,7 +165,7 @@ internal fun TorrentSettingsPanel(
         if (settings.jacRedEnabled) {
             TorrentTvField(
                 value = settings.jacRedUrl,
-                label = stringResource(R.string.settings_torrent_jacred_url_label),
+                label = stringResource(Res.string.settings_torrent_jacred_url_label),
                 placeholder = TorrentSettings.DEFAULT_INDEXER_URL,
                 keyboardType = KeyboardType.Uri,
                 modifier = leftToTab,
@@ -156,8 +173,8 @@ internal fun TorrentSettingsPanel(
             )
         }
         ToggleRow(
-            label = stringResource(R.string.settings_torrent_jackett_label),
-            hint = if (settings.jackettEnabled) stringResource(R.string.settings_torrent_jackett_on) else null,
+            label = stringResource(Res.string.settings_torrent_jackett_label),
+            hint = if (settings.jackettEnabled) stringResource(Res.string.settings_torrent_jackett_on) else null,
             enabled = settings.jackettEnabled,
             onClick = { onChange(settings.copy(jackettEnabled = !settings.jackettEnabled)) },
             modifier = leftToTab,
@@ -165,7 +182,7 @@ internal fun TorrentSettingsPanel(
         if (settings.jackettEnabled) {
             TorrentTvField(
                 value = settings.jackettUrl,
-                label = stringResource(R.string.settings_torrent_jackett_url_label),
+                label = stringResource(Res.string.settings_torrent_jackett_url_label),
                 placeholder = TorrentSettings.JACKETT_URL_HINT,
                 keyboardType = KeyboardType.Uri,
                 modifier = leftToTab,
@@ -173,14 +190,14 @@ internal fun TorrentSettingsPanel(
             )
             TorrentTvField(
                 value = settings.jackettApiKey,
-                label = stringResource(R.string.settings_torrent_jackett_key_label),
+                label = stringResource(Res.string.settings_torrent_jackett_key_label),
                 modifier = leftToTab,
                 onValueChange = { onChange(settings.copy(jackettApiKey = it.trim())) },
             )
         }
         sortPickerRow(leftToTab)
         ToggleRow(
-            label = stringResource(R.string.settings_torrent_sort_reversed_label),
+            label = stringResource(Res.string.settings_torrent_sort_reversed_label),
             enabled = settings.sortReversed,
             onClick = { onChange(settings.copy(sortReversed = !settings.sortReversed)) },
             modifier = leftToTab,

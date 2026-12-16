@@ -11,7 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
@@ -19,8 +20,8 @@ import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.feature.comments.CommentsState
-import su.afk.yummy.tv.feature.comments.presentation.R
-
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_load_more_replies
 @Composable
 internal fun CommentThread(
     item: CommentsState.CommentUi,
@@ -81,7 +82,7 @@ internal fun CommentThread(
                     ) {
                         YummyLoadingIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Text(
-                            text = stringResource(CoreR.string.common_loading),
+                            text = androidStringResource(CoreR.string.common_loading),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -97,7 +98,7 @@ internal fun CommentThread(
                 }
                 if (item.childrenHasMore) {
                     InlineTextAction(
-                        text = stringResource(R.string.comments_load_more_replies),
+                        text = stringResource(Res.string.comments_load_more_replies),
                         onClick = { onLoadMoreChildren(item.comment.id) },
                         modifier = Modifier.padding(vertical = 6.dp),
                     )

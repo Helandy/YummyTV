@@ -29,7 +29,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,7 +41,11 @@ import su.afk.yummy.tv.domain.account.model.ProfileNotification
 import su.afk.yummy.tv.domain.account.model.commentSubjectTitle
 import su.afk.yummy.tv.domain.account.model.hasOpenAction
 import su.afk.yummy.tv.domain.account.model.isExpandable
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mark_read
+import su.afk.yummy.tv.feature.account.resources.account_notification_collapse
+import su.afk.yummy.tv.feature.account.resources.account_notification_expand
+import su.afk.yummy.tv.feature.account.resources.account_open
 import su.afk.yummy.tv.feature.account.utils.notificationTypeIcon
 import su.afk.yummy.tv.feature.account.common.utils.formatDate
 import su.afk.yummy.tv.feature.account.common.utils.label
@@ -134,7 +139,7 @@ internal fun NotificationRow(
                 )
                 if (expanded && isOpenable) {
                     AccountAction(
-                        label = stringResource(R.string.account_open),
+                        label = stringResource(Res.string.account_open),
                         icon = Icons.Filled.PlayCircle,
                         onClick = onOpen,
                         modifier = openModifier.padding(top = 6.dp),
@@ -162,9 +167,9 @@ internal fun NotificationRow(
                     imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                     contentDescription = stringResource(
                         if (expanded) {
-                            R.string.account_notification_collapse
+                            Res.string.account_notification_collapse
                         } else {
-                            R.string.account_notification_expand
+                            Res.string.account_notification_expand
                         },
                     ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -179,14 +184,14 @@ internal fun NotificationRow(
             ) {
                 if (!notification.viewed) {
                     AccountAction(
-                        label = stringResource(R.string.account_mark_read),
+                        label = stringResource(Res.string.account_mark_read),
                         onClick = onRead,
                         modifier = readModifier.width(170.dp),
                         onDirectionRight = onReadDirectionRight,
                     )
                 }
                 AccountAction(
-                    label = stringResource(CoreR.string.common_delete),
+                    label = androidStringResource(CoreR.string.common_delete),
                     icon = Icons.Outlined.DeleteOutline,
                     onClick = onDelete,
                     modifier = deleteModifier

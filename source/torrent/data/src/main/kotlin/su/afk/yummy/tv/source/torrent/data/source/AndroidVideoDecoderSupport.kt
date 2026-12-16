@@ -2,12 +2,10 @@ package su.afk.yummy.tv.source.torrent.data.source
 
 import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaCodecList
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Читает список декодеров системы один раз: он не меняется, пока приложение работает. */
-@Singleton
-internal class AndroidVideoDecoderSupport @Inject constructor() : VideoDecoderSupport {
+
+internal class AndroidVideoDecoderSupport() : VideoDecoderSupport {
 
     private val hevcMain10: Boolean by lazy {
         runCatching {

@@ -19,12 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_full_genres
+import su.afk.yummy.tv.feature.details.resources.details_mobile_creators
+import su.afk.yummy.tv.feature.details.resources.details_mobile_studios
 /** Студии, создатели и жанры; названия с id кликабельны и ведут в каталог. */
 @Composable
 internal fun DetailsRelationsBlock(
@@ -42,13 +44,13 @@ internal fun DetailsRelationsBlock(
             icon = Icons.Outlined.Business,
             groups = listOf(
                 RelationGroup(
-                    label = stringResource(R.string.details_mobile_studios),
+                    label = stringResource(Res.string.details_mobile_studios),
                     items = details.studios.map { studio ->
                         Triple(studio.title, studio.id) { studio.id?.let { onStudioSelected(it, studio.url) } }
                     },
                 ),
                 RelationGroup(
-                    label = stringResource(R.string.details_mobile_creators),
+                    label = stringResource(Res.string.details_mobile_creators),
                     items = details.creators.map { creator ->
                         Triple(creator.title, creator.id) { creator.id?.let(onDirectorSelected) }
                     },
@@ -59,7 +61,7 @@ internal fun DetailsRelationsBlock(
             icon = Icons.Outlined.Category,
             groups = listOf(
                 RelationGroup(
-                    label = stringResource(R.string.details_full_genres),
+                    label = stringResource(Res.string.details_full_genres),
                     items = details.genres.map { genre ->
                         Triple(genre.title, genre.id) { genre.id?.let(onGenreSelected) }
                     },

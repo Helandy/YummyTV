@@ -10,14 +10,13 @@ import su.afk.yummy.tv.source.amedia.domain.model.AmediaTarget
 import su.afk.yummy.tv.source.amedia.domain.usecase.GetAmediaEpisodesUseCase
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «Amedia» с единственной озвучкой сайта amd.online. Страницу тайтла и её серии отдаёт сервер YummyTV (по MAL id
  * или названиям; на amd.online при открытии деталей клиент не ходит); без MAL id источника нет. Серия собственного плеера идёт адресом `source://amedia/…` (поток запрашивается при
  * открытии), а серия, вместо которой сайт вставил Rutube, — самой Rutube-ссылкой: её разбирает штатный Rutube-экстрактор.
  */
-internal class AmediaExtraVideoRepository @Inject constructor(
+internal class AmediaExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
     private val getEpisodes: GetAmediaEpisodesUseCase,
 ) : ExtraVideoRepository {

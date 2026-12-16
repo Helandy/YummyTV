@@ -14,14 +14,13 @@ import su.afk.yummy.tv.feature.player.IMobilePlayerEntry
 import su.afk.yummy.tv.feature.player.mobile.activity.PlayerActivity
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_CONTENT_KEY
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
-import javax.inject.Inject
 
 /**
  * Мобильный плеер живёт в [PlayerActivity], а не в back stack: иначе при PiP от приложения
  * не осталось бы ничего, кроме маленького окна. Запись лишь запускает Activity и сразу снимает
  * ключ плеера со стека, чтобы все вызывающие по-прежнему открывали плеер через `nav.navigate`.
  */
-class PlayerNavRegistrar @Inject constructor() : IMobilePlayerEntry {
+class PlayerNavRegistrar() : IMobilePlayerEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<PlayerDestination>(clazzContentKey = { PLAYER_CONTENT_KEY }) { dest ->

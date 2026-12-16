@@ -2,7 +2,7 @@ package su.afk.yummy.tv.feature.account.common.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
@@ -20,7 +20,17 @@ import su.afk.yummy.tv.domain.account.model.UserWatchTypeStat
 import su.afk.yummy.tv.domain.account.model.ratingsByValue
 import su.afk.yummy.tv.feature.account.common.model.ProfileStatSlice
 import su.afk.yummy.tv.feature.account.common.model.ProfileWatchSlice
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_duration_hours
+import su.afk.yummy.tv.feature.account.resources.account_profile_duration_less_hour
+import su.afk.yummy.tv.feature.account.resources.account_profile_sex_female
+import su.afk.yummy.tv.feature.account.resources.account_profile_sex_male
+import su.afk.yummy.tv.feature.account.resources.account_profile_unknown
+import su.afk.yummy.tv.feature.account.resources.account_profile_watch_type_movies
+import su.afk.yummy.tv.feature.account.resources.user_profile_last_seen_female
+import su.afk.yummy.tv.feature.account.resources.user_profile_last_seen_male
+import su.afk.yummy.tv.feature.account.resources.user_profile_last_seen_unknown
+import su.afk.yummy.tv.feature.account.resources.user_profile_online
 import java.util.Locale
 
 fun UserStats.isEmpty(): Boolean =
@@ -47,9 +57,9 @@ fun Long.formatProfileDate(): String =
 fun Long.toProfileHoursLabel(): String {
     val hours = this / SECONDS_IN_HOUR
     return if (hours > 0L) {
-        stringResource(R.string.account_profile_duration_hours, hours)
+        stringResource(Res.string.account_profile_duration_hours, hours)
     } else {
-        stringResource(R.string.account_profile_duration_less_hour)
+        stringResource(Res.string.account_profile_duration_less_hour)
     }
 }
 
@@ -57,9 +67,9 @@ fun Long.toProfileHoursLabel(): String {
 fun UserProfileSex.label(): String =
     stringResource(
         when (this) {
-            UserProfileSex.MALE -> R.string.account_profile_sex_male
-            UserProfileSex.FEMALE -> R.string.account_profile_sex_female
-            UserProfileSex.UNKNOWN -> R.string.account_profile_unknown
+            UserProfileSex.MALE -> Res.string.account_profile_sex_male
+            UserProfileSex.FEMALE -> Res.string.account_profile_sex_female
+            UserProfileSex.UNKNOWN -> Res.string.account_profile_unknown
         },
     )
 
@@ -68,7 +78,7 @@ fun UserProfileSummary.totalWatchSeconds(): Long =
 
 @Composable
 fun UserProfileSummary.watchSlices(): List<ProfileWatchSlice> {
-    val movieLabel = stringResource(R.string.account_profile_watch_type_movies)
+    val movieLabel = stringResource(Res.string.account_profile_watch_type_movies)
     return watchTypes
         .filter { it.spentSeconds > 0L }
         .sortedByDescending { it.spentSeconds }
@@ -174,12 +184,12 @@ fun Long.isOnlineAt(nowEpochSeconds: Long): Boolean =
 @Composable
 fun Long.lastOnlineLabel(sex: UserProfileSex, nowEpochSeconds: Long): String? = when {
     this <= 0L -> null
-    isOnlineAt(nowEpochSeconds) -> stringResource(R.string.user_profile_online)
+    isOnlineAt(nowEpochSeconds) -> stringResource(Res.string.user_profile_online)
     else -> stringResource(
         when (sex) {
-            UserProfileSex.MALE -> R.string.user_profile_last_seen_male
-            UserProfileSex.FEMALE -> R.string.user_profile_last_seen_female
-            UserProfileSex.UNKNOWN -> R.string.user_profile_last_seen_unknown
+            UserProfileSex.MALE -> Res.string.user_profile_last_seen_male
+            UserProfileSex.FEMALE -> Res.string.user_profile_last_seen_female
+            UserProfileSex.UNKNOWN -> Res.string.user_profile_last_seen_unknown
         },
         formatRelativeDateTime(nowEpochSeconds * 1_000L),
     )

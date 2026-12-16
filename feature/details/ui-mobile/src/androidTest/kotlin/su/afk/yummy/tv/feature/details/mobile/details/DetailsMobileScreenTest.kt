@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.details
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
@@ -26,7 +30,13 @@ import su.afk.yummy.tv.feature.details.details.model.DetailsRatingOverview
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_library_list_watching
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_mobile_empty
+import su.afk.yummy.tv.feature.details.resources.details_mobile_screenshot
+import su.afk.yummy.tv.feature.details.resources.details_mobile_show_comments
+import su.afk.yummy.tv.feature.details.resources.details_watch
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class DetailsMobileScreenTest {
@@ -56,6 +66,9 @@ class DetailsMobileScreenTest {
         screenshots = emptyList(),
     )
 
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
+
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
@@ -80,14 +93,14 @@ class DetailsMobileScreenTest {
     fun missingDetailsShowNotFoundMessage() {
         setScreen(DetailsState.State(isLoading = false, details = null))
 
-        composeRule.onNodeWithText(string(R.string.details_mobile_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_mobile_empty)).assertIsDisplayed()
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(DetailsState.State(isLoading = false, error = UiText.Res(R.string.details_load_error)))
+        setScreen(DetailsState.State(isLoading = false, error = UiText.ComposeRes(Res.string.details_load_error)))
 
-        composeRule.onNodeWithText(string(R.string.details_load_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_load_error)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertTrue(DetailsState.Event.RetrySelected in events)
@@ -114,7 +127,7 @@ class DetailsMobileScreenTest {
     fun watchButtonSendsWatchSelected() {
         setScreen(DetailsState.State(isLoading = false, details = details))
 
-        composeRule.onNodeWithText(string(R.string.details_watch)).performClick()
+        composeRule.onNodeWithText(string(Res.string.details_watch)).performClick()
 
         assertTrue(DetailsState.Event.WatchSelected in events)
     }
@@ -134,7 +147,7 @@ class DetailsMobileScreenTest {
 
         composeRule.onNode(hasTestTag("details_root") and hasScrollAction())
             .performScrollToNode(hasTestTag("details_screenshots_row"))
-        composeRule.onNodeWithContentDescription(string(R.string.details_mobile_screenshot)).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.details_mobile_screenshot)).performClick()
 
         assertTrue(DetailsState.Event.ScreenshotSelected(0) in events)
     }
@@ -176,7 +189,7 @@ class DetailsMobileScreenTest {
 
         composeRule.onNode(hasTestTag("details_root") and hasScrollAction())
             .performScrollToNode(hasTestTag("details_rating_card"))
-        composeRule.onNodeWithText(string(R.string.details_library_list_watching), substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_library_list_watching), substring = true).assertIsDisplayed()
         composeRule.onNode(hasTestTag("details_rating_card")).performClick()
 
         assertTrue(DetailsState.Event.RatingScreenSelected in events)
@@ -196,8 +209,8 @@ class DetailsMobileScreenTest {
     fun commentsButtonSendsCommentsSelected() {
         setScreen(DetailsState.State(isLoading = false, details = details))
 
-        scrollToText(string(R.string.details_mobile_show_comments))
-        composeRule.onNodeWithText(string(R.string.details_mobile_show_comments)).performClick()
+        scrollToText(string(Res.string.details_mobile_show_comments))
+        composeRule.onNodeWithText(string(Res.string.details_mobile_show_comments)).performClick()
 
         assertTrue(DetailsState.Event.CommentsSelected in events)
     }
@@ -206,7 +219,7 @@ class DetailsMobileScreenTest {
     fun libraryPickerSendsLibraryListSelected() {
         setScreen(DetailsState.State(isLoading = false, details = details, showLibraryListPicker = true))
 
-        composeRule.onNodeWithText(string(R.string.details_library_list_watching)).performClick()
+        composeRule.onNodeWithText(string(Res.string.details_library_list_watching)).performClick()
 
         assertTrue(DetailsState.Event.LibraryListSelected(UserAnimeList.WATCHING) in events)
     }

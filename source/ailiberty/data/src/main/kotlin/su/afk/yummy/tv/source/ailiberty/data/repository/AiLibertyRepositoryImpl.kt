@@ -8,11 +8,8 @@ import su.afk.yummy.tv.source.ailiberty.data.utils.aiLibertyReleaseUrl
 import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyStreams
 import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyTarget
 import su.afk.yummy.tv.source.ailiberty.domain.repository.AiLibertyRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class AiLibertyRepositoryImpl @Inject constructor(
+internal class AiLibertyRepositoryImpl(
     private val api: AiLibertyApi,
 ) : AiLibertyRepository {
 

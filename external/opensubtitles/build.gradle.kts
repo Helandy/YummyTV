@@ -1,7 +1,6 @@
 plugins {
     id("yummytv.android.library")
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -9,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     implementation(project(":core:model"))
     implementation(project(":core:network"))
     implementation(project(":feature:player:domain"))

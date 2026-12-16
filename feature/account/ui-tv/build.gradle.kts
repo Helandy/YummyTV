@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -12,6 +11,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:utils"))
     implementation(project(":core:navigation"))
@@ -26,7 +27,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.material.icons.extended)
-    implementation(libs.hilt.navigation.compose)
 
     debugImplementation(libs.compose.uiTest.manifest)
     androidTestImplementation(libs.junit)

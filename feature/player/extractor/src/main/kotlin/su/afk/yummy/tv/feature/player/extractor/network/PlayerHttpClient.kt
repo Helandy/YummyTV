@@ -12,10 +12,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.util.toMap
 import su.afk.yummy.tv.core.network.HttpTimeouts
 import su.afk.yummy.tv.core.network.NetworkTimeouts
-import su.afk.yummy.tv.core.network.di.PlayerResolveClient
 import java.nio.charset.Charset
-import javax.inject.Inject
-import javax.inject.Singleton
 
 interface PlayerHttpClient {
     suspend fun getText(
@@ -58,9 +55,8 @@ data class PlayerHttpResponse(
     }
 }
 
-@Singleton
-internal class KtorPlayerHttpClient @Inject constructor(
-    @PlayerResolveClient private val httpClient: HttpClient,
+internal class KtorPlayerHttpClient(
+    private val httpClient: HttpClient,
 ) : PlayerHttpClient {
 
     override suspend fun getText(

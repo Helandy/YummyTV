@@ -14,8 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -24,7 +25,20 @@ import su.afk.yummy.tv.core.designsystem.components.InlineError
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.domain.account.model.LocalAuthError
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_attempts_left
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_invalid_pin
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_permission_denied
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_pin_expired
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_service_unavailable
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_sign_in_failed
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_too_many_attempts
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_pairing_subtitle
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_pairing_title
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_refresh_pin
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_refresh_pin_hint
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_success
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_transferring
 import su.afk.yummy.tv.feature.account.common.utils.label
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 
@@ -55,7 +69,7 @@ internal fun LocalAuthPanel(
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Text(
-            text = stringResource(R.string.account_local_auth_pairing_title),
+            text = stringResource(Res.string.account_local_auth_pairing_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -63,7 +77,7 @@ internal fun LocalAuthPanel(
         when (state) {
             is LocalAuthServerState.Pairing -> {
                 Text(
-                    text = stringResource(R.string.account_local_auth_pairing_subtitle),
+                    text = stringResource(Res.string.account_local_auth_pairing_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -83,7 +97,7 @@ internal fun LocalAuthPanel(
                     )
                     Text(
                         text = pluralStringResource(
-                            R.plurals.account_local_auth_attempts_left,
+                            Res.plurals.account_local_auth_attempts_left,
                             state.attemptsLeft,
                             state.attemptsLeft,
                         ),
@@ -95,7 +109,7 @@ internal fun LocalAuthPanel(
 
             LocalAuthServerState.Transferring -> {
                 Text(
-                    text = stringResource(R.string.account_local_auth_transferring),
+                    text = stringResource(Res.string.account_local_auth_transferring),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -103,7 +117,7 @@ internal fun LocalAuthPanel(
 
             LocalAuthServerState.Success -> {
                 Text(
-                    text = stringResource(R.string.account_local_auth_success),
+                    text = stringResource(Res.string.account_local_auth_success),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -116,7 +130,7 @@ internal fun LocalAuthPanel(
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = stringResource(R.string.account_local_auth_refresh_pin_hint),
+                    text = stringResource(Res.string.account_local_auth_refresh_pin_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -134,7 +148,7 @@ internal fun LocalAuthPanel(
         ) {
             if (isTerminalError) {
                 AccountAction(
-                    label = stringResource(R.string.account_local_auth_refresh_pin),
+                    label = stringResource(Res.string.account_local_auth_refresh_pin),
                     onClick = onRefreshPin,
                     modifier = Modifier
                         .weight(1f)
@@ -142,7 +156,7 @@ internal fun LocalAuthPanel(
                 )
             }
             AccountAction(
-                label = stringResource(CoreR.string.common_back),
+                label = androidStringResource(CoreR.string.common_back),
                 onClick = onBack,
                 modifier = Modifier
                     .weight(1f)
@@ -155,11 +169,11 @@ internal fun LocalAuthPanel(
 @Composable
 private fun LocalAuthError.message(): String = stringResource(
     when (this) {
-        LocalAuthError.INVALID_PIN -> R.string.account_local_auth_error_invalid_pin
-        LocalAuthError.PIN_EXPIRED -> R.string.account_local_auth_error_pin_expired
-        LocalAuthError.TOO_MANY_ATTEMPTS -> R.string.account_local_auth_error_too_many_attempts
-        LocalAuthError.SERVICE_UNAVAILABLE -> R.string.account_local_auth_error_service_unavailable
-        LocalAuthError.PERMISSION_DENIED -> R.string.account_local_auth_error_permission_denied
-        LocalAuthError.SIGN_IN_FAILED -> R.string.account_local_auth_error_sign_in_failed
+        LocalAuthError.INVALID_PIN -> Res.string.account_local_auth_error_invalid_pin
+        LocalAuthError.PIN_EXPIRED -> Res.string.account_local_auth_error_pin_expired
+        LocalAuthError.TOO_MANY_ATTEMPTS -> Res.string.account_local_auth_error_too_many_attempts
+        LocalAuthError.SERVICE_UNAVAILABLE -> Res.string.account_local_auth_error_service_unavailable
+        LocalAuthError.PERMISSION_DENIED -> Res.string.account_local_auth_error_permission_denied
+        LocalAuthError.SIGN_IN_FAILED -> Res.string.account_local_auth_error_sign_in_failed
     },
 )

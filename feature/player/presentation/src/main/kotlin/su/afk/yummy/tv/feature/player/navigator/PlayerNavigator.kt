@@ -2,9 +2,8 @@ package su.afk.yummy.tv.feature.player.navigator
 
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
-import javax.inject.Inject
 
-class PlayerNavigator @Inject constructor() : IPlayerNavigator {
+class PlayerNavigator() : IPlayerNavigator {
     override fun getPlayerDest(
         iframeUrl: String,
         animeTitle: String,

@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.core.network.di
 
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.Multibinds
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.ANDROID
@@ -32,16 +27,10 @@ import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthInterceptor
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
-import su.afk.yummy.tv.core.utils.kodik.di.KodikHttpClient
 import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
-import javax.inject.Singleton
 
-@Module
-@InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    @Provides
-    @Singleton
     fun provideJson(): Json = YaniApiJson
 
     /**
@@ -49,8 +38,7 @@ object NetworkModule {
      * обходит блокировку картинок TMDB (DoH) и интерцепторы дают хостам картинок короткие таймауты и память о сбое. Остальные клиенты
      * приложения (Ktor, [StreamingOkHttp], [DownloadOkHttp], [AllohaOkHttp]) строятся от него через `newBuilder()`.
      */
-    @Provides
-    @Singleton
+
     fun provideOkHttpClient(): OkHttpClient =
         OkHttpClient.Builder()
             .dns(imageHostsDns())
@@ -60,21 +48,12 @@ object NetworkModule {
             .addInterceptor(mirrorHostTimeouts())
             .build()
 
-    @Provides
-    @Singleton
-    @StreamingOkHttp
     fun provideStreamingOkHttp(okHttpClient: OkHttpClient): OkHttpClient =
         okHttpClient.newBuilder().dispatcher(Dispatcher()).applyTimeouts(NetworkTimeouts.Streaming).build()
 
-    @Provides
-    @Singleton
-    @DownloadOkHttp
     fun provideDownloadOkHttp(okHttpClient: OkHttpClient): OkHttpClient =
         okHttpClient.newBuilder().dispatcher(Dispatcher()).applyTimeouts(NetworkTimeouts.Download).build()
 
-    @Provides
-    @Singleton
-    @AllohaOkHttp
     fun provideAllohaOkHttp(okHttpClient: OkHttpClient): OkHttpClient =
         okHttpClient.newBuilder().dispatcher(Dispatcher()).applyTimeouts(NetworkTimeouts.Alloha).build()
 
@@ -82,9 +61,7 @@ object NetworkModule {
      * Клиент резолва потоков плееров. Отдельный, чтобы `ResolveProgressPlugin` не ловил запросы
      * остальных частей приложения; пул соединений общий с остальными через [okHttpClient].
      */
-    @Provides
-    @Singleton
-    @PlayerResolveClient
+
     fun providePlayerResolveClient(okHttpClient: OkHttpClient): HttpClient =
         // Нагружено: Zedfilm без gzip отвечает 404, плагин добавляет Accept-Encoding и декодирует ответ.
         okHttpKtorClient(okHttpClient, timeouts = NetworkTimeouts.Api) {
@@ -95,9 +72,7 @@ object NetworkModule {
      * Отдельный клиент, а не ContentNegotiation поверх общего: общий ходит в плееры и за
      * m3u8/HTML, и навязанный `Accept: application/json` менял бы ответы этих запросов.
      */
-    @Provides
-    @Singleton
-    @UnauthenticatedJsonClient
+
     fun provideUnauthenticatedJsonClient(
         okHttpClient: OkHttpClient,
         json: Json,
@@ -128,9 +103,7 @@ object NetworkModule {
      * Ktor-клиент превью серий Kodik. Общий OkHttpClient приложения: пул соединений и TLS-сессии к Kodik
      * переиспользуются вместо отдельного движка со своими пулом и потоками. Таймауты запросы задают сами.
      */
-    @Provides
-    @Singleton
-    @KodikHttpClient
+
     fun provideKodikHttpClient(okHttpClient: OkHttpClient): HttpClient =
         okHttpKtorClient(okHttpClient, allowRequestTimeouts = true)
 
@@ -138,9 +111,7 @@ object NetworkModule {
      * Клиент торрент-источника: см. [TorrentHttpClient]. Тело в логи не пишет (ключи в URL), только строки
      * «запрос/ответ + статус» и только в debug: по времени записей видно, где долго отвечает TorrServer.
      */
-    @Provides
-    @Singleton
-    @TorrentHttpClient
+
     fun provideTorrentHttpClient(okHttpClient: OkHttpClient, json: Json): HttpClient =
         okHttpKtorClient(okHttpClient, timeouts = NetworkTimeouts.Api) {
             install(ContentNegotiation) { json(json) }
@@ -152,15 +123,6 @@ object NetworkModule {
         }
 }
 
-@Module
-@InstallIn(SingletonComponent::class)
 interface StaticMirrorNetworkOptionalModule {
-    @Multibinds
-    fun staticMirrorYaniMirrorSources(): Set<@JvmSuppressWildcards StaticMirrorYaniMirrorSource>
 
-    @Multibinds
-    fun staticMirrorCatalogSearchSources(): Set<@JvmSuppressWildcards StaticMirrorCatalogSearchSource>
-
-    @Multibinds
-    fun staticMirrorAvailabilitySources(): Set<@JvmSuppressWildcards StaticMirrorAvailabilitySource>
 }

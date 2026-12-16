@@ -13,7 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +27,8 @@ import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.domain.posts.model.PostSort
 import su.afk.yummy.tv.feature.posts.list.PostsListState
 import su.afk.yummy.tv.feature.posts.mobile.view.PostsList
-import su.afk.yummy.tv.feature.posts.presentation.R
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_all
 import su.afk.yummy.tv.feature.posts.utils.labelRes
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,7 +64,7 @@ fun PostsMobileScreen(
             AnimatedVisibility(visible = chipsScrollState.isVisible) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MobileTextTabs(
-                        titles = listOf(stringResource(R.string.posts_all)) + state.categories.map { it.title },
+                        titles = listOf(stringResource(Res.string.posts_all)) + state.categories.map { it.title },
                         selectedIndex = selectedPage,
                         onSelected = tabsState::selectPage,
                         modifier = Modifier.weight(1f),

@@ -7,10 +7,9 @@ import su.afk.yummy.tv.source.anistar.data.utils.parseAnistarSourceUrl
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarStreams
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarStreamsResult
 import su.afk.yummy.tv.source.anistar.domain.usecase.ResolveAnistarStreamsUseCase
-import javax.inject.Inject
 
 /** Превращает `source://anistar/…` в HLS-поток с выбором качества; CDN отдаёт плейлист только с `Referer` зеркала сайта. */
-internal class AnistarExtraStreamRepository @Inject constructor(
+internal class AnistarExtraStreamRepository(
     private val resolveStreams: ResolveAnistarStreamsUseCase,
     private val messages: AnistarMessages,
 ) : ExtraStreamRepository {

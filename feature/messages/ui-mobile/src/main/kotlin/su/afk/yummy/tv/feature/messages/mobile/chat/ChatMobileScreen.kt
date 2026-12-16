@@ -29,7 +29,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -53,7 +55,21 @@ import su.afk.yummy.tv.feature.messages.mobile.view.DialogMobileAvatar
 import su.afk.yummy.tv.feature.messages.mobile.view.EditMessageMobileDialog
 import su.afk.yummy.tv.feature.messages.mobile.view.MessageHistoryMobileDialog
 import su.afk.yummy.tv.feature.messages.mobile.view.MessagesScreenLifecycleEffect
-import su.afk.yummy.tv.feature.messages.presentation.R
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_auth_required
+import su.afk.yummy.tv.feature.messages.resources.messages_ban_failed
+import su.afk.yummy.tv.feature.messages.resources.messages_banned_notice
+import su.afk.yummy.tv.feature.messages.resources.messages_chat_empty
+import su.afk.yummy.tv.feature.messages.resources.messages_chat_error
+import su.afk.yummy.tv.feature.messages.resources.messages_claim_failed
+import su.afk.yummy.tv.feature.messages.resources.messages_claim_sent
+import su.afk.yummy.tv.feature.messages.resources.messages_delete_failed
+import su.afk.yummy.tv.feature.messages.resources.messages_edit_failed
+import su.afk.yummy.tv.feature.messages.resources.messages_global_chat
+import su.afk.yummy.tv.feature.messages.resources.messages_read_failed
+import su.afk.yummy.tv.feature.messages.resources.messages_restore_failed
+import su.afk.yummy.tv.feature.messages.resources.messages_send_failed
+import su.afk.yummy.tv.feature.messages.resources.messages_unknown_user
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,16 +108,16 @@ fun ChatMobileScreen(
     effect.collectAsEffect { item ->
         if (item is ChatState.Effect.ShowMessage) {
             val message = when (item.type) {
-                ChatState.MessageType.SEND_FAILED -> R.string.messages_send_failed
-                ChatState.MessageType.EDIT_FAILED -> R.string.messages_edit_failed
-                ChatState.MessageType.READ_FAILED -> R.string.messages_read_failed
-                ChatState.MessageType.DELETE_FAILED -> R.string.messages_delete_failed
-                ChatState.MessageType.RESTORE_FAILED -> R.string.messages_restore_failed
-                ChatState.MessageType.CLAIM_FAILED -> R.string.messages_claim_failed
-                ChatState.MessageType.CLAIM_SENT -> R.string.messages_claim_sent
-                ChatState.MessageType.BAN_FAILED -> R.string.messages_ban_failed
+                ChatState.MessageType.SEND_FAILED -> Res.string.messages_send_failed
+                ChatState.MessageType.EDIT_FAILED -> Res.string.messages_edit_failed
+                ChatState.MessageType.READ_FAILED -> Res.string.messages_read_failed
+                ChatState.MessageType.DELETE_FAILED -> Res.string.messages_delete_failed
+                ChatState.MessageType.RESTORE_FAILED -> Res.string.messages_restore_failed
+                ChatState.MessageType.CLAIM_FAILED -> Res.string.messages_claim_failed
+                ChatState.MessageType.CLAIM_SENT -> Res.string.messages_claim_sent
+                ChatState.MessageType.BAN_FAILED -> Res.string.messages_ban_failed
             }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, getString(message), Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(listState, state.canLoadOlder) {
@@ -130,9 +146,9 @@ fun ChatMobileScreen(
             val title = state.peer?.nickname?.takeIf { it.isNotBlank() }
                 ?: state.fallbackNickname.takeIf { it.isNotBlank() }
                 ?: if (state.userId == 0) {
-                    stringResource(R.string.messages_global_chat)
+                    stringResource(Res.string.messages_global_chat)
                 } else {
-                    stringResource(R.string.messages_unknown_user, state.userId)
+                    stringResource(Res.string.messages_unknown_user, state.userId)
                 }
             MobileTopBar(
                 title = title,
@@ -166,8 +182,8 @@ fun ChatMobileScreen(
             }
 
             !state.isAuthorized -> StateMessage(
-                title = stringResource(R.string.messages_auth_required),
-                actionLabel = stringResource(CoreR.string.common_sign_in),
+                title = stringResource(Res.string.messages_auth_required),
+                actionLabel = androidStringResource(CoreR.string.common_sign_in),
                 onAction = { onEvent(ChatState.Event.LoginSelected) },
                 modifier = Modifier.fillMaxSize(),
             )
@@ -192,14 +208,14 @@ fun ChatMobileScreen(
                         }
 
                         state.hasLoadError && state.messages.isEmpty() -> StateMessage(
-                            title = stringResource(R.string.messages_chat_error),
-                            actionLabel = stringResource(CoreR.string.common_retry),
+                            title = stringResource(Res.string.messages_chat_error),
+                            actionLabel = androidStringResource(CoreR.string.common_retry),
                             onAction = { onEvent(ChatState.Event.RefreshSelected) },
                             modifier = Modifier.fillMaxSize(),
                         )
 
                         state.messages.isEmpty() -> StateMessage(
-                            title = stringResource(R.string.messages_chat_empty),
+                            title = stringResource(Res.string.messages_chat_empty),
                             modifier = Modifier.fillMaxSize(),
                         )
 
@@ -247,7 +263,7 @@ fun ChatMobileScreen(
                 }
                 if (state.peer?.isBanned == true) {
                     Text(
-                        text = stringResource(R.string.messages_banned_notice),
+                        text = stringResource(Res.string.messages_banned_notice),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

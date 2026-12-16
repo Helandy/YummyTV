@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.lifecycleScope
-import dagger.hilt.android.AndroidEntryPoint
 import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
@@ -20,22 +19,16 @@ import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.feature.account.chooser.TvAccountChooserHost
 import su.afk.yummy.tv.feature.catalog.android.SystemSearchIntentHandler
 import su.afk.yummy.tv.feature.main.TvMainGraph
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class TvActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var mainGraph: TvMainGraph
+    val mainGraph: TvMainGraph by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var deepLinkHandler: DeepLinkHandler
+    val deepLinkHandler: DeepLinkHandler by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var searchIntentHandler: SystemSearchIntentHandler
+    val searchIntentHandler: SystemSearchIntentHandler by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var tvIntegration: ITvIntegration
+    val tvIntegration: ITvIntegration by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     private var graphReady = false
     private var pendingIntent: Intent? = null

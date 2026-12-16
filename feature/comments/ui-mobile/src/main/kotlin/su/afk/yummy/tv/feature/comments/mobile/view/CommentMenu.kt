@@ -19,11 +19,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.comments.presentation.R
-
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_actions
+import su.afk.yummy.tv.feature.comments.resources.comments_edit
+import su.afk.yummy.tv.feature.comments.resources.comments_report
 @Composable
 internal fun CommentMenu(
     canEdit: Boolean,
@@ -39,7 +42,7 @@ internal fun CommentMenu(
         ) {
             Icon(
                 imageVector = Icons.Filled.MoreVert,
-                contentDescription = stringResource(R.string.comments_actions),
+                contentDescription = stringResource(Res.string.comments_actions),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
@@ -50,7 +53,7 @@ internal fun CommentMenu(
         ) {
             if (canEdit) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.comments_edit)) },
+                    text = { Text(stringResource(Res.string.comments_edit)) },
                     leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                     onClick = {
                         expanded = false
@@ -58,7 +61,7 @@ internal fun CommentMenu(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text(stringResource(CoreR.string.common_delete)) },
+                    text = { Text(androidStringResource(CoreR.string.common_delete)) },
                     leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
                     onClick = {
                         expanded = false
@@ -67,7 +70,7 @@ internal fun CommentMenu(
                 )
             }
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.comments_report)) },
+                text = { Text(stringResource(Res.string.comments_report)) },
                 leadingIcon = { Icon(Icons.Filled.Flag, contentDescription = null) },
                 onClick = {
                     expanded = false

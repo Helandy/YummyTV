@@ -13,10 +13,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_edit_save
 /** Кнопка сохранения профиля: выезжает снизу, только когда есть несохранённые правки. */
 @Composable
 fun ProfileSaveButton(
@@ -41,7 +41,7 @@ fun ProfileSaveButton(
             if (isSaving) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
             } else {
-                Text(stringResource(R.string.profile_edit_save))
+                Text(stringResource(Res.string.profile_edit_save))
             }
         }
     }

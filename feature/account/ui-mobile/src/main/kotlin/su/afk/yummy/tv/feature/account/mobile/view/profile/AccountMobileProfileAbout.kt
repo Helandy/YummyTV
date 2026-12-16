@@ -21,14 +21,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.mobile.account.utils.linkifyUrls
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mobile_about_collapse
+import su.afk.yummy.tv.feature.account.resources.account_mobile_about_expand
 /**
  * «О себе»: свёрнуто до [collapsedLines] строк, раскрывается тапом или шевроном справа —
  * как описание серии; ссылки и почта кликабельны.
@@ -70,7 +71,7 @@ internal fun AccountMobileProfileAbout(
             Icon(
                 imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                 contentDescription = stringResource(
-                    if (expanded) R.string.account_mobile_about_collapse else R.string.account_mobile_about_expand,
+                    if (expanded) Res.string.account_mobile_about_collapse else Res.string.account_mobile_about_expand,
                 ),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
                 modifier = Modifier.padding(start = 8.dp),

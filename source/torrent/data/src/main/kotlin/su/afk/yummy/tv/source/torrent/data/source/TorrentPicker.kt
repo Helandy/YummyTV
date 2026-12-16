@@ -29,14 +29,13 @@ import su.afk.yummy.tv.source.torrent.domain.model.parseTorrentTags
 import su.afk.yummy.tv.source.torrent.domain.usecase.GetKnownTorrentHashesUseCase
 import su.afk.yummy.tv.source.torrent.domain.usecase.GetTorrentContentUseCase
 import su.afk.yummy.tv.source.torrent.domain.usecase.SearchTorrentsUseCase
-import javax.inject.Inject
 
 /**
  * Два шага диалога выбора: раздача из результатов поиска → файл внутри раздачи (добавление в TorrServer идёт
  * под экраном загрузки). При ошибке поиска или TorrServer диалог предлагает «Повторить» и перезапускает шаг.
  * `null` — пользователь закрыл диалог или хоста диалогов нет на экране.
  */
-internal class TorrentPicker @Inject constructor(
+internal class TorrentPicker(
     private val search: SearchTorrentsUseCase,
     private val getContent: GetTorrentContentUseCase,
     private val getKnownHashes: GetKnownTorrentHashesUseCase,

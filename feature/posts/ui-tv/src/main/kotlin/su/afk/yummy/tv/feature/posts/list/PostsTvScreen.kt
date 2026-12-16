@@ -32,7 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -55,7 +55,11 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.posts.model.PostSort
-import su.afk.yummy.tv.feature.posts.presentation.R
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_all
+import su.afk.yummy.tv.feature.posts.resources.posts_empty
+import su.afk.yummy.tv.feature.posts.resources.posts_error
+import su.afk.yummy.tv.feature.posts.resources.posts_title
 import su.afk.yummy.tv.feature.posts.utils.labelRes
 import su.afk.yummy.tv.feature.posts.view.PostTvCard
 
@@ -155,7 +159,7 @@ fun PostsTvScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    stringResource(R.string.posts_title),
+                    stringResource(Res.string.posts_title),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -176,7 +180,7 @@ fun PostsTvScreen(
             ) {
                 item {
                     TvChip(
-                        label = stringResource(R.string.posts_all),
+                        label = stringResource(Res.string.posts_all),
                         selected = state.selectedCategory == null,
                         onClick = { onEvent(PostsListState.Event.CategorySelected(null)) },
                     )
@@ -202,7 +206,7 @@ fun PostsTvScreen(
 
             posts.loadState.refresh is LoadState.Error -> item {
                 TvStateMessage(
-                    title = stringResource(R.string.posts_error),
+                    title = stringResource(Res.string.posts_error),
                     modifier = Modifier.tvStateFocusTracking(focusHandoff, TvStatePlaceholder.Error),
                     icon = Icons.Filled.Warning,
                     fillMaxSize = false,
@@ -213,7 +217,7 @@ fun PostsTvScreen(
 
             posts.itemCount == 0 -> item {
                 TvStateMessage(
-                    title = stringResource(R.string.posts_empty),
+                    title = stringResource(Res.string.posts_empty),
                     icon = Icons.AutoMirrored.Filled.Article,
                     fillMaxSize = false,
                 )
@@ -246,7 +250,7 @@ fun PostsTvScreen(
             is LoadState.Error -> item {
                 ErrorBanner(
                     tv = true,
-                    message = stringResource(R.string.posts_error),
+                    message = stringResource(Res.string.posts_error),
                     onRetry = posts::retry,
                 )
             }

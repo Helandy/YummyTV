@@ -11,11 +11,8 @@ import com.yandex.varioqub.config.VarioqubSettings
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.featuretoggle.BuildConfig
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleInitializer
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class VarioqubFeatureToggleInitializer @Inject constructor(
+internal class VarioqubFeatureToggleInitializer(
     private val featureToggleState: VarioqubFeatureToggleState,
     private val analyticsTracker: AnalyticsTracker,
 ) : FeatureToggleInitializer {

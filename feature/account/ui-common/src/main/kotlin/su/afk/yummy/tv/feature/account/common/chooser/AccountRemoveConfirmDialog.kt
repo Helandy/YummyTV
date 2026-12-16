@@ -15,13 +15,16 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer_cancel
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer_confirm_action
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer_confirm_message
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer_confirm_title
 /** Диалог подтверждения удаления сохранённого аккаунта с устройства (общий для ТВ и Mobile). */
 @Composable
 fun AccountRemoveConfirmDialog(
@@ -42,39 +45,39 @@ fun AccountRemoveConfirmDialog(
                 if (it.type == KeyEventType.KeyDown) onDismiss()
                 true
             },
-            title = { Text(stringResource(R.string.account_remove_viewer_confirm_title)) },
-            text = { Text(stringResource(R.string.account_remove_viewer_confirm_message, nickname)) },
+            title = { Text(stringResource(Res.string.account_remove_viewer_confirm_title)) },
+            text = { Text(stringResource(Res.string.account_remove_viewer_confirm_message, nickname)) },
             buttons = {
                 TvDialogButton(
                     onClick = onDismiss,
                     modifier = Modifier.focusRequester(cancelFocusRequester),
                 ) {
-                    Text(stringResource(R.string.account_remove_viewer_cancel))
+                    Text(stringResource(Res.string.account_remove_viewer_cancel))
                 }
                 TvDialogButton(
                     onClick = onConfirm,
                     destructive = true,
                 ) {
-                    Text(stringResource(R.string.account_remove_viewer_confirm_action))
+                    Text(stringResource(Res.string.account_remove_viewer_confirm_action))
                 }
             },
         )
     } else {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.account_remove_viewer_confirm_title)) },
-            text = { Text(stringResource(R.string.account_remove_viewer_confirm_message, nickname)) },
+            title = { Text(stringResource(Res.string.account_remove_viewer_confirm_title)) },
+            text = { Text(stringResource(Res.string.account_remove_viewer_confirm_message, nickname)) },
             confirmButton = {
                 TextButton(onClick = onConfirm) {
                     Text(
-                        text = stringResource(R.string.account_remove_viewer_confirm_action),
+                        text = stringResource(Res.string.account_remove_viewer_confirm_action),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.account_remove_viewer_cancel))
+                    Text(stringResource(Res.string.account_remove_viewer_cancel))
                 }
             },
         )

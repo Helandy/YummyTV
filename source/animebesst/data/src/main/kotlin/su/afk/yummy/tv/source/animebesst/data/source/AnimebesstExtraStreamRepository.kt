@@ -7,13 +7,12 @@ import su.afk.yummy.tv.source.animebesst.data.utils.parseAnimebesstSourceUrl
 import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstStreams
 import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstStreamsResult
 import su.afk.yummy.tv.source.animebesst.domain.usecase.ResolveAnimebesstStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://animebesst/…` в HLS-поток. Заголовков плееру не нужно. Мастер разобран на варианты: отдаётся карта качеств
  * по возрастанию (лучшее по умолчанию — последнее), иначе мастер играет адаптивно («Авто»).
  */
-internal class AnimebesstExtraStreamRepository @Inject constructor(
+internal class AnimebesstExtraStreamRepository(
     private val resolveStreams: ResolveAnimebesstStreamsUseCase,
     private val messages: AnimebesstMessages,
 ) : ExtraStreamRepository {

@@ -1,5 +1,13 @@
 package su.afk.yummy.tv.feature.bloggers.details
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribers_tv
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_unsubscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_count_tv
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_section
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +43,6 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 import su.afk.yummy.tv.feature.bloggers.view.BloggerVideoTvCard
 
 @Composable
@@ -58,7 +65,7 @@ fun BloggerDetailsTvScreen(
     when {
         error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             TvStateMessage(
-                title = error.ifBlank { stringResource(R.string.blogger_videos_error) },
+                title = error.ifBlank { stringResource(Res.string.blogger_videos_error) },
                 icon = Icons.Filled.Warning,
                 onRetry = { onEvent(BloggerDetailsState.Event.RetrySelected) },
             )
@@ -97,7 +104,7 @@ fun BloggerDetailsTvScreen(
                         )
                         Text(
                             stringResource(
-                                R.string.blogger_subscribers_tv,
+                                Res.string.blogger_subscribers_tv,
                                 blogger.subscribers.toCompactCount(),
                             ),
                             style = MaterialTheme.typography.titleMedium,
@@ -105,7 +112,7 @@ fun BloggerDetailsTvScreen(
                         )
                         Text(
                             stringResource(
-                                R.string.blogger_videos_count_tv,
+                                Res.string.blogger_videos_count_tv,
                                 blogger.videosCount.toCompactCount(),
                             ),
                             style = MaterialTheme.typography.titleMedium,
@@ -113,8 +120,8 @@ fun BloggerDetailsTvScreen(
                         )
                         TvRetryButton(
                             text = stringResource(
-                                if (blogger.isSubscribed) R.string.blogger_unsubscribe
-                                else R.string.blogger_subscribe,
+                                if (blogger.isSubscribed) Res.string.blogger_unsubscribe
+                                else Res.string.blogger_subscribe,
                             ),
                             enabled = !state.subscribing,
                             onClick = { onEvent(BloggerDetailsState.Event.SubscribeSelected) },
@@ -124,14 +131,14 @@ fun BloggerDetailsTvScreen(
             }
             item {
                 Text(
-                    stringResource(R.string.blogger_videos_section),
+                    stringResource(Res.string.blogger_videos_section),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
             if (state.videos.isEmpty()) item {
                 Text(
-                    stringResource(R.string.blogger_videos_empty),
+                    stringResource(Res.string.blogger_videos_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

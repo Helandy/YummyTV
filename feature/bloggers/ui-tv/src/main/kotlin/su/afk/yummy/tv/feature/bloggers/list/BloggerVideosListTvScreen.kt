@@ -1,5 +1,13 @@
 package su.afk.yummy.tv.feature.bloggers.list
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_open_page
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all_bloggers
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +45,6 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 import su.afk.yummy.tv.feature.bloggers.utils.labelRes
 import su.afk.yummy.tv.feature.bloggers.view.BloggerVideoTvCard
 
@@ -61,7 +68,7 @@ fun BloggerVideosListTvScreen(
         verticalArrangement = Arrangement.spacedBy(TvCardSpacing.Vertical)
     ) {
         Text(
-            stringResource(if (state.animeId == null) R.string.blogger_videos_title else R.string.blogger_videos_anime_title),
+            stringResource(if (state.animeId == null) Res.string.blogger_videos_title else Res.string.blogger_videos_anime_title),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -73,7 +80,7 @@ fun BloggerVideosListTvScreen(
                 FilterChip(
                     state.selectedCategory == ALL_CATEGORY_ID,
                     { onEvent(BloggerVideosListState.Event.CategorySelected(ALL_CATEGORY_ID)) },
-                    { Text(stringResource(R.string.blogger_videos_all)) })
+                    { Text(stringResource(Res.string.blogger_videos_all)) })
                 state.categories.forEach { category ->
                     FilterChip(
                         state.selectedCategory == category.id,
@@ -99,7 +106,7 @@ fun BloggerVideosListTvScreen(
                 FilterChip(
                     state.selectedBloggerId == null,
                     { onEvent(BloggerVideosListState.Event.BloggerSelected(null)) },
-                    { Text(stringResource(R.string.blogger_videos_all_bloggers)) })
+                    { Text(stringResource(Res.string.blogger_videos_all_bloggers)) })
                 state.bloggers.forEach { blogger ->
                     FilterChip(
                         state.selectedBloggerId == blogger.id,
@@ -110,7 +117,7 @@ fun BloggerVideosListTvScreen(
                     FilterChip(
                         false,
                         { onEvent(BloggerVideosListState.Event.BloggerDetailsSelected(bloggerId)) },
-                        { Text(stringResource(R.string.blogger_open_page)) },
+                        { Text(stringResource(Res.string.blogger_open_page)) },
                     )
                 }
             }
@@ -126,7 +133,7 @@ fun BloggerVideosListTvScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 TvStateMessage(
-                    title = stringResource(R.string.blogger_videos_error),
+                    title = stringResource(Res.string.blogger_videos_error),
                     icon = Icons.Filled.Warning,
                     onRetry = videos::retry,
                 )
@@ -139,7 +146,7 @@ fun BloggerVideosListTvScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 TvStateMessage(
-                    title = stringResource(R.string.blogger_videos_empty),
+                    title = stringResource(Res.string.blogger_videos_empty),
                     icon = Icons.Filled.OndemandVideo,
                 )
             }
@@ -179,7 +186,7 @@ fun BloggerVideosListTvScreen(
                         is LoadState.Error -> item {
                             ErrorBanner(
                                 tv = true,
-                                message = stringResource(R.string.blogger_videos_error),
+                                message = stringResource(Res.string.blogger_videos_error),
                                 onRetry = videos::retry,
                             )
                         }

@@ -34,7 +34,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -50,7 +50,8 @@ import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
-import su.afk.yummy.tv.feature.home.presentation.R
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_season_title
 import su.afk.yummy.tv.feature.home.utils.toSectionType
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -367,7 +368,7 @@ internal fun HomeDashboard(
                             ) {
                                 Column {
                                     HomeSectionHeader(
-                                        title = stringResource(R.string.home_season_title),
+                                        title = stringResource(Res.string.home_season_title),
                                         active = columnHasFocus && lastFocusedRowKey == ROW_HERO,
                                     )
                                     Spacer(Modifier.height(10.dp))

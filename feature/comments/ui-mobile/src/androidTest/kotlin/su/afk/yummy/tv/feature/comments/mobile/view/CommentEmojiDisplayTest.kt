@@ -9,8 +9,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.feature.comments.presentation.R
-
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_hidden
+import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_title
 class CommentEmojiDisplayTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -32,8 +33,8 @@ class CommentEmojiDisplayTest {
     @Test
     fun spoilerEmojiAppearsOnlyAfterOpening() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val spoilerTitle = context.getString(R.string.comments_spoiler_title)
-        val hiddenTitle = context.getString(R.string.comments_spoiler_hidden, spoilerTitle)
+        val spoilerTitle = context.getString(Res.string.comments_spoiler_title)
+        val hiddenTitle = context.getString(Res.string.comments_spoiler_hidden, spoilerTitle)
         composeRule.setContent {
             ScreenPreviewTheme {
                 CommentBodyText("[спойлер]Текст :oh:[/спойлер]")

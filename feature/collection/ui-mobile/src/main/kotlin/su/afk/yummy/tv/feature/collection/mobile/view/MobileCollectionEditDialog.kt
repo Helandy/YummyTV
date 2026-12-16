@@ -12,13 +12,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
-import su.afk.yummy.tv.feature.collection.presentation.R
-
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_description_label
+import su.afk.yummy.tv.feature.collection.resources.collection_edit_dialog_title
+import su.afk.yummy.tv.feature.collection.resources.collection_public_label
+import su.afk.yummy.tv.feature.collection.resources.collection_save
+import su.afk.yummy.tv.feature.collection.resources.collection_title_label
 @Composable
 internal fun MobileCollectionEditDialog(
     title: String,
@@ -34,12 +39,12 @@ internal fun MobileCollectionEditDialog(
     MobileAlertDialog(
         onDismissRequest = { if (!isUpdating) onDismiss() },
         properties = DialogProperties(decorFitsSystemWindows = false),
-        title = { Text(stringResource(R.string.collection_edit_dialog_title)) },
-        confirmText = stringResource(R.string.collection_save),
+        title = { Text(stringResource(Res.string.collection_edit_dialog_title)) },
+        confirmText = stringResource(Res.string.collection_save),
         onConfirm = onConfirm,
         confirmEnabled = title.isNotBlank() && !isUpdating,
         confirmLoading = isUpdating,
-        dismissText = stringResource(CoreR.string.common_cancel),
+        dismissText = androidStringResource(CoreR.string.common_cancel),
         onDismiss = onDismiss,
         dismissEnabled = !isUpdating,
         content = {
@@ -54,7 +59,7 @@ internal fun MobileCollectionEditDialog(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isUpdating,
                     singleLine = true,
-                    label = { Text(stringResource(R.string.collection_title_label)) },
+                    label = { Text(stringResource(Res.string.collection_title_label)) },
                 )
                 OutlinedTextField(
                     shape = MaterialTheme.shapes.large,
@@ -64,14 +69,14 @@ internal fun MobileCollectionEditDialog(
                     enabled = !isUpdating,
                     minLines = 3,
                     maxLines = 5,
-                    label = { Text(stringResource(R.string.collection_description_label)) },
+                    label = { Text(stringResource(Res.string.collection_description_label)) },
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.collection_public_label))
+                    Text(stringResource(Res.string.collection_public_label))
                     Switch(
                         checked = isPublic,
                         onCheckedChange = onPublicChanged,

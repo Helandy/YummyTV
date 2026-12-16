@@ -4,11 +4,8 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import okhttp3.OkHttpClient
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
-import su.afk.yummy.tv.core.network.di.StreamingOkHttp
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import su.afk.yummy.tv.core.utils.network.userAgentOrNull
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * HTTP-источник плеера на OkHttp: в отличие от HttpURLConnection даёт HTTP/2 и переиспользует
@@ -16,9 +13,9 @@ import javax.inject.Singleton
  * общий с остальным приложением. Таймауты и отдельный диспетчер задаёт [StreamingOkHttp]: OkHttpDataSource ходит
  * через enqueue, и общий лимит в 64 запроса не должен делиться с пачками загрузок картинок.
  */
-@Singleton
-class PlayerDataSourceFactory @Inject constructor(
-    @StreamingOkHttp okHttpClient: OkHttpClient,
+
+class PlayerDataSourceFactory(
+    okHttpClient: OkHttpClient,
 ) {
     private val playerClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()

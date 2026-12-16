@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.community.mobile.utils.icon
 import su.afk.yummy.tv.feature.community.mobile.utils.titleRes
 import su.afk.yummy.tv.feature.community.model.CommunitySection

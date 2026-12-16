@@ -12,8 +12,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_comments
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionSelection
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionsRow
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
@@ -55,7 +57,7 @@ private fun RowScope.CommentsButton(
     commentsCount: Int,
     onClick: () -> Unit,
 ) {
-    val label = stringResource(su.afk.yummy.tv.feature.collection.presentation.R.string.collection_comments)
+    val label = stringResource(Res.string.collection_comments)
     BoxWithConstraints(modifier = Modifier.weight(1f)) {
         val showLabel = maxWidth >= CommentsLabelMinWidth
         FilledTonalButton(

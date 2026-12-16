@@ -17,7 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
@@ -26,8 +26,13 @@ import su.afk.yummy.tv.core.designsystem.utils.addUrlLinks
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileToggleRow
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_label
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_placeholder
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_reset
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_passkey_auth_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_passkey_auth_label
 @Composable
 internal fun SettingsMobileApiContent(
     state: SettingsState.State,
@@ -42,10 +47,10 @@ internal fun SettingsMobileApiContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 14.dp),
-                label = { Text(stringResource(R.string.settings_yani_application_token_label)) },
-                placeholder = { Text(stringResource(R.string.settings_yani_application_token_placeholder)) },
+                label = { Text(stringResource(Res.string.settings_yani_application_token_label)) },
+                placeholder = { Text(stringResource(Res.string.settings_yani_application_token_placeholder)) },
                 supportingText = {
-                    val hint = stringResource(R.string.settings_yani_application_token_hint)
+                    val hint = stringResource(Res.string.settings_yani_application_token_hint)
                     val linkStyle = SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline,
@@ -67,14 +72,14 @@ internal fun SettingsMobileApiContent(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_yani_application_token_reset))
+                    Text(stringResource(Res.string.settings_yani_application_token_reset))
                 }
             }
         }
         SettingsMobileSection {
             SettingsMobileToggleRow(
-                label = stringResource(R.string.settings_yani_passkey_auth_label),
-                hint = stringResource(R.string.settings_yani_passkey_auth_hint),
+                label = stringResource(Res.string.settings_yani_passkey_auth_label),
+                hint = stringResource(Res.string.settings_yani_passkey_auth_hint),
                 enabled = state.yaniPasskeyAuthVisible,
                 onClick = { onEvent(SettingsState.Event.YaniPasskeyAuthVisibleToggled) },
                 modifier = Modifier.testTag("settings_api_passkey_auth_toggle"),

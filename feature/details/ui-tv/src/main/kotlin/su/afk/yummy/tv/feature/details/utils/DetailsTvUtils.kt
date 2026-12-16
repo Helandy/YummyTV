@@ -1,19 +1,20 @@
 package su.afk.yummy.tv.feature.details.utils
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.utils.formatting.toCompactDecimal
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_count_millions
+import su.afk.yummy.tv.feature.details.resources.details_count_thousands
 @Composable
 internal fun Int.formatCompactCount(): String = when {
     this >= 1_000_000 -> stringResource(
-        R.string.details_count_millions,
+        Res.string.details_count_millions,
         (this / 1_000_000f).toCompactDecimal(),
     )
 
     this >= 1_000 -> stringResource(
-        R.string.details_count_thousands,
+        Res.string.details_count_thousands,
         (this / 1_000f).toCompactDecimal(),
     )
 

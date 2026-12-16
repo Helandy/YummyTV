@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.mobile.userprofile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import kotlinx.collections.immutable.toPersistentList
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -15,7 +19,13 @@ import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.user_profile_add_friend
+import su.afk.yummy.tv.feature.account.resources.user_profile_friendship_error
+import su.afk.yummy.tv.feature.account.resources.user_profile_load_error
+import su.afk.yummy.tv.feature.account.resources.user_profile_login_to_friend
+import su.afk.yummy.tv.feature.account.resources.user_profile_message
+import su.afk.yummy.tv.feature.account.resources.user_profile_tab_posts
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
@@ -26,6 +36,9 @@ class UserProfileMobileScreenTest {
     private val events = mutableListOf<UserProfileState.Event>()
 
     private val profile = UserProfileSummary(userId = 12, nickname = "ТестовыйПрофиль", about = "О себе")
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -62,7 +75,7 @@ class UserProfileMobileScreenTest {
     fun overviewErrorRetrySendsRetryOverviewSelected() {
         setScreen(UserProfileState.State(isOverviewLoading = false, overviewError = true))
 
-        composeRule.onNodeWithText(string(R.string.user_profile_load_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.user_profile_load_error)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertTrue(UserProfileState.Event.RetryOverviewSelected in events)
@@ -72,7 +85,7 @@ class UserProfileMobileScreenTest {
     fun postsTabSendsTabSelected() {
         setScreen(loaded())
 
-        composeRule.onNodeWithText(string(R.string.user_profile_tab_posts), substring = true).performClick()
+        composeRule.onNodeWithText(string(Res.string.user_profile_tab_posts), substring = true).performClick()
         composeRule.waitForIdle()
 
         assertTrue(UserProfileState.Event.TabSelected(UserProfileState.Tab.POSTS) in events)
@@ -82,7 +95,7 @@ class UserProfileMobileScreenTest {
     fun foreignProfileMessageButtonSendsMessageSelected() {
         setScreen(loaded { copy(isOwnProfile = false, isAuthorized = true) })
 
-        composeRule.onNodeWithText(string(R.string.user_profile_message)).performClick()
+        composeRule.onNodeWithText(string(Res.string.user_profile_message)).performClick()
 
         assertTrue(UserProfileState.Event.MessageSelected in events)
     }
@@ -91,7 +104,7 @@ class UserProfileMobileScreenTest {
     fun authorizedUserCanAddFriend() {
         setScreen(loaded { copy(isAuthorized = true) })
 
-        composeRule.onNodeWithText(string(R.string.user_profile_add_friend)).performClick()
+        composeRule.onNodeWithText(string(Res.string.user_profile_add_friend)).performClick()
 
         assertTrue(UserProfileState.Event.FriendshipActionSelected in events)
     }
@@ -100,7 +113,7 @@ class UserProfileMobileScreenTest {
     fun guestIsAskedToSignInToAddFriend() {
         setScreen(loaded { copy(isAuthorized = false) })
 
-        composeRule.onNodeWithText(string(R.string.user_profile_login_to_friend)).performClick()
+        composeRule.onNodeWithText(string(Res.string.user_profile_login_to_friend)).performClick()
 
         assertTrue(UserProfileState.Event.LoginToFriendSelected in events)
     }
@@ -109,7 +122,7 @@ class UserProfileMobileScreenTest {
     fun friendshipErrorIsShown() {
         setScreen(loaded { copy(isAuthorized = true, friendshipError = true) })
 
-        composeRule.onNodeWithText(string(R.string.user_profile_friendship_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.user_profile_friendship_error)).assertIsDisplayed()
     }
 
     @Test

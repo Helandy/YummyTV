@@ -5,7 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.common.player.isExtraSourceUrl
 import su.afk.yummy.tv.core.designsystem.components.SourceStarButton
@@ -16,8 +16,9 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
 import su.afk.yummy.tv.feature.details.mobile.details.model.MobilePickerItem
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.playerLabel
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_balancer_title
+import su.afk.yummy.tv.feature.details.resources.details_mobile_unsupported_player
 @Composable
 internal fun BalancerDialog(
     picker: BalancerPickerState,
@@ -26,7 +27,7 @@ internal fun BalancerDialog(
     onDismiss: () -> Unit,
 ) {
     MobilePickerBottomSheet(
-        title = stringResource(R.string.details_balancer_title, picker.episodeNumber),
+        title = stringResource(Res.string.details_balancer_title, picker.episodeNumber),
         onDismiss = onDismiss,
     ) {
         MobilePickerItems(
@@ -38,7 +39,7 @@ internal fun BalancerDialog(
                         option.playerName.playerLabel()
                     } else {
                         stringResource(
-                            R.string.details_mobile_unsupported_player,
+                            Res.string.details_mobile_unsupported_player,
                             option.playerName.playerLabel()
                         )
                     },

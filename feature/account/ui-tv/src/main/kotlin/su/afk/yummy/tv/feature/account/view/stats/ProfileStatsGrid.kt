@@ -28,7 +28,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
@@ -36,7 +36,12 @@ import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.feature.account.account.model.ProfileStatsChartType
 import su.afk.yummy.tv.feature.account.account.model.ProfileStatsPageModel
 import su.afk.yummy.tv.feature.account.account.model.ProfileStatsValueType
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_genres_other
+import su.afk.yummy.tv.feature.account.resources.account_profile_genres_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_list_duration_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_ratings_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_watch_time_title
 import su.afk.yummy.tv.feature.account.common.utils.genreCountSlices
 import su.afk.yummy.tv.feature.account.utils.listDurationSlices
 import su.afk.yummy.tv.feature.account.utils.ratingCountSlices
@@ -59,7 +64,7 @@ internal fun ProfileStatsGrid(
     val pages = buildList {
         add(
             ProfileStatsPageModel(
-                title = stringResource(R.string.account_profile_watch_time_title),
+                title = stringResource(Res.string.account_profile_watch_time_title),
                 icon = Icons.Filled.Schedule,
                 slices = summary.watchStatSlices(),
                 valueType = ProfileStatsValueType.DURATION,
@@ -68,7 +73,7 @@ internal fun ProfileStatsGrid(
         stats?.let {
             add(
                 ProfileStatsPageModel(
-                    title = stringResource(R.string.account_profile_list_duration_title),
+                    title = stringResource(Res.string.account_profile_list_duration_title),
                     icon = Icons.Filled.BarChart,
                     slices = it.listDurationSlices(),
                     valueType = ProfileStatsValueType.DURATION,
@@ -77,9 +82,9 @@ internal fun ProfileStatsGrid(
             )
             add(
                 ProfileStatsPageModel(
-                    title = stringResource(R.string.account_profile_genres_title),
+                    title = stringResource(Res.string.account_profile_genres_title),
                     icon = Icons.Filled.Category,
-                    slices = it.genreCountSlices(stringResource(R.string.account_profile_genres_other)),
+                    slices = it.genreCountSlices(stringResource(Res.string.account_profile_genres_other)),
                     valueType = ProfileStatsValueType.COUNT,
                     legendColumns = 1,
                 )
@@ -87,7 +92,7 @@ internal fun ProfileStatsGrid(
             add(
                 ProfileStatsPageModel(
                     title = stringResource(
-                        R.string.account_profile_ratings_title,
+                        Res.string.account_profile_ratings_title,
                         it.averageRatingLabel(),
                     ),
                     icon = Icons.Filled.Star,

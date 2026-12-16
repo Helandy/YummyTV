@@ -38,7 +38,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -48,7 +48,14 @@ import su.afk.yummy.tv.domain.account.model.YaniAccount
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.chooser.view.AccountChoiceCard
 import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_add_viewer
+import su.afk.yummy.tv.feature.account.resources.account_continue_as_guest
+import su.afk.yummy.tv.feature.account.resources.account_manage_viewers
+import su.afk.yummy.tv.feature.account.resources.account_manage_viewers_done
+import su.afk.yummy.tv.feature.account.resources.account_switch_failed
+import su.afk.yummy.tv.feature.account.resources.account_switch_retry
+import su.afk.yummy.tv.feature.account.resources.account_tv_startup_picker_hint
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 import su.afk.yummy.tv.feature.account.view.common.AccountBusyOverlay
 import su.afk.yummy.tv.feature.account.R as TvAccountR
@@ -143,7 +150,7 @@ fun AccountChooserTvScreen(
             }
             if (state.showTvStartupPickerHint) {
                 Text(
-                    text = stringResource(R.string.account_tv_startup_picker_hint),
+                    text = stringResource(Res.string.account_tv_startup_picker_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -151,7 +158,7 @@ fun AccountChooserTvScreen(
                 )
             }
             if (state.failed) {
-                Text(stringResource(R.string.account_switch_failed), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(Res.string.account_switch_failed), color = MaterialTheme.colorScheme.error)
                 state.errorDetails?.let { details ->
                     Text(
                         text = details,
@@ -170,7 +177,7 @@ fun AccountChooserTvScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 AccountAction(
-                    label = stringResource(if (retry) R.string.account_switch_retry else R.string.account_add_viewer),
+                    label = stringResource(if (retry) Res.string.account_switch_retry else Res.string.account_add_viewer),
                     enabled = !state.busy,
                     labelMaxLines = 2,
                     onClick = { onEvent(if (retry) Event.OpenChooser else Event.AddAccount) },
@@ -182,7 +189,7 @@ fun AccountChooserTvScreen(
                 if (state.accounts.isNotEmpty()) {
                     AccountAction(
                         label = stringResource(
-                            if (managing) R.string.account_manage_viewers_done else R.string.account_manage_viewers,
+                            if (managing) Res.string.account_manage_viewers_done else Res.string.account_manage_viewers,
                         ),
                         enabled = !state.busy,
                         labelMaxLines = 2,
@@ -194,7 +201,7 @@ fun AccountChooserTvScreen(
                 }
                 if (state.activeUserId == 0 && (state.accounts.isNotEmpty() || state.failed)) {
                     AccountAction(
-                        label = stringResource(R.string.account_continue_as_guest),
+                        label = stringResource(Res.string.account_continue_as_guest),
                         enabled = !state.busy,
                         labelMaxLines = 2,
                         onClick = { onEvent(Event.DismissChooser) },

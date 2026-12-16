@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.reviews.mobile.list
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -23,8 +27,13 @@ import su.afk.yummy.tv.domain.reviews.model.ReviewSort
 import su.afk.yummy.tv.domain.reviews.model.ReviewStatus
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListState
-import su.afk.yummy.tv.feature.reviews.presentation.R
-
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.review_like
+import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
+import su.afk.yummy.tv.feature.reviews.resources.reviews_new
+import su.afk.yummy.tv.feature.reviews.resources.reviews_old
+import su.afk.yummy.tv.feature.reviews.resources.reviews_title
+import su.afk.yummy.tv.feature.reviews.resources.reviews_top
 class ReviewsListMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -53,6 +62,9 @@ class ReviewsListMobileScreenTest {
         animeTitle = "Тестовое аниме",
     )
 
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
+
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
@@ -76,25 +88,25 @@ class ReviewsListMobileScreenTest {
     fun showsTitleSortsAndEmptyMessage() {
         setScreen(stateOf())
 
-        composeRule.onNodeWithText(string(R.string.reviews_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.reviews_new)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.reviews_old)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.reviews_top)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.reviews_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.reviews_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.reviews_new)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.reviews_old)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.reviews_top)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.reviews_empty)).assertIsDisplayed()
     }
 
     @Test
     fun generalFeedHidesOldSort() {
         setScreen(stateOf().copy(isGeneralFeed = true))
 
-        composeRule.onNodeWithText(string(R.string.reviews_old)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.reviews_old)).assertDoesNotExist()
     }
 
     @Test
     fun topSortSendsSortSelected() {
         setScreen(stateOf())
 
-        composeRule.onNodeWithText(string(R.string.reviews_top)).performClick()
+        composeRule.onNodeWithText(string(Res.string.reviews_top)).performClick()
         composeRule.waitForIdle()
 
         assertTrue(ReviewsListState.Event.SortSelected(ReviewSort.TOP) in events)
@@ -113,7 +125,7 @@ class ReviewsListMobileScreenTest {
     fun likeSendsVoteSelected() {
         setScreen(stateOf(review))
 
-        composeRule.onNodeWithContentDescription("${string(R.string.review_like)} 3").performClick()
+        composeRule.onNodeWithContentDescription("${string(Res.string.review_like)} 3").performClick()
 
         assertTrue(ReviewsListState.Event.VoteSelected(review, ReviewVote.LIKE) in events)
     }

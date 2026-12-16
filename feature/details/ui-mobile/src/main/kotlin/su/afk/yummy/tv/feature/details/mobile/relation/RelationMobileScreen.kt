@@ -11,7 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +30,9 @@ import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationItem
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationSubGenre
 import su.afk.yummy.tv.feature.details.mobile.relation.view.RelationMobileHeaderCard
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_related_anime_count
+import su.afk.yummy.tv.feature.details.resources.details_related_empty
 import su.afk.yummy.tv.feature.details.relation.RelationState
 import su.afk.yummy.tv.feature.details.relation.model.RelationType
 import su.afk.yummy.tv.feature.details.relation.utils.labelRes
@@ -105,7 +107,7 @@ fun RelationMobileScreen(
                         )
                         Text(
                             text = stringResource(
-                                R.string.details_related_anime_count,
+                                Res.string.details_related_anime_count,
                                 relation.anime.size,
                             ),
                             style = MaterialTheme.typography.titleLarge,
@@ -113,7 +115,7 @@ fun RelationMobileScreen(
                         )
                         if (relation.anime.isEmpty()) {
                             Text(
-                                text = stringResource(R.string.details_related_empty),
+                                text = stringResource(Res.string.details_related_empty),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 8.dp),
                             )

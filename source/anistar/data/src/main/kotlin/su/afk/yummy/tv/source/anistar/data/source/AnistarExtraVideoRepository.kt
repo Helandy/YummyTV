@@ -9,14 +9,13 @@ import su.afk.yummy.tv.source.anistar.domain.model.AnistarTarget
 import su.afk.yummy.tv.source.anistar.domain.usecase.GetAnistarEpisodesUseCase
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «AniStar» с единственной озвучкой сайта. Тайтл и номера серий отдаёт общая ручка наличия сервера YummyTV (ищет по MAL id и названиям, плеер-страницу читает краулер); без MAL id
  * источника нет. Ссылок на файлы здесь нет: у них токен и срок жизни, поэтому
  * поток запрашивается при открытии плеера.
  */
-internal class AnistarExtraVideoRepository @Inject constructor(
+internal class AnistarExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
     private val getEpisodes: GetAnistarEpisodesUseCase,
 ) : ExtraVideoRepository {

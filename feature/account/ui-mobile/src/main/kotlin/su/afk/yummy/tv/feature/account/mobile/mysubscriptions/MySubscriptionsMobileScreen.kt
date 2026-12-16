@@ -16,7 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
@@ -29,7 +30,9 @@ import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.mobile.mysubscriptions.view.MySubscriptionMobileRow
 import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsState
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
+import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_empty
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +49,7 @@ fun MySubscriptionsMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.account_my_subscriptions),
+                title = stringResource(Res.string.account_my_subscriptions),
                 onBack = { onEvent(MySubscriptionsState.Event.BackSelected) },
             )
         },
@@ -62,12 +65,12 @@ fun MySubscriptionsMobileScreen(
             state.error != null -> MobileMessage(
                 title = state.error.accountErrorMessage().orEmpty(),
                 icon = Icons.Filled.Warning,
-                actionLabel = stringResource(CoreR.string.common_retry),
+                actionLabel = androidStringResource(CoreR.string.common_retry),
                 onAction = { onEvent(MySubscriptionsState.Event.RetrySelected) },
             )
 
             state.subscriptions.isEmpty() -> MobileMessage(
-                title = stringResource(R.string.account_my_subscriptions_empty),
+                title = stringResource(Res.string.account_my_subscriptions_empty),
                 icon = Icons.Filled.Notifications,
             )
 

@@ -7,10 +7,9 @@ import su.afk.yummy.tv.source.sameband.data.utils.parseSamebandSourceUrl
 import su.afk.yummy.tv.source.sameband.domain.model.SamebandStreams
 import su.afk.yummy.tv.source.sameband.domain.model.SamebandStreamsResult
 import su.afk.yummy.tv.source.sameband.domain.usecase.ResolveSamebandStreamsUseCase
-import javax.inject.Inject
 
 /** Превращает `source://sameband/…` в HLS-поток с картой качеств по возрастанию (лучшее по умолчанию — последнее). */
-internal class SamebandExtraStreamRepository @Inject constructor(
+internal class SamebandExtraStreamRepository(
     private val resolveStreams: ResolveSamebandStreamsUseCase,
     private val messages: SamebandMessages,
 ) : ExtraStreamRepository {

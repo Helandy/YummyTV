@@ -6,7 +6,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
@@ -16,8 +16,10 @@ import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.mobile.details.model.MobilePickerItem
 import su.afk.yummy.tv.feature.details.mobile.details.view.MobilePickerItems
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.blocksNewDownload
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_dubbings_title
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_dubbing_empty
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_other_dubbing_empty
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadDubbingSheet(
@@ -30,7 +32,7 @@ internal fun EpisodeDownloadDubbingSheet(
         titleContent = {
             EpisodeDownloadSheetTitle(
                 title = stringResource(
-                    R.string.details_episode_dubbings_title,
+                    Res.string.details_episode_dubbings_title,
                     selection.episode,
                 ),
             )
@@ -40,9 +42,9 @@ internal fun EpisodeDownloadDubbingSheet(
             MobileMessage(
                 title = stringResource(
                     if (selection.hasAlternativeDubbings) {
-                        R.string.details_mobile_download_other_dubbing_empty
+                        Res.string.details_mobile_download_other_dubbing_empty
                     } else {
-                        R.string.details_mobile_download_dubbing_empty
+                        Res.string.details_mobile_download_dubbing_empty
                     }
                 ),
                 icon = Icons.Filled.Info,

@@ -12,11 +12,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_title_universe
+import su.afk.yummy.tv.feature.details.resources.details_mobile_universe_show_all
 import su.afk.yummy.tv.feature.details.view.common.RelatedTitleCardWidth
 import su.afk.yummy.tv.feature.details.viewingorder.view.ViewingOrderCard
 
@@ -41,9 +43,9 @@ internal fun DetailsUniverseRow(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         DetailsSectionHeader(
-            title = stringResource(R.string.details_mobile_title_universe),
+            title = stringResource(Res.string.details_mobile_title_universe),
             modifier = Modifier.padding(horizontal = DetailsSectionHorizontalPadding),
-            actionLabel = stringResource(R.string.details_mobile_universe_show_all),
+            actionLabel = stringResource(Res.string.details_mobile_universe_show_all),
             onActionClick = onShowAllClick,
             actionFocus = showAllFocus,
         )

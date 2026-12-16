@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.posts.mobile.details
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,8 +24,11 @@ import su.afk.yummy.tv.domain.posts.model.PostReaction
 import su.afk.yummy.tv.domain.posts.model.PostVote
 import su.afk.yummy.tv.domain.posts.model.RelatedPostAnime
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState
-import su.afk.yummy.tv.feature.posts.presentation.R
-
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_comments
+import su.afk.yummy.tv.feature.posts.resources.posts_empty
+import su.afk.yummy.tv.feature.posts.resources.posts_load_error
+import su.afk.yummy.tv.feature.posts.resources.posts_publication
 class PostDetailsMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -43,6 +50,9 @@ class PostDetailsMobileScreenTest {
         comments = 5,
     )
 
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
+
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
@@ -62,7 +72,7 @@ class PostDetailsMobileScreenTest {
     fun showsTitleAndContent() {
         setScreen(PostDetailsState.State(loading = false, details = details))
 
-        composeRule.onNodeWithText(string(R.string.posts_publication)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.posts_publication)).assertIsDisplayed()
         composeRule.onNodeWithText("Тестовая публикация").assertIsDisplayed()
         composeRule.onNodeWithText("Текст публикации").assertIsDisplayed()
     }
@@ -71,12 +81,12 @@ class PostDetailsMobileScreenTest {
     fun missingDetailsShowEmptyMessage() {
         setScreen(PostDetailsState.State(loading = false, details = null))
 
-        composeRule.onNodeWithText(string(R.string.posts_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.posts_empty)).assertIsDisplayed()
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(PostDetailsState.State(loading = false, error = UiText.Res(R.string.posts_load_error)))
+        setScreen(PostDetailsState.State(loading = false, error = UiText.ComposeRes(Res.string.posts_load_error)))
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
@@ -96,7 +106,7 @@ class PostDetailsMobileScreenTest {
     fun commentsButtonSendsCommentsSelected() {
         setScreen(PostDetailsState.State(loading = false, details = details))
 
-        composeRule.onNodeWithText(string(R.string.posts_comments, "5")).performClick()
+        composeRule.onNodeWithText(string(Res.string.posts_comments, "5")).performClick()
 
         assertTrue(PostDetailsState.Event.CommentsSelected in events)
     }

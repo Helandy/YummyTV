@@ -46,7 +46,7 @@ VideoDownloadWorker (foreground, до 2 одновременно)
 
 ## Воркер
 
-`VideoDownloadWorker` — `@HiltWorker` `CoroutineWorker`.
+`VideoDownloadWorker` — `CoroutineWorker`, создаваемый через `AppWorkerFactory`.
 
 - Уникальная работа по id записи. Ограничение `NetworkType.CONNECTED`: без сети воркер сжёг бы все
   ретраи на transient-ошибках и ушёл в `Failed`. Если включена настройка «Скачивать только по Wi-Fi»

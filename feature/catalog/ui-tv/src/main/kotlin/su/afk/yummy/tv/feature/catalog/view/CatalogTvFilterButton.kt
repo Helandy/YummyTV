@@ -20,12 +20,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_filters
 /** Высота совпадает с полем поиска (минимум OutlinedTextField), чтобы ряд шапки был ровным. */
 internal val CatalogTvHeaderButtonHeight = 56.dp
 
@@ -39,7 +39,7 @@ internal fun FilterButton(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val colors = MaterialTheme.colorScheme
-    val description = stringResource(R.string.search_filters)
+    val description = stringResource(Res.string.search_filters)
 
     Button(
         onClick = onClick,

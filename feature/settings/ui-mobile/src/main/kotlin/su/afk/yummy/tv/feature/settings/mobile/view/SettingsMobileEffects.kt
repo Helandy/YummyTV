@@ -12,8 +12,15 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.utils.system.restartApplication
 import su.afk.yummy.tv.core.utils.system.restartApplicationCold
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import org.jetbrains.compose.resources.getString
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_done
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_restart_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_log_recording_restart_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_logs_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_logs_saved
+import su.afk.yummy.tv.feature.settings.resources.settings_video_export_directory_error
 /** Обработка одноразовых эффектов настроек: рестарт после смены интерфейса и выбор папки экспорта. */
 @Composable
 internal fun SettingsMobileEffects(
@@ -35,7 +42,7 @@ internal fun SettingsMobileEffects(
                 if (!context.restartApplication()) {
                     Toast.makeText(
                         context,
-                        R.string.settings_interface_restart_failed,
+                        getString(Res.string.settings_interface_restart_failed),
                         Toast.LENGTH_LONG,
                     ).show()
                 }
@@ -45,7 +52,7 @@ internal fun SettingsMobileEffects(
                 if (!context.restartApplicationCold()) {
                     Toast.makeText(
                         context,
-                        R.string.settings_log_recording_restart_failed,
+                        getString(Res.string.settings_log_recording_restart_failed),
                         Toast.LENGTH_LONG,
                     ).show()
                 }
@@ -70,23 +77,23 @@ internal fun SettingsMobileEffects(
             is SettingsState.Effect.LogsSaved ->
                 Toast.makeText(
                     context,
-                    context.getString(R.string.settings_logs_saved, settingsEffect.path),
+                    getString(Res.string.settings_logs_saved, settingsEffect.path),
                     Toast.LENGTH_LONG,
                 ).show()
 
             SettingsState.Effect.LogsFailed ->
-                Toast.makeText(context, R.string.settings_logs_failed, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, getString(Res.string.settings_logs_failed), Toast.LENGTH_LONG).show()
 
             SettingsState.Effect.CacheCleared ->
-                Toast.makeText(context, R.string.settings_clear_cache_done, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getString(Res.string.settings_clear_cache_done), Toast.LENGTH_SHORT).show()
 
             SettingsState.Effect.CacheClearFailed ->
-                Toast.makeText(context, R.string.settings_clear_cache_failed, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, getString(Res.string.settings_clear_cache_failed), Toast.LENGTH_LONG).show()
 
             SettingsState.Effect.VideoExportDirectorySelectionFailed ->
                 Toast.makeText(
                     context,
-                    R.string.settings_video_export_directory_error,
+                    getString(Res.string.settings_video_export_directory_error),
                     Toast.LENGTH_LONG,
                 ).show()
         }

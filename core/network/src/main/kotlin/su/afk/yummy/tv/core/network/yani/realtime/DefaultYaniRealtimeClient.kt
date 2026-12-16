@@ -20,9 +20,6 @@ import okhttp3.WebSocketListener
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Управляет жизненным циклом общего WebSocket-соединения YummyAnime.
@@ -34,14 +31,14 @@ import javax.inject.Singleton
  *   при коде `1008` (отклонённый токен) останавливает попытки до смены `refreshToken`.
  * - Восстановление сети (`isOnline`) сбрасывает паузу backoff и сразу инициирует переподключение.
  */
-@Singleton
-internal class DefaultYaniRealtimeClient @Inject constructor(
+
+internal class DefaultYaniRealtimeClient(
     private val webSocketFactory: YaniWebSocketFactory,
     private val config: YaniRealtimeConfig,
     private val authPreferences: YaniAuthPreferences,
     private val settingsStore: YaniAccountSettingsStore,
     private val connectivityMonitor: NetworkConnectivityMonitor,
-    @IoApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) : YaniRealtimeClient {
 
     private val lock = Any()

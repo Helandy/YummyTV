@@ -10,7 +10,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.io.IOException
@@ -32,8 +33,10 @@ import su.afk.yummy.tv.feature.schedule.ScheduleState
 import su.afk.yummy.tv.feature.schedule.mobile.view.ScheduleDayReleases
 import su.afk.yummy.tv.feature.schedule.mobile.view.ScheduleMobileDateChips
 import su.afk.yummy.tv.feature.schedule.mobile.view.ScheduleMobileLibraryFilterChip
-import su.afk.yummy.tv.feature.schedule.presentation.R
-
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_filter_in_library_empty
+import su.afk.yummy.tv.feature.schedule.resources.schedule_filter_show_all
+import su.afk.yummy.tv.feature.schedule.resources.schedule_mobile_title
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +74,7 @@ fun ScheduleMobileScreen(
     val schedule = state.tvSchedule
     val dayGroups = schedule.dayGroups
     val selectedPage = dayGroups
-        .indexOfFirst { it.date.toEpochDay() == schedule.selectedEpochDay }
+        .indexOfFirst { it.epochDay == schedule.selectedEpochDay }
         .coerceAtLeast(0)
     val currentDayGroups by rememberUpdatedState(dayGroups)
     val currentSelectedEpochDay by rememberUpdatedState(schedule.selectedEpochDay)
@@ -79,7 +82,7 @@ fun ScheduleMobileScreen(
         selectedPage = selectedPage,
         pageCount = dayGroups.size.coerceAtLeast(1),
         onPageSelected = { page ->
-            val epochDay = currentDayGroups.getOrNull(page)?.date?.toEpochDay()
+            val epochDay = currentDayGroups.getOrNull(page)?.epochDay
             if (epochDay != null && epochDay != currentSelectedEpochDay) {
                 onEvent(ScheduleState.Event.DateSelected(epochDay))
             }
@@ -96,7 +99,7 @@ fun ScheduleMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.schedule_mobile_title),
+                title = stringResource(Res.string.schedule_mobile_title),
                 onBack = { onEvent(ScheduleState.Event.BackSelected) },
                 actions = {
                     val showFilterChip = !state.isLoading &&
@@ -119,7 +122,7 @@ fun ScheduleMobileScreen(
             { _, retry ->
                 MobileMessage(
                     title = message,
-                    actionLabel = stringResource(CoreR.string.common_retry),
+                    actionLabel = androidStringResource(CoreR.string.common_retry),
                     onAction = retry,
                 )
             }
@@ -130,16 +133,16 @@ fun ScheduleMobileScreen(
             groups = dayGroups,
             selectedEpochDay = schedule.selectedEpochDay,
             onSelected = { epochDay ->
-                tabsState.selectPage(dayGroups.indexOfFirst { it.date.toEpochDay() == epochDay })
+                tabsState.selectPage(dayGroups.indexOfFirst { it.epochDay == epochDay })
             },
             transition = tabsState::tabTransition,
         )
 
         if (dayGroups.isEmpty()) {
             MobileMessage(
-                title = stringResource(R.string.schedule_filter_in_library_empty),
+                title = stringResource(Res.string.schedule_filter_in_library_empty),
                 icon = Icons.Filled.DateRange,
-                actionLabel = stringResource(R.string.schedule_filter_show_all),
+                actionLabel = stringResource(Res.string.schedule_filter_show_all),
                 onAction = { onEvent(ScheduleState.Event.InLibraryFilterToggled) },
                 modifier = Modifier.weight(1f),
             )
@@ -147,7 +150,7 @@ fun ScheduleMobileScreen(
             MobileSwipeableTabsPager(
                 state = tabsState,
                 modifier = Modifier.weight(1f),
-                key = { page -> dayGroups.getOrNull(page)?.date?.toEpochDay() ?: page },
+                key = { page -> dayGroups.getOrNull(page)?.epochDay ?: page },
             ) { page ->
                 val group = dayGroups.getOrNull(page) ?: return@MobileSwipeableTabsPager
                 PullToRefreshBox(
@@ -157,8 +160,8 @@ fun ScheduleMobileScreen(
                 ) {
                     ScheduleDayReleases(
                         group = group,
-                        now = schedule.now,
-                        zone = schedule.zone,
+                        now = java.time.Instant.ofEpochMilli(schedule.nowMillis).atZone(java.time.ZoneId.of(schedule.zoneId)),
+                        zone = java.time.ZoneId.of(schedule.zoneId),
                         onAnimeSelected = { onEvent(ScheduleState.Event.AnimeSelected(it)) },
                     )
                 }

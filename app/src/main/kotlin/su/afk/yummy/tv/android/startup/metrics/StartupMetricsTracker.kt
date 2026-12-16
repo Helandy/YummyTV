@@ -13,7 +13,6 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.android.InterfaceRouterActivity
 import su.afk.yummy.tv.android.MobileActivity
 import su.afk.yummy.tv.android.TvActivity
@@ -27,8 +26,6 @@ import su.afk.yummy.tv.android.startup.metrics.utils.startTypeName
 import su.afk.yummy.tv.android.startup.metrics.utils.toStartupEntry
 import su.afk.yummy.tv.android.startup.metrics.utils.totalRamGb
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Полевой замер холодного старта: от старта процесса до первого кадра главной Activity (TTID)
@@ -38,9 +35,9 @@ import javax.inject.Singleton
  * запуск с диалогом выбора интерфейса, если Activity восстанавливается из savedInstanceState или
  * создаётся сильно позже Application — всё это не тот старт, который видит пользователь.
  */
-@Singleton
-class StartupMetricsTracker @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class StartupMetricsTracker(
+    private val context: Context,
     private val analytics: StartupAnalytics,
     private val interfaceModePreferences: AppInterfaceModePreferences,
 ) : Application.ActivityLifecycleCallbacks {

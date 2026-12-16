@@ -9,7 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.color
 import su.afk.yummy.tv.core.designsystem.components.icon
@@ -17,8 +17,8 @@ import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.feature.settings.common.utils.label
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_reset
 @Composable
 internal fun SettingsMobileHomeBlocks(
     blocks: List<HomeBlockConfig>,
@@ -33,7 +33,7 @@ internal fun SettingsMobileHomeBlocks(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Text(stringResource(R.string.settings_home_blocks_reset))
+            Text(stringResource(Res.string.settings_home_blocks_reset))
         }
         blocks.forEachIndexed { index, block ->
             key(block.kind) {

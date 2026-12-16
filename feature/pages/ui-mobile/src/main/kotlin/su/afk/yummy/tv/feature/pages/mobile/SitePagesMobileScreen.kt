@@ -25,7 +25,7 @@ import su.afk.yummy.tv.domain.pages.model.SitePageType
 import su.afk.yummy.tv.feature.pages.SitePagesState
 import su.afk.yummy.tv.feature.pages.mobile.utils.title
 import su.afk.yummy.tv.feature.pages.mobile.view.SitePageRow
-import su.afk.yummy.tv.feature.pages.presentation.R
+import su.afk.yummy.tv.feature.pages.mobile.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

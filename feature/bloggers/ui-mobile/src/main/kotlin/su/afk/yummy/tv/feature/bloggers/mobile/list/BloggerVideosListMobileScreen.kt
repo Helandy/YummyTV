@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.list
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
@@ -29,7 +33,6 @@ import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
 import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListState
 import su.afk.yummy.tv.feature.bloggers.mobile.view.BloggerVideosFilters
 import su.afk.yummy.tv.feature.bloggers.mobile.view.BloggerVideosPagedList
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +60,7 @@ fun BloggerVideosListMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(if (state.animeId == null) R.string.blogger_videos_title else R.string.blogger_videos_anime_title),
+                title = stringResource(if (state.animeId == null) Res.string.blogger_videos_title else Res.string.blogger_videos_anime_title),
                 onBack = { onEvent(BloggerVideosListState.Event.BackSelected) },
                 actions = {
                     if (state.animeId == null) {
@@ -67,7 +70,7 @@ fun BloggerVideosListMobileScreen(
                             ) {
                                 Icon(
                                     Icons.Default.FilterList,
-                                    contentDescription = stringResource(R.string.blogger_filters),
+                                    contentDescription = stringResource(Res.string.blogger_filters),
                                 )
                             }
                         }

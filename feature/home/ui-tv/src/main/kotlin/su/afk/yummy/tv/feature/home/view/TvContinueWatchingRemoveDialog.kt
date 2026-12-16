@@ -14,14 +14,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
-import su.afk.yummy.tv.feature.home.presentation.R
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_tv_continue_watching_remove
+import su.afk.yummy.tv.feature.home.resources.home_tv_continue_watching_remove_message
+import su.afk.yummy.tv.feature.home.resources.home_tv_continue_watching_remove_title
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
@@ -54,12 +58,12 @@ internal fun TvContinueWatchingRemoveDialog(
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.home_tv_continue_watching_remove_title, title),
+                    text = stringResource(Res.string.home_tv_continue_watching_remove_title, title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = stringResource(R.string.home_tv_continue_watching_remove_message),
+                    text = stringResource(Res.string.home_tv_continue_watching_remove_message),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -68,13 +72,13 @@ internal fun TvContinueWatchingRemoveDialog(
                         onClick = onDismiss,
                         modifier = Modifier.focusRequester(dismissFocusRequester),
                     ) {
-                        Text(text = stringResource(CoreR.string.common_cancel))
+                        Text(text = androidStringResource(CoreR.string.common_cancel))
                     }
                     TvDialogButton(
                         onClick = onRemove,
                         destructive = true,
                     ) {
-                        Text(text = stringResource(R.string.home_tv_continue_watching_remove))
+                        Text(text = stringResource(Res.string.home_tv_continue_watching_remove))
                     }
                 }
             }

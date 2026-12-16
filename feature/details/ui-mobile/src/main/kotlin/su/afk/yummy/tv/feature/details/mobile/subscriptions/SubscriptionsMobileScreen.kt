@@ -13,7 +13,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.io.IOException
@@ -29,7 +30,9 @@ import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.mobile.subscriptions.view.SubscriptionMobileRow
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsState
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
@@ -67,7 +70,7 @@ fun SubscriptionsMobileScreen(
     val notificationPermissionGate = rememberNotificationPermissionGate()
     BaseBottomSheet(
         onDismissRequest = { onEvent(SubscriptionsState.Event.BackSelected) },
-        title = stringResource(R.string.details_subscriptions),
+        title = stringResource(Res.string.details_subscriptions),
     ) {
         when {
             state.isLoading && state.subscriptions.isEmpty() -> Box(
@@ -82,13 +85,13 @@ fun SubscriptionsMobileScreen(
             state.error != null && state.subscriptions.isEmpty() -> MobileMessage(
                 title = state.error?.asString().orEmpty(),
                 icon = Icons.Filled.Warning,
-                actionLabel = stringResource(CoreR.string.common_retry),
+                actionLabel = androidStringResource(CoreR.string.common_retry),
                 onAction = { onEvent(SubscriptionsState.Event.RetrySelected) },
                 fillMaxSize = false,
             )
 
             state.subscriptions.isEmpty() -> MobileMessage(
-                title = stringResource(R.string.details_subscriptions_empty),
+                title = stringResource(Res.string.details_subscriptions_empty),
                 fillMaxSize = false,
             )
 

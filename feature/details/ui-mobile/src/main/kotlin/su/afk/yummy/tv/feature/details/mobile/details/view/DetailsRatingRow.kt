@@ -31,7 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,8 +40,11 @@ import su.afk.yummy.tv.core.designsystem.components.toRatingTextColor
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.feature.details.mobile.details.model.RatingLabel
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_kinopoisk_rating
+import su.afk.yummy.tv.feature.details.resources.details_mal_rating
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_shikimori_rating
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DetailsRatingRow(
@@ -54,7 +57,7 @@ internal fun DetailsRatingRow(
             add(
                 RatingLabel(
                     label = stringResource(
-                        R.string.details_kinopoisk_rating,
+                        Res.string.details_kinopoisk_rating,
                         it.formatRating(),
                     ),
                     isPrimary = false,
@@ -66,7 +69,7 @@ internal fun DetailsRatingRow(
             add(
                 RatingLabel(
                     stringResource(
-                        R.string.details_shikimori_rating,
+                        Res.string.details_shikimori_rating,
                         it.formatRating(),
                     ),
                     false,
@@ -78,7 +81,7 @@ internal fun DetailsRatingRow(
             add(
                 RatingLabel(
                     stringResource(
-                        R.string.details_mal_rating,
+                        Res.string.details_mal_rating,
                         it.formatRating(),
                     ),
                     false,
@@ -144,7 +147,7 @@ private fun DetailsAverageRating(
             modifier = Modifier.size(28.dp),
         )
         Text(
-            text = rating?.formatRating() ?: stringResource(R.string.details_rating_button),
+            text = rating?.formatRating() ?: stringResource(Res.string.details_rating_button),
             style = MaterialTheme.typography.titleLarge,
             color = color ?: MaterialTheme.colorScheme.onSurface,
             maxLines = 1,

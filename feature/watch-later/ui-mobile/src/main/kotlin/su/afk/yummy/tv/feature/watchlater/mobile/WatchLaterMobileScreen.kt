@@ -24,7 +24,7 @@ import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.watchlater.WatchLaterState
 import su.afk.yummy.tv.feature.watchlater.mobile.view.WatchLaterMobileCard
-import su.afk.yummy.tv.feature.watchlater.presentation.R
+import su.afk.yummy.tv.feature.watchlater.mobile.R
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable

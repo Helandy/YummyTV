@@ -30,7 +30,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +47,9 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_reauthenticate_viewer
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer
 import su.afk.yummy.tv.feature.account.utils.LocalAccountTvActiveDestination
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 import su.afk.yummy.tv.feature.account.view.common.AccountBusyOverlay
@@ -259,12 +261,12 @@ fun AccountTvScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.account_reauthenticate_viewer, rejectedAccountName),
+                        text = stringResource(Res.string.account_reauthenticate_viewer, rejectedAccountName),
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     if (onRemoveRejectedAccount != null) {
                         AccountAction(
-                            label = stringResource(R.string.account_remove_viewer),
+                            label = stringResource(Res.string.account_remove_viewer),
                             onClick = { confirmRemoveRejected = true },
                         )
                     }

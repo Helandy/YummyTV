@@ -2,11 +2,22 @@ package su.afk.yummy.tv.feature.messages.mobile.view
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.messages.presentation.R
-
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_ban
+import su.afk.yummy.tv.feature.messages.resources.messages_ban_confirmation
+import su.afk.yummy.tv.feature.messages.resources.messages_ban_title
+import su.afk.yummy.tv.feature.messages.resources.messages_claim
+import su.afk.yummy.tv.feature.messages.resources.messages_claim_description
+import su.afk.yummy.tv.feature.messages.resources.messages_claim_title
+import su.afk.yummy.tv.feature.messages.resources.messages_delete_confirmation
+import su.afk.yummy.tv.feature.messages.resources.messages_delete_title
+import su.afk.yummy.tv.feature.messages.resources.messages_unban
+import su.afk.yummy.tv.feature.messages.resources.messages_unban_confirmation
+import su.afk.yummy.tv.feature.messages.resources.messages_unban_title
 @Composable
 internal fun ChatManagementMobileDialogs(
     showDeleteConfirmation: Boolean,
@@ -24,28 +35,28 @@ internal fun ChatManagementMobileDialogs(
     if (showDeleteConfirmation) {
         MobileAlertDialog(
             onDismissRequest = onDeleteDismiss,
-            title = { Text(stringResource(R.string.messages_delete_title)) },
-            confirmText = stringResource(CoreR.string.common_delete),
+            title = { Text(stringResource(Res.string.messages_delete_title)) },
+            confirmText = androidStringResource(CoreR.string.common_delete),
             onConfirm = onDeleteConfirm,
             confirmEnabled = !isMutating,
-            dismissText = stringResource(CoreR.string.common_cancel),
+            dismissText = androidStringResource(CoreR.string.common_cancel),
             onDismiss = onDeleteDismiss,
             dismissEnabled = !isMutating,
-            content = { Text(stringResource(R.string.messages_delete_confirmation)) },
+            content = { Text(stringResource(Res.string.messages_delete_confirmation)) },
         )
     }
 
     if (showClaimConfirmation) {
         MobileAlertDialog(
             onDismissRequest = onClaimDismiss,
-            title = { Text(stringResource(R.string.messages_claim_title)) },
-            confirmText = stringResource(R.string.messages_claim),
+            title = { Text(stringResource(Res.string.messages_claim_title)) },
+            confirmText = stringResource(Res.string.messages_claim),
             onConfirm = onClaimConfirm,
             confirmEnabled = !isMutating,
-            dismissText = stringResource(CoreR.string.common_cancel),
+            dismissText = androidStringResource(CoreR.string.common_cancel),
             onDismiss = onClaimDismiss,
             dismissEnabled = !isMutating,
-            content = { Text(stringResource(R.string.messages_claim_description)) },
+            content = { Text(stringResource(Res.string.messages_claim_description)) },
         )
     }
 
@@ -53,19 +64,19 @@ internal fun ChatManagementMobileDialogs(
         MobileAlertDialog(
             onDismissRequest = onBanDismiss,
             title = {
-                Text(stringResource(if (isBanned) R.string.messages_unban_title else R.string.messages_ban_title))
+                Text(stringResource(if (isBanned) Res.string.messages_unban_title else Res.string.messages_ban_title))
             },
-            confirmText = stringResource(if (isBanned) R.string.messages_unban else R.string.messages_ban),
+            confirmText = stringResource(if (isBanned) Res.string.messages_unban else Res.string.messages_ban),
             onConfirm = onBanConfirm,
             confirmEnabled = !isMutating,
-            dismissText = stringResource(CoreR.string.common_cancel),
+            dismissText = androidStringResource(CoreR.string.common_cancel),
             onDismiss = onBanDismiss,
             dismissEnabled = !isMutating,
             content = {
                 Text(
                     stringResource(
-                        if (isBanned) R.string.messages_unban_confirmation
-                        else R.string.messages_ban_confirmation
+                        if (isBanned) Res.string.messages_unban_confirmation
+                        else Res.string.messages_ban_confirmation
                     )
                 )
             },

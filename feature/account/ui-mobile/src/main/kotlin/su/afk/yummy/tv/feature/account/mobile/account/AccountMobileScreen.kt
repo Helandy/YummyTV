@@ -34,7 +34,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -62,7 +63,9 @@ import su.afk.yummy.tv.feature.account.mobile.account.view.accountMobileQuickAct
 import su.afk.yummy.tv.feature.account.mobile.view.auth.AccountMobileLoginCard
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.mobile.view.stats.AccountMobileStatsTab
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
+import su.afk.yummy.tv.feature.account.resources.account_tab_stats
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
@@ -101,7 +104,7 @@ fun AccountMobileScreen(
     val autofillManager = LocalAutofillManager.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val captchaHint = stringResource(R.string.account_captcha_required_toast)
+    val captchaHint = stringResource(Res.string.account_captcha_required_toast)
     LaunchedEffect(Unit) { onEvent(AccountState.Event.ScreenShown) }
 
     effect.collectAsEffect { effectItem ->
@@ -209,7 +212,7 @@ fun AccountMobileScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp),
                                 title = error,
                                 icon = Icons.Filled.Warning,
-                                actionLabel = stringResource(CoreR.string.common_retry),
+                                actionLabel = androidStringResource(CoreR.string.common_retry),
                                 onAction = { onEvent(AccountState.Event.RefreshHubSelected) },
                                 fillMaxSize = false,
                             )
@@ -223,7 +226,7 @@ fun AccountMobileScreen(
                             .animateContentSize(),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        MobileSectionHeader(title = stringResource(R.string.account_tab_stats))
+                        MobileSectionHeader(title = stringResource(Res.string.account_tab_stats))
                         AccountMobileStatsTab(
                             profileSummary = state.profileSummary,
                             stats = state.stats,

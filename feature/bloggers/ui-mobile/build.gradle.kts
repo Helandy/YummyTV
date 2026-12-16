@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -12,6 +11,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":feature:bloggers:api"))
     implementation(project(":feature:bloggers:presentation"))
     implementation(project(":core:designsystem"))

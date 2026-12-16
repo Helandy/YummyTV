@@ -17,13 +17,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_mobile_recommendation_hide
 /** Меню действий по карточке из блока рекомендаций на главной. */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,12 +42,12 @@ internal fun HomeRecommendationActionsSheet(
         scrollableContent = true,
     ) {
         RecommendationSheetActionButton(
-            text = stringResource(R.string.home_mobile_recommendation_hide),
+            text = stringResource(Res.string.home_mobile_recommendation_hide),
             icon = Icons.Filled.VisibilityOff,
             onClick = onHide,
         )
         RecommendationSheetActionButton(
-            text = stringResource(CoreR.string.common_cancel),
+            text = androidStringResource(CoreR.string.common_cancel),
             icon = Icons.Filled.Close,
             onClick = onDismiss,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

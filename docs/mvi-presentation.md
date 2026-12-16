@@ -76,8 +76,7 @@ class TopState {
 Пример — `TopViewModel`:
 
 ```kotlin
-@HiltViewModel
-class TopViewModel @Inject internal constructor(
+class TopViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val nav: INavigationManager,
@@ -105,8 +104,7 @@ class TopViewModel @Inject internal constructor(
   не зависит от `data` (build-файлы модулей).
 - Навигация — через `INavigationManager` и навигаторы из `api` ([navigation.md](navigation.md)):
   `nav.navigate(detailsNavigator.getDetailsDest(event.animeId))`.
-- ViewModel с аргументом: `@HiltViewModel(assistedFactory = XxxViewModel.Factory::class)` и
-  `@AssistedInject` (`PlayerViewModel` получает `PlayerDestination`).
+- Для ViewModel с аргументом зарегистрируйте в Koin фабрику `XxxViewModel.Factory` (`PlayerViewModel` получает `PlayerDestination`).
 - Аналитика экрана — отдельный `XxxAnalytics` ([analytics-and-logging.md](analytics-and-logging.md)).
 
 ### Handler'ы

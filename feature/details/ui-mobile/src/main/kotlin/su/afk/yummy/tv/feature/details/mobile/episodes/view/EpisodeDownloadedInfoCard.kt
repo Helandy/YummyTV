@@ -20,14 +20,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.formatMegabytesOrNull
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.playerLabel
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_downloaded_episode_disk_size
+import su.afk.yummy.tv.feature.details.resources.details_mobile_downloaded_episode_player_quality
 /** Сводка по скачанной серии: озвучка, плеер и качество, занятое место. */
 @Composable
 internal fun EpisodeDownloadedInfoCard(action: EpisodesState.DownloadedEpisodeAction) {
@@ -43,7 +44,7 @@ internal fun EpisodeDownloadedInfoCard(action: EpisodesState.DownloadedEpisodeAc
         InfoLine(
             Icons.Filled.Tune,
             stringResource(
-                R.string.details_mobile_downloaded_episode_player_quality,
+                Res.string.details_mobile_downloaded_episode_player_quality,
                 action.playerName.playerLabel(),
                 action.qualityLabel,
             ),
@@ -51,7 +52,7 @@ internal fun EpisodeDownloadedInfoCard(action: EpisodesState.DownloadedEpisodeAc
         action.bytesDownloaded.formatMegabytesOrNull()?.let { size ->
             InfoLine(
                 Icons.Filled.Storage,
-                stringResource(R.string.details_mobile_downloaded_episode_disk_size, size),
+                stringResource(Res.string.details_mobile_downloaded_episode_disk_size, size),
             )
         }
     }

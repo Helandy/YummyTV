@@ -8,7 +8,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -20,8 +20,8 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileLibraryTabOrder
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,7 +37,7 @@ fun SettingsLibraryTabOrderMobileScreen(
     effect: Flow<SettingsState.Effect>,
     onEvent: (SettingsState.Event) -> Unit,
 ) {
-    val title = stringResource(R.string.settings_library_tabs_order)
+    val title = stringResource(Res.string.settings_library_tabs_order)
 
     LaunchedEffect(Unit) {
         onEvent(SettingsState.Event.LibraryTabOrderScreenOpened)

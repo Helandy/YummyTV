@@ -9,11 +9,8 @@ import su.afk.yummy.tv.source.amedia.data.utils.parseAmediaVodFile
 import su.afk.yummy.tv.source.amedia.domain.model.AmediaStreams
 import su.afk.yummy.tv.source.amedia.domain.model.AmediaTarget
 import su.afk.yummy.tv.source.amedia.domain.repository.AmediaRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class AmediaRepositoryImpl @Inject constructor(
+internal class AmediaRepositoryImpl(
     private val api: AmediaApi,
 ) : AmediaRepository {
 

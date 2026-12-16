@@ -17,13 +17,12 @@ import su.afk.yummy.tv.source.torrent.data.utils.logSummary
 import su.afk.yummy.tv.source.torrent.data.utils.parseTorrentSourceUrl
 import su.afk.yummy.tv.source.torrent.data.utils.searchQueries
 import su.afk.yummy.tv.source.torrent.data.utils.toSourceUrl
-import javax.inject.Inject
 
 /**
  * Добавляет озвучку «Поиск торрента» для каждой серии, если торренты включены и настроены. Ссылки на файл здесь
  * нет: пользователь выбирает раздачу в [confirmOpen] (до перехода в плеер), поток строит `TorrentExtraStreamRepository`.
  */
-internal class TorrentExtraVideoRepository @Inject constructor(
+internal class TorrentExtraVideoRepository(
     private val settingsStore: TorrentSettingsStore,
     private val picker: TorrentPicker,
     private val selections: TorrentSelectionHolder,

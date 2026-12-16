@@ -7,7 +7,7 @@ import androidx.compose.material.icons.rounded.StayCurrentPortrait
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.isDynamicColorSupported
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
@@ -23,7 +23,15 @@ import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_navigation_bar_floating
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_navigation_bar_standard
+import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_portrait
+import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_portrait_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_sensor_landscape
+import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_sensor_landscape_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_system
+import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_system_hint
 import su.afk.yummy.tv.feature.settings.common.utils.hint
 import su.afk.yummy.tv.feature.settings.common.utils.label
 
@@ -31,18 +39,18 @@ import su.afk.yummy.tv.feature.settings.common.utils.label
 @Composable
 internal fun PlayerOrientationMode.label(): String = stringResource(
     when (this) {
-        PlayerOrientationMode.SYSTEM -> R.string.settings_player_orientation_system
-        PlayerOrientationMode.SENSOR_LANDSCAPE -> R.string.settings_player_orientation_sensor_landscape
-        PlayerOrientationMode.PORTRAIT -> R.string.settings_player_orientation_portrait
+        PlayerOrientationMode.SYSTEM -> Res.string.settings_player_orientation_system
+        PlayerOrientationMode.SENSOR_LANDSCAPE -> Res.string.settings_player_orientation_sensor_landscape
+        PlayerOrientationMode.PORTRAIT -> Res.string.settings_player_orientation_portrait
     },
 )
 
 @Composable
 internal fun PlayerOrientationMode.hint(): String = stringResource(
     when (this) {
-        PlayerOrientationMode.SYSTEM -> R.string.settings_player_orientation_system_hint
-        PlayerOrientationMode.SENSOR_LANDSCAPE -> R.string.settings_player_orientation_sensor_landscape_hint
-        PlayerOrientationMode.PORTRAIT -> R.string.settings_player_orientation_portrait_hint
+        PlayerOrientationMode.SYSTEM -> Res.string.settings_player_orientation_system_hint
+        PlayerOrientationMode.SENSOR_LANDSCAPE -> Res.string.settings_player_orientation_sensor_landscape_hint
+        PlayerOrientationMode.PORTRAIT -> Res.string.settings_player_orientation_portrait_hint
     },
 )
 
@@ -55,7 +63,7 @@ internal fun PlayerOrientationMode.icon(): ImageVector = when (this) {
 @Composable
 internal fun MobileNavigationBarStyle.label(): String = stringResource(
     when (this) {
-        MobileNavigationBarStyle.STANDARD -> R.string.settings_mobile_navigation_bar_standard
-        MobileNavigationBarStyle.FLOATING -> R.string.settings_mobile_navigation_bar_floating
+        MobileNavigationBarStyle.STANDARD -> Res.string.settings_mobile_navigation_bar_standard
+        MobileNavigationBarStyle.FLOATING -> Res.string.settings_mobile_navigation_bar_floating
     },
 )

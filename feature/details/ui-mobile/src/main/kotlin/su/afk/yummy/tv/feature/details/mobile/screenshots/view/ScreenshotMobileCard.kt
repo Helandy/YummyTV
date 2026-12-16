@@ -9,11 +9,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_mobile_screenshot
 import su.afk.yummy.tv.feature.details.screenshots.utils.imageModels
 
 @Composable
@@ -32,8 +34,8 @@ internal fun ScreenshotMobileCard(
             models = screenshot.imageModels(),
             cacheKey = screenshot.cacheKey,
             contentDescription = screenshot.episode?.let {
-                stringResource(R.string.details_episode_number, it)
-            } ?: stringResource(R.string.details_mobile_screenshot),
+                stringResource(Res.string.details_episode_number, it)
+            } ?: stringResource(Res.string.details_mobile_screenshot),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()

@@ -10,7 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -23,8 +23,9 @@ import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
 import su.afk.yummy.tv.domain.reviews.model.AnimeReviewSummary
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListState
 import su.afk.yummy.tv.feature.reviews.mobile.view.ReviewMobileCard
-import su.afk.yummy.tv.feature.reviews.presentation.R
-
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
+import su.afk.yummy.tv.feature.reviews.resources.reviews_error
 @Composable
 internal fun ReviewsPagedList(
     state: ReviewsListState.State,
@@ -34,10 +35,10 @@ internal fun ReviewsPagedList(
     val refresh = items.loadState.refresh
     MobileStateContent(
         isLoading = refresh is LoadState.Loading,
-        error = (refresh as? LoadState.Error)?.let { stringResource(R.string.reviews_error) },
+        error = (refresh as? LoadState.Error)?.let { stringResource(Res.string.reviews_error) },
         onRetry = { items.retry() },
         empty = items.itemCount == 0,
-        emptyText = stringResource(R.string.reviews_empty),
+        emptyText = stringResource(Res.string.reviews_empty),
     ) {
         LazyColumn(
             modifier = Modifier
@@ -78,7 +79,7 @@ internal fun ReviewsPagedList(
 
                 is LoadState.Error -> item {
                     ErrorBanner(
-                        message = stringResource(R.string.reviews_error),
+                        message = stringResource(Res.string.reviews_error),
                         onRetry = { items.retry() },
                     )
                 }

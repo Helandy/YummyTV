@@ -7,13 +7,11 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import java.io.IOException
-import javax.inject.Inject
 
 /** Страницы плеера Moon (moonanime.art и зеркала). Страница отдаётся с Referer сайта Mikai, на котором плеер встроен. */
-internal class MoonApi @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class MoonApi(
+    private val client: HttpClient,
 ) {
     /** Текст страницы; `null` при 404. */
     suspend fun getPage(url: String): String? {

@@ -8,13 +8,11 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import java.io.IOException
-import javax.inject.Inject
 
 /** Страницы плеера Fenix. Заголовков не нужно: страница и медиа-хост отвечают без Referer, доступ даёт токен со страницы. */
-internal class FenixApi @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class FenixApi(
+    private val client: HttpClient,
 ) {
     /** Текст страницы; `null` при 404. */
     suspend fun getText(url: String): String? {

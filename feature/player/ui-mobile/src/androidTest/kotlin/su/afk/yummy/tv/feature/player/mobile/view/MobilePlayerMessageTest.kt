@@ -13,7 +13,7 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 
 /**
  * Сообщение об ошибке плеера. Сам PlayerMobileScreen в instrumented-тесте не поднять: он стартует
- * Hilt-сервис воспроизведения, а тестового Hilt-приложения в модуле нет.
+ * Koin-сервис воспроизведения, а тестового Koin-приложения в модуле нет.
  */
 class MobilePlayerMessageTest {
     @get:Rule

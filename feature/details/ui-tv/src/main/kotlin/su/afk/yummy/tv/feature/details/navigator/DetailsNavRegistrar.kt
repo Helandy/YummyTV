@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.details.tv.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -33,6 +33,7 @@ import su.afk.yummy.tv.feature.details.rating.RatingTvScreen
 import su.afk.yummy.tv.feature.details.rating.RatingViewModel
 import su.afk.yummy.tv.feature.details.relation.RelationTvScreen
 import su.afk.yummy.tv.feature.details.relation.RelationViewModel
+import su.afk.yummy.tv.feature.details.relation.RelationViewModelFactory
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsTvScreen
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.similar.SimilarTvScreen
@@ -47,14 +48,13 @@ import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
 import su.afk.yummy.tv.feature.details.tv.sitelink.DetailsSiteLinkTvScreen
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkViewModel
-import javax.inject.Inject
 
-class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
+class DetailsNavRegistrar() : ITvDetailsEntry {
 
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<DetailsSiteLinkDestination> { dest ->
-                val viewModel = hiltViewModel<DetailsSiteLinkViewModel, DetailsSiteLinkViewModel.Factory>(
+                val viewModel = appViewModel<DetailsSiteLinkViewModel, DetailsSiteLinkViewModel.Factory>(
                     key = "details-site-link-${dest.slug}",
                     creationCallback = { factory -> factory.create(dest.slug) },
                 )
@@ -63,7 +63,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
                 }
             }
             entry<DetailsDestination> { dest ->
-                val viewModel = hiltViewModel<DetailsViewModel, DetailsViewModel.Factory>(
+                val viewModel = appViewModel<DetailsViewModel, DetailsViewModel.Factory>(
                     key = "details-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId, dest.fromRandom) },
                 )
@@ -73,7 +73,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
             }
 
             entry<DetailsFullDestination> { dest ->
-                val viewModel = hiltViewModel<FullDetailsViewModel, FullDetailsViewModel.Factory>(
+                val viewModel = appViewModel<FullDetailsViewModel, FullDetailsViewModel.Factory>(
                     key = "full-details-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -83,7 +83,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
             }
 
             entry<DetailsEpisodesDestination> { dest ->
-                val viewModel = hiltViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
+                val viewModel = appViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
                     key = "episodes-${dest.animeId}",
                     creationCallback = { factory ->
                         factory.create(
@@ -99,7 +99,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
 
             entry<DetailsEpisodeDubbingsDestination> { dest ->
                 val viewModel =
-                    hiltViewModel<EpisodeDubbingsViewModel, EpisodeDubbingsViewModel.Factory>(
+                    appViewModel<EpisodeDubbingsViewModel, EpisodeDubbingsViewModel.Factory>(
                         key = "episode-dubbings-${dest.animeId}-${dest.episode}",
                         creationCallback = { factory ->
                             factory.create(
@@ -115,7 +115,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
 
             entry<DetailsSubscriptionsDestination> { dest ->
                 val viewModel =
-                    hiltViewModel<SubscriptionsViewModel, SubscriptionsViewModel.Factory>(
+                    appViewModel<SubscriptionsViewModel, SubscriptionsViewModel.Factory>(
                         key = "subscriptions-${dest.animeId}",
                         creationCallback = { factory -> factory.create(dest.animeId) },
                     )
@@ -125,7 +125,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
             }
 
             entry<DetailsTrailersDestination> { dest ->
-                val viewModel = hiltViewModel<TrailersViewModel, TrailersViewModel.Factory>(
+                val viewModel = appViewModel<TrailersViewModel, TrailersViewModel.Factory>(
                     key = "trailers-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -143,7 +143,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
                 )
             }
             entry<DetailsSimilarDestination> { dest ->
-                val viewModel = hiltViewModel<SimilarViewModel, SimilarViewModel.Factory>(
+                val viewModel = appViewModel<SimilarViewModel, SimilarViewModel.Factory>(
                     key = "similar-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -153,7 +153,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
             }
 
             entry<DetailsViewingOrderDestination> { dest ->
-                val viewModel = hiltViewModel<ViewingOrderViewModel, ViewingOrderViewModel.Factory>(
+                val viewModel = appViewModel<ViewingOrderViewModel, ViewingOrderViewModel.Factory>(
                     key = "viewing-order-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -163,7 +163,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
             }
 
             entry<DetailsScreenshotsDestination> { dest ->
-                val viewModel = hiltViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
+                val viewModel = appViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
                     key = "screenshots-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -173,7 +173,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
             }
 
             entry<DetailsRatingDestination> { dest ->
-                val viewModel = hiltViewModel<RatingViewModel, RatingViewModel.Factory>(
+                val viewModel = appViewModel<RatingViewModel, RatingViewModel.Factory>(
                     key = "rating-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -183,7 +183,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
             }
 
             entry<DetailsCollectionsDestination> { dest ->
-                val viewModel = hiltViewModel<CollectionsViewModel, CollectionsViewModel.Factory>(
+                val viewModel = appViewModel<CollectionsViewModel, CollectionsViewModel.Factory>(
                     key = "collections-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -192,7 +192,7 @@ class DetailsNavRegistrar @Inject constructor() : ITvDetailsEntry {
                 }
             }
             entry<DetailsRelationDestination> { dest ->
-                val viewModel = hiltViewModel<RelationViewModel, RelationViewModel.Factory>(
+                val viewModel = appViewModel<RelationViewModel, RelationViewModelFactory>(
                     key = "relation-${dest.kind}-${dest.id}-${dest.url}",
                     creationCallback = { factory -> factory.create(dest.kind, dest.id, dest.url) },
                 )

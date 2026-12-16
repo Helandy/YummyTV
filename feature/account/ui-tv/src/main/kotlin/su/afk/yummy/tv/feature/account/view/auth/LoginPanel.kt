@@ -35,7 +35,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -45,7 +46,13 @@ import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
 import su.afk.yummy.tv.core.designsystem.components.InlineError
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_login_from_mobile
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_login_from_mobile_hint
+import su.afk.yummy.tv.feature.account.resources.account_login_hint
+import su.afk.yummy.tv.feature.account.resources.account_login_placeholder
+import su.afk.yummy.tv.feature.account.resources.account_password_placeholder
+import su.afk.yummy.tv.feature.account.resources.account_tv_register_hint
 import su.afk.yummy.tv.feature.account.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.common.utils.label
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
@@ -120,7 +127,7 @@ internal fun LoginPanel(
         OutlinedTextField(
             value = state.login,
             onValueChange = { onEvent(AccountState.Event.LoginChanged(it)) },
-            placeholder = { Text(stringResource(R.string.account_login_placeholder)) },
+            placeholder = { Text(stringResource(Res.string.account_login_placeholder)) },
             readOnly = !loginEditing,
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
@@ -157,7 +164,7 @@ internal fun LoginPanel(
         OutlinedTextField(
             value = state.password,
             onValueChange = { onEvent(AccountState.Event.PasswordChanged(it)) },
-            placeholder = { Text(stringResource(R.string.account_password_placeholder)) },
+            placeholder = { Text(stringResource(Res.string.account_password_placeholder)) },
             readOnly = !passwordEditing,
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
@@ -198,12 +205,12 @@ internal fun LoginPanel(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AccountAction(
-                label = stringResource(CoreR.string.common_sign_in),
+                label = androidStringResource(CoreR.string.common_sign_in),
                 hint = if (state.isLoading) {
-                    stringResource(CoreR.string.common_loading)
+                    androidStringResource(CoreR.string.common_loading)
                 } else {
                     stringResource(
-                        R.string.account_login_hint,
+                        Res.string.account_login_hint,
                     )
                 },
                 hintMinLines = 2,
@@ -213,8 +220,8 @@ internal fun LoginPanel(
                     .focusRequester(loginButtonFocusRequester),
             )
             AccountAction(
-                label = stringResource(R.string.account_local_auth_login_from_mobile),
-                hint = stringResource(R.string.account_local_auth_login_from_mobile_hint),
+                label = stringResource(Res.string.account_local_auth_login_from_mobile),
+                hint = stringResource(Res.string.account_local_auth_login_from_mobile_hint),
                 hintMinLines = 2,
                 onClick = { onEvent(AccountState.Event.StartLocalAuthServerSelected) },
                 // Без явного перехода DPAD-влево уходит из панели и открывает боковое меню.
@@ -226,7 +233,7 @@ internal fun LoginPanel(
             )
         }
         Text(
-            text = stringResource(R.string.account_tv_register_hint),
+            text = stringResource(Res.string.account_tv_register_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

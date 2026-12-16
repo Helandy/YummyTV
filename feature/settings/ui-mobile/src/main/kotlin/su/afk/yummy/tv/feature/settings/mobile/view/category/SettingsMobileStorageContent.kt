@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.common.utils.hint
@@ -14,8 +14,24 @@ import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileNavigationRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileOptionRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileToggleRow
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_button_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
+import su.afk.yummy.tv.feature.settings.resources.settings_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_title
+import su.afk.yummy.tv.feature.settings.resources.settings_poster_cache_size_title
+import su.afk.yummy.tv.feature.settings.resources.settings_section_anime_list
+import su.afk.yummy.tv.feature.settings.resources.settings_section_downloads
+import su.afk.yummy.tv.feature.settings.resources.settings_video_download_wifi_only_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_video_download_wifi_only_label
+import su.afk.yummy.tv.feature.settings.resources.settings_video_export_auto_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_video_export_auto_label
+import su.afk.yummy.tv.feature.settings.resources.settings_video_export_directory
+import su.afk.yummy.tv.feature.settings.resources.settings_video_export_directory_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_video_export_directory_not_selected
 @Composable
 internal fun SettingsMobileStorageContent(
     state: SettingsState.State,
@@ -25,61 +41,61 @@ internal fun SettingsMobileStorageContent(
     val context = LocalContext.current
 
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        SettingsMobileSection(title = stringResource(R.string.settings_poster_cache_size_title)) {
+        SettingsMobileSection(title = stringResource(Res.string.settings_poster_cache_size_title)) {
             SettingsMobileOptionRow(
-                label = stringResource(R.string.settings_cache_storage_title),
+                label = stringResource(Res.string.settings_cache_storage_title),
                 value = Formatter.formatShortFileSize(
                     context,
                     state.cacheStorageTotalBytes,
                 ),
-                hint = stringResource(R.string.settings_cache_storage_button_hint),
+                hint = stringResource(Res.string.settings_cache_storage_button_hint),
                 onClick = {
                     onEvent(SettingsState.Event.CacheStorageRefreshRequested)
                     onCacheStorageRequested()
                 },
             )
             SettingsMobileOptionRow(
-                label = stringResource(R.string.settings_clear_cache_title),
+                label = stringResource(Res.string.settings_clear_cache_title),
                 value = "",
-                hint = stringResource(R.string.settings_clear_cache_hint),
+                hint = stringResource(Res.string.settings_clear_cache_hint),
                 onClick = { onEvent(SettingsState.Event.ClearCacheRequested) },
             )
         }
-        SettingsMobileSection(title = stringResource(R.string.settings_section_downloads)) {
+        SettingsMobileSection(title = stringResource(Res.string.settings_section_downloads)) {
             SettingsMobileOptionRow(
-                label = stringResource(R.string.settings_video_export_directory),
+                label = stringResource(Res.string.settings_video_export_directory),
                 value = state.videoExportDirectoryName
-                    ?: stringResource(R.string.settings_video_export_directory_not_selected),
-                hint = stringResource(R.string.settings_video_export_directory_hint),
+                    ?: stringResource(Res.string.settings_video_export_directory_not_selected),
+                hint = stringResource(Res.string.settings_video_export_directory_hint),
                 onClick = {
                     onEvent(SettingsState.Event.VideoExportDirectorySelected)
                 },
             )
             SettingsMobileToggleRow(
-                label = stringResource(R.string.settings_video_download_wifi_only_label),
+                label = stringResource(Res.string.settings_video_download_wifi_only_label),
                 hint = if (state.videoDownloadWifiOnly) {
-                    stringResource(R.string.settings_video_download_wifi_only_enabled)
+                    stringResource(Res.string.settings_video_download_wifi_only_enabled)
                 } else {
-                    stringResource(R.string.settings_disabled)
+                    stringResource(Res.string.settings_disabled)
                 },
                 enabled = state.videoDownloadWifiOnly,
                 onClick = { onEvent(SettingsState.Event.VideoDownloadWifiOnlyToggled) },
             )
             SettingsMobileToggleRow(
-                label = stringResource(R.string.settings_video_export_auto_label),
+                label = stringResource(Res.string.settings_video_export_auto_label),
                 hint = if (state.videoExportAutoEnabled) {
-                    stringResource(R.string.settings_video_export_auto_enabled)
+                    stringResource(Res.string.settings_video_export_auto_enabled)
                 } else {
-                    stringResource(R.string.settings_disabled)
+                    stringResource(Res.string.settings_disabled)
                 },
                 enabled = state.videoExportAutoEnabled,
                 onClick = { onEvent(SettingsState.Event.VideoExportAutoToggled) },
             )
         }
-        SettingsMobileSection(title = stringResource(R.string.settings_section_anime_list)) {
+        SettingsMobileSection(title = stringResource(Res.string.settings_section_anime_list)) {
             SettingsMobileNavigationRow(
-                label = stringResource(R.string.settings_list_transfer_title),
-                hint = stringResource(R.string.settings_list_transfer_hint),
+                label = stringResource(Res.string.settings_list_transfer_title),
+                hint = stringResource(Res.string.settings_list_transfer_hint),
                 onClick = { onEvent(SettingsState.Event.ListTransferSelected) },
             )
         }

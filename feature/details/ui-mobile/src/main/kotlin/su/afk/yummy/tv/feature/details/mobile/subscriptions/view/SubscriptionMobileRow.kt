@@ -14,14 +14,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_subscription_meta
 @Composable
 internal fun SubscriptionMobileRow(
     option: SubscriptionOption,
@@ -70,7 +70,7 @@ internal fun SubscriptionMobileRow(
                 )
                 Text(
                     text = stringResource(
-                        R.string.details_mobile_subscription_meta,
+                        Res.string.details_mobile_subscription_meta,
                         option.player,
                         option.episodesCount,
                     ),

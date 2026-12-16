@@ -6,14 +6,12 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import java.io.IOException
-import javax.inject.Inject
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /** Сайт sameband.studio: страница тайтла, страница плеера и JSON-плейлист серий. */
-internal class SamebandApi @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class SamebandApi(
+    private val client: HttpClient,
 ) {
     /** Текст ответа; `null` при 404. Сайт отвечает только с браузерным User-Agent и Referer страницы. */
     suspend fun getText(url: String, referer: String, userAgent: String): String? {

@@ -15,7 +15,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -31,8 +32,10 @@ import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
 import su.afk.yummy.tv.feature.details.mobile.details.view.BalancerDialog
 import su.afk.yummy.tv.feature.details.mobile.episodes.dubbings.view.EpisodeDubbingMobileRow
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
@@ -52,7 +55,7 @@ private fun EpisodeDubbingsMobileScreenErrorPreview() = ScreenPreviewTheme {
     EpisodeDubbingsMobileScreen(
         EpisodeDubbingsState.State(
             isLoading = false,
-            error = UiText.Res(R.string.details_load_error)
+            error = UiText.ComposeRes(Res.string.details_load_error)
         ), emptyFlow()
     ) {}
 }
@@ -69,7 +72,7 @@ fun EpisodeDubbingsMobileScreen(
     BaseBottomSheet(
         onDismissRequest = { onEvent(EpisodeDubbingsState.Event.BackSelected) },
         title = stringResource(
-            R.string.details_episode_number,
+            Res.string.details_episode_number,
             state.episode
         ),
     ) {
@@ -86,13 +89,13 @@ fun EpisodeDubbingsMobileScreen(
             state.error != null -> MobileMessage(
                 title = state.error?.asString().orEmpty(),
                 icon = Icons.Filled.Warning,
-                actionLabel = stringResource(CoreR.string.common_retry),
+                actionLabel = androidStringResource(CoreR.string.common_retry),
                 onAction = { onEvent(EpisodeDubbingsState.Event.RetrySelected) },
                 fillMaxSize = false,
             )
 
             state.dubbings.isEmpty() -> MobileMessage(
-                title = stringResource(R.string.details_subscriptions_empty),
+                title = stringResource(Res.string.details_subscriptions_empty),
                 fillMaxSize = false,
             )
 

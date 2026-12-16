@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.tv.TvProgressMediaCard
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
@@ -12,8 +12,9 @@ import su.afk.yummy.tv.core.utils.episode.episodeThumbnailModels
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.core.model.anime.posterUrls
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_episode
+import su.afk.yummy.tv.feature.home.resources.home_episode_number
 private val CardWidth = 220.dp
 private val ThumbnailHeight = 124.dp
 
@@ -44,9 +45,9 @@ internal fun ContinueWatchingCard(
         posterUrls = entry.poster.posterUrls(),
     )
     val episodeLabel = if (entry.episode.isNotBlank()) {
-        stringResource(R.string.home_episode_number, entry.episode)
+        stringResource(Res.string.home_episode_number, entry.episode)
     } else {
-        stringResource(R.string.home_episode)
+        stringResource(Res.string.home_episode)
     }
 
     TvProgressMediaCard(

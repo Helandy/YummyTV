@@ -28,7 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
@@ -37,7 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_transfer_dismiss
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
@@ -335,12 +337,12 @@ internal fun ListTransferTvErrorBanner(
         }
         if (onRetry != null) {
             TvErrorBannerAction(
-                label = stringResource(CoreR.string.common_retry),
+                label = androidStringResource(CoreR.string.common_retry),
                 onClick = onRetry,
             )
         }
         TvErrorBannerAction(
-            label = stringResource(R.string.library_transfer_dismiss),
+            label = stringResource(Res.string.library_transfer_dismiss),
             onClick = onDismiss,
         )
     }

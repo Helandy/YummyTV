@@ -71,9 +71,9 @@ internal fun ScheduleDateChips(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
     ) {
-        itemsIndexed(groups, key = { _, group -> group.date.toEpochDay() }) { index, group ->
-            val selected = group.date.toEpochDay() == selectedEpochDay
-            val epochDay = group.date.toEpochDay()
+        itemsIndexed(groups, key = { _, group -> group.epochDay }) { index, group ->
+            val selected = group.epochDay == selectedEpochDay
+            val epochDay = group.epochDay
             val chipFocusRequester = chipFocusRequesters.getValue(epochDay)
             ScheduleDateChip(
                 group = group,
@@ -88,7 +88,7 @@ internal fun ScheduleDateChips(
                     if (index <= leftmostVisibleIndex) {
                         leftFocusRequester?.requestFocus() == true
                     } else {
-                        val previousEpochDay = groups.getOrNull(index - 1)?.date?.toEpochDay()
+                        val previousEpochDay = groups.getOrNull(index - 1)?.epochDay
                         val previousFocusRequester = chipFocusRequesters[previousEpochDay]
                         previousFocusRequester?.requestFocus() == true
                     }

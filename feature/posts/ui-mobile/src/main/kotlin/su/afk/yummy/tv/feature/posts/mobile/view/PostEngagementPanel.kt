@@ -12,15 +12,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionSelection
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionsCard
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.domain.posts.model.PostReaction
 import su.afk.yummy.tv.domain.posts.model.PostVote
-import su.afk.yummy.tv.feature.posts.presentation.R
-
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_comments
+import su.afk.yummy.tv.feature.posts.resources.posts_reactions_title
 @Composable
 internal fun PostEngagementPanel(
     reaction: PostReaction,
@@ -31,7 +32,7 @@ internal fun PostEngagementPanel(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         MobileReactionsCard(
-            title = stringResource(R.string.posts_reactions_title),
+            title = stringResource(Res.string.posts_reactions_title),
             likes = reaction.likes,
             dislikes = reaction.dislikes,
             selection = when (reaction.vote) {
@@ -50,7 +51,7 @@ internal fun PostEngagementPanel(
         ) {
             Icon(Icons.Filled.ChatBubbleOutline, contentDescription = null)
             Text(
-                text = stringResource(R.string.posts_comments, comments.toCompactCount()),
+                text = stringResource(Res.string.posts_comments, comments.toCompactCount()),
                 modifier = Modifier.padding(start = 8.dp),
             )
         }

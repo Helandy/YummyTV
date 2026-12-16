@@ -33,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
@@ -53,7 +53,9 @@ import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_screenshots_empty
+import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
 import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotLazyKey
 import su.afk.yummy.tv.feature.details.screenshots.view.ScreenshotCard
 
@@ -96,7 +98,7 @@ fun ScreenshotsTvScreen(
             )
 
             state.screenshots.isEmpty() -> TvStateMessage(
-                title = stringResource(R.string.details_screenshots_empty),
+                title = stringResource(Res.string.details_screenshots_empty),
                 icon = Icons.Outlined.Image,
             )
 
@@ -189,7 +191,7 @@ fun ScreenshotsTvScreen(
                                 Spacer(modifier = gridStartExtent.measure)
                             } else {
                                 Text(
-                                    text = state.title.ifBlank { stringResource(R.string.details_screenshots_title) },
+                                    text = state.title.ifBlank { stringResource(Res.string.details_screenshots_title) },
                                     style = MaterialTheme.typography.headlineSmall,
                                     color = MaterialTheme.colorScheme.onBackground,
                                     modifier = gridStartExtent.measure.padding(bottom = 2.dp),

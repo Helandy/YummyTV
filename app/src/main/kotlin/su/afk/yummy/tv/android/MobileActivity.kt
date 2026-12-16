@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.lifecycleScope
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.android.shortcuts.AppShortcutsPublisher
@@ -25,28 +24,20 @@ import su.afk.yummy.tv.feature.account.mobile.chooser.MobileAccountChooserHost
 import su.afk.yummy.tv.feature.catalog.android.SystemSearchIntentHandler
 import su.afk.yummy.tv.feature.main.mobile.MobileMainGraph
 import su.afk.yummy.tv.feature.main.mobile.navigation.MobileKeyboardShortcuts
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class MobileActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var mainGraph: MobileMainGraph
+    val mainGraph: MobileMainGraph by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var deepLinkHandler: DeepLinkHandler
+    val deepLinkHandler: DeepLinkHandler by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var searchIntentHandler: SystemSearchIntentHandler
+    val searchIntentHandler: SystemSearchIntentHandler by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var keyboardShortcuts: MobileKeyboardShortcuts
+    val keyboardShortcuts: MobileKeyboardShortcuts by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var appShortcutsPublisher: AppShortcutsPublisher
+    val appShortcutsPublisher: AppShortcutsPublisher by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var continueWatchingWidgetUpdater: ContinueWatchingWidgetUpdater
+    val continueWatchingWidgetUpdater: ContinueWatchingWidgetUpdater by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     private var graphReady = false
     private var pendingIntent: Intent? = null

@@ -5,10 +5,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.model.SettingsTvPicker
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_app_logs_recording_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_app_logs_recording_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_app_logs_recording_label
+import su.afk.yummy.tv.feature.settings.resources.settings_beta_updates_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_beta_updates_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_beta_updates_label
+import su.afk.yummy.tv.feature.settings.resources.settings_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_player_diagnostics_overlay_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_player_diagnostics_overlay_label
+import su.afk.yummy.tv.feature.settings.resources.settings_preview_channel_add_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_preview_channel_added
+import su.afk.yummy.tv.feature.settings.resources.settings_preview_channel_label
+import su.afk.yummy.tv.feature.settings.resources.settings_save_last_search_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_save_last_search_label
+import su.afk.yummy.tv.feature.settings.resources.settings_section_tv_home
+import su.afk.yummy.tv.feature.settings.resources.settings_tv_viewer_picker_on_start
+import su.afk.yummy.tv.feature.settings.resources.settings_watch_next_label
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.view.SettingsBlockGap
 import su.afk.yummy.tv.feature.settings.view.SettingsDivider
@@ -35,11 +52,11 @@ internal fun SettingsTvGeneralContent(
     pickerRow(SettingsTvPicker.CONTENT_LANGUAGE, Modifier)
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_save_last_search_label),
+        label = stringResource(Res.string.settings_save_last_search_label),
         hint = if (state.saveLastSearchEnabled) {
-            stringResource(R.string.settings_save_last_search_enabled)
+            stringResource(Res.string.settings_save_last_search_enabled)
         } else {
-            stringResource(R.string.settings_disabled)
+            stringResource(Res.string.settings_disabled)
         },
         enabled = state.saveLastSearchEnabled,
         onClick = { onEvent(SettingsState.Event.SaveLastSearchToggled) },
@@ -47,11 +64,11 @@ internal fun SettingsTvGeneralContent(
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_beta_updates_label),
+        label = stringResource(Res.string.settings_beta_updates_label),
         hint = if (state.betaUpdatesEnabled) {
-            stringResource(R.string.settings_beta_updates_enabled)
+            stringResource(Res.string.settings_beta_updates_enabled)
         } else {
-            stringResource(R.string.settings_beta_updates_disabled)
+            stringResource(Res.string.settings_beta_updates_disabled)
         },
         enabled = state.betaUpdatesEnabled,
         onClick = { onEvent(SettingsState.Event.BetaUpdatesToggled) },
@@ -59,11 +76,11 @@ internal fun SettingsTvGeneralContent(
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_app_logs_recording_label),
+        label = stringResource(Res.string.settings_app_logs_recording_label),
         hint = if (state.appLogRecordingEnabled) {
-            stringResource(R.string.settings_app_logs_recording_enabled)
+            stringResource(Res.string.settings_app_logs_recording_enabled)
         } else {
-            stringResource(R.string.settings_app_logs_recording_disabled)
+            stringResource(Res.string.settings_app_logs_recording_disabled)
         },
         enabled = state.appLogRecordingEnabled,
         onClick = { onEvent(SettingsState.Event.AppLogRecordingToggled) },
@@ -72,11 +89,11 @@ internal fun SettingsTvGeneralContent(
     if (state.appLogRecordingEnabled) {
         SettingsDivider()
         ToggleRow(
-            label = stringResource(R.string.settings_player_diagnostics_overlay_label),
+            label = stringResource(Res.string.settings_player_diagnostics_overlay_label),
             hint = if (state.playerDiagnosticsOverlayEnabled) {
-                stringResource(R.string.settings_player_diagnostics_overlay_enabled)
+                stringResource(Res.string.settings_player_diagnostics_overlay_enabled)
             } else {
-                stringResource(R.string.settings_disabled)
+                stringResource(Res.string.settings_disabled)
             },
             enabled = state.playerDiagnosticsOverlayEnabled,
             onClick = { onEvent(SettingsState.Event.PlayerDiagnosticsOverlayToggled) },
@@ -84,13 +101,13 @@ internal fun SettingsTvGeneralContent(
         )
     }
     SettingsBlockGap()
-    SettingsSectionTitle(text = stringResource(R.string.settings_section_tv_home))
+    SettingsSectionTitle(text = stringResource(Res.string.settings_section_tv_home))
     ToggleRow(
-        label = stringResource(R.string.settings_preview_channel_label),
+        label = stringResource(Res.string.settings_preview_channel_label),
         hint = if (state.isPreviewChannelBrowsable) {
-            stringResource(R.string.settings_preview_channel_added)
+            stringResource(Res.string.settings_preview_channel_added)
         } else {
-            stringResource(R.string.settings_preview_channel_add_hint)
+            stringResource(Res.string.settings_preview_channel_add_hint)
         },
         enabled = state.isPreviewChannelBrowsable,
         onClick = {
@@ -102,7 +119,7 @@ internal fun SettingsTvGeneralContent(
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_tv_viewer_picker_on_start),
+        label = stringResource(Res.string.settings_tv_viewer_picker_on_start),
         enabled = state.tvViewerPickerOnStart,
         onClick = { onEvent(SettingsState.Event.TvViewerPickerOnStartToggled) },
         modifier = Modifier
@@ -111,7 +128,7 @@ internal fun SettingsTvGeneralContent(
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_watch_next_label),
+        label = stringResource(Res.string.settings_watch_next_label),
         enabled = state.watchNextEnabled,
         onClick = { onEvent(SettingsState.Event.WatchNextToggled) },
     )

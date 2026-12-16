@@ -26,7 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -44,7 +45,11 @@ import su.afk.yummy.tv.domain.account.model.hasOpenAction
 import su.afk.yummy.tv.domain.account.model.isExpandable
 import su.afk.yummy.tv.feature.account.mobile.account.utils.buildNotificationText
 import su.afk.yummy.tv.feature.account.mobile.account.utils.notificationTypeIcon
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mark_read
+import su.afk.yummy.tv.feature.account.resources.account_notification_collapse
+import su.afk.yummy.tv.feature.account.resources.account_notification_expand
+import su.afk.yummy.tv.feature.account.resources.account_open
 import su.afk.yummy.tv.feature.account.common.utils.formatDate
 
 @Composable
@@ -60,7 +65,7 @@ internal fun AccountMobileNotificationRow(
 ) {
     val isOpenable = notification.hasOpenAction
     val isExpandable = notification.isExpandable
-    val openLabel = stringResource(R.string.account_open)
+    val openLabel = stringResource(Res.string.account_open)
     val linkStyle = SpanStyle(
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
@@ -159,9 +164,9 @@ internal fun AccountMobileNotificationRow(
                         imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                         contentDescription = stringResource(
                             if (expanded) {
-                                R.string.account_notification_collapse
+                                Res.string.account_notification_collapse
                             } else {
-                                R.string.account_notification_expand
+                                Res.string.account_notification_expand
                             },
                         ),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
@@ -180,7 +185,7 @@ internal fun AccountMobileNotificationRow(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Done,
-                            contentDescription = stringResource(R.string.account_mark_read),
+                            contentDescription = stringResource(Res.string.account_mark_read),
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -194,7 +199,7 @@ internal fun AccountMobileNotificationRow(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.DeleteOutline,
-                        contentDescription = stringResource(CoreR.string.common_delete),
+                        contentDescription = androidStringResource(CoreR.string.common_delete),
                         modifier = Modifier.size(20.dp),
                     )
                 }

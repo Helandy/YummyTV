@@ -9,7 +9,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +21,9 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
 import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotLazyKey
 import su.afk.yummy.tv.feature.details.mobile.screenshots.view.ScreenshotMobileCard
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsState
@@ -45,7 +47,7 @@ private fun ScreenshotsMobileScreenErrorPreview() = ScreenPreviewTheme {
     ScreenshotsMobileScreen(
         ScreenshotsState.State(
             isLoading = false,
-            error = UiText.Res(R.string.details_load_error)
+            error = UiText.ComposeRes(Res.string.details_load_error)
         ), emptyFlow()
     ) {}
 }
@@ -61,7 +63,7 @@ fun ScreenshotsMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = state.title.ifBlank { stringResource(R.string.details_screenshots_title) },
+                title = state.title.ifBlank { stringResource(Res.string.details_screenshots_title) },
                 onBack = { onEvent(ScreenshotsState.Event.BackSelected) },
             )
         },

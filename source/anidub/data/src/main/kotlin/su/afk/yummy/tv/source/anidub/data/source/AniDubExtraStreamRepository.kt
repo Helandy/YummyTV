@@ -7,14 +7,13 @@ import su.afk.yummy.tv.source.anidub.data.utils.parseAniDubSourceUrl
 import su.afk.yummy.tv.source.anidub.domain.model.AniDubStreams
 import su.afk.yummy.tv.source.anidub.domain.model.AniDubStreamsResult
 import su.afk.yummy.tv.source.anidub.domain.usecase.ResolveAniDubStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://anidub/…` в HLS-поток. Мастер серии разобран на варианты: плееру отдаётся карта качеств по возрастанию
  * (лучшее по умолчанию — последнее). Если варианты не разобрались, играет сам мастер адаптивно («Авто»). Заголовки обязательны:
  * ссылки CDN подписаны User-Agent, с которым запрошен мастер, и с другим UA отвечают 403.
  */
-internal class AniDubExtraStreamRepository @Inject constructor(
+internal class AniDubExtraStreamRepository(
     private val resolveStreams: ResolveAniDubStreamsUseCase,
     private val messages: AniDubMessages,
 ) : ExtraStreamRepository {

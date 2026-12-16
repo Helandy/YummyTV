@@ -21,11 +21,10 @@ import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.feature.player.common.PlayerLoadControlFactory
 import su.afk.yummy.tv.feature.player.common.PlayerQualitySignals
 import su.afk.yummy.tv.feature.player.common.utils.videoEffects
-import javax.inject.Inject
 
 /** Собирает ExoPlayer сервиса: трек-селектор, декодеры, источники, буфер и аудио-фокус. */
 @OptIn(UnstableApi::class)
-internal class PlayerExoPlayerFactory @Inject constructor(
+internal class PlayerExoPlayerFactory(
     private val playbackConfig: PlayerPlaybackConfig,
     private val settingsStore: PlayerSettingsStore,
     private val analyticsTracker: AnalyticsTracker,

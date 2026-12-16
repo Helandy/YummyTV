@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.collection.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -21,8 +25,12 @@ import su.afk.yummy.tv.domain.collection.model.CollectionAnimeItem
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
 import su.afk.yummy.tv.feature.collection.CollectionState
-import su.afk.yummy.tv.feature.collection.presentation.R
-
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_comments
+import su.afk.yummy.tv.feature.collection.resources.collection_delete_dialog_title
+import su.afk.yummy.tv.feature.collection.resources.collection_edit
+import su.afk.yummy.tv.feature.collection.resources.collection_edit_dialog_title
+import su.afk.yummy.tv.feature.collection.resources.collection_load_error
 class CollectionMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -44,6 +52,9 @@ class CollectionMobileScreenTest {
             CollectionAnimeItem(id = 41, title = "Первое аниме", poster = null, rating = 8.0, year = 2020),
         ),
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -82,7 +93,7 @@ class CollectionMobileScreenTest {
     fun commentsButtonSendsCommentsSelected() {
         setScreen(CollectionState.State(isLoading = false, collection = collection))
 
-        composeRule.onNodeWithText(string(R.string.collection_comments)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.collection_comments)).performScrollTo().performClick()
 
         assertTrue(CollectionState.Event.CommentsSelected in events)
     }
@@ -91,14 +102,14 @@ class CollectionMobileScreenTest {
     fun ownerActionsAreHiddenForOtherUser() {
         setScreen(CollectionState.State(isLoading = false, collection = collection, currentUserId = 1))
 
-        composeRule.onNodeWithText(string(R.string.collection_edit)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.collection_edit)).assertDoesNotExist()
     }
 
     @Test
     fun ownerEditSendsEditSelected() {
         setScreen(CollectionState.State(isLoading = false, collection = collection, currentUserId = 7))
 
-        composeRule.onNodeWithText(string(R.string.collection_edit)).performClick()
+        composeRule.onNodeWithText(string(Res.string.collection_edit)).performClick()
 
         assertTrue(CollectionState.Event.EditSelected in events)
     }
@@ -123,7 +134,7 @@ class CollectionMobileScreenTest {
             ),
         )
 
-        composeRule.onNodeWithText(string(R.string.collection_delete_dialog_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.collection_delete_dialog_title)).assertIsDisplayed()
         composeRule.onAllNodesWithText(string(DesignSystemR.string.common_delete)).onLast().performClick()
 
         assertTrue(CollectionState.Event.DeleteConfirmed in events)
@@ -142,12 +153,12 @@ class CollectionMobileScreenTest {
     fun editDialogIsShown() {
         setScreen(CollectionState.State(isLoading = false, collection = collection, isEditDialogVisible = true))
 
-        composeRule.onNodeWithText(string(R.string.collection_edit_dialog_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.collection_edit_dialog_title)).assertIsDisplayed()
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(CollectionState.State(isLoading = false, error = UiText.Res(R.string.collection_load_error)))
+        setScreen(CollectionState.State(isLoading = false, error = UiText.ComposeRes(Res.string.collection_load_error)))
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 

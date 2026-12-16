@@ -16,12 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.tv.TvChip
 import su.afk.yummy.tv.domain.comments.model.CommentSort
-import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_open_details
+import su.afk.yummy.tv.feature.comments.resources.comments_refresh
 import su.afk.yummy.tv.feature.comments.utils.labelRes
 
 @Composable
@@ -52,7 +54,7 @@ internal fun CommentsHeader(
         }
         if (onOpenDetails != null) {
             TvChip(
-                label = stringResource(R.string.comments_open_details),
+                label = stringResource(Res.string.comments_open_details),
                 selected = false,
                 onClick = onOpenDetails,
             )
@@ -70,7 +72,7 @@ internal fun CommentsHeader(
         ) {
             Icon(
                 imageVector = Icons.Filled.Refresh,
-                contentDescription = stringResource(R.string.comments_refresh),
+                contentDescription = stringResource(Res.string.comments_refresh),
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(20.dp),
             )

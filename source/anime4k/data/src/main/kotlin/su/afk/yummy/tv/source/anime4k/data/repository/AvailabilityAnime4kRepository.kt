@@ -12,15 +12,13 @@ import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.model.SourceAvailability
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Читает наличие 4K-озвучек и прямые ссылки на видеофайлы из общего `availability` (статический S3-снапшот).
  * Если S3-зеркало не настроено, [findTitle] возвращает `null` без ошибок.
  */
-@Singleton
-internal class AvailabilityAnime4kRepository @Inject constructor(
+
+internal class AvailabilityAnime4kRepository(
     private val findSourceAvailability: FindSourceAvailabilityUseCase,
 ) : Anime4kRepository {
 

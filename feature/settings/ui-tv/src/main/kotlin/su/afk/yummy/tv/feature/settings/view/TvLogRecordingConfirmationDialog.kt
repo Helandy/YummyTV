@@ -9,9 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_log_recording_confirm
+import su.afk.yummy.tv.feature.settings.resources.settings_log_recording_confirm_message
+import su.afk.yummy.tv.feature.settings.resources.settings_log_recording_confirm_title
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
@@ -26,17 +30,17 @@ internal fun TvLogRecordingConfirmationDialog(
 
     TvAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_log_recording_confirm_title)) },
-        text = { Text(stringResource(R.string.settings_log_recording_confirm_message)) },
+        title = { Text(stringResource(Res.string.settings_log_recording_confirm_title)) },
+        text = { Text(stringResource(Res.string.settings_log_recording_confirm_message)) },
         buttons = {
             TvDialogButton(
                 onClick = onDismiss,
                 modifier = Modifier.focusRequester(cancelFocusRequester),
             ) {
-                Text(stringResource(CoreR.string.common_cancel))
+                Text(androidStringResource(CoreR.string.common_cancel))
             }
             TvDialogButton(onClick = onConfirm) {
-                Text(stringResource(R.string.settings_log_recording_confirm))
+                Text(stringResource(Res.string.settings_log_recording_confirm))
             }
         },
     )

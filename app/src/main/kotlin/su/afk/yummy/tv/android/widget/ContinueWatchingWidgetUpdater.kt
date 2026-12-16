@@ -2,21 +2,19 @@ package su.afk.yummy.tv.android.widget
 
 import android.content.Context
 import androidx.glance.appwidget.updateAll
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
-import javax.inject.Inject
 
 /**
  * Перерисовывает виджеты «Продолжить просмотр», когда меняется список (досмотрели серию,
  * сменили позицию), пока приложение открыто. В фоне виджет перерисовывают воркеры через
  * [GlanceHomeScreenWidgetRefresher].
  */
-class ContinueWatchingWidgetUpdater @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class ContinueWatchingWidgetUpdater(
+    private val context: Context,
     private val observeContinueWatching: ObserveContinueWatchingUseCase,
 ) {
 

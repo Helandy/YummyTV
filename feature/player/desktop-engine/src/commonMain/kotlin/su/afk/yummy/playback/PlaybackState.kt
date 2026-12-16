@@ -1,0 +1,10 @@
+package su.afk.yummy.playback
+
+data class PlaybackState(
+    val playing: Boolean = false,
+    val positionSeconds: Double = 0.0,
+    val durationSeconds: Double = 0.0,
+    val error: String? = null,
+    val ready: Boolean = false,
+    val sessionId: Long = 0,
+)

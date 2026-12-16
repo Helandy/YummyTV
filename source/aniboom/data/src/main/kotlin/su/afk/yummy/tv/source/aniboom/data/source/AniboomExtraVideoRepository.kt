@@ -7,7 +7,6 @@ import su.afk.yummy.tv.source.aniboom.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.aniboom.domain.model.AniboomTarget
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «AniBoom» с собственными озвучками. Тайтл ищет сервер YummyTV по названиям (общая ручка наличия, одним
@@ -15,7 +14,7 @@ import javax.inject.Inject
  * название) со своими сериями. Ссылок на файлы здесь нет: поток берётся из эмбеда при открытии плеера. Число серий приходит
  * с сервера уже без серии-заглушки (сервер читает анонс следующей серии со страницы animego).
  */
-internal class AniboomExtraVideoRepository @Inject constructor(
+internal class AniboomExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

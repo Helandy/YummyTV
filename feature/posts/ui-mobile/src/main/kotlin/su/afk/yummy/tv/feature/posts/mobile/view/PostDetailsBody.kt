@@ -23,7 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.components.BlurredBackdropPoster
@@ -33,7 +33,8 @@ import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.posts.model.PostDetails
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState
 import su.afk.yummy.tv.feature.posts.model.PostContentBlock
-import su.afk.yummy.tv.feature.posts.presentation.R
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_related_anime
 import su.afk.yummy.tv.feature.posts.utils.parsePostContent
 
 @Composable
@@ -96,7 +97,7 @@ internal fun PostDetailsBody(
         if (details.relatedAnime.isNotEmpty()) {
             item {
                 Text(
-                    stringResource(R.string.posts_related_anime),
+                    stringResource(Res.string.posts_related_anime),
                     style = MaterialTheme.typography.titleLarge,
                 )
             }

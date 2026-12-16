@@ -1,5 +1,11 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.video
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_about
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_comments
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_details_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_views
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -44,7 +51,6 @@ import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.feature.bloggers.mobile.view.BloggerVideoCreatorCard
 import su.afk.yummy.tv.feature.bloggers.mobile.view.BloggerVideoHero
 import su.afk.yummy.tv.feature.bloggers.mobile.view.BloggerVideoReactions
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 import su.afk.yummy.tv.feature.bloggers.video.BloggerVideoDetailsState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,15 +78,15 @@ fun BloggerVideoDetailsMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.blogger_video_details_title),
+                title = stringResource(Res.string.blogger_video_details_title),
                 onBack = { onEvent(BloggerVideoDetailsState.Event.BackSelected) },
             )
         },
     ) {
         when {
             error != null -> MobileMessage(
-                title = error.ifBlank { stringResource(R.string.blogger_videos_error) },
-                actionLabel = stringResource(CoreR.string.common_retry),
+                title = error.ifBlank { stringResource(Res.string.blogger_videos_error) },
+                actionLabel = androidStringResource(CoreR.string.common_retry),
                 onAction = { onEvent(BloggerVideoDetailsState.Event.RetrySelected) },
             )
 
@@ -115,7 +121,7 @@ fun BloggerVideoDetailsMobileScreen(
                     )
                     Text(
                         stringResource(
-                            R.string.blogger_video_views,
+                            Res.string.blogger_video_views,
                             video.views.toCompactCount(),
                         ),
                         style = MaterialTheme.typography.labelLarge,
@@ -144,7 +150,7 @@ fun BloggerVideoDetailsMobileScreen(
                     Icon(Icons.Filled.ChatBubbleOutline, contentDescription = null)
                     Text(
                         text = stringResource(
-                            R.string.blogger_video_comments,
+                            Res.string.blogger_video_comments,
                             video.commentsCount.toCompactCount(),
                         ),
                         modifier = Modifier.padding(start = 8.dp),
@@ -161,7 +167,7 @@ fun BloggerVideoDetailsMobileScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = stringResource(R.string.blogger_video_about),
+                                text = stringResource(Res.string.blogger_video_about),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )

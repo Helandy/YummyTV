@@ -8,14 +8,14 @@ import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.mobile.account.utils.launchPasskeyLoginFlow
 import su.afk.yummy.tv.feature.account.mobile.view.auth.AccountMobileLoginCard
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
 @Composable
 internal fun MobileAccountAddForm(
     state: AccountState.State,
@@ -27,7 +27,7 @@ internal fun MobileAccountAddForm(
     val focus = LocalFocusManager.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val captchaHint = stringResource(R.string.account_captcha_required_toast)
+    val captchaHint = stringResource(Res.string.account_captcha_required_toast)
     LaunchedEffect(effect) {
         effect.collect { effectItem ->
             when (effectItem) {

@@ -25,7 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -37,7 +38,9 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.feature.comments.CommentsState
-import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_empty
+import su.afk.yummy.tv.feature.comments.resources.comments_title
 import su.afk.yummy.tv.feature.comments.tv.view.CommentsDialogs
 import su.afk.yummy.tv.feature.comments.tv.view.CommentsHeader
 import su.afk.yummy.tv.feature.comments.tv.view.CommentsList
@@ -119,7 +122,7 @@ fun CommentsTvScreen(
         ) {
             if (!embedded) {
                 Text(
-                    text = stringResource(R.string.comments_title),
+                    text = stringResource(Res.string.comments_title),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -150,7 +153,7 @@ fun CommentsTvScreen(
                     TvStateMessage(
                         title = refreshState.error.uiMessage(),
                         icon = Icons.Filled.Warning,
-                        retryLabel = stringResource(CoreR.string.common_retry),
+                        retryLabel = androidStringResource(CoreR.string.common_retry),
                         retryFocusRequester = retryFocusRequester,
                         onRetry = {
                             onEvent(CommentsState.Event.RetrySelected)
@@ -159,7 +162,7 @@ fun CommentsTvScreen(
                     )
 
                 visibleComments.isEmpty() -> TvStateMessage(
-                    title = stringResource(R.string.comments_empty),
+                    title = stringResource(Res.string.comments_empty),
                     icon = Icons.Filled.ChatBubbleOutline,
                 )
 

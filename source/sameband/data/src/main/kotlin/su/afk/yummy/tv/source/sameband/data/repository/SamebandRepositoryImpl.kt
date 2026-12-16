@@ -14,12 +14,9 @@ import su.afk.yummy.tv.source.sameband.data.utils.samebandPlaylistUrl
 import su.afk.yummy.tv.source.sameband.domain.model.SamebandStreams
 import su.afk.yummy.tv.source.sameband.domain.model.SamebandTarget
 import su.afk.yummy.tv.source.sameband.domain.repository.SamebandRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
-@Singleton
-internal class SamebandRepositoryImpl @Inject constructor(
+internal class SamebandRepositoryImpl(
     private val api: SamebandApi,
     private val userAgents: BrowserUserAgentProvider,
 ) : SamebandRepository {

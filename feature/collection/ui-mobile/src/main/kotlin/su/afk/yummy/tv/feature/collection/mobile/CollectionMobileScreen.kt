@@ -17,7 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,9 @@ import su.afk.yummy.tv.feature.collection.mobile.view.CollectionEngagementPanel
 import su.afk.yummy.tv.feature.collection.mobile.view.CollectionMobileHeader
 import su.afk.yummy.tv.feature.collection.mobile.view.MobileCollectionEditDialog
 import su.afk.yummy.tv.feature.collection.mobile.view.MobileDeleteCollectionDialog
-import su.afk.yummy.tv.feature.collection.presentation.R
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_load_error
+import su.afk.yummy.tv.feature.collection.resources.collection_mobile_title
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.CollectionAuthorChip
 
@@ -67,7 +70,7 @@ private fun CollectionMobileScreenErrorPreview() = ScreenPreviewTheme {
     CollectionMobileScreen(
         CollectionState.State(
             isLoading = false,
-            error = UiText.Res(R.string.collection_load_error),
+            error = UiText.ComposeRes(Res.string.collection_load_error),
         ),
         emptyFlow(),
     ) {}
@@ -115,7 +118,7 @@ fun CollectionMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.collection_mobile_title),
+                title = stringResource(Res.string.collection_mobile_title),
                 onBack = { onEvent(CollectionState.Event.BackSelected) },
                 actions = {
                     if (collection != null && collection.ownerNickname.isNotBlank()) {
@@ -140,7 +143,7 @@ fun CollectionMobileScreen(
             { _, retry ->
                 MobileMessage(
                     title = message,
-                    actionLabel = stringResource(CoreR.string.common_retry),
+                    actionLabel = androidStringResource(CoreR.string.common_retry),
                     onAction = retry,
                 )
             }

@@ -26,7 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -49,7 +50,12 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.library.model.WatchHistoryEntry
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_episode_number
+import su.afk.yummy.tv.feature.library.resources.library_history_empty
+import su.afk.yummy.tv.feature.library.resources.library_history_error
+import su.afk.yummy.tv.feature.library.resources.library_history_sign_in
+import su.afk.yummy.tv.feature.library.resources.library_mobile_details_content_description
 import su.afk.yummy.tv.feature.library.utils.historyProgressKey
 import su.afk.yummy.tv.feature.library.utils.timingLabel
 import su.afk.yummy.tv.feature.library.utils.watchedAtLabel
@@ -66,9 +72,9 @@ internal fun LibraryMobileHistoryPage(
 ) {
     if (!isSignedIn) {
         MobileMessage(
-            title = stringResource(R.string.library_history_sign_in),
+            title = stringResource(Res.string.library_history_sign_in),
             icon = Icons.Filled.AccountCircle,
-            actionLabel = stringResource(CoreR.string.common_sign_in),
+            actionLabel = androidStringResource(CoreR.string.common_sign_in),
             onAction = onSignInSelected,
         )
         return
@@ -78,13 +84,13 @@ internal fun LibraryMobileHistoryPage(
     when {
         refreshState is LoadState.Loading -> HistoryMessage(null, loading = true)
         refreshState is LoadState.Error -> MobileMessage(
-            title = stringResource(R.string.library_history_error),
+            title = stringResource(Res.string.library_history_error),
             description = refreshState.error.uiMessage(),
             icon = Icons.Filled.Warning,
-            actionLabel = stringResource(CoreR.string.common_retry),
+            actionLabel = androidStringResource(CoreR.string.common_retry),
             onAction = items::retry,
         )
-        items.itemCount == 0 -> HistoryMessage(stringResource(R.string.library_history_empty))
+        items.itemCount == 0 -> HistoryMessage(stringResource(Res.string.library_history_empty))
         else -> LazyColumn(
             modifier = Modifier
                 .mobileContentMaxWidth()
@@ -150,7 +156,7 @@ internal fun LibraryMobileHistoryPage(
                                 if (entry.episode.isNotBlank()) {
                                     Text(
                                         stringResource(
-                                            R.string.library_episode_number,
+                                            Res.string.library_episode_number,
                                             entry.episode,
                                         ),
                                     )
@@ -168,7 +174,7 @@ internal fun LibraryMobileHistoryPage(
                                     )
                                     ContinueWatchingOverlayButton(
                                         contentDescription = stringResource(
-                                            R.string.library_mobile_details_content_description,
+                                            Res.string.library_mobile_details_content_description,
                                         ),
                                         onClick = { onDetailsSelected(entry) },
                                     ) {

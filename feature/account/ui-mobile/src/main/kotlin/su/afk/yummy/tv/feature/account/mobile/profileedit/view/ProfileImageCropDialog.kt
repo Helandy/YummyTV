@@ -36,7 +36,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -46,7 +47,9 @@ import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
 import su.afk.yummy.tv.feature.account.mobile.profileedit.utils.clampProfileImageCropTranslation
 import su.afk.yummy.tv.feature.account.mobile.profileedit.utils.loadOrientedPreview
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_crop_apply
+import su.afk.yummy.tv.feature.account.resources.profile_crop_title
 import kotlin.math.max
 
 private const val MAX_ZOOM = 6f
@@ -120,9 +123,9 @@ fun ProfileImageCropDialog(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(androidStringResource(android.R.string.cancel))
                 }
-                Text(stringResource(R.string.profile_crop_title), color = Color.White)
+                Text(stringResource(Res.string.profile_crop_title), color = Color.White)
                 TextButton(
                     enabled = bmp != null && frameWidth > 0f,
                     onClick = {
@@ -140,7 +143,7 @@ fun ProfileImageCropDialog(
                             ),
                         )
                     },
-                ) { Text(stringResource(R.string.profile_crop_apply)) }
+                ) { Text(stringResource(Res.string.profile_crop_apply)) }
             }
             Box(
                 modifier = Modifier

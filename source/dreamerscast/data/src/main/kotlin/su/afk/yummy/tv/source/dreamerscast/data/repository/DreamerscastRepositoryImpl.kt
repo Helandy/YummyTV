@@ -10,11 +10,8 @@ import su.afk.yummy.tv.source.dreamerscast.data.utils.dreamerscastQualities
 import su.afk.yummy.tv.source.dreamerscast.domain.model.DreamerscastStreams
 import su.afk.yummy.tv.source.dreamerscast.domain.model.DreamerscastTarget
 import su.afk.yummy.tv.source.dreamerscast.domain.repository.DreamerscastRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class DreamerscastRepositoryImpl @Inject constructor(
+internal class DreamerscastRepositoryImpl(
     private val api: DreamerscastApi,
 ) : DreamerscastRepository {
 

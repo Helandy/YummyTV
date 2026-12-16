@@ -3,16 +3,14 @@ package su.afk.yummy.tv.feature.main.mobile.navigation
 import android.view.KeyEvent
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Глобальные сочетания клавиш мобильного UI для физической клавиатуры (планшет, Chromebook,
  * оконный режим). Вызывается из `onKeyDown` активити, то есть только для клавиш, которые Compose не
  * обработал: текстовые поля и плеер получают их первыми.
  */
-@Singleton
-class MobileKeyboardShortcuts @Inject internal constructor(
+
+class MobileKeyboardShortcuts internal constructor(
     private val navManager: INavigationManager,
 ) {
 

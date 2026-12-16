@@ -11,9 +11,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
-import su.afk.yummy.tv.core.utils.coroutines.di.DefaultApplicationScope
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.math.roundToInt
 
 /**
@@ -24,10 +21,10 @@ import kotlin.math.roundToInt
  * (с дебаунсом), чтобы переживать выход из плеера и перезапуск приложения.
  */
 @OptIn(FlowPreview::class)
-@Singleton
-class PlayerBrightnessController @Inject constructor(
+
+class PlayerBrightnessController(
     settingsStore: PlayerSettingsStore,
-    @DefaultApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
     private val _brightness = MutableStateFlow<Float?>(null)
 

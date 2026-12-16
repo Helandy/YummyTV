@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.subscriptions
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -13,7 +17,10 @@ import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsState
 
@@ -32,6 +39,9 @@ class SubscriptionsMobileScreenTest {
         subscriptionVideoId = 100,
         isSubscribed = false,
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -52,8 +62,8 @@ class SubscriptionsMobileScreenTest {
     fun showsTitleAndEmptyMessage() {
         setScreen(SubscriptionsState.State(isLoading = false))
 
-        composeRule.onNodeWithText(string(R.string.details_subscriptions)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.details_subscriptions_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_subscriptions)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_subscriptions_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -67,9 +77,9 @@ class SubscriptionsMobileScreenTest {
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(SubscriptionsState.State(isLoading = false, error = UiText.Res(R.string.details_load_error)))
+        setScreen(SubscriptionsState.State(isLoading = false, error = UiText.ComposeRes(Res.string.details_load_error)))
 
-        composeRule.onNodeWithText(string(R.string.details_load_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_load_error)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertEquals(listOf<SubscriptionsState.Event>(SubscriptionsState.Event.RetrySelected), events)

@@ -54,7 +54,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -73,7 +73,11 @@ import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.posts.model.PostVote
 import su.afk.yummy.tv.feature.posts.details.utils.compactCount
 import su.afk.yummy.tv.feature.posts.model.PostContentBlock
-import su.afk.yummy.tv.feature.posts.presentation.R
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_comments
+import su.afk.yummy.tv.feature.posts.resources.posts_error
+import su.afk.yummy.tv.feature.posts.resources.posts_related_anime
+import su.afk.yummy.tv.feature.posts.resources.posts_views
 import su.afk.yummy.tv.feature.posts.utils.parsePostContent
 import su.afk.yummy.tv.feature.posts.view.PostVoteButton
 
@@ -99,7 +103,7 @@ fun PostDetailsTvScreen(
         state.error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             TvStateMessage(
                 title = state.error?.asString()?.takeIf { it.isNotBlank() }
-                    ?: stringResource(R.string.posts_error),
+                    ?: stringResource(Res.string.posts_error),
                 icon = Icons.Filled.Warning,
                 onRetry = { onEvent(PostDetailsState.Event.RetrySelected) },
             )
@@ -114,7 +118,7 @@ fun PostDetailsTvScreen(
             val listState = rememberLazyListState()
             val likeFocusRequester = remember { FocusRequester() }
             val viewsLabel =
-                stringResource(R.string.posts_views, details.views.compactCount())
+                stringResource(Res.string.posts_views, details.views.compactCount())
             val contentBlocks = remember(details.contentHtml, details.previewImageUrl) {
                 details.contentHtml.parsePostContent(details.previewImageUrl)
             }
@@ -321,7 +325,7 @@ fun PostDetailsTvScreen(
                 if (details.relatedAnime.isNotEmpty()) {
                     item {
                         Text(
-                            stringResource(R.string.posts_related_anime),
+                            stringResource(Res.string.posts_related_anime),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -466,7 +470,7 @@ fun PostDetailsTvScreen(
                         OutlinedButton(
                             onClick = { onEvent(PostDetailsState.Event.CommentsSelected) },
                         ) {
-                            Text(stringResource(R.string.posts_comments, details.comments))
+                            Text(stringResource(Res.string.posts_comments, details.comments))
                         }
                     }
                 }

@@ -6,7 +6,6 @@ import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.source.zetflix.data.network.ZetflixBrowser
 import su.afk.yummy.tv.source.zetflix.data.utils.hasPublicAddress
 import su.afk.yummy.tv.source.zetflix.data.utils.parseZetflixPlaylist
@@ -15,10 +14,9 @@ import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreams
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreamsResult
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixTarget
 import su.afk.yummy.tv.source.zetflix.domain.repository.ZetflixRepository
-import javax.inject.Inject
 
-internal class ZetflixRepositoryImpl @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class ZetflixRepositoryImpl(
+    private val client: HttpClient,
     private val browser: ZetflixBrowser,
 ) : ZetflixRepository {
 

@@ -9,7 +9,6 @@ import androidx.appfunctions.AppFunctionInvalidArgumentException
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
 import androidx.core.net.toUri
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -23,27 +22,22 @@ import su.afk.yummy.tv.domain.catalog.usecase.SearchUseCase
 import su.afk.yummy.tv.domain.home.model.hasPlayableTarget
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
 import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
-import javax.inject.Inject
 
 @RequiresApi(36)
-@AndroidEntryPoint
+
 @AppFunctionServiceEntryPoint(
     serviceName = "YummyTvAppFunctionService",
     appFunctionXmlFileName = "yummy_tv_app_functions",
 )
 abstract class BaseYummyTvAppFunctionService : AppFunctionService() {
 
-    @Inject
-    internal lateinit var search: SearchUseCase
+    internal val search: SearchUseCase by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    internal lateinit var getDetails: GetAnimeDetailsUseCase
+    internal val getDetails: GetAnimeDetailsUseCase by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    internal lateinit var getSchedule: GetAnimeScheduleUseCase
+    internal val getSchedule: GetAnimeScheduleUseCase by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    internal lateinit var observeContinueWatching: ObserveContinueWatchingUseCase
+    internal val observeContinueWatching: ObserveContinueWatchingUseCase by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     /**
      * Find anime in the YummyTV catalog by title.

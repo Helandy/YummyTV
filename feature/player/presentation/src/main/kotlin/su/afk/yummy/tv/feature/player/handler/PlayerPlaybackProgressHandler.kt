@@ -10,7 +10,6 @@ import su.afk.yummy.tv.feature.player.utils.isFirstEpisodeNumber
 import su.afk.yummy.tv.feature.player.utils.progressContext
 import su.afk.yummy.tv.feature.player.utils.progressSnapshot
 import su.afk.yummy.tv.feature.player.utils.remoteVideoId
-import javax.inject.Inject
 
 /**
  * Координирует сохранение прогресса просмотра и аналитику завершения эпизода.
@@ -18,7 +17,7 @@ import javax.inject.Inject
  * Handler не владеет корутинами: он готовит запросы на сохранение и выполняет suspend-операции,
  * а ViewModel решает, когда запускать их в своем scope.
  */
-internal class PlayerPlaybackProgressHandler @Inject constructor(
+internal class PlayerPlaybackProgressHandler(
     private val progressHandler: PlayerProgressHandler,
     private val analytics: PlayerAnalytics,
 ) {

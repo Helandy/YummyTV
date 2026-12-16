@@ -15,12 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_passkeys_create
+import su.afk.yummy.tv.feature.account.resources.profile_passkeys_description
+import su.afk.yummy.tv.feature.account.resources.profile_passkeys_title
 @Composable
 internal fun ProfilePasskeySection(
     isCreating: Boolean,
@@ -29,11 +31,11 @@ internal fun ProfilePasskeySection(
     AccountMobileSurfacePanel {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = stringResource(R.string.profile_passkeys_title),
+                text = stringResource(Res.string.profile_passkeys_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = stringResource(R.string.profile_passkeys_description),
+                text = stringResource(Res.string.profile_passkeys_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -53,7 +55,7 @@ internal fun ProfilePasskeySection(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.profile_passkeys_create))
+                    Text(stringResource(Res.string.profile_passkeys_create))
                 }
             }
         }

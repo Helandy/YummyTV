@@ -1,8 +1,6 @@
 package su.afk.yummy.tv.core.network.yani
 
 import io.ktor.http.Url
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Адрес API yani, удалённо заменяемый через feature-флаг.
@@ -11,8 +9,8 @@ import javax.inject.Singleton
  * (не https) или совпадающее со встроенным [YANI_BASE_URL] значение игнорируется. Подменяются
  * только хост и порт: пути запросов остаются прежними.
  */
-@Singleton
-class YaniApiConfig @Inject constructor() {
+
+class YaniApiConfig() {
 
     @Volatile
     var override: YaniApiOverride? = null

@@ -16,12 +16,10 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
 import su.afk.yummy.tv.external.tenrai.dto.TenraiEpisodesDto
 import su.afk.yummy.tv.external.tenrai.mapper.toEpisodeFlagsByNumber
 import java.io.IOException
-import javax.inject.Inject
 
 /**
  * Любой API со схемой Jikan v4. Публичный Jikan закрыт 1 октября 2026, поэтому используем Tenrai: те же ответы,
@@ -35,8 +33,8 @@ private const val MAX_PARALLEL_PAGES = 3
 private const val MIN_REQUEST_SPACING_MS = 260L
 
 /** Пометки филлер/рекап серий тайтла из MyAnimeList (Tenrai). */
-internal class TenraiEpisodeFlagsSource @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class TenraiEpisodeFlagsSource(
+    private val client: HttpClient,
 ) : EpisodeFlagsSource {
     private val gateMutex = Mutex()
     private var lastRequestStartMs = 0L

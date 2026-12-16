@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.messages.mobile.dialogs
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,8 +22,10 @@ import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.messages.model.DialogSummary
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsState
-import su.afk.yummy.tv.feature.messages.presentation.R
-
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_auth_required
+import su.afk.yummy.tv.feature.messages.resources.messages_empty
+import su.afk.yummy.tv.feature.messages.resources.messages_title
 class DialogsMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -43,6 +49,9 @@ class DialogsMobileScreenTest {
         dateSeconds = 0L,
         lastOnlineSeconds = 0L,
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -69,7 +78,7 @@ class DialogsMobileScreenTest {
     fun unauthorizedShowsSignInAndSendsLoginSelected() {
         setScreen(DialogsState.State(isAuthResolved = true, isAuthorized = false))
 
-        composeRule.onNodeWithText(string(R.string.messages_auth_required)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_auth_required)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_sign_in)).performClick()
 
         assertTrue(DialogsState.Event.LoginSelected in events)
@@ -79,8 +88,8 @@ class DialogsMobileScreenTest {
     fun authorizedWithoutDialogsShowsEmptyMessage() {
         setScreen(authorized())
 
-        composeRule.onNodeWithText(string(R.string.messages_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.messages_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_empty)).assertIsDisplayed()
     }
 
     @Test

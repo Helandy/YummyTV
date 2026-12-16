@@ -39,7 +39,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,8 +53,11 @@ import su.afk.yummy.tv.core.designsystem.utils.splitParagraphs
 import su.afk.yummy.tv.core.designsystem.utils.toBbAnnotatedString
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
-import su.afk.yummy.tv.feature.collection.presentation.R
-
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_comments
+import su.afk.yummy.tv.feature.collection.resources.collection_edit
+import su.afk.yummy.tv.feature.collection.resources.collection_description_less
+import su.afk.yummy.tv.feature.collection.resources.collection_description_more
 private const val COLLAPSED_DESCRIPTION_LINES = 3
 
 @Composable
@@ -214,9 +219,9 @@ internal fun CollectionHeader(
                     Text(
                         stringResource(
                             if (isDescriptionExpanded) {
-                                R.string.collection_description_less
+                                Res.string.collection_description_less
                             } else {
-                                R.string.collection_description_more
+                                Res.string.collection_description_more
                             },
                         ),
                     )
@@ -263,7 +268,7 @@ internal fun CollectionHeader(
                                 down = deleteFocusRequester
                             },
                     ) {
-                        Text(stringResource(su.afk.yummy.tv.feature.collection.presentation.R.string.collection_edit))
+                        Text(stringResource(Res.string.collection_edit))
                     }
                     OutlinedButton(
                         onClick = onDelete,
@@ -276,7 +281,7 @@ internal fun CollectionHeader(
                                 if (downFocusRequester != null) down = downFocusRequester
                             },
                     ) {
-                        Text(stringResource(su.afk.yummy.tv.core.designsystem.R.string.common_delete))
+                        Text(androidStringResource(su.afk.yummy.tv.core.designsystem.R.string.common_delete))
                     }
                 }
             }
@@ -370,7 +375,7 @@ private fun CollectionVoteActions(
                     .padding(end = 4.dp),
             )
             Text(
-                text = stringResource(su.afk.yummy.tv.feature.collection.presentation.R.string.collection_comments)
+                text = stringResource(Res.string.collection_comments)
                     .let { label ->
                         if (collection.commentsCount > 0) "$label · ${collection.commentsCount}" else label
                     },

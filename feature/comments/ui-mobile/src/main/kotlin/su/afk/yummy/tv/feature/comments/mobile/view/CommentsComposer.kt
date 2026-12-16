@@ -25,13 +25,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.feature.comments.CommentsState
-import su.afk.yummy.tv.feature.comments.presentation.R
-
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_editing
+import su.afk.yummy.tv.feature.comments.resources.comments_input_hint
+import su.afk.yummy.tv.feature.comments.resources.comments_new_comment
+import su.afk.yummy.tv.feature.comments.resources.comments_reply_to
+import su.afk.yummy.tv.feature.comments.resources.comments_send
+import su.afk.yummy.tv.feature.comments.resources.comments_sign_in_hint
 @Composable
 internal fun CommentsComposer(
     isSignedIn: Boolean,
@@ -54,7 +60,7 @@ internal fun CommentsComposer(
         ) {
             if (!isSignedIn) {
                 Text(
-                    text = stringResource(R.string.comments_sign_in_hint),
+                    text = stringResource(Res.string.comments_sign_in_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -82,7 +88,7 @@ internal fun CommentsComposer(
                             onClick = onCancel,
                             enabled = enabled,
                         ) {
-                            Text(stringResource(CoreR.string.common_cancel))
+                            Text(androidStringResource(CoreR.string.common_cancel))
                         }
                     }
                 }
@@ -97,7 +103,7 @@ internal fun CommentsComposer(
                         enabled = enabled,
                         minLines = 1,
                         maxLines = 4,
-                        placeholder = { Text(stringResource(R.string.comments_input_hint)) },
+                        placeholder = { Text(stringResource(Res.string.comments_input_hint)) },
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(
@@ -106,7 +112,7 @@ internal fun CommentsComposer(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = stringResource(R.string.comments_send),
+                            contentDescription = stringResource(Res.string.comments_send),
                         )
                     }
                 }
@@ -122,7 +128,7 @@ private fun ComposerModeLabel(
 ) {
     when (mode) {
         CommentsState.ComposerMode.New -> Text(
-            text = stringResource(R.string.comments_new_comment),
+            text = stringResource(Res.string.comments_new_comment),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = modifier,
@@ -143,14 +149,14 @@ private fun ComposerModeLabel(
             )
             Box(Modifier.width(6.dp))
             Text(
-                text = stringResource(R.string.comments_reply_to, mode.replyToName),
+                text = stringResource(Res.string.comments_reply_to, mode.replyToName),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
         is CommentsState.ComposerMode.Edit -> Text(
-            text = stringResource(R.string.comments_editing),
+            text = stringResource(Res.string.comments_editing),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = modifier,

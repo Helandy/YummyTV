@@ -16,7 +16,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
-import su.afk.yummy.tv.core.network.di.TorrentHttpClient
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.source.torrent.data.dto.TorrServerAddRequestDto
 import su.afk.yummy.tv.source.torrent.data.dto.TorrServerTorrentDto
@@ -34,11 +33,10 @@ import su.afk.yummy.tv.source.torrent.domain.model.TorrentStream
 import su.afk.yummy.tv.source.torrent.domain.model.fileName
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrServerRepository
 import java.io.IOException
-import javax.inject.Inject
 
 /** TorrServer: `POST /torrents` добавляет раздачу и отдаёт файлы, поток играется с `GET /stream/{имя}?link={hash}&index={n}&play`. */
-internal class TorrServerRepositoryImpl @Inject constructor(
-    @TorrentHttpClient private val client: HttpClient,
+internal class TorrServerRepositoryImpl(
+    private val client: HttpClient,
     private val settingsStore: TorrentSettingsStore,
 ) : TorrServerRepository {
 

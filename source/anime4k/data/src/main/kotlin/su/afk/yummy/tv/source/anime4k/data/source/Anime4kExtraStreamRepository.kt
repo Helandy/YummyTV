@@ -8,13 +8,12 @@ import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kStreamsResult
 import su.afk.yummy.tv.source.anime4k.domain.usecase.ResolveAnime4kStreamsUseCase
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
-import javax.inject.Inject
 
 /**
  * Превращает `source://anime4k/…` в прямой поток. Вызывается при каждом открытии плеера; повторный вход и смена
  * качества в течение [REUSE_WINDOW_MS] используют уже выданный поток и не тратят лимит сервера на выдачу ссылок.
  */
-internal class Anime4kExtraStreamRepository @Inject constructor(
+internal class Anime4kExtraStreamRepository(
     private val resolveStreams: ResolveAnime4kStreamsUseCase,
     private val featureGate: Anime4kFeatureGate,
     private val messages: Anime4kMessages,

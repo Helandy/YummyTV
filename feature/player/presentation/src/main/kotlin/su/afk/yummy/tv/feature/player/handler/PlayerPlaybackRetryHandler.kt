@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.player.handler
 
-import javax.inject.Inject
-
 /**
  * Считает тихие авто-повторы воспроизведения для не-Alloha плееров.
  *
@@ -9,7 +7,7 @@ import javax.inject.Inject
  * ([reset] по STATE_READY) и при смене эпизода/озвучки/качества/балансера. После исчерпания лимита
  * юзеру показывается обычный оверлей ошибки.
  */
-internal class PlayerPlaybackRetryHandler @Inject constructor() {
+internal class PlayerPlaybackRetryHandler() {
     var attempts: Int = 0
         private set
 

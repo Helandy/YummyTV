@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.episodes.dubbings
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -13,7 +17,10 @@ import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class EpisodeDubbingsMobileScreenTest {
@@ -28,6 +35,9 @@ class EpisodeDubbingsMobileScreenTest {
         episodeCount = 12,
         supportedBalancers = "Kodik",
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
@@ -48,8 +58,8 @@ class EpisodeDubbingsMobileScreenTest {
     fun showsEpisodeTitleAndEmptyMessage() {
         setScreen(EpisodeDubbingsState.State(episode = "5", isLoading = false))
 
-        composeRule.onNodeWithText(string(R.string.details_episode_number, "5")).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.details_subscriptions_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_episode_number, "5")).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_subscriptions_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -70,7 +80,7 @@ class EpisodeDubbingsMobileScreenTest {
     @Test
     fun errorRetrySendsRetrySelected() {
         setScreen(
-            EpisodeDubbingsState.State(episode = "5", isLoading = false, error = UiText.Res(R.string.details_load_error)),
+            EpisodeDubbingsState.State(episode = "5", isLoading = false, error = UiText.ComposeRes(Res.string.details_load_error)),
         )
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()

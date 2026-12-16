@@ -22,13 +22,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications
+import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications_message
+import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications_title
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_message
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_title
+import su.afk.yummy.tv.feature.account.resources.account_notifications_empty
+import su.afk.yummy.tv.feature.account.resources.account_notifications_load_more
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileEmptyText
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
@@ -67,7 +76,7 @@ internal fun AccountMobileNotificationsTab(
                         )
                         Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                         Text(
-                            text = stringResource(R.string.account_mark_all_read),
+                            text = stringResource(Res.string.account_mark_all_read),
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -88,7 +97,7 @@ internal fun AccountMobileNotificationsTab(
                         )
                         Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                         Text(
-                            text = stringResource(R.string.account_delete_all_notifications),
+                            text = stringResource(Res.string.account_delete_all_notifications),
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -103,7 +112,7 @@ internal fun AccountMobileNotificationsTab(
             }
 
             state.notifications.isEmpty() -> {
-                AccountMobileEmptyText(stringResource(R.string.account_notifications_empty))
+                AccountMobileEmptyText(stringResource(Res.string.account_notifications_empty))
             }
 
             else -> {
@@ -139,7 +148,7 @@ internal fun AccountMobileNotificationsTab(
                         onClick = { onEvent(NotificationsState.Event.NotificationsLoadMoreSelected) },
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                     ) {
-                        Text(stringResource(R.string.account_notifications_load_more))
+                        Text(stringResource(Res.string.account_notifications_load_more))
                     }
                 }
             }
@@ -148,29 +157,29 @@ internal fun AccountMobileNotificationsTab(
     if (showReadAllConfirm) {
         MobileAlertDialog(
             onDismissRequest = { showReadAllConfirm = false },
-            title = { Text(stringResource(R.string.account_mark_all_read_title)) },
-            confirmText = stringResource(R.string.account_mark_all_read),
+            title = { Text(stringResource(Res.string.account_mark_all_read_title)) },
+            confirmText = stringResource(Res.string.account_mark_all_read),
             onConfirm = {
                     showReadAllConfirm = false
                     onEvent(NotificationsState.Event.AllNotificationsReadSelected)
                 },
-            dismissText = stringResource(CoreR.string.common_cancel),
+            dismissText = androidStringResource(CoreR.string.common_cancel),
             onDismiss = { showReadAllConfirm = false },
-            content = { Text(stringResource(R.string.account_mark_all_read_message)) },
+            content = { Text(stringResource(Res.string.account_mark_all_read_message)) },
         )
     }
     if (showDeleteAllConfirm) {
         MobileAlertDialog(
             onDismissRequest = { showDeleteAllConfirm = false },
-            title = { Text(stringResource(R.string.account_delete_all_notifications_title)) },
-            confirmText = stringResource(R.string.account_delete_all_notifications),
+            title = { Text(stringResource(Res.string.account_delete_all_notifications_title)) },
+            confirmText = stringResource(Res.string.account_delete_all_notifications),
             onConfirm = {
                     showDeleteAllConfirm = false
                     onEvent(NotificationsState.Event.AllNotificationsDeleteSelected)
                 },
-            dismissText = stringResource(CoreR.string.common_cancel),
+            dismissText = androidStringResource(CoreR.string.common_cancel),
             onDismiss = { showDeleteAllConfirm = false },
-            content = { Text(stringResource(R.string.account_delete_all_notifications_message)) },
+            content = { Text(stringResource(Res.string.account_delete_all_notifications_message)) },
         )
     }
 }

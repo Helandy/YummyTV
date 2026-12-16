@@ -8,11 +8,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_waiting_device
 /** QR уже отсканирован, но поиск ещё не нашёл этот ТВ: перенос начнётся сам. */
 @Composable
 internal fun LocalAuthWaitingDevice(modifier: Modifier = Modifier) {
@@ -23,7 +23,7 @@ internal fun LocalAuthWaitingDevice(modifier: Modifier = Modifier) {
     ) {
         YummyLoadingIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
         Text(
-            text = stringResource(R.string.account_local_auth_waiting_device),
+            text = stringResource(Res.string.account_local_auth_waiting_device),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
         )

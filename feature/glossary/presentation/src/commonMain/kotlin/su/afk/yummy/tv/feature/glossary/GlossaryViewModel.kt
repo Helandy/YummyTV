@@ -1,0 +1,31 @@
+package su.afk.yummy.tv.feature.glossary
+
+import kotlinx.collections.immutable.minus
+import kotlinx.collections.immutable.plus
+import su.afk.yummy.tv.core.error.api.ErrorHandler
+import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.mvi.BaseViewModel
+
+class GlossaryViewModel(
+    override val errorHandler: ErrorHandler,
+    override val retryStorage: RetryStorage,
+    private val back: () -> Unit,
+) : BaseViewModel<GlossaryState.State, GlossaryState.Event, GlossaryState.Effect>() {
+    override fun createInitialState() = GlossaryState.State()
+
+    override fun onEvent(event: GlossaryState.Event) {
+        when (event) {
+            GlossaryState.Event.BackSelected -> back()
+            is GlossaryState.Event.QueryChanged -> setState { copy(query = event.query) }
+            is GlossaryState.Event.CategoryToggled -> setState {
+                copy(
+                    collapsedCategories = if (event.category in collapsedCategories) {
+                        collapsedCategories - event.category
+                    } else {
+                        collapsedCategories + event.category
+                    },
+                )
+            }
+        }
+    }
+}

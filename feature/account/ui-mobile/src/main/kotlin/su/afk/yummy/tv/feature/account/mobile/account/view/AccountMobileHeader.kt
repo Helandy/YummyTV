@@ -7,7 +7,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
@@ -15,7 +15,11 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_edit_profile
+import su.afk.yummy.tv.feature.account.resources.account_logout
+import su.afk.yummy.tv.feature.account.resources.account_mobile_switch_account
+import su.afk.yummy.tv.feature.account.resources.account_unknown_user
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileHeroActionButton
 import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileHero
 import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileIdentity
@@ -43,25 +47,25 @@ internal fun AccountMobileHeader(
             LocalOpenAccountChooser.current?.let { openChooser ->
                 AccountMobileHeroActionButton(
                     icon = Icons.Default.Person,
-                    contentDescription = stringResource(R.string.account_mobile_switch_account),
+                    contentDescription = stringResource(Res.string.account_mobile_switch_account),
                     onClick = openChooser,
                     modifier = Modifier.testTag("mobile_account_switch"),
                 )
             }
             AccountMobileHeroActionButton(
                 icon = Icons.Filled.Edit,
-                contentDescription = stringResource(R.string.account_edit_profile),
+                contentDescription = stringResource(Res.string.account_edit_profile),
                 onClick = onEditClick,
             )
             AccountMobileHeroActionButton(
                 icon = Icons.AutoMirrored.Filled.ExitToApp,
-                contentDescription = stringResource(R.string.account_logout),
+                contentDescription = stringResource(Res.string.account_logout),
                 onClick = onLogoutClick,
             )
         },
     ) {
         AccountMobileProfileIdentity(
-            nickname = nickname.ifBlank { stringResource(R.string.account_unknown_user) },
+            nickname = nickname.ifBlank { stringResource(Res.string.account_unknown_user) },
             summary = profileSummary,
             wrapNickname = rememberSeasonalTheme() == SeasonalTheme.NEW_YEAR,
         )

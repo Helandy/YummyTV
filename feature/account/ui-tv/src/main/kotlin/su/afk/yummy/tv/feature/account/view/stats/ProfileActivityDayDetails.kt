@@ -21,7 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.common.model.WatchHistoryCell
@@ -30,8 +30,8 @@ import su.afk.yummy.tv.feature.account.common.utils.durationLabel
 import su.afk.yummy.tv.feature.account.common.utils.episodesLabel
 import su.afk.yummy.tv.feature.account.common.utils.hasWatches
 import su.afk.yummy.tv.feature.account.common.utils.weekdayName
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mobile_heatmap_no_watches
 /** Выбранный день календаря: дата слева, время и серии — отдельными чипами справа. */
 @Composable
 internal fun ProfileActivityDayDetails(
@@ -77,7 +77,7 @@ internal fun ProfileActivityDayDetails(
                 cell.episodesLabel()?.let { DayStatChip(icon = Icons.Filled.PlayArrow, text = it) }
             } else {
                 Text(
-                    text = stringResource(R.string.account_mobile_heatmap_no_watches),
+                    text = stringResource(Res.string.account_mobile_heatmap_no_watches),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     maxLines = 1,

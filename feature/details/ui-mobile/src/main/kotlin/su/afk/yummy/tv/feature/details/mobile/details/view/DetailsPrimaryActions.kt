@@ -27,7 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,7 +42,9 @@ import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.mobile.details.utils.MOBILE_DETAILS_WATCH_TARGET
 import su.afk.yummy.tv.feature.details.mobile.details.utils.libraryLabel
 import su.afk.yummy.tv.feature.details.mobile.details.utils.watchAction
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_add_favorite
+import su.afk.yummy.tv.feature.details.resources.details_continue_dubbing_hint
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
 
@@ -99,7 +101,7 @@ internal fun DetailsPrimaryActions(
                     )
                     if (showHint) {
                         Text(
-                            text = stringResource(R.string.details_continue_dubbing_hint),
+                            text = stringResource(Res.string.details_continue_dubbing_hint),
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }
@@ -179,7 +181,7 @@ internal fun DetailsPrimaryActions(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.details_add_favorite),
+                            text = stringResource(Res.string.details_add_favorite),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

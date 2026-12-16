@@ -1,11 +1,12 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android { namespace = "su.afk.yummy.tv.feature.bloggers.tv" }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":feature:bloggers:api"))
     implementation(project(":feature:bloggers:presentation"))
     implementation(project(":core:designsystem"))

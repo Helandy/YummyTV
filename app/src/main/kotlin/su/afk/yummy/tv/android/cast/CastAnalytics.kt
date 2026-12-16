@@ -3,9 +3,8 @@ package su.afk.yummy.tv.android.cast
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.utils.cast.CastSupport
-import javax.inject.Inject
 
-class CastAnalytics @Inject constructor(
+class CastAnalytics(
     private val tracker: AnalyticsTracker,
 ) {
     /**

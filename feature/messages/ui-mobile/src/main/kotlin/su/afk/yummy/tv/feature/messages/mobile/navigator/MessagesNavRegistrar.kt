@@ -4,8 +4,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
-import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -19,21 +19,20 @@ import su.afk.yummy.tv.feature.messages.mobile.chat.ChatMobileScreen
 import su.afk.yummy.tv.feature.messages.mobile.dialogs.DialogsMobileScreen
 import su.afk.yummy.tv.feature.messages.navigator.ChatDestination
 import su.afk.yummy.tv.feature.messages.navigator.DialogsDestination
-import su.afk.yummy.tv.feature.messages.presentation.R
-import javax.inject.Inject
-
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_mobile_detail_placeholder
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-class MessagesNavRegistrar @Inject constructor() : IMobileMessagesEntry {
+class MessagesNavRegistrar() : IMobileMessagesEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<DialogsDestination>(metadata = listPaneMetadata()) {
-                val viewModel = hiltViewModel<DialogsViewModel>()
+                val viewModel = appViewModel<DialogsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     DialogsMobileScreen(state, effect, onEvent)
                 }
             }
             entry<ChatDestination>(metadata = ListDetailSceneStrategy.detailPane(LIST_DETAIL_SCENE_KEY)) { destination ->
-                val viewModel = hiltViewModel<ChatViewModel, ChatViewModel.Factory>(
+                val viewModel = appViewModel<ChatViewModel, ChatViewModel.Factory>(
                     key = "mobile-chat-${destination.userId}",
                     creationCallback = {
                         it.create(
@@ -54,7 +53,7 @@ class MessagesNavRegistrar @Inject constructor() : IMobileMessagesEntry {
         detailPlaceholder = {
             MobileDetailPlaceholder(
                 icon = Icons.Outlined.Forum,
-                text = stringResource(R.string.messages_mobile_detail_placeholder),
+                text = stringResource(Res.string.messages_mobile_detail_placeholder),
             )
         },
     )

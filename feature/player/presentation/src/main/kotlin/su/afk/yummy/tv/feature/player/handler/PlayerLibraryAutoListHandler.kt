@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.player.handler
 
-import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.flow.first
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.isWatchedProgress
@@ -20,7 +19,6 @@ import su.afk.yummy.tv.feature.player.mapper.toLibraryItem
 import su.afk.yummy.tv.feature.player.utils.AUTO_WATCHING_EPISODE_PROGRESS
 import su.afk.yummy.tv.feature.player.utils.autoLibraryTarget
 import su.afk.yummy.tv.feature.player.utils.canAutoMoveTo
-import javax.inject.Inject
 
 /**
  * Автоматически переносит тайтл в «Смотрю» / «Просмотрено» по локальному прогрессу просмотра.
@@ -28,8 +26,8 @@ import javax.inject.Inject
  * Запись local-first, как на экране деталей: сетевой сбой ставит мутацию в offline-очередь, иная
  * ошибка откатывает локальную запись. Handler не владеет корутинами — вызывается из ViewModel.
  */
-@ViewModelScoped
-internal class PlayerLibraryAutoListHandler @Inject constructor(
+
+internal class PlayerLibraryAutoListHandler(
     private val settingsStore: PlayerSettingsStore,
     private val getAccountSession: GetAccountSessionUseCase,
     private val getAnimeWatchProgress: GetAnimeWatchProgressUseCase,

@@ -6,13 +6,12 @@ import su.afk.yummy.tv.source.animevost.data.utils.isAnimevostSourceUrl
 import su.afk.yummy.tv.source.animevost.data.utils.parseAnimevostSourceUrl
 import su.afk.yummy.tv.source.animevost.domain.model.AnimevostStreamsResult
 import su.afk.yummy.tv.source.animevost.domain.usecase.ResolveAnimevostStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://animevost/…` в прямой mp4. Заголовков плееру не нужно. Плееру отдаётся карта качеств по возрастанию
  * (лучшее по умолчанию — последнее).
  */
-internal class AnimevostExtraStreamRepository @Inject constructor(
+internal class AnimevostExtraStreamRepository(
     private val resolveStreams: ResolveAnimevostStreamsUseCase,
     private val messages: AnimevostMessages,
 ) : ExtraStreamRepository {

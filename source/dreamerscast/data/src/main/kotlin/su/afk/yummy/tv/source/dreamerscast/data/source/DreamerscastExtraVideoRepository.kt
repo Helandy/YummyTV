@@ -8,14 +8,13 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
 import su.afk.yummy.tv.source.dreamerscast.data.utils.dreamerscastSlug
 import su.afk.yummy.tv.source.dreamerscast.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.dreamerscast.domain.model.DreamerscastTarget
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «Dream Cast» (студия озвучки, dreamerscast.com). Наличие релиза и число озвученных серий приходят из общей
  * ручки наличия на сервере YummyTV: `key` — `{id}-{slug}`, `url` — страница релиза. Ссылок на файлы здесь нет: HLS берётся из
  * плеера страницы при открытии.
  */
-internal class DreamerscastExtraVideoRepository @Inject constructor(
+internal class DreamerscastExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

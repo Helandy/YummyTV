@@ -15,13 +15,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_community_prompt_join
+import su.afk.yummy.tv.feature.home.resources.home_community_prompt_later
+import su.afk.yummy.tv.feature.home.resources.home_community_prompt_message
+import su.afk.yummy.tv.feature.home.resources.home_community_prompt_title
 /** Приглашение вступить в Telegram-сообщество проекта. */
 @Composable
 internal fun HomeCommunityPromptDialog(
@@ -40,13 +43,13 @@ internal fun HomeCommunityPromptDialog(
             ) {
                 AppBrandIcon(modifier = Modifier.size(96.dp))
                 Text(
-                    text = stringResource(R.string.home_community_prompt_title),
+                    text = stringResource(Res.string.home_community_prompt_title),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = stringResource(R.string.home_community_prompt_message),
+                    text = stringResource(Res.string.home_community_prompt_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -58,10 +61,10 @@ internal fun HomeCommunityPromptDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Button(onClick = onJoin, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.home_community_prompt_join))
+                        Text(stringResource(Res.string.home_community_prompt_join))
                     }
                     OutlinedButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.home_community_prompt_later))
+                        Text(stringResource(Res.string.home_community_prompt_later))
                     }
                 }
             }

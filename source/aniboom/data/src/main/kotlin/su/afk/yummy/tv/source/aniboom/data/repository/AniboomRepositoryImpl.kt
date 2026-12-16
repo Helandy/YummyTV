@@ -11,12 +11,9 @@ import su.afk.yummy.tv.source.aniboom.domain.model.AniboomStreams
 import su.afk.yummy.tv.source.aniboom.domain.model.AniboomTarget
 import su.afk.yummy.tv.source.aniboom.domain.repository.AniboomRepository
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 
-@Singleton
-internal class AniboomRepositoryImpl @Inject constructor(
+internal class AniboomRepositoryImpl(
     private val api: AniboomApi,
 ) : AniboomRepository {
 

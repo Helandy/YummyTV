@@ -10,7 +10,6 @@ import su.afk.yummy.tv.source.animeon.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.animeon.domain.model.AnimeOnTarget
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «AnimeON» (украинская озвучка и субтитры). Наличие тайтла и варианты приходят из общей ручки наличия на
@@ -18,7 +17,7 @@ import javax.inject.Inject
  * (плеер)»). Играются плееры Ashdi, Fenix и Moon, остальные варианты пропускаются. Ссылок на файлы здесь нет: поток берётся
  * со страницы плеера при открытии.
  */
-internal class AnimeOnExtraVideoRepository @Inject constructor(
+internal class AnimeOnExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

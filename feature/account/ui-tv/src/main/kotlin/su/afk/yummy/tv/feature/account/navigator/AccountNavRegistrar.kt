@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.account.tv.navigator
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -17,15 +17,14 @@ import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsViewModel
 import su.afk.yummy.tv.feature.account.navigator.AccountDestination
 import su.afk.yummy.tv.feature.account.navigator.MySubscriptionsDestination
 import su.afk.yummy.tv.feature.account.utils.LocalAccountTvActiveDestination
-import javax.inject.Inject
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 
-class AccountNavRegistrar @Inject constructor() : ITvAccountEntry {
+class AccountNavRegistrar() : ITvAccountEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<AccountDestination> {
-                val viewModel = hiltViewModel<AccountViewModel>()
-                val notificationsViewModel = hiltViewModel<NotificationsViewModel>()
+                val viewModel = appViewModel<AccountViewModel>()
+                val notificationsViewModel = appViewModel<NotificationsViewModel>()
                 val notificationsState by notificationsViewModel.state.collectAsStateWithLifecycle()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     val isActiveDestination = nav.appBackStack.isEmpty() &&
@@ -42,7 +41,7 @@ class AccountNavRegistrar @Inject constructor() : ITvAccountEntry {
                 }
             }
             entry<MySubscriptionsDestination> {
-                val viewModel = hiltViewModel<MySubscriptionsViewModel>()
+                val viewModel = appViewModel<MySubscriptionsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     MySubscriptionsTvScreen(state = state, effect = effect, onEvent = onEvent)
                 }

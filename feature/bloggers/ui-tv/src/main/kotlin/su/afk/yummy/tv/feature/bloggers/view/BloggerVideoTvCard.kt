@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.bloggers.view
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_views
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,14 +24,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 
 @Composable
 fun BloggerVideoTvCard(
@@ -78,7 +80,7 @@ fun BloggerVideoTvCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    stringResource(R.string.blogger_video_views, video.views.toCompactCount()),
+                    stringResource(Res.string.blogger_video_views, video.views.toCompactCount()),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -94,7 +96,7 @@ fun BloggerVideoTvCard(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            stringResource(R.string.blogger_video_spoiler),
+                            stringResource(Res.string.blogger_video_spoiler),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.error,
                         )

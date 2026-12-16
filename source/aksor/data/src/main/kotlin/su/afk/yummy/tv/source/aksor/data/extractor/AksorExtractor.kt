@@ -22,9 +22,8 @@ import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import java.io.IOException
 import java.net.URI
-import javax.inject.Inject
 
-internal class AksorExtractor @Inject constructor(
+internal class AksorExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,

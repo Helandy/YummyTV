@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.videodownload.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,7 +24,12 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
 import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
 import su.afk.yummy.tv.feature.videodownload.mapper.toGroups
-import su.afk.yummy.tv.feature.videodownload.presentation.R
+import su.afk.yummy.tv.feature.videodownload.resources.Res
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_delete_confirm_title
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_empty
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_mobile_title
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_pause_all
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_resume_all
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class VideoDownloadMobileScreenTest {
@@ -60,6 +69,9 @@ class VideoDownloadMobileScreenTest {
         updatedAt = 0L,
     )
 
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
+
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
@@ -93,8 +105,8 @@ class VideoDownloadMobileScreenTest {
     fun emptyListShowsTitleAndMessage() {
         setScreen(VideoDownloadState.State())
 
-        composeRule.onNodeWithText(string(R.string.video_download_mobile_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.video_download_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.video_download_mobile_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.video_download_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -121,7 +133,7 @@ class VideoDownloadMobileScreenTest {
     fun downloadingItemShowsPauseAllAndSendsEvent() {
         setScreen(stateOf(item(VideoDownloadStatus.Downloading)))
 
-        composeRule.onNodeWithContentDescription(string(R.string.video_download_pause_all)).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.video_download_pause_all)).performClick()
 
         assertTrue(VideoDownloadState.Event.PauseAllSelected in events)
     }
@@ -130,8 +142,8 @@ class VideoDownloadMobileScreenTest {
     fun pausedItemDoesNotOfferPauseAll() {
         setScreen(stateOf(item(VideoDownloadStatus.Paused)))
 
-        composeRule.onNodeWithContentDescription(string(R.string.video_download_pause_all)).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(string(R.string.video_download_resume_all)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(Res.string.video_download_pause_all)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(string(Res.string.video_download_resume_all)).assertIsDisplayed()
     }
 
     @Test
@@ -139,7 +151,7 @@ class VideoDownloadMobileScreenTest {
         val downloaded = item(VideoDownloadStatus.Downloaded)
         setScreen(stateOf(downloaded, pendingDeleteItem = downloaded))
 
-        composeRule.onNodeWithText(string(R.string.video_download_delete_confirm_title, "3")).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.video_download_delete_confirm_title, "3")).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_delete)).performClick()
 
         assertTrue(VideoDownloadState.Event.DeleteConfirmed in events)

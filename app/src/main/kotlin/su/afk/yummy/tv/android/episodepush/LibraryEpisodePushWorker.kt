@@ -2,11 +2,8 @@ package su.afk.yummy.tv.android.episodepush
 
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
@@ -27,10 +24,10 @@ import su.afk.yummy.tv.domain.home.usecase.SelectLibraryEpisodePushesUseCase
  * Учтённые серии запоминаются всегда, даже если пуш выключен или нет разрешения, иначе после
  * включения прилетел бы бэклог.
  */
-@HiltWorker
-class LibraryEpisodePushWorker @AssistedInject constructor(
-    @Assisted appContext: Context,
-    @Assisted params: WorkerParameters,
+
+class LibraryEpisodePushWorker(
+    appContext: Context,
+    params: WorkerParameters,
     private val settingsStore: SettingsStore,
     private val episodePushSettingsStore: EpisodePushSettingsStore,
     private val getRecentlyAiredSchedule: GetRecentlyAiredScheduleUseCase,

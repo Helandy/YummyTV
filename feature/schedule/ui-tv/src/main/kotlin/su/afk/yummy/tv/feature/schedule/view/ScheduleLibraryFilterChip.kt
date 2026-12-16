@@ -27,11 +27,11 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
-import su.afk.yummy.tv.feature.schedule.presentation.R
-
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_filter_in_library
 /**
  * ТВ-переключатель фильтра «В библиотеке» на экране расписания.
  *
@@ -96,7 +96,7 @@ internal fun ScheduleLibraryFilterChip(
                 modifier = Modifier.size(24.dp),
             )
             Text(
-                text = stringResource(R.string.schedule_filter_in_library),
+                text = stringResource(Res.string.schedule_filter_in_library),
                 style = MaterialTheme.typography.labelLarge,
                 color = chipColors.content,
                 maxLines = 1,

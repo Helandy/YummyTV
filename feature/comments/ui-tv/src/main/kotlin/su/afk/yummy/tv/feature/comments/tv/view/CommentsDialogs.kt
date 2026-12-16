@@ -11,7 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
@@ -20,7 +21,11 @@ import su.afk.yummy.tv.domain.comments.model.Comment
 import su.afk.yummy.tv.domain.comments.model.CommentAuthor
 import su.afk.yummy.tv.domain.comments.model.CommentReportReason
 import su.afk.yummy.tv.domain.comments.model.CommentVote
-import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_delete_message
+import su.afk.yummy.tv.feature.comments.resources.comments_delete_title
+import su.afk.yummy.tv.feature.comments.resources.comments_report_message
+import su.afk.yummy.tv.feature.comments.resources.comments_report_title
 import su.afk.yummy.tv.feature.comments.utils.labelRes
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
@@ -39,11 +44,11 @@ internal fun CommentsDialogs(
         LaunchedEffect(Unit) { confirmFocusRequester.requestFocus() }
         TvAlertDialog(
             onDismissRequest = { if (!isMutating) onDeleteDismissed() },
-            title = { Text(stringResource(R.string.comments_delete_title)) },
-            text = { Text(stringResource(R.string.comments_delete_message)) },
+            title = { Text(stringResource(Res.string.comments_delete_title)) },
+            text = { Text(stringResource(Res.string.comments_delete_message)) },
             buttons = {
                 TvDialogButton(onClick = onDeleteDismissed, enabled = !isMutating) {
-                    Text(stringResource(CoreR.string.common_cancel))
+                    Text(androidStringResource(CoreR.string.common_cancel))
                 }
                 TvDialogButton(
                     onClick = onDeleteConfirmed,
@@ -51,7 +56,7 @@ internal fun CommentsDialogs(
                     destructive = true,
                     modifier = Modifier.focusRequester(confirmFocusRequester),
                 ) {
-                    Text(stringResource(CoreR.string.common_delete))
+                    Text(androidStringResource(CoreR.string.common_delete))
                 }
             },
         )
@@ -61,10 +66,10 @@ internal fun CommentsDialogs(
         LaunchedEffect(Unit) { firstReasonFocusRequester.requestFocus() }
         TvAlertDialog(
             onDismissRequest = { if (!isMutating) onReportDismissed() },
-            title = { Text(stringResource(R.string.comments_report_title)) },
+            title = { Text(stringResource(Res.string.comments_report_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.comments_report_message))
+                    Text(stringResource(Res.string.comments_report_message))
                     CommentReportReason.entries.forEachIndexed { index, reason ->
                         TvDialogButton(
                             onClick = { onReportConfirmed(reason) },
@@ -82,7 +87,7 @@ internal fun CommentsDialogs(
             },
             buttons = {
                 TvDialogButton(onClick = onReportDismissed, enabled = !isMutating) {
-                    Text(stringResource(CoreR.string.common_cancel))
+                    Text(androidStringResource(CoreR.string.common_cancel))
                 }
             },
         )

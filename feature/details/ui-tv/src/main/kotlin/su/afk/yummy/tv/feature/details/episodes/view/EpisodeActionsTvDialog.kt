@@ -15,7 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.collections.immutable.persistentListOf
@@ -25,7 +26,12 @@ import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_mark_episode_watched
+import su.afk.yummy.tv.feature.details.resources.details_mark_episodes_up_to_watched
+import su.afk.yummy.tv.feature.details.resources.details_tv_unmark_episode_watched
+import su.afk.yummy.tv.feature.details.resources.details_unmark_episodes_up_to_watched
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /** Действия над серией по удержанию OK на карточке: пока это только отметка о просмотре. */
@@ -61,7 +67,7 @@ internal fun EpisodeActionsTvDialog(
             ) {
                 Text(
                     text = stringResource(
-                        R.string.details_episode_number,
+                        Res.string.details_episode_number,
                         action.episode,
                     ),
                     style = MaterialTheme.typography.headlineSmall,
@@ -69,29 +75,29 @@ internal fun EpisodeActionsTvDialog(
                 )
                 EpisodeActionsFlow {
                     TvRetryButton(
-                        text = stringResource(CoreR.string.common_cancel),
+                        text = androidStringResource(CoreR.string.common_cancel),
                         onClick = onDismiss,
                         modifier = Modifier.focusRequester(dismissFocusRequester),
                     )
                     TvRetryButton(
                         text = if (action.isWatched) {
-                            stringResource(R.string.details_tv_unmark_episode_watched)
+                            stringResource(Res.string.details_tv_unmark_episode_watched)
                         } else {
-                            stringResource(R.string.details_mark_episode_watched)
+                            stringResource(Res.string.details_mark_episode_watched)
                         },
                         onClick = onToggleWatched,
                     )
                     if (!action.isWatched && action.hasProgress) {
                         TvRetryButton(
-                            text = stringResource(R.string.details_tv_unmark_episode_watched),
+                            text = stringResource(Res.string.details_tv_unmark_episode_watched),
                             onClick = onClearWatched,
                         )
                     }
                     TvRetryButton(
                         text = if (action.isWatched) {
-                            stringResource(R.string.details_unmark_episodes_up_to_watched)
+                            stringResource(Res.string.details_unmark_episodes_up_to_watched)
                         } else {
-                            stringResource(R.string.details_mark_episodes_up_to_watched)
+                            stringResource(Res.string.details_mark_episodes_up_to_watched)
                         },
                         onClick = onToggleWatchedUpTo,
                     )

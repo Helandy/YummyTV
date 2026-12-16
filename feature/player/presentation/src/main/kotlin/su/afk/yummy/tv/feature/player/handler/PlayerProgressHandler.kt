@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.player.handler
 
-import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -19,7 +18,6 @@ import su.afk.yummy.tv.domain.player.usecase.SaveWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.SuppressContinueWatchingDisplayUseCase
 import su.afk.yummy.tv.feature.player.model.PlayerProgressSnapshot
 import su.afk.yummy.tv.feature.player.utils.withFullTimingIfWatched
-import javax.inject.Inject
 
 /**
  * Плановая отправка прогресса на сервер. Частые PUT не дают радиомодулю уснуть между загрузками
@@ -38,8 +36,8 @@ private const val WATCH_END_TOLERANCE_SECONDS = 10
  * `PlayerNavigationDelegate` — без общего скоупа у него был свой пустой экземпляр и последние
  * секунды перед выходом не уходили на сервер.
  */
-@ViewModelScoped
-internal class PlayerProgressHandler @Inject constructor(
+
+internal class PlayerProgressHandler(
     private val saveWatchProgress: SaveWatchProgressUseCase,
     private val saveContinueTargetUseCase: SaveContinueTargetUseCase,
     private val suppressContinueWatchingDisplayUseCase: SuppressContinueWatchingDisplayUseCase,

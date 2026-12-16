@@ -11,7 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +24,8 @@ import su.afk.yummy.tv.core.designsystem.focus.tvStateFocusTracking
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.schedule.presentation.R
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_empty
 import su.afk.yummy.tv.feature.schedule.view.ScheduleLoadingState
 import su.afk.yummy.tv.feature.schedule.view.ScheduleTimeline
 
@@ -101,7 +102,7 @@ fun ScheduleTvScreen(
             )
 
             !state.onlyInLibrary && state.tvSchedule.dayGroups.isEmpty() -> TvStateMessage(
-                title = stringResource(R.string.schedule_empty),
+                title = stringResource(Res.string.schedule_empty),
                 icon = Icons.Filled.DateRange,
             )
 

@@ -43,7 +43,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,7 +54,15 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_subscription_dubbing
+import su.afk.yummy.tv.feature.details.resources.details_subscription_episodes
+import su.afk.yummy.tv.feature.details.resources.details_subscription_player
+import su.afk.yummy.tv.feature.details.resources.details_subscription_subscribe
+import su.afk.yummy.tv.feature.details.resources.details_subscription_unsubscribe
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions_loading
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
 @Composable
@@ -127,14 +135,14 @@ internal fun SubscriptionsPickerOverlay(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.details_subscriptions),
+                        text = stringResource(Res.string.details_subscriptions),
                         style = MaterialTheme.typography.titleSmall,
                         color = Color.White.copy(alpha = 0.72f),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                     )
                     when {
-                        isLoading && subscriptions.isEmpty() -> SubscriptionMessage(stringResource(R.string.details_subscriptions_loading))
-                        subscriptions.isEmpty() -> SubscriptionMessage(stringResource(R.string.details_subscriptions_empty))
+                        isLoading && subscriptions.isEmpty() -> SubscriptionMessage(stringResource(Res.string.details_subscriptions_loading))
+                        subscriptions.isEmpty() -> SubscriptionMessage(stringResource(Res.string.details_subscriptions_empty))
                         else -> LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -212,7 +220,7 @@ private fun SubscriptionOptionItem(
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = stringResource(R.string.details_subscription_dubbing, option.dubbing.dubbingDisplayName()),
+                text = stringResource(Res.string.details_subscription_dubbing, option.dubbing.dubbingDisplayName()),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = textColor,
@@ -220,14 +228,14 @@ private fun SubscriptionOptionItem(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(R.string.details_subscription_player, option.player),
+                text = stringResource(Res.string.details_subscription_player, option.player),
                 style = MaterialTheme.typography.bodySmall,
                 color = textColor.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(R.string.details_subscription_episodes, option.episodesCount),
+                text = stringResource(Res.string.details_subscription_episodes, option.episodesCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = textColor.copy(alpha = 0.62f),
                 maxLines = 1,
@@ -235,8 +243,8 @@ private fun SubscriptionOptionItem(
         }
         Text(
             text = stringResource(
-                if (option.isSubscribed) R.string.details_subscription_unsubscribe
-                else R.string.details_subscription_subscribe,
+                if (option.isSubscribed) Res.string.details_subscription_unsubscribe
+                else Res.string.details_subscription_subscribe,
             ),
             style = MaterialTheme.typography.labelLarge,
             color = textColor,

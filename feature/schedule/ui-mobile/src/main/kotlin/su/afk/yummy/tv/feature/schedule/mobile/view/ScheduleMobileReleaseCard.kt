@@ -22,13 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.model.anime.posterUrls
-import su.afk.yummy.tv.feature.schedule.presentation.R
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_episode_aired
+import su.afk.yummy.tv.feature.schedule.resources.schedule_episode_future
 import su.afk.yummy.tv.feature.schedule.utils.remainingText
 import su.afk.yummy.tv.feature.schedule.utils.timeLabel
 import su.afk.yummy.tv.feature.schedule.model.ScheduleReleaseUi
@@ -97,10 +99,10 @@ internal fun ScheduleMobileReleaseCard(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = if (aired) {
-                    stringResource(R.string.schedule_episode_aired, release.episode)
+                    stringResource(Res.string.schedule_episode_aired, release.episode)
                 } else {
                     stringResource(
-                        R.string.schedule_episode_future,
+                        Res.string.schedule_episode_future,
                         release.episode,
                         releaseAt.remainingText(now, remainingLabels),
                     )

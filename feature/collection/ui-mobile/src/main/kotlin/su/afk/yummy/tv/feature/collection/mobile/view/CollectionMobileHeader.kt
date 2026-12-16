@@ -20,7 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -29,8 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import su.afk.yummy.tv.core.designsystem.utils.toBbAnnotatedString
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
-import su.afk.yummy.tv.feature.collection.presentation.R
-
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_edit
+import su.afk.yummy.tv.feature.collection.resources.collection_description_less
+import su.afk.yummy.tv.feature.collection.resources.collection_description_mobile_more
 private const val COLLAPSED_DESCRIPTION_LINES = 8
 
 @Composable
@@ -71,7 +75,7 @@ internal fun CollectionMobileHeader(
             if (isOverflowing || expanded) {
                 Text(
                     text = stringResource(
-                        if (expanded) R.string.collection_description_less else R.string.collection_description_mobile_more,
+                        if (expanded) Res.string.collection_description_less else Res.string.collection_description_mobile_more,
                     ),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
@@ -90,10 +94,10 @@ internal fun CollectionMobileHeader(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
                 Button(onClick = onEdit, enabled = !isMutationLoading) {
-                    Text(stringResource(su.afk.yummy.tv.feature.collection.presentation.R.string.collection_edit))
+                    Text(stringResource(Res.string.collection_edit))
                 }
                 OutlinedButton(onClick = onDelete, enabled = !isMutationLoading) {
-                    Text(stringResource(su.afk.yummy.tv.core.designsystem.R.string.common_delete))
+                    Text(androidStringResource(su.afk.yummy.tv.core.designsystem.R.string.common_delete))
                 }
             }
         }

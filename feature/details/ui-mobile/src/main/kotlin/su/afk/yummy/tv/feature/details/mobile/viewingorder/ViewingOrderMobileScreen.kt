@@ -12,7 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +26,9 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.details.mobile.viewingorder.view.ViewingOrderTimelineRow
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_mobile_title_universe
 import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderState
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
@@ -48,7 +50,7 @@ private fun ViewingOrderMobileScreenErrorPreview() = ScreenPreviewTheme {
     ViewingOrderMobileScreen(
         ViewingOrderState.State(
             isLoading = false,
-            error = UiText.Res(R.string.details_load_error)
+            error = UiText.ComposeRes(Res.string.details_load_error)
         ), emptyFlow()
     ) {}
 }
@@ -66,7 +68,7 @@ fun ViewingOrderMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.details_mobile_title_universe),
+                title = stringResource(Res.string.details_mobile_title_universe),
                 onBack = { onEvent(ViewingOrderState.Event.BackSelected) },
             )
         },

@@ -13,14 +13,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.domain.catalog.model.SearchGenre
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_genre_screen_title
+import su.afk.yummy.tv.feature.catalog.resources.search_filter_selected_count
 @Composable
 internal fun GenresSection(
     title: String,
@@ -88,20 +90,20 @@ internal fun GenrePickerScreen(
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = stringResource(R.string.search_filter_selected_count, selectedIds.size),
+                text = stringResource(Res.string.search_filter_selected_count, selectedIds.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         SelectableRow(
-            label = stringResource(CoreR.string.common_back),
+            label = androidStringResource(CoreR.string.common_back),
             selected = false,
             onClick = onBack,
             modifier = Modifier.focusRequester(backFocusRequester),
         )
     }
     GenresSection(
-        title = stringResource(R.string.search_filter_genre_screen_title),
+        title = stringResource(Res.string.search_filter_genre_screen_title),
         selectedIds = selectedIds,
         filterOptions = filterOptions,
         onGenreToggled = onGenreToggled,

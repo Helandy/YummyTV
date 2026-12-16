@@ -10,11 +10,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_registration_back_to_login
+import su.afk.yummy.tv.feature.account.resources.account_registration_success_hint
 @Composable
 internal fun RegistrationSuccessView(onBack: () -> Unit) {
     Column(
@@ -25,7 +26,7 @@ internal fun RegistrationSuccessView(onBack: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = stringResource(R.string.account_registration_success_hint),
+            text = stringResource(Res.string.account_registration_success_hint),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
@@ -33,7 +34,7 @@ internal fun RegistrationSuccessView(onBack: () -> Unit) {
             onClick = onBack,
             modifier = Modifier.padding(top = 24.dp),
         ) {
-            Text(stringResource(R.string.account_registration_back_to_login))
+            Text(stringResource(Res.string.account_registration_back_to_login))
         }
     }
 }

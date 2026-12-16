@@ -23,10 +23,9 @@ import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import java.net.URL
-import javax.inject.Inject
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
-internal class RutubeExtractor @Inject constructor(
+internal class RutubeExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,

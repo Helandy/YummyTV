@@ -6,11 +6,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class VarioqubFeatureToggleState @Inject constructor() : FeatureToggleUpdateObserver {
+internal class VarioqubFeatureToggleState() : FeatureToggleUpdateObserver {
 
     private val initialized = AtomicBoolean(false)
     private val activationId = AtomicLong(0L)

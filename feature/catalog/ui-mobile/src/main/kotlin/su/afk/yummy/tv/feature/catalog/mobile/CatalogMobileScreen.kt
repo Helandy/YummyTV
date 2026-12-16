@@ -33,7 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -74,7 +75,13 @@ import su.afk.yummy.tv.feature.catalog.mobile.view.CatalogMobileFilterButton
 import su.afk.yummy.tv.feature.catalog.mobile.view.CatalogMobileFilterPanel
 import su.afk.yummy.tv.feature.catalog.mobile.view.CatalogMobileSearchHistory
 import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
-import su.afk.yummy.tv.feature.catalog.presentation.R
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_empty
+import su.afk.yummy.tv.feature.catalog.resources.search_mobile_reset_filters
+import su.afk.yummy.tv.feature.catalog.resources.search_mobile_submit
+import su.afk.yummy.tv.feature.catalog.resources.search_mobile_submit_with_filters
+import su.afk.yummy.tv.feature.catalog.resources.search_placeholder
+import su.afk.yummy.tv.feature.catalog.resources.search_random_anime
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /** Предел ожидания конца pull-to-refresh: индикатор не должен зависнуть при потерянной смене состояния. */
@@ -143,7 +150,7 @@ fun CatalogMobileScreen(
         isScroll = false,
         floatingActionButtonEnd = {
             RandomAnimeFloatingButton(
-                description = stringResource(R.string.search_random_anime),
+                description = stringResource(Res.string.search_random_anime),
                 isLoading = state.isRandomAnimeLoading,
                 onClick = { onEvent(CatalogState.Event.RandomAnimeSelected) },
             )
@@ -178,7 +185,7 @@ fun CatalogMobileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(queryFocusRequester),
-                        placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                        placeholder = { Text(stringResource(Res.string.search_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = {
@@ -215,11 +222,11 @@ fun CatalogMobileScreen(
                         Text(
                             if (state.filters.activeCount > 0) {
                                 stringResource(
-                                    R.string.search_mobile_submit_with_filters,
+                                    Res.string.search_mobile_submit_with_filters,
                                     state.filters.activeCount,
                                 )
                             } else {
-                                stringResource(R.string.search_mobile_submit)
+                                stringResource(Res.string.search_mobile_submit)
                             },
                         )
                     }
@@ -259,9 +266,9 @@ fun CatalogMobileScreen(
                     item(span = { GridItemSpan(maxLineSpan) }, contentType = "empty_state") {
                         val hasFilters = state.filters.activeCount > 0
                         MobileMessage(
-                            title = stringResource(R.string.search_empty),
+                            title = stringResource(Res.string.search_empty),
                             icon = Icons.Filled.SearchOff,
-                            actionLabel = stringResource(R.string.search_mobile_reset_filters)
+                            actionLabel = stringResource(Res.string.search_mobile_reset_filters)
                                 .takeIf { hasFilters },
                             onAction = { onEvent(CatalogState.Event.ResetFilters) }.takeIf { hasFilters },
                             fillMaxSize = false,
@@ -273,7 +280,7 @@ fun CatalogMobileScreen(
                     item(span = { GridItemSpan(maxLineSpan) }, contentType = "refresh_error") {
                         MobileMessage(
                             title = initialError,
-                            actionLabel = stringResource(CoreR.string.common_retry),
+                            actionLabel = androidStringResource(CoreR.string.common_retry),
                             onAction = {
                                 onEvent(CatalogState.Event.RetrySelected)
                                 results.retry()

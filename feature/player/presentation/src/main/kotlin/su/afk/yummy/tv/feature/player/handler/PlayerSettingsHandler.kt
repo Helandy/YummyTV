@@ -10,11 +10,10 @@ import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.feature.player.model.PlayerResizeSettingsScope
-import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Coordinates player-specific settings flows and persistence for the active anime/player scope. */
-internal class PlayerSettingsHandler @Inject constructor(
+internal class PlayerSettingsHandler(
     private val settingsStore: PlayerSettingsStore,
 ) {
     val autoSkipOpeningsEndings: Flow<Boolean> = settingsStore.autoSkipOpeningsEndings

@@ -12,11 +12,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_discovery_empty
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_permission_required
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_search_again
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_searching
+import su.afk.yummy.tv.feature.account.resources.account_local_network_permission_open_settings
 /** Пустой список: либо ещё ищем, либо нет разрешения, либо ТВ так и не отозвался. */
 @Composable
 internal fun LocalAuthSearchStatus(
@@ -33,7 +37,7 @@ internal fun LocalAuthSearchStatus(
             ) {
                 YummyLoadingIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                 Text(
-                    text = stringResource(R.string.account_local_auth_mobile_searching),
+                    text = stringResource(Res.string.account_local_auth_mobile_searching),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -41,23 +45,23 @@ internal fun LocalAuthSearchStatus(
         } else {
             Text(
                 text = if (isPermissionDenied) {
-                    stringResource(R.string.account_local_auth_mobile_permission_required)
+                    stringResource(Res.string.account_local_auth_mobile_permission_required)
                 } else {
-                    stringResource(R.string.account_local_auth_discovery_empty)
+                    stringResource(Res.string.account_local_auth_discovery_empty)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.account_local_auth_mobile_search_again))
+            Text(stringResource(Res.string.account_local_auth_mobile_search_again))
         }
         // Системный диалог второй раз уже не покажут — единственный путь остаётся через настройки.
         if (isPermissionDenied) {
             Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(
-                        R.string.account_local_network_permission_open_settings,
+                        Res.string.account_local_network_permission_open_settings,
                     ),
                 )
             }

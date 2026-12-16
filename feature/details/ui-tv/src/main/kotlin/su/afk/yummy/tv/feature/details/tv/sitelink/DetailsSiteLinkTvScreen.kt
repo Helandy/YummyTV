@@ -12,12 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_site_link_error
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkState
 
 /** Лоадер на время разрешения ссылки сайта; затем экран заменяется деталями тайтла. */
@@ -36,7 +37,7 @@ fun DetailsSiteLinkTvScreen(
     ) {
         if (state.isFailed) {
             TvStateMessage(
-                title = stringResource(R.string.details_site_link_error),
+                title = stringResource(Res.string.details_site_link_error),
                 icon = Icons.Filled.Warning,
                 onRetry = { onEvent(DetailsSiteLinkState.Event.RetrySelected) },
                 retryFocusRequester = retryFocusRequester,

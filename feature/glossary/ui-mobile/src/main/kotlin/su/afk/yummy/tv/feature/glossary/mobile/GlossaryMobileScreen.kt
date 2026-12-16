@@ -14,11 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
@@ -27,15 +27,18 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.feature.glossary.GlossaryState
+import su.afk.yummy.tv.feature.glossary.mapper.toText
 import su.afk.yummy.tv.feature.glossary.mobile.view.GlossaryCategoryHeader
 import su.afk.yummy.tv.feature.glossary.mobile.view.GlossaryEntryCard
 import su.afk.yummy.tv.feature.glossary.mobile.view.GlossarySearchField
 import su.afk.yummy.tv.feature.glossary.mobile.view.GlossarySuggestButton
-import su.afk.yummy.tv.feature.glossary.presentation.R
+import su.afk.yummy.tv.feature.glossary.model.title
+import su.afk.yummy.tv.feature.glossary.resources.Res
+import su.afk.yummy.tv.feature.glossary.resources.glossary_empty
+import su.afk.yummy.tv.feature.glossary.resources.glossary_title
 import su.afk.yummy.tv.feature.glossary.utils.GLOSSARY_ENTRIES
 import su.afk.yummy.tv.feature.glossary.utils.filterByQuery
 import su.afk.yummy.tv.feature.glossary.utils.groupByCategory
-import su.afk.yummy.tv.feature.glossary.utils.toText
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
@@ -68,7 +71,7 @@ fun GlossaryMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.glossary_title),
+                title = stringResource(Res.string.glossary_title),
                 onBack = { onEvent(GlossaryState.Event.BackSelected) },
             )
         },
@@ -90,7 +93,7 @@ fun GlossaryMobileScreen(
             if (groups.isEmpty()) {
                 item(key = "empty") {
                     Text(
-                        text = stringResource(R.string.glossary_empty),
+                        text = stringResource(Res.string.glossary_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

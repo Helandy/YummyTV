@@ -17,13 +17,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_back_to_search
+import su.afk.yummy.tv.feature.details.resources.details_comments
 /**
  * Последняя строка ленты деталей: ссылка на комментарии и справа кнопка «Вернуться к поиску»,
  * чтобы из конца длинной ленты начать новый поиск, не возвращаясь назад по цепочке тайтлов.
@@ -42,7 +43,7 @@ internal fun DetailsCommentsRow(
     ) {
         // Собственные горизонтальные отступы ссылки дают и левый край, как у соседних строк, и зазор до кнопки.
         DetailsLinkRow(
-            label = stringResource(R.string.details_comments),
+            label = stringResource(Res.string.details_comments),
             icon = Icons.AutoMirrored.Filled.Comment,
             badge = commentsBadge,
             onClick = onCommentsClick,
@@ -65,7 +66,7 @@ internal fun DetailsCommentsRow(
                 modifier = Modifier.size(28.dp),
             )
             Text(
-                text = stringResource(R.string.details_back_to_search),
+                text = stringResource(Res.string.details_back_to_search),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,

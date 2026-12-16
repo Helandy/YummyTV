@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.home.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
@@ -19,13 +23,20 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.feature.home.HomeState
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncement
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_load_error
+import su.afk.yummy.tv.feature.home.resources.home_mobile_reviews
+import su.afk.yummy.tv.feature.home.resources.home_mobile_schedule
+import su.afk.yummy.tv.feature.home.resources.home_support_prompt_ok
+import su.afk.yummy.tv.feature.home.resources.home_support_prompt_title
 class HomeMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<HomeState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -66,8 +77,8 @@ class HomeMobileScreenTest {
     fun reviewsQuickActionSendsReviewsSelected() {
         setScreen(loaded())
 
-        scrollFeedToText(string(R.string.home_mobile_reviews))
-        composeRule.onNodeWithText(string(R.string.home_mobile_reviews)).performClick()
+        scrollFeedToText(string(Res.string.home_mobile_reviews))
+        composeRule.onNodeWithText(string(Res.string.home_mobile_reviews)).performClick()
 
         assertTrue(HomeState.Event.ReviewsSelected in events)
     }
@@ -76,17 +87,17 @@ class HomeMobileScreenTest {
     fun scheduleQuickActionSendsScheduleSelected() {
         setScreen(loaded())
 
-        scrollFeedToText(string(R.string.home_mobile_schedule))
-        composeRule.onNodeWithText(string(R.string.home_mobile_schedule)).performClick()
+        scrollFeedToText(string(Res.string.home_mobile_schedule))
+        composeRule.onNodeWithText(string(Res.string.home_mobile_schedule)).performClick()
 
         assertTrue(HomeState.Event.ScheduleSelected in events)
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(loaded { copy(error = UiText.Res(R.string.home_load_error)) })
+        setScreen(loaded { copy(error = UiText.ComposeRes(Res.string.home_load_error)) })
 
-        composeRule.onNodeWithText(string(R.string.home_load_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.home_load_error)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertTrue(HomeState.Event.RetrySelected in events)
@@ -110,8 +121,8 @@ class HomeMobileScreenTest {
     fun supportPromptIsShownAndDismissed() {
         setScreen(loaded { copy(supportPromptVisible = true) })
 
-        composeRule.onNodeWithText(string(R.string.home_support_prompt_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.home_support_prompt_ok)).performClick()
+        composeRule.onNodeWithText(string(Res.string.home_support_prompt_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.home_support_prompt_ok)).performClick()
 
         assertTrue(HomeState.Event.SupportPromptDismissed in events)
     }

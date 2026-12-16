@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
@@ -17,6 +16,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
     implementation(project(":core:navigation"))
@@ -30,7 +31,6 @@ dependencies {
     implementation(libs.bundles.compose.core)
     implementation(libs.bundles.navigation.serialization)
 
-    implementation(libs.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.material.icons.extended)

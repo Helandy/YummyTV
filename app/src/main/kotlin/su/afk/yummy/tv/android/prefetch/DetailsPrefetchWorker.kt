@@ -1,11 +1,8 @@
 package su.afk.yummy.tv.android.prefetch
 
 import android.content.Context
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
@@ -20,10 +17,10 @@ import su.afk.yummy.tv.domain.home.usecase.ObserveLibraryNewEpisodeAnimeIdsUseCa
  * резервной копии YummyTV, и деталка потом открывается без сети. Видео не подгружаются: ссылки должны быть свежими.
  * Сбой одного тайтла не прерывает остальные; воркер завершается успешно, повтор по расписанию.
  */
-@HiltWorker
-class DetailsPrefetchWorker @AssistedInject constructor(
-    @Assisted appContext: Context,
-    @Assisted params: WorkerParameters,
+
+class DetailsPrefetchWorker(
+    appContext: Context,
+    params: WorkerParameters,
     private val settingsStore: SettingsStore,
     private val observeContinueWatching: ObserveContinueWatchingUseCase,
     private val observeLibraryNewEpisodeAnimeIds: ObserveLibraryNewEpisodeAnimeIdsUseCase,

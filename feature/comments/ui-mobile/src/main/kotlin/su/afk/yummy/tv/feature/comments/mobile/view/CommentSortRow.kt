@@ -11,12 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSortDropdown
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.domain.comments.model.CommentSort
-import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_total
 import su.afk.yummy.tv.feature.comments.utils.dropdownLabelRes
 
 /** Порядок сортировок комментариев в выпадающем меню и страниц пейджера (Популярные/Новые/Старые). */
@@ -39,7 +40,7 @@ internal fun CommentSortRow(
     ) {
         if (totalCount != null && totalCount > 0) {
             Text(
-                text = stringResource(R.string.comments_total, totalCount.toCompactCount()).uppercase(),
+                text = stringResource(Res.string.comments_total, totalCount.toCompactCount()).uppercase(),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp),

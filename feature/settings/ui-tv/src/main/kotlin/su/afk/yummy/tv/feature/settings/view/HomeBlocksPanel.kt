@@ -13,14 +13,18 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.color
 import su.afk.yummy.tv.core.designsystem.components.icon
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.feature.settings.common.utils.label
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hidden
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_shown
+import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_reset
+import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_reset_hint
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 
 @Composable
@@ -36,8 +40,8 @@ internal fun HomeBlocksPanel(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         DetailsButtonOrderResetRow(
             onReset = onReset,
-            label = stringResource(R.string.settings_home_blocks_reset),
-            hint = stringResource(R.string.settings_home_blocks_reset_hint),
+            label = stringResource(Res.string.settings_home_blocks_reset),
+            hint = stringResource(Res.string.settings_home_blocks_reset_hint),
             modifier = Modifier
                 .then(
                     if (contentFocusRequester != null) {
@@ -68,9 +72,9 @@ internal fun HomeBlocksPanel(
                             icon = if (block.enabled) Icons.Filled.Check else Icons.Filled.Close,
                             contentDescription = stringResource(
                                 if (block.enabled) {
-                                    R.string.settings_home_block_shown
+                                    Res.string.settings_home_block_shown
                                 } else {
-                                    R.string.settings_home_block_hidden
+                                    Res.string.settings_home_block_hidden
                                 },
                             ),
                             enabled = true,

@@ -8,33 +8,36 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.GithubStarIcon
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.utils.system.openExternalUri
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_support_prompt_message
+import su.afk.yummy.tv.feature.home.resources.home_support_prompt_ok
+import su.afk.yummy.tv.feature.home.resources.home_support_prompt_title
+import su.afk.yummy.tv.feature.home.resources.home_support_prompt_url
 @Composable
 internal fun HomeSupportPromptDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val repositoryUrl = stringResource(R.string.home_support_prompt_url)
+    val repositoryUrl = stringResource(Res.string.home_support_prompt_url)
     MobileAlertDialog(
         onDismissRequest = onDismiss,
         icon = { GithubStarIcon(Modifier.size(56.dp)) },
         title = {
             Text(
-                text = stringResource(R.string.home_support_prompt_title),
+                text = stringResource(Res.string.home_support_prompt_title),
                 style = MaterialTheme.typography.titleMedium,
             )
         },
-        confirmText = stringResource(R.string.home_support_prompt_ok),
+        confirmText = stringResource(Res.string.home_support_prompt_ok),
         onConfirm = {
             context.openExternalUri(repositoryUrl)
             onDismiss()
         },
-        content = { Text(stringResource(R.string.home_support_prompt_message)) },
+        content = { Text(stringResource(Res.string.home_support_prompt_message)) },
     )
 }

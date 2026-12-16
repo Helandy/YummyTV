@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.view
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler_short
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -21,12 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 
 @Composable
 internal fun BloggerVideoHero(
@@ -61,7 +63,7 @@ internal fun BloggerVideoHero(
             ) {
                 Icon(
                     Icons.Filled.PlayArrow,
-                    contentDescription = stringResource(R.string.blogger_video_watch),
+                    contentDescription = stringResource(Res.string.blogger_video_watch),
                     modifier = Modifier
                         .padding(15.dp)
                         .size(34.dp),
@@ -75,7 +77,7 @@ internal fun BloggerVideoHero(
             ) {
                 HeroBadge(video.category.title, isError = false)
                 if (video.hasSpoiler) {
-                    HeroBadge(stringResource(R.string.blogger_video_spoiler_short), isError = true)
+                    HeroBadge(stringResource(Res.string.blogger_video_spoiler_short), isError = true)
                 }
             }
         }

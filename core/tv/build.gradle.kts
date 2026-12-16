@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -8,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     api(project(":core:tv:api"))
 
     implementation(project(":core:analytics"))
@@ -17,6 +17,4 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.tvprovider)
     implementation(libs.work.runtime.ktx)
-    implementation(libs.hilt.work)
-    add("ksp", libs.hilt.work.compiler)
 }

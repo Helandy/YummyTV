@@ -11,7 +11,6 @@ import su.afk.yummy.tv.source.mikai.data.utils.mikaiMoonId
 import su.afk.yummy.tv.source.mikai.data.utils.mikaiMoonSourceUrl
 import su.afk.yummy.tv.source.mikai.data.utils.mikaiSourceUrl
 import su.afk.yummy.tv.source.mikai.data.utils.mikaiVodId
-import javax.inject.Inject
 
 /**
  * Добавляет балансеры «Ashdi», «Fenix» и «Moon» от агрегатора Mikai (украинская озвучка и субтитры). Наличие тайтла приходит из общей ручки наличия на сервере YummyTV:
@@ -20,7 +19,7 @@ import javax.inject.Inject
  * остальные варианты пропускаются; озвучки-субтитры Fenix и Moon тоже: субтитры их плееров приложение не подключает, и серия играла бы
  * без текста. Ссылок на файлы здесь нет: поток берётся со страницы плеера при открытии.
  */
-internal class MikaiExtraVideoRepository @Inject constructor(
+internal class MikaiExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
     private val messages: MikaiMessages,
 ) : ExtraVideoRepository {

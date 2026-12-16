@@ -1,0 +1,111 @@
+package su.afk.yummy.desktop.network
+
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.request.get
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import okio.Path.Companion.toPath
+import org.koin.dsl.koinApplication
+import su.afk.yummy.desktop.settings.createDesktopSettings
+import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
+import su.afk.yummy.tv.core.preferences.auth.InMemoryDesktopSecretStore
+import su.afk.yummy.tv.core.preferences.settings.datastore.desktopPreferencesModule
+import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class DesktopYaniHttpClientTest {
+
+    @Test
+    fun attachesYaniHeadersRetriesGet503AndThrowsOn401() = runBlocking {
+        val dir = Files.createTempDirectory("yummy-http-test")
+        val settingsPath = dir.resolve("app_settings.preferences_pb").toAbsolutePath().toString().toPath()
+        val secretStore = InMemoryDesktopSecretStore()
+        val koinApp = koinApplication {
+            modules(desktopPreferencesModule(filePath = settingsPath, secretStore = secretStore))
+        }
+        val scope = CoroutineScope(SupervisorJob())
+        try {
+            val accountStore = koinApp.koin.get<YaniAccountSettingsStore>()
+            val authPrefs = koinApp.koin.get<YaniAuthPreferences>()
+            val clientSettings = createDesktopSettings(
+                dataStore = koinApp.koin.get(),
+                appearanceStore = koinApp.koin.get(),
+                yaniAccountStore = accountStore,
+                secretStore = secretStore,
+                env = { null },
+            )
+            authPrefs.setRefreshToken("secret-refresh")
+            clientSettings.update {
+                copy(
+                    language = YaniContentLanguage.UKRAINIAN.apiCode,
+                    applicationToken = "app-token-123",
+                )
+            }
+
+            var capturedAuth: String? = null
+            var capturedApp: String? = null
+            var capturedLang: String? = null
+            val attempts = AtomicInteger(0)
+
+            val engine = MockEngine { request ->
+                if (request.url.encodedPath == "/unauthorized") {
+                    return@MockEngine respond(
+                        content = """{"error":"unauthorized"}""",
+                        status = HttpStatusCode.Unauthorized,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+                if (attempts.incrementAndGet() == 1) {
+                    return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
+                }
+                capturedAuth = request.headers[HttpHeaders.Authorization]
+                capturedApp = request.headers["X-Application"]
+                capturedLang = request.headers["Lang"]
+                respond(
+                    content = """{"response":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+
+            val client = buildDesktopYaniHttpClient(
+                settingsStore = accountStore,
+                yaniAuthPreferences = authPrefs,
+                clientSettings = clientSettings,
+                scope = scope,
+                engine = engine,
+            )
+            // Дожидаемся начальной подписки кеша заголовков.
+            delay(50)
+
+            val okResponse = client.get("https://api.yani.tv/anime")
+            assertEquals(HttpStatusCode.OK, okResponse.status)
+            assertEquals(2, attempts.get())
+            assertEquals("Bearer secret-refresh", capturedAuth)
+            assertEquals("app-token-123", capturedApp)
+            assertEquals(YaniContentLanguage.UKRAINIAN.apiCode, capturedLang)
+
+            assertFailsWith<ResponseException> {
+                client.get("https://api.yani.tv/unauthorized")
+            }
+            client.close()
+        } finally {
+            scope.cancel()
+            koinApp.close()
+            dir.toFile().deleteRecursively()
+        }
+    }
+}

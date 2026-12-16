@@ -10,13 +10,12 @@ import su.afk.yummy.tv.source.anilibria.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaTarget
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «AniLibria» с родными потоками релизов (озвучка и новый дубляж). Показывается только внутри озвучки AniLibria,
  * которая уже есть у Yani ([requiresMatchingDubbing]). Ссылок на файлы здесь нет.
  */
-internal class AniLibriaExtraVideoRepository @Inject constructor(
+internal class AniLibriaExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

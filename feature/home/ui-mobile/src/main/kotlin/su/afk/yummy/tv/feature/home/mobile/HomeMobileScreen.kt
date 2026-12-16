@@ -31,7 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -74,7 +75,16 @@ import su.afk.yummy.tv.feature.home.mobile.view.HomeMobileSkeleton
 import su.afk.yummy.tv.feature.home.mobile.view.HomeQuickActionsSection
 import su.afk.yummy.tv.feature.home.mobile.view.HomeRecommendationActionsSheet
 import su.afk.yummy.tv.feature.home.mobile.view.HomeSupportPromptDialog
-import su.afk.yummy.tv.feature.home.presentation.R
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_error_status_hint
+import su.afk.yummy.tv.feature.home.resources.home_error_status_url
+import su.afk.yummy.tv.feature.home.resources.home_load_error
+import su.afk.yummy.tv.feature.home.resources.home_mobile_all
+import su.afk.yummy.tv.feature.home.resources.home_mobile_more
+import su.afk.yummy.tv.feature.home.resources.home_mobile_recommendation_undo
+import su.afk.yummy.tv.feature.home.resources.home_mobile_reviews
+import su.afk.yummy.tv.feature.home.resources.home_mobile_schedule
+import su.afk.yummy.tv.feature.home.resources.home_season_title
 import su.afk.yummy.tv.feature.home.utils.hasInitialContent
 import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
 import su.afk.yummy.tv.feature.home.utils.toSectionType
@@ -104,7 +114,7 @@ private fun HomeMobileScreenErrorPreview() = ScreenPreviewTheme {
         HomeState.State(
             isLoading = false,
             isContinueWatchingLoaded = true,
-            error = UiText.Res(R.string.home_load_error),
+            error = UiText.ComposeRes(Res.string.home_load_error),
         ),
         emptyFlow(),
     ) {}
@@ -120,7 +130,7 @@ fun HomeMobileScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarScope = rememberCoroutineScope()
-    val undoLabel = stringResource(R.string.home_mobile_recommendation_undo)
+    val undoLabel = stringResource(Res.string.home_mobile_recommendation_undo)
     var recommendationActionItem by remember { mutableStateOf<HomeFeedItem?>(null) }
     var continueWatchingActionEntry by remember { mutableStateOf<HomeContinueWatchingItem?>(null) }
 
@@ -192,15 +202,15 @@ fun HomeMobileScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         MobileMessage(
                             title = message,
-                            actionLabel = stringResource(CoreR.string.common_retry),
+                            actionLabel = androidStringResource(CoreR.string.common_retry),
                             onAction = retry,
                             fillMaxSize = false,
                         )
-                        val statusUrl = stringResource(R.string.home_error_status_url)
+                        val statusUrl = stringResource(Res.string.home_error_status_url)
                         TextButton(onClick = { context.openExternalUri(statusUrl) }) {
                             Text(
                                 text = stringResource(
-                                    R.string.home_error_status_hint,
+                                    Res.string.home_error_status_hint,
                                     statusUrl,
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
@@ -255,7 +265,7 @@ fun HomeMobileScreen(
                                     item(key = "hero") {
                                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                             MobileSectionHeader(
-                                                title = stringResource(R.string.home_season_title),
+                                                title = stringResource(Res.string.home_season_title),
                                                 modifier = Modifier.padding(horizontal = 16.dp),
                                             )
                                             HomeHeroCarousel(
@@ -285,9 +295,9 @@ fun HomeMobileScreen(
                             HomeBlockKind.QUICK_ACTIONS -> {
                                 item(key = "quick_actions") {
                                     HomeQuickActionsSection(
-                                        title = stringResource(R.string.home_mobile_more),
-                                        scheduleTitle = stringResource(R.string.home_mobile_schedule),
-                                        reviewsTitle = stringResource(R.string.home_mobile_reviews),
+                                        title = stringResource(Res.string.home_mobile_more),
+                                        scheduleTitle = stringResource(Res.string.home_mobile_schedule),
+                                        reviewsTitle = stringResource(Res.string.home_mobile_reviews),
                                         onScheduleClick = { onEvent(HomeState.Event.ScheduleSelected) },
                                         onReviewsClick = { onEvent(HomeState.Event.ReviewsSelected) },
                                         modifier = Modifier.mobileContentMaxWidth(),
@@ -309,7 +319,7 @@ fun HomeMobileScreen(
                                             section = section,
                                             onItemSelected = onItemSelected,
                                             actionLabel = if (hasCatalog) {
-                                                stringResource(R.string.home_mobile_all)
+                                                stringResource(Res.string.home_mobile_all)
                                             } else {
                                                 null
                                             },

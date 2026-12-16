@@ -19,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -28,8 +28,10 @@ import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.domain.account.model.AnimeRatingSummary
 import su.afk.yummy.tv.feature.details.utils.weightedAverage
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_full_rating_votes
+import su.afk.yummy.tv.feature.details.resources.details_mobile_rating_not_set
+import su.afk.yummy.tv.feature.details.resources.details_your_rating
 @Composable
 internal fun MobileRatingOverview(
     ratingSummary: AnimeRatingSummary,
@@ -72,7 +74,7 @@ internal fun MobileRatingOverview(
                     }
                     Text(
                         text = stringResource(
-                            R.string.details_full_rating_votes,
+                            Res.string.details_full_rating_votes,
                             total.toGroupedCount(),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
@@ -82,12 +84,12 @@ internal fun MobileRatingOverview(
                 if (selectedUserRating != null) {
                     UserRatingLabeledChip(
                         rating = selectedUserRating,
-                        label = stringResource(R.string.details_your_rating, "").trim(),
+                        label = stringResource(Res.string.details_your_rating, "").trim(),
                         modifier = Modifier.padding(start = 12.dp),
                     )
                 } else {
                     Text(
-                        text = stringResource(R.string.details_mobile_rating_not_set),
+                        text = stringResource(Res.string.details_mobile_rating_not_set),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,

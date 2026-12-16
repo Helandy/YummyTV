@@ -30,7 +30,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,7 +42,16 @@ import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.feature.details.full.model.FullDetailsFocusOrder
 import su.afk.yummy.tv.feature.details.full.model.LocalFullDetailsFocusOrder
 import su.afk.yummy.tv.feature.details.full.utils.formatEpochSeconds
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_full_age_rating
+import su.afk.yummy.tv.feature.details.resources.details_full_episodes_progress
+import su.afk.yummy.tv.feature.details.resources.details_full_genres
+import su.afk.yummy.tv.feature.details.resources.details_full_next_episode
+import su.afk.yummy.tv.feature.details.resources.details_full_status
+import su.afk.yummy.tv.feature.details.resources.details_full_type
+import su.afk.yummy.tv.feature.details.resources.details_full_year
+import su.afk.yummy.tv.feature.details.resources.details_relation_director
+import su.afk.yummy.tv.feature.details.resources.details_relation_studio
 import su.afk.yummy.tv.feature.details.utils.formatAiredProgress
 
 private const val GenreChipPrefix = "genre:"
@@ -217,7 +226,7 @@ internal fun FullDetailsBody(
                         listState = listState,
                         focusable = false
                     ) {
-                        FullDetailsRow(label = stringResource(R.string.details_full_genres)) {
+                        FullDetailsRow(label = stringResource(Res.string.details_full_genres)) {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -247,7 +256,7 @@ internal fun FullDetailsBody(
                 val rowIndex3 = nextIndex()
                 item {
                     FocusableDetailsItem(index = rowIndex3, listState = listState) {
-                        FullDetailsTextRow(stringResource(R.string.details_full_type), value)
+                        FullDetailsTextRow(stringResource(Res.string.details_full_type), value)
                     }
                 }
             }
@@ -255,7 +264,7 @@ internal fun FullDetailsBody(
                 val rowIndex4 = nextIndex()
                 item {
                     FocusableDetailsItem(index = rowIndex4, listState = listState) {
-                        FullDetailsTextRow(stringResource(R.string.details_full_age_rating), value)
+                        FullDetailsTextRow(stringResource(Res.string.details_full_age_rating), value)
                     }
                 }
             }
@@ -263,7 +272,7 @@ internal fun FullDetailsBody(
                 val rowIndex5 = nextIndex()
                 item {
                     FocusableDetailsItem(index = rowIndex5, listState = listState) {
-                        FullDetailsTextRow(stringResource(R.string.details_full_status), value)
+                        FullDetailsTextRow(stringResource(Res.string.details_full_status), value)
                     }
                 }
             }
@@ -271,7 +280,7 @@ internal fun FullDetailsBody(
                 val rowIndex6 = nextIndex()
                 item {
                     FocusableDetailsItem(index = rowIndex6, listState = listState) {
-                        FullDetailsTextRow(stringResource(R.string.details_full_year), value.toString())
+                        FullDetailsTextRow(stringResource(Res.string.details_full_year), value.toString())
                     }
                 }
             }
@@ -283,7 +292,7 @@ internal fun FullDetailsBody(
                         listState = listState,
                         focusable = false
                     ) {
-                        FullDetailsRow(label = stringResource(R.string.details_relation_studio)) {
+                        FullDetailsRow(label = stringResource(Res.string.details_relation_studio)) {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -316,7 +325,7 @@ internal fun FullDetailsBody(
                         listState = listState,
                         focusable = false
                     ) {
-                        FullDetailsRow(label = stringResource(R.string.details_relation_director)) {
+                        FullDetailsRow(label = stringResource(Res.string.details_relation_director)) {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -345,7 +354,7 @@ internal fun FullDetailsBody(
                 val rowIndex9 = nextIndex()
                 item {
                     FocusableDetailsItem(index = rowIndex9, listState = listState) {
-                        FullDetailsTextRow(stringResource(R.string.details_full_episodes_progress), it)
+                        FullDetailsTextRow(stringResource(Res.string.details_full_episodes_progress), it)
                     }
                 }
             }
@@ -354,7 +363,7 @@ internal fun FullDetailsBody(
                 item {
                     FocusableDetailsItem(index = rowIndex10, listState = listState) {
                         FullDetailsTextRow(
-                            stringResource(R.string.details_full_next_episode),
+                            stringResource(Res.string.details_full_next_episode),
                             it.formatEpochSeconds()
                         )
                     }

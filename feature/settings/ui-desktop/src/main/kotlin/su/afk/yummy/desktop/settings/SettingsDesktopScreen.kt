@@ -1,0 +1,252 @@
+package su.afk.yummy.desktop.settings
+
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.desktop.designsystem.BaseDesktopScreen
+import su.afk.yummy.desktop.designsystem.DesktopFileDialog
+import su.afk.yummy.desktop.resources.settings_app
+import su.afk.yummy.desktop.resources.settings_base
+import su.afk.yummy.desktop.resources.settings_browse
+import su.afk.yummy.desktop.resources.settings_card_size
+import su.afk.yummy.desktop.resources.settings_downloads
+import su.afk.yummy.desktop.resources.settings_header
+import su.afk.yummy.desktop.resources.settings_hint
+import su.afk.yummy.desktop.resources.settings_invalid
+import su.afk.yummy.desktop.resources.settings_key
+import su.afk.yummy.desktop.resources.settings_language
+import su.afk.yummy.desktop.resources.settings_mirror
+import su.afk.yummy.desktop.resources.settings_quality
+import su.afk.yummy.desktop.resources.settings_save
+import su.afk.yummy.desktop.resources.settings_success
+import su.afk.yummy.desktop.resources.settings_theme
+import su.afk.yummy.desktop.resources.settings_title
+import su.afk.yummy.desktop.settings.utils.languageLabelRes
+import su.afk.yummy.desktop.settings.utils.qualityLabelRes
+import su.afk.yummy.desktop.settings.utils.themeLabelRes
+import su.afk.yummy.desktop.settings.view.Choice
+import su.afk.yummy.desktop.settings.view.Field
+import su.afk.yummy.desktop.settings.view.SettingsCard
+import su.afk.yummy.settings.domain.model.ClientOptions
+import su.afk.yummy.settings.presentation.ClientSettingsEffect
+import su.afk.yummy.settings.presentation.ClientSettingsEvent
+import su.afk.yummy.settings.presentation.ClientSettingsState
+import su.afk.yummy.tv.core.designsystem.resources.palette_title
+import su.afk.yummy.tv.core.designsystem.theme.accentColor
+import su.afk.yummy.tv.core.designsystem.theme.displayNameRes
+import kotlin.math.roundToInt
+import su.afk.yummy.desktop.resources.Res as DesktopRes
+import su.afk.yummy.tv.core.designsystem.resources.Res as ThemeRes
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsDesktopScreen(
+    state: ClientSettingsState,
+    effect: Flow<ClientSettingsEffect>,
+    onEvent: (ClientSettingsEvent) -> Unit,
+) {
+    val draft = state.draft
+    val scrollState = rememberScrollState()
+    val darkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    LaunchedEffect(effect) {
+        effect.collect { action ->
+            when (action) {
+                is ClientSettingsEffect.PickDownloadFolder -> {
+                    DesktopFileDialog.pickDirectory(action.initialPath)?.let { path ->
+                        onEvent(ClientSettingsEvent.DownloadFolderChanged(path))
+                    }
+                }
+            }
+        }
+    }
+
+    BaseDesktopScreen(
+        topBar = {
+            Text(
+                text = stringResource(DesktopRes.string.settings_title),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 760.dp)
+                    .verticalScroll(scrollState)
+                    .padding(end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                SettingsCard(title = stringResource(DesktopRes.string.settings_theme)) {
+                    Choice(
+                        items = ClientOptions.themes,
+                        selected = draft.theme,
+                        labelOf = ::themeLabelRes,
+                        choose = { onEvent(ClientSettingsEvent.ThemeChanged(it)) },
+                    )
+                    Text(
+                        text = stringResource(ThemeRes.string.palette_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        ClientOptions.palettes.forEach { palette ->
+                            FilterChip(
+                                selected = draft.palette == palette,
+                                onClick = { onEvent(ClientSettingsEvent.PaletteChanged(palette)) },
+                                label = { Text(stringResource(palette.displayNameRes())) },
+                                leadingIcon = {
+                                    Box(
+                                        Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(palette.accentColor(darkSurface)),
+                                    )
+                                },
+                                modifier = Modifier.testTag("settings_palette_${palette.name}"),
+                            )
+                        }
+                    }
+                }
+
+                SettingsCard(title = stringResource(DesktopRes.string.settings_quality)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(DesktopRes.string.settings_card_size), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = "${draft.cardSize} dp",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Slider(
+                        value = draft.cardSize.toFloat(),
+                        onValueChange = { onEvent(ClientSettingsEvent.CardSizeChanged(it.roundToInt())) },
+                        modifier = Modifier.testTag("settingsCardSize"),
+                        valueRange = 116f..280f,
+                    )
+                    Choice(
+                        items = ClientOptions.qualities,
+                        selected = draft.posterSize,
+                        labelOf = ::qualityLabelRes,
+                        choose = { onEvent(ClientSettingsEvent.PosterSizeChanged(it)) },
+                    )
+                    Text(
+                        text = stringResource(DesktopRes.string.settings_language),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Choice(
+                        items = ClientOptions.languages,
+                        selected = draft.language,
+                        labelOf = ::languageLabelRes,
+                        choose = { onEvent(ClientSettingsEvent.LanguageChanged(it)) },
+                    )
+                }
+
+                SettingsCard(title = stringResource(DesktopRes.string.settings_downloads)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = draft.downloadFolder,
+                            onValueChange = { onEvent(ClientSettingsEvent.DownloadFolderChanged(it)) },
+                            modifier = Modifier.weight(1f).testTag("settings_downloads"),
+                            singleLine = true,
+                            label = { Text(stringResource(DesktopRes.string.settings_downloads)) },
+                        )
+                        OutlinedButton(
+                            onClick = { onEvent(ClientSettingsEvent.BrowseDownloadFolderClicked) },
+                            modifier = Modifier.testTag("settingsBrowse"),
+                        ) {
+                            Text(stringResource(DesktopRes.string.settings_browse))
+                        }
+                    }
+                }
+
+                SettingsCard(title = stringResource(DesktopRes.string.settings_mirror)) {
+                    Text(
+                        text = stringResource(DesktopRes.string.settings_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Field("base", DesktopRes.string.settings_base, draft.mirrorBaseUrl) {
+                        onEvent(ClientSettingsEvent.MirrorBaseUrlChanged(it))
+                    }
+                    Field("header", DesktopRes.string.settings_header, draft.mirrorHeaderName) {
+                        onEvent(ClientSettingsEvent.MirrorHeaderNameChanged(it))
+                    }
+                    Field("key", DesktopRes.string.settings_key, draft.mirrorToken, true) {
+                        onEvent(ClientSettingsEvent.MirrorTokenChanged(it))
+                    }
+                    Field("app", DesktopRes.string.settings_app, draft.applicationToken, true) {
+                        onEvent(ClientSettingsEvent.ApplicationTokenChanged(it))
+                    }
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Button({ onEvent(ClientSettingsEvent.SaveClicked) }, Modifier.testTag("settingsSave")) {
+                        Text(stringResource(DesktopRes.string.settings_save))
+                    }
+                    state.result?.let { result ->
+                        val isInvalid = result == ClientSettingsState.Result.Invalid
+                        Text(
+                            text = stringResource(if (isInvalid) DesktopRes.string.settings_invalid else DesktopRes.string.settings_success),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+            VerticalScrollbar(
+                adapter = rememberScrollbarAdapter(scrollState),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+            )
+        }
+    }
+}

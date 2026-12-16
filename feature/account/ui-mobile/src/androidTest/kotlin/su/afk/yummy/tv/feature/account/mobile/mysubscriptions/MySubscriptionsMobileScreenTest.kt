@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.mobile.mysubscriptions
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -16,7 +20,10 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.account.model.VideoSubscription
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_error_logout_failed
+import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
+import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_empty
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class MySubscriptionsMobileScreenTest {
@@ -34,6 +41,9 @@ class MySubscriptionsMobileScreenTest {
         poster = null,
         title = "Тестовое аниме",
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -62,8 +72,8 @@ class MySubscriptionsMobileScreenTest {
     fun emptyListShowsMessage() {
         setScreen(MySubscriptionsState.State(isLoading = false))
 
-        composeRule.onNodeWithText(string(R.string.account_my_subscriptions)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.account_my_subscriptions_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_my_subscriptions)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_my_subscriptions_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -79,7 +89,7 @@ class MySubscriptionsMobileScreenTest {
     fun errorShowsMessageAndRetrySendsRetrySelected() {
         setScreen(MySubscriptionsState.State(isLoading = false, error = AccountUiError.LOGOUT_FAILED))
 
-        composeRule.onNodeWithText(string(R.string.account_error_logout_failed)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_error_logout_failed)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertTrue(MySubscriptionsState.Event.RetrySelected in events)

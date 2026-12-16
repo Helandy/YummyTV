@@ -6,13 +6,11 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import java.io.IOException
-import javax.inject.Inject
 
 /** Эмбед AniBoom (поток серии). Наличие тайтла приходит из общей ручки наличия, см. `:source:availability`. */
-internal class AniboomApi @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class AniboomApi(
+    private val client: HttpClient,
 ) {
     /** HTML страницы эмбеда; `null` при 404: серии или озвучки там нет. */
     suspend fun getEmbed(url: String, referer: String): String? {

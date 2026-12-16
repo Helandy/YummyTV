@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.mobile.localauth
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -20,7 +24,14 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.account.model.DiscoveredDevice
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_discovery_empty
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_enter_pin
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_invalid_pin
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_search_again
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_searching
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_transferred_title
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_transfer_button
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class LocalAuthMobileScreenTest {
@@ -30,6 +41,9 @@ class LocalAuthMobileScreenTest {
     private val events = mutableListOf<LocalAuthState.Event>()
 
     private val device = DiscoveredDevice(id = "tv-1", name = "Гостиная ТВ", host = "192.168.1.20", port = 8080)
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -64,14 +78,14 @@ class LocalAuthMobileScreenTest {
     fun searchingShowsProgressText() {
         setScreen(LocalAuthState.State(isSearching = true))
 
-        composeRule.onNodeWithText(string(R.string.account_local_auth_mobile_searching)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_local_auth_mobile_searching)).assertIsDisplayed()
     }
 
     @Test
     fun emptyDiscoveryShowsHint() {
         setScreen(LocalAuthState.State(isSearching = false))
 
-        composeRule.onNodeWithText(string(R.string.account_local_auth_discovery_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_local_auth_discovery_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -88,7 +102,7 @@ class LocalAuthMobileScreenTest {
     fun selectedDeviceAsksForCode() {
         setScreen(withDevice())
 
-        composeRule.onNodeWithText(string(R.string.account_local_auth_enter_pin)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_local_auth_enter_pin)).assertIsDisplayed()
     }
 
     @Test
@@ -105,7 +119,7 @@ class LocalAuthMobileScreenTest {
         setScreen(withDevice { copy(pin = "123") })
 
         composeRule
-            .onNode(hasText(string(R.string.account_local_auth_transfer_button)) and hasClickAction())
+            .onNode(hasText(string(Res.string.account_local_auth_transfer_button)) and hasClickAction())
             .assertIsNotEnabled()
     }
 
@@ -114,7 +128,7 @@ class LocalAuthMobileScreenTest {
         setScreen(withDevice { copy(pin = "A".repeat(LocalAuthState.PIN_LENGTH)) })
 
         val button = composeRule
-            .onNode(hasText(string(R.string.account_local_auth_transfer_button)) and hasClickAction())
+            .onNode(hasText(string(Res.string.account_local_auth_transfer_button)) and hasClickAction())
         button.assertIsEnabled()
         button.performClick()
 
@@ -125,14 +139,14 @@ class LocalAuthMobileScreenTest {
     fun errorMessageIsShown() {
         setScreen(withDevice { copy(error = AccountUiError.LOCAL_AUTH_INVALID_PIN) })
 
-        composeRule.onNodeWithText(string(R.string.account_local_auth_error_invalid_pin)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_local_auth_error_invalid_pin)).assertIsDisplayed()
     }
 
     @Test
     fun transferredShowsResultAndDoneSendsBackSelected() {
         setScreen(LocalAuthState.State(isTransferred = true))
 
-        composeRule.onNodeWithText(string(R.string.account_local_auth_mobile_transferred_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_local_auth_mobile_transferred_title)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_done)).performClick()
 
         assertTrue(LocalAuthState.Event.BackSelected in events)
@@ -143,7 +157,7 @@ class LocalAuthMobileScreenTest {
         setScreen()
 
         composeRule
-            .onNode(hasText(string(R.string.account_local_auth_mobile_search_again)) and hasClickAction())
+            .onNode(hasText(string(Res.string.account_local_auth_mobile_search_again)) and hasClickAction())
             .performClick()
 
         assertTrue(LocalAuthState.Event.RetrySearchSelected in events)

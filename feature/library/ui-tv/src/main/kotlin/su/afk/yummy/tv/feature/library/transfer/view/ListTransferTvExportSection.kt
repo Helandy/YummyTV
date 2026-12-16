@@ -23,7 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -31,7 +31,16 @@ import su.afk.yummy.tv.core.designsystem.focus.TvFocusedGridBringIntoViewSpec
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat
 import su.afk.yummy.tv.feature.library.model.ListTransferExportSummaryUi
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_description
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_done_title
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_format_label
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_save
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_saved_path
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_skipped_favorites
+import su.afk.yummy.tv.feature.library.resources.library_transfer_export_skipped_no_id
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exporting
+import su.afk.yummy.tv.feature.library.resources.library_transfer_section_export
 import su.afk.yummy.tv.feature.library.transfer.ListTransferState
 import su.afk.yummy.tv.feature.library.utils.hint
 import su.afk.yummy.tv.feature.library.utils.label
@@ -64,7 +73,7 @@ internal fun ListTransferTvExportSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = stringResource(R.string.library_transfer_section_export),
+            text = stringResource(Res.string.library_transfer_section_export),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = colors.onBackground,
@@ -83,7 +92,7 @@ internal fun ListTransferTvExportSection(
             ) {
                 item(key = "export_description") {
                     Text(
-                        text = stringResource(R.string.library_transfer_export_description),
+                        text = stringResource(Res.string.library_transfer_export_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -91,7 +100,7 @@ internal fun ListTransferTvExportSection(
 
                 item(key = "export_format_label") {
                     Text(
-                        text = stringResource(R.string.library_transfer_export_format_label),
+                        text = stringResource(Res.string.library_transfer_export_format_label),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.primary,
@@ -135,7 +144,7 @@ internal fun ListTransferTvExportSection(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         ListTransferTvButton(
-                            label = stringResource(R.string.library_transfer_export_save),
+                            label = stringResource(Res.string.library_transfer_export_save),
                             icon = Icons.Outlined.SaveAlt,
                             enabled = !state.isBusy,
                             primary = true,
@@ -144,7 +153,7 @@ internal fun ListTransferTvExportSection(
                         )
                         if (state.isExporting) {
                             ListTransferTvStatusRow(
-                                text = stringResource(R.string.library_transfer_exporting),
+                                text = stringResource(Res.string.library_transfer_exporting),
                             )
                         }
                     }
@@ -173,7 +182,7 @@ private fun TvExportResultBlock(
     ListTransferTvResultCard(modifier = modifier) {
         Text(
             text = stringResource(
-                R.string.library_transfer_export_done_title,
+                Res.string.library_transfer_export_done_title,
                 summary.exportedCount,
             ),
             style = MaterialTheme.typography.titleSmall,
@@ -181,7 +190,7 @@ private fun TvExportResultBlock(
         )
         summary.savedPath?.let { path ->
             Text(
-                text = stringResource(R.string.library_transfer_export_saved_path, path),
+                text = stringResource(Res.string.library_transfer_export_saved_path, path),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -189,7 +198,7 @@ private fun TvExportResultBlock(
         if (summary.skippedWithoutExternalIdCount > 0) {
             Text(
                 text = stringResource(
-                    R.string.library_transfer_export_skipped_no_id,
+                    Res.string.library_transfer_export_skipped_no_id,
                     summary.skippedWithoutExternalIdCount,
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -199,7 +208,7 @@ private fun TvExportResultBlock(
         if (summary.skippedFavoriteOnlyCount > 0) {
             Text(
                 text = stringResource(
-                    R.string.library_transfer_export_skipped_favorites,
+                    Res.string.library_transfer_export_skipped_favorites,
                     summary.skippedFavoriteOnlyCount,
                 ),
                 style = MaterialTheme.typography.bodySmall,

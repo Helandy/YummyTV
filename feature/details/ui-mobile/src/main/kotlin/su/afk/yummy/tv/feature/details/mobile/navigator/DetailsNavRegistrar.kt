@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.details.mobile.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -36,6 +36,7 @@ import su.afk.yummy.tv.feature.details.navigator.DetailsTrailersDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsViewingOrderDestination
 import su.afk.yummy.tv.feature.details.rating.RatingViewModel
 import su.afk.yummy.tv.feature.details.relation.RelationViewModel
+import su.afk.yummy.tv.feature.details.relation.RelationViewModelFactory
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
@@ -45,13 +46,12 @@ import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
 import su.afk.yummy.tv.feature.details.mobile.sitelink.DetailsSiteLinkMobileScreen
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkViewModel
-import javax.inject.Inject
 
-class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
+class DetailsNavRegistrar() : IMobileDetailsEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<DetailsSiteLinkDestination> { dest ->
-                val viewModel = hiltViewModel<DetailsSiteLinkViewModel, DetailsSiteLinkViewModel.Factory>(
+                val viewModel = appViewModel<DetailsSiteLinkViewModel, DetailsSiteLinkViewModel.Factory>(
                     key = "mobile-details-site-link-${dest.slug}",
                     creationCallback = { factory -> factory.create(dest.slug) },
                 )
@@ -60,7 +60,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsDestination> { dest ->
-                val viewModel = hiltViewModel<DetailsViewModel, DetailsViewModel.Factory>(
+                val viewModel = appViewModel<DetailsViewModel, DetailsViewModel.Factory>(
                     key = "mobile-details-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId, dest.fromRandom) },
                 )
@@ -69,7 +69,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsEpisodesDestination> { dest ->
-                val viewModel = hiltViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
+                val viewModel = appViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
                     key = "mobile-episodes-${dest.animeId}",
                     creationCallback = { factory ->
                         factory.create(
@@ -86,7 +86,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 metadata = bottomOverlay(),
             ) { dest ->
                 val viewModel =
-                    hiltViewModel<EpisodeDubbingsViewModel, EpisodeDubbingsViewModel.Factory>(
+                    appViewModel<EpisodeDubbingsViewModel, EpisodeDubbingsViewModel.Factory>(
                         key = "mobile-episode-dubbings-${dest.animeId}-${dest.episode}",
                         creationCallback = { factory ->
                             factory.create(
@@ -103,7 +103,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 metadata = bottomOverlay(),
             ) { dest ->
                 val viewModel =
-                    hiltViewModel<SubscriptionsViewModel, SubscriptionsViewModel.Factory>(
+                    appViewModel<SubscriptionsViewModel, SubscriptionsViewModel.Factory>(
                         key = "mobile-subscriptions-${dest.animeId}",
                         creationCallback = { factory -> factory.create(dest.animeId) },
                     )
@@ -112,7 +112,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsTrailersDestination> { dest ->
-                val viewModel = hiltViewModel<TrailersViewModel, TrailersViewModel.Factory>(
+                val viewModel = appViewModel<TrailersViewModel, TrailersViewModel.Factory>(
                     key = "mobile-trailers-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -129,7 +129,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 )
             }
             entry<DetailsSimilarDestination> { dest ->
-                val viewModel = hiltViewModel<SimilarViewModel, SimilarViewModel.Factory>(
+                val viewModel = appViewModel<SimilarViewModel, SimilarViewModel.Factory>(
                     key = "mobile-similar-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -138,7 +138,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsViewingOrderDestination> { dest ->
-                val viewModel = hiltViewModel<ViewingOrderViewModel, ViewingOrderViewModel.Factory>(
+                val viewModel = appViewModel<ViewingOrderViewModel, ViewingOrderViewModel.Factory>(
                     key = "mobile-viewing-order-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -147,7 +147,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsScreenshotsDestination> { dest ->
-                val viewModel = hiltViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
+                val viewModel = appViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
                     key = "mobile-screenshots-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -156,7 +156,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsRatingDestination> { dest ->
-                val viewModel = hiltViewModel<RatingViewModel, RatingViewModel.Factory>(
+                val viewModel = appViewModel<RatingViewModel, RatingViewModel.Factory>(
                     key = "mobile-rating-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -165,7 +165,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsCollectionsDestination> { dest ->
-                val viewModel = hiltViewModel<CollectionsViewModel, CollectionsViewModel.Factory>(
+                val viewModel = appViewModel<CollectionsViewModel, CollectionsViewModel.Factory>(
                     key = "mobile-collections-${dest.animeId}",
                     creationCallback = { factory -> factory.create(dest.animeId) },
                 )
@@ -174,7 +174,7 @@ class DetailsNavRegistrar @Inject constructor() : IMobileDetailsEntry {
                 }
             }
             entry<DetailsRelationDestination> { dest ->
-                val viewModel = hiltViewModel<RelationViewModel, RelationViewModel.Factory>(
+                val viewModel = appViewModel<RelationViewModel, RelationViewModelFactory>(
                     key = "mobile-relation-${dest.kind}-${dest.id}-${dest.url}",
                     creationCallback = { factory -> factory.create(dest.kind, dest.id, dest.url) },
                 )

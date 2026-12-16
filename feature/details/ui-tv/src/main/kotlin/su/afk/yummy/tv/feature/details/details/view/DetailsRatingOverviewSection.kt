@@ -24,7 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.scoreDistributionColor
@@ -34,7 +34,12 @@ import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.feature.details.details.model.DetailsRatingOverview
 import su.afk.yummy.tv.feature.details.details.utils.label
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_full_rating_votes
+import su.afk.yummy.tv.feature.details.resources.details_mobile_rate_action
+import su.afk.yummy.tv.feature.details.resources.details_mobile_rating_not_set
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_your_rating
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
 
@@ -56,12 +61,12 @@ internal fun DetailsRatingOverviewSection(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         DetailsSectionHeader(
-            title = stringResource(R.string.details_rating_button),
+            title = stringResource(Res.string.details_rating_button),
             actionFocus = actionFocus,
             modifier = Modifier.padding(horizontal = DetailsSectionHorizontalPadding),
             // Без оценки — приглашение оценить, с оценкой — своя оценка; оба варианта открывают экран оценки.
-            actionLabel = userRating?.let { stringResource(R.string.details_your_rating, it.toString()) }
-                ?: stringResource(R.string.details_mobile_rate_action),
+            actionLabel = userRating?.let { stringResource(Res.string.details_your_rating, it.toString()) }
+                ?: stringResource(Res.string.details_mobile_rate_action),
             onActionClick = onClick,
         )
         Column(
@@ -91,7 +96,7 @@ internal fun DetailsRatingOverviewSection(
                     )
                 } else {
                     Text(
-                        text = stringResource(R.string.details_mobile_rating_not_set),
+                        text = stringResource(Res.string.details_mobile_rating_not_set),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
@@ -176,7 +181,7 @@ private fun RatingAverage(
             )
         }
         Text(
-            text = stringResource(R.string.details_full_rating_votes, votes.toGroupedCount()),
+            text = stringResource(Res.string.details_full_rating_votes, votes.toGroupedCount()),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

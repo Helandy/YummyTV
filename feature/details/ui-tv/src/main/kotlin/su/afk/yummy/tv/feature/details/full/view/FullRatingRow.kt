@@ -5,33 +5,38 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_full_rating_votes
+import su.afk.yummy.tv.feature.details.resources.details_full_views
+import su.afk.yummy.tv.feature.details.resources.details_kinopoisk_rating
+import su.afk.yummy.tv.feature.details.resources.details_mal_rating
+import su.afk.yummy.tv.feature.details.resources.details_shikimori_rating
 import su.afk.yummy.tv.feature.details.utils.formatViews
 
 @Composable
 internal fun FullRatingRow(details: AnimeDetails) {
     val ratings = buildList {
-        details.views?.let { add(stringResource(R.string.details_full_views, it.formatViews())) }
-        details.rating.counters?.let { add(stringResource(R.string.details_full_rating_votes, it.toGroupedCount())) }
+        details.views?.let { add(stringResource(Res.string.details_full_views, it.formatViews())) }
+        details.rating.counters?.let { add(stringResource(Res.string.details_full_rating_votes, it.toGroupedCount())) }
         details.rating.myAnimeList?.let {
             add(
                 stringResource(
-                    R.string.details_mal_rating,
+                    Res.string.details_mal_rating,
                     it.formatRating()
                 )
             )
         }
-        details.rating.kinopoisk?.let { add(stringResource(R.string.details_kinopoisk_rating, it.formatRating())) }
+        details.rating.kinopoisk?.let { add(stringResource(Res.string.details_kinopoisk_rating, it.formatRating())) }
         details.rating.shikimori?.let {
             add(
                 stringResource(
-                    R.string.details_shikimori_rating,
+                    Res.string.details_shikimori_rating,
                     it.formatRating()
                 )
             )

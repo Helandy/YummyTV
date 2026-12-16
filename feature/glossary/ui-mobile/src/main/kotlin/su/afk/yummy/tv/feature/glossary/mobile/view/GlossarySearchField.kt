@@ -12,11 +12,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.glossary.presentation.R
-
+import su.afk.yummy.tv.feature.glossary.resources.Res
+import su.afk.yummy.tv.feature.glossary.resources.glossary_search_clear
+import su.afk.yummy.tv.feature.glossary.resources.glossary_search_hint
 @Composable
 internal fun GlossarySearchField(
     query: String,
@@ -29,14 +30,14 @@ internal fun GlossarySearchField(
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
-        placeholder = { Text(stringResource(R.string.glossary_search_hint)) },
+        placeholder = { Text(stringResource(Res.string.glossary_search_hint)) },
         leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.glossary_search_clear),
+                        contentDescription = stringResource(Res.string.glossary_search_clear),
                     )
                 }
             }

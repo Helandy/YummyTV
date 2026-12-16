@@ -20,11 +20,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.feature.account.mobile.account.utils.label
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_edit_about
+import su.afk.yummy.tv.feature.account.resources.profile_edit_birth_date
+import su.afk.yummy.tv.feature.account.resources.profile_edit_main
+import su.afk.yummy.tv.feature.account.resources.profile_edit_sex
+import su.afk.yummy.tv.feature.account.resources.user_search_hint
 import su.afk.yummy.tv.feature.account.common.utils.label
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
@@ -43,7 +48,7 @@ internal fun ProfileMainSection(
     AccountMobileSurfacePanel {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                stringResource(R.string.profile_edit_main),
+                stringResource(Res.string.profile_edit_main),
                 style = MaterialTheme.typography.titleMedium
             )
             OutlinedTextField(
@@ -51,7 +56,7 @@ internal fun ProfileMainSection(
                 value = nickname,
                 onValueChange = {},
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.user_search_hint)) },
+                label = { Text(stringResource(Res.string.user_search_hint)) },
                 readOnly = true,
                 enabled = false,
             )
@@ -60,7 +65,7 @@ internal fun ProfileMainSection(
                 value = about,
                 onValueChange = onAboutChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.profile_edit_about)) },
+                label = { Text(stringResource(Res.string.profile_edit_about)) },
                 minLines = 3,
                 enabled = enabled,
             )
@@ -70,7 +75,7 @@ internal fun ProfileMainSection(
                     value = birthDate,
                     onValueChange = {},
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.profile_edit_birth_date)) },
+                    label = { Text(stringResource(Res.string.profile_edit_birth_date)) },
                     readOnly = true,
                     enabled = enabled,
                 )
@@ -93,7 +98,7 @@ internal fun ProfileMainSection(
                     modifier = Modifier
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth(),
-                    label = { Text(stringResource(R.string.profile_edit_sex)) },
+                    label = { Text(stringResource(Res.string.profile_edit_sex)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
                 )
                 ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

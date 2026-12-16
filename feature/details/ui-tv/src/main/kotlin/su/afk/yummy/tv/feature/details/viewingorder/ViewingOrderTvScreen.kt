@@ -13,7 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -23,7 +23,9 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_viewing_order_empty
 import su.afk.yummy.tv.feature.details.viewingorder.view.ViewingOrderRow
 
 @Preview(
@@ -59,7 +61,7 @@ private fun ViewingOrderTvScreenErrorPreview() = ScreenPreviewTheme {
     ViewingOrderTvScreen(
         ViewingOrderState.State(
             isLoading = false,
-            error = UiText.Res(R.string.details_load_error)
+            error = UiText.ComposeRes(Res.string.details_load_error)
         ), emptyFlow()
     ) {}
 }
@@ -88,7 +90,7 @@ fun ViewingOrderTvScreen(
             )
 
             state.items.isEmpty() -> TvStateMessage(
-                title = stringResource(R.string.details_viewing_order_empty),
+                title = stringResource(Res.string.details_viewing_order_empty),
                 icon = Icons.Outlined.FormatListNumbered,
             )
 

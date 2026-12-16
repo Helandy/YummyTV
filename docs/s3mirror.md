@@ -47,5 +47,5 @@ yummytv.s3StillsFirst=false
 ## Проверка
 
 ```bash
-./gradlew :core:model:test :external:s3mirror:testDebugUnitTest --console=plain
+./gradlew :core:model:jvmTest :external:s3mirror:testDebugUnitTest --console=plain
 ```

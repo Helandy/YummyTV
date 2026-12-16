@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -41,7 +41,9 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.feature.details.episodes.view.DubbingRow
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_dubbings_title
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 import su.afk.yummy.tv.feature.details.view.common.BalancerPickerOverlay
 
 @Preview(
@@ -101,7 +103,7 @@ fun EpisodeDubbingsTvScreen(
             )
 
             state.dubbings.isEmpty() -> TvStateMessage(
-                title = stringResource(R.string.details_subscriptions_empty),
+                title = stringResource(Res.string.details_subscriptions_empty),
                 icon = Icons.Filled.Mic,
             )
 
@@ -124,7 +126,7 @@ fun EpisodeDubbingsTvScreen(
                 item {
                     Text(
                         text = stringResource(
-                            R.string.details_episode_dubbings_title,
+                            Res.string.details_episode_dubbings_title,
                             state.episode,
                         ),
                         style = MaterialTheme.typography.headlineSmall,

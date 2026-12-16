@@ -7,14 +7,13 @@ import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import su.afk.yummy.tv.source.studiomir.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirTarget
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «Studio MIR» (озвучка Творческой студии МИР). Наличие тайтла и число серий приходят из общей ручки наличия
  * на сервере YummyTV (одним запросом на все балансеры). Ссылок на файлы здесь нет: плейлист серий забирается со страницы тайтла
  * при открытии плеера.
  */
-internal class StudioMirExtraVideoRepository @Inject constructor(
+internal class StudioMirExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

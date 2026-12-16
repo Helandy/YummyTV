@@ -21,7 +21,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toPersistentList
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.asMobileTabTransition
@@ -35,8 +35,12 @@ import su.afk.yummy.tv.feature.account.mobile.account.model.AccountMobileProfile
 import su.afk.yummy.tv.feature.account.mobile.account.utils.listDurationSlices
 import su.afk.yummy.tv.feature.account.mobile.account.utils.ratingCountSlices
 import su.afk.yummy.tv.feature.account.mobile.account.utils.watchStatSlices
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_genres_other
+import su.afk.yummy.tv.feature.account.resources.account_profile_genres_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_list_duration_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_ratings_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_watch_time_title
 @Composable
 internal fun AccountMobileProfileStatsPager(
     summary: UserProfileSummary,
@@ -47,7 +51,7 @@ internal fun AccountMobileProfileStatsPager(
     val pages = buildList {
         add(
             AccountMobileProfileStatsPageModel(
-                title = stringResource(R.string.account_profile_watch_time_title),
+                title = stringResource(Res.string.account_profile_watch_time_title),
                 icon = Icons.Filled.Schedule,
                 slices = summary.watchStatSlices(),
                 valueType = AccountMobileProfileStatsValueType.DURATION,
@@ -57,7 +61,7 @@ internal fun AccountMobileProfileStatsPager(
         stats?.let {
             add(
                 AccountMobileProfileStatsPageModel(
-                    title = stringResource(R.string.account_profile_list_duration_title),
+                    title = stringResource(Res.string.account_profile_list_duration_title),
                     icon = Icons.Filled.BarChart,
                     slices = it.listDurationSlices(),
                     valueType = AccountMobileProfileStatsValueType.DURATION,
@@ -66,9 +70,9 @@ internal fun AccountMobileProfileStatsPager(
             )
             add(
                 AccountMobileProfileStatsPageModel(
-                    title = stringResource(R.string.account_profile_genres_title),
+                    title = stringResource(Res.string.account_profile_genres_title),
                     icon = Icons.Filled.Category,
-                    slices = it.genreAllSlices(stringResource(R.string.account_profile_genres_other))
+                    slices = it.genreAllSlices(stringResource(Res.string.account_profile_genres_other))
                         .toPersistentList(),
                     valueType = AccountMobileProfileStatsValueType.COUNT,
                     legendColumns = 1,
@@ -77,7 +81,7 @@ internal fun AccountMobileProfileStatsPager(
             add(
                 AccountMobileProfileStatsPageModel(
                     title = stringResource(
-                        R.string.account_profile_ratings_title,
+                        Res.string.account_profile_ratings_title,
                         it.averageRatingLabel(),
                     ),
                     icon = Icons.Filled.Star,

@@ -33,10 +33,9 @@ import su.afk.yummy.tv.feature.player.utils.playbackQualities
 import su.afk.yummy.tv.feature.player.utils.qualityHeight
 import su.afk.yummy.tv.feature.player.utils.toMessage
 import su.afk.yummy.tv.feature.player.utils.toText
-import javax.inject.Inject
 
 /** Resolves the active player iframe into a playable stream and presentation-ready stream errors. */
-internal class PlayerStreamHandler @Inject constructor(
+internal class PlayerStreamHandler(
     private val getWatchProgress: GetWatchProgressUseCase,
     private val settingsStore: PlayerSettingsStore,
     private val resolvePlayerStream: ResolvePlayerStreamUseCase,

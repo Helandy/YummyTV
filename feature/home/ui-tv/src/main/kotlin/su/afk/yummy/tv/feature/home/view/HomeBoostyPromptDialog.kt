@@ -13,14 +13,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import su.afk.yummy.tv.core.designsystem.components.QrCode
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
 import su.afk.yummy.tv.core.utils.system.BOOSTY_URL
-import su.afk.yummy.tv.feature.home.presentation.R
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_boosty_prompt_later
+import su.afk.yummy.tv.feature.home.resources.home_boosty_prompt_message
+import su.afk.yummy.tv.feature.home.resources.home_boosty_prompt_scan
+import su.afk.yummy.tv.feature.home.resources.home_boosty_prompt_title
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
@@ -55,24 +59,24 @@ internal fun HomeBoostyPromptDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.home_boosty_prompt_title),
+                            text = stringResource(Res.string.home_boosty_prompt_title),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = stringResource(R.string.home_boosty_prompt_message),
+                            text = stringResource(Res.string.home_boosty_prompt_message),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = stringResource(R.string.home_boosty_prompt_scan),
+                            text = stringResource(Res.string.home_boosty_prompt_scan),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
                 TvFocusableButton(
-                    text = stringResource(R.string.home_boosty_prompt_later),
+                    text = stringResource(Res.string.home_boosty_prompt_later),
                     onClick = onLater,
                 )
             }

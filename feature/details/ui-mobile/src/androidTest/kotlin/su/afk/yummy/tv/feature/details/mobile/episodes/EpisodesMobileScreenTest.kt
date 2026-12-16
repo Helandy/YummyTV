@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.episodes
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -18,7 +22,11 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_episodes
+import su.afk.yummy.tv.feature.details.resources.details_episodes_empty
+import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class EpisodesMobileScreenTest {
@@ -36,6 +44,9 @@ class EpisodesMobileScreenTest {
         iframeUrl = "https://kodik.example/seria/501",
         durationSeconds = 1400,
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
@@ -63,21 +74,21 @@ class EpisodesMobileScreenTest {
     fun emptyVideosShowMessage() {
         setScreen(EpisodesState.State(videosState = VideosUiState.Empty))
 
-        composeRule.onNodeWithText(string(R.string.details_episodes)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.details_episodes_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_episodes)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_episodes_empty)).assertIsDisplayed()
     }
 
     @Test
     fun loadingHidesEmptyMessage() {
         setScreen(EpisodesState.State(videosState = VideosUiState.Loading))
 
-        composeRule.onNodeWithText(string(R.string.details_episodes_empty)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.details_episodes_empty)).assertDoesNotExist()
     }
 
     @Test
     fun errorRetrySendsRetryVideosSelected() {
         setScreen(
-            EpisodesState.State(videosState = VideosUiState.Error(UiText.Res(R.string.details_load_error))),
+            EpisodesState.State(videosState = VideosUiState.Error(UiText.ComposeRes(Res.string.details_load_error))),
         )
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
@@ -89,14 +100,14 @@ class EpisodesMobileScreenTest {
     fun episodeCardIsShown() {
         setScreen(withEpisode())
 
-        composeRule.onNodeWithText(string(R.string.details_episode_number, "3")).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_episode_number, "3")).assertIsDisplayed()
     }
 
     @Test
     fun episodeClickSendsEpisodeSelected() {
         setScreen(withEpisode())
 
-        composeRule.onNodeWithText(string(R.string.details_episode_number, "3")).performClick()
+        composeRule.onNodeWithText(string(Res.string.details_episode_number, "3")).performClick()
 
         assertTrue(EpisodesState.Event.EpisodeSelected(video) in events)
     }
@@ -105,7 +116,7 @@ class EpisodesMobileScreenTest {
     fun episodeLongClickSendsEpisodeActionsRequested() {
         setScreen(withEpisode())
 
-        composeRule.onNodeWithText(string(R.string.details_episode_number, "3"))
+        composeRule.onNodeWithText(string(Res.string.details_episode_number, "3"))
             .performTouchInput { longClick() }
 
         assertTrue(events.any { it is EpisodesState.Event.EpisodeActionsRequested })

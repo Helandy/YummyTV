@@ -31,13 +31,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import su.afk.yummy.tv.feature.main.presentation.R
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_account_content_description
 import su.afk.yummy.tv.feature.main.utils.moveFocusToContentOnKey
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -95,7 +96,7 @@ internal fun TvSideMenuAccountItem(
             if (signedIn && avatarUrl.isNotBlank()) {
                 AsyncImage(
                     model = avatarUrl,
-                    contentDescription = stringResource(R.string.main_account_content_description),
+                    contentDescription = stringResource(Res.string.main_account_content_description),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(28.dp)
@@ -105,7 +106,7 @@ internal fun TvSideMenuAccountItem(
             } else {
                 Icon(
                     imageVector = Icons.Default.AccountCircle,
-                    contentDescription = stringResource(R.string.main_account_content_description),
+                    contentDescription = stringResource(Res.string.main_account_content_description),
                     modifier = Modifier
                         .size(28.dp)
                         .align(Alignment.Center),

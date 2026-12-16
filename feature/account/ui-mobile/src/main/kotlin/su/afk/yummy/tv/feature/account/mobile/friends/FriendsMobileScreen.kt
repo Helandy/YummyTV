@@ -22,7 +22,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -40,7 +41,12 @@ import su.afk.yummy.tv.feature.account.friends.FriendsState
 import su.afk.yummy.tv.feature.account.mobile.userprofile.view.UserFriendRow
 import su.afk.yummy.tv.feature.account.mobile.userprofile.view.appendStateItem
 import su.afk.yummy.tv.feature.account.mobile.userprofile.view.pagedStateItems
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_notification_type_message
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_friends
+import su.afk.yummy.tv.feature.account.resources.account_user_search
+import su.afk.yummy.tv.feature.account.resources.friends_empty_description
+import su.afk.yummy.tv.feature.account.resources.friends_empty_title
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
@@ -57,13 +63,13 @@ fun FriendsMobileScreen(
         contentModifier = Modifier.navigationBarsPadding(),
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.account_profile_social_friends),
+                title = stringResource(Res.string.account_profile_social_friends),
                 onBack = { onEvent(FriendsState.Event.BackSelected) },
                 actions = {
                     IconButton(onClick = { onEvent(FriendsState.Event.UserSearchSelected) }) {
                         Icon(
                             imageVector = Icons.Filled.PersonSearch,
-                            contentDescription = stringResource(R.string.account_user_search),
+                            contentDescription = stringResource(Res.string.account_user_search),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -85,7 +91,7 @@ fun FriendsMobileScreen(
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp),
                     )
-                    Text(stringResource(R.string.account_notification_type_message))
+                    Text(stringResource(Res.string.account_notification_type_message))
                 }
             }
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -99,15 +105,15 @@ fun FriendsMobileScreen(
                     title = refreshError.substringBefore('\n'),
                     description = refreshError.substringAfter('\n', "").ifBlank { null },
                     icon = Icons.Filled.Warning,
-                    actionLabel = stringResource(CoreR.string.common_retry),
+                    actionLabel = androidStringResource(CoreR.string.common_retry),
                     onAction = friends::retry,
                 )
             } else if (friends.loadState.refresh is LoadState.NotLoading && friends.itemCount == 0) {
                 MobileMessage(
-                    title = stringResource(R.string.friends_empty_title),
-                    description = stringResource(R.string.friends_empty_description),
+                    title = stringResource(Res.string.friends_empty_title),
+                    description = stringResource(Res.string.friends_empty_description),
                     icon = Icons.Filled.Groups,
-                    actionLabel = stringResource(R.string.account_user_search),
+                    actionLabel = stringResource(Res.string.account_user_search),
                     onAction = { onEvent(FriendsState.Event.UserSearchSelected) },
                 )
             } else {

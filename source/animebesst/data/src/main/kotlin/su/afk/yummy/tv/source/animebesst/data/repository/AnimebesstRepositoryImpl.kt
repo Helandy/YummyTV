@@ -11,12 +11,9 @@ import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstStreams
 import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstTarget
 import su.afk.yummy.tv.source.animebesst.domain.repository.AnimebesstRepository
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 
-@Singleton
-internal class AnimebesstRepositoryImpl @Inject constructor(
+internal class AnimebesstRepositoryImpl(
     private val api: AnimebesstApi,
 ) : AnimebesstRepository {
 

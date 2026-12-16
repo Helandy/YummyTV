@@ -29,7 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -46,7 +47,13 @@ import su.afk.yummy.tv.core.utils.system.restartApplication
 import su.afk.yummy.tv.core.utils.system.restartApplicationCold
 import su.afk.yummy.tv.feature.settings.model.SettingsTab
 import su.afk.yummy.tv.feature.settings.model.SettingsTvPicker
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_done
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_restart_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_log_recording_restart_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_logs_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_logs_saved
 import su.afk.yummy.tv.feature.settings.view.SettingsTvCategoryList
 import su.afk.yummy.tv.feature.settings.view.SettingsTvPanelHost
 import su.afk.yummy.tv.feature.settings.view.SettingsTvPickerPanel
@@ -98,7 +105,7 @@ fun SettingsTvScreen(
             SettingsState.Effect.RestartApplication -> if (!context.restartApplication()) {
                 Toast.makeText(
                     context,
-                    R.string.settings_interface_restart_failed,
+                    getString(Res.string.settings_interface_restart_failed),
                     Toast.LENGTH_LONG,
                 ).show()
             }
@@ -106,7 +113,7 @@ fun SettingsTvScreen(
             SettingsState.Effect.ColdRestartApplication -> if (!context.restartApplicationCold()) {
                 Toast.makeText(
                     context,
-                    R.string.settings_log_recording_restart_failed,
+                    getString(Res.string.settings_log_recording_restart_failed),
                     Toast.LENGTH_LONG,
                 ).show()
             }
@@ -129,18 +136,18 @@ fun SettingsTvScreen(
 
             is SettingsState.Effect.LogsSaved -> Toast.makeText(
                 context,
-                context.getString(R.string.settings_logs_saved, settingsEffect.path),
+                getString(Res.string.settings_logs_saved, settingsEffect.path),
                 Toast.LENGTH_LONG,
             ).show()
 
             SettingsState.Effect.LogsFailed ->
-                Toast.makeText(context, R.string.settings_logs_failed, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, getString(Res.string.settings_logs_failed), Toast.LENGTH_LONG).show()
 
             SettingsState.Effect.CacheCleared ->
-                Toast.makeText(context, R.string.settings_clear_cache_done, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getString(Res.string.settings_clear_cache_done), Toast.LENGTH_SHORT).show()
 
             SettingsState.Effect.CacheClearFailed ->
-                Toast.makeText(context, R.string.settings_clear_cache_failed, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, getString(Res.string.settings_clear_cache_failed), Toast.LENGTH_LONG).show()
 
             else -> Unit
         }

@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -30,7 +30,8 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalPreferredContentFocusReques
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
-import su.afk.yummy.tv.feature.collection.presentation.R
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_catalog_tv_empty
 import su.afk.yummy.tv.feature.collection.view.CollectionsCatalogGrid
 import su.afk.yummy.tv.feature.collection.view.CollectionsCatalogMessage
 
@@ -137,7 +138,7 @@ fun CollectionsCatalogTvScreen(
             )
 
             shouldShowEmpty && !hasLoadedContent -> TvStateMessage(
-                title = stringResource(R.string.collection_catalog_tv_empty),
+                title = stringResource(Res.string.collection_catalog_tv_empty),
             )
 
             else -> CollectionsCatalogGrid(

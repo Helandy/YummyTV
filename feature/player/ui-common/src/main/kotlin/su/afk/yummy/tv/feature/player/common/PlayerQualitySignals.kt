@@ -4,16 +4,14 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Мост между ExoPlayer в сервисе и UI: аналитические сигналы, которых нет у `MediaController`
  * (пропущенные кадры, оценка пропускной способности), для режима «Адаптивное» качество.
  * Сервис и UI живут в одном процессе, поэтому достаточно синглтона.
  */
-@Singleton
-class PlayerQualitySignals @Inject constructor() {
+
+class PlayerQualitySignals() {
     private val mutableEvents = MutableSharedFlow<Signal>(
         extraBufferCapacity = BUFFER_CAPACITY,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,

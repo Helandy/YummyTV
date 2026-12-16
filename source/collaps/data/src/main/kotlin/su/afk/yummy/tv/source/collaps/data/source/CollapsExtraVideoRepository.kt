@@ -7,14 +7,13 @@ import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import su.afk.yummy.tv.source.collaps.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.collaps.domain.model.CollapsTarget
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «Collaps» с его озвучками (`variants` из статического `availability`).
  * Ключ ответа имеет формат `<kind>:<externalId>:<season>` (например `imdb:tt2560140:2` или `kp:370:0`).
  * Ссылки на потоки здесь не хранятся: свежий DASH/HLS поток и субтитры извлекаются при открытии плеера.
  */
-internal class CollapsExtraVideoRepository @Inject constructor(
+internal class CollapsExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

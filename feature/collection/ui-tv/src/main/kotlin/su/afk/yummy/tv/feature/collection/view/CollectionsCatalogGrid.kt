@@ -29,7 +29,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
@@ -50,7 +50,8 @@ import su.afk.yummy.tv.core.designsystem.tv.TvCollectionCard
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingFooter
 import su.afk.yummy.tv.domain.collection.model.CollectionSort
 import su.afk.yummy.tv.domain.collection.model.CollectionSummary
-import su.afk.yummy.tv.feature.collection.presentation.R
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_catalog_title
 import su.afk.yummy.tv.feature.collection.utils.labelRes
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -110,7 +111,7 @@ internal fun CollectionsCatalogGrid(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(R.string.collection_catalog_title),
+                            text = stringResource(Res.string.collection_catalog_title),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )

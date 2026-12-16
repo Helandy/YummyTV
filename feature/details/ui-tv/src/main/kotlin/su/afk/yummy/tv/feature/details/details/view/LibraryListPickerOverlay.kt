@@ -44,7 +44,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,7 +55,9 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.utils.label
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_library_picker_add
+import su.afk.yummy.tv.feature.details.resources.details_library_picker_title
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
@@ -125,7 +127,7 @@ internal fun LibraryListPickerOverlay(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.details_library_picker_title),
+                        text = stringResource(Res.string.details_library_picker_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = Color.White.copy(alpha = 0.70f),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -196,7 +198,7 @@ private fun LibraryListOptionItem(
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = stringResource(R.string.details_library_picker_add),
+            text = stringResource(Res.string.details_library_picker_add),
             style = MaterialTheme.typography.labelSmall,
             color = textColor.copy(alpha = 0.64f),
             maxLines = 1,

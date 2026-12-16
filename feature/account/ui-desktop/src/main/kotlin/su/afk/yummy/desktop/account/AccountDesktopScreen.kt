@@ -1,0 +1,180 @@
+package su.afk.yummy.desktop.account
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.desktop.account.view.AccountStatsCard
+import su.afk.yummy.desktop.designsystem.BaseDesktopScreen
+import su.afk.yummy.desktop.resources.Res
+import su.afk.yummy.desktop.resources.account_captcha
+import su.afk.yummy.desktop.resources.account_error
+import su.afk.yummy.desktop.resources.account_guest
+import su.afk.yummy.desktop.resources.account_login
+import su.afk.yummy.desktop.resources.account_logout
+import su.afk.yummy.desktop.resources.account_password
+import su.afk.yummy.desktop.resources.account_sign_in
+import su.afk.yummy.desktop.resources.account_title
+import su.afk.yummy.tv.feature.account.account.AccountState
+
+@Composable
+fun AccountDesktopScreen(
+    state: AccountState.State,
+    effect: Flow<AccountState.Effect>,
+    onEvent: (AccountState.Event) -> Unit,
+) {
+    val scrollState = rememberScrollState()
+    val busy = state.isLoading || state.isLogoutInProgress
+
+    LaunchedEffect(effect) {
+        effect.collect {}
+    }
+
+    BaseDesktopScreen(
+        topBar = {
+            Text(
+                text = stringResource(Res.string.account_title),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 700.dp)
+                    .verticalScroll(scrollState)
+                    .padding(end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = if (state.isSignedIn) {
+                                    val nick = state.nickname.ifBlank { "id${state.userId}" }
+                                    "$nick · id${state.userId}"
+                                } else {
+                                    stringResource(Res.string.account_guest)
+                                },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            if (state.isSignedIn) {
+                                OutlinedButton(
+                                    onClick = { onEvent(AccountState.Event.LogoutSelected) },
+                                    modifier = Modifier.testTag("profileLogout"),
+                                    enabled = !busy,
+                                ) { Text(stringResource(Res.string.account_logout)) }
+                            }
+                        }
+                        state.profileSummary?.about?.takeIf { it.isNotBlank() }?.let { about ->
+                            Text(
+                                text = about,
+                                maxLines = 5,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+
+                if (busy || state.isStatsLoading) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                if (state.isCaptchaRequired) {
+                    Text(stringResource(Res.string.account_captcha), color = MaterialTheme.colorScheme.error)
+                }
+                state.errorMessage?.takeIf { it.isNotBlank() }?.let { msg ->
+                    Text(msg, color = MaterialTheme.colorScheme.error)
+                } ?: state.error?.let {
+                    Text(stringResource(Res.string.account_error), color = MaterialTheme.colorScheme.error)
+                }
+
+                if (state.isSignedIn) {
+                    state.stats?.let { stats ->
+                        AccountStatsCard(stats = stats)
+                    }
+                } else {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OutlinedTextField(
+                                value = state.login,
+                                onValueChange = { onEvent(AccountState.Event.LoginChanged(it)) },
+                                modifier = Modifier.fillMaxWidth().testTag("profileLogin"),
+                                enabled = !busy,
+                                singleLine = true,
+                                label = { Text(stringResource(Res.string.account_login)) },
+                            )
+                            OutlinedTextField(
+                                value = state.password,
+                                onValueChange = { onEvent(AccountState.Event.PasswordChanged(it)) },
+                                modifier = Modifier.fillMaxWidth().testTag("profileSecret"),
+                                enabled = !busy,
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                label = { Text(stringResource(Res.string.account_password)) },
+                            )
+                            Button(
+                                onClick = { onEvent(AccountState.Event.LoginSelected) },
+                                modifier = Modifier.testTag("profileSignIn"),
+                                enabled = !busy && state.login.isNotBlank() && state.password.isNotBlank(),
+                            ) {
+                                Text(stringResource(Res.string.account_sign_in))
+                            }
+                        }
+                    }
+                }
+            }
+            VerticalScrollbar(
+                adapter = rememberScrollbarAdapter(scrollState),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+            )
+        }
+    }
+}

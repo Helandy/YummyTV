@@ -17,7 +17,6 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.model.settings.TorrentIndexer
 import su.afk.yummy.tv.core.model.settings.TorrentSettings
-import su.afk.yummy.tv.core.network.di.TorrentHttpClient
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.source.torrent.data.dto.JacRedTorrentDto
 import su.afk.yummy.tv.source.torrent.data.dto.JackettResponseDto
@@ -29,11 +28,10 @@ import su.afk.yummy.tv.source.torrent.data.utils.torrentJson
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentResult
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrentIndexerRepository
 import java.io.IOException
-import javax.inject.Inject
 
 /** Ходит в JacRed (`/api/v1.0/torrents?search=`) и/или Jackett (`/api/v2.0/indexers/all/results`) — по тумблерам. */
-internal class TorrentIndexerRepositoryImpl @Inject constructor(
-    @TorrentHttpClient private val client: HttpClient,
+internal class TorrentIndexerRepositoryImpl(
+    private val client: HttpClient,
     private val settingsStore: TorrentSettingsStore,
     private val analyticsTracker: AnalyticsTracker,
 ) : TorrentIndexerRepository {

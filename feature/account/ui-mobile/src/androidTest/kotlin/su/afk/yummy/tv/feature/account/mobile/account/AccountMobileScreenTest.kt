@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.mobile.account
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -17,7 +21,17 @@ import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_downloaded_episodes
+import su.afk.yummy.tv.feature.account.resources.account_edit_profile
+import su.afk.yummy.tv.feature.account.resources.account_faq_group
+import su.afk.yummy.tv.feature.account.resources.account_forgot_password
+import su.afk.yummy.tv.feature.account.resources.account_logout
+import su.afk.yummy.tv.feature.account.resources.account_logout_confirm_title
+import su.afk.yummy.tv.feature.account.resources.account_mobile_register
+import su.afk.yummy.tv.feature.account.resources.account_mobile_sign_in_passkey
+import su.afk.yummy.tv.feature.account.resources.account_settings
+import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 
 class AccountMobileScreenTest {
@@ -25,6 +39,9 @@ class AccountMobileScreenTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<AccountState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -62,14 +79,14 @@ class AccountMobileScreenTest {
     fun unresolvedSessionHidesLoginForm() {
         setScreen(AccountState.State(isSessionResolved = false))
 
-        composeRule.onNodeWithText(string(R.string.account_forgot_password)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.account_forgot_password)).assertDoesNotExist()
     }
 
     @Test
     fun signedOutShowsLoginForm() {
         setScreen(signedOut())
 
-        composeRule.onNodeWithText(string(R.string.account_forgot_password)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_forgot_password)).assertIsDisplayed()
     }
 
     @Test
@@ -98,7 +115,7 @@ class AccountMobileScreenTest {
         setScreen(signedOut())
 
         composeRule
-            .onNodeWithText(string(R.string.account_mobile_sign_in_passkey))
+            .onNodeWithText(string(Res.string.account_mobile_sign_in_passkey))
             .assertDoesNotExist()
     }
 
@@ -107,7 +124,7 @@ class AccountMobileScreenTest {
         setScreen(signedOut().copy(showPasskeyAuth = true))
 
         composeRule
-            .onNode(hasText(string(R.string.account_mobile_sign_in_passkey)) and hasClickAction())
+            .onNode(hasText(string(Res.string.account_mobile_sign_in_passkey)) and hasClickAction())
             .performScrollTo()
             .performClick()
 
@@ -119,7 +136,7 @@ class AccountMobileScreenTest {
         setScreen(signedOut())
 
         composeRule
-            .onNode(hasText(string(R.string.account_mobile_register)) and hasClickAction())
+            .onNode(hasText(string(Res.string.account_mobile_register)) and hasClickAction())
             .performScrollTo()
             .performClick()
 
@@ -130,7 +147,7 @@ class AccountMobileScreenTest {
     fun forgotPasswordSendsPasswordResetSelected() {
         setScreen(signedOut())
 
-        composeRule.onNodeWithText(string(R.string.account_forgot_password)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.account_forgot_password)).performScrollTo().performClick()
 
         assertTrue(AccountState.Event.PasswordResetSelected in events)
     }
@@ -139,7 +156,7 @@ class AccountMobileScreenTest {
     fun quickActionSettingsSendsSettingsSelected() {
         setScreen(signedOut())
 
-        composeRule.onNodeWithText(string(R.string.account_settings)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_settings)).performClick()
 
         assertTrue(AccountState.Event.SettingsSelected in events)
     }
@@ -148,7 +165,7 @@ class AccountMobileScreenTest {
     fun quickActionFaqSendsFaqSelected() {
         setScreen(signedOut())
 
-        composeRule.onNodeWithText(string(R.string.account_faq_group)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_faq_group)).performClick()
 
         assertTrue(AccountState.Event.FaqSelected in events)
     }
@@ -158,17 +175,17 @@ class AccountMobileScreenTest {
         setScreen(signedIn())
 
         composeRule.onNodeWithText("ТестовыйАккаунт").assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.account_faq_group)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.account_settings)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.account_downloaded_episodes)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.account_tab_notifications)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_faq_group)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_settings)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_downloaded_episodes)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_tab_notifications)).assertIsDisplayed()
     }
 
     @Test
     fun settingsQuickActionSendsSettingsSelected() {
         setScreen(signedIn())
 
-        composeRule.onNodeWithText(string(R.string.account_settings)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_settings)).performClick()
 
         assertTrue(AccountState.Event.SettingsSelected in events)
     }
@@ -177,7 +194,7 @@ class AccountMobileScreenTest {
     fun notificationsTileSendsNotificationsSelected() {
         setScreen(signedIn())
 
-        composeRule.onNodeWithText(string(R.string.account_tab_notifications)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_tab_notifications)).performClick()
 
         assertTrue(AccountState.Event.NotificationsSelected in events)
     }
@@ -186,7 +203,7 @@ class AccountMobileScreenTest {
     fun editProfileSendsProfileEditSelected() {
         setScreen(signedIn())
 
-        composeRule.onNodeWithContentDescription(string(R.string.account_edit_profile)).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.account_edit_profile)).performClick()
 
         assertTrue(AccountState.Event.ProfileEditSelected in events)
     }
@@ -195,11 +212,11 @@ class AccountMobileScreenTest {
     fun logoutAsksForConfirmationThenSendsLogoutSelected() {
         setScreen(signedIn())
 
-        composeRule.onNodeWithContentDescription(string(R.string.account_logout)).performClick()
-        composeRule.onNodeWithText(string(R.string.account_logout_confirm_title)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(Res.string.account_logout)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_logout_confirm_title)).assertIsDisplayed()
         assertTrue(AccountState.Event.LogoutSelected !in events)
 
-        composeRule.onNode(hasText(string(R.string.account_logout)) and hasClickAction()).performClick()
+        composeRule.onNode(hasText(string(Res.string.account_logout)) and hasClickAction()).performClick()
 
         assertTrue(AccountState.Event.LogoutSelected in events)
     }

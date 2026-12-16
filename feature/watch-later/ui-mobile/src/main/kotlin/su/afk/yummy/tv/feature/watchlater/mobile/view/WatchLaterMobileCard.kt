@@ -31,7 +31,7 @@ import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailModels
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.domain.watchlater.model.WatchLaterItem
-import su.afk.yummy.tv.feature.watchlater.presentation.R
+import su.afk.yummy.tv.feature.watchlater.mobile.R
 
 @Composable
 internal fun WatchLaterMobileCard(

@@ -19,14 +19,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.scoreDistributionColor
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.domain.account.model.AnimeRatingBucket
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_rating_percent
+import su.afk.yummy.tv.feature.details.resources.details_rating_votes_short
 import su.afk.yummy.tv.feature.details.rating.utils.weightedAverage
 import kotlin.math.roundToInt
 
@@ -61,7 +63,7 @@ internal fun RatingDistribution(
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = stringResource(R.string.details_rating_votes_short, total.toGroupedCount()),
+                text = stringResource(Res.string.details_rating_votes_short, total.toGroupedCount()),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -133,7 +135,7 @@ private fun RatingDistributionRow(
         )
         Text(
             text = stringResource(
-                R.string.details_rating_percent,
+                Res.string.details_rating_percent,
                 (fraction * 100).roundToInt(),
             ),
             style = MaterialTheme.typography.labelSmall,

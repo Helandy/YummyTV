@@ -11,7 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.error.asString
@@ -30,8 +30,9 @@ import su.afk.yummy.tv.feature.library.mobile.utils.mobileTabItemCount
 import su.afk.yummy.tv.feature.library.mobile.utils.mobileTitle
 import su.afk.yummy.tv.feature.library.mobile.utils.shouldShowRemoteLoader
 import su.afk.yummy.tv.feature.library.model.LibraryTab
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_empty_list
+import su.afk.yummy.tv.feature.library.resources.library_mobile_open_catalog
 @Composable
 internal fun LibraryMobilePage(
     tab: LibraryTab,
@@ -162,9 +163,9 @@ internal fun LibraryMobilePage(
 @Composable
 internal fun LibraryMobileEmptyList(onOpenCatalog: () -> Unit) {
     MobileMessage(
-        title = stringResource(R.string.library_empty_list),
+        title = stringResource(Res.string.library_empty_list),
         icon = Icons.AutoMirrored.Filled.List,
-        actionLabel = stringResource(R.string.library_mobile_open_catalog),
+        actionLabel = stringResource(Res.string.library_mobile_open_catalog),
         onAction = onOpenCatalog,
         fillMaxSize = false,
     )

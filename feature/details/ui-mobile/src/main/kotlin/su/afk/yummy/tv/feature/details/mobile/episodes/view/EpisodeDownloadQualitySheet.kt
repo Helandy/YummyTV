@@ -5,14 +5,16 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.mobile.details.model.MobilePickerItem
 import su.afk.yummy.tv.feature.details.mobile.details.view.MobilePickerItems
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_quality_empty
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_quality_prompt
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_quality_title
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadQualitySheet(
@@ -25,8 +27,8 @@ internal fun EpisodeDownloadQualitySheet(
         onDismissRequest = onDismiss,
         titleContent = {
             EpisodeDownloadSheetTitle(
-                title = stringResource(R.string.details_mobile_download_quality_title),
-                subtitle = stringResource(R.string.details_mobile_download_quality_prompt),
+                title = stringResource(Res.string.details_mobile_download_quality_title),
+                subtitle = stringResource(Res.string.details_mobile_download_quality_prompt),
             )
         },
     ) {
@@ -35,7 +37,7 @@ internal fun EpisodeDownloadQualitySheet(
         }
         if (selection.options.isEmpty()) {
             MobileMessage(
-                title = stringResource(R.string.details_mobile_download_quality_empty),
+                title = stringResource(Res.string.details_mobile_download_quality_empty),
                 icon = Icons.Filled.Info,
                 fillMaxSize = false,
             )

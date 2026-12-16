@@ -10,13 +10,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_site_link_error
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkState
 
 /** Лоадер на время разрешения ссылки сайта; затем экран заменяется деталями тайтла. */
@@ -40,9 +42,9 @@ fun DetailsSiteLinkMobileScreen(
                 modifier = Modifier.align(Alignment.TopStart),
             )
             MobileMessage(
-                title = stringResource(R.string.details_site_link_error),
+                title = stringResource(Res.string.details_site_link_error),
                 icon = Icons.Filled.Warning,
-                actionLabel = stringResource(CoreR.string.common_retry),
+                actionLabel = androidStringResource(CoreR.string.common_retry),
                 onAction = { onEvent(DetailsSiteLinkState.Event.RetrySelected) },
             )
         } else {

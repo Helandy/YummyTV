@@ -7,36 +7,40 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.navigation.root.RootTab
-import su.afk.yummy.tv.feature.main.presentation.R
-
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_mobile_tab_profile
+import su.afk.yummy.tv.feature.main.resources.main_tab_catalog
+import su.afk.yummy.tv.feature.main.resources.main_tab_community
+import su.afk.yummy.tv.feature.main.resources.main_tab_home
+import su.afk.yummy.tv.feature.main.resources.main_tab_library
 /** Вкладки мобильной навигации (бар или рейка) в порядке показа. */
 @Composable
 internal fun mobileMenuItems(unreadNotificationsCount: Int, avatarUrl: String): List<MobileMenuItem<RootTab>> = listOf(
     MobileMenuItem(
-        stringResource(R.string.main_tab_community),
+        stringResource(Res.string.main_tab_community),
         RootTab.COMMUNITY,
         Icons.Default.Groups,
     ),
     MobileMenuItem(
-        stringResource(R.string.main_tab_catalog),
+        stringResource(Res.string.main_tab_catalog),
         RootTab.CATALOG,
         Icons.Default.GridView,
     ),
     MobileMenuItem(
-        stringResource(R.string.main_tab_home),
+        stringResource(Res.string.main_tab_home),
         RootTab.HOME,
         Icons.Default.Home,
         hasSeasonalDecor = true,
     ),
     MobileMenuItem(
-        stringResource(R.string.main_tab_library),
+        stringResource(Res.string.main_tab_library),
         RootTab.LIBRARY,
         Icons.AutoMirrored.Filled.List,
     ),
     MobileMenuItem(
-        stringResource(R.string.main_mobile_tab_profile),
+        stringResource(Res.string.main_mobile_tab_profile),
         RootTab.ACCOUNT,
         Icons.Default.AccountCircle,
         badgeCount = unreadNotificationsCount,

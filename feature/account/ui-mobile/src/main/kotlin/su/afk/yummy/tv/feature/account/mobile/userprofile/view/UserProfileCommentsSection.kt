@@ -17,13 +17,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSectionLabel
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_social_comments
+import su.afk.yummy.tv.feature.account.resources.user_profile_comments_all
+import su.afk.yummy.tv.feature.account.resources.user_profile_comments_empty
+import su.afk.yummy.tv.feature.account.resources.user_profile_comments_error
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
 
@@ -39,7 +44,7 @@ internal fun UserProfileCommentsSection(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AccountMobileSectionLabel(
                 icon = Icons.Filled.ChatBubbleOutline,
-                title = stringResource(R.string.account_profile_social_comments),
+                title = stringResource(Res.string.account_profile_social_comments),
             )
             when {
                 comments.isLoading && comments.items.isEmpty() -> AccountMobileLoadingIndicator()
@@ -49,18 +54,18 @@ internal fun UserProfileCommentsSection(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(R.string.user_profile_comments_error),
+                        text = stringResource(Res.string.user_profile_comments_error),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = { onEvent(UserProfileState.Event.RetryCommentsSelected) }) {
-                        Text(stringResource(CoreR.string.common_retry))
+                        Text(androidStringResource(CoreR.string.common_retry))
                     }
                 }
 
                 comments.items.isEmpty() -> Text(
-                    text = stringResource(R.string.user_profile_comments_empty),
+                    text = stringResource(Res.string.user_profile_comments_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -82,7 +87,7 @@ internal fun UserProfileCommentsSection(
                 onClick = { onEvent(UserProfileState.Event.CommentsSelected) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.user_profile_comments_all))
+                Text(stringResource(Res.string.user_profile_comments_all))
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,

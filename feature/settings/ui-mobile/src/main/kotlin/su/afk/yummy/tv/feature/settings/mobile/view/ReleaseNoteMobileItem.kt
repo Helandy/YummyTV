@@ -13,14 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.ReleaseNotesMarkdown
 import su.afk.yummy.tv.feature.settings.common.utils.color
 import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_beta
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_current
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_no_notes
 /** Карточка релиза в шторке «Что нового»: версия с отметками, дата и список изменений. */
 @Composable
 internal fun ReleaseNoteMobileItem(
@@ -49,14 +51,14 @@ internal fun ReleaseNoteMobileItem(
             )
             if (item.isPrerelease) {
                 ReleaseNoteMobileBadge(
-                    text = stringResource(R.string.settings_release_notes_beta),
+                    text = stringResource(Res.string.settings_release_notes_beta),
                     // tertiary в теме — тёмный primaryContainer, бейдж на тёмном фоне не читался.
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
             if (item.isCurrent) {
                 ReleaseNoteMobileBadge(
-                    text = stringResource(R.string.settings_release_notes_current),
+                    text = stringResource(Res.string.settings_release_notes_current),
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -70,7 +72,7 @@ internal fun ReleaseNoteMobileItem(
         }
         if (item.notes.isBlank()) {
             Text(
-                text = stringResource(R.string.settings_release_notes_no_notes),
+                text = stringResource(Res.string.settings_release_notes_no_notes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

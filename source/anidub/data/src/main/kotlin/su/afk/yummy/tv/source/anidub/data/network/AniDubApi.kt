@@ -6,14 +6,12 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import java.io.IOException
-import javax.inject.Inject
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /** Сайт online.anidub.com и его плеер: страница тайтла, плейлист серий и HLS-мастер серии. */
-internal class AniDubApi @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class AniDubApi(
+    private val client: HttpClient,
 ) {
     /**
      * Текст ответа; `null` при 404: страницы, плейлиста или серии там нет. [referer] нужен плейлисту плеера, [userAgent] —

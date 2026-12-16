@@ -15,9 +15,8 @@ import su.afk.yummy.tv.feature.player.utils.resolveDubbingSource
 import su.afk.yummy.tv.feature.player.utils.resolveEpisodeSource
 import su.afk.yummy.tv.feature.player.utils.toDubbingSource
 import su.afk.yummy.tv.feature.player.utils.withEpisodeSelection
-import javax.inject.Inject
 
-internal class PlayerSourceSelectionHandler @Inject constructor() {
+internal class PlayerSourceSelectionHandler() {
     fun previousEpisode(state: PlayerState.State): PlayerState.State? {
         val selection = normalizedSourceSelection(state)
         return selection.episodeIndex

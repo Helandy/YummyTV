@@ -7,13 +7,12 @@ import su.afk.yummy.tv.source.dreamerscast.data.utils.parseDreamerscastSourceUrl
 import su.afk.yummy.tv.source.dreamerscast.domain.model.DreamerscastStreams
 import su.afk.yummy.tv.source.dreamerscast.domain.model.DreamerscastStreamsResult
 import su.afk.yummy.tv.source.dreamerscast.domain.usecase.ResolveDreamerscastStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://dreamerscast/…` в HLS-поток. Заголовков плееру не нужно. Мастер сохраняет отдельную аудиогруппу.
  * Карта вариантов нужна для меню качества и ограничений высоты.
  */
-internal class DreamerscastExtraStreamRepository @Inject constructor(
+internal class DreamerscastExtraStreamRepository(
     private val resolveStreams: ResolveDreamerscastStreamsUseCase,
     private val messages: DreamerscastMessages,
 ) : ExtraStreamRepository {

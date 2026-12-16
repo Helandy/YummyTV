@@ -100,7 +100,7 @@ internal fun ScheduleDateChip(
                 maxLines = 1,
             )
             Text(
-                text = group.date.dayOfMonth.toString(),
+                text = group.dayOfMonth.toString(),
                 style = MaterialTheme.typography.headlineSmall,
                 color = contentColor,
                 maxLines = 1,

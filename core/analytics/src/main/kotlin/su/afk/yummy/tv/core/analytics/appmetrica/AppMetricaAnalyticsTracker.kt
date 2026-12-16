@@ -8,9 +8,8 @@ import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.isHttpNotFound
 import su.afk.yummy.tv.core.analytics.utils.isReportableError
-import javax.inject.Inject
 
-internal class AppMetricaAnalyticsTracker @Inject constructor(
+internal class AppMetricaAnalyticsTracker(
     private val diagnosticLogSink: DiagnosticLogSink,
     private val activationState: AppMetricaActivationState,
 ) : AnalyticsTracker {

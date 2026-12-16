@@ -45,7 +45,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -69,8 +70,17 @@ import su.afk.yummy.tv.feature.details.details.model.DetailsMinimalTab
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.details.utils.tryRequestFocus
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_collections_button
+import su.afk.yummy.tv.feature.details.resources.details_comments
+import su.afk.yummy.tv.feature.details.resources.details_episodes
+import su.afk.yummy.tv.feature.details.resources.details_full_details
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_reviews
+import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
+import su.afk.yummy.tv.feature.details.resources.details_similar
+import su.afk.yummy.tv.feature.details.resources.details_trailers
+import su.afk.yummy.tv.feature.details.resources.details_viewing_order
 /**
  * Упрощённая деталка: шапка (постер, название, кнопки), под ней ряд вкладок — по одной на каждый пункт обычной
  * деталки — и содержимое выбранной вкладки. Фокус ходит по вертикали: кнопки → вкладки → содержимое.
@@ -368,18 +378,18 @@ private fun MinimalHero(
     }
 }
 
-private val DetailsMinimalTab.labelRes: Int
+private val DetailsMinimalTab.labelRes: StringResource
     get() = when (this) {
-        DetailsMinimalTab.EPISODES -> R.string.details_episodes
-        DetailsMinimalTab.INFO -> R.string.details_full_details
-        DetailsMinimalTab.SCREENSHOTS -> R.string.details_screenshots_title
-        DetailsMinimalTab.VIDEO -> R.string.details_trailers
-        DetailsMinimalTab.RATING -> R.string.details_rating_button
-        DetailsMinimalTab.RELATED -> R.string.details_viewing_order
-        DetailsMinimalTab.SIMILAR -> R.string.details_similar
-        DetailsMinimalTab.COLLECTIONS -> R.string.details_collections_button
-        DetailsMinimalTab.REVIEWS -> R.string.details_reviews
-        DetailsMinimalTab.COMMENTS -> R.string.details_comments
+        DetailsMinimalTab.EPISODES -> Res.string.details_episodes
+        DetailsMinimalTab.INFO -> Res.string.details_full_details
+        DetailsMinimalTab.SCREENSHOTS -> Res.string.details_screenshots_title
+        DetailsMinimalTab.VIDEO -> Res.string.details_trailers
+        DetailsMinimalTab.RATING -> Res.string.details_rating_button
+        DetailsMinimalTab.RELATED -> Res.string.details_viewing_order
+        DetailsMinimalTab.SIMILAR -> Res.string.details_similar
+        DetailsMinimalTab.COLLECTIONS -> Res.string.details_collections_button
+        DetailsMinimalTab.REVIEWS -> Res.string.details_reviews
+        DetailsMinimalTab.COMMENTS -> Res.string.details_comments
     }
 
 private const val TAB_SHOW_DELAY_MILLIS = 250L

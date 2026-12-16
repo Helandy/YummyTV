@@ -11,12 +11,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.domain.account.model.LinkedAccountProvider
 import su.afk.yummy.tv.feature.account.mobile.account.utils.label
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_linked_accounts
+import su.afk.yummy.tv.feature.account.resources.profile_linked_accounts_empty
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_account
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 import su.afk.yummy.tv.feature.account.common.utils.label
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
@@ -30,12 +33,12 @@ internal fun LinkedAccountsSection(
     AccountMobileSurfacePanel {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                stringResource(R.string.profile_linked_accounts),
+                stringResource(Res.string.profile_linked_accounts),
                 style = MaterialTheme.typography.titleMedium,
             )
             if (linkedAccounts.isEmpty()) {
                 Text(
-                    stringResource(R.string.profile_linked_accounts_empty),
+                    stringResource(Res.string.profile_linked_accounts_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
@@ -55,7 +58,7 @@ internal fun LinkedAccountsSection(
                                 if (unlinkingAccount == provider) {
                                     YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                 } else {
-                                    Text(stringResource(R.string.profile_unlink_account))
+                                    Text(stringResource(Res.string.profile_unlink_account))
                                 }
                             }
                         }

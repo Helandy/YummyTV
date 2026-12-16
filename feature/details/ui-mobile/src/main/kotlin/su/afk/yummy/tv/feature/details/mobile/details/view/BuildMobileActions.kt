@@ -5,12 +5,16 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.settings.DetailsButtonAction
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.mobile.details.model.MobileDetailsAction
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episodes
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episodes_hint
+import su.afk.yummy.tv.feature.details.resources.details_mobile_subscriptions_hint
+import su.afk.yummy.tv.feature.details.resources.details_mobile_subscriptions_locked_hint
+import su.afk.yummy.tv.feature.details.resources.details_subscriptions
 @Composable
 internal fun buildMobileActions(
     state: DetailsState.State,
@@ -23,8 +27,8 @@ internal fun buildMobileActions(
         add(
             MobileDetailsAction(
                 DetailsButtonAction.EPISODES,
-                stringResource(R.string.details_episodes),
-                stringResource(R.string.details_mobile_episodes_hint),
+                stringResource(Res.string.details_episodes),
+                stringResource(Res.string.details_mobile_episodes_hint),
                 Icons.Filled.VideoLibrary,
                 onEpisodesSelected,
             ),
@@ -33,8 +37,8 @@ internal fun buildMobileActions(
             add(
                 MobileDetailsAction(
                     DetailsButtonAction.SUBSCRIPTIONS,
-                    stringResource(R.string.details_subscriptions),
-                    stringResource(R.string.details_mobile_subscriptions_hint),
+                    stringResource(Res.string.details_subscriptions),
+                    stringResource(Res.string.details_mobile_subscriptions_hint),
                     Icons.Filled.Notifications,
                     onSubscriptionsSelected,
                 ),
@@ -44,8 +48,8 @@ internal fun buildMobileActions(
             add(
                 MobileDetailsAction(
                     DetailsButtonAction.SUBSCRIPTIONS,
-                    stringResource(R.string.details_subscriptions),
-                    stringResource(R.string.details_mobile_subscriptions_locked_hint),
+                    stringResource(Res.string.details_subscriptions),
+                    stringResource(Res.string.details_mobile_subscriptions_locked_hint),
                     Icons.Filled.Lock,
                     onSubscriptionsLockedSelected,
                 ),

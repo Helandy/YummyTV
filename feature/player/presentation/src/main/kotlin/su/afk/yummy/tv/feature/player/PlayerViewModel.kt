@@ -1,10 +1,6 @@
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
 package su.afk.yummy.tv.feature.player
 
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -88,9 +84,9 @@ import su.afk.yummy.tv.feature.player.utils.withResolveStep
  * Поведение, зависящее от балансера, живёт в [PlayerSourceBehavior] ([AllohaSourceBehavior],
  * [DefaultSourceBehavior]); настройки, навигация и офлайн-источники — в делегатах.
  */
-@HiltViewModel(assistedFactory = PlayerViewModel.Factory::class)
-class PlayerViewModel @AssistedInject internal constructor(
-    @Assisted private val dest: PlayerDestination,
+
+class PlayerViewModel internal constructor(
+    private val dest: PlayerDestination,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val nav: PlayerHostNavigation,
@@ -115,8 +111,7 @@ class PlayerViewModel @AssistedInject internal constructor(
     private val connectivity: NetworkConnectivityMonitor,
 ) : BaseViewModel<PlayerState.State, PlayerState.Event, PlayerState.Effect>() {
 
-    @AssistedFactory
-    interface Factory {
+    fun interface Factory {
         fun create(dest: PlayerDestination): PlayerViewModel
     }
 

@@ -74,11 +74,11 @@ data class DetailsDestination(val animeId: Int) : NavKey
 4. Регистратор в `ui-tv` / `ui-mobile` (сокращённо, `CatalogNavRegistrar` из `feature/catalog/ui-tv`):
 
 ```kotlin
-class CatalogNavRegistrar @Inject constructor() : ITvCatalogEntry {
+class CatalogNavRegistrar constructor() : ITvCatalogEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<CatalogDestination> { destination ->
-                val viewModel = hiltViewModel<CatalogViewModel>()
+                val viewModel = appViewModel<CatalogViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     CatalogTvScreen(destination, state, effect, onEvent)
                 }
@@ -87,16 +87,14 @@ class CatalogNavRegistrar @Inject constructor() : ITvCatalogEntry {
 }
 ```
 
-5. Hilt: `@Binds fun bind(impl: CatalogNavRegistrar): ITvCatalogEntry` в модуле
-   `@InstallIn(SingletonComponent)`.
+5. В модуле Koin добавьте `factory { CatalogNavRegistrar() }` и `factory<ITvCatalogEntry> { get<CatalogNavRegistrar>() }`.
 6. Регистратор добавляется в `TvNavigationHolder` / `MobileNavigationHolder`
    (`feature/main/ui-tv`, `feature/main/ui-mobile`).
 
-`NavigationHolder` перечисляет точки входа как параметры конструктора, поэтому забытый биндинг —
-ошибка Dagger при сборке, а не отсутствующий экран в рантайме.
+`NavigationHolder` перечисляет точки входа как параметры конструктора, регистрации обоих графов проверяет тест приложения.
 
 ViewModel с аргументами создаётся через assisted-фабрику с ключом экрана:
-`hiltViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(key = "post-${destination.postId}") { it.create(destination.postId) }`
+`appViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(key = "post-${destination.postId}") { it.create(destination.postId) }`
 (`PostsNavRegistrar`).
 
 ## Связь между фичами
@@ -150,7 +148,7 @@ Activity.onCreate / onNewIntent
 
 - Схема своя, `yummytv://<host>/…`. `DeepLinkReference.appLinkHost` возвращает хост только для этой
   схемы.
-- Резолвер — `DeepLinkResolver`, регистрируется как `@Binds @IntoSet`. Он возвращает `NavKey` или
+- Резолвер — `DeepLinkResolver`, входит в набор через Koin `getAll()`. Он возвращает `NavKey` или
   `null`. Порядок обхода набора не определён, поэтому резолверы не должны пересекаться.
 - Полный список ссылок, хостов и источников — в [deeplinks.md](deeplinks.md).
 - `intent-filter` объявлены в `app/src/main/AndroidManifest.xml` на `InterfaceRouterActivity`

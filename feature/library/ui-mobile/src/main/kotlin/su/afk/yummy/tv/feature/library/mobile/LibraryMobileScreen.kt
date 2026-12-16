@@ -22,7 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -48,8 +48,8 @@ import su.afk.yummy.tv.feature.library.mobile.view.LibraryMobileRemoveConfirmDia
 import su.afk.yummy.tv.feature.library.mobile.view.LibraryMobileSortRow
 import su.afk.yummy.tv.feature.library.mobile.view.LibraryMobileTabs
 import su.afk.yummy.tv.feature.library.model.LibraryTab
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_remove_success
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,7 +68,7 @@ fun LibraryMobileScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val itemRemovedText = stringResource(R.string.library_remove_success)
+    val itemRemovedText = stringResource(Res.string.library_remove_success)
     val tabs = state.tabs
     // При смене порядка вкладок страницы пейджера меняют смысл, поэтому состояние создаётся заново.
     val tabsState = key(tabs) {

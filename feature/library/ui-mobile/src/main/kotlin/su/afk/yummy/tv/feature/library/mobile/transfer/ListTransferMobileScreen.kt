@@ -17,7 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
@@ -39,7 +39,15 @@ import su.afk.yummy.tv.feature.library.mobile.transfer.view.ListTransferMobileIm
 import su.afk.yummy.tv.feature.library.model.ListTransferImportSummaryUi
 import su.afk.yummy.tv.feature.library.model.ListTransferPreviewUi
 import su.afk.yummy.tv.feature.library.model.ListTransferStatusCountUi
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_transfer_account_guest
+import su.afk.yummy.tv.feature.library.resources.library_transfer_account_signed_in
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_confirm
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_continue
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_message
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_title
+import su.afk.yummy.tv.feature.library.resources.library_transfer_subtitle
+import su.afk.yummy.tv.feature.library.resources.library_transfer_title
 import su.afk.yummy.tv.feature.library.transfer.ListTransferState
 import su.afk.yummy.tv.feature.library.utils.KeepTransferScreenOnEffect
 
@@ -105,14 +113,14 @@ fun ListTransferMobileScreen(
     if (state.showExitImportDialog) {
         AlertDialog(
             onDismissRequest = { onEvent(ListTransferState.Event.DismissExitImportDialog) },
-            title = { Text(stringResource(R.string.library_transfer_exit_import_title)) },
-            text = { Text(stringResource(R.string.library_transfer_exit_import_message)) },
+            title = { Text(stringResource(Res.string.library_transfer_exit_import_title)) },
+            text = { Text(stringResource(Res.string.library_transfer_exit_import_message)) },
             confirmButton = {
                 TextButton(
                     onClick = { onEvent(ListTransferState.Event.ConfirmExitImportClicked) },
                 ) {
                     Text(
-                        text = stringResource(R.string.library_transfer_exit_import_confirm),
+                        text = stringResource(Res.string.library_transfer_exit_import_confirm),
                         color = YummySemanticColors.Destructive,
                     )
                 }
@@ -121,13 +129,13 @@ fun ListTransferMobileScreen(
                 TextButton(
                     onClick = { onEvent(ListTransferState.Event.DismissExitImportDialog) },
                 ) {
-                    Text(stringResource(R.string.library_transfer_exit_import_continue))
+                    Text(stringResource(Res.string.library_transfer_exit_import_continue))
                 }
             },
         )
     }
 
-    val title = stringResource(R.string.library_transfer_title)
+    val title = stringResource(Res.string.library_transfer_title)
     val errorContextText = state.errorContext?.asString()
     val errorText = state.errorMessage?.asString()
 
@@ -149,7 +157,7 @@ fun ListTransferMobileScreen(
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = stringResource(R.string.library_transfer_subtitle),
+                        text = stringResource(Res.string.library_transfer_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -161,9 +169,9 @@ fun ListTransferMobileScreen(
                         Text(
                             text = stringResource(
                                 if (state.isSignedIn) {
-                                    R.string.library_transfer_account_signed_in
+                                    Res.string.library_transfer_account_signed_in
                                 } else {
-                                    R.string.library_transfer_account_guest
+                                    Res.string.library_transfer_account_guest
                                 },
                             ),
                             style = MaterialTheme.typography.labelMedium,

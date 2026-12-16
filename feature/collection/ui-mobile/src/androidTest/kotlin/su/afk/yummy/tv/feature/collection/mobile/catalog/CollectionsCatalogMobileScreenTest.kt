@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.collection.mobile.catalog
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -20,8 +24,10 @@ import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.collection.model.CollectionSummary
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogState
-import su.afk.yummy.tv.feature.collection.presentation.R
-
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_catalog_title
+import su.afk.yummy.tv.feature.collection.resources.collection_create_confirm
+import su.afk.yummy.tv.feature.collection.resources.collection_create_dialog_title
 class CollectionsCatalogMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -41,6 +47,9 @@ class CollectionsCatalogMobileScreenTest {
         posterUrl = null,
         likesCount = 3,
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -65,7 +74,7 @@ class CollectionsCatalogMobileScreenTest {
     fun showsTitleAndCollection() {
         setScreen(stateWith(summary))
 
-        composeRule.onNodeWithText(string(R.string.collection_catalog_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.collection_catalog_title)).assertIsDisplayed()
         composeRule.onNodeWithText("Каталожная коллекция").assertIsDisplayed()
     }
 
@@ -82,7 +91,7 @@ class CollectionsCatalogMobileScreenTest {
     fun createDialogTypingSendsTitleChanged() {
         setScreen(stateWith().copy(isCreateDialogVisible = true))
 
-        composeRule.onNodeWithText(string(R.string.collection_create_dialog_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.collection_create_dialog_title)).assertIsDisplayed()
         composeRule.onAllNodes(hasSetTextAction())[0].performTextInput("Новая")
 
         assertTrue(CollectionsCatalogState.Event.CreateTitleChanged("Новая") in events)
@@ -92,7 +101,7 @@ class CollectionsCatalogMobileScreenTest {
     fun createDialogConfirmSendsCreateConfirmed() {
         setScreen(stateWith().copy(isCreateDialogVisible = true, createTitle = "Новая"))
 
-        composeRule.onNodeWithText(string(R.string.collection_create_confirm)).performClick()
+        composeRule.onNodeWithText(string(Res.string.collection_create_confirm)).performClick()
 
         assertTrue(CollectionsCatalogState.Event.CreateConfirmed in events)
     }

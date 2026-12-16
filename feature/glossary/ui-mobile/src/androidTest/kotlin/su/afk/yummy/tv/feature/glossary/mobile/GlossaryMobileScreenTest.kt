@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.glossary.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,13 +18,19 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.feature.glossary.GlossaryState
 import su.afk.yummy.tv.feature.glossary.model.GlossaryCategory
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
-import su.afk.yummy.tv.feature.glossary.presentation.R
-
+import su.afk.yummy.tv.feature.glossary.resources.Res
+import su.afk.yummy.tv.feature.glossary.resources.glossary_category_slang
+import su.afk.yummy.tv.feature.glossary.resources.glossary_empty
+import su.afk.yummy.tv.feature.glossary.resources.glossary_title
+import su.afk.yummy.tv.feature.glossary.resources.glossary_title_term
 class GlossaryMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<GlossaryState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -41,15 +51,15 @@ class GlossaryMobileScreenTest {
     fun showsTitleAndFirstTerm() {
         setScreen()
 
-        composeRule.onNodeWithText(string(R.string.glossary_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.glossary_title_term)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.glossary_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.glossary_title_term)).assertIsDisplayed()
     }
 
     @Test
     fun categoryHeaderClickSendsToggleEvent() {
         setScreen()
 
-        composeRule.onNodeWithText(string(R.string.glossary_category_slang)).performClick()
+        composeRule.onNodeWithText(string(Res.string.glossary_category_slang)).performClick()
 
         assertEquals(listOf(GlossaryState.Event.CategoryToggled(GlossaryCategory.SLANG)), events)
     }
@@ -58,7 +68,7 @@ class GlossaryMobileScreenTest {
     fun noMatchesShowsEmptyMessage() {
         setScreen(GlossaryState.State(query = "zzzzzz"))
 
-        composeRule.onNodeWithText(string(R.string.glossary_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.glossary_empty)).assertIsDisplayed()
     }
 
     @Test

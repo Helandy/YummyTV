@@ -8,10 +8,9 @@ import su.afk.yummy.tv.source.anime4k.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kLookup
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kTarget
 import su.afk.yummy.tv.source.anime4k.domain.usecase.GetAnime4kTitleUseCase
-import javax.inject.Inject
 
 /** Добавляет в выдачу источник «4K» из общего `availability` (S3-снапшот). */
-internal class Anime4kExtraVideoRepository @Inject constructor(
+internal class Anime4kExtraVideoRepository(
     private val getTitle: GetAnime4kTitleUseCase,
     private val featureGate: Anime4kFeatureGate,
 ) : ExtraVideoRepository {

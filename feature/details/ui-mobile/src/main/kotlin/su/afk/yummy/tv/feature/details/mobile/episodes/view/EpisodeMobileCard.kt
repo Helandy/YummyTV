@@ -35,7 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileExpandableErrorBanner
@@ -49,7 +49,23 @@ import su.afk.yummy.tv.feature.details.episodes.utils.durationLabel
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.isDownloadBusy
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.isPaused
 import su.afk.yummy.tv.feature.details.mobile.view.DetailsMediaCard
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_badge
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_quality_prompt
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_actions_action
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_description_collapse
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_description_expand
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_action
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_error_unknown
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_paused
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_progress
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_queued
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_queued_progress
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_restart_action
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_downloaded_action
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_open_downloads_action
 import kotlin.math.roundToInt
 
 private val InProgressColor = YummySemanticColors.InProgress
@@ -97,7 +113,7 @@ internal fun EpisodeMobileCard(
         else -> MaterialTheme.colorScheme.primary
     }
     DetailsMediaCard(
-        title = stringResource(R.string.details_episode_number, episodeNumber),
+        title = stringResource(Res.string.details_episode_number, episodeNumber),
         subtitle = watchStatus.durationLabel(video.durationSeconds),
         subtitleColor = if (watchStatus == EpisodeWatchStatus.None) {
             Color.Unspecified
@@ -208,9 +224,9 @@ private fun EpisodeInfoBlock(
                 imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                 contentDescription = stringResource(
                     if (expanded) {
-                        R.string.details_mobile_episode_description_collapse
+                        Res.string.details_mobile_episode_description_collapse
                     } else {
-                        R.string.details_mobile_episode_description_expand
+                        Res.string.details_mobile_episode_description_expand
                     },
                 ),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
@@ -229,7 +245,7 @@ private fun EpisodeActionsButton(onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = Icons.Filled.MoreVert,
-            contentDescription = stringResource(R.string.details_mobile_episode_actions_action),
+            contentDescription = stringResource(Res.string.details_mobile_episode_actions_action),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -260,9 +276,9 @@ private fun EpisodeDownloadButton(
                         imageVector = Icons.Filled.HourglassEmpty,
                         contentDescription = stringResource(
                             if (resolving) {
-                                R.string.details_download_resolving_quality
+                                Res.string.details_download_resolving_quality
                             } else {
-                                R.string.details_mobile_download_quality_prompt
+                                Res.string.details_mobile_download_quality_prompt
                             },
                         ),
                         tint = DownloadResolvingColor,
@@ -271,25 +287,25 @@ private fun EpisodeDownloadButton(
                 inProgress ->
                     Icon(
                         imageVector = Icons.Filled.Storage,
-                        contentDescription = stringResource(R.string.details_mobile_episode_open_downloads_action),
+                        contentDescription = stringResource(Res.string.details_mobile_episode_open_downloads_action),
                     )
 
                 status?.status == EpisodesState.EpisodeDownloadUiStatus.Downloaded ->
                     Icon(
                         imageVector = Icons.Filled.Storage,
-                        contentDescription = stringResource(R.string.details_mobile_episode_downloaded_action),
+                        contentDescription = stringResource(Res.string.details_mobile_episode_downloaded_action),
                     )
 
                 status?.status == EpisodesState.EpisodeDownloadUiStatus.Failed ->
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
-                        contentDescription = stringResource(R.string.details_mobile_episode_download_restart_action),
+                        contentDescription = stringResource(Res.string.details_mobile_episode_download_restart_action),
                     )
 
                 else ->
                     Icon(
                         imageVector = Icons.Filled.Download,
-                        contentDescription = stringResource(R.string.details_mobile_episode_download_action),
+                        contentDescription = stringResource(Res.string.details_mobile_episode_download_action),
                     )
             }
         }
@@ -317,34 +333,34 @@ private fun downloadStatusText(
 ): String? {
     val uiStatus = status?.status
     return when {
-        resolving -> stringResource(R.string.details_download_resolving_quality)
-        awaitingQualitySelection -> stringResource(R.string.details_mobile_download_quality_prompt)
+        resolving -> stringResource(Res.string.details_download_resolving_quality)
+        awaitingQualitySelection -> stringResource(Res.string.details_mobile_download_quality_prompt)
 
         // Нет слота загрузки: «0%» означало бы, что серия уже качается.
         uiStatus == EpisodesState.EpisodeDownloadUiStatus.Queued -> {
             val percent = (status.progress.coerceIn(0f, 1f) * 100).roundToInt()
             if (percent == 0) {
-                stringResource(R.string.details_mobile_episode_download_queued)
+                stringResource(Res.string.details_mobile_episode_download_queued)
             } else {
-                stringResource(R.string.details_mobile_episode_download_queued_progress, percent)
+                stringResource(Res.string.details_mobile_episode_download_queued_progress, percent)
             }
         }
 
         uiStatus == EpisodesState.EpisodeDownloadUiStatus.Downloading -> {
             val percent = (status.progress.coerceIn(0f, 1f) * 100).roundToInt()
-            stringResource(R.string.details_mobile_episode_download_progress, percent)
+            stringResource(Res.string.details_mobile_episode_download_progress, percent)
         }
 
         uiStatus == EpisodesState.EpisodeDownloadUiStatus.Paused -> {
             val percent = (status.progress.coerceIn(0f, 1f) * 100).roundToInt()
-            stringResource(R.string.details_mobile_episode_download_paused, percent)
+            stringResource(Res.string.details_mobile_episode_download_paused, percent)
         }
 
         uiStatus == EpisodesState.EpisodeDownloadUiStatus.Downloaded ->
-            stringResource(R.string.details_mobile_episode_downloaded_action)
+            stringResource(Res.string.details_mobile_episode_downloaded_action)
 
         uiStatus == EpisodesState.EpisodeDownloadUiStatus.Failed || hasTransientError ->
-            stringResource(R.string.details_mobile_episode_download_error_unknown)
+            stringResource(Res.string.details_mobile_episode_download_error_unknown)
 
         else -> null
     }
@@ -361,7 +377,7 @@ private fun EpisodeMobileWatchLaterIndicator() {
     ) {
         Icon(
             imageVector = Icons.Filled.Bookmark,
-            contentDescription = stringResource(R.string.details_episode_watch_later_badge),
+            contentDescription = stringResource(Res.string.details_episode_watch_later_badge),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp),
         )

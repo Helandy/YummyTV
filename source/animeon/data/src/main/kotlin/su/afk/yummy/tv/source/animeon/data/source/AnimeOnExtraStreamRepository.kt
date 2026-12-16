@@ -7,13 +7,12 @@ import su.afk.yummy.tv.source.animeon.data.utils.parseAnimeOnSourceUrl
 import su.afk.yummy.tv.source.animeon.domain.model.AnimeOnStreams
 import su.afk.yummy.tv.source.animeon.domain.model.AnimeOnStreamsResult
 import su.afk.yummy.tv.source.animeon.domain.usecase.ResolveAnimeOnStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://animeon/…` в поток плеера (Ashdi, Fenix или Moon). Заголовки нужны только Moon. Мастер разобран на варианты:
  * отдаётся карта качеств по возрастанию (лучшее по умолчанию — последнее), иначе мастер играет адаптивно («Авто»).
  */
-internal class AnimeOnExtraStreamRepository @Inject constructor(
+internal class AnimeOnExtraStreamRepository(
     private val resolveStreams: ResolveAnimeOnStreamsUseCase,
     private val messages: AnimeOnMessages,
 ) : ExtraStreamRepository {

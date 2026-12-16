@@ -27,13 +27,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.video.TrailerWebPlayer
 import su.afk.yummy.tv.core.designsystem.video.TrailerWebPlayerController
 import su.afk.yummy.tv.core.utils.system.openExternalUri
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_trailer_open_external
+import su.afk.yummy.tv.feature.details.resources.details_trailer_player_error
 private const val SEEK_SECONDS = 10
 
 /** Просмотр трейлера на ТВ: OK — пауза, влево/вправо — перемотка на 10 секунд, Назад — выход. */
@@ -89,14 +90,14 @@ fun TrailerPlayerTvScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.details_trailer_player_error),
+                    text = stringResource(Res.string.details_trailer_player_error),
                     color = Color.White,
                 )
                 Button(
                     onClick = { context.openExternalUri(externalUrl) },
                     modifier = Modifier.focusRequester(buttonFocusRequester),
                 ) {
-                    Text(stringResource(R.string.details_trailer_open_external))
+                    Text(stringResource(Res.string.details_trailer_open_external))
                 }
             }
         } else {

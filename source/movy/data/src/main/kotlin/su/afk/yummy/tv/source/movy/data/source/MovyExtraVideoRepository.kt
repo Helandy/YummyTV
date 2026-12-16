@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.source.movy.data.source
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
@@ -11,12 +10,11 @@ import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import su.afk.yummy.tv.source.movy.data.R
 import su.afk.yummy.tv.source.movy.data.mapper.movyVideos
-import javax.inject.Inject
 
-internal class MovyExtraVideoRepository @Inject constructor(
+internal class MovyExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
     private val settings: SettingsStore,
-    @ApplicationContext private val context: Context,
+    private val context: Context,
 ) : ExtraVideoRepository {
     override val sourceId = "movy"
 

@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.trailers
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,7 +18,10 @@ import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_trailer_number
+import su.afk.yummy.tv.feature.details.resources.details_trailers
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
 import su.afk.yummy.tv.feature.details.trailers.TrailersState
 
@@ -23,6 +30,9 @@ class TrailersMobileScreenTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<TrailersState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
@@ -43,7 +53,7 @@ class TrailersMobileScreenTest {
     fun showsTitleAndEmptyMessage() {
         setScreen(TrailersState.State(isLoading = false))
 
-        composeRule.onNodeWithText(string(R.string.details_trailers)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_trailers)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.empty_screen)).assertIsDisplayed()
     }
 
@@ -66,15 +76,15 @@ class TrailersMobileScreenTest {
             ),
         )
 
-        composeRule.onNodeWithText(string(R.string.details_trailer_number, 1)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.details_trailer_number, 2)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_trailer_number, 1)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_trailer_number, 2)).assertIsDisplayed()
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(TrailersState.State(isLoading = false, error = UiText.Res(R.string.details_load_error)))
+        setScreen(TrailersState.State(isLoading = false, error = UiText.ComposeRes(Res.string.details_load_error)))
 
-        composeRule.onNodeWithText(string(R.string.details_load_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_load_error)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertEquals(listOf<TrailersState.Event>(TrailersState.Event.RetrySelected), events)

@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.mobile.profileedit
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
@@ -20,7 +24,17 @@ import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.account.model.LinkedAccountProvider
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_change_password
+import su.afk.yummy.tv.feature.account.resources.profile_edit_about
+import su.afk.yummy.tv.feature.account.resources.profile_edit_load_error
+import su.afk.yummy.tv.feature.account.resources.profile_edit_main
+import su.afk.yummy.tv.feature.account.resources.profile_edit_save
+import su.afk.yummy.tv.feature.account.resources.profile_edit_title
+import su.afk.yummy.tv.feature.account.resources.profile_linked_accounts_empty
+import su.afk.yummy.tv.feature.account.resources.profile_passkeys_create
+import su.afk.yummy.tv.feature.account.resources.profile_password_validation_error
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_account
 import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 import su.afk.yummy.tv.feature.account.profileedit.mapper.toForm
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
@@ -30,6 +44,9 @@ class ProfileEditMobileScreenTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<ProfileEditState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
@@ -58,22 +75,22 @@ class ProfileEditMobileScreenTest {
     fun showsTitleAndSections() {
         setScreen(loaded())
 
-        composeRule.onNodeWithText(string(R.string.profile_edit_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.profile_edit_main)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.profile_edit_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.profile_edit_main)).assertIsDisplayed()
     }
 
     @Test
     fun loadingHidesSaveButton() {
         setScreen(ProfileEditState.State(isLoading = true))
 
-        composeRule.onNodeWithText(string(R.string.profile_edit_save)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.profile_edit_save)).assertDoesNotExist()
     }
 
     @Test
     fun loadErrorRetrySendsRetrySelected() {
         setScreen(ProfileEditState.State(isLoading = false, hasLoadError = true))
 
-        composeRule.onNodeWithText(string(R.string.profile_edit_load_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.profile_edit_load_error)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertTrue(ProfileEditState.Event.RetrySelected in events)
@@ -84,7 +101,7 @@ class ProfileEditMobileScreenTest {
         setScreen(loaded())
 
         composeRule
-            .onNode(hasSetTextAction() and hasText(string(R.string.profile_edit_about)))
+            .onNode(hasSetTextAction() and hasText(string(Res.string.profile_edit_about)))
             .performScrollTo()
             .performTextInput("Люблю аниме")
 
@@ -95,7 +112,7 @@ class ProfileEditMobileScreenTest {
     fun saveButtonSendsSaveSelected() {
         setScreen(loaded().withUnsavedChanges())
 
-        composeRule.onNodeWithText(string(R.string.profile_edit_save)).performClick()
+        composeRule.onNodeWithText(string(Res.string.profile_edit_save)).performClick()
 
         assertTrue(ProfileEditState.Event.SaveSelected in events)
     }
@@ -104,7 +121,7 @@ class ProfileEditMobileScreenTest {
     fun saveButtonHiddenWithoutChanges() {
         setScreen(loaded())
 
-        composeRule.onNodeWithText(string(R.string.profile_edit_save)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.profile_edit_save)).assertDoesNotExist()
     }
 
     private fun ProfileEditState.State.withUnsavedChanges() =
@@ -114,9 +131,9 @@ class ProfileEditMobileScreenTest {
     fun changePasswordButtonSendsChangePasswordSelected() {
         setScreen(loaded())
 
-        scrollToText(string(R.string.profile_change_password))
+        scrollToText(string(Res.string.profile_change_password))
         composeRule
-            .onNode(hasText(string(R.string.profile_change_password)) and hasClickAction())
+            .onNode(hasText(string(Res.string.profile_change_password)) and hasClickAction())
             .performClick()
 
         assertTrue(ProfileEditState.Event.ChangePasswordSelected in events)
@@ -127,7 +144,7 @@ class ProfileEditMobileScreenTest {
         setScreen(loaded())
 
         composeRule
-            .onNodeWithText(string(R.string.profile_passkeys_create))
+            .onNodeWithText(string(Res.string.profile_passkeys_create))
             .assertDoesNotExist()
     }
 
@@ -135,9 +152,9 @@ class ProfileEditMobileScreenTest {
     fun createPasskeyButtonSendsCreatePasskeySelectedWhenEnabled() {
         setScreen(loaded { copy(showPasskeyAuth = true) })
 
-        scrollToText(string(R.string.profile_passkeys_create))
+        scrollToText(string(Res.string.profile_passkeys_create))
         composeRule
-            .onNode(hasText(string(R.string.profile_passkeys_create)) and hasClickAction())
+            .onNode(hasText(string(Res.string.profile_passkeys_create)) and hasClickAction())
             .performClick()
 
         assertTrue(ProfileEditState.Event.CreatePasskeySelected in events)
@@ -147,16 +164,16 @@ class ProfileEditMobileScreenTest {
     fun passwordValidationErrorIsShown() {
         setScreen(loaded { copy(passwordValidationError = true) })
 
-        scrollToText(string(R.string.profile_password_validation_error))
-        composeRule.onNodeWithText(string(R.string.profile_password_validation_error)).assertIsDisplayed()
+        scrollToText(string(Res.string.profile_password_validation_error))
+        composeRule.onNodeWithText(string(Res.string.profile_password_validation_error)).assertIsDisplayed()
     }
 
     @Test
     fun noLinkedAccountsShowsMessage() {
         setScreen(loaded())
 
-        scrollToText(string(R.string.profile_linked_accounts_empty))
-        composeRule.onNodeWithText(string(R.string.profile_linked_accounts_empty)).assertIsDisplayed()
+        scrollToText(string(Res.string.profile_linked_accounts_empty))
+        composeRule.onNodeWithText(string(Res.string.profile_linked_accounts_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -171,7 +188,7 @@ class ProfileEditMobileScreenTest {
         )
 
         composeRule
-            .onNode(hasText(string(R.string.profile_unlink_account)) and hasClickAction())
+            .onNode(hasText(string(Res.string.profile_unlink_account)) and hasClickAction())
             .performClick()
 
         assertTrue(ProfileEditState.Event.UnlinkAccountConfirmed in events)

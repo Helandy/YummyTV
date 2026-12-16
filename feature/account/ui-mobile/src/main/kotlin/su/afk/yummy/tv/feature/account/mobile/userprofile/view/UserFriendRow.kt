@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -26,8 +26,8 @@ import su.afk.yummy.tv.feature.account.common.utils.isOnlineAt
 import su.afk.yummy.tv.feature.account.common.utils.lastOnlineLabel
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileOnlineDot
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_unknown_user
 /** Друг в профиле: аватар с точкой статуса (зелёная/красная), ник и последний визит. */
 @Composable
 internal fun UserFriendRow(item: UserFriend, nowEpochSeconds: Long, onClick: () -> Unit) {
@@ -64,7 +64,7 @@ internal fun UserFriendRow(item: UserFriend, nowEpochSeconds: Long, onClick: () 
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = item.nickname.ifBlank { stringResource(R.string.account_unknown_user) },
+                    text = item.nickname.ifBlank { stringResource(Res.string.account_unknown_user) },
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,

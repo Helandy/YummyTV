@@ -23,13 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.domain.account.model.YaniAccount
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_active_viewer_badge
+import su.afk.yummy.tv.feature.account.resources.account_remove_viewer
 import su.afk.yummy.tv.feature.account.view.common.AccountAvatar
 
 @Composable
@@ -85,7 +87,7 @@ internal fun AccountChoiceCard(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.DeleteOutline,
-                        contentDescription = stringResource(R.string.account_remove_viewer),
+                        contentDescription = stringResource(Res.string.account_remove_viewer),
                         tint = colors.onError,
                         modifier = Modifier.size(18.dp),
                     )
@@ -102,7 +104,7 @@ internal fun AccountChoiceCard(
         )
         if (selected && !managing) {
             Text(
-                text = stringResource(R.string.account_active_viewer_badge),
+                text = stringResource(Res.string.account_active_viewer_badge),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.primary,
                 maxLines = 1,

@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
@@ -42,7 +42,10 @@ import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.reviews.model.ReviewContentBlock
-import su.afk.yummy.tv.feature.reviews.presentation.R
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.review_comments
+import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
+import su.afk.yummy.tv.feature.reviews.resources.reviews_error
 import su.afk.yummy.tv.feature.reviews.utils.parseReviewBlocks
 import su.afk.yummy.tv.feature.reviews.utils.reviewStatusColor
 import su.afk.yummy.tv.feature.reviews.utils.reviewStatusLabel
@@ -70,7 +73,7 @@ fun ReviewDetailsTvScreen(
 
         state.error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             TvStateMessage(
-                title = stringResource(R.string.reviews_error),
+                title = stringResource(Res.string.reviews_error),
                 icon = Icons.Filled.Warning,
                 onRetry = { onEvent(ReviewDetailsState.Event.RetrySelected) },
             )
@@ -78,7 +81,7 @@ fun ReviewDetailsTvScreen(
 
         state.details == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             TvStateMessage(
-                title = stringResource(R.string.reviews_empty),
+                title = stringResource(Res.string.reviews_empty),
                 icon = Icons.Filled.RateReview,
             )
         }
@@ -201,7 +204,7 @@ fun ReviewDetailsTvScreen(
                         item {
                             ReviewActionButton(
                                 label = stringResource(
-                                    R.string.review_comments,
+                                    Res.string.review_comments,
                                     details.commentsCount.toCompactCount(),
                                 ),
                                 onClick = { onEvent(ReviewDetailsState.Event.CommentsSelected) },

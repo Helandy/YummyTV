@@ -13,10 +13,9 @@ import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeEpisodeFlagsUseCase
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
-import javax.inject.Inject
 
 /** Подписка на пометки серий (филлер/рекап): те же данные и та же настройка, что у списка серий тайтла. */
-internal class PlayerEpisodeFlagsHandler @Inject constructor(
+internal class PlayerEpisodeFlagsHandler(
     private val observeEpisodeFlags: ObserveAnimeEpisodeFlagsUseCase,
     private val appearanceSettings: AppearanceSettingsStore,
 ) {

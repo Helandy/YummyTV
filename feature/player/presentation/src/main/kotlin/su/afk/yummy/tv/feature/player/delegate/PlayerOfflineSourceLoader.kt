@@ -14,7 +14,6 @@ import su.afk.yummy.tv.feature.player.PlayerSourceSelection
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.mapper.toPlayerSkips
 import su.afk.yummy.tv.feature.player.presentation.R
-import javax.inject.Inject
 
 /**
  * Источники без сети: скачанная серия и локальный файл, открытый извне.
@@ -22,7 +21,7 @@ import javax.inject.Inject
  * Оба идут офлайн-маршрутом ([PlayerState.State.isOfflinePlayback]), чтобы не запускать сетевые
  * ретраи и резолв source-graph; граф собирается из скачанных серий тайтла (для локального файла — из одной).
  */
-internal class PlayerOfflineSourceLoader @Inject constructor(
+internal class PlayerOfflineSourceLoader(
     private val getVideoDownload: GetVideoDownloadUseCase,
     private val getDownloadedEpisodes: GetDownloadedEpisodesUseCase,
     private val getWatchProgress: GetWatchProgressUseCase,

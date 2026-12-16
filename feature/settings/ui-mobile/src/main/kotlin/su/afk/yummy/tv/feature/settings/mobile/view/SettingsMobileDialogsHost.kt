@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
@@ -26,7 +26,19 @@ import su.afk.yummy.tv.feature.settings.mobile.model.SettingsMobilePickerOption
 import su.afk.yummy.tv.feature.settings.mobile.utils.hint
 import su.afk.yummy.tv.feature.settings.mobile.utils.icon
 import su.afk.yummy.tv.feature.settings.mobile.utils.label
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_content_language_title
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_title
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_type
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_navigation_bar_title
+import su.afk.yummy.tv.feature.settings.resources.settings_nav_transition_title
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_sources_title
+import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_edge_title
+import su.afk.yummy.tv.feature.settings.resources.settings_tab_background
+import su.afk.yummy.tv.feature.settings.resources.settings_tab_theme
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_title
 import su.afk.yummy.tv.core.designsystem.theme.previewColor
 import su.afk.yummy.tv.feature.settings.common.utils.availableAppThemes
 import su.afk.yummy.tv.feature.settings.common.utils.color
@@ -54,7 +66,7 @@ internal fun SettingsMobileDialogsHost(
 ) {
     when (dialogs.activePicker) {
         SettingsMobilePicker.NEW_EPISODES_SOURCES -> SettingsMobileMultiPickerSheet(
-            title = stringResource(R.string.settings_new_episodes_sources_title),
+            title = stringResource(Res.string.settings_new_episodes_sources_title),
             selectedValues = state.newEpisodesSources,
             options = NewEpisodesSource.entries.map {
                 SettingsMobilePickerOption(
@@ -69,7 +81,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.INTERFACE_MODE -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_interface_type),
+            title = stringResource(Res.string.settings_interface_type),
             selectedValue = state.interfaceMode,
             options = AppInterfaceMode.entries.map {
                 SettingsMobilePickerOption(
@@ -87,7 +99,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.THEME -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_tab_theme),
+            title = stringResource(Res.string.settings_tab_theme),
             selectedValue = state.appTheme,
             options = availableAppThemes.map {
                 SettingsMobilePickerOption(
@@ -105,7 +117,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.BACKGROUND -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_tab_background),
+            title = stringResource(Res.string.settings_tab_background),
             selectedValue = state.backgroundStyle,
             options = BackgroundStyle.entries.map {
                 SettingsMobilePickerOption(
@@ -122,7 +134,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.NAV_TRANSITION -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_nav_transition_title),
+            title = stringResource(Res.string.settings_nav_transition_title),
             selectedValue = state.navTransitionStyle,
             options = NavTransitionStyle.entries.map {
                 SettingsMobilePickerOption(
@@ -139,7 +151,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.MOBILE_NAVIGATION_BAR -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_mobile_navigation_bar_title),
+            title = stringResource(Res.string.settings_mobile_navigation_bar_title),
             selectedValue = state.mobileNavigationBarStyle,
             options = MobileNavigationBarStyle.entries.map { SettingsMobilePickerOption(it, it.label()) },
             onDismiss = { dialogs.activePicker = null },
@@ -150,7 +162,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.TORRENT_SORT -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_torrent_sort_title),
+            title = stringResource(Res.string.settings_torrent_sort_title),
             selectedValue = state.torrent.sort,
             options = TorrentSort.entries.map {
                 SettingsMobilePickerOption(
@@ -167,7 +179,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.PLAYER_ORIENTATION -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_player_orientation_title),
+            title = stringResource(Res.string.settings_player_orientation_title),
             selectedValue = state.playerOrientationMode,
             options = PlayerOrientationMode.entries.map {
                 SettingsMobilePickerOption(
@@ -185,7 +197,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.SUBTITLE_COLOR -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_subtitle_color_title),
+            title = stringResource(Res.string.settings_subtitle_color_title),
             selectedValue = state.subtitleStyle.textColor,
             options = PlayerSubtitleTextColor.entries.map {
                 SettingsMobilePickerOption(
@@ -208,7 +220,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.SUBTITLE_BACKGROUND -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_tab_background),
+            title = stringResource(Res.string.settings_tab_background),
             selectedValue = state.subtitleStyle.background,
             options = PlayerSubtitleBackground.entries.map {
                 SettingsMobilePickerOption(it, it.label(), icon = it.icon())
@@ -225,7 +237,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.SUBTITLE_EDGE -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_subtitle_edge_title),
+            title = stringResource(Res.string.settings_subtitle_edge_title),
             selectedValue = state.subtitleStyle.edge,
             options = PlayerSubtitleEdge.entries.map {
                 SettingsMobilePickerOption(it, it.label(), icon = it.icon())
@@ -242,7 +254,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.INTERFACE_LANGUAGE -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_interface_language_title),
+            title = stringResource(Res.string.settings_interface_language_title),
             selectedValue = state.interfaceLanguage,
             options = AppInterfaceLanguage.entries.map {
                 SettingsMobilePickerOption(it, it.label())
@@ -255,7 +267,7 @@ internal fun SettingsMobileDialogsHost(
         )
 
         SettingsMobilePicker.CONTENT_LANGUAGE -> SettingsMobilePickerSheet(
-            title = stringResource(R.string.settings_content_language_title),
+            title = stringResource(Res.string.settings_content_language_title),
             selectedValue = state.contentLanguage,
             options = YaniContentLanguage.entries.map {
                 SettingsMobilePickerOption(

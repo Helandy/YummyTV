@@ -2,11 +2,14 @@ package su.afk.yummy.tv.feature.videodownload.mobile.view
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.videodownload.presentation.R
-
+import su.afk.yummy.tv.feature.videodownload.resources.Res
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_all_dialog_confirm
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_all_dialog_message
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_all_dialog_title
 @Composable
 internal fun VideoExportAllConfirmationDialog(
     count: Int,
@@ -15,13 +18,13 @@ internal fun VideoExportAllConfirmationDialog(
 ) {
     MobileAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.video_export_all_dialog_title)) },
-        confirmText = stringResource(R.string.video_export_all_dialog_confirm),
+        title = { Text(stringResource(Res.string.video_export_all_dialog_title)) },
+        confirmText = stringResource(Res.string.video_export_all_dialog_confirm),
         onConfirm = onConfirm,
-        dismissText = stringResource(CoreR.string.common_cancel),
+        dismissText = androidStringResource(CoreR.string.common_cancel),
         onDismiss = onDismiss,
         content = {
-            Text(stringResource(R.string.video_export_all_dialog_message, count))
+            Text(stringResource(Res.string.video_export_all_dialog_message, count))
         },
     )
 }

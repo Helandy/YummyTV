@@ -21,7 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -33,8 +33,10 @@ import su.afk.yummy.tv.domain.reviews.model.ReviewRating
 import su.afk.yummy.tv.domain.reviews.model.ReviewReactions
 import su.afk.yummy.tv.domain.reviews.model.ReviewStatus
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
-import su.afk.yummy.tv.feature.reviews.presentation.R
-
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.review_dislike
+import su.afk.yummy.tv.feature.reviews.resources.review_like
+import su.afk.yummy.tv.feature.reviews.resources.review_views
 @Composable
 internal fun ReviewMobileCard(
     review: AnimeReviewSummary,
@@ -98,12 +100,12 @@ internal fun ReviewMobileCard(
                 ReviewMetric(
                     icon = Icons.Filled.Visibility,
                     value = review.views,
-                    contentDescription = stringResource(R.string.review_views, review.views),
+                    contentDescription = stringResource(Res.string.review_views, review.views),
                 )
                 ReviewMetric(
                     icon = Icons.Filled.ThumbUp,
                     value = reactions.likes,
-                    contentDescription = "${stringResource(R.string.review_like)} ${reactions.likes}",
+                    contentDescription = "${stringResource(Res.string.review_like)} ${reactions.likes}",
                     accentColor = YummySemanticColors.Like,
                     selected = reactions.vote == ReviewVote.LIKE,
                     onClick = {
@@ -115,7 +117,7 @@ internal fun ReviewMobileCard(
                 ReviewMetric(
                     icon = Icons.Filled.ThumbDown,
                     value = reactions.dislikes,
-                    contentDescription = "${stringResource(R.string.review_dislike)} ${reactions.dislikes}",
+                    contentDescription = "${stringResource(Res.string.review_dislike)} ${reactions.dislikes}",
                     accentColor = YummySemanticColors.Dislike,
                     selected = reactions.vote == ReviewVote.DISLIKE,
                     onClick = {

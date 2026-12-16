@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.posts.tv.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -12,13 +12,12 @@ import su.afk.yummy.tv.feature.posts.list.PostsListViewModel
 import su.afk.yummy.tv.feature.posts.list.PostsTvScreen
 import su.afk.yummy.tv.feature.posts.navigator.PostDetailsDestination
 import su.afk.yummy.tv.feature.posts.navigator.PostsDestination
-import javax.inject.Inject
 
-class PostsNavRegistrar @Inject constructor() : ITvPostsEntry {
+class PostsNavRegistrar() : ITvPostsEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<PostsDestination> {
-                val vm = hiltViewModel<PostsListViewModel>()
+                val vm = appViewModel<PostsListViewModel>()
                 ScreenNavigator(vm) { state, effect, events ->
                     PostsTvScreen(
                         state,
@@ -29,7 +28,7 @@ class PostsNavRegistrar @Inject constructor() : ITvPostsEntry {
             }
             entry<PostDetailsDestination> { destination ->
                 val vm =
-                    hiltViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(key = "tv-post-${destination.postId}") {
+                    appViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(key = "tv-post-${destination.postId}") {
                         it.create(destination.postId)
                     }
                 ScreenNavigator(vm) { state, effect, events ->

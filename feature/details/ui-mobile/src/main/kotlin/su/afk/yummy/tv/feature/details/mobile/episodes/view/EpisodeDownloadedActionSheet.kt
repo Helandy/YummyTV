@@ -13,12 +13,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.resources.details_mobile_delete_downloaded_episode
+import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_open_downloads_action
+import su.afk.yummy.tv.feature.details.resources.details_mobile_play_downloaded_episode
+import su.afk.yummy.tv.feature.details.resources.details_mobile_redownload_dubbing
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadedActionSheet(
@@ -34,7 +38,7 @@ internal fun EpisodeDownloadedActionSheet(
     BaseBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(
-            R.string.details_episode_number,
+            Res.string.details_episode_number,
             action.episode,
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -42,25 +46,25 @@ internal fun EpisodeDownloadedActionSheet(
     ) {
         EpisodeDownloadedInfoCard(action)
         EpisodeSheetActionButton(
-            text = stringResource(R.string.details_mobile_play_downloaded_episode),
+            text = stringResource(Res.string.details_mobile_play_downloaded_episode),
             icon = Icons.Filled.PlayArrow,
             onClick = onPlay,
             color = MaterialTheme.colorScheme.primary,
         )
         EpisodeSheetActionButton(
-            text = stringResource(R.string.details_mobile_episode_open_downloads_action),
+            text = stringResource(Res.string.details_mobile_episode_open_downloads_action),
             icon = Icons.Filled.Storage,
             onClick = onOpenDownloads,
         )
         if (action.hasAlternativeDubbings) {
             EpisodeSheetActionButton(
-                text = stringResource(R.string.details_mobile_redownload_dubbing),
+                text = stringResource(Res.string.details_mobile_redownload_dubbing),
                 icon = Icons.Filled.Refresh,
                 onClick = onRedownloadDubbing,
             )
         }
         EpisodeSheetActionButton(
-            text = stringResource(R.string.details_mobile_delete_downloaded_episode),
+            text = stringResource(Res.string.details_mobile_delete_downloaded_episode),
             icon = Icons.Filled.DeleteOutline,
             onClick = { showDeleteConfirmation = true },
             color = MaterialTheme.colorScheme.error,

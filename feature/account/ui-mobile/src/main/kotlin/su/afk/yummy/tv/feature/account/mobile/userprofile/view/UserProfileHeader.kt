@@ -11,7 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
@@ -19,7 +20,11 @@ import su.afk.yummy.tv.feature.account.mobile.userprofile.utils.friendshipAction
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileHeroActionButton
 import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileHero
 import su.afk.yummy.tv.feature.account.mobile.view.profile.AccountMobileProfileIdentity
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_unknown_user
+import su.afk.yummy.tv.feature.account.resources.user_profile_friendship_error
+import su.afk.yummy.tv.feature.account.resources.user_profile_login_to_friend
+import su.afk.yummy.tv.feature.account.resources.user_profile_message
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 
 @Composable
@@ -52,7 +57,7 @@ internal fun UserProfileHeader(
         navigationAction = {
             AccountMobileHeroActionButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(CoreR.string.common_back),
+                contentDescription = androidStringResource(CoreR.string.common_back),
                 onClick = onBack,
             )
         },
@@ -61,8 +66,8 @@ internal fun UserProfileHeader(
         // показываем только по итогам запроса, иначе оно мелькает при каждом открытии.
         AccountMobileProfileIdentity(
             nickname = when {
-                profile != null -> profile.nickname.ifBlank { stringResource(R.string.account_unknown_user) }
-                !state.isOverviewLoading -> stringResource(R.string.account_unknown_user)
+                profile != null -> profile.nickname.ifBlank { stringResource(Res.string.account_unknown_user) }
+                !state.isOverviewLoading -> stringResource(Res.string.account_unknown_user)
                 else -> null
             },
             summary = profile,
@@ -76,11 +81,11 @@ internal fun UserProfileHeader(
                 isAuthorized = state.isAuthorized,
                 friendshipStatus = state.friendshipStatus,
                 friendshipLoading = state.isFriendshipLoading,
-                messageLabel = stringResource(R.string.user_profile_message),
+                messageLabel = stringResource(Res.string.user_profile_message),
                 friendshipLabel = if (state.isAuthorized) {
                     state.friendshipStatus.friendshipActionLabel()
                 } else {
-                    stringResource(R.string.user_profile_login_to_friend)
+                    stringResource(Res.string.user_profile_login_to_friend)
                 },
                 onMessageClick = { onEvent(UserProfileState.Event.MessageSelected) },
                 onFriendshipClick = {
@@ -96,7 +101,7 @@ internal fun UserProfileHeader(
         }
         if (state.friendshipError) {
             Text(
-                text = stringResource(R.string.user_profile_friendship_error),
+                text = stringResource(Res.string.user_profile_friendship_error),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(top = 8.dp),

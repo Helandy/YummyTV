@@ -19,15 +19,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendation
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_similar_dislike
+import su.afk.yummy.tv.feature.details.resources.details_similar_like
 @Composable
 internal fun TvSimilarVoteButtons(
     item: AnimeRecommendation,
@@ -48,7 +49,7 @@ internal fun TvSimilarVoteButtons(
             color = LikeColor,
             selected = item.vote == AnimeRecommendationVote.LIKE,
             enabled = enabled,
-            contentDescription = stringResource(R.string.details_similar_like),
+            contentDescription = stringResource(Res.string.details_similar_like),
             onClick = { onVote(AnimeRecommendationVote.LIKE) },
             modifier = focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier,
         )
@@ -58,7 +59,7 @@ internal fun TvSimilarVoteButtons(
             color = DislikeColor,
             selected = item.vote == AnimeRecommendationVote.DISLIKE,
             enabled = enabled,
-            contentDescription = stringResource(R.string.details_similar_dislike),
+            contentDescription = stringResource(Res.string.details_similar_dislike),
             onClick = { onVote(AnimeRecommendationVote.DISLIKE) },
         )
     }

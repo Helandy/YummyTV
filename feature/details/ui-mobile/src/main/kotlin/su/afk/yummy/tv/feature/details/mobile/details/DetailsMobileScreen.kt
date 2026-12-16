@@ -27,7 +27,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -76,7 +77,10 @@ import su.afk.yummy.tv.feature.details.mobile.details.view.SubscriptionsSignInSh
 import su.afk.yummy.tv.feature.details.mobile.details.view.buildDetailsLinks
 import su.afk.yummy.tv.feature.details.mobile.details.view.commentsDetailsLink
 import su.afk.yummy.tv.feature.details.mobile.details.view.similarDetailsLink
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_mobile_empty
+import su.afk.yummy.tv.feature.details.resources.details_random_anime
 import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
@@ -99,7 +103,7 @@ private fun DetailsMobileScreenErrorPreview() = ScreenPreviewTheme {
     DetailsMobileScreen(
         DetailsState.State(
             isLoading = false,
-            error = UiText.Res(R.string.details_load_error),
+            error = UiText.ComposeRes(Res.string.details_load_error),
         ),
         emptyFlow(),
     ) {}
@@ -119,7 +123,7 @@ fun DetailsMobileScreen(
         show = state.showOnboardingTour,
         onFinished = { onEvent(DetailsState.Event.OnboardingTourFinished) },
     )
-    val emptyText = stringResource(R.string.details_mobile_empty)
+    val emptyText = stringResource(Res.string.details_mobile_empty)
     val error = state.error?.asString().takeIf { details == null }
     val listState = rememberLazyListState()
     val notificationPermissionGate = rememberNotificationPermissionGate()
@@ -139,7 +143,7 @@ fun DetailsMobileScreen(
         floatingActionButtonEnd = if (state.isRandomAnimeEnabled && details != null) {
             {
                 RandomAnimeFloatingButton(
-                    description = stringResource(R.string.details_random_anime),
+                    description = stringResource(Res.string.details_random_anime),
                     isLoading = state.isRandomAnimeLoading,
                     onClick = { onEvent(DetailsState.Event.RandomAnimeSelected) },
                 )
@@ -168,7 +172,7 @@ fun DetailsMobileScreen(
             { _, retry ->
                 MobileMessage(
                     title = message,
-                    actionLabel = stringResource(CoreR.string.common_retry),
+                    actionLabel = androidStringResource(CoreR.string.common_retry),
                     onAction = retry,
                 )
             }
@@ -398,7 +402,7 @@ fun DetailsMobileScreen(
                     item(key = "soft_error") {
                         MobileMessage(
                             title = error.asString(),
-                            actionLabel = stringResource(CoreR.string.common_retry),
+                            actionLabel = androidStringResource(CoreR.string.common_retry),
                             onAction = { onEvent(DetailsState.Event.RetrySelected) },
                         )
                     }

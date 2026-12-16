@@ -11,10 +11,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.glossary.presentation.R
-
+import su.afk.yummy.tv.feature.glossary.resources.Res
+import su.afk.yummy.tv.feature.glossary.resources.glossary_open_telegram
+import su.afk.yummy.tv.feature.glossary.resources.glossary_suggest_hint
+import su.afk.yummy.tv.feature.glossary.resources.glossary_suggest_term
 @Composable
 internal fun GlossarySuggestButton(
     onClick: () -> Unit,
@@ -22,7 +24,7 @@ internal fun GlossarySuggestButton(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = stringResource(R.string.glossary_suggest_hint),
+            text = stringResource(Res.string.glossary_suggest_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -32,10 +34,10 @@ internal fun GlossarySuggestButton(
                 .fillMaxWidth()
                 .padding(top = 12.dp),
         ) {
-            Text(text = stringResource(R.string.glossary_suggest_term), modifier = Modifier.weight(1f))
+            Text(text = stringResource(Res.string.glossary_suggest_term), modifier = Modifier.weight(1f))
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                contentDescription = stringResource(R.string.glossary_open_telegram),
+                contentDescription = stringResource(Res.string.glossary_open_telegram),
             )
         }
     }

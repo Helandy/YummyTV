@@ -1,9 +1,8 @@
 package su.afk.yummy.tv.core.error.storage
 
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import javax.inject.Inject
 
-internal class RetryStorageImpl @Inject constructor() : RetryStorage {
+internal class RetryStorageImpl() : RetryStorage {
 
     private val storage = mutableMapOf<String, () -> Unit>()
 

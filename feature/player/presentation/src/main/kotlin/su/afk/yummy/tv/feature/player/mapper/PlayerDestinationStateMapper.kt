@@ -7,9 +7,8 @@ import su.afk.yummy.tv.feature.player.PlayerSourceGraph
 import su.afk.yummy.tv.feature.player.PlayerSourceSelection
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
-import javax.inject.Inject
 
-internal class PlayerDestinationStateMapper @Inject constructor() {
+internal class PlayerDestinationStateMapper() {
     fun toState(
         dest: PlayerDestination,
         autoSkipOpeningsEndings: Boolean = false,

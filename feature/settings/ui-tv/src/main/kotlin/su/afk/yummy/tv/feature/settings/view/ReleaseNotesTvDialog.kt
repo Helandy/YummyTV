@@ -37,14 +37,19 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_empty
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_error
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_label
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_more
 import su.afk.yummy.tv.feature.settings.common.utils.color
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
@@ -89,14 +94,14 @@ internal fun ReleaseNotesTvDialog(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.settings_release_notes_label),
+                    text = stringResource(Res.string.settings_release_notes_label),
                     modifier = Modifier.weight(1f),
                 )
                 TvDialogButton(
                     onClick = onDismiss,
                     modifier = Modifier.focusRequester(closeFocusRequester),
                 ) {
-                    Text(stringResource(CoreR.string.common_close))
+                    Text(androidStringResource(CoreR.string.common_close))
                 }
             }
         },
@@ -112,11 +117,11 @@ internal fun ReleaseNotesTvDialog(
                 }
 
                 ReleaseNotesStatus.Error -> ReleaseNotesTvMessage(
-                    stringResource(R.string.settings_release_notes_error),
+                    stringResource(Res.string.settings_release_notes_error),
                 )
 
                 is ReleaseNotesStatus.Loaded -> if (status.items.isEmpty()) {
-                    ReleaseNotesTvMessage(stringResource(R.string.settings_release_notes_empty))
+                    ReleaseNotesTvMessage(stringResource(Res.string.settings_release_notes_empty))
                 } else {
                     ReleaseNotesTvList(status = status, focusRequester = listFocusRequester)
                 }
@@ -125,7 +130,7 @@ internal fun ReleaseNotesTvDialog(
         buttons = if (status == ReleaseNotesStatus.Error) {
             {
                 TvDialogButton(onClick = onRetry) {
-                    Text(stringResource(CoreR.string.common_retry))
+                    Text(androidStringResource(CoreR.string.common_retry))
                 }
             }
         } else if (status is ReleaseNotesStatus.Loaded && status.nextPage != null) {
@@ -135,11 +140,11 @@ internal fun ReleaseNotesTvDialog(
                     modifier = Modifier.testTag("release_notes_more"),
                 ) {
                     val label = when {
-                        status.loadingMore -> CoreR.string.common_loading
-                        status.loadMoreFailed -> CoreR.string.common_retry
-                        else -> R.string.settings_release_notes_more
+                        status.loadingMore -> androidStringResource(CoreR.string.common_loading)
+                        status.loadMoreFailed -> androidStringResource(CoreR.string.common_retry)
+                        else -> stringResource(Res.string.settings_release_notes_more)
                     }
-                    Text(stringResource(label))
+                    Text(label)
                 }
             }
         } else {

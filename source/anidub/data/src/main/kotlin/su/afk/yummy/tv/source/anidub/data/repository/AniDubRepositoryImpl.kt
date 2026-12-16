@@ -20,13 +20,10 @@ import su.afk.yummy.tv.source.anidub.domain.model.AniDubTarget
 import su.afk.yummy.tv.source.anidub.domain.repository.AniDubRepository
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
-@Singleton
-internal class AniDubRepositoryImpl @Inject constructor(
+internal class AniDubRepositoryImpl(
     private val api: AniDubApi,
     private val userAgents: BrowserUserAgentProvider,
 ) : AniDubRepository {

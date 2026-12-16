@@ -4,24 +4,22 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.player.handler.PlayerPlaybackProgressHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerProgressSaveRequest
 import su.afk.yummy.tv.feature.player.handler.PlayerProgressHandler
 import su.afk.yummy.tv.feature.player.host.PlayerHostNavigation
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
-import javax.inject.Inject
 
 /**
  * Уход с экрана плеера: навигация не ждёт сеть, прогресс сохраняется в [ioScope] (переживает
  * `viewModelScope`), дочерние экраны открываются поверх деталей.
  */
-internal class PlayerNavigationDelegate @Inject constructor(
+internal class PlayerNavigationDelegate(
     private val nav: PlayerHostNavigation,
     private val detailsNavigator: IDetailsNavigator,
     private val progress: PlayerPlaybackProgressHandler,
-    @IoApplicationScope private val ioScope: CoroutineScope,
+    private val ioScope: CoroutineScope,
 ) {
     /** Идёт переход на экран поверх плеера — уход в фон в этот момент не должен уводить в детали. */
     var isNavigatingToChildScreen = false

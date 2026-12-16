@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.core.network.yani.realtime.di
 
-import dagger.Binds
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -13,21 +8,11 @@ import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeConfig
 import su.afk.yummy.tv.core.network.yani.realtime.YaniWebSocketFactory
 import java.util.concurrent.TimeUnit
-import javax.inject.Singleton
 
-@Module
-@InstallIn(SingletonComponent::class)
 internal interface RealtimeNetworkModule {
 
-    @Binds
-    @Singleton
-    fun bindYaniRealtimeClient(
-        implementation: DefaultYaniRealtimeClient,
-    ): YaniRealtimeClient
-
     companion object {
-        @Provides
-        @Singleton
+
         fun provideYaniWebSocketFactory(okHttpClient: OkHttpClient): YaniWebSocketFactory {
             val wsClient = okHttpClient.newBuilder()
                 .readTimeout(0, TimeUnit.MILLISECONDS)
@@ -47,8 +32,6 @@ internal interface RealtimeNetworkModule {
             }
         }
 
-        @Provides
-        @Singleton
         fun provideYaniRealtimeConfig(): YaniRealtimeConfig = YaniRealtimeConfig()
     }
 }

@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileProgressMediaCard
@@ -22,8 +22,10 @@ import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.feature.home.mobile.utils.episodeSubtitle
 import su.afk.yummy.tv.feature.home.mobile.utils.timingSubtitle
 import su.afk.yummy.tv.feature.home.mobile.utils.watchProgress
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.continue_watching
+import su.afk.yummy.tv.feature.home.resources.home_episode
+import su.afk.yummy.tv.feature.home.resources.home_episode_number
 @Composable
 internal fun ContinueWatchingSection(
     entries: List<HomeContinueWatchingItem>,
@@ -33,7 +35,7 @@ internal fun ContinueWatchingSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         MobileSectionHeader(
-            title = stringResource(R.string.continue_watching),
+            title = stringResource(Res.string.continue_watching),
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         LazyRow(
@@ -47,9 +49,9 @@ internal fun ContinueWatchingSection(
                 },
             ) { _, entry ->
                 val episodeTitle = if (entry.episode.isBlank()) {
-                    stringResource(R.string.home_episode)
+                    stringResource(Res.string.home_episode)
                 } else {
-                    stringResource(R.string.home_episode_number, entry.episode)
+                    stringResource(Res.string.home_episode_number, entry.episode)
                 }
                 val imageModels = episodeThumbnailModels(
         thumbnail = episodeThumbnailOf(entry.animeId, entry.episode, entry.screenshotUrl, entry.episodeUrl),

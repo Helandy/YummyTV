@@ -19,10 +19,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.mapNotNull
 import okio.Buffer
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.utils.kodik.di.KodikHttpClient
-import su.afk.yummy.tv.core.utils.kodik.di.KodikThumbnailDiskCache
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Читает/пишет байты Kodik-превью серии напрямую в выделенный [DiskCache] (15 МБ, отдельно от
@@ -30,10 +26,10 @@ import javax.inject.Singleton
  * ([su.afk.yummy.tv.core.utils.episode.episodeThumbnailCacheKey]), поэтому одна и та же серия хранится на диске один раз, независимо
  * от того, с какого экрана и какой озвучки она была впервые открыта.
  */
-@Singleton
-class KodikThumbnailCacheIO @Inject constructor(
-    @KodikThumbnailDiskCache private val diskCache: DiskCache,
-    @KodikHttpClient private val httpClient: HttpClient,
+
+class KodikThumbnailCacheIO(
+    private val diskCache: DiskCache,
+    private val httpClient: HttpClient,
 ) {
 
     /**

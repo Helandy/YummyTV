@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.library.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -18,8 +22,11 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.library.model.LibraryItem
 import su.afk.yummy.tv.feature.library.LibraryState
 import su.afk.yummy.tv.feature.library.model.LibraryTab
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_empty_list
+import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_content_description
+import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_title
+import su.afk.yummy.tv.feature.library.resources.library_tab_watching
 class LibraryMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -27,6 +34,9 @@ class LibraryMobileScreenTest {
     private val events = mutableListOf<LibraryState.Event>()
 
     private val item = LibraryItem(animeId = 33, title = "Любимое аниме", isFavorite = true)
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -60,7 +70,7 @@ class LibraryMobileScreenTest {
     fun emptyFavoritesShowsMessage() {
         setScreen(favoritesState())
 
-        composeRule.onNodeWithText(string(R.string.library_empty_list)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.library_empty_list)).assertIsDisplayed()
     }
 
     @Test
@@ -77,10 +87,10 @@ class LibraryMobileScreenTest {
     fun deleteAsksForConfirmation() {
         setScreen(favoritesState(item))
 
-        composeRule.onNodeWithContentDescription(string(R.string.library_mobile_remove_content_description))
+        composeRule.onNodeWithContentDescription(string(Res.string.library_mobile_remove_content_description))
             .performClick()
 
-        composeRule.onNodeWithText(string(R.string.library_mobile_remove_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.library_mobile_remove_title)).assertIsDisplayed()
         assertTrue(events.none { it is LibraryState.Event.RemoveEntry })
     }
 
@@ -88,10 +98,10 @@ class LibraryMobileScreenTest {
     fun confirmedDeleteSendsRemoveEntry() {
         setScreen(favoritesState(item))
 
-        composeRule.onNodeWithContentDescription(string(R.string.library_mobile_remove_content_description))
+        composeRule.onNodeWithContentDescription(string(Res.string.library_mobile_remove_content_description))
             .performClick()
         // подпись кнопки подтверждения совпадает с описанием кнопки удаления в списке
-        composeRule.onAllNodesWithText(string(R.string.library_mobile_remove_content_description)).onFirst()
+        composeRule.onAllNodesWithText(string(Res.string.library_mobile_remove_content_description)).onFirst()
             .performClick()
 
         assertTrue(events.any { it is LibraryState.Event.RemoveEntry })
@@ -101,7 +111,7 @@ class LibraryMobileScreenTest {
     fun tabClickSendsTabSelected() {
         setScreen(LibraryState.State())
 
-        composeRule.onNodeWithText(string(R.string.library_tab_watching), substring = true).performClick()
+        composeRule.onNodeWithText(string(Res.string.library_tab_watching), substring = true).performClick()
         composeRule.waitForIdle()
 
         assertTrue(LibraryState.Event.TabSelected(LibraryTab.WATCHING) in events)

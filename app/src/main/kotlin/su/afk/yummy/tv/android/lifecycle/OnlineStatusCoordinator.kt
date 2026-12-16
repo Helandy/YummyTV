@@ -11,13 +11,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.utils.coroutines.di.DefaultApplicationScope
 import su.afk.yummy.tv.core.utils.system.DeviceHashProvider
 import su.afk.yummy.tv.core.utils.system.ProcessLifecycleCoordinator
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import su.afk.yummy.tv.domain.account.usecase.UpdateOnlineStatusUseCase
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Шлёт heartbeat "пользователь онлайн" на бэкенд, пока приложение видимо И пользователь
@@ -32,14 +29,14 @@ import javax.inject.Singleton
  * Идентификатор — хеш устройства ([DeviceHashProvider]), а не id аккаунта: бэкенду для этого
  * пинга достаточно знать, что конкретное устройство активно, привязка к личности не нужна.
  */
-@Singleton
-class OnlineStatusCoordinator @Inject constructor(
+
+class OnlineStatusCoordinator(
     private val deviceHashProvider: DeviceHashProvider,
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val updateOnlineStatus: UpdateOnlineStatusUseCase,
     private val analyticsTracker: AnalyticsTracker,
     // Живёт весь процесс, как и observer ниже — отдельного cancel() нет, это осознанно.
-    @DefaultApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) : ProcessLifecycleCoordinator() {
     private val isForeground = MutableStateFlow(false)
 

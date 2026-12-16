@@ -1,18 +1,22 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.multiplatform)
     alias(libs.plugins.kotlinSerialization)
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+kotlin {
+    jvmToolchain(21)
+    jvm()
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.okio)
+            api(libs.kotlinx.serialization.json)
+            api(libs.compose.resources)
+            implementation(project(":core:common"))
+            implementation(libs.ktor.client.core)
+        }
+        jvmTest.dependencies { implementation(project(":core:testing")) }
     }
-}
-
-dependencies {
-    api(libs.kotlinx.serialization.json)
-    implementation(project(":core:common"))
-    implementation(libs.ktor.client.core)
-
-    testImplementation(project(":core:testing"))
 }

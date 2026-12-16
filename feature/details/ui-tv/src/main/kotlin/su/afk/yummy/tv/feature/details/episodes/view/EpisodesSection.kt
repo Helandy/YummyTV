@@ -8,7 +8,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
@@ -19,8 +19,8 @@ import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeRange
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episodes_empty
 @Composable
 internal fun EpisodesSection(
     state: VideosUiState,
@@ -43,7 +43,7 @@ internal fun EpisodesSection(
         VideosUiState.Loading, VideosUiState.NotLoaded -> EpisodesTvSkeleton()
 
         VideosUiState.Empty -> TvStateMessage(
-            title = stringResource(R.string.details_episodes_empty),
+            title = stringResource(Res.string.details_episodes_empty),
             icon = Icons.Filled.PlayArrow,
         )
 

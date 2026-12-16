@@ -17,13 +17,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.AnimeListStats
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.mobile.rating.utils.count
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_library_list_completed
+import su.afk.yummy.tv.feature.details.resources.details_library_list_dropped
+import su.afk.yummy.tv.feature.details.resources.details_library_list_planned
+import su.afk.yummy.tv.feature.details.resources.details_library_list_postponed
+import su.afk.yummy.tv.feature.details.resources.details_library_list_watching
+import su.afk.yummy.tv.feature.details.resources.details_list_stat_item
+import su.afk.yummy.tv.feature.details.resources.details_mobile_list_stats
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
 import java.text.NumberFormat
@@ -36,27 +43,27 @@ internal fun MobileListStats(
     val items = listOf(
         Triple(
             UserAnimeList.WATCHING,
-            R.string.details_library_list_watching,
+            Res.string.details_library_list_watching,
             listStats.count(UserAnimeList.WATCHING)
         ),
         Triple(
             UserAnimeList.PLANNED,
-            R.string.details_library_list_planned,
+            Res.string.details_library_list_planned,
             listStats.count(UserAnimeList.PLANNED)
         ),
         Triple(
             UserAnimeList.COMPLETED,
-            R.string.details_library_list_completed,
+            Res.string.details_library_list_completed,
             listStats.count(UserAnimeList.COMPLETED)
         ),
         Triple(
             UserAnimeList.POSTPONED,
-            R.string.details_library_list_postponed,
+            Res.string.details_library_list_postponed,
             listStats.count(UserAnimeList.POSTPONED)
         ),
         Triple(
             UserAnimeList.DROPPED,
-            R.string.details_library_list_dropped,
+            Res.string.details_library_list_dropped,
             listStats.count(UserAnimeList.DROPPED)
         ),
     ).filter { it.third > 0 }
@@ -65,7 +72,7 @@ internal fun MobileListStats(
     val integerFormat = remember { NumberFormat.getIntegerInstance() }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = stringResource(R.string.details_mobile_list_stats),
+            text = stringResource(Res.string.details_mobile_list_stats),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -93,7 +100,7 @@ internal fun MobileListStats(
                     label = {
                         Text(
                             stringResource(
-                                R.string.details_list_stat_item,
+                                Res.string.details_list_stat_item,
                                 stringResource(labelRes),
                                 integerFormat.format(count),
                             )

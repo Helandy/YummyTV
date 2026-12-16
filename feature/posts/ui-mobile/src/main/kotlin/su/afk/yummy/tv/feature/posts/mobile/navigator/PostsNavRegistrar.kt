@@ -4,8 +4,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
-import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -19,15 +19,14 @@ import su.afk.yummy.tv.feature.posts.mobile.details.PostDetailsMobileScreen
 import su.afk.yummy.tv.feature.posts.mobile.list.PostsMobileScreen
 import su.afk.yummy.tv.feature.posts.navigator.PostDetailsDestination
 import su.afk.yummy.tv.feature.posts.navigator.PostsDestination
-import su.afk.yummy.tv.feature.posts.presentation.R
-import javax.inject.Inject
-
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_mobile_detail_placeholder
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-class PostsNavRegistrar @Inject constructor() : IMobilePostsEntry {
+class PostsNavRegistrar() : IMobilePostsEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<PostsDestination>(metadata = listPaneMetadata()) {
-                val vm = hiltViewModel<PostsListViewModel>()
+                val vm = appViewModel<PostsListViewModel>()
                 ScreenNavigator(vm) { state, effect, events ->
                     PostsMobileScreen(
                         state,
@@ -38,7 +37,7 @@ class PostsNavRegistrar @Inject constructor() : IMobilePostsEntry {
             }
             entry<PostDetailsDestination>(metadata = ListDetailSceneStrategy.detailPane(LIST_DETAIL_SCENE_KEY)) { destination ->
                 val vm =
-                    hiltViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(key = "post-${destination.postId}") {
+                    appViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(key = "post-${destination.postId}") {
                         it.create(destination.postId)
                     }
                 ScreenNavigator(vm) { state, effect, events ->
@@ -56,7 +55,7 @@ class PostsNavRegistrar @Inject constructor() : IMobilePostsEntry {
         detailPlaceholder = {
             MobileDetailPlaceholder(
                 icon = Icons.Outlined.Newspaper,
-                text = stringResource(R.string.posts_mobile_detail_placeholder),
+                text = stringResource(Res.string.posts_mobile_detail_placeholder),
             )
         },
     )

@@ -27,7 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -50,8 +51,15 @@ import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoDownloadGroupCard
 import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoDownloadMobileCard
 import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoExportAllConfirmationDialog
 import su.afk.yummy.tv.feature.videodownload.mobile.view.VideoExportReExportConfirmationDialog
-import su.afk.yummy.tv.feature.videodownload.presentation.R
-
+import su.afk.yummy.tv.feature.videodownload.resources.Res
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_empty
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_dubbing
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_mobile_title
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_pause_all
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_resume_all
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_watch_later
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_all
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_directory_error
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,7 +92,7 @@ fun VideoDownloadMobileScreen(
             VideoDownloadState.Effect.ExportDirectorySelectionFailed ->
                 Toast.makeText(
                     context,
-                    R.string.video_export_directory_error,
+                    getString(Res.string.video_export_directory_error),
                     Toast.LENGTH_LONG,
                 ).show()
         }
@@ -95,14 +103,14 @@ fun VideoDownloadMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.video_download_mobile_title),
+                title = stringResource(Res.string.video_download_mobile_title),
                 onBack = { onEvent(VideoDownloadState.Event.BackSelected) },
                 actions = {
                     if (state.canPauseAll) {
                         IconButton(onClick = { onEvent(VideoDownloadState.Event.PauseAllSelected) }) {
                             Icon(
                                 imageVector = Icons.Filled.Pause,
-                                contentDescription = stringResource(R.string.video_download_pause_all),
+                                contentDescription = stringResource(Res.string.video_download_pause_all),
                             )
                         }
                     }
@@ -116,7 +124,7 @@ fun VideoDownloadMobileScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = stringResource(R.string.video_download_resume_all),
+                                contentDescription = stringResource(Res.string.video_download_resume_all),
                             )
                         }
                     }
@@ -128,12 +136,12 @@ fun VideoDownloadMobileScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.SaveAlt,
-                            contentDescription = stringResource(R.string.video_export_all),
+                            contentDescription = stringResource(Res.string.video_export_all),
                         )
                     }
                     Text(
                         text = stringResource(
-                            R.string.video_download_item_dubbing,
+                            Res.string.video_download_item_dubbing,
                             occupiedSize,
                         ),
                         modifier = Modifier.padding(end = 16.dp),
@@ -158,11 +166,11 @@ fun VideoDownloadMobileScreen(
                     contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp),
                 )
-                Text(stringResource(R.string.video_download_watch_later))
+                Text(stringResource(Res.string.video_download_watch_later))
             }
             if (state.items.isEmpty()) {
                 MobileMessage(
-                    title = stringResource(R.string.video_download_empty),
+                    title = stringResource(Res.string.video_download_empty),
                     icon = Icons.Outlined.Download,
                     modifier = Modifier
                         .fillMaxWidth()

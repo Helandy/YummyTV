@@ -14,10 +14,12 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.comments.model.CommentTextPart
-import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_hidden
+import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_title
 import su.afk.yummy.tv.feature.comments.ui.CommentEmojiText
 import su.afk.yummy.tv.feature.comments.utils.splitSpoilers
 import su.afk.yummy.tv.feature.comments.utils.stripBbCode
@@ -25,7 +27,7 @@ import su.afk.yummy.tv.feature.comments.utils.stripBbCode
 @Composable
 internal fun CommentBodyText(text: String) {
     val spoilers = remember(text) { mutableStateMapOf<Int, Boolean>() }
-    val defaultSpoilerTitle = stringResource(R.string.comments_spoiler_title)
+    val defaultSpoilerTitle = stringResource(Res.string.comments_spoiler_title)
     val parts = remember(text, defaultSpoilerTitle) {
         splitSpoilers(text, defaultSpoilerTitle)
     }
@@ -47,7 +49,7 @@ internal fun CommentBodyText(text: String) {
                         text = if (visible) {
                             part.title
                         } else {
-                            stringResource(R.string.comments_spoiler_hidden, part.title)
+                            stringResource(Res.string.comments_spoiler_hidden, part.title)
                         },
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,

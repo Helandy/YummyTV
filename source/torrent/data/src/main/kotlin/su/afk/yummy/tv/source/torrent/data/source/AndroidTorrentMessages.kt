@@ -2,13 +2,11 @@ package su.afk.yummy.tv.source.torrent.data.source
 
 import android.content.Context
 import android.text.format.Formatter
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.core.designsystem.permissions.hasLocalNetworkAccess
 import su.afk.yummy.tv.source.torrent.data.R
-import javax.inject.Inject
 
-internal class AndroidTorrentMessages @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class AndroidTorrentMessages(
+    private val context: Context,
 ) : TorrentMessages {
     override val sourceName: String get() = context.getString(R.string.torrent_source_name)
     override val pickTorrentTitle: String get() = context.getString(R.string.torrent_pick_title)

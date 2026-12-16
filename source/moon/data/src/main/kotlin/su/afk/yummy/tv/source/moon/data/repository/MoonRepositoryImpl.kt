@@ -10,11 +10,8 @@ import su.afk.yummy.tv.source.moon.data.utils.moonScript
 import su.afk.yummy.tv.source.moon.domain.model.MoonStreams
 import su.afk.yummy.tv.source.moon.domain.model.MoonStreamsResult
 import su.afk.yummy.tv.source.moon.domain.repository.MoonRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class MoonRepositoryImpl @Inject constructor(
+internal class MoonRepositoryImpl(
     private val api: MoonApi,
 ) : MoonRepository {
 

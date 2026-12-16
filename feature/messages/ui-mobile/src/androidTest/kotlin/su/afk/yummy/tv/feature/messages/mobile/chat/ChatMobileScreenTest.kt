@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.messages.mobile.chat
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -18,8 +22,14 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.messages.model.ChatMessage
 import su.afk.yummy.tv.domain.messages.model.DialogSummary
 import su.afk.yummy.tv.feature.messages.chat.ChatState
-import su.afk.yummy.tv.feature.messages.presentation.R
-
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_auth_required
+import su.afk.yummy.tv.feature.messages.resources.messages_banned_notice
+import su.afk.yummy.tv.feature.messages.resources.messages_chat_empty
+import su.afk.yummy.tv.feature.messages.resources.messages_chat_error
+import su.afk.yummy.tv.feature.messages.resources.messages_delete_title
+import su.afk.yummy.tv.feature.messages.resources.messages_global_chat
+import su.afk.yummy.tv.feature.messages.resources.messages_send
 class ChatMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -54,6 +64,9 @@ class ChatMobileScreenTest {
         editedByUserId = null,
         reply = null,
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -94,7 +107,7 @@ class ChatMobileScreenTest {
     fun unauthorizedShowsSignIn() {
         setScreen(ChatState.State(userId = 15, isAuthResolved = true, isAuthorized = false))
 
-        composeRule.onNodeWithText(string(R.string.messages_auth_required)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_auth_required)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_sign_in)).performClick()
 
         assertTrue(ChatState.Event.LoginSelected in events)
@@ -111,21 +124,21 @@ class ChatMobileScreenTest {
     fun globalChatTitleIsShownForUserIdZero() {
         setScreen(ChatState.State(userId = 0, isAuthResolved = true, isAuthorized = true))
 
-        composeRule.onNodeWithText(string(R.string.messages_global_chat)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_global_chat)).assertIsDisplayed()
     }
 
     @Test
     fun emptyChatShowsMessage() {
         setScreen(authorized())
 
-        composeRule.onNodeWithText(string(R.string.messages_chat_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_chat_empty)).assertIsDisplayed()
     }
 
     @Test
     fun loadErrorRetrySendsRefreshSelected() {
         setScreen(authorized { copy(hasLoadError = true) })
 
-        composeRule.onNodeWithText(string(R.string.messages_chat_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_chat_error)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertTrue(ChatState.Event.RefreshSelected in events)
@@ -151,7 +164,7 @@ class ChatMobileScreenTest {
     fun sendButtonSendsSendSelected() {
         setScreen(authorized { copy(draft = "Текст") })
 
-        composeRule.onNodeWithContentDescription(string(R.string.messages_send)).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.messages_send)).performClick()
 
         assertTrue(ChatState.Event.SendSelected in events)
     }
@@ -160,14 +173,14 @@ class ChatMobileScreenTest {
     fun bannedPeerShowsNotice() {
         setScreen(authorized { copy(peer = this@ChatMobileScreenTest.peer.copy(isBanned = true)) })
 
-        composeRule.onNodeWithText(string(R.string.messages_banned_notice)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_banned_notice)).assertIsDisplayed()
     }
 
     @Test
     fun deleteDialogConfirmSendsDeleteConfirmed() {
         setScreen(authorized(listOf(message)) { copy(pendingDeleteMessageId = 100) })
 
-        composeRule.onNodeWithText(string(R.string.messages_delete_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.messages_delete_title)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_delete)).performClick()
 
         assertTrue(ChatState.Event.DeleteConfirmed in events)

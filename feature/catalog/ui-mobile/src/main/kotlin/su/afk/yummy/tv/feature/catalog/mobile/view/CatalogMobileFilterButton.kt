@@ -13,19 +13,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_filters
 @Composable
 internal fun CatalogMobileFilterButton(
     activeCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val contentDescription = stringResource(R.string.search_filters)
+    val contentDescription = stringResource(Res.string.search_filters)
     BadgedBox(
         badge = {
             if (activeCount > 0) {

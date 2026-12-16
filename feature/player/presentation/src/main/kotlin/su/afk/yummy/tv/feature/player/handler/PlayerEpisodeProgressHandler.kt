@@ -5,10 +5,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
-import javax.inject.Inject
 
 /** Подписка на локальный прогресс серий тайтла: из него строятся подписи в списке серий плеера. */
-internal class PlayerEpisodeProgressHandler @Inject constructor(
+internal class PlayerEpisodeProgressHandler(
     private val observeWatchProgress: ObserveAnimeWatchProgressUseCase,
 ) {
     private var job: Job? = null

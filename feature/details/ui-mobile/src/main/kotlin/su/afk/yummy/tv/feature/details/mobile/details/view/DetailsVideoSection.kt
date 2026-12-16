@@ -13,14 +13,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
 import su.afk.yummy.tv.core.designsystem.skeleton.SkeletonBlock
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberSkeletonShimmer
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_blogger_videos
+import su.afk.yummy.tv.feature.details.resources.details_mobile_blogger_videos_hint
+import su.afk.yummy.tv.feature.details.resources.details_mobile_trailers_hint
+import su.afk.yummy.tv.feature.details.resources.details_mobile_video_section
+import su.afk.yummy.tv.feature.details.resources.details_trailers
 @Composable
 internal fun DetailsVideoSection(
     trailers: List<AnimeTrailer>,
@@ -39,7 +43,7 @@ internal fun DetailsVideoSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        MobileSectionHeader(title = stringResource(R.string.details_mobile_video_section))
+        MobileSectionHeader(title = stringResource(Res.string.details_mobile_video_section))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -55,10 +59,10 @@ internal fun DetailsVideoSection(
                 )
             } else if (trailers.isNotEmpty()) {
                 DetailsVideoCard(
-                    title = stringResource(R.string.details_trailers),
+                    title = stringResource(Res.string.details_trailers),
                     icon = Icons.Filled.Movie,
                     imageModels = listOfNotNull(trailers.firstNotNullOfOrNull { it.youtubeThumbnailUrl }),
-                    subtitle = stringResource(R.string.details_mobile_trailers_hint),
+                    subtitle = stringResource(Res.string.details_mobile_trailers_hint),
                     badge = trailers.size.toString(),
                     onClick = onTrailersClick,
                     modifier = Modifier
@@ -68,10 +72,10 @@ internal fun DetailsVideoSection(
             }
             if (showBloggerVideos) {
                 DetailsVideoCard(
-                    title = stringResource(R.string.details_mobile_blogger_videos),
+                    title = stringResource(Res.string.details_mobile_blogger_videos),
                     icon = Icons.Filled.VideoCameraFront,
                     imageModels = bloggerVideosImageModels,
-                    subtitle = stringResource(R.string.details_mobile_blogger_videos_hint),
+                    subtitle = stringResource(Res.string.details_mobile_blogger_videos_hint),
                     imageTint = MaterialTheme.colorScheme.tertiaryContainer,
                     onClick = onBloggerVideosClick,
                     modifier = Modifier

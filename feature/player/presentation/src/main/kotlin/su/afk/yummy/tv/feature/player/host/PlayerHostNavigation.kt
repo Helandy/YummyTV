@@ -3,15 +3,13 @@ package su.afk.yummy.tv.feature.player.host
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Где сейчас живёт плеер: на ТВ — записью в общем back stack, на телефоне — отдельной Activity
  * ([PlayerActivityHost]). ViewModel и делегат навигации работают только через этот класс.
  */
-@Singleton
-class PlayerHostNavigation @Inject internal constructor(
+
+class PlayerHostNavigation internal constructor(
     private val nav: INavigationManager,
 ) {
     @Volatile

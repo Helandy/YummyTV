@@ -17,8 +17,7 @@ import androidx.core.net.toUri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import dagger.hilt.android.AndroidEntryPoint
+import su.afk.yummy.tv.core.di.appViewModel
 import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogHost
@@ -30,17 +29,15 @@ import su.afk.yummy.tv.feature.player.mobile.PlayerMobileScreen
 import su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipController
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_CONTENT_KEY
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
-import javax.inject.Inject
 
 /**
  * Мобильный плеер в отдельной Activity. Системный PiP сворачивает именно её окно, а
  * `MobileActivity` с вкладками остаётся под ним живой и доступной.
  */
-@AndroidEntryPoint
+
 class PlayerActivity : ComponentActivity(), PlayerActivityHost {
 
-    @Inject
-    lateinit var hostNavigation: PlayerHostNavigation
+    val hostNavigation: PlayerHostNavigation by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     private var destination: PlayerDestination? by mutableStateOf(null)
 
@@ -63,7 +60,7 @@ class PlayerActivity : ComponentActivity(), PlayerActivityHost {
             YummyTvTheme(isTelevision = false) {
                 // Плеер — отдельная Activity: диалоги выбора (смена озвучки на торрент, «Продолжить») рисуем здесь.
                 ChoiceDialogHost(isTelevision = false)
-                val viewModel = hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(
+                val viewModel = appViewModel<PlayerViewModel, PlayerViewModel.Factory>(
                     key = PLAYER_CONTENT_KEY,
                     creationCallback = { factory -> factory.create(dest) },
                 )

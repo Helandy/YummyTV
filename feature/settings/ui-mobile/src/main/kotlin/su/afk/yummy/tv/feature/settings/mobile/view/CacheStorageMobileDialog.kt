@@ -14,13 +14,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.utils.system.CacheStorageEntry
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_empty
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_loading
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_refresh
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_total
 import su.afk.yummy.tv.feature.settings.common.utils.cacheStorageFolderLabel
 import su.afk.yummy.tv.feature.settings.common.utils.color
 import su.afk.yummy.tv.feature.settings.common.utils.label
@@ -37,17 +43,17 @@ internal fun CacheStorageMobileDialog(
 
     MobileAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_cache_storage_title)) },
+        title = { Text(stringResource(Res.string.settings_cache_storage_title)) },
         confirmText = stringResource(
                         if (isLoading) {
-                            R.string.settings_cache_storage_loading
+                            Res.string.settings_cache_storage_loading
                         } else {
-                            R.string.settings_cache_storage_refresh
+                            Res.string.settings_cache_storage_refresh
                         },
                     ),
         onConfirm = onRefresh,
         confirmEnabled = !isLoading,
-        dismissText = stringResource(CoreR.string.common_close),
+        dismissText = androidStringResource(CoreR.string.common_close),
         onDismiss = onDismiss,
         scrollableContent = false,
         content = {
@@ -58,7 +64,7 @@ internal fun CacheStorageMobileDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 CacheStorageRow(
-                    label = stringResource(R.string.settings_cache_storage_total),
+                    label = stringResource(Res.string.settings_cache_storage_total),
                     size = Formatter.formatShortFileSize(context, totalBytes),
                     emphasized = true,
                 )
@@ -67,7 +73,7 @@ internal fun CacheStorageMobileDialog(
                 )
                 if (entries.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.settings_cache_storage_empty),
+                        text = stringResource(Res.string.settings_cache_storage_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

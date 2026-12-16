@@ -27,7 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
@@ -50,8 +50,8 @@ import su.afk.yummy.tv.domain.library.model.LibraryItem
 import su.afk.yummy.tv.feature.library.mapper.toTitleListCardUi
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.library.model.LibraryTvCardActions
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_empty_list
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun LibraryGrid(
@@ -154,7 +154,7 @@ internal fun LibraryGrid(
 
     if (items.isEmpty()) {
         TvStateMessage(
-            title = stringResource(R.string.library_empty_list),
+            title = stringResource(Res.string.library_empty_list),
             icon = Icons.AutoMirrored.Filled.List,
             modifier = modifier,
         )

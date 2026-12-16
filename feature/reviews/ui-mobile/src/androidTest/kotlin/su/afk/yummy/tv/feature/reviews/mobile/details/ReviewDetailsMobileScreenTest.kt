@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.reviews.mobile.details
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -23,8 +27,12 @@ import su.afk.yummy.tv.domain.reviews.model.ReviewReactions
 import su.afk.yummy.tv.domain.reviews.model.ReviewStatus
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState
-import su.afk.yummy.tv.feature.reviews.presentation.R
-
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.review_comments
+import su.afk.yummy.tv.feature.reviews.resources.review_delete_confirm
+import su.afk.yummy.tv.feature.reviews.resources.review_details_title
+import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
+import su.afk.yummy.tv.feature.reviews.resources.reviews_error
 class ReviewDetailsMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -52,6 +60,9 @@ class ReviewDetailsMobileScreenTest {
         commentsCount = 4,
     )
 
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
+
     private fun string(id: Int, vararg args: Any): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
@@ -71,7 +82,7 @@ class ReviewDetailsMobileScreenTest {
     fun showsTitleAndReviewText() {
         setScreen(ReviewDetailsState.State(loading = false, details = details))
 
-        composeRule.onNodeWithText(string(R.string.review_details_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.review_details_title)).assertIsDisplayed()
         composeRule.onNodeWithText("Текст рецензии").assertIsDisplayed()
     }
 
@@ -79,12 +90,12 @@ class ReviewDetailsMobileScreenTest {
     fun missingDetailsShowEmptyMessage() {
         setScreen(ReviewDetailsState.State(loading = false, details = null))
 
-        composeRule.onNodeWithText(string(R.string.reviews_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.reviews_empty)).assertIsDisplayed()
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(ReviewDetailsState.State(loading = false, error = UiText.Res(R.string.reviews_error)))
+        setScreen(ReviewDetailsState.State(loading = false, error = UiText.ComposeRes(Res.string.reviews_error)))
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
@@ -104,7 +115,7 @@ class ReviewDetailsMobileScreenTest {
     fun commentsButtonSendsCommentsSelected() {
         setScreen(ReviewDetailsState.State(loading = false, details = details))
 
-        composeRule.onNodeWithText(string(R.string.review_comments, "4")).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.review_comments, "4")).performScrollTo().performClick()
 
         assertTrue(ReviewDetailsState.Event.CommentsSelected in events)
     }
@@ -113,7 +124,7 @@ class ReviewDetailsMobileScreenTest {
     fun deleteIsHiddenForNonOwner() {
         setScreen(ReviewDetailsState.State(loading = false, details = details, currentUserId = 1))
 
-        composeRule.onNodeWithText(string(R.string.review_comments, "4")).performScrollTo()
+        composeRule.onNodeWithText(string(Res.string.review_comments, "4")).performScrollTo()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_delete)).assertDoesNotExist()
     }
 
@@ -122,7 +133,7 @@ class ReviewDetailsMobileScreenTest {
         setScreen(ReviewDetailsState.State(loading = false, details = details, currentUserId = 9))
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_delete)).performScrollTo().performClick()
-        composeRule.onNodeWithText(string(R.string.review_delete_confirm)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.review_delete_confirm)).assertIsDisplayed()
         assertTrue(ReviewDetailsState.Event.DeleteConfirmed !in events)
     }
 

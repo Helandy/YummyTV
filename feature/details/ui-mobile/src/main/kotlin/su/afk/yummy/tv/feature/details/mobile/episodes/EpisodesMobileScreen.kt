@@ -27,7 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,8 +64,10 @@ import su.afk.yummy.tv.feature.details.mobile.episodes.view.EpisodeMobileCard
 import su.afk.yummy.tv.feature.details.mobile.episodes.view.EpisodeRangeMobileTabs
 import su.afk.yummy.tv.feature.details.mobile.episodes.view.EpisodeWatchFilterAction
 import su.afk.yummy.tv.feature.details.mobile.episodes.view.EpisodesMobileSkeleton
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episodes
+import su.afk.yummy.tv.feature.details.resources.details_episodes_empty
+import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_empty
 private val DownloadResolvingColor = Color(0xFFFFC107)
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
@@ -115,7 +117,7 @@ fun EpisodesMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.details_episodes),
+                title = stringResource(Res.string.details_episodes),
                 onBack = { onEvent(EpisodesState.Event.BackSelected) },
                 actions = {
                     if (state.videosState is VideosUiState.Content) {
@@ -137,7 +139,7 @@ fun EpisodesMobileScreen(
             error = (state.videosState as? VideosUiState.Error)?.message?.asString(),
             onRetry = { onEvent(EpisodesState.Event.RetryVideosSelected) },
             empty = state.videosState is VideosUiState.Empty,
-            emptyText = stringResource(R.string.details_episodes_empty),
+            emptyText = stringResource(Res.string.details_episodes_empty),
             emptyIcon = Icons.Filled.PlayArrow,
         ) {
             val episodesFade = rememberStateChangeFade(state.videosState is VideosUiState.Loading)
@@ -163,7 +165,7 @@ fun EpisodesMobileScreen(
                 }
                 if (state.visibleEpisodeGroups.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.details_episodes_filter_empty),
+                        text = stringResource(Res.string.details_episodes_filter_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

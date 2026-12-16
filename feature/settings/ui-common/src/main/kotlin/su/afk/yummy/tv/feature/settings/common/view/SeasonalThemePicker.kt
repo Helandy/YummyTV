@@ -2,7 +2,8 @@ package su.afk.yummy.tv.feature.settings.common.view
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogCenter
@@ -10,8 +11,12 @@ import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogItem
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogState
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_auto
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_halloween
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_new_year
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_selected
 /** Открывает общий диалог выбора сезона и передаёт подтверждённый выбор в настройки. */
 @Composable
 fun rememberSeasonalThemePicker(
@@ -19,13 +24,13 @@ fun rememberSeasonalThemePicker(
     onEvent: (SettingsState.Event) -> Unit,
 ): () -> Unit {
     val scope = rememberCoroutineScope()
-    val title = stringResource(R.string.settings_seasonal_decorations)
-    val cancel = stringResource(android.R.string.cancel)
-    val selectedLabel = stringResource(R.string.settings_seasonal_selected)
+    val title = stringResource(Res.string.settings_seasonal_decorations)
+    val cancel = androidStringResource(android.R.string.cancel)
+    val selectedLabel = stringResource(Res.string.settings_seasonal_selected)
     val options = mapOf(
-        null to stringResource(R.string.settings_seasonal_auto),
-        SeasonalTheme.HALLOWEEN to stringResource(R.string.settings_seasonal_halloween),
-        SeasonalTheme.NEW_YEAR to stringResource(R.string.settings_seasonal_new_year),
+        null to stringResource(Res.string.settings_seasonal_auto),
+        SeasonalTheme.HALLOWEEN to stringResource(Res.string.settings_seasonal_halloween),
+        SeasonalTheme.NEW_YEAR to stringResource(Res.string.settings_seasonal_new_year),
     )
     return {
         scope.launch {

@@ -14,7 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -43,8 +44,8 @@ import su.afk.yummy.tv.domain.collection.model.CollectionSort
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogState
 import su.afk.yummy.tv.feature.collection.mobile.view.CollectionsSortSelector
 import su.afk.yummy.tv.feature.collection.mobile.view.CreateCollectionDialog
-import su.afk.yummy.tv.feature.collection.presentation.R
-
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_catalog_title
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -110,7 +111,7 @@ fun CollectionsCatalogMobileScreen(
         isScroll = false,
         topBar = {
             MobileTopBar(
-                title = stringResource(R.string.collection_catalog_title),
+                title = stringResource(Res.string.collection_catalog_title),
                 onBack = { onEvent(CollectionsCatalogState.Event.BackSelected) },
             )
             CollectionsSortSelector(
@@ -129,7 +130,7 @@ fun CollectionsCatalogMobileScreen(
             { _, retry ->
                 MobileMessage(
                     title = message,
-                    actionLabel = stringResource(CoreR.string.common_retry),
+                    actionLabel = androidStringResource(CoreR.string.common_retry),
                     onAction = retry,
                 )
             }

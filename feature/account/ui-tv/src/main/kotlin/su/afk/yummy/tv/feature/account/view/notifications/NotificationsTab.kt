@@ -25,7 +25,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
@@ -38,7 +39,15 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.account.account.model.NotificationsTabState
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications
+import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications_message
+import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications_title
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_message
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_title
+import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
+import su.afk.yummy.tv.feature.account.resources.account_notifications_empty
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 import su.afk.yummy.tv.feature.account.view.common.EmptyText
 
@@ -80,7 +89,7 @@ internal fun LazyListScope.notificationsTabItems(
     item(key = "notifications_subscriptions") {
         val downTarget = firstBulkActionRequester ?: firstNotificationRequester
         AccountAction(
-            label = stringResource(R.string.account_my_subscriptions),
+            label = stringResource(Res.string.account_my_subscriptions),
             icon = Icons.Filled.Subscriptions,
             onClick = { onNotificationsEvent(NotificationsState.Event.MySubscriptionsSelected) },
             onDirectionLeft = { notificationsTabState.requestMainMenuFocus(mainMenuFocusRequester) },
@@ -121,7 +130,7 @@ internal fun LazyListScope.notificationsTabItems(
                     ) {
                         if (onMarkAllRead != null) {
                             AccountAction(
-                                label = stringResource(R.string.account_mark_all_read),
+                                label = stringResource(Res.string.account_mark_all_read),
                                 icon = Icons.Filled.DoneAll,
                                 onClick = { notificationsTabState.showReadAllConfirm = true },
                                 onDirectionLeft = {
@@ -143,7 +152,7 @@ internal fun LazyListScope.notificationsTabItems(
                         }
                         if (notificationsState.notifications.isNotEmpty()) {
                             AccountAction(
-                                label = stringResource(R.string.account_delete_all_notifications),
+                                label = stringResource(Res.string.account_delete_all_notifications),
                                 icon = Icons.Filled.DeleteSweep,
                                 onClick = { notificationsTabState.showDeleteAllConfirm = true },
                                 onDirectionLeft = if (onMarkAllRead == null) {
@@ -179,7 +188,7 @@ internal fun LazyListScope.notificationsTabItems(
     } else if (notificationsState.notifications.isEmpty()) {
         item(key = "notifications_empty") {
             // Не фокусируется: подсветки у текста нет, фокус в нём был бы невидим.
-            EmptyText(stringResource(R.string.account_notifications_empty))
+            EmptyText(stringResource(Res.string.account_notifications_empty))
         }
     } else {
         itemsIndexed(
@@ -246,14 +255,14 @@ private fun NotificationsReadAllConfirmTvDialog(
 ) {
     TvAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_mark_all_read_title)) },
-        text = { Text(stringResource(R.string.account_mark_all_read_message)) },
+        title = { Text(stringResource(Res.string.account_mark_all_read_title)) },
+        text = { Text(stringResource(Res.string.account_mark_all_read_message)) },
         buttons = {
             TvDialogButton(onClick = onDismiss) {
-                Text(stringResource(CoreR.string.common_cancel))
+                Text(androidStringResource(CoreR.string.common_cancel))
             }
             TvDialogButton(onClick = onConfirm) {
-                Text(stringResource(R.string.account_mark_all_read))
+                Text(stringResource(Res.string.account_mark_all_read))
             }
         },
     )
@@ -266,16 +275,16 @@ private fun NotificationsDeleteAllConfirmTvDialog(
 ) {
     TvAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_delete_all_notifications_title)) },
-        text = { Text(stringResource(R.string.account_delete_all_notifications_message)) },
+        title = { Text(stringResource(Res.string.account_delete_all_notifications_title)) },
+        text = { Text(stringResource(Res.string.account_delete_all_notifications_message)) },
         buttons = {
             TvDialogButton(onClick = onDismiss) {
-                Text(stringResource(CoreR.string.common_cancel))
+                Text(androidStringResource(CoreR.string.common_cancel))
             }
             TvDialogButton(
                 onClick = onConfirm,
                 destructive = true,
-            ) { Text(stringResource(R.string.account_delete_all_notifications)) }
+            ) { Text(stringResource(Res.string.account_delete_all_notifications)) }
         },
     )
 }

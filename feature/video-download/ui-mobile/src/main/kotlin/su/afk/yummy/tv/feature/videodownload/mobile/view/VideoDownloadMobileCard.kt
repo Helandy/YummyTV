@@ -33,7 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
@@ -56,8 +56,17 @@ import su.afk.yummy.tv.feature.videodownload.mobile.utils.isActive
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.statusText
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.visibleProgress
 import su.afk.yummy.tv.feature.videodownload.model.VideoDownloadWatchProgress
-import su.afk.yummy.tv.feature.videodownload.presentation.R
-
+import su.afk.yummy.tv.feature.videodownload.resources.Res
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_delete
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_dubbing
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_quality_balancer
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_watch_progress
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_watched
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_pause
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_restart
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_resume
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_cancel
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_item
 private val DownloadActiveColor = YummySemanticColors.InProgress
 
 @Composable
@@ -185,7 +194,7 @@ internal fun VideoDownloadMobileCard(
                 ) {
                     Text(
                         text = stringResource(
-                            R.string.video_download_item_dubbing,
+                            Res.string.video_download_item_dubbing,
                             item.dubbingLabel(),
                         ),
                         style = MaterialTheme.typography.labelSmall,
@@ -195,7 +204,7 @@ internal fun VideoDownloadMobileCard(
                     )
                     Text(
                         text = stringResource(
-                            R.string.video_download_item_quality_balancer,
+                            Res.string.video_download_item_quality_balancer,
                             item.playerName.balancerLabel(),
                             item.qualityLabel,
                         ),
@@ -225,10 +234,10 @@ internal fun VideoDownloadMobileCard(
                     if (watchProgress != null) {
                         Text(
                             text = if (watchProgress.isWatched) {
-                                stringResource(R.string.video_download_item_watched)
+                                stringResource(Res.string.video_download_item_watched)
                             } else {
                                 stringResource(
-                                    R.string.video_download_item_watch_progress,
+                                    Res.string.video_download_item_watch_progress,
                                     watchProgress.positionMs.millisToClockTime(),
                                     watchProgress.durationMs.millisToClockTime(),
                                 )
@@ -249,7 +258,7 @@ internal fun VideoDownloadMobileCard(
                         IconButton(onClick = onRestart, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.RestartAlt,
-                                contentDescription = stringResource(R.string.video_download_restart),
+                                contentDescription = stringResource(Res.string.video_download_restart),
                             )
                         }
                     }
@@ -257,7 +266,7 @@ internal fun VideoDownloadMobileCard(
                         IconButton(onClick = onPause, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.Pause,
-                                contentDescription = stringResource(R.string.video_download_pause),
+                                contentDescription = stringResource(Res.string.video_download_pause),
                             )
                         }
                     }
@@ -265,7 +274,7 @@ internal fun VideoDownloadMobileCard(
                         IconButton(onClick = onResume, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = stringResource(R.string.video_download_resume),
+                                contentDescription = stringResource(Res.string.video_download_resume),
                             )
                         }
                     }
@@ -275,7 +284,7 @@ internal fun VideoDownloadMobileCard(
                                 Icon(
                                     imageVector = Icons.Filled.Close,
                                     contentDescription = stringResource(
-                                        R.string.video_export_cancel,
+                                        Res.string.video_export_cancel,
                                     ),
                                 )
                             }
@@ -284,7 +293,7 @@ internal fun VideoDownloadMobileCard(
                                 Icon(
                                     imageVector = Icons.Filled.DriveFolderUpload,
                                     contentDescription = stringResource(
-                                        R.string.video_export_item,
+                                        Res.string.video_export_item,
                                     ),
                                 )
                             }
@@ -293,7 +302,7 @@ internal fun VideoDownloadMobileCard(
                     IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
-                            contentDescription = stringResource(R.string.video_download_delete),
+                            contentDescription = stringResource(Res.string.video_download_delete),
                         )
                     }
                 }

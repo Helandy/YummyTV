@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -25,7 +25,12 @@ import su.afk.yummy.tv.core.designsystem.focus.rememberTvTextFieldEditing
 import su.afk.yummy.tv.core.designsystem.focus.tvTextFieldEditing
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.utils.addUrlHighlights
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_label
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_placeholder
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_reset
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_reset_hint
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.common.utils.color
 
@@ -46,7 +51,7 @@ internal fun ApiSettingsPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = stringResource(R.string.settings_yani_application_token_label),
+            text = stringResource(Res.string.settings_yani_application_token_label),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onBackground,
@@ -56,7 +61,7 @@ internal fun ApiSettingsPanel(
             value = token,
             onValueChange = onTokenChanged,
             readOnly = !editing.isEditing,
-            placeholder = { Text(stringResource(R.string.settings_yani_application_token_placeholder)) },
+            placeholder = { Text(stringResource(Res.string.settings_yani_application_token_placeholder)) },
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -80,7 +85,7 @@ internal fun ApiSettingsPanel(
                     },
                 ),
         )
-        val hint = stringResource(R.string.settings_yani_application_token_hint)
+        val hint = stringResource(Res.string.settings_yani_application_token_hint)
         val linkStyle = SpanStyle(
             color = MaterialTheme.colorScheme.primary,
             textDecoration = TextDecoration.Underline,
@@ -95,8 +100,8 @@ internal fun ApiSettingsPanel(
         )
         if (canReset) {
             DetailsButtonOrderResetRow(
-                label = stringResource(R.string.settings_yani_application_token_reset),
-                hint = stringResource(R.string.settings_yani_application_token_reset_hint),
+                label = stringResource(Res.string.settings_yani_application_token_reset),
+                hint = stringResource(Res.string.settings_yani_application_token_reset_hint),
                 onReset = onReset,
                 modifier = if (restoreUpToTab) {
                     Modifier.restoreCategoryFocusOnLeft(upFocusRequester)

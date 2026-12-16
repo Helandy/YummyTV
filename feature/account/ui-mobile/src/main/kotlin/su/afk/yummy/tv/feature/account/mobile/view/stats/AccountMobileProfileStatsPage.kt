@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -21,7 +21,8 @@ import su.afk.yummy.tv.feature.account.mobile.account.model.AccountMobileProfile
 import su.afk.yummy.tv.feature.account.mobile.account.model.AccountMobileProfileStatsPageModel
 import su.afk.yummy.tv.feature.account.mobile.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
 import su.afk.yummy.tv.feature.account.mobile.account.utils.totalLabel
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_percent_full
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 import su.afk.yummy.tv.feature.account.common.utils.positiveValueSum
 
@@ -71,7 +72,7 @@ internal fun AccountMobileProfileStatsPage(
                 AccountMobileProfileStatsDonutChart(
                     slices = positiveSlices,
                     totalLabel = page.valueType.totalLabel(totalValue),
-                    percentLabel = stringResource(R.string.account_profile_percent_full),
+                    percentLabel = stringResource(Res.string.account_profile_percent_full),
                 )
                 AccountMobileProfileStatsLegend(
                     slices = page.slices,

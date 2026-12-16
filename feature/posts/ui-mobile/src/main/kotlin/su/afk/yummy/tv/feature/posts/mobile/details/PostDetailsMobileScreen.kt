@@ -6,7 +6,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
@@ -16,8 +16,10 @@ import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState
 import su.afk.yummy.tv.feature.posts.mobile.view.PostDetailsBody
-import su.afk.yummy.tv.feature.posts.presentation.R
-
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_empty
+import su.afk.yummy.tv.feature.posts.resources.posts_error
+import su.afk.yummy.tv.feature.posts.resources.posts_publication
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostDetailsMobileScreen(
@@ -40,7 +42,7 @@ fun PostDetailsMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.posts_publication),
+                title = stringResource(Res.string.posts_publication),
                 onBack = { onEvent(PostDetailsState.Event.BackSelected) }.takeUnless { isInListDetailPane() },
             )
         },
@@ -48,10 +50,10 @@ fun PostDetailsMobileScreen(
         MobileStateContent(
             isLoading = state.loading,
             error = state.error?.asString()?.takeIf { it.isNotBlank() }
-                ?: if (state.error != null) stringResource(R.string.posts_error) else null,
+                ?: if (state.error != null) stringResource(Res.string.posts_error) else null,
             onRetry = { onEvent(PostDetailsState.Event.RetrySelected) },
             empty = !state.loading && state.error == null && state.details == null,
-            emptyText = stringResource(R.string.posts_empty),
+            emptyText = stringResource(Res.string.posts_empty),
         ) {
             PostDetailsBody(
                 details = requireNotNull(state.details),

@@ -25,7 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -44,7 +45,8 @@ import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.domain.catalog.model.SearchItem
 import su.afk.yummy.tv.domain.catalog.model.SearchSort
-import su.afk.yummy.tv.feature.catalog.presentation.R
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_empty
 import su.afk.yummy.tv.feature.catalog.utils.focusStateKey
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
@@ -259,7 +261,7 @@ internal fun CatalogResultsPane(
 
                 itemCount == 0 && hasActiveSearch -> {
                     TvStateMessage(
-                        title = stringResource(R.string.search_empty),
+                        title = stringResource(Res.string.search_empty),
                         icon = Icons.Filled.Search,
                         modifier = Modifier.align(Alignment.Center),
                     )
@@ -305,7 +307,7 @@ private fun SearchErrorMessage(
     TvStateMessage(
         title = message,
         icon = Icons.Filled.Warning,
-        retryLabel = stringResource(CoreR.string.common_retry),
+        retryLabel = androidStringResource(CoreR.string.common_retry),
         onRetry = onRetry,
         retryFocusRequester = retryFocusRequester,
         fillMaxSize = false,

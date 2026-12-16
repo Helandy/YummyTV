@@ -9,10 +9,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
 import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotLazyKey
 import su.afk.yummy.tv.feature.details.screenshots.view.ScreenshotCard
 
@@ -29,7 +30,7 @@ internal fun DetailsScreenshotsRow(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         DetailsSectionHeader(
-            title = stringResource(R.string.details_screenshots_title),
+            title = stringResource(Res.string.details_screenshots_title),
             modifier = Modifier.padding(horizontal = DetailsSectionHorizontalPadding),
         )
         LazyRow(

@@ -15,10 +15,9 @@ import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.handler.PlayerSettingsHandler
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
 import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
-import javax.inject.Inject
 
 /** Держит глобальные настройки плеера и одноразовые обучения в состоянии экрана. */
-internal class PlayerPreferencesBinder @Inject constructor(
+internal class PlayerPreferencesBinder(
     private val settings: PlayerSettingsHandler,
     private val sourceStars: SourceStarsSettingsStore,
     private val logRecording: AppLogRecordingSettings,

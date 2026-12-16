@@ -15,13 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.account.model.ProfileStatsChartType
 import su.afk.yummy.tv.feature.account.account.model.ProfileStatsPageModel
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_percent_full
 import su.afk.yummy.tv.feature.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
 import su.afk.yummy.tv.feature.account.utils.totalLabel
 import su.afk.yummy.tv.feature.account.common.utils.positiveValueSum
@@ -79,7 +80,7 @@ internal fun ProfileStatsCard(
                 ProfileStatsDonutChart(
                     slices = positiveSlices,
                     totalLabel = page.valueType.totalLabel(totalValue),
-                    percentLabel = stringResource(R.string.account_profile_percent_full),
+                    percentLabel = stringResource(Res.string.account_profile_percent_full),
                 )
                 ProfileStatsLegend(
                     slices = page.slices,

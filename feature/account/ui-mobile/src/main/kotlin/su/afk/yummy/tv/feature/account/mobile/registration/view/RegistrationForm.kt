@@ -19,7 +19,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -31,7 +31,12 @@ import su.afk.yummy.tv.core.designsystem.components.InlineError
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.mobile.view.auth.AccountMobileHCaptcha
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mobile_register
+import su.afk.yummy.tv.feature.account.resources.account_password_placeholder
+import su.afk.yummy.tv.feature.account.resources.account_registration_site_fallback_hint
+import su.afk.yummy.tv.feature.account.resources.account_username_placeholder
+import su.afk.yummy.tv.feature.account.resources.password_reset_email
 import su.afk.yummy.tv.feature.account.registration.RegistrationState
 import su.afk.yummy.tv.feature.account.utils.YANI_HCAPTCHA_SITE_KEY
 import su.afk.yummy.tv.feature.account.common.utils.label
@@ -53,7 +58,7 @@ internal fun RegistrationForm(
         OutlinedTextField(
             value = state.email,
             onValueChange = { onEvent(RegistrationState.Event.EmailChanged(it)) },
-            label = { Text(stringResource(R.string.password_reset_email)) },
+            label = { Text(stringResource(Res.string.password_reset_email)) },
             singleLine = true,
             shape = MaterialTheme.shapes.large,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -64,7 +69,7 @@ internal fun RegistrationForm(
         OutlinedTextField(
             value = state.username,
             onValueChange = { onEvent(RegistrationState.Event.UsernameChanged(it)) },
-            label = { Text(stringResource(R.string.account_username_placeholder)) },
+            label = { Text(stringResource(Res.string.account_username_placeholder)) },
             singleLine = true,
             shape = MaterialTheme.shapes.large,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -75,7 +80,7 @@ internal fun RegistrationForm(
         OutlinedTextField(
             value = state.password,
             onValueChange = { onEvent(RegistrationState.Event.PasswordChanged(it)) },
-            label = { Text(stringResource(R.string.account_password_placeholder)) },
+            label = { Text(stringResource(Res.string.account_password_placeholder)) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             shape = MaterialTheme.shapes.large,
@@ -94,7 +99,7 @@ internal fun RegistrationForm(
                 if (state.isLoading) {
                     YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text(stringResource(R.string.account_mobile_register))
+                    Text(stringResource(Res.string.account_mobile_register))
                 }
             }
         }
@@ -116,7 +121,7 @@ internal fun RegistrationForm(
         RegistrationTermsNotice()
 
         Text(
-            text = stringResource(R.string.account_registration_site_fallback_hint),
+            text = stringResource(Res.string.account_registration_site_fallback_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

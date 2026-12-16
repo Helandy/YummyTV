@@ -5,11 +5,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.BuildConfig
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.common.utils.toNextEpisodeSwitchDelayText
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_play_next_episode_label
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_delay_label
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_label
+import su.afk.yummy.tv.feature.settings.resources.settings_controls_auto_hide_label
+import su.afk.yummy.tv.feature.settings.resources.settings_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_movy_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_movy_label
+import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_label
+import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_seconds
+import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_enabled
+import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_label
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.view.SettingsDivider
 import su.afk.yummy.tv.feature.settings.view.SettingsSliderRow
@@ -23,11 +35,11 @@ internal fun SettingsTvPlaybackContent(
     onEvent: (SettingsState.Event) -> Unit,
 ) {
     ToggleRow(
-        label = stringResource(R.string.settings_auto_skip_label),
+        label = stringResource(Res.string.settings_auto_skip_label),
         hint = if (state.autoSkipOpeningsEndings) {
-            stringResource(R.string.settings_auto_skip_enabled)
+            stringResource(Res.string.settings_auto_skip_enabled)
         } else {
-            stringResource(R.string.settings_disabled)
+            stringResource(Res.string.settings_disabled)
         },
         enabled = state.autoSkipOpeningsEndings,
         onClick = { onEvent(SettingsState.Event.AutoSkipOpeningsEndingsToggled) },
@@ -37,9 +49,9 @@ internal fun SettingsTvPlaybackContent(
     )
     SettingsDivider()
     SettingsSliderRow(
-        label = stringResource(R.string.settings_auto_skip_delay_label),
+        label = stringResource(Res.string.settings_auto_skip_delay_label),
         valueText = stringResource(
-            R.string.settings_next_episode_switch_delay_seconds,
+            Res.string.settings_next_episode_switch_delay_seconds,
             state.autoSkipDelaySeconds,
         ),
         value = state.autoSkipDelaySeconds,
@@ -52,8 +64,8 @@ internal fun SettingsTvPlaybackContent(
     SettingsDivider()
     if (BuildConfig.HAS_MOVY) {
         ToggleRow(
-            label = stringResource(R.string.settings_movy_label),
-            hint = stringResource(R.string.settings_movy_hint),
+            label = stringResource(Res.string.settings_movy_label),
+            hint = stringResource(Res.string.settings_movy_hint),
             enabled = state.movyEnabled,
             onClick = { onEvent(SettingsState.Event.MovyToggled) },
             modifier = Modifier.testTag("settings_movy"),
@@ -61,18 +73,18 @@ internal fun SettingsTvPlaybackContent(
         SettingsDivider()
     }
     ToggleRow(
-        label = stringResource(R.string.settings_show_opening_on_timeline_label),
+        label = stringResource(Res.string.settings_show_opening_on_timeline_label),
         hint = if (state.showOpeningOnTimeline) {
-            stringResource(R.string.settings_show_opening_on_timeline_enabled)
+            stringResource(Res.string.settings_show_opening_on_timeline_enabled)
         } else {
-            stringResource(R.string.settings_disabled)
+            stringResource(Res.string.settings_disabled)
         },
         enabled = state.showOpeningOnTimeline,
         onClick = { onEvent(SettingsState.Event.ShowOpeningOnTimelineToggled) },
     )
     SettingsDivider()
     ToggleRow(
-        label = stringResource(R.string.settings_auto_play_next_episode_label),
+        label = stringResource(Res.string.settings_auto_play_next_episode_label),
         enabled = state.autoPlayNextEpisode,
         onClick = {
             onEvent(SettingsState.Event.AutoPlayNextEpisodeToggled)
@@ -80,7 +92,7 @@ internal fun SettingsTvPlaybackContent(
     )
     SettingsDivider()
     SettingsSliderRow(
-        label = stringResource(R.string.settings_next_episode_switch_delay_label),
+        label = stringResource(Res.string.settings_next_episode_switch_delay_label),
         valueText = state.nextEpisodeSwitchDelaySeconds.toNextEpisodeSwitchDelayText(),
         value = state.nextEpisodeSwitchDelaySeconds,
         valueRange = 0..30,
@@ -91,9 +103,9 @@ internal fun SettingsTvPlaybackContent(
     )
     SettingsDivider()
     SettingsSliderRow(
-        label = stringResource(R.string.settings_controls_auto_hide_label),
+        label = stringResource(Res.string.settings_controls_auto_hide_label),
         valueText = stringResource(
-            R.string.settings_next_episode_switch_delay_seconds,
+            Res.string.settings_next_episode_switch_delay_seconds,
             state.playerControlsAutoHideSeconds,
         ),
         value = state.playerControlsAutoHideSeconds.toControlsAutoHideSlider(),

@@ -27,7 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -53,7 +55,15 @@ import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfilePasswordSe
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfilePrivacySection
 import su.afk.yummy.tv.feature.account.mobile.profileedit.view.ProfileSaveButton
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_delete_image_message
+import su.afk.yummy.tv.feature.account.resources.profile_delete_image_title
+import su.afk.yummy.tv.feature.account.resources.profile_edit_load_error
+import su.afk.yummy.tv.feature.account.resources.profile_edit_title
+import su.afk.yummy.tv.feature.account.resources.profile_image_prepare_failed
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_account
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_message
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_title
 import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 import java.time.Instant
 import java.time.LocalDate
@@ -83,7 +93,7 @@ fun ProfileEditMobileScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is ProfileEditState.Effect.Message -> {
-                Toast.makeText(context, event.type.messageRes(), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getString(event.type.messageRes()), Toast.LENGTH_SHORT).show()
             }
 
             is ProfileEditState.Effect.LaunchPasskeyCreation -> {
@@ -109,7 +119,7 @@ fun ProfileEditMobileScreen(
         contentModifier = Modifier.navigationBarsPadding(),
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.profile_edit_title),
+                title = stringResource(Res.string.profile_edit_title),
                 onBack = { onEvent(ProfileEditState.Event.BackSelected) },
             )
         },
@@ -117,10 +127,10 @@ fun ProfileEditMobileScreen(
         when {
             state.isLoading -> AccountMobileLoadingIndicator()
             state.hasLoadError -> MobileMessage(
-                title = stringResource(R.string.profile_edit_load_error),
+                title = stringResource(Res.string.profile_edit_load_error),
                 description = state.loadErrorDetails,
                 icon = Icons.Default.PersonOff,
-                actionLabel = stringResource(CoreR.string.common_retry),
+                actionLabel = androidStringResource(CoreR.string.common_retry),
                 onAction = { onEvent(ProfileEditState.Event.RetrySelected) },
             )
 
@@ -265,6 +275,7 @@ fun ProfileEditMobileScreen(
         }
     }
 
+    val imagePrepareFailedText = stringResource(Res.string.profile_image_prepare_failed)
     cropRequest?.let { (uri, kind) ->
         ProfileImageCropDialog(
             uri = uri,
@@ -272,7 +283,7 @@ fun ProfileEditMobileScreen(
             onDismiss = { cropRequest = null },
             onLoadFailed = {
                 cropRequest = null
-                Toast.makeText(context, R.string.profile_image_prepare_failed, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, imagePrepareFailedText, Toast.LENGTH_SHORT).show()
             },
             onCropped = { crop ->
                 cropRequest = null
@@ -283,7 +294,7 @@ fun ProfileEditMobileScreen(
                     } else {
                         Toast.makeText(
                             context,
-                            R.string.profile_image_prepare_failed,
+                            imagePrepareFailedText,
                             Toast.LENGTH_SHORT,
                         ).show()
                     }
@@ -295,15 +306,15 @@ fun ProfileEditMobileScreen(
     deleteImageKind?.let { kind ->
         MobileAlertDialog(
             onDismissRequest = { deleteImageKind = null },
-            title = { Text(stringResource(R.string.profile_delete_image_title)) },
-            confirmText = stringResource(CoreR.string.common_delete),
+            title = { Text(stringResource(Res.string.profile_delete_image_title)) },
+            confirmText = androidStringResource(CoreR.string.common_delete),
             onConfirm = {
                 deleteImageKind = null
                 onEvent(ProfileEditState.Event.DeleteImageSelected(kind))
             },
-            dismissText = stringResource(android.R.string.cancel),
+            dismissText = androidStringResource(android.R.string.cancel),
             onDismiss = { deleteImageKind = null },
-            content = { Text(stringResource(R.string.profile_delete_image_message)) },
+            content = { Text(stringResource(Res.string.profile_delete_image_message)) },
         )
     }
 
@@ -313,18 +324,18 @@ fun ProfileEditMobileScreen(
             title = {
                 Text(
                     stringResource(
-                        R.string.profile_unlink_confirm_title,
+                        Res.string.profile_unlink_confirm_title,
                         provider.label(),
                     ),
                 )
             },
-            confirmText = stringResource(R.string.profile_unlink_account),
+            confirmText = stringResource(Res.string.profile_unlink_account),
             onConfirm = { onEvent(ProfileEditState.Event.UnlinkAccountConfirmed) },
             confirmEnabled = state.unlinkingAccount == null,
-            dismissText = stringResource(android.R.string.cancel),
+            dismissText = androidStringResource(android.R.string.cancel),
             onDismiss = { onEvent(ProfileEditState.Event.UnlinkAccountDismissed) },
             dismissEnabled = state.unlinkingAccount == null,
-            content = { Text(stringResource(R.string.profile_unlink_confirm_message)) },
+            content = { Text(stringResource(Res.string.profile_unlink_confirm_message)) },
         )
     }
 
@@ -348,11 +359,11 @@ fun ProfileEditMobileScreen(
                         onEvent(ProfileEditState.Event.BirthDateChanged(date.toString()))
                     }
                     showDatePicker = false
-                }) { Text(stringResource(android.R.string.ok)) }
+                }) { Text(androidStringResource(android.R.string.ok)) }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(androidStringResource(android.R.string.cancel))
                 }
             },
         ) { DatePicker(state = dateState) }

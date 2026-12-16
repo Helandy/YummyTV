@@ -3,15 +3,12 @@ package su.afk.yummy.tv.core.tv
 import android.content.Context
 import android.content.res.Configuration
 import androidx.activity.result.ActivityResultCaller
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * [ITvIntegration] инжектится и в TV-специфичные места ([TvActivity][su.afk.yummy.tv.android.TvActivity]),
@@ -22,9 +19,9 @@ import javax.inject.Singleton
  *
  * При добавлении нового метода в [ITvIntegration] не забыть продублировать guard здесь.
  */
-@Singleton
-internal class DeviceAwareTvIntegration @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+internal class DeviceAwareTvIntegration(
+    private val context: Context,
     private val real: TvIntegration,
 ) : ITvIntegration {
 

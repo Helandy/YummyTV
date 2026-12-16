@@ -1,0 +1,32 @@
+package su.afk.yummy.desktop.model
+
+import androidx.compose.ui.graphics.vector.ImageVector
+import org.jetbrains.compose.resources.StringResource
+import su.afk.yummy.desktop.designsystem.DesktopIcons
+import su.afk.yummy.desktop.resources.Res
+import su.afk.yummy.desktop.resources.desktop_account
+import su.afk.yummy.desktop.resources.desktop_catalog
+import su.afk.yummy.desktop.resources.desktop_downloads
+import su.afk.yummy.desktop.resources.desktop_history
+import su.afk.yummy.desktop.resources.desktop_home
+import su.afk.yummy.desktop.resources.desktop_library
+import su.afk.yummy.desktop.resources.desktop_playback
+import su.afk.yummy.desktop.resources.desktop_schedule
+import su.afk.yummy.desktop.resources.desktop_settings
+
+internal enum class Section(
+    val tag: String,
+    val titleRes: StringResource,
+    val icon: ImageVector,
+    val footer: Boolean = false,
+) {
+    Home("home", Res.string.desktop_home, DesktopIcons.Home),
+    Catalog("catalog", Res.string.desktop_catalog, DesktopIcons.Search),
+    Schedule("schedule", Res.string.desktop_schedule, DesktopIcons.Schedule),
+    Library("library", Res.string.desktop_library, DesktopIcons.Library),
+    History("history", Res.string.desktop_history, DesktopIcons.History),
+    Downloads("downloads", Res.string.desktop_downloads, DesktopIcons.Downloads),
+    Player("playback", Res.string.desktop_playback, DesktopIcons.Player),
+    Account("account", Res.string.desktop_account, DesktopIcons.Account, footer = true),
+    Settings("settings", Res.string.desktop_settings, DesktopIcons.Settings, footer = true),
+}

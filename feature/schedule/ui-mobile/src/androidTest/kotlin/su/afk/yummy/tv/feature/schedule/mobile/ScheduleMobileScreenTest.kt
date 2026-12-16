@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.schedule.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -19,8 +23,8 @@ import su.afk.yummy.tv.feature.schedule.ScheduleState
 import su.afk.yummy.tv.feature.schedule.model.ScheduleDayUi
 import su.afk.yummy.tv.feature.schedule.model.ScheduleReleaseUi
 import su.afk.yummy.tv.feature.schedule.model.ScheduleTimelineUi
-import su.afk.yummy.tv.feature.schedule.presentation.R
-
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_mobile_title
 class ScheduleMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -45,11 +49,14 @@ class ScheduleMobileScreenTest {
 
     private val timeline = ScheduleTimelineUi(
         dayGroups = listOf(
-            ScheduleDayUi(date = firstDay, weekdayLabel = "Пн", items = listOf(release(21, "Первое аниме"))),
-            ScheduleDayUi(date = firstDay.plusDays(1), weekdayLabel = "Вт", items = listOf(release(22, "Второе аниме"))),
+            ScheduleDayUi(epochDay = firstDay.toEpochDay(), dayOfMonth = firstDay.dayOfMonth, weekdayLabel = "Пн", items = listOf(release(21, "Первое аниме"))),
+            ScheduleDayUi(epochDay = firstDay.plusDays(1).toEpochDay(), dayOfMonth = firstDay.plusDays(1).dayOfMonth, weekdayLabel = "Вт", items = listOf(release(22, "Второе аниме"))),
         ),
         selectedEpochDay = firstDay.toEpochDay(),
     )
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -70,7 +77,7 @@ class ScheduleMobileScreenTest {
     fun showsTitle() {
         setScreen(ScheduleState.State(isLoading = false, tvSchedule = timeline))
 
-        composeRule.onNodeWithText(string(R.string.schedule_mobile_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.schedule_mobile_title)).assertIsDisplayed()
     }
 
     @Test
@@ -101,7 +108,7 @@ class ScheduleMobileScreenTest {
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(ScheduleState.State(isLoading = false, error = UiText.Res(R.string.schedule_mobile_title)))
+        setScreen(ScheduleState.State(isLoading = false, error = UiText.ComposeRes(Res.string.schedule_mobile_title)))
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 

@@ -12,7 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -29,7 +29,10 @@ import su.afk.yummy.tv.feature.details.mobile.rating.view.MobileListStats
 import su.afk.yummy.tv.feature.details.mobile.rating.view.MobileRatingDistribution
 import su.afk.yummy.tv.feature.details.mobile.rating.view.MobileRatingOverview
 import su.afk.yummy.tv.feature.details.mobile.rating.view.MobileRatingPicker
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_rating_delete
 import su.afk.yummy.tv.feature.details.rating.RatingState
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
@@ -49,7 +52,7 @@ private fun RatingMobileScreenLoadingPreview() = ScreenPreviewTheme {
 @Composable
 private fun RatingMobileScreenErrorPreview() = ScreenPreviewTheme {
     RatingMobileScreen(
-        RatingState.State(isLoading = false, error = UiText.Res(R.string.details_load_error)),
+        RatingState.State(isLoading = false, error = UiText.ComposeRes(Res.string.details_load_error)),
         emptyFlow()
     ) {}
 }
@@ -74,7 +77,7 @@ fun RatingMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.details_rating_button),
+                title = stringResource(Res.string.details_rating_button),
                 onBack = { onEvent(RatingState.Event.BackSelected) },
             )
         },
@@ -121,7 +124,7 @@ fun RatingMobileScreen(
                             onClick = { onEvent(RatingState.Event.RatingDeleted) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(R.string.details_rating_delete))
+                            Text(stringResource(Res.string.details_rating_delete))
                         }
                     }
                 }

@@ -55,7 +55,7 @@ jobs:
 
             -   name: Run unit tests
                 id: tests
-                run: ./gradlew testDebugUnitTest --stacktrace
+                run: ./gradlew testDebugUnitTest testAndroidHostTest --stacktrace
 
             -   name: Build debug APK
                 id: build_debug
@@ -87,7 +87,7 @@ jobs:
                         er=$(grep -o 'errors="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || true)
                         total=$((total + ${t:-0}))
                         failed=$((failed + ${fl:-0} + ${er:-0}))
-                      done < <(find . -path "*/build/test-results/testDebugUnitTest/TEST-*.xml" 2>/dev/null)
+                      done < <(find . -path "*/build/test-results/testDebugUnitTest/TEST-*.xml" -o -path "*/build/test-results/testAndroidHostTest/TEST-*.xml" 2>/dev/null)
                       echo "**Unit tests:** ${total} run, ${failed} failed"
                       echo ""
 

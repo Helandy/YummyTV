@@ -8,7 +8,6 @@ import su.afk.yummy.tv.source.animebesst.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstTarget
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «Animebesst» (anime1.best). Наличие тайтла и число серий приходят из общей ручки наличия на сервере YummyTV:
@@ -16,7 +15,7 @@ import javax.inject.Inject
  * при воспроизведении страницу можно было открыть через зеркало. Ссылок на файлы здесь нет: поток берётся со страницы плеера
  * при открытии.
  */
-internal class AnimebesstExtraVideoRepository @Inject constructor(
+internal class AnimebesstExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

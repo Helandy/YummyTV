@@ -10,14 +10,10 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
-import su.afk.yummy.tv.core.utils.kodik.di.KodikHttpClient
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
 import su.afk.yummy.tv.core.utils.network.RU_ACCEPT_LANGUAGE
 import su.afk.yummy.tv.core.utils.network.isLikelyImageUrl
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /**
@@ -33,10 +29,10 @@ import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
  * Прямая ссылка на картинку (серверная история отдаёт скриншоты с `i.kodikres.com`) возвращается
  * как есть: HTML из неё не достать.
  */
-@Singleton
-class ResolveKodikThumbnailUrlUseCase @Inject constructor(
-    @KodikHttpClient private val httpClient: HttpClient,
-    @IoApplicationScope private val scope: CoroutineScope,
+
+class ResolveKodikThumbnailUrlUseCase(
+    private val httpClient: HttpClient,
+    private val scope: CoroutineScope,
     private val userAgents: BrowserUserAgentProvider,
     private val clock: AppClock,
 ) {

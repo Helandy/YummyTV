@@ -16,7 +16,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -28,8 +28,8 @@ import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.collections.view.CollectionsGrid
 import su.afk.yummy.tv.feature.details.collections.view.CollectionsMessage
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_collections_empty
 @Preview(
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
@@ -105,7 +105,7 @@ fun CollectionsTvScreen(
             )
 
             state.collections.isEmpty() -> TvStateMessage(
-                title = stringResource(R.string.details_collections_empty),
+                title = stringResource(Res.string.details_collections_empty),
                 icon = Icons.Outlined.Collections,
             )
 

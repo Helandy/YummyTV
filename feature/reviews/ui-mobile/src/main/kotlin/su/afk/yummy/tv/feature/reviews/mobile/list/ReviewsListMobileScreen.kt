@@ -7,7 +7,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
@@ -19,8 +19,8 @@ import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListState
 import su.afk.yummy.tv.feature.reviews.mobile.view.ReviewsPagedList
 import su.afk.yummy.tv.feature.reviews.mobile.view.ReviewsSortSelector
-import su.afk.yummy.tv.feature.reviews.presentation.R
-
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.reviews_title
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReviewsListMobileScreen(
@@ -49,7 +49,7 @@ fun ReviewsListMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.reviews_title),
+                title = stringResource(Res.string.reviews_title),
                 onBack = { onEvent(ReviewsListState.Event.BackSelected) },
             )
         },

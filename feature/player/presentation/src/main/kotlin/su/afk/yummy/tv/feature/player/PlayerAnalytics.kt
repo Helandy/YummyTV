@@ -20,7 +20,6 @@ import su.afk.yummy.tv.feature.player.utils.formatPlaybackTimecode
 import su.afk.yummy.tv.feature.player.utils.isNetworkResolveFailure
 import su.afk.yummy.tv.feature.player.utils.normalizedSourceSelection
 import su.afk.yummy.tv.feature.player.utils.streamHost
-import javax.inject.Inject
 
 private data class PlayerAnalyticsSource(
     val animeId: Int,
@@ -32,7 +31,7 @@ private data class PlayerAnalyticsSource(
     val dubbing: String,
 )
 
-internal class PlayerAnalytics @Inject constructor(
+internal class PlayerAnalytics(
     private val tracker: AnalyticsTracker,
 ) {
     // Silent retries (Alloha recovery, playback retry) re-resolve the same episode/dubbing/player

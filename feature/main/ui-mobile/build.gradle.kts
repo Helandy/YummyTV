@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -11,6 +10,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:analytics"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
@@ -47,7 +48,6 @@ dependencies {
     implementation(project(":feature:watch-later:api"))
 
     implementation(libs.bundles.compose.core)
-    implementation(libs.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.jetbrains.navigation3.ui)
     implementation(libs.androidx.material.icons.core)

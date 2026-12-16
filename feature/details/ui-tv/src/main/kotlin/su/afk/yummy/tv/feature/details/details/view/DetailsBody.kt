@@ -34,7 +34,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -55,8 +55,9 @@ import su.afk.yummy.tv.feature.details.details.utils.focusKey
 import su.afk.yummy.tv.feature.details.details.utils.isFocusRow
 import su.afk.yummy.tv.feature.details.details.utils.tryRequestFocus
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_recommended_title
+import su.afk.yummy.tv.feature.details.resources.details_reviews
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun DetailsBody(
@@ -427,7 +428,7 @@ internal fun DetailsBody(
 
                         DetailsSectionKind.SIMILAR -> item(key = "similar") {
                             DetailsLinkRow(
-                                label = stringResource(R.string.details_mobile_recommended_title),
+                                label = stringResource(Res.string.details_mobile_recommended_title),
                                 icon = Icons.Filled.AutoAwesome,
                                 onClick = onSimilarSelected,
                                 modifier = neighbors
@@ -448,7 +449,7 @@ internal fun DetailsBody(
 
                         DetailsSectionKind.REVIEWS -> item(key = "reviews") {
                             DetailsLinkRow(
-                                label = stringResource(R.string.details_reviews),
+                                label = stringResource(Res.string.details_reviews),
                                 icon = Icons.Filled.RateReview,
                                 badge = details.reviewsCount.toCompactCount(),
                                 onClick = onReviewsSelected,

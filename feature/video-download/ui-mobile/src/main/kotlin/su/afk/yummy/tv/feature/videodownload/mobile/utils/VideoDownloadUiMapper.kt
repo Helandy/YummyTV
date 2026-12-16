@@ -1,66 +1,78 @@
 package su.afk.yummy.tv.feature.videodownload.mobile.utils
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.common.player.playerDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
-import su.afk.yummy.tv.feature.videodownload.presentation.R
+import su.afk.yummy.tv.feature.videodownload.resources.Res
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_disk_size
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_error_unknown
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_paused
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_progress
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_queued
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_queued_progress
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_waiting_wifi
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_status_copying
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_status_exported
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_status_failed
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_status_preparing
+import su.afk.yummy.tv.feature.videodownload.resources.video_export_status_queued
 import kotlin.math.roundToInt
 
 @Composable
 internal fun VideoDownloadItem.statusText(waitingForWifi: Boolean = false): String? =
     when {
         status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Queued ->
-            stringResource(R.string.video_export_status_queued)
+            stringResource(Res.string.video_export_status_queued)
 
         status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Preparing ->
             stringResource(
-                R.string.video_export_status_preparing,
+                Res.string.video_export_status_preparing,
                 (exportProgress.coerceIn(0f, 1f) * 100).roundToInt(),
             )
 
         status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Copying ->
             stringResource(
-                R.string.video_export_status_copying,
+                Res.string.video_export_status_copying,
                 (exportProgress.coerceIn(0f, 1f) * 100).roundToInt(),
             )
 
         status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Exported ->
-            stringResource(R.string.video_export_status_exported)
+            stringResource(Res.string.video_export_status_exported)
 
         status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Failed ->
-            stringResource(R.string.video_export_status_failed)
+            stringResource(Res.string.video_export_status_failed)
 
         else -> when (status) {
             VideoDownloadStatus.Queued -> {
                 val percent = (progress.coerceIn(0f, 1f) * 100).roundToInt()
                 when {
                     waitingForWifi ->
-                        stringResource(R.string.video_download_item_waiting_wifi, percent)
+                        stringResource(Res.string.video_download_item_waiting_wifi, percent)
 
                     // Нет слота загрузки: 0% означало бы, что серия уже качается.
-                    percent == 0 -> stringResource(R.string.video_download_item_queued)
+                    percent == 0 -> stringResource(Res.string.video_download_item_queued)
 
-                    else -> stringResource(R.string.video_download_item_queued_progress, percent)
+                    else -> stringResource(Res.string.video_download_item_queued_progress, percent)
                 }
             }
 
             VideoDownloadStatus.Resolving,
             VideoDownloadStatus.Downloading -> {
                 val percent = (progress.coerceIn(0f, 1f) * 100).roundToInt()
-                stringResource(R.string.video_download_item_progress, percent)
+                stringResource(Res.string.video_download_item_progress, percent)
             }
 
             VideoDownloadStatus.Paused -> {
                 val percent = (progress.coerceIn(0f, 1f) * 100).roundToInt()
-                stringResource(R.string.video_download_item_paused, percent)
+                stringResource(Res.string.video_download_item_paused, percent)
             }
 
             VideoDownloadStatus.Failed ->
-                stringResource(R.string.video_download_item_error_unknown)
+                stringResource(Res.string.video_download_item_error_unknown)
 
             else -> null
         }
@@ -71,7 +83,7 @@ internal fun VideoDownloadItem.errorText(): String? =
     when {
         status == VideoDownloadStatus.Downloaded && exportStatus == VideoExportStatus.Failed ->
             exportErrorMessage?.takeIf(String::isNotBlank)
-                ?: stringResource(R.string.video_export_status_failed)
+                ?: stringResource(Res.string.video_export_status_failed)
 
         status == VideoDownloadStatus.Failed ->
             errorMessage?.takeIf(String::isNotBlank)
@@ -83,7 +95,7 @@ internal fun VideoDownloadItem.errorText(): String? =
 internal fun VideoDownloadItem.diskSizeText(): String? {
     if (status != VideoDownloadStatus.Downloaded) return null
     val size = bytesDownloaded.formatMegabytesOrNull() ?: return null
-    return stringResource(R.string.video_download_item_disk_size, size)
+    return stringResource(Res.string.video_download_item_disk_size, size)
 }
 
 internal fun VideoDownloadItem.dubbingLabel(): String =

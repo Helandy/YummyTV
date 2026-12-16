@@ -18,15 +18,13 @@ import su.afk.yummy.tv.feature.schedule.ITvScheduleEntry
 import su.afk.yummy.tv.feature.catalog.ITvCatalogEntry
 import su.afk.yummy.tv.feature.settings.ITvSettingsEntry
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Явный список экранов TV-графа. Каждая фича отдаёт свою точку входа через `api`-контракт,
- * поэтому забытый биндинг — ошибка Dagger на компиляции, а не отсутствующий экран в рантайме.
+ * полноту регистраций проверяет тест графа Koin.
  */
-@Singleton
-class TvNavigationHolder @Inject constructor(
+
+class TvNavigationHolder(
     account: ITvAccountEntry,
     bloggerVideos: ITvBloggerVideosEntry,
     collection: ITvCollectionEntry,

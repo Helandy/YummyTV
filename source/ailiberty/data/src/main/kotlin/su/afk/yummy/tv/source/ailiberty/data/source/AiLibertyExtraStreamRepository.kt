@@ -6,13 +6,12 @@ import su.afk.yummy.tv.source.ailiberty.data.utils.isAiLibertySourceUrl
 import su.afk.yummy.tv.source.ailiberty.data.utils.parseAiLibertySourceUrl
 import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyStreamsResult
 import su.afk.yummy.tv.source.ailiberty.domain.usecase.ResolveAiLibertyStreamsUseCase
-import javax.inject.Inject
 
 /**
  * Превращает `source://ailiberty/…` в HLS-поток. Каждое качество — отдельный плейлист, мастера нет, поэтому плееру отдаётся
  * карта качеств по возрастанию (лучшее по умолчанию — последнее). Заголовков не нужно.
  */
-internal class AiLibertyExtraStreamRepository @Inject constructor(
+internal class AiLibertyExtraStreamRepository(
     private val resolveStreams: ResolveAiLibertyStreamsUseCase,
     private val messages: AiLibertyMessages,
 ) : ExtraStreamRepository {

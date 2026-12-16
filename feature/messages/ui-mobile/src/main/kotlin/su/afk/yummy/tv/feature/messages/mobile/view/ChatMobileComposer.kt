@@ -16,12 +16,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.messages.presentation.R
-
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_composer_hint
+import su.afk.yummy.tv.feature.messages.resources.messages_reply
+import su.afk.yummy.tv.feature.messages.resources.messages_send
 @Composable
 internal fun ChatMobileComposer(
     text: String,
@@ -51,7 +54,7 @@ internal fun ChatMobileComposer(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.messages_reply, replyingToNickname),
+                            text = stringResource(Res.string.messages_reply, replyingToNickname),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
@@ -70,7 +73,7 @@ internal fun ChatMobileComposer(
                     IconButton(onClick = onCancelReply) {
                         Icon(
                             Icons.Filled.Close,
-                            contentDescription = stringResource(CoreR.string.common_cancel),
+                            contentDescription = androidStringResource(CoreR.string.common_cancel),
                         )
                     }
                 }
@@ -87,14 +90,14 @@ internal fun ChatMobileComposer(
                 value = text,
                 onValueChange = onTextChange,
                 enabled = enabled,
-                placeholder = { Text(stringResource(R.string.messages_composer_hint)) },
+                placeholder = { Text(stringResource(Res.string.messages_composer_hint)) },
                 modifier = Modifier.weight(1f),
                 maxLines = 5,
             )
             IconButton(onClick = onSend, enabled = enabled && text.isNotBlank()) {
                 Icon(
                     Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(R.string.messages_send),
+                    contentDescription = stringResource(Res.string.messages_send),
                 )
             }
         }

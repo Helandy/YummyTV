@@ -4,9 +4,8 @@ import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.core.utils.episode.resolveArtworkUrl
 import su.afk.yummy.tv.feature.player.model.PlayerArtworkSource
-import javax.inject.Inject
 
-internal class PlayerArtworkHandler @Inject constructor(
+internal class PlayerArtworkHandler(
     private val thumbnailResolver: EpisodeThumbnailResolver,
 ) {
     /** Обложка серии для медиа-уведомления; если превью не получилось — постер тайтла. */

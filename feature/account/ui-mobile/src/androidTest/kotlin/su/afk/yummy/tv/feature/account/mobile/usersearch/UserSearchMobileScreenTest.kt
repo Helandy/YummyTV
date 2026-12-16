@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.mobile.usersearch
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -19,7 +23,10 @@ import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.account.model.UserSearchItem
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_user_search
+import su.afk.yummy.tv.feature.account.resources.user_search_empty
+import su.afk.yummy.tv.feature.account.resources.user_search_initial
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
 
 class UserSearchMobileScreenTest {
@@ -35,6 +42,9 @@ class UserSearchMobileScreenTest {
     )
 
     private val user = UserSearchItem(id = 5, nickname = "ТестовыйЮзер", avatarUrl = null, lastOnlineSeconds = 0L)
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -61,8 +71,8 @@ class UserSearchMobileScreenTest {
     fun inactiveSearchShowsHint() {
         setScreen(UserSearchState.State())
 
-        composeRule.onNodeWithText(string(R.string.account_user_search)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.user_search_initial)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_user_search)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.user_search_initial)).assertIsDisplayed()
     }
 
     @Test
@@ -78,7 +88,7 @@ class UserSearchMobileScreenTest {
     fun emptyResultsShowMessage() {
         setScreen(active())
 
-        composeRule.onNodeWithText(string(R.string.user_search_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.user_search_empty)).assertIsDisplayed()
     }
 
     @Test

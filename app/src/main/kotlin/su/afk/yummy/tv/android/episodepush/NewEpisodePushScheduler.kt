@@ -7,13 +7,10 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Планирует два фоновых задания пушей о новых сериях.
@@ -25,9 +22,9 @@ import javax.inject.Singleton
  * ленты уведомлений нет, и холостой запуск раз в несколько часов ничего не даёт. Поэтому его
  * ставит и снимает [syncProfilePushWithSession] по состоянию сессии.
  */
-@Singleton
-class NewEpisodePushScheduler @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class NewEpisodePushScheduler(
+    private val context: Context,
     private val observeAccountSession: ObserveAccountSessionUseCase,
 ) {
 

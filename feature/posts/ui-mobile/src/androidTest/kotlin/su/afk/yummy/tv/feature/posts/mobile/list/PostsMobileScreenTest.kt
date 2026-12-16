@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.posts.mobile.list
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -20,8 +24,11 @@ import su.afk.yummy.tv.domain.posts.model.PostCategory
 import su.afk.yummy.tv.domain.posts.model.PostSort
 import su.afk.yummy.tv.domain.posts.model.PostSummary
 import su.afk.yummy.tv.feature.posts.list.PostsListState
-import su.afk.yummy.tv.feature.posts.presentation.R
-
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_all
+import su.afk.yummy.tv.feature.posts.resources.posts_best
+import su.afk.yummy.tv.feature.posts.resources.posts_empty
+import su.afk.yummy.tv.feature.posts.resources.posts_new
 class PostsMobileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -46,6 +53,9 @@ class PostsMobileScreenTest {
         append = LoadState.NotLoading(endOfPaginationReached = true),
     )
 
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
+
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
@@ -69,8 +79,8 @@ class PostsMobileScreenTest {
     fun showsSortDropdownAndEmptyMessage() {
         setScreen()
 
-        composeRule.onNodeWithText(string(R.string.posts_new)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.posts_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.posts_new)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.posts_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -103,7 +113,7 @@ class PostsMobileScreenTest {
                 selectedCategory = "site-news",
             ))
 
-        composeRule.onNodeWithText(string(R.string.posts_all)).performClick()
+        composeRule.onNodeWithText(string(Res.string.posts_all)).performClick()
 
         assertTrue(PostsListState.Event.CategorySelected(null) in events)
     }
@@ -112,8 +122,8 @@ class PostsMobileScreenTest {
     fun bestSortSendsSortSelected() {
         setScreen()
 
-        composeRule.onNodeWithText(string(R.string.posts_new)).performClick()
-        composeRule.onNodeWithText(string(R.string.posts_best)).performClick()
+        composeRule.onNodeWithText(string(Res.string.posts_new)).performClick()
+        composeRule.onNodeWithText(string(Res.string.posts_best)).performClick()
         composeRule.waitForIdle()
 
         assertTrue(PostsListState.Event.SortSelected(PostSort.BEST) in events)

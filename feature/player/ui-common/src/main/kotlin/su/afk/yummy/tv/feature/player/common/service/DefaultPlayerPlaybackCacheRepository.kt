@@ -9,11 +9,10 @@ import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
 import su.afk.yummy.tv.domain.player.model.PlayerCachePurgedEntry
 import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
-import javax.inject.Inject
 
 /** Очищает кэш онлайн-воспроизведения ([PlayerStreamingCacheProvider]) целиком. */
 @OptIn(UnstableApi::class)
-class DefaultPlayerPlaybackCacheRepository @Inject constructor(
+class DefaultPlayerPlaybackCacheRepository(
     private val cacheProvider: PlayerStreamingCacheProvider,
 ) : PlayerPlaybackCacheRepository {
 

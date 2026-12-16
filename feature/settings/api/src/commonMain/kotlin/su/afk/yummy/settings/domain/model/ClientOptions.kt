@@ -1,0 +1,42 @@
+package su.afk.yummy.settings.domain.model
+
+import su.afk.yummy.tv.core.model.settings.AppTheme
+import su.afk.yummy.tv.core.model.settings.BackgroundStyle
+
+data class ClientOptions(
+    val theme: String = "themeDark",
+    val palette: AppTheme = AppTheme.WARM_AMBER,
+    val cardSize: Int = 168,
+    val posterSize: String = "big",
+    val language: String = "ru",
+    val downloadFolder: String,
+    val mirrorBaseUrl: String = "",
+    val mirrorHeaderName: String = "",
+    val mirrorToken: String = "",
+    val applicationToken: String = "",
+) {
+    fun backgroundStyle(): BackgroundStyle = when (theme) {
+        "themeLight" -> BackgroundStyle.LIGHT
+        "themeDark" -> BackgroundStyle.DARK
+        "themeAmoled" -> BackgroundStyle.AMOLED
+        else -> BackgroundStyle.SYSTEM
+    }
+
+    fun validate() {
+        require(theme in themes && cardSize in 116..280 && posterSize in qualities && language in languages)
+        require(palette in palettes)
+        require(mirrorToken.none { it.isISOControl() } && applicationToken.none { it.isISOControl() })
+        require(mirrorHeaderName.isEmpty() || mirrorHeaderName.matches(Regex("[A-Za-z0-9_-]+")))
+        require(mirrorToken.isEmpty() || (mirrorHeaderName.isNotEmpty() && mirrorBaseUrl.isNotEmpty()))
+    }
+
+    companion object {
+        val themes = listOf("themeSystem", "themeDark", "themeAmoled", "themeLight")
+        val palettes = AppTheme.entries.filter { it != AppTheme.DYNAMIC }
+        val qualities = listOf("small", "medium", "big")
+        val languages = listOf("ru", "en", "uk")
+    }
+
+    override fun toString(): String =
+        "ClientOptions(theme=$theme, palette=$palette, cardSize=$cardSize, posterSize=$posterSize, language=$language)"
+}

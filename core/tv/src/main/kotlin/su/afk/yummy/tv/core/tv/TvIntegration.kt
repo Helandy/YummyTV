@@ -19,20 +19,16 @@ import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.core.tv.api.TvChannelContentProvider
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 
-@Singleton
-internal class TvIntegration @Inject constructor(
+internal class TvIntegration(
     private val watchProgressStore: WatchProgressStorage,
     private val watchNextManager: WatchNextManager,
     private val previewChannelManager: PreviewChannelManager,
     private val channelContentProvider: TvChannelContentProvider,
     private val settingsStore: AppLifecycleSettingsStore,
     private val errorCoroutineAnalytics: ErrorCoroutineAnalytics,
-    @IoApplicationScope private val ioApplicationScope: CoroutineScope,
+    private val ioApplicationScope: CoroutineScope,
 ) : ITvIntegration {
 
     private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->

@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.mobile.viewingorder
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,7 +17,9 @@ import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_title_universe
+import su.afk.yummy.tv.feature.details.resources.details_viewing_order
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
 import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderState
 
@@ -34,6 +40,9 @@ class ViewingOrderMobileScreenTest {
         rating = null,
     )
 
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
+
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
@@ -53,7 +62,7 @@ class ViewingOrderMobileScreenTest {
     fun showsTitleAndEmptyMessage() {
         setScreen(ViewingOrderState.State(isLoading = false))
 
-        composeRule.onNodeWithText(string(R.string.details_viewing_order)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_viewing_order)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.empty_screen)).assertIsDisplayed()
     }
 
@@ -61,7 +70,7 @@ class ViewingOrderMobileScreenTest {
     fun itemsShowUniverseHeaderAndTitle() {
         setScreen(ViewingOrderState.State(isLoading = false, items = persistentListOf(item)))
 
-        composeRule.onNodeWithText(string(R.string.details_mobile_title_universe)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.details_mobile_title_universe)).assertIsDisplayed()
         composeRule.onNodeWithText("Первая часть").assertIsDisplayed()
     }
 

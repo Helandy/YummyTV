@@ -15,13 +15,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusHighlight
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.utils.formatting.toParagraphs
 import su.afk.yummy.tv.feature.comments.model.CommentTextPart
-import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_hidden
+import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_title
 import su.afk.yummy.tv.feature.comments.ui.CommentEmojiText
 import su.afk.yummy.tv.feature.comments.utils.parseCommentText
 
@@ -32,7 +34,7 @@ import su.afk.yummy.tv.feature.comments.utils.parseCommentText
  */
 @Composable
 internal fun CommentBodyText(text: String, nextFocusRequester: FocusRequester) {
-    val defaultSpoilerTitle = stringResource(R.string.comments_spoiler_title)
+    val defaultSpoilerTitle = stringResource(Res.string.comments_spoiler_title)
     val parts = remember(text, defaultSpoilerTitle) {
         parseCommentText(text, defaultSpoilerTitle)
     }
@@ -84,7 +86,7 @@ internal fun CommentBodyText(text: String, nextFocusRequester: FocusRequester) {
                             part.title
                         } else {
                             stringResource(
-                                R.string.comments_spoiler_hidden,
+                                Res.string.comments_spoiler_hidden,
                                 part.title,
                             )
                         },

@@ -27,13 +27,13 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_placeholder
 @Composable
 internal fun CatalogTvHeaderRow(
     query: String,
@@ -68,7 +68,7 @@ internal fun CatalogTvHeaderRow(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChanged,
-            placeholder = { Text(stringResource(R.string.search_placeholder)) },
+            placeholder = { Text(stringResource(Res.string.search_placeholder)) },
             readOnly = !searchEditing,
             singleLine = true,
             shape = RoundedCornerShape(12.dp),

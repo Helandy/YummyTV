@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.reviews.tv.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -13,14 +13,13 @@ import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
 import su.afk.yummy.tv.feature.reviews.navigator.AnimeReviewsDestination
 import su.afk.yummy.tv.feature.reviews.navigator.ReviewDetailsDestination
 import su.afk.yummy.tv.feature.reviews.navigator.ReviewsDestination
-import javax.inject.Inject
 
-class ReviewsNavRegistrar @Inject constructor() : ITvReviewsEntry {
+class ReviewsNavRegistrar() : ITvReviewsEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<ReviewsDestination> {
                 val vm =
-                    hiltViewModel<ReviewsListViewModel, ReviewsListViewModel.Factory>(key = "tv-reviews-feed") {
+                    appViewModel<ReviewsListViewModel, ReviewsListViewModel.Factory>(key = "tv-reviews-feed") {
                         it.create(null)
                     }; ScreenNavigator(vm) { state, effect, events ->
                 ReviewsListTvScreen(state, effect, events)
@@ -28,7 +27,7 @@ class ReviewsNavRegistrar @Inject constructor() : ITvReviewsEntry {
             }
             entry<AnimeReviewsDestination> { dest ->
                 val vm =
-                    hiltViewModel<ReviewsListViewModel, ReviewsListViewModel.Factory>(key = "tv-reviews-${dest.animeId}") {
+                    appViewModel<ReviewsListViewModel, ReviewsListViewModel.Factory>(key = "tv-reviews-${dest.animeId}") {
                         it.create(dest.animeId)
                     }; ScreenNavigator(vm) { state, effect, events ->
                 ReviewsListTvScreen(
@@ -40,7 +39,7 @@ class ReviewsNavRegistrar @Inject constructor() : ITvReviewsEntry {
             }
             entry<ReviewDetailsDestination> { dest ->
                 val vm =
-                    hiltViewModel<ReviewDetailsViewModel, ReviewDetailsViewModel.Factory>(key = "tv-review-${dest.reviewId}") {
+                    appViewModel<ReviewDetailsViewModel, ReviewDetailsViewModel.Factory>(key = "tv-review-${dest.reviewId}") {
                         it.create(dest.reviewId)
                     }; ScreenNavigator(vm) { state, effect, events ->
                 ReviewDetailsTvScreen(

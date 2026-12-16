@@ -11,15 +11,15 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_episode_number
 @Composable
 internal fun LibraryMobileContinueWatchingGrid(
     entries: List<HomeContinueWatchingItem>,
@@ -65,7 +65,7 @@ internal fun LibraryMobileContinueWatchingGrid(
             key = { entry -> "${entry.animeId}-${entry.episode}" },
         ) { entry ->
             val episodeLabel = stringResource(
-                R.string.library_episode_number,
+                Res.string.library_episode_number,
                 entry.episode.ifBlank { "?" },
             )
             LibraryMobileContinueWatchingCard(

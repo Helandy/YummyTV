@@ -10,11 +10,8 @@ import su.afk.yummy.tv.source.animevost.data.utils.animevostQualities
 import su.afk.yummy.tv.source.animevost.domain.model.AnimevostStreams
 import su.afk.yummy.tv.source.animevost.domain.model.AnimevostTarget
 import su.afk.yummy.tv.source.animevost.domain.repository.AnimevostRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class AnimevostRepositoryImpl @Inject constructor(
+internal class AnimevostRepositoryImpl(
     private val api: AnimevostApi,
 ) : AnimevostRepository {
 

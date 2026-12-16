@@ -15,7 +15,6 @@ import su.afk.yummy.tv.feature.player.utils.activeIframeUrl
 import su.afk.yummy.tv.feature.player.utils.activeVideoId
 import su.afk.yummy.tv.feature.player.utils.selectionForVideo
 import su.afk.yummy.tv.feature.player.utils.toSourceRequest
-import javax.inject.Inject
 
 /** Описывает, как обращаться с позицией просмотра при запросе нового потока. */
 internal enum class PlayerStreamResumeMode {
@@ -27,7 +26,7 @@ internal enum class PlayerStreamResumeMode {
 }
 
 /** Координирует обновление графа источников и получение потока, не владея UI-состоянием. */
-internal class PlayerSourceStreamHandler @Inject constructor(
+internal class PlayerSourceStreamHandler(
     private val streamHandler: PlayerStreamHandler,
     private val getPlayerSourceGraph: GetPlayerSourceGraphUseCase,
     private val analytics: PlayerAnalytics,

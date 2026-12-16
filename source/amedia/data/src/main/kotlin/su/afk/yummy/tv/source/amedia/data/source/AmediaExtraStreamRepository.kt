@@ -7,10 +7,9 @@ import su.afk.yummy.tv.source.amedia.data.utils.parseAmediaSourceUrl
 import su.afk.yummy.tv.source.amedia.domain.model.AmediaStreams
 import su.afk.yummy.tv.source.amedia.domain.model.AmediaStreamsResult
 import su.afk.yummy.tv.source.amedia.domain.usecase.ResolveAmediaStreamsUseCase
-import javax.inject.Inject
 
 /** Превращает `source://amedia/…` в HLS-поток; заголовки не нужны: плейлисты и сегменты отдаются без Referer и подписи. */
-internal class AmediaExtraStreamRepository @Inject constructor(
+internal class AmediaExtraStreamRepository(
     private val resolveStreams: ResolveAmediaStreamsUseCase,
     private val messages: AmediaMessages,
 ) : ExtraStreamRepository {

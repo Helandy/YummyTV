@@ -17,14 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.domain.account.model.VideoSubscription
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mobile_my_subscriptions_player
+import su.afk.yummy.tv.feature.account.resources.account_mobile_my_subscriptions_player_unknown
 @Composable
 internal fun MySubscriptionMobileRow(
     subscription: VideoSubscription,
@@ -69,11 +70,11 @@ internal fun MySubscriptionMobileRow(
                     text = subscription.player.takeIf { it.isNotBlank() }
                         ?.let {
                             stringResource(
-                                R.string.account_mobile_my_subscriptions_player,
+                                Res.string.account_mobile_my_subscriptions_player,
                                 it
                             )
                         }
-                        ?: stringResource(R.string.account_mobile_my_subscriptions_player_unknown),
+                        ?: stringResource(Res.string.account_mobile_my_subscriptions_player_unknown),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

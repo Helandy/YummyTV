@@ -37,7 +37,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -65,7 +65,11 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.library.model.WatchHistoryEntry
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_episode_number
+import su.afk.yummy.tv.feature.library.resources.library_history_empty
+import su.afk.yummy.tv.feature.library.resources.library_history_error
+import su.afk.yummy.tv.feature.library.resources.library_history_sign_in
 import su.afk.yummy.tv.feature.library.utils.historyFocusKeys
 import su.afk.yummy.tv.feature.library.utils.historyProgressKey
 import su.afk.yummy.tv.feature.library.utils.timingLabel
@@ -86,7 +90,7 @@ internal fun LibraryTvHistoryPage(
 ) {
     if (!isSignedIn) {
         LaunchedEffect(Unit) { onHasFocusableItemsChanged(false) }
-        HistoryMessage(stringResource(R.string.library_history_sign_in), icon = Icons.Filled.Lock)
+        HistoryMessage(stringResource(Res.string.library_history_sign_in), icon = Icons.Filled.Lock)
         return
     }
     val items = history.collectAsLazyPagingItems()
@@ -146,8 +150,8 @@ internal fun LibraryTvHistoryPage(
 
     when {
         items.loadState.refresh is LoadState.Loading -> HistoryMessage(null, true)
-        items.loadState.refresh is LoadState.Error -> HistoryMessage(stringResource(R.string.library_history_error), icon = Icons.Filled.Warning)
-        items.itemCount == 0 -> HistoryMessage(stringResource(R.string.library_history_empty))
+        items.loadState.refresh is LoadState.Error -> HistoryMessage(stringResource(Res.string.library_history_error), icon = Icons.Filled.Warning)
+        items.itemCount == 0 -> HistoryMessage(stringResource(Res.string.library_history_empty))
         else -> LazyColumn(
             state = listState,
             modifier = Modifier
@@ -244,7 +248,7 @@ internal fun LibraryTvHistoryPage(
                                 if (entry.episode.isNotBlank()) {
                                     Text(
                                         stringResource(
-                                            R.string.library_episode_number,
+                                            Res.string.library_episode_number,
                                             entry.episode,
                                         ),
                                     )

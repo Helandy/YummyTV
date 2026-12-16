@@ -37,15 +37,16 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.feature.main.MainState
 import su.afk.yummy.tv.feature.main.model.TvMenuItem
-import su.afk.yummy.tv.feature.main.presentation.R
-
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_settings_content_description
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun TvSideMenu(
@@ -179,7 +180,7 @@ internal fun TvSideMenu(
             verticalArrangement = Arrangement.spacedBy(metrics.itemSpacing),
         ) {
             TvSideMenuAccountItem(
-                label = accountLabel?.ifBlank { null } ?: stringResource(CoreR.string.common_sign_in),
+                label = accountLabel?.ifBlank { null } ?: androidStringResource(CoreR.string.common_sign_in),
                 signedIn = !accountLabel.isNullOrBlank(),
                 avatarUrl = accountAvatarUrl,
                 unreadNotificationsCount = unreadNotificationsCount,
@@ -233,7 +234,7 @@ internal fun TvSideMenu(
 
         Spacer(modifier = Modifier.height(metrics.itemSpacing))
         TvSideMenuItem(
-            label = stringResource(R.string.main_settings_content_description),
+            label = stringResource(Res.string.main_settings_content_description),
             icon = Icons.Default.Settings,
             selected = selectedRoot == RootTab.SETTINGS,
             expanded = expanded,

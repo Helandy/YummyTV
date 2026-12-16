@@ -24,7 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -45,7 +46,9 @@ import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.library.model.LibraryTvCardActions
 import su.afk.yummy.tv.feature.library.model.LibraryTvChoice
 import su.afk.yummy.tv.feature.library.model.PendingLibraryTvRemoval
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_remove_success
+import su.afk.yummy.tv.feature.library.resources.library_tv_card_open
 import su.afk.yummy.tv.feature.library.utils.focusStateKey
 import su.afk.yummy.tv.feature.library.utils.isLocalLoading
 import su.afk.yummy.tv.feature.library.utils.label
@@ -93,7 +96,7 @@ fun LibraryTvScreen(
     val mainMenuFocusRequester = LocalMainMenuFocusRequester.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
-    val itemRemovedText = stringResource(R.string.library_remove_success)
+    val itemRemovedText = stringResource(Res.string.library_remove_success)
     val scope = rememberCoroutineScope()
     val currentOnEvent by rememberUpdatedState(onEvent)
     var restoreGridFocusOnResume by rememberSaveable { mutableStateOf(false) }
@@ -294,11 +297,11 @@ fun LibraryTvScreen(
     cardActions?.let { actions ->
         val choices = listOf(
             LibraryTvChoice(
-                label = stringResource(R.string.library_tv_card_open),
+                label = stringResource(Res.string.library_tv_card_open),
                 icon = Icons.Filled.PlayArrow,
             ),
             LibraryTvChoice(
-                label = stringResource(CoreR.string.common_delete),
+                label = androidStringResource(CoreR.string.common_delete),
                 icon = Icons.Filled.Delete,
                 destructive = true,
             ),

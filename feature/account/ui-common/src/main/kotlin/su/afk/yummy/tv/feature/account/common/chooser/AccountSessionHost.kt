@@ -9,7 +9,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import kotlinx.coroutines.flow.Flow
@@ -39,7 +39,7 @@ fun AccountSessionHost(
     ) -> Unit,
     content: @Composable (overlay: @Composable () -> Unit, isOverlayVisible: Boolean) -> Unit,
 ) {
-    val chooser: AccountChooserViewModel = hiltViewModel()
+    val chooser: AccountChooserViewModel = appViewModel()
     val parent = checkNotNull(LocalViewModelStoreOwner.current)
     LaunchedEffect(chooser, isTelevision) { chooser.setEvent(Event.Start(isTelevision = isTelevision)) }
     var graphOwnerId by remember { mutableStateOf<Int?>(null) }

@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.account
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
@@ -22,8 +26,12 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.account.model.NotificationCount
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read
+import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_message
+import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
+import su.afk.yummy.tv.feature.account.resources.account_notifications_empty
+import su.afk.yummy.tv.feature.account.resources.account_open
 /** ТВ-вкладка уведомлений на подставном состоянии NotificationsViewModel: тексты и события. */
 class AccountTvNotificationsTabTest {
     @get:Rule
@@ -31,6 +39,9 @@ class AccountTvNotificationsTabTest {
 
     private val accountEvents = mutableListOf<AccountState.Event>()
     private val notificationsEvents = mutableListOf<NotificationsState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -98,28 +109,28 @@ class AccountTvNotificationsTabTest {
         setScreen(withNotifications())
 
         composeRule.onNodeWithText("Серия 1 вышла").assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.account_my_subscriptions)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_my_subscriptions)).assertIsDisplayed()
     }
 
     @Test
     fun emptyListShowsTheEmptyText() {
         setScreen(NotificationsState.State())
 
-        composeRule.onNodeWithText(string(R.string.account_notifications_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_notifications_empty)).assertIsDisplayed()
     }
 
     @Test
     fun loadingWithoutDataHidesTheEmptyText() {
         setScreen(NotificationsState.State(isNotificationsLoading = true))
 
-        composeRule.onNodeWithText(string(R.string.account_notifications_empty)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.account_notifications_empty)).assertDoesNotExist()
     }
 
     @Test
     fun mySubscriptionsSendsTheEventToTheNotificationsViewModel() {
         setScreen(withNotifications())
 
-        composeRule.onNodeWithText(string(R.string.account_my_subscriptions)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_my_subscriptions)).performClick()
 
         assertTrue(NotificationsState.Event.MySubscriptionsSelected in notificationsEvents)
         assertTrue(accountEvents.none { it !is AccountState.Event.ScreenShown })
@@ -147,7 +158,7 @@ class AccountTvNotificationsTabTest {
             ),
         )
 
-        composeRule.onNodeWithText(string(R.string.account_open)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.account_open)).performScrollTo().performClick()
 
         assertTrue(
             "events=$notificationsEvents",
@@ -159,12 +170,12 @@ class AccountTvNotificationsTabTest {
     fun markAllReadIsOfferedOnlyWithUnreadAndSendsAfterConfirm() {
         setScreen(withNotifications())
 
-        composeRule.onNodeWithText(string(R.string.account_mark_all_read)).performClick()
-        composeRule.onNodeWithText(string(R.string.account_mark_all_read_message)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.account_mark_all_read)).performClick()
+        composeRule.onNodeWithText(string(Res.string.account_mark_all_read_message)).assertIsDisplayed()
         assertTrue(NotificationsState.Event.AllNotificationsReadSelected !in notificationsEvents)
 
         // Кнопка подтверждения в диалоге идёт вторым узлом с той же подписью.
-        composeRule.onAllNodesWithText(string(R.string.account_mark_all_read)).onLast().performClick()
+        composeRule.onAllNodesWithText(string(Res.string.account_mark_all_read)).onLast().performClick()
 
         assertTrue(NotificationsState.Event.AllNotificationsReadSelected in notificationsEvents)
     }
@@ -175,6 +186,6 @@ class AccountTvNotificationsTabTest {
             NotificationsState.State(notifications = persistentListOf(notification(2, viewed = true))),
         )
 
-        composeRule.onNodeWithText(string(R.string.account_mark_all_read)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.account_mark_all_read)).assertDoesNotExist()
     }
 }

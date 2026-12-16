@@ -17,11 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_preset_remember
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_preset_remember_hint
 /**
  * Переключатель «запомнить озвучку и плеер» в шторке выбора плеера для скачивания. Карточка той же
  * формы, что строки списка под ней, и с отступом снизу, чтобы они не слипались.
@@ -57,12 +58,12 @@ internal fun EpisodeDownloadPresetToggle(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = stringResource(R.string.details_mobile_download_preset_remember),
+                text = stringResource(Res.string.details_mobile_download_preset_remember),
                 style = MaterialTheme.typography.bodyLarge,
                 color = colorScheme.onSurface,
             )
             Text(
-                text = stringResource(R.string.details_mobile_download_preset_remember_hint),
+                text = stringResource(Res.string.details_mobile_download_preset_remember_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = colorScheme.onSurfaceVariant,
             )

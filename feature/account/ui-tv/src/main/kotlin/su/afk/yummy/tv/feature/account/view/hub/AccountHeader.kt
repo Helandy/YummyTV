@@ -37,7 +37,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,7 +60,13 @@ import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.common.utils.formatProfileDate
 import su.afk.yummy.tv.feature.account.common.utils.label
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_logout
+import su.afk.yummy.tv.feature.account.resources.account_logout_confirm_message
+import su.afk.yummy.tv.feature.account.resources.account_logout_confirm_title
+import su.afk.yummy.tv.feature.account.resources.account_switch_viewer
+import su.afk.yummy.tv.feature.account.resources.account_unknown_user
+import su.afk.yummy.tv.feature.account.resources.account_unread_count
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 import su.afk.yummy.tv.feature.account.view.common.AccountAvatar
 
@@ -103,7 +110,7 @@ internal fun AccountHeader(
                 Column(modifier = Modifier.weight(1f).testTag("tv_profile_identity_column"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = summary?.nickname?.ifBlank { null }
-                            ?: state.nickname.ifBlank { stringResource(R.string.account_unknown_user) },
+                            ?: state.nickname.ifBlank { stringResource(Res.string.account_unknown_user) },
                         style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = if (showTree) Int.MAX_VALUE else 1,
@@ -118,7 +125,7 @@ internal fun AccountHeader(
                         if (unreadCount > 0) {
                             AccountHeaderMetaLine(
                                 icon = Icons.Filled.Notifications,
-                                value = stringResource(R.string.account_unread_count, unreadCount),
+                                value = stringResource(Res.string.account_unread_count, unreadCount),
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -147,7 +154,7 @@ internal fun AccountHeader(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (openChooser != null) {
                         AccountAction(
-                            label = stringResource(R.string.account_switch_viewer),
+                            label = stringResource(Res.string.account_switch_viewer),
                             icon = Icons.Filled.Person,
                             iconOnly = true,
                             onClick = openChooser,
@@ -163,7 +170,7 @@ internal fun AccountHeader(
                         )
                     }
                     AccountAction(
-                        label = stringResource(R.string.account_logout),
+                        label = stringResource(Res.string.account_logout),
                         icon = Icons.AutoMirrored.Filled.Logout,
                         iconOnly = true,
                         onClick = { showLogoutConfirm = true },
@@ -201,17 +208,17 @@ private fun AccountLogoutConfirmTvDialog(
 ) {
     TvAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_logout_confirm_title)) },
-        text = { Text(stringResource(R.string.account_logout_confirm_message)) },
+        title = { Text(stringResource(Res.string.account_logout_confirm_title)) },
+        text = { Text(stringResource(Res.string.account_logout_confirm_message)) },
         buttons = {
             TvDialogButton(onClick = onDismiss) {
-                Text(stringResource(CoreR.string.common_cancel))
+                Text(androidStringResource(CoreR.string.common_cancel))
             }
             TvDialogButton(
                 onClick = onConfirm,
                 destructive = true,
             ) {
-                Text(stringResource(R.string.account_logout))
+                Text(stringResource(Res.string.account_logout))
             }
         },
     )

@@ -27,8 +27,6 @@ import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.feature.player.extractor.network.streamHeaders
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
 internal sealed interface KodikResult {
     data class Stream(
@@ -46,8 +44,7 @@ internal sealed interface KodikResult {
     data class Failed(val reason: String) : KodikResult
 }
 
-@Singleton
-internal class KodikExtractor @Inject constructor(
+internal class KodikExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,

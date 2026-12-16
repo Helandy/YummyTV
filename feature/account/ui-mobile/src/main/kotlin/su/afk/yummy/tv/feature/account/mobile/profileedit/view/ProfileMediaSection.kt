@@ -19,12 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_edit_banner_recommended_size
+import su.afk.yummy.tv.feature.account.resources.profile_edit_choose_avatar
+import su.afk.yummy.tv.feature.account.resources.profile_edit_choose_banner
+import su.afk.yummy.tv.feature.account.resources.profile_edit_images
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
 @Composable
@@ -38,7 +43,7 @@ internal fun ProfileMediaSection(
     AccountMobileSurfacePanel {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                stringResource(R.string.profile_edit_images),
+                stringResource(Res.string.profile_edit_images),
                 style = MaterialTheme.typography.titleMedium
             )
             AsyncImage(
@@ -70,7 +75,7 @@ internal fun ProfileMediaSection(
                 contentScale = ContentScale.FillWidth,
             )
             Text(
-                text = stringResource(R.string.profile_edit_banner_recommended_size),
+                text = stringResource(Res.string.profile_edit_banner_recommended_size),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
@@ -110,14 +115,14 @@ private fun ProfileImageActions(
         Button(onClick = { onPick(kind) }, enabled = enabled) {
             Text(
                 stringResource(
-                    if (kind == ProfileImageKind.AVATAR) R.string.profile_edit_choose_avatar
-                    else R.string.profile_edit_choose_banner
+                    if (kind == ProfileImageKind.AVATAR) Res.string.profile_edit_choose_avatar
+                    else Res.string.profile_edit_choose_banner
                 )
             )
         }
         if (hasImage) {
             OutlinedButton(onClick = { onDelete(kind) }, enabled = enabled) {
-                Text(stringResource(CoreR.string.common_delete))
+                Text(androidStringResource(CoreR.string.common_delete))
             }
         }
     }

@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.settings.mobile.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -17,13 +17,12 @@ import su.afk.yummy.tv.feature.settings.navigator.SettingsDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsHomeBlocksDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsLibraryTabOrderDestination
-import javax.inject.Inject
 
-class SettingsNavRegistrar @Inject constructor() : IMobileSettingsEntry {
+class SettingsNavRegistrar() : IMobileSettingsEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<SettingsDestination> {
-                val viewModel = hiltViewModel<SettingsViewModel>()
+                val viewModel = appViewModel<SettingsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     SettingsMobileScreen(
                         state = state,
@@ -33,7 +32,7 @@ class SettingsNavRegistrar @Inject constructor() : IMobileSettingsEntry {
                 }
             }
             entry<SettingsCategoryDestination> { dest ->
-                val viewModel = hiltViewModel<SettingsViewModel>()
+                val viewModel = appViewModel<SettingsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     SettingsMobileCategoryScreen(
                         category = dest.category,
@@ -44,7 +43,7 @@ class SettingsNavRegistrar @Inject constructor() : IMobileSettingsEntry {
                 }
             }
             entry<SettingsHomeBlocksDestination> {
-                val viewModel = hiltViewModel<SettingsViewModel>()
+                val viewModel = appViewModel<SettingsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     SettingsHomeBlocksMobileScreen(
                         state = state,
@@ -54,7 +53,7 @@ class SettingsNavRegistrar @Inject constructor() : IMobileSettingsEntry {
                 }
             }
             entry<SettingsDetailsSectionsDestination> {
-                val viewModel = hiltViewModel<SettingsViewModel>()
+                val viewModel = appViewModel<SettingsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     SettingsDetailsSectionsMobileScreen(
                         state = state,
@@ -64,7 +63,7 @@ class SettingsNavRegistrar @Inject constructor() : IMobileSettingsEntry {
                 }
             }
             entry<SettingsLibraryTabOrderDestination> {
-                val viewModel = hiltViewModel<SettingsViewModel>()
+                val viewModel = appViewModel<SettingsViewModel>()
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     SettingsLibraryTabOrderMobileScreen(
                         state = state,

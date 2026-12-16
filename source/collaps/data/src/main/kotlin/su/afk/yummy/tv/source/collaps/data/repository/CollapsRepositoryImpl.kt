@@ -13,14 +13,13 @@ import su.afk.yummy.tv.source.collaps.domain.model.CollapsStreams
 import su.afk.yummy.tv.source.collaps.domain.model.CollapsStreamsResult
 import su.afk.yummy.tv.source.collaps.domain.model.CollapsTarget
 import su.afk.yummy.tv.source.collaps.domain.repository.CollapsRepository
-import javax.inject.Inject
 
 /**
  * Разрешает серию Collaps в отфильтрованный под выбранную озвучку поток:
  * приоритет DASH VP9 (до 1080p) → DASH AV1 (до 1080p при аппаратной поддержке) → HLS H.264 (до 720p).
  * Кэширует разобранный HTML-эмбед на 2 минуты, чтобы переключение серий/озвучек одного тайтла не делало лишний запрос.
  */
-internal class CollapsRepositoryImpl @Inject constructor(
+internal class CollapsRepositoryImpl(
     private val api: CollapsApi,
     private val codecSupport: CollapsCodecSupport,
     private val userAgents: BrowserUserAgentProvider,

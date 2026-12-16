@@ -14,14 +14,11 @@ import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.isAllohaPlayerUrl
-import su.afk.yummy.tv.core.network.di.AllohaOkHttp
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Opens Alloha's HLS session over plain HTTP - see [AllohaHttpSessionOpener] for the round trip and
@@ -32,10 +29,10 @@ import javax.inject.Singleton
  * This class only orchestrates: it opens the session with a retry and builds
  * a stream that carries every dubbing's ladder (see [buildAllohaStream]).
  */
-@Singleton
-internal class AllohaExtractor @Inject constructor(
+
+internal class AllohaExtractor(
     private val analyticsTracker: AnalyticsTracker,
-    @AllohaOkHttp private val httpClient: OkHttpClient,
+    private val httpClient: OkHttpClient,
 ) : PlayerStreamExtractor {
     @Volatile
     private var appContext: Context? = null

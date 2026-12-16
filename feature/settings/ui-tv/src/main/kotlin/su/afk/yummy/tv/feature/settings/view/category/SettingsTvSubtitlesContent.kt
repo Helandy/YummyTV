@@ -7,11 +7,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.model.SettingsTvPicker
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_offset_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_size_title
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_alloha_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_title
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.view.SettingsDivider
 import su.afk.yummy.tv.feature.settings.view.SettingsSectionTitle
@@ -28,15 +32,15 @@ internal fun SettingsTvSubtitlesContent(
     onEvent: (SettingsState.Event) -> Unit,
     pickerRow: SettingsTvPickerRow,
 ) {
-    SettingsSectionTitle(text = stringResource(R.string.settings_subtitle_style_title))
+    SettingsSectionTitle(text = stringResource(Res.string.settings_subtitle_style_title))
     Text(
-        text = stringResource(R.string.settings_subtitle_style_alloha_hint),
+        text = stringResource(Res.string.settings_subtitle_style_alloha_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
     SettingsSliderRow(
-        label = stringResource(R.string.settings_subtitle_size_title),
+        label = stringResource(Res.string.settings_subtitle_size_title),
         valueText = state.subtitleStyle.textSize.toSubtitlePercentText(),
         value = state.subtitleStyle.textSize,
         valueRange = 50..200,
@@ -54,7 +58,7 @@ internal fun SettingsTvSubtitlesContent(
     )
     SettingsDivider()
     SettingsSliderRow(
-        label = stringResource(R.string.settings_subtitle_offset_title),
+        label = stringResource(Res.string.settings_subtitle_offset_title),
         valueText = state.subtitleStyle.offset.toSubtitlePercentText(),
         value = state.subtitleStyle.offset,
         valueRange = 0..20,

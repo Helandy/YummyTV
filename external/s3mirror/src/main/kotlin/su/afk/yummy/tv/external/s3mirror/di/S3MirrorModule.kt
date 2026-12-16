@@ -1,12 +1,6 @@
 package su.afk.yummy.tv.external.s3mirror.di
 
 import android.content.Context
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.IntoSet
 import okhttp3.OkHttpClient
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
@@ -26,14 +20,9 @@ import su.afk.yummy.tv.external.s3mirror.S3PosterFallbackRegistrar
 import su.afk.yummy.tv.external.s3mirror.S3TmdbMetadataSourceImpl
 import su.afk.yummy.tv.external.s3mirror.S3YaniMirrorSourceImpl
 import java.io.File
-import javax.inject.Singleton
 
-@Module
-@InstallIn(SingletonComponent::class)
 object S3MirrorModule {
 
-    @Provides
-    @Singleton
     fun provideS3MirrorRuntimeConfig(
         featureToggleProvider: FeatureToggleProvider,
     ): S3MirrorRuntimeConfig = S3MirrorRuntimeConfig(
@@ -43,16 +32,12 @@ object S3MirrorModule {
         builtInHeaderName = BuildConfig.S3_MIRROR_HEADER_NAME,
     )
 
-    @Provides
-    @Singleton
     fun provideS3MirrorEndpointSelector(
         runtimeConfig: S3MirrorRuntimeConfig,
     ): S3MirrorEndpointSelector = S3MirrorEndpointSelector(
         configuredBaseUrlsProvider = runtimeConfig::effectiveBaseUrls,
     )
 
-    @Provides
-    @Singleton
     fun provideS3MirrorHttpClient(
         okHttpClient: OkHttpClient,
         endpointSelector: S3MirrorEndpointSelector,
@@ -64,8 +49,6 @@ object S3MirrorModule {
         tokenProvider = runtimeConfig::effectiveToken,
     )
 
-    @Provides
-    @IntoSet
     fun provideS3PosterFallbackInitializer(
         httpClient: S3MirrorHttpClient,
         runtimeConfig: S3MirrorRuntimeConfig,
@@ -82,36 +65,28 @@ object S3MirrorModule {
         featureToggleUpdateObserver = featureToggleUpdateObserver,
     )
 
-    @Provides
-    @IntoSet
     fun provideS3TmdbMetadataSource(
         httpClient: S3MirrorHttpClient,
     ): StaticMirrorTmdbMetadataSource = S3TmdbMetadataSourceImpl(
         httpClient = httpClient,
     )
 
-    @Provides
-    @IntoSet
     fun provideS3YaniMirrorSource(
         httpClient: S3MirrorHttpClient,
     ): StaticMirrorYaniMirrorSource = S3YaniMirrorSourceImpl(
         httpClient = httpClient,
     )
 
-    @Provides
-    @IntoSet
     fun provideS3CatalogSearchSource(
-        @ApplicationContext context: Context,
+        context: Context,
         httpClient: S3MirrorHttpClient,
     ): StaticMirrorCatalogSearchSource = S3CatalogSearchSourceImpl(
         httpClient = httpClient,
         cacheDir = File(context.filesDir, "s3mirror"),
     )
 
-    @Provides
-    @IntoSet
     fun provideS3AvailabilitySource(
-        @ApplicationContext context: Context,
+        context: Context,
         httpClient: S3MirrorHttpClient,
     ): StaticMirrorAvailabilitySource = S3AvailabilitySourceImpl(
         httpClient = httpClient,

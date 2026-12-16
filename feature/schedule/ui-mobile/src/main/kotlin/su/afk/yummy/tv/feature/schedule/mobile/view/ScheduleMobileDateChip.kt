@@ -116,7 +116,7 @@ internal fun ScheduleMobileDateChip(
                 }
             }
             MobileTabColorText(
-                text = group.date.dayOfMonth.toString(),
+                text = group.dayOfMonth.toString(),
                 color = contentColor,
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,

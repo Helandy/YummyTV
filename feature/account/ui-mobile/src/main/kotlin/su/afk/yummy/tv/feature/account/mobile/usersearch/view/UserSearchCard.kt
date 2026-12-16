@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -27,7 +27,9 @@ import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.domain.account.model.UserSearchItem
 import su.afk.yummy.tv.feature.account.common.utils.formatProfileDate
 import su.afk.yummy.tv.feature.account.common.utils.isOnlineAt
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.user_profile_online
+import su.afk.yummy.tv.feature.account.resources.user_search_last_online
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileOnlineDot
 
 @Composable
@@ -82,10 +84,10 @@ internal fun UserSearchCard(
                 if (item.lastOnlineSeconds > 0L) {
                     Text(
                         text = if (isOnline) {
-                            stringResource(R.string.user_profile_online)
+                            stringResource(Res.string.user_profile_online)
                         } else {
                             stringResource(
-                                R.string.user_search_last_online,
+                                Res.string.user_search_last_online,
                                 item.lastOnlineSeconds.formatProfileDate(),
                             )
                         },

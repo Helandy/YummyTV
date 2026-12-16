@@ -35,7 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,8 +50,10 @@ import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatAiredProgress
 import su.afk.yummy.tv.feature.details.mobile.details.utils.formatNextEpisodeRelease
-import su.afk.yummy.tv.feature.details.presentation.R as DetailsR
-
+import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
+import su.afk.yummy.tv.feature.details.resources.details_full_details
+import su.afk.yummy.tv.feature.details.resources.details_new_search
+import su.afk.yummy.tv.feature.details.resources.details_share
 @Composable
 internal fun DetailsMobileHero(
     state: DetailsState.State,
@@ -125,7 +128,7 @@ internal fun DetailsMobileHero(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Search,
-                    contentDescription = stringResource(DetailsR.string.details_new_search),
+                    contentDescription = stringResource(DetailsRes.string.details_new_search),
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.92f),
                 )
             }
@@ -136,7 +139,7 @@ internal fun DetailsMobileHero(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Share,
-                        contentDescription = stringResource(DetailsR.string.details_share),
+                        contentDescription = stringResource(DetailsRes.string.details_share),
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.92f),
                     )
                 }
@@ -153,7 +156,7 @@ internal fun DetailsMobileHero(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.common_back),
+                contentDescription = androidStringResource(R.string.common_back),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.92f),
             )
         }
@@ -214,7 +217,7 @@ internal fun DetailsMobileHero(
                 }
                 Icon(
                     imageVector = Icons.Outlined.Info,
-                    contentDescription = stringResource(DetailsR.string.details_full_details),
+                    contentDescription = stringResource(DetailsRes.string.details_full_details),
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
                     modifier = Modifier
                         .size(20.dp)

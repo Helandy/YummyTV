@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -28,7 +28,7 @@ fun AddAccountSignInScope(
 ) {
     val owner = remember { AccountScopedViewModelStore(parentOwner) }
     DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
-    val account: AccountViewModel = hiltViewModel(viewModelStoreOwner = owner)
+    val account: AccountViewModel = appViewModel(viewModelStoreOwner = owner)
     val rejected = chooserState.accounts.firstOrNull { it.id == chooserState.rejectedUserId }
     ScreenNavigator(account) { loginState, loginEffect, onLoginEvent ->
         LaunchedEffect(loginState.signInCompleted) {

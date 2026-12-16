@@ -15,7 +15,7 @@ import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.domain.watchlater.model.WatchLaterItem
 import su.afk.yummy.tv.feature.watchlater.WatchLaterState
-import su.afk.yummy.tv.feature.watchlater.presentation.R
+import su.afk.yummy.tv.feature.watchlater.mobile.R
 
 class WatchLaterMobileScreenTest {
     @get:Rule

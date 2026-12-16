@@ -17,10 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.catalog.presentation.R
-
+import su.afk.yummy.tv.feature.catalog.resources.Res
+import su.afk.yummy.tv.feature.catalog.resources.search_clear
 /** Кнопка очистки строки поиска; оформление как у [FilterButton]. */
 @Composable
 internal fun ClearSearchButton(
@@ -48,7 +48,7 @@ internal fun ClearSearchButton(
     ) {
         Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = stringResource(R.string.search_clear),
+            contentDescription = stringResource(Res.string.search_clear),
         )
     }
 }

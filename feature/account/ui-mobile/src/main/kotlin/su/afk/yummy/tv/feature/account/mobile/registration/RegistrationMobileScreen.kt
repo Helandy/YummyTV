@@ -15,14 +15,17 @@ import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.feature.account.mobile.registration.view.RegistrationForm
 import su.afk.yummy.tv.feature.account.mobile.registration.view.RegistrationSuccessView
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
+import su.afk.yummy.tv.feature.account.resources.account_registration_title
 import su.afk.yummy.tv.feature.account.registration.RegistrationState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,7 +39,7 @@ fun RegistrationMobileScreen(
     val focusManager = LocalFocusManager.current
     val autofillManager = LocalAutofillManager.current
     val context = LocalContext.current
-    val captchaHint = stringResource(R.string.account_captcha_required_toast)
+    val captchaHint = stringResource(Res.string.account_captcha_required_toast)
 
     effect.collectAsEffect { effectItem ->
         when (effectItem) {
@@ -55,12 +58,12 @@ fun RegistrationMobileScreen(
         contentModifier = Modifier.navigationBarsPadding(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.account_registration_title)) },
+                title = { Text(stringResource(Res.string.account_registration_title)) },
                 navigationIcon = {
                     IconButton(onClick = { onEvent(RegistrationState.Event.BackSelected) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(CoreR.string.common_back),
+                            contentDescription = androidStringResource(CoreR.string.common_back),
                         )
                     }
                 },

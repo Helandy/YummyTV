@@ -13,7 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -29,8 +30,9 @@ import su.afk.yummy.tv.domain.posts.model.PostSummary
 import su.afk.yummy.tv.feature.posts.list.PostsListState
 import su.afk.yummy.tv.feature.posts.mobile.view.PostMobileCard
 import su.afk.yummy.tv.feature.posts.mobile.view.PostsLoadingState
-import su.afk.yummy.tv.feature.posts.presentation.R
-
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_empty
+import su.afk.yummy.tv.feature.posts.resources.posts_error
 @Composable
 internal fun PostsList(
     posts: LazyPagingItems<PostSummary>,
@@ -65,16 +67,16 @@ internal fun PostsList(
 
             posts.loadState.refresh is LoadState.Error -> item {
                 StateMessage(
-                    stringResource(R.string.posts_error),
+                    stringResource(Res.string.posts_error),
                     fillMaxSize = false,
-                    actionLabel = stringResource(CoreR.string.common_retry),
+                    actionLabel = androidStringResource(CoreR.string.common_retry),
                     onAction = posts::retry
                 )
             }
 
             posts.itemCount == 0 -> item {
                 StateMessage(
-                    stringResource(R.string.posts_empty),
+                    stringResource(Res.string.posts_empty),
                     fillMaxSize = false
                 )
             }
@@ -93,7 +95,7 @@ internal fun PostsList(
         if (posts.loadState.append is LoadState.Error) {
             item {
                 ErrorBanner(
-                    message = stringResource(R.string.posts_error),
+                    message = stringResource(Res.string.posts_error),
                     onRetry = posts::retry,
                 )
             }

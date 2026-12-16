@@ -3,7 +3,8 @@ package su.afk.yummy.tv.feature.settings.common.utils
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.isDynamicColorSupported
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
@@ -27,26 +28,154 @@ import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_background_amoled
+import su.afk.yummy.tv.feature.settings.resources.settings_background_amoled_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_background_dark
+import su.afk.yummy.tv.feature.settings.resources.settings_background_dark_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_background_light
+import su.afk.yummy.tv.feature.settings.resources.settings_background_light_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_background_system
+import su.afk.yummy.tv.feature.settings.resources.settings_background_system_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_browser_user_agent_android_chrome
+import su.afk.yummy.tv.feature.settings.resources.settings_browser_user_agent_linux_chrome
+import su.afk.yummy.tv.feature.settings.resources.settings_browser_user_agent_windows_chrome
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_folder_database
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_folder_downloads
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_folder_exports
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_folder_images
+import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_folder_player
+import su.afk.yummy.tv.feature.settings.resources.settings_content_language_english
+import su.afk.yummy.tv.feature.settings.resources.settings_content_language_russian
+import su.afk.yummy.tv.feature.settings.resources.settings_content_language_ukrainian
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_collections
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_comments
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_description
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_info
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_rating
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_reviews
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_screenshots
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_similar
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_universe
+import su.afk.yummy.tv.feature.settings.resources.settings_details_section_video
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_announcements
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_collections
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_continue_watching
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hero
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_my_new_episodes
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_new_releases
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_new_titles
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_quick_actions
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_recommendations
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_english
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_russian
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_system
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_ukrainian
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_mobile
+import su.afk.yummy.tv.feature.settings.resources.settings_interface_tv
+import su.afk.yummy.tv.feature.settings.resources.settings_library_continue_watching_card_size_compact
+import su.afk.yummy.tv.feature.settings.resources.settings_library_continue_watching_card_size_large
+import su.afk.yummy.tv.feature.settings.resources.settings_library_continue_watching_card_size_standard
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_completed
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_continue_watching
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_dropped
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_favorites
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_history
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_planned
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_postponed
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_watching
+import su.afk.yummy.tv.feature.settings.resources.settings_nav_transition_fade_scale
+import su.afk.yummy.tv.feature.settings.resources.settings_nav_transition_fade_scale_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_nav_transition_none
+import su.afk.yummy.tv.feature.settings.resources.settings_nav_transition_slide
+import su.afk.yummy.tv.feature.settings.resources.settings_nav_transition_slide_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_source_dropped
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_source_favorites
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_source_postponed
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_sources_all
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_sources_empty
+import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_instant
+import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_seconds
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_details
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_large
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_large_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_medium
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_medium_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_minimal
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_minimal_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_small
+import su.afk.yummy.tv.feature.settings.resources.settings_player_buffer_small_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_poster_card_size_compact
+import su.afk.yummy.tv.feature.settings.resources.settings_poster_card_size_large
+import su.afk.yummy.tv.feature.settings.resources.settings_poster_card_size_standard
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_1080
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_1440
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_2160
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_360
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_480
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_720
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_best
+import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_fallback_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations_halloween
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations_new_year
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations_off_season
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_background_none
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_background_solid
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_background_translucent
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_blue
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_cyan
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_green
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_orange
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_pink
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_purple
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_red
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_white
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_yellow
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_edge_none
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_edge_outline
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_edge_shadow
+import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_percent
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_dynamic
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_dynamic_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_forest
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_gold
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_graphite
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_lavender
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_mint
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_ocean
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_ruby
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_sakura
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_sunset
+import su.afk.yummy.tv.feature.settings.resources.settings_theme_warm_amber
+import su.afk.yummy.tv.feature.settings.resources.settings_title_card_layout_row
+import su.afk.yummy.tv.feature.settings.resources.settings_title_card_layout_row_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_title_card_layout_tile
+import su.afk.yummy.tv.feature.settings.resources.settings_title_card_layout_tile_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_seeders
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_seeders_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_size
+import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_title_name
+import su.afk.yummy.tv.feature.settings.resources.settings_video_enhancement_off
+import su.afk.yummy.tv.feature.settings.resources.settings_video_enhancement_quality
+import su.afk.yummy.tv.feature.settings.resources.settings_video_enhancement_sharpen
 @Composable
 fun SeasonalTheme.enabledHint(): String = stringResource(
     when (this) {
-        SeasonalTheme.HALLOWEEN -> R.string.settings_seasonal_decorations_halloween
-        SeasonalTheme.NEW_YEAR -> R.string.settings_seasonal_decorations_new_year
-        SeasonalTheme.NONE -> R.string.settings_seasonal_decorations_off_season
+        SeasonalTheme.HALLOWEEN -> Res.string.settings_seasonal_decorations_halloween
+        SeasonalTheme.NEW_YEAR -> Res.string.settings_seasonal_decorations_new_year
+        SeasonalTheme.NONE -> Res.string.settings_seasonal_decorations_off_season
     },
 )
 
 /** Строка по id или пустая, если у варианта нет подписи: пустая подпись в строках настроек не рисуется. */
 @Composable
-fun optionalStringResource(@StringRes id: Int?): String = id?.let { stringResource(it) }.orEmpty()
+fun optionalStringResource(id: StringResource?): String = id?.let { stringResource(it) }.orEmpty()
 
 @Composable
 fun AppInterfaceMode.label(): String = stringResource(
     when (this) {
-        AppInterfaceMode.MOBILE -> R.string.settings_interface_mobile
-        AppInterfaceMode.TV -> R.string.settings_interface_tv
+        AppInterfaceMode.MOBILE -> Res.string.settings_interface_mobile
+        AppInterfaceMode.TV -> Res.string.settings_interface_tv
     },
 )
 
@@ -64,17 +193,17 @@ val availableAppThemes: List<AppTheme>
 @Composable
 fun AppTheme.label(): String = stringResource(
     when (this) {
-        AppTheme.WARM_AMBER -> R.string.settings_theme_warm_amber
-        AppTheme.SAKURA -> R.string.settings_theme_sakura
-        AppTheme.MINT -> R.string.settings_theme_mint
-        AppTheme.OCEAN -> R.string.settings_theme_ocean
-        AppTheme.GRAPHITE -> R.string.settings_theme_graphite
-        AppTheme.LAVENDER -> R.string.settings_theme_lavender
-        AppTheme.RUBY -> R.string.settings_theme_ruby
-        AppTheme.FOREST -> R.string.settings_theme_forest
-        AppTheme.SUNSET -> R.string.settings_theme_sunset
-        AppTheme.GOLD -> R.string.settings_theme_gold
-        AppTheme.DYNAMIC -> R.string.settings_theme_dynamic
+        AppTheme.WARM_AMBER -> Res.string.settings_theme_warm_amber
+        AppTheme.SAKURA -> Res.string.settings_theme_sakura
+        AppTheme.MINT -> Res.string.settings_theme_mint
+        AppTheme.OCEAN -> Res.string.settings_theme_ocean
+        AppTheme.GRAPHITE -> Res.string.settings_theme_graphite
+        AppTheme.LAVENDER -> Res.string.settings_theme_lavender
+        AppTheme.RUBY -> Res.string.settings_theme_ruby
+        AppTheme.FOREST -> Res.string.settings_theme_forest
+        AppTheme.SUNSET -> Res.string.settings_theme_sunset
+        AppTheme.GOLD -> Res.string.settings_theme_gold
+        AppTheme.DYNAMIC -> Res.string.settings_theme_dynamic
     },
 )
 
@@ -91,44 +220,44 @@ fun AppTheme.hint(): String = optionalStringResource(
         AppTheme.FOREST -> null
         AppTheme.SUNSET -> null
         AppTheme.GOLD -> null
-        AppTheme.DYNAMIC -> R.string.settings_theme_dynamic_hint
+        AppTheme.DYNAMIC -> Res.string.settings_theme_dynamic_hint
     },
 )
 
 @Composable
 fun BackgroundStyle.label(): String = stringResource(
     when (this) {
-        BackgroundStyle.SYSTEM -> R.string.settings_background_system
-        BackgroundStyle.LIGHT -> R.string.settings_background_light
-        BackgroundStyle.DARK -> R.string.settings_background_dark
-        BackgroundStyle.AMOLED -> R.string.settings_background_amoled
+        BackgroundStyle.SYSTEM -> Res.string.settings_background_system
+        BackgroundStyle.LIGHT -> Res.string.settings_background_light
+        BackgroundStyle.DARK -> Res.string.settings_background_dark
+        BackgroundStyle.AMOLED -> Res.string.settings_background_amoled
     },
 )
 
 @Composable
 fun BackgroundStyle.hint(): String = optionalStringResource(
     when (this) {
-        BackgroundStyle.SYSTEM -> R.string.settings_background_system_hint
-        BackgroundStyle.LIGHT -> R.string.settings_background_light_hint
-        BackgroundStyle.DARK -> R.string.settings_background_dark_hint
-        BackgroundStyle.AMOLED -> R.string.settings_background_amoled_hint
+        BackgroundStyle.SYSTEM -> Res.string.settings_background_system_hint
+        BackgroundStyle.LIGHT -> Res.string.settings_background_light_hint
+        BackgroundStyle.DARK -> Res.string.settings_background_dark_hint
+        BackgroundStyle.AMOLED -> Res.string.settings_background_amoled_hint
     },
 )
 
 @Composable
 fun NavTransitionStyle.label(): String = stringResource(
     when (this) {
-        NavTransitionStyle.SLIDE -> R.string.settings_nav_transition_slide
-        NavTransitionStyle.FADE_SCALE -> R.string.settings_nav_transition_fade_scale
-        NavTransitionStyle.NONE -> R.string.settings_nav_transition_none
+        NavTransitionStyle.SLIDE -> Res.string.settings_nav_transition_slide
+        NavTransitionStyle.FADE_SCALE -> Res.string.settings_nav_transition_fade_scale
+        NavTransitionStyle.NONE -> Res.string.settings_nav_transition_none
     },
 )
 
 @Composable
 fun NavTransitionStyle.hint(): String = optionalStringResource(
     when (this) {
-        NavTransitionStyle.SLIDE -> R.string.settings_nav_transition_slide_hint
-        NavTransitionStyle.FADE_SCALE -> R.string.settings_nav_transition_fade_scale_hint
+        NavTransitionStyle.SLIDE -> Res.string.settings_nav_transition_slide_hint
+        NavTransitionStyle.FADE_SCALE -> Res.string.settings_nav_transition_fade_scale_hint
         NavTransitionStyle.NONE -> null
     },
 )
@@ -136,16 +265,16 @@ fun NavTransitionStyle.hint(): String = optionalStringResource(
 @Composable
 fun TorrentSort.label(): String = stringResource(
     when (this) {
-        TorrentSort.SEEDERS -> R.string.settings_torrent_sort_seeders
-        TorrentSort.SIZE -> R.string.settings_torrent_sort_size
-        TorrentSort.TITLE -> R.string.settings_torrent_sort_title_name
+        TorrentSort.SEEDERS -> Res.string.settings_torrent_sort_seeders
+        TorrentSort.SIZE -> Res.string.settings_torrent_sort_size
+        TorrentSort.TITLE -> Res.string.settings_torrent_sort_title_name
     },
 )
 
 @Composable
 fun TorrentSort.hint(): String = optionalStringResource(
     when (this) {
-        TorrentSort.SEEDERS -> R.string.settings_torrent_sort_seeders_hint
+        TorrentSort.SEEDERS -> Res.string.settings_torrent_sort_seeders_hint
         TorrentSort.SIZE -> null
         TorrentSort.TITLE -> null
     },
@@ -154,25 +283,25 @@ fun TorrentSort.hint(): String = optionalStringResource(
 @Composable
 fun TitleCardLayout.label(): String = stringResource(
     when (this) {
-        TitleCardLayout.TILE -> R.string.settings_title_card_layout_tile
-        TitleCardLayout.ROW -> R.string.settings_title_card_layout_row
+        TitleCardLayout.TILE -> Res.string.settings_title_card_layout_tile
+        TitleCardLayout.ROW -> Res.string.settings_title_card_layout_row
     },
 )
 
 @Composable
 fun TitleCardLayout.hint(): String = stringResource(
     when (this) {
-        TitleCardLayout.TILE -> R.string.settings_title_card_layout_tile_hint
-        TitleCardLayout.ROW -> R.string.settings_title_card_layout_row_hint
+        TitleCardLayout.TILE -> Res.string.settings_title_card_layout_tile_hint
+        TitleCardLayout.ROW -> Res.string.settings_title_card_layout_row_hint
     },
 )
 
 @Composable
 fun PosterCardSize.label(): String = stringResource(
     when (this) {
-        PosterCardSize.COMPACT -> R.string.settings_poster_card_size_compact
-        PosterCardSize.STANDARD -> R.string.settings_poster_card_size_standard
-        PosterCardSize.LARGE -> R.string.settings_poster_card_size_large
+        PosterCardSize.COMPACT -> Res.string.settings_poster_card_size_compact
+        PosterCardSize.STANDARD -> Res.string.settings_poster_card_size_standard
+        PosterCardSize.LARGE -> Res.string.settings_poster_card_size_large
     },
 )
 
@@ -181,26 +310,26 @@ fun PosterCardSize.label(): String = stringResource(
 fun LibraryContinueWatchingCardSize.label(): String = stringResource(
     when (this) {
         LibraryContinueWatchingCardSize.COMPACT ->
-            R.string.settings_library_continue_watching_card_size_compact
+            Res.string.settings_library_continue_watching_card_size_compact
 
         LibraryContinueWatchingCardSize.STANDARD ->
-            R.string.settings_library_continue_watching_card_size_standard
+            Res.string.settings_library_continue_watching_card_size_standard
 
         LibraryContinueWatchingCardSize.LARGE ->
-            R.string.settings_library_continue_watching_card_size_large
+            Res.string.settings_library_continue_watching_card_size_large
     },
 )
 
 @Composable
 fun PreferredVideoQuality.label(): String = stringResource(
     when (this) {
-        PreferredVideoQuality.BEST -> R.string.settings_preferred_video_quality_best
-        PreferredVideoQuality.P2160 -> R.string.settings_preferred_video_quality_2160
-        PreferredVideoQuality.P1440 -> R.string.settings_preferred_video_quality_1440
-        PreferredVideoQuality.P1080 -> R.string.settings_preferred_video_quality_1080
-        PreferredVideoQuality.P720 -> R.string.settings_preferred_video_quality_720
-        PreferredVideoQuality.P480 -> R.string.settings_preferred_video_quality_480
-        PreferredVideoQuality.P360 -> R.string.settings_preferred_video_quality_360
+        PreferredVideoQuality.BEST -> Res.string.settings_preferred_video_quality_best
+        PreferredVideoQuality.P2160 -> Res.string.settings_preferred_video_quality_2160
+        PreferredVideoQuality.P1440 -> Res.string.settings_preferred_video_quality_1440
+        PreferredVideoQuality.P1080 -> Res.string.settings_preferred_video_quality_1080
+        PreferredVideoQuality.P720 -> Res.string.settings_preferred_video_quality_720
+        PreferredVideoQuality.P480 -> Res.string.settings_preferred_video_quality_480
+        PreferredVideoQuality.P360 -> Res.string.settings_preferred_video_quality_360
     },
 )
 
@@ -214,7 +343,7 @@ fun PreferredVideoQuality.hint(): String = optionalStringResource(
         PreferredVideoQuality.P720,
         PreferredVideoQuality.P480,
         PreferredVideoQuality.P360,
-        -> R.string.settings_preferred_video_quality_fallback_hint
+        -> Res.string.settings_preferred_video_quality_fallback_hint
     },
 )
 
@@ -233,31 +362,31 @@ val videoQualitySliderEntries: List<PreferredVideoQuality> = listOf(
 @Composable
 fun AppInterfaceLanguage.label(): String = stringResource(
     when (this) {
-        AppInterfaceLanguage.SYSTEM -> R.string.settings_interface_language_system
-        AppInterfaceLanguage.RUSSIAN -> R.string.settings_interface_language_russian
-        AppInterfaceLanguage.ENGLISH -> R.string.settings_interface_language_english
-        AppInterfaceLanguage.UKRAINIAN -> R.string.settings_interface_language_ukrainian
+        AppInterfaceLanguage.SYSTEM -> Res.string.settings_interface_language_system
+        AppInterfaceLanguage.RUSSIAN -> Res.string.settings_interface_language_russian
+        AppInterfaceLanguage.ENGLISH -> Res.string.settings_interface_language_english
+        AppInterfaceLanguage.UKRAINIAN -> Res.string.settings_interface_language_ukrainian
     },
 )
 
 @Composable
 fun YaniContentLanguage.label(): String = stringResource(
     when (this) {
-        YaniContentLanguage.RUSSIAN -> R.string.settings_content_language_russian
-        YaniContentLanguage.ENGLISH -> R.string.settings_content_language_english
-        YaniContentLanguage.UKRAINIAN -> R.string.settings_content_language_ukrainian
+        YaniContentLanguage.RUSSIAN -> Res.string.settings_content_language_russian
+        YaniContentLanguage.ENGLISH -> Res.string.settings_content_language_english
+        YaniContentLanguage.UKRAINIAN -> Res.string.settings_content_language_ukrainian
     },
 )
 
 /** Дружелюбная подпись папки кэша; неизвестные имена показываются как есть. */
 @Composable
 fun cacheStorageFolderLabel(id: String): String = when (id) {
-    "image_cache" -> stringResource(R.string.settings_cache_storage_folder_images)
-    "player_streaming_cache" -> stringResource(R.string.settings_cache_storage_folder_player)
-    "video_download_cache" -> stringResource(R.string.settings_cache_storage_folder_downloads)
-    "video_exports", "list_exports" -> stringResource(R.string.settings_cache_storage_folder_exports)
+    "image_cache" -> stringResource(Res.string.settings_cache_storage_folder_images)
+    "player_streaming_cache" -> stringResource(Res.string.settings_cache_storage_folder_player)
+    "video_download_cache" -> stringResource(Res.string.settings_cache_storage_folder_downloads)
+    "video_exports", "list_exports" -> stringResource(Res.string.settings_cache_storage_folder_exports)
     else -> if (id.startsWith("yummy_cache.db")) {
-        stringResource(R.string.settings_cache_storage_folder_database)
+        stringResource(Res.string.settings_cache_storage_folder_database)
     } else {
         id
     }
@@ -265,20 +394,20 @@ fun cacheStorageFolderLabel(id: String): String = when (id) {
 
 @Composable
 fun Int.toSubtitlePercentText(): String =
-    stringResource(R.string.settings_subtitle_percent, this)
+    stringResource(Res.string.settings_subtitle_percent, this)
 
 @Composable
 fun PlayerSubtitleTextColor.label(): String = stringResource(
     when (this) {
-        PlayerSubtitleTextColor.WHITE -> R.string.settings_subtitle_color_white
-        PlayerSubtitleTextColor.YELLOW -> R.string.settings_subtitle_color_yellow
-        PlayerSubtitleTextColor.CYAN -> R.string.settings_subtitle_color_cyan
-        PlayerSubtitleTextColor.GREEN -> R.string.settings_subtitle_color_green
-        PlayerSubtitleTextColor.ORANGE -> R.string.settings_subtitle_color_orange
-        PlayerSubtitleTextColor.RED -> R.string.settings_subtitle_color_red
-        PlayerSubtitleTextColor.PINK -> R.string.settings_subtitle_color_pink
-        PlayerSubtitleTextColor.PURPLE -> R.string.settings_subtitle_color_purple
-        PlayerSubtitleTextColor.BLUE -> R.string.settings_subtitle_color_blue
+        PlayerSubtitleTextColor.WHITE -> Res.string.settings_subtitle_color_white
+        PlayerSubtitleTextColor.YELLOW -> Res.string.settings_subtitle_color_yellow
+        PlayerSubtitleTextColor.CYAN -> Res.string.settings_subtitle_color_cyan
+        PlayerSubtitleTextColor.GREEN -> Res.string.settings_subtitle_color_green
+        PlayerSubtitleTextColor.ORANGE -> Res.string.settings_subtitle_color_orange
+        PlayerSubtitleTextColor.RED -> Res.string.settings_subtitle_color_red
+        PlayerSubtitleTextColor.PINK -> Res.string.settings_subtitle_color_pink
+        PlayerSubtitleTextColor.PURPLE -> Res.string.settings_subtitle_color_purple
+        PlayerSubtitleTextColor.BLUE -> Res.string.settings_subtitle_color_blue
     },
 )
 
@@ -288,36 +417,36 @@ val PlayerSubtitleTextColor.color: Color get() = Color(argb)
 @Composable
 fun PlayerSubtitleBackground.label(): String = stringResource(
     when (this) {
-        PlayerSubtitleBackground.NONE -> R.string.settings_subtitle_background_none
-        PlayerSubtitleBackground.TRANSLUCENT -> R.string.settings_subtitle_background_translucent
-        PlayerSubtitleBackground.SOLID -> R.string.settings_subtitle_background_solid
+        PlayerSubtitleBackground.NONE -> Res.string.settings_subtitle_background_none
+        PlayerSubtitleBackground.TRANSLUCENT -> Res.string.settings_subtitle_background_translucent
+        PlayerSubtitleBackground.SOLID -> Res.string.settings_subtitle_background_solid
     },
 )
 
 @Composable
 fun PlayerBufferProfile.label(): String = stringResource(
     when (this) {
-        PlayerBufferProfile.MINIMAL -> R.string.settings_player_buffer_minimal
-        PlayerBufferProfile.SMALL -> R.string.settings_player_buffer_small
-        PlayerBufferProfile.MEDIUM -> R.string.settings_player_buffer_medium
-        PlayerBufferProfile.LARGE -> R.string.settings_player_buffer_large
+        PlayerBufferProfile.MINIMAL -> Res.string.settings_player_buffer_minimal
+        PlayerBufferProfile.SMALL -> Res.string.settings_player_buffer_small
+        PlayerBufferProfile.MEDIUM -> Res.string.settings_player_buffer_medium
+        PlayerBufferProfile.LARGE -> Res.string.settings_player_buffer_large
     },
 )
 
 @Composable
 fun PlayerBufferProfile.hint(): String = stringResource(
     when (this) {
-        PlayerBufferProfile.MINIMAL -> R.string.settings_player_buffer_minimal_hint
-        PlayerBufferProfile.SMALL -> R.string.settings_player_buffer_small_hint
-        PlayerBufferProfile.MEDIUM -> R.string.settings_player_buffer_medium_hint
-        PlayerBufferProfile.LARGE -> R.string.settings_player_buffer_large_hint
+        PlayerBufferProfile.MINIMAL -> Res.string.settings_player_buffer_minimal_hint
+        PlayerBufferProfile.SMALL -> Res.string.settings_player_buffer_small_hint
+        PlayerBufferProfile.MEDIUM -> Res.string.settings_player_buffer_medium_hint
+        PlayerBufferProfile.LARGE -> Res.string.settings_player_buffer_large_hint
     },
 )
 
 /** Мин/макс длительность буфера в секундах и целевой размер буфера в МБ. */
 @Composable
 fun PlayerBufferProfile.detailsText(): String = stringResource(
-    R.string.settings_player_buffer_details,
+    Res.string.settings_player_buffer_details,
     label(),
     minBufferMs / 1000,
     maxBufferMs / 1000,
@@ -327,30 +456,30 @@ fun PlayerBufferProfile.detailsText(): String = stringResource(
 @Composable
 fun BrowserUserAgentProfile.label(): String = stringResource(
     when (this) {
-        BrowserUserAgentProfile.WINDOWS_CHROME -> R.string.settings_browser_user_agent_windows_chrome
-        BrowserUserAgentProfile.LINUX_CHROME -> R.string.settings_browser_user_agent_linux_chrome
-        BrowserUserAgentProfile.ANDROID_CHROME -> R.string.settings_browser_user_agent_android_chrome
+        BrowserUserAgentProfile.WINDOWS_CHROME -> Res.string.settings_browser_user_agent_windows_chrome
+        BrowserUserAgentProfile.LINUX_CHROME -> Res.string.settings_browser_user_agent_linux_chrome
+        BrowserUserAgentProfile.ANDROID_CHROME -> Res.string.settings_browser_user_agent_android_chrome
     },
 )
 
 @Composable
 fun Int.toNextEpisodeSwitchDelayText(): String =
     if (this <= 0) {
-        stringResource(R.string.settings_next_episode_switch_delay_instant)
+        stringResource(Res.string.settings_next_episode_switch_delay_instant)
     } else {
-        stringResource(R.string.settings_next_episode_switch_delay_seconds, this)
+        stringResource(Res.string.settings_next_episode_switch_delay_seconds, this)
     }
 
 /** Название списка пользователя в настройке блока новых серий. */
 @Composable
 fun NewEpisodesSource.label(): String = stringResource(
     when (this) {
-        NewEpisodesSource.WATCHING -> R.string.settings_library_tab_watching
-        NewEpisodesSource.PLANNED -> R.string.settings_library_tab_planned
-        NewEpisodesSource.COMPLETED -> R.string.settings_library_tab_completed
-        NewEpisodesSource.POSTPONED -> R.string.settings_new_episodes_source_postponed
-        NewEpisodesSource.DROPPED -> R.string.settings_new_episodes_source_dropped
-        NewEpisodesSource.FAVORITES -> R.string.settings_new_episodes_source_favorites
+        NewEpisodesSource.WATCHING -> Res.string.settings_library_tab_watching
+        NewEpisodesSource.PLANNED -> Res.string.settings_library_tab_planned
+        NewEpisodesSource.COMPLETED -> Res.string.settings_library_tab_completed
+        NewEpisodesSource.POSTPONED -> Res.string.settings_new_episodes_source_postponed
+        NewEpisodesSource.DROPPED -> Res.string.settings_new_episodes_source_dropped
+        NewEpisodesSource.FAVORITES -> Res.string.settings_new_episodes_source_favorites
     },
 )
 
@@ -358,10 +487,10 @@ fun NewEpisodesSource.label(): String = stringResource(
 @Composable
 fun Set<NewEpisodesSource>.newEpisodesSourcesValue(): String =
     if (isEmpty()) {
-        stringResource(R.string.settings_new_episodes_sources_empty)
+        stringResource(Res.string.settings_new_episodes_sources_empty)
     } else if (size == NewEpisodesSource.entries.size) {
         // Шесть названий подряд не влезают в строку — когда выбрано всё, достаточно «Все списки».
-        stringResource(R.string.settings_new_episodes_sources_all)
+        stringResource(Res.string.settings_new_episodes_sources_all)
     } else {
         // Порядок берём у enum, чтобы подпись не прыгала при изменении набора. Склеиваем циклом:
         // label() — composable, а внутри лямбды joinToString его не вызвать.
@@ -375,54 +504,54 @@ fun Set<NewEpisodesSource>.newEpisodesSourcesValue(): String =
 @Composable
 fun HomeBlockKind.label(): String = stringResource(
     when (this) {
-        HomeBlockKind.HERO -> R.string.settings_home_block_hero
-        HomeBlockKind.CONTINUE_WATCHING -> R.string.settings_home_block_continue_watching
-        HomeBlockKind.MY_NEW_EPISODES -> R.string.settings_home_block_my_new_episodes
-        HomeBlockKind.NEW_RELEASES -> R.string.settings_home_block_new_releases
-        HomeBlockKind.NEW_TITLES -> R.string.settings_home_block_new_titles
-        HomeBlockKind.RECOMMENDATIONS -> R.string.settings_home_block_recommendations
-        HomeBlockKind.ANNOUNCEMENTS -> R.string.settings_home_block_announcements
-        HomeBlockKind.COLLECTIONS -> R.string.settings_home_block_collections
-        HomeBlockKind.QUICK_ACTIONS -> R.string.settings_home_block_quick_actions
+        HomeBlockKind.HERO -> Res.string.settings_home_block_hero
+        HomeBlockKind.CONTINUE_WATCHING -> Res.string.settings_home_block_continue_watching
+        HomeBlockKind.MY_NEW_EPISODES -> Res.string.settings_home_block_my_new_episodes
+        HomeBlockKind.NEW_RELEASES -> Res.string.settings_home_block_new_releases
+        HomeBlockKind.NEW_TITLES -> Res.string.settings_home_block_new_titles
+        HomeBlockKind.RECOMMENDATIONS -> Res.string.settings_home_block_recommendations
+        HomeBlockKind.ANNOUNCEMENTS -> Res.string.settings_home_block_announcements
+        HomeBlockKind.COLLECTIONS -> Res.string.settings_home_block_collections
+        HomeBlockKind.QUICK_ACTIONS -> Res.string.settings_home_block_quick_actions
     },
 )
 
 @Composable
 fun DetailsSectionKind.label(): String = stringResource(
     when (this) {
-        DetailsSectionKind.INFO -> R.string.settings_details_section_info
-        DetailsSectionKind.DESCRIPTION -> R.string.settings_details_section_description
-        DetailsSectionKind.SCREENSHOTS -> R.string.settings_details_section_screenshots
-        DetailsSectionKind.VIDEO -> R.string.settings_details_section_video
-        DetailsSectionKind.RATING -> R.string.settings_details_section_rating
-        DetailsSectionKind.UNIVERSE -> R.string.settings_details_section_universe
-        DetailsSectionKind.SIMILAR -> R.string.settings_details_section_similar
-        DetailsSectionKind.COLLECTIONS -> R.string.settings_details_section_collections
-        DetailsSectionKind.REVIEWS -> R.string.settings_details_section_reviews
-        DetailsSectionKind.COMMENTS -> R.string.settings_details_section_comments
+        DetailsSectionKind.INFO -> Res.string.settings_details_section_info
+        DetailsSectionKind.DESCRIPTION -> Res.string.settings_details_section_description
+        DetailsSectionKind.SCREENSHOTS -> Res.string.settings_details_section_screenshots
+        DetailsSectionKind.VIDEO -> Res.string.settings_details_section_video
+        DetailsSectionKind.RATING -> Res.string.settings_details_section_rating
+        DetailsSectionKind.UNIVERSE -> Res.string.settings_details_section_universe
+        DetailsSectionKind.SIMILAR -> Res.string.settings_details_section_similar
+        DetailsSectionKind.COLLECTIONS -> Res.string.settings_details_section_collections
+        DetailsSectionKind.REVIEWS -> Res.string.settings_details_section_reviews
+        DetailsSectionKind.COMMENTS -> Res.string.settings_details_section_comments
     },
 )
 
 @Composable
 fun LibraryTabKind.label(): String = stringResource(
     when (this) {
-        LibraryTabKind.HISTORY -> R.string.settings_library_tab_history
-        LibraryTabKind.CONTINUE_WATCHING -> R.string.settings_library_tab_continue_watching
-        LibraryTabKind.FAVORITES -> R.string.settings_library_tab_favorites
-        LibraryTabKind.WATCHING -> R.string.settings_library_tab_watching
-        LibraryTabKind.PLANNED -> R.string.settings_library_tab_planned
-        LibraryTabKind.COMPLETED -> R.string.settings_library_tab_completed
-        LibraryTabKind.POSTPONED -> R.string.settings_library_tab_postponed
-        LibraryTabKind.DROPPED -> R.string.settings_library_tab_dropped
+        LibraryTabKind.HISTORY -> Res.string.settings_library_tab_history
+        LibraryTabKind.CONTINUE_WATCHING -> Res.string.settings_library_tab_continue_watching
+        LibraryTabKind.FAVORITES -> Res.string.settings_library_tab_favorites
+        LibraryTabKind.WATCHING -> Res.string.settings_library_tab_watching
+        LibraryTabKind.PLANNED -> Res.string.settings_library_tab_planned
+        LibraryTabKind.COMPLETED -> Res.string.settings_library_tab_completed
+        LibraryTabKind.POSTPONED -> Res.string.settings_library_tab_postponed
+        LibraryTabKind.DROPPED -> Res.string.settings_library_tab_dropped
     },
 )
 
 @Composable
 fun PlayerSubtitleEdge.label(): String = stringResource(
     when (this) {
-        PlayerSubtitleEdge.NONE -> R.string.settings_subtitle_edge_none
-        PlayerSubtitleEdge.OUTLINE -> R.string.settings_subtitle_edge_outline
-        PlayerSubtitleEdge.SHADOW -> R.string.settings_subtitle_edge_shadow
+        PlayerSubtitleEdge.NONE -> Res.string.settings_subtitle_edge_none
+        PlayerSubtitleEdge.OUTLINE -> Res.string.settings_subtitle_edge_outline
+        PlayerSubtitleEdge.SHADOW -> Res.string.settings_subtitle_edge_shadow
     },
 )
 
@@ -430,8 +559,8 @@ fun PlayerSubtitleEdge.label(): String = stringResource(
 @Composable
 fun VideoEnhancementMode.label(): String = stringResource(
     when (this) {
-        VideoEnhancementMode.OFF -> R.string.settings_video_enhancement_off
-        VideoEnhancementMode.SHARPEN -> R.string.settings_video_enhancement_sharpen
-        VideoEnhancementMode.QUALITY -> R.string.settings_video_enhancement_quality
+        VideoEnhancementMode.OFF -> Res.string.settings_video_enhancement_off
+        VideoEnhancementMode.SHARPEN -> Res.string.settings_video_enhancement_sharpen
+        VideoEnhancementMode.QUALITY -> Res.string.settings_video_enhancement_quality
     },
 )

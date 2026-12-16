@@ -1,15 +1,17 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.multiplatform)
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+kotlin {
+    jvmToolchain(21)
+    jvm()
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core:model"))
+            api(libs.kotlinx.coroutines.core)
+        }
     }
-}
-
-// Только контракты хранилищ Yani (токен, учётка): чтобы core:network не тянул весь core:preferences.
-dependencies {
-    api(project(":core:model"))
-    api(libs.kotlinx.coroutines.core)
 }

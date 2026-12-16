@@ -13,12 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.user_profile_lists_hidden
 /** Заглушка вкладки «Списки», когда пользователь закрыл их настройкой приватности. */
 @Composable
 internal fun UserProfileListsHidden(modifier: Modifier = Modifier) {
@@ -37,7 +37,7 @@ internal fun UserProfileListsHidden(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(28.dp),
             )
             Text(
-                text = stringResource(R.string.user_profile_lists_hidden),
+                text = stringResource(Res.string.user_profile_lists_hidden),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

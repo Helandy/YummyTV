@@ -1,0 +1,71 @@
+package su.afk.yummy.tv.feature.details.relation
+
+import kotlinx.coroutines.launch
+import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.error.api.ErrorHandler
+import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
+import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
+import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRelationUseCase
+import su.afk.yummy.tv.feature.details.relation.model.RelationType
+
+class RelationViewModel internal constructor(
+    private val kind: AnimeRelationKind,
+    private val id: Int,
+    private val url: String?,
+    override val errorHandler: ErrorHandler,
+    override val retryStorage: RetryStorage,
+    private val back: () -> Unit,
+    private val openDetails: (Int) -> Unit,
+    private val openGenre: (Int) -> Unit,
+    private val getAnimeRelation: GetAnimeRelationUseCase,
+) : BaseViewModel<RelationState.State, RelationState.Event, RelationState.Effect>() {
+
+    override fun createInitialState() = RelationState.State(
+        relationType = when (kind) {
+            AnimeRelationKind.STUDIO -> RelationType.STUDIO
+            AnimeRelationKind.DIRECTOR -> RelationType.DIRECTOR
+            AnimeRelationKind.GENRE -> RelationType.GENRE
+        },
+    )
+
+    init {
+        load()
+    }
+
+    override fun onEvent(event: RelationState.Event) {
+        when (event) {
+            RelationState.Event.BackSelected -> back()
+            RelationState.Event.RetrySelected -> load()
+            is RelationState.Event.AnimeSelected ->
+                openDetails(event.animeId)
+
+            is RelationState.Event.SubGenreSelected ->
+                openGenre(event.id)
+        }
+    }
+
+    private fun load() {
+        viewModelScope.launch {
+            setState { copy(isLoading = true, error = null) }
+            val reference = AnimeRelationReference(
+                kind = kind,
+                id = id,
+                url = url,
+            )
+            runSuspendCatching { getAnimeRelation(reference) }.fold(
+                onSuccess = { setState { copy(isLoading = false, relation = it) } },
+                onFailure = { error ->
+                    setState {
+                        copy(
+                            isLoading = false,
+                            error = UiText.Failure(error),
+                        )
+                    }
+                },
+            )
+        }
+    }
+}

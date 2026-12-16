@@ -15,9 +15,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.feature.messages.presentation.R
-
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_ban
+import su.afk.yummy.tv.feature.messages.resources.messages_dialog_actions
+import su.afk.yummy.tv.feature.messages.resources.messages_unban
 @Composable
 internal fun ChatMobileActionsMenu(
     isBanned: Boolean,
@@ -29,12 +31,12 @@ internal fun ChatMobileActionsMenu(
         IconButton(onClick = { expanded = true }, enabled = enabled) {
             Icon(
                 Icons.Filled.MoreVert,
-                contentDescription = stringResource(R.string.messages_dialog_actions)
+                contentDescription = stringResource(Res.string.messages_dialog_actions)
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(if (isBanned) R.string.messages_unban else R.string.messages_ban)) },
+                text = { Text(stringResource(if (isBanned) Res.string.messages_unban else Res.string.messages_ban)) },
                 leadingIcon = {
                     Icon(
                         if (isBanned) Icons.Filled.PersonAdd else Icons.Filled.Block,

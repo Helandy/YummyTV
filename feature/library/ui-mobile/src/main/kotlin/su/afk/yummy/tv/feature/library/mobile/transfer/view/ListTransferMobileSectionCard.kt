@@ -20,11 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.library.presentation.R
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_transfer_dismiss
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
@@ -202,7 +204,7 @@ internal fun ListTransferMobileErrorBanner(
                 if (onRetry != null) {
                     TextButton(onClick = onRetry) {
                         Text(
-                            text = stringResource(CoreR.string.common_retry),
+                            text = androidStringResource(CoreR.string.common_retry),
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onErrorContainer,
                         )
@@ -210,7 +212,7 @@ internal fun ListTransferMobileErrorBanner(
                 }
                 TextButton(onClick = onDismiss) {
                     Text(
-                        text = stringResource(R.string.library_transfer_dismiss),
+                        text = stringResource(Res.string.library_transfer_dismiss),
                         color = colors.onErrorContainer,
                     )
                 }

@@ -47,7 +47,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,7 +61,15 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.domain.messages.model.ChatMessage
 import su.afk.yummy.tv.feature.messages.mobile.utils.formatMessageDate
-import su.afk.yummy.tv.feature.messages.presentation.R
+import su.afk.yummy.tv.feature.messages.resources.Res
+import su.afk.yummy.tv.feature.messages.resources.messages_claim
+import su.afk.yummy.tv.feature.messages.resources.messages_deleted
+import su.afk.yummy.tv.feature.messages.resources.messages_edit
+import su.afk.yummy.tv.feature.messages.resources.messages_edited
+import su.afk.yummy.tv.feature.messages.resources.messages_history
+import su.afk.yummy.tv.feature.messages.resources.messages_reply
+import su.afk.yummy.tv.feature.messages.resources.messages_reply_action
+import su.afk.yummy.tv.feature.messages.resources.messages_restore
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -187,7 +197,7 @@ internal fun ChatMessageMobileBubble(
                                     Column(Modifier.padding(8.dp)) {
                                         reply.nickname?.let {
                                             Text(
-                                                stringResource(R.string.messages_reply, it),
+                                                stringResource(Res.string.messages_reply, it),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 maxLines = 1,
@@ -204,7 +214,7 @@ internal fun ChatMessageMobileBubble(
                                 }
                             }
                             Text(
-                                text = if (message.isDeleted) stringResource(R.string.messages_deleted)
+                                text = if (message.isDeleted) stringResource(Res.string.messages_deleted)
                                 else message.text,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontStyle = if (message.isDeleted) FontStyle.Italic else FontStyle.Normal,
@@ -217,7 +227,7 @@ internal fun ChatMessageMobileBubble(
                                 if (message.isEdited) {
                                     Icon(
                                         Icons.Filled.Edit,
-                                        contentDescription = stringResource(R.string.messages_edited),
+                                        contentDescription = stringResource(Res.string.messages_edited),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(12.dp),
                                     )
@@ -248,38 +258,35 @@ internal fun ChatMessageMobileBubble(
                 offset = DpOffset(0.dp, 4.dp),
             ) {
                 if (!message.isDeleted) {
-                    MessageMenuItem(
-                        R.string.messages_reply_action,
-                        Icons.AutoMirrored.Filled.Reply
-                    ) {
+                    MessageMenuItem(stringResource(Res.string.messages_reply_action), Icons.AutoMirrored.Filled.Reply) {
                         menuExpanded = false
                         onReply()
                     }
                 }
                 if (isOwn && !message.isDeleted) {
-                    MessageMenuItem(R.string.messages_edit, Icons.Filled.Edit) {
+                    MessageMenuItem(stringResource(Res.string.messages_edit), Icons.Filled.Edit) {
                         menuExpanded = false
                         onEdit()
                     }
-                    MessageMenuItem(CoreR.string.common_delete, Icons.Filled.Delete) {
+                    MessageMenuItem(androidStringResource(CoreR.string.common_delete), Icons.Filled.Delete) {
                         menuExpanded = false
                         onDelete()
                     }
                 }
                 if (isOwn && message.isDeleted) {
-                    MessageMenuItem(R.string.messages_restore, Icons.Filled.Restore) {
+                    MessageMenuItem(stringResource(Res.string.messages_restore), Icons.Filled.Restore) {
                         menuExpanded = false
                         onRestore()
                     }
                 }
                 if (message.isEdited) {
-                    MessageMenuItem(R.string.messages_history, Icons.Filled.History) {
+                    MessageMenuItem(stringResource(Res.string.messages_history), Icons.Filled.History) {
                         menuExpanded = false
                         onHistory()
                     }
                 }
                 if (!isOwn && !message.isDeleted) {
-                    MessageMenuItem(R.string.messages_claim, Icons.Filled.Flag) {
+                    MessageMenuItem(stringResource(Res.string.messages_claim), Icons.Filled.Flag) {
                         menuExpanded = false
                         onClaim()
                     }
@@ -291,12 +298,12 @@ internal fun ChatMessageMobileBubble(
 
 @Composable
 private fun MessageMenuItem(
-    textRes: Int,
+    text: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
-        text = { Text(stringResource(textRes)) },
+        text = { Text(text) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         onClick = onClick,
     )

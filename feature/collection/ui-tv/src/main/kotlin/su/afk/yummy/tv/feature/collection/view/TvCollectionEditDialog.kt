@@ -17,11 +17,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.feature.collection.presentation.R
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_description_label
+import su.afk.yummy.tv.feature.collection.resources.collection_edit_dialog_title
+import su.afk.yummy.tv.feature.collection.resources.collection_public_label
+import su.afk.yummy.tv.feature.collection.resources.collection_save
+import su.afk.yummy.tv.feature.collection.resources.collection_title_label
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
@@ -43,7 +49,7 @@ internal fun TvCollectionEditDialog(
 
     TvAlertDialog(
         onDismissRequest = { if (!isUpdating) onDismiss() },
-        title = { Text(stringResource(R.string.collection_edit_dialog_title)) },
+        title = { Text(stringResource(Res.string.collection_edit_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
@@ -54,7 +60,7 @@ internal fun TvCollectionEditDialog(
                         .focusRequester(titleFocusRequester),
                     enabled = !isUpdating,
                     singleLine = true,
-                    label = { Text(stringResource(R.string.collection_title_label)) },
+                    label = { Text(stringResource(Res.string.collection_title_label)) },
                 )
                 OutlinedTextField(
                     value = description,
@@ -63,14 +69,14 @@ internal fun TvCollectionEditDialog(
                     enabled = !isUpdating,
                     minLines = 3,
                     maxLines = 5,
-                    label = { Text(stringResource(R.string.collection_description_label)) },
+                    label = { Text(stringResource(Res.string.collection_description_label)) },
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.collection_public_label))
+                    Text(stringResource(Res.string.collection_public_label))
                     Switch(
                         checked = isPublic,
                         onCheckedChange = onPublicChanged,
@@ -81,13 +87,13 @@ internal fun TvCollectionEditDialog(
         },
         buttons = {
             TvDialogButton(onClick = onDismiss, enabled = !isUpdating) {
-                Text(stringResource(CoreR.string.common_cancel))
+                Text(androidStringResource(CoreR.string.common_cancel))
             }
             TvDialogButton(onClick = onConfirm, enabled = title.isNotBlank() && !isUpdating) {
                 if (isUpdating) {
                     YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text(stringResource(R.string.collection_save))
+                    Text(stringResource(Res.string.collection_save))
                 }
             }
         },

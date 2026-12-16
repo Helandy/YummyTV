@@ -6,18 +6,16 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.navigation3.runtime.NavKey
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkReference
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkResolver
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
-import javax.inject.Inject
 
 /**
  * Внешнее открытие локального видеофайла (ACTION_VIEW + `content://`/`file://`): такие Intent
  * приходят из файловых менеджеров и галереи через «Открыть с помощью».
  */
-internal class LocalVideoDeepLinkResolver @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class LocalVideoDeepLinkResolver(
+    private val context: Context,
     private val playerNavigator: IPlayerNavigator,
 ) : DeepLinkResolver {
 

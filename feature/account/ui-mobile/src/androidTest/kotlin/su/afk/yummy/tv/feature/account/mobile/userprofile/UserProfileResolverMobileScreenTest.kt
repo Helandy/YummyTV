@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.account.mobile.userprofile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -12,7 +16,8 @@ import org.junit.Rule
 import org.junit.Test
 import su.afk.yummy.tv.core.designsystem.R as DesignSystemR
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.user_profile_not_found
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileResolverState
 
 class UserProfileResolverMobileScreenTest {
@@ -20,6 +25,9 @@ class UserProfileResolverMobileScreenTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<UserProfileResolverState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -40,14 +48,14 @@ class UserProfileResolverMobileScreenTest {
     fun loadingHidesNotFoundMessage() {
         setScreen(UserProfileResolverState.State(isLoading = true))
 
-        composeRule.onNodeWithText(string(R.string.user_profile_not_found)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.user_profile_not_found)).assertDoesNotExist()
     }
 
     @Test
     fun notFoundShowsMessageAndRetrySendsRetrySelected() {
         setScreen(UserProfileResolverState.State(isLoading = false, hasError = true))
 
-        composeRule.onNodeWithText(string(R.string.user_profile_not_found)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.user_profile_not_found)).assertIsDisplayed()
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 
         assertTrue(UserProfileResolverState.Event.RetrySelected in events)

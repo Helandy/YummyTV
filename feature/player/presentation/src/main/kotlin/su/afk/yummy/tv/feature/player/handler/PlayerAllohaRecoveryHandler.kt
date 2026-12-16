@@ -1,10 +1,9 @@
 package su.afk.yummy.tv.feature.player.handler
 
-import javax.inject.Inject
 import kotlin.math.abs
 
 /** Owns mutable state for the current Alloha fresh-session recovery cycle. */
-internal class PlayerAllohaRecoveryHandler @Inject constructor() {
+internal class PlayerAllohaRecoveryHandler() {
     var isRecovering: Boolean = false
         private set
     var retryCount: Int = 0

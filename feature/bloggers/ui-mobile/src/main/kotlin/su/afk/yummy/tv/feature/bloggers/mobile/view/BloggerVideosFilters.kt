@@ -1,5 +1,13 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.view
 
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_details_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_category
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_reset
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_open_page
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all_bloggers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +35,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +45,6 @@ import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileTabTransition
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileTextTabs
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
 import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListState
-import su.afk.yummy.tv.feature.bloggers.presentation.R
 import su.afk.yummy.tv.feature.bloggers.utils.labelRes
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
@@ -127,18 +135,18 @@ private fun BloggerVideosFiltersSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.blogger_filters_title),
+                    text = stringResource(Res.string.blogger_filters_title),
                     fontWeight = FontWeight.SemiBold,
                 )
                 TextButton(
                     onClick = onReset,
                     enabled = hasActiveFilters,
                 ) {
-                    Text(stringResource(R.string.blogger_filters_reset))
+                    Text(stringResource(Res.string.blogger_filters_reset))
                 }
             }
 
-            FilterSectionTitle(stringResource(R.string.blogger_filters_category))
+            FilterSectionTitle(stringResource(Res.string.blogger_filters_category))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -146,7 +154,7 @@ private fun BloggerVideosFiltersSheet(
                 FilterChip(
                     selected = state.selectedCategory == "all",
                     onClick = { onCategorySelected("all") },
-                    label = { Text(stringResource(R.string.blogger_videos_all)) },
+                    label = { Text(stringResource(Res.string.blogger_videos_all)) },
                     shape = RoundedCornerShape(6.dp),
                     colors = filterChipColors,
                 )
@@ -162,7 +170,7 @@ private fun BloggerVideosFiltersSheet(
             }
 
             HorizontalDivider()
-            FilterSectionTitle(stringResource(R.string.blogger_details_title))
+            FilterSectionTitle(stringResource(Res.string.blogger_details_title))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -170,7 +178,7 @@ private fun BloggerVideosFiltersSheet(
                 FilterChip(
                     selected = state.selectedBloggerId == null,
                     onClick = { onBloggerSelected(null) },
-                    label = { Text(stringResource(R.string.blogger_videos_all_bloggers)) },
+                    label = { Text(stringResource(Res.string.blogger_videos_all_bloggers)) },
                     shape = RoundedCornerShape(6.dp),
                     colors = filterChipColors,
                 )
@@ -192,7 +200,7 @@ private fun BloggerVideosFiltersSheet(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
                     Text(
-                        text = stringResource(R.string.blogger_open_page),
+                        text = stringResource(Res.string.blogger_open_page),
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
@@ -202,7 +210,7 @@ private fun BloggerVideosFiltersSheet(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(CoreR.string.common_done))
+                Text(androidStringResource(CoreR.string.common_done))
             }
         }
     }

@@ -8,10 +8,9 @@ import su.afk.yummy.tv.source.collaps.data.utils.parseCollapsSourceUrl
 import su.afk.yummy.tv.source.collaps.domain.model.CollapsStreams
 import su.afk.yummy.tv.source.collaps.domain.model.CollapsStreamsResult
 import su.afk.yummy.tv.source.collaps.domain.usecase.ResolveCollapsStreamsUseCase
-import javax.inject.Inject
 
 /** Превращает `source://collaps/...` в DASH/HLS-поток с выбором качества и WebVTT-субтитрами. */
-internal class CollapsExtraStreamRepository @Inject constructor(
+internal class CollapsExtraStreamRepository(
     private val resolveStreams: ResolveCollapsStreamsUseCase,
     private val messages: CollapsMessages,
 ) : ExtraStreamRepository {

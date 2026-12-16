@@ -34,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -59,7 +59,9 @@ import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationItem
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationSubGenre
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_related_anime_count
+import su.afk.yummy.tv.feature.details.resources.details_related_empty
 import su.afk.yummy.tv.feature.details.relation.model.RelationType
 import su.afk.yummy.tv.feature.details.relation.view.RelationTvHeaderCard
 import su.afk.yummy.tv.feature.details.view.common.DetailsError
@@ -228,7 +230,7 @@ fun RelationTvScreen(
                                     )
                                     Text(
                                         text = stringResource(
-                                            R.string.details_related_anime_count,
+                                            Res.string.details_related_anime_count,
                                             relation.anime.size,
                                         ),
                                         style = MaterialTheme.typography.headlineSmall,
@@ -236,7 +238,7 @@ fun RelationTvScreen(
                                     )
                                     if (relation.anime.isEmpty()) {
                                         Text(
-                                            text = stringResource(R.string.details_related_empty),
+                                            text = stringResource(Res.string.details_related_empty),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }

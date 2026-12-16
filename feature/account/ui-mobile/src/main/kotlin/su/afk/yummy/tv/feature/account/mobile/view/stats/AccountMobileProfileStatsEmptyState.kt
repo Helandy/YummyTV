@@ -8,12 +8,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.mobile.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
-import su.afk.yummy.tv.feature.account.presentation.R
-
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_stats_empty
 @Composable
 internal fun AccountMobileProfileStatsEmptyState(modifier: Modifier = Modifier) {
     Box(
@@ -23,7 +23,7 @@ internal fun AccountMobileProfileStatsEmptyState(modifier: Modifier = Modifier) 
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(R.string.account_profile_stats_empty),
+            text = stringResource(Res.string.account_profile_stats_empty),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

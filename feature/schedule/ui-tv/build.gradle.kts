@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -8,6 +7,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
     implementation(project(":feature:details:api"))
@@ -20,5 +21,4 @@ dependencies {
     implementation(libs.bundles.navigation.serialization)
 
     implementation(libs.coil.compose)
-    implementation(libs.hilt.navigation.compose)
 }

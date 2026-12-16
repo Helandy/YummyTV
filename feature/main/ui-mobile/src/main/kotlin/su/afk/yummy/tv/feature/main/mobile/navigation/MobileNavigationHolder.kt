@@ -25,16 +25,13 @@ import su.afk.yummy.tv.feature.settings.IMobileSettingsEntry
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.feature.videodownload.IMobileVideoDownloadEntry
 import su.afk.yummy.tv.feature.watchlater.IMobileWatchLaterEntry
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Явный список экранов мобильного графа. Каждая фича отдаёт свою точку входа через
- * `api`-контракт, поэтому забытый биндинг — ошибка Dagger на компиляции, а не отсутствующий
- * экран в рантайме.
+ * `api`-контракт, полноту регистраций проверяет тест графа Koin.
  */
-@Singleton
-class MobileNavigationHolder @Inject constructor(
+
+class MobileNavigationHolder(
     account: IMobileAccountEntry,
     bloggerVideos: IMobileBloggerVideosEntry,
     collection: IMobileCollectionEntry,

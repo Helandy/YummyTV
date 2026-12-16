@@ -25,7 +25,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -47,7 +47,10 @@ import su.afk.yummy.tv.feature.comments.mobile.view.CommentsDialogs
 import su.afk.yummy.tv.feature.comments.mobile.view.CommentsList
 import su.afk.yummy.tv.feature.comments.mobile.view.CommentsNeighborPage
 import su.afk.yummy.tv.feature.comments.mobile.view.commentSortOrder
-import su.afk.yummy.tv.feature.comments.presentation.R
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_empty
+import su.afk.yummy.tv.feature.comments.resources.comments_open_details
+import su.afk.yummy.tv.feature.comments.resources.comments_title
 import su.afk.yummy.tv.feature.comments.utils.buildVisibleComments
 
 private const val SORT_ROW_SCROLL_THRESHOLD = 6f
@@ -134,12 +137,12 @@ fun CommentsMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.comments_title),
+                title = stringResource(Res.string.comments_title),
                 onBack = { onEvent(CommentsState.Event.BackSelected) },
                 actions = {
                     if (state.hasDetailsAction) {
                         TextButton(onClick = { onEvent(CommentsState.Event.DetailsSelected) }) {
-                            Text(stringResource(R.string.comments_open_details))
+                            Text(stringResource(Res.string.comments_open_details))
                         }
                     }
                 },
@@ -171,7 +174,7 @@ fun CommentsMobileScreen(
                                 empty = refreshState !is LoadState.Loading &&
                                     visibleComments.isEmpty() &&
                                     initialError == null,
-                                emptyText = stringResource(R.string.comments_empty),
+                                emptyText = stringResource(Res.string.comments_empty),
                                 onRetry = {
                                     onEvent(CommentsState.Event.RetrySelected)
                                     pagingComments.retry()

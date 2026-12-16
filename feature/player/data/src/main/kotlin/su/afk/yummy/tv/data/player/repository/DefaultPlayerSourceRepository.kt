@@ -7,9 +7,8 @@ import su.afk.yummy.tv.data.player.mapper.toPlayerSourceVideo
 import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.player.model.PlayerSourceData
 import su.afk.yummy.tv.domain.player.repository.PlayerSourceRepository
-import javax.inject.Inject
 
-class DefaultPlayerSourceRepository @Inject constructor(
+class DefaultPlayerSourceRepository(
     private val animeRepository: AnimeVideosRepository,
 ) : PlayerSourceRepository {
 

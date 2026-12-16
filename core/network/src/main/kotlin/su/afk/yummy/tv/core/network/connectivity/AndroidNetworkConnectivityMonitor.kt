@@ -6,7 +6,6 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.SystemClock
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,17 +15,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
 import java.net.Socket
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Следит за наличием валидного (провалидированного, не captive-portal) интернет-подключения
  * через [ConnectivityManager.registerNetworkCallback] на всё время жизни процесса — колбэк не
  * снимается, т.к. монитор живёт в [SingletonComponent] и переживает приложение целиком.
  */
-@Singleton
-class AndroidNetworkConnectivityMonitor @Inject constructor(
-    @ApplicationContext context: Context,
+
+class AndroidNetworkConnectivityMonitor(
+    context: Context,
 ) : NetworkConnectivityMonitor {
 
     private val connectivityManager =

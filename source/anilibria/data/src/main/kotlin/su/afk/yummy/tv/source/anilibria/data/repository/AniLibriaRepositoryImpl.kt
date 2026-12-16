@@ -7,11 +7,8 @@ import su.afk.yummy.tv.source.anilibria.data.network.AniLibriaApi
 import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaRelease
 import su.afk.yummy.tv.source.anilibria.domain.repository.AniLibriaRepository
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class AniLibriaRepositoryImpl @Inject constructor(
+internal class AniLibriaRepositoryImpl(
     private val api: AniLibriaApi,
 ) : AniLibriaRepository {
 

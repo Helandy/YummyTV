@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.settings.mobile
 
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -22,13 +26,23 @@ import su.afk.yummy.tv.feature.settings.mobile.model.titleRes
 import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
-import su.afk.yummy.tv.feature.settings.presentation.R
-
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_analytics_id_label
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_play_next_episode_label
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_label
+import su.afk.yummy.tv.feature.settings.resources.settings_logs_label
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_navigation_bar_floating
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_navigation_bar_title
+import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_label
+import su.afk.yummy.tv.feature.settings.resources.settings_version_label
 class SettingsMobileCategoryScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<SettingsState.Event>()
+
+    private fun string(res: StringResource, vararg args: Any): String =
+        runBlocking { getString(res, *args) }
 
     private fun string(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
@@ -80,7 +94,7 @@ class SettingsMobileCategoryScreenTest {
     fun playbackAutoSkipToggleSendsEvent() {
         setScreen(SettingsCategory.PLAYBACK)
 
-        composeRule.onNodeWithText(string(R.string.settings_auto_skip_label)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.settings_auto_skip_label)).performScrollTo().performClick()
 
         assertTrue(SettingsState.Event.AutoSkipOpeningsEndingsToggled in events)
     }
@@ -89,7 +103,7 @@ class SettingsMobileCategoryScreenTest {
     fun playbackAutoPlayToggleSendsEvent() {
         setScreen(SettingsCategory.PLAYBACK)
 
-        composeRule.onNodeWithText(string(R.string.settings_auto_play_next_episode_label)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.settings_auto_play_next_episode_label)).performScrollTo().performClick()
 
         assertTrue(SettingsState.Event.AutoPlayNextEpisodeToggled in events)
     }
@@ -98,8 +112,8 @@ class SettingsMobileCategoryScreenTest {
     fun appearanceNavigationStylePickerSendsEvent() {
         setScreen(SettingsCategory.APPEARANCE)
 
-        composeRule.onNodeWithText(string(R.string.settings_mobile_navigation_bar_title)).performScrollTo().performClick()
-        composeRule.onNodeWithText(string(R.string.settings_mobile_navigation_bar_floating)).performClick()
+        composeRule.onNodeWithText(string(Res.string.settings_mobile_navigation_bar_title)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.settings_mobile_navigation_bar_floating)).performClick()
 
         assertTrue(SettingsState.Event.MobileNavigationBarStyleSelected(MobileNavigationBarStyle.FLOATING) in events)
     }
@@ -116,7 +130,7 @@ class SettingsMobileCategoryScreenTest {
     @Test
     fun aboutOffersManualUpdateCheck() {
         setScreen(SettingsCategory.ABOUT)
-        composeRule.onNodeWithText(string(R.string.settings_version_label)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.settings_version_label)).assertIsDisplayed()
         composeRule.onNodeWithTag("settings_check_update").performScrollTo().performClick()
         assertTrue(SettingsState.Event.CheckUpdate in events)
     }
@@ -131,7 +145,7 @@ class SettingsMobileCategoryScreenTest {
     fun releaseNotesClickRequestsReleaseNotes() {
         setScreen(SettingsCategory.ABOUT)
 
-        composeRule.onNodeWithText(string(R.string.settings_release_notes_label)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.settings_release_notes_label)).performScrollTo().performClick()
         composeRule.waitForIdle()
 
         assertTrue(SettingsState.Event.ReleaseNotesRequested in events)
@@ -145,7 +159,7 @@ class SettingsMobileCategoryScreenTest {
         )
         setScreen(SettingsCategory.ABOUT, SettingsState.State(releaseNotes = notes))
 
-        composeRule.onNodeWithText(string(R.string.settings_release_notes_label)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.settings_release_notes_label)).performScrollTo().performClick()
         composeRule.waitForIdle()
         assertTrue(SettingsState.Event.MoreReleaseNotesRequested !in events)
         composeRule.onNodeWithTag("release_notes_more").performScrollTo().performClick()
@@ -156,15 +170,15 @@ class SettingsMobileCategoryScreenTest {
     fun shareLogsRowIsHiddenUntilRecordingEnabled() {
         setScreen(SettingsCategory.ABOUT, SettingsState.State(appLogRecordingEnabled = false))
 
-        composeRule.onNodeWithText(string(R.string.settings_release_notes_label)).performScrollTo()
-        composeRule.onNodeWithText(string(R.string.settings_logs_label)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.settings_release_notes_label)).performScrollTo()
+        composeRule.onNodeWithText(string(Res.string.settings_logs_label)).assertDoesNotExist()
     }
 
     @Test
     fun shareLogsRowSendsShareLogsClicked() {
         setScreen(SettingsCategory.ABOUT, SettingsState.State(appLogRecordingEnabled = true))
 
-        composeRule.onNodeWithText(string(R.string.settings_logs_label)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.settings_logs_label)).performScrollTo().performClick()
 
         assertEquals(listOf<SettingsState.Event>(SettingsState.Event.ShareLogsClicked), events)
     }
@@ -173,7 +187,7 @@ class SettingsMobileCategoryScreenTest {
     fun analyticsIdRowIsShownOnlyWhenIdIsKnown() {
         setScreen(SettingsCategory.ABOUT, SettingsState.State(analyticsDeviceId = "123 456 789"))
 
-        composeRule.onNodeWithText(string(R.string.settings_analytics_id_label)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.settings_analytics_id_label)).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("123 456 789").assertIsDisplayed()
     }
 }

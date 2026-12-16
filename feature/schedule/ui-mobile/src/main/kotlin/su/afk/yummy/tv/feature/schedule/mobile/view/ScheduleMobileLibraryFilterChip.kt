@@ -18,13 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.schedule.presentation.R
-
+import su.afk.yummy.tv.feature.schedule.resources.Res
+import su.afk.yummy.tv.feature.schedule.resources.schedule_filter_in_library
 /**
  * Компактный переключатель фильтра «В библиотеке» в шапке мобильного расписания.
  *
@@ -67,7 +67,7 @@ internal fun ScheduleMobileLibraryFilterChip(
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = stringResource(R.string.schedule_filter_in_library),
+            text = stringResource(Res.string.schedule_filter_in_library),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             color = contentColor,

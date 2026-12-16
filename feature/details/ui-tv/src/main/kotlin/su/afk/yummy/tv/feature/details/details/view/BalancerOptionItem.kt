@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_unsupported
 @Composable
 internal fun BalancerOptionItem(
     label: String,
@@ -68,7 +68,7 @@ internal fun BalancerOptionItem(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
             )
             Text(
-                text = stringResource(R.string.details_unsupported),
+                text = stringResource(Res.string.details_unsupported),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
             )

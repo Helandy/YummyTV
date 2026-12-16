@@ -29,7 +29,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -39,8 +39,8 @@ import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
-import su.afk.yummy.tv.feature.home.presentation.R
-
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.continue_watching
 @Composable
 internal fun ContinueWatchingSection(
     items: List<HomeContinueWatchingItem>,
@@ -135,7 +135,7 @@ internal fun ContinueWatchingSection(
 
     Column {
         HomeSectionHeader(
-            title = stringResource(R.string.continue_watching),
+            title = stringResource(Res.string.continue_watching),
             active = rowHasFocus.value,
         )
         Spacer(modifier = Modifier.height(10.dp))

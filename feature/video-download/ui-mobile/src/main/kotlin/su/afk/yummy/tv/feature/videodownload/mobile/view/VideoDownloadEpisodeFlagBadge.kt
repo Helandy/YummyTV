@@ -8,11 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.anime.EpisodeFlags
-import su.afk.yummy.tv.feature.videodownload.presentation.R
-
+import su.afk.yummy.tv.feature.videodownload.resources.Res
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_episode_flag_filler
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_episode_flag_recap
 private val FillerColor = Color(0xFFFFC107)
 private val RecapColor = Color(0xFF90CAF9)
 
@@ -20,8 +21,8 @@ private val RecapColor = Color(0xFF90CAF9)
 @Composable
 internal fun VideoDownloadEpisodeFlagBadge(flags: EpisodeFlags, modifier: Modifier = Modifier) {
     val (label, color) = when {
-        flags.filler -> stringResource(R.string.video_download_episode_flag_filler) to FillerColor
-        flags.recap -> stringResource(R.string.video_download_episode_flag_recap) to RecapColor
+        flags.filler -> stringResource(Res.string.video_download_episode_flag_filler) to FillerColor
+        flags.recap -> stringResource(Res.string.video_download_episode_flag_recap) to RecapColor
         else -> return
     }
     Text(

@@ -20,7 +20,7 @@ internal fun ScheduleMobileDateChips(
 ) {
     if (groups.isEmpty()) return
     val selectedIndex = groups
-        .indexOfFirst { it.date.toEpochDay() == selectedEpochDay }
+        .indexOfFirst { it.epochDay == selectedEpochDay }
         .coerceAtLeast(0)
 
     MobileScrollablePillTabs(
@@ -32,10 +32,10 @@ internal fun ScheduleMobileDateChips(
         horizontalSpacing = 10.dp,
         horizontalPadding = 16.dp,
         verticalPadding = DATE_CHIPS_VERTICAL_PADDING,
-        key = { index -> groups[index].date.toEpochDay() },
+        key = { index -> groups[index].epochDay },
     ) { index, selected, selectionFraction ->
         val group = groups[index]
-        val epochDay = group.date.toEpochDay()
+        val epochDay = group.epochDay
         ScheduleMobileDateChip(
             group = group,
             selected = selected,

@@ -14,14 +14,19 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.color
 import su.afk.yummy.tv.core.designsystem.components.icon
 import su.afk.yummy.tv.core.model.settings.DetailsSectionConfig
 import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
 import su.afk.yummy.tv.feature.settings.common.utils.label
-import su.afk.yummy.tv.feature.settings.presentation.R
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_tv_note
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hidden
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_shown
+import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_reset
+import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_reset_hint
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 
 @Composable
@@ -37,8 +42,8 @@ internal fun DetailsSectionsPanel(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         DetailsButtonOrderResetRow(
             onReset = onReset,
-            label = stringResource(R.string.settings_home_blocks_reset),
-            hint = stringResource(R.string.settings_home_blocks_reset_hint),
+            label = stringResource(Res.string.settings_home_blocks_reset),
+            hint = stringResource(Res.string.settings_home_blocks_reset_hint),
             modifier = Modifier
                 .then(
                     if (contentFocusRequester != null) {
@@ -50,7 +55,7 @@ internal fun DetailsSectionsPanel(
                 .restoreCategoryFocusOnLeft(upFocusRequester),
         )
         Text(
-            text = stringResource(R.string.settings_details_sections_tv_note),
+            text = stringResource(Res.string.settings_details_sections_tv_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -75,9 +80,9 @@ internal fun DetailsSectionsPanel(
                             icon = if (section.enabled) Icons.Filled.Check else Icons.Filled.Close,
                             contentDescription = stringResource(
                                 if (section.enabled) {
-                                    R.string.settings_home_block_shown
+                                    Res.string.settings_home_block_shown
                                 } else {
-                                    R.string.settings_home_block_hidden
+                                    Res.string.settings_home_block_hidden
                                 },
                             ),
                             enabled = true,

@@ -10,13 +10,15 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.domain.account.model.ratingsByValue
 import su.afk.yummy.tv.domain.account.model.topGenres
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_stats_genres
+import su.afk.yummy.tv.feature.account.resources.account_stats_ratings
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
 import su.afk.yummy.tv.feature.account.common.utils.label
 
@@ -44,7 +46,7 @@ internal fun AccountMobileStatsContent(
     val showSecondaryStats = profileSummary == null
     if (showSecondaryStats && stats?.genres?.isNotEmpty() == true) {
         AccountMobileStatSection(
-            title = stringResource(R.string.account_stats_genres),
+            title = stringResource(Res.string.account_stats_genres),
             icon = Icons.Filled.Category,
         ) {
             val topGenres = stats.topGenres
@@ -60,7 +62,7 @@ internal fun AccountMobileStatsContent(
     }
     if (showSecondaryStats && stats?.ratings?.isNotEmpty() == true) {
         AccountMobileStatSection(
-            title = stringResource(R.string.account_stats_ratings),
+            title = stringResource(Res.string.account_stats_ratings),
             icon = Icons.Filled.Star,
         ) {
             val ratingsByValue = stats.ratingsByValue

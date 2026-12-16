@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.UserRatingLabeledChip
@@ -25,8 +25,13 @@ import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.feature.details.details.model.DetailsRatingOverview
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_full_rating_votes
+import su.afk.yummy.tv.feature.details.resources.details_mobile_list_stats
+import su.afk.yummy.tv.feature.details.resources.details_mobile_rate_action
+import su.afk.yummy.tv.feature.details.resources.details_mobile_rating_not_set
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_your_rating
 @Composable
 internal fun DetailsRatingOverviewCard(
     overview: DetailsRatingOverview,
@@ -39,13 +44,13 @@ internal fun DetailsRatingOverviewCard(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         MobileSectionHeader(
-            title = stringResource(R.string.details_rating_button),
-            trailingActionLabel = if (userRating == null) stringResource(R.string.details_mobile_rate_action) else null,
+            title = stringResource(Res.string.details_rating_button),
+            trailingActionLabel = if (userRating == null) stringResource(Res.string.details_mobile_rate_action) else null,
             onTrailingActionClick = onClick,
             trailingContent = userRating?.let { rating -> {
                 UserRatingLabeledChip(
                     rating = rating,
-                    label = stringResource(R.string.details_your_rating, "").trim(),
+                    label = stringResource(Res.string.details_your_rating, "").trim(),
                     onClick = onClick,
                 )
             } },
@@ -74,7 +79,7 @@ internal fun DetailsRatingOverviewCard(
                     )
                 } else {
                     Text(
-                        text = stringResource(R.string.details_mobile_rating_not_set),
+                        text = stringResource(Res.string.details_mobile_rating_not_set),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -84,7 +89,7 @@ internal fun DetailsRatingOverviewCard(
         }
         if (overview.listCounts.isNotEmpty()) {
             MobileSectionHeader(
-                title = stringResource(R.string.details_mobile_list_stats),
+                title = stringResource(Res.string.details_mobile_list_stats),
                 modifier = Modifier.padding(top = 6.dp),
             )
             DetailsListStats(listCounts = overview.listCounts)
@@ -119,7 +124,7 @@ private fun DetailsRatingAverage(
             )
         }
         Text(
-            text = stringResource(R.string.details_full_rating_votes, votes.toGroupedCount()),
+            text = stringResource(Res.string.details_full_rating_votes, votes.toGroupedCount()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

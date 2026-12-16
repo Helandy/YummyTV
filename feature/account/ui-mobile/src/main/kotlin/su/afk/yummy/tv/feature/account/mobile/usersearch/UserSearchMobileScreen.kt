@@ -31,7 +31,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -46,7 +47,12 @@ import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.account.mobile.usersearch.view.UserSearchCard
-import su.afk.yummy.tv.feature.account.presentation.R
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_user_search
+import su.afk.yummy.tv.feature.account.resources.user_search_empty
+import su.afk.yummy.tv.feature.account.resources.user_search_error
+import su.afk.yummy.tv.feature.account.resources.user_search_hint
+import su.afk.yummy.tv.feature.account.resources.user_search_initial
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.feature.account.common.utils.isEmpty
@@ -77,7 +83,7 @@ fun UserSearchMobileScreen(
         contentModifier = Modifier.navigationBarsPadding(),
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.account_user_search),
+                title = stringResource(Res.string.account_user_search),
                 onBack = { onEvent(UserSearchState.Event.BackSelected) },
             )
         },
@@ -99,7 +105,7 @@ fun UserSearchMobileScreen(
                         .fillMaxWidth()
                         .focusRequester(focusRequester),
                     singleLine = true,
-                    label = { Text(stringResource(R.string.user_search_hint)) },
+                    label = { Text(stringResource(Res.string.user_search_hint)) },
                     leadingIcon = { Icon(Icons.Default.PersonSearch, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(
@@ -115,7 +121,7 @@ fun UserSearchMobileScreen(
             when {
                 !state.isSearchActive -> item(key = "initial") {
                     MobileMessage(
-                        title = stringResource(R.string.user_search_initial),
+                        title = stringResource(Res.string.user_search_initial),
                         icon = Icons.Default.PersonSearch,
                         fillMaxSize = false,
                     )
@@ -134,9 +140,9 @@ fun UserSearchMobileScreen(
 
                 results.loadState.refresh is LoadState.Error -> item(key = "error") {
                     MobileMessage(
-                        title = stringResource(R.string.user_search_error),
+                        title = stringResource(Res.string.user_search_error),
                         icon = Icons.Default.PersonSearch,
-                        actionLabel = stringResource(CoreR.string.common_retry),
+                        actionLabel = androidStringResource(CoreR.string.common_retry),
                         onAction = { results.retry() },
                         fillMaxSize = false,
                     )
@@ -144,7 +150,7 @@ fun UserSearchMobileScreen(
 
                 results.itemCount == 0 -> item(key = "empty") {
                     MobileMessage(
-                        title = stringResource(R.string.user_search_empty),
+                        title = stringResource(Res.string.user_search_empty),
                         icon = Icons.Default.PersonSearch,
                         fillMaxSize = false,
                     )
@@ -177,9 +183,9 @@ fun UserSearchMobileScreen(
             if (results.loadState.append is LoadState.Error) {
                 item(key = "append_error") {
                     MobileMessage(
-                        title = stringResource(R.string.user_search_error),
+                        title = stringResource(Res.string.user_search_error),
                         icon = Icons.Default.PersonSearch,
-                        actionLabel = stringResource(CoreR.string.common_retry),
+                        actionLabel = androidStringResource(CoreR.string.common_retry),
                         onAction = { results.retry() },
                         fillMaxSize = false,
                     )

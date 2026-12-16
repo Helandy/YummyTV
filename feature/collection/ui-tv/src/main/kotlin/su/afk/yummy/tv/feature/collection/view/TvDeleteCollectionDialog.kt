@@ -10,11 +10,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.feature.collection.presentation.R
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_delete_dialog_message
+import su.afk.yummy.tv.feature.collection.resources.collection_delete_dialog_title
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
@@ -30,21 +33,21 @@ internal fun TvDeleteCollectionDialog(
 
     TvAlertDialog(
         onDismissRequest = { if (!isDeleting) onDismiss() },
-        title = { Text(stringResource(R.string.collection_delete_dialog_title)) },
-        text = { Text(stringResource(R.string.collection_delete_dialog_message)) },
+        title = { Text(stringResource(Res.string.collection_delete_dialog_title)) },
+        text = { Text(stringResource(Res.string.collection_delete_dialog_message)) },
         buttons = {
             TvDialogButton(
                 onClick = onDismiss,
                 enabled = !isDeleting,
                 modifier = Modifier.focusRequester(cancelFocusRequester),
             ) {
-                Text(stringResource(CoreR.string.common_cancel))
+                Text(androidStringResource(CoreR.string.common_cancel))
             }
             TvDialogButton(onClick = onConfirm, enabled = !isDeleting, destructive = true) {
                 if (isDeleting) {
                     YummyLoadingIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text(stringResource(CoreR.string.common_delete))
+                    Text(androidStringResource(CoreR.string.common_delete))
                 }
             }
         },

@@ -9,7 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +27,8 @@ import su.afk.yummy.tv.feature.details.mobile.similar.utils.toSimilarSourcePage
 import su.afk.yummy.tv.feature.details.mobile.similar.view.MobileSimilarRecommendationVisibilityButton
 import su.afk.yummy.tv.feature.details.mobile.similar.view.SimilarRecommendationsGrid
 import su.afk.yummy.tv.feature.details.mobile.similar.view.SimilarSourceTabs
-import su.afk.yummy.tv.feature.details.presentation.R
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_similar
 import su.afk.yummy.tv.feature.details.similar.SimilarState
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
@@ -67,7 +68,7 @@ fun SimilarMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(R.string.details_similar),
+                title = stringResource(Res.string.details_similar),
                 onBack = { onEvent(SimilarState.Event.BackSelected) },
             )
         },

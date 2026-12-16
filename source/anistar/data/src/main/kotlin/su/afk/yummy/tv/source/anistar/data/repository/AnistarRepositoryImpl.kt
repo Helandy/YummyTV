@@ -8,11 +8,8 @@ import su.afk.yummy.tv.source.anistar.domain.model.AnistarStreams
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarTarget
 import su.afk.yummy.tv.source.anistar.domain.repository.AnistarRepository
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class AnistarRepositoryImpl @Inject constructor(
+internal class AnistarRepositoryImpl(
     private val api: AnistarApi,
 ) : AnistarRepository {
 

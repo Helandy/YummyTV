@@ -4,15 +4,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
-import su.afk.yummy.tv.core.network.di.UnauthenticatedJsonClient
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
 import su.afk.yummy.tv.source.anistar.data.dto.AnistarMirrorResponseDto
 import java.io.IOException
-import javax.inject.Inject
 
 /** Зеркало AniStar из статического S3/CDN-зеркала (`availability/mirrors.json`) и плеер-страница AniStar (потоки серии). */
-internal class AnistarApi @Inject constructor(
-    @param:UnauthenticatedJsonClient private val client: HttpClient,
+internal class AnistarApi(
+    private val client: HttpClient,
     private val staticMirrorAvailabilitySources: Set<@JvmSuppressWildcards StaticMirrorAvailabilitySource> = emptySet(),
 ) {
     suspend fun getMirror(): AnistarMirrorResponseDto {

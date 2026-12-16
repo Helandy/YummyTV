@@ -9,9 +9,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource as androidStringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
@@ -25,7 +26,10 @@ import su.afk.yummy.tv.feature.community.mobile.view.CommunityNewsSection
 import su.afk.yummy.tv.feature.community.mobile.view.CommunitySectionGrid
 import su.afk.yummy.tv.feature.community.mobile.view.CommunityVideosSection
 import su.afk.yummy.tv.feature.community.model.CommunitySection
-import su.afk.yummy.tv.feature.community.presentation.R
+import su.afk.yummy.tv.feature.community.resources.Res
+import su.afk.yummy.tv.feature.community.resources.community_all
+import su.afk.yummy.tv.feature.community.resources.community_section_news
+import su.afk.yummy.tv.feature.community.resources.community_videos_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,8 +67,8 @@ fun CommunityMobileScreen(
                 if (state.news.isNotEmpty()) {
                     item(key = "news") {
                         CommunityNewsSection(
-                            title = stringResource(R.string.community_section_news),
-                            allLabel = stringResource(R.string.community_all),
+                            title = stringResource(Res.string.community_section_news),
+                            allLabel = stringResource(Res.string.community_all),
                             news = state.news,
                             onNewsSelected = { onEvent(CommunityState.Event.NewsSelected(it.id)) },
                             onAllSelected = { onEvent(CommunityState.Event.AllNewsSelected) },
@@ -77,7 +81,7 @@ fun CommunityMobileScreen(
                     item(key = "news_error") {
                         MobileMessage(
                             title = message.asString(),
-                            actionLabel = stringResource(CoreR.string.common_retry),
+                            actionLabel = androidStringResource(CoreR.string.common_retry),
                             onAction = { onEvent(CommunityState.Event.NewsRetrySelected) },
                             fillMaxSize = false,
                         )
@@ -87,8 +91,8 @@ fun CommunityMobileScreen(
                 if (state.videos.isNotEmpty()) {
                     item(key = "videos") {
                         CommunityVideosSection(
-                            title = stringResource(R.string.community_videos_title),
-                            allLabel = stringResource(R.string.community_all),
+                            title = stringResource(Res.string.community_videos_title),
+                            allLabel = stringResource(Res.string.community_all),
                             videos = state.videos,
                             onVideoSelected = { onEvent(CommunityState.Event.VideoSelected(it.id)) },
                             onAllSelected = { onEvent(CommunityState.Event.AllVideosSelected) },
@@ -101,7 +105,7 @@ fun CommunityMobileScreen(
                     item(key = "videos_error") {
                         MobileMessage(
                             title = message.asString(),
-                            actionLabel = stringResource(CoreR.string.common_retry),
+                            actionLabel = androidStringResource(CoreR.string.common_retry),
                             onAction = { onEvent(CommunityState.Event.VideosRetrySelected) },
                             fillMaxSize = false,
                         )

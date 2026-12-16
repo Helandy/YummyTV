@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.details.mobile.episodes.view
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.SourceStarButton
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
@@ -12,8 +12,8 @@ import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.mobile.details.model.MobilePickerItem
 import su.afk.yummy.tv.feature.details.mobile.details.view.MobilePickerBottomSheet
 import su.afk.yummy.tv.feature.details.mobile.details.view.MobilePickerItems
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_number
 @Composable
 internal fun EpisodeDubbingDialog(
     selection: EpisodesState.EpisodeDubbingSelection,
@@ -22,7 +22,7 @@ internal fun EpisodeDubbingDialog(
     onDismiss: () -> Unit,
 ) {
     MobilePickerBottomSheet(
-        title = stringResource(R.string.details_episode_number, selection.episode),
+        title = stringResource(Res.string.details_episode_number, selection.episode),
         onDismiss = onDismiss,
     ) {
         MobilePickerItems(

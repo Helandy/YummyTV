@@ -2,16 +2,14 @@ package su.afk.yummy.tv.source.torrent.data.source
 
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentResult
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentSelection
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Передаёт выбор пользователя от `confirmOpen` (деталка) к `resolve` (плеер): выбор делается до перехода,
  * а ссылку на поток плеер запрашивает отдельно. Хранится недолго, чтобы повторный вход и смена серии
  * не заставляли выбирать раздачу заново, а устаревший выбор не попадал в чужую серию.
  */
-@Singleton
-internal class TorrentSelectionHolder @Inject constructor() {
+
+internal class TorrentSelectionHolder() {
 
     private data class Entry(
         val url: String,

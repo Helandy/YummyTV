@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -11,6 +10,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     api(project(":core:preferences"))
 
     implementation(project(":core:analytics"))
@@ -31,6 +31,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    api(libs.kotlinx.collections.immutable)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.bundles.unit.test)

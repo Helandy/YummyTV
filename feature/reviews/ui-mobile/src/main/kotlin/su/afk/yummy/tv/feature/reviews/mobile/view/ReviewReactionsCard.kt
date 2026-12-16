@@ -2,13 +2,13 @@ package su.afk.yummy.tv.feature.reviews.mobile.view
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionSelection
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionsCard
 import su.afk.yummy.tv.domain.reviews.model.ReviewReactions
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
-import su.afk.yummy.tv.feature.reviews.presentation.R
-
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.review_reactions_title
 @Composable
 internal fun ReviewReactionsCard(
     reactions: ReviewReactions,
@@ -16,7 +16,7 @@ internal fun ReviewReactionsCard(
     modifier: Modifier = Modifier,
 ) {
     MobileReactionsCard(
-        title = stringResource(R.string.review_reactions_title),
+        title = stringResource(Res.string.review_reactions_title),
         likes = reactions.likes,
         dislikes = reactions.dislikes,
         selection = when (reactions.vote) {

@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.feature.bloggers.mobile.navigator
 
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -15,14 +15,13 @@ import su.afk.yummy.tv.feature.bloggers.navigator.BloggerDetailsDestination
 import su.afk.yummy.tv.feature.bloggers.navigator.BloggerVideoDetailsDestination
 import su.afk.yummy.tv.feature.bloggers.navigator.BloggerVideosDestination
 import su.afk.yummy.tv.feature.bloggers.video.BloggerVideoDetailsViewModel
-import javax.inject.Inject
 
-class BloggerVideosNavRegistrar @Inject constructor() : IMobileBloggerVideosEntry {
+class BloggerVideosNavRegistrar() : IMobileBloggerVideosEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<BloggerVideosDestination> { destination ->
                 val vm =
-                    hiltViewModel<BloggerVideosListViewModel, BloggerVideosListViewModel.Factory>(
+                    appViewModel<BloggerVideosListViewModel, BloggerVideosListViewModel.Factory>(
                         key = "blogger-videos-${destination.animeId}"
                     ) { it.create(destination.animeId) }
                 ScreenNavigator(vm) { state, effect, event ->
@@ -34,7 +33,7 @@ class BloggerVideosNavRegistrar @Inject constructor() : IMobileBloggerVideosEntr
                 }
             }
             entry<BloggerDetailsDestination> { destination ->
-                val vm = hiltViewModel<BloggerDetailsViewModel, BloggerDetailsViewModel.Factory>(
+                val vm = appViewModel<BloggerDetailsViewModel, BloggerDetailsViewModel.Factory>(
                     key = "blogger-${destination.bloggerId}"
                 ) { it.create(destination.bloggerId) }
                 ScreenNavigator(vm) { state, effect, events ->
@@ -47,7 +46,7 @@ class BloggerVideosNavRegistrar @Inject constructor() : IMobileBloggerVideosEntr
             }
             entry<BloggerVideoDetailsDestination> { destination ->
                 val vm =
-                    hiltViewModel<BloggerVideoDetailsViewModel, BloggerVideoDetailsViewModel.Factory>(
+                    appViewModel<BloggerVideoDetailsViewModel, BloggerVideoDetailsViewModel.Factory>(
                         key = "blogger-video-${destination.videoId}"
                     ) { it.create(destination.videoId) }
                 ScreenNavigator(vm) { state, effect, events ->

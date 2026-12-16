@@ -15,11 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_content_description
 /** Крестик удаления в углу карточки библиотеки ТВ — как на мобилке, но с фокусом для DPAD. */
 @Composable
 internal fun LibraryTvDeleteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -40,7 +40,7 @@ internal fun LibraryTvDeleteButton(onClick: () -> Unit, modifier: Modifier = Mod
     ) {
         Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = stringResource(R.string.library_mobile_remove_content_description),
+            contentDescription = stringResource(Res.string.library_mobile_remove_content_description),
             tint = if (focused) error else error.copy(alpha = 0.72f),
             modifier = Modifier.size(18.dp),
         )

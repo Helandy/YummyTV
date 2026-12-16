@@ -12,10 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.library.presentation.R
-
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_content_description
 @Composable
 internal fun LibraryMobileDeleteButton(onClick: () -> Unit) {
     Box(
@@ -27,7 +27,7 @@ internal fun LibraryMobileDeleteButton(onClick: () -> Unit) {
         IconButton(onClick = onClick, modifier = Modifier.size(34.dp)) {
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.library_mobile_remove_content_description),
+                contentDescription = stringResource(Res.string.library_mobile_remove_content_description),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(18.dp),
             )

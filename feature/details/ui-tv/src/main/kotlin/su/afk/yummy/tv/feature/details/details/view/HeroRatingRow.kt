@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
@@ -15,20 +15,22 @@ import kotlin.math.roundToInt
 import su.afk.yummy.tv.core.model.anime.AnimeRating
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.feature.details.details.model.ExternalRatingLabel
-import su.afk.yummy.tv.feature.details.presentation.R
-
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_kinopoisk_rating
+import su.afk.yummy.tv.feature.details.resources.details_mal_rating
+import su.afk.yummy.tv.feature.details.resources.details_shikimori_rating_short
 @Composable
 internal fun HeroRatingRow(rating: AnimeRating) {
     val yaniRating = rating.average
     val ratings = buildList {
         rating.kinopoisk?.let {
-            add(ExternalRatingLabel(stringResource(R.string.details_kinopoisk_rating, it.formatRating()), it))
+            add(ExternalRatingLabel(stringResource(Res.string.details_kinopoisk_rating, it.formatRating()), it))
         }
         rating.shikimori?.let {
-            add(ExternalRatingLabel(stringResource(R.string.details_shikimori_rating_short, it.formatRating()), it))
+            add(ExternalRatingLabel(stringResource(Res.string.details_shikimori_rating_short, it.formatRating()), it))
         }
         rating.myAnimeList?.let {
-            add(ExternalRatingLabel(stringResource(R.string.details_mal_rating, it.formatRating()), it))
+            add(ExternalRatingLabel(stringResource(Res.string.details_mal_rating, it.formatRating()), it))
         }
     }
     if (yaniRating == null && ratings.isEmpty()) return

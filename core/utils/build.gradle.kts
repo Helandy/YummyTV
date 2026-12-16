@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -8,9 +7,11 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     api(project(":core:common"))
+    api(project(":core:paging"))
     implementation(project(":core:analytics"))
-    implementation(project(":core:model"))
+    api(project(":core:model"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.paging.runtime)
