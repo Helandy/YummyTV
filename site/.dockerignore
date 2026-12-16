@@ -1,0 +1,5 @@
+# Keep local credentials out of the Docker build context.
+docker/.env
+docker/*.pem
+docker/*.key
+release.json
