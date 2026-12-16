@@ -8,11 +8,18 @@ import androidx.core.net.toUri
 import androidx.tvprovider.media.tv.Channel
 import androidx.tvprovider.media.tv.TvContractCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import su.afk.yummy.tv.core.tv.api.TvChannelContent
+import su.afk.yummy.tv.core.tv.artwork.TvArtworkStore
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,14 +29,17 @@ private const val KEY_CHANNEL_ID = "preview_channel_id"
 // TvContractCompat.ProgramColumns constants are @RestrictTo — use raw column names instead.
 private const val PROGRAM_COLUMN_TITLE = "title"
 private const val PROGRAM_COLUMN_POSTER_ART_URI = "poster_art_uri"
+private const val PROGRAM_COLUMN_WEIGHT = "weight"
 
 private const val MAX_PROGRAMS = 20
 
 @Singleton
-internal class PreviewChannelManager @Inject constructor(
+class PreviewChannelManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
+    private val artworkStore: TvArtworkStore,
 ) {
     private val resolver = context.contentResolver
+    private val syncMutex = Mutex()
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private val _browsableRequest = MutableSharedFlow<Long>(replay = 1)
@@ -38,9 +48,9 @@ internal class PreviewChannelManager @Inject constructor(
     private val _isBrowsable = MutableStateFlow(false)
     val isBrowsable: StateFlow<Boolean> = _isBrowsable
 
-    fun checkBrowsable() {
+    fun checkBrowsable(): Boolean {
         val channelId = prefs.getLong(KEY_CHANNEL_ID, -1L)
-        _isBrowsable.value = channelId != -1L && isChannelBrowsable(channelId)
+        return (channelId != -1L && isChannelBrowsable(channelId)).also { _isBrowsable.value = it }
     }
 
     fun requestBrowsable() {
@@ -48,38 +58,90 @@ internal class PreviewChannelManager @Inject constructor(
         _browsableRequest.tryEmit(channelId)
     }
 
-    fun syncNewContent(items: List<TvChannelContent>) {
-        if (items.isEmpty()) return
-        val channelId = getOrCreateChannel() ?: return
-
-        runCatching {
-            resolver.delete(
-                TvContractCompat.buildPreviewProgramsUriForChannel(channelId),
-                null, null,
-            )
+    /** Serialize refreshes, keep blocking provider and image work off Default, and honour cancellation. */
+    suspend fun syncNewContent(items: List<TvChannelContent>) = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            if (items.isEmpty()) return@withLock
+            // Do not create a channel or download artwork until the user adds it to the launcher.
+            val channelId = prefs.getLong(KEY_CHANNEL_ID, -1L)
+            if (channelId == -1L || !isChannelBrowsable(channelId)) return@withLock
+            val channelUri = TvContractCompat.buildPreviewProgramsUriForChannel(channelId)
+            // If reading fails, leave existing cards and their images intact.
+            val existing = runCatching {
+                resolver.query(
+                    channelUri,
+                    arrayOf("_id", TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID, PROGRAM_COLUMN_POSTER_ART_URI),
+                    null, null, null,
+                )?.use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add(ExistingProgram(cursor.getLong(0), cursor.getString(1), cursor.getString(2)))
+                        }
+                    }
+                }
+            }.getOrNull() ?: return@withLock
+            // Track every row, including duplicate IDs: a file remains protected while any row uses it.
+            val activeArtwork = ActivePreviewArtwork(existing.associate { it.rowId to artworkStore.localName(it.posterUri) })
+            val wanted = items.distinctBy { it.animeId }.take(MAX_PROGRAMS)
+            val previousById = existing.associateBy { it.internalId }
+            val keptRowIds = mutableSetOf<Long>()
+            var allWritten = true
+            wanted.forEachIndexed { index, item ->
+                currentCoroutineContext().ensureActive()
+                val old = previousById[item.animeId.toString()]
+                val prepared = artworkStore.prepare(item.posterUrl, activeArtwork.protectedNames())
+                currentCoroutineContext().ensureActive()
+                val art = prepared ?: old?.posterUri?.takeIf(artworkStore::isUsable)
+                // Keep the old cards on a transient error or when all cache space is protected.
+                // A raw AVIF URL here would silently recreate the broken launcher poster.
+                if (art == null && !item.posterUrl.isNullOrBlank()) {
+                    allWritten = false
+                    return@forEachIndexed
+                }
+                val values = programValues(channelId, item, art, MAX_PROGRAMS - index)
+                val written = runCatching {
+                    if (old != null) {
+                        // TvProvider disallows changing a program’s channel after insertion.
+                        values.remove(TvContractCompat.PreviewPrograms.COLUMN_CHANNEL_ID)
+                        resolver.update(ContentUris.withAppendedId(TvContractCompat.PreviewPrograms.CONTENT_URI, old.rowId), values, null, null) > 0
+                    } else {
+                        resolver.insert(TvContractCompat.PreviewPrograms.CONTENT_URI, values) != null
+                    }
+                }.getOrDefault(false)
+                if (written) {
+                    if (old != null) {
+                        keptRowIds.add(old.rowId)
+                        activeArtwork.replace(old.rowId, artworkStore.localName(art))
+                    } else {
+                        activeArtwork.addInserted(artworkStore.localName(art))
+                    }
+                } else {
+                    allWritten = false
+                }
+            }
+            // Delete obsolete and duplicate rows only after the entire update succeeded.
+            obsoletePreviewRows(existing.map { it.rowId }, keptRowIds, allWritten).forEach { rowId ->
+                currentCoroutineContext().ensureActive()
+                runCatching {
+                    resolver.delete(ContentUris.withAppendedId(TvContractCompat.PreviewPrograms.CONTENT_URI, rowId), null, null)
+                }
+            }
         }
-
-        items.take(MAX_PROGRAMS).forEach { item -> insertProgram(channelId, item) }
     }
 
-    private fun insertProgram(channelId: Long, item: TvChannelContent) {
-        val animeId = item.animeId
-        val posterUrl = item.posterUrl
-        val values = ContentValues().apply {
+    private fun programValues(channelId: Long, item: TvChannelContent, posterUrl: String?, weight: Int): ContentValues =
+        ContentValues().apply {
             put(TvContractCompat.PreviewPrograms.COLUMN_CHANNEL_ID, channelId)
-            put(
-                TvContractCompat.PreviewPrograms.COLUMN_TYPE,
-                TvContractCompat.PreviewPrograms.TYPE_TV_SERIES
-            )
+            put(TvContractCompat.PreviewPrograms.COLUMN_TYPE, TvContractCompat.PreviewPrograms.TYPE_TV_SERIES)
             put(PROGRAM_COLUMN_TITLE, item.title)
-            put(TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID, animeId.toString())
+            put(PROGRAM_COLUMN_WEIGHT, weight)
+            put(TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID, item.animeId.toString())
             if (!posterUrl.isNullOrBlank()) put(PROGRAM_COLUMN_POSTER_ART_URI, posterUrl)
-            put(TvContractCompat.PreviewPrograms.COLUMN_INTENT_URI, "yummytv://details/$animeId")
+            else putNull(PROGRAM_COLUMN_POSTER_ART_URI)
+            put(TvContractCompat.PreviewPrograms.COLUMN_INTENT_URI, "yummytv://details/${item.animeId}")
         }
-        runCatching {
-            resolver.insert(TvContractCompat.PreviewPrograms.CONTENT_URI, values)
-        }
-    }
+
+    private data class ExistingProgram(val rowId: Long, val internalId: String?, val posterUri: String?)
 
     private fun getOrCreateChannel(): Long? {
         val saved = prefs.getLong(KEY_CHANNEL_ID, -1L)

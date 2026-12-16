@@ -3,6 +3,7 @@ package su.afk.yummy.tv.core.tv
 import android.content.Context
 import android.content.res.Configuration
 import androidx.activity.result.ActivityResultCaller
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,7 +26,7 @@ import javax.inject.Singleton
 @Singleton
 internal class DeviceAwareTvIntegration @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val real: TvIntegration,
+    private val real: Lazy<TvIntegration>,
 ) : ITvIntegration {
 
     private val emptyBrowsableRequests = MutableSharedFlow<Long>()
@@ -39,27 +40,27 @@ internal class DeviceAwareTvIntegration @Inject constructor(
         get() = isTelevision
 
     override val browsableChannelRequest: SharedFlow<Long>
-        get() = if (isTelevision) real.browsableChannelRequest else emptyBrowsableRequests
+        get() = if (isTelevision) real.get().browsableChannelRequest else emptyBrowsableRequests
 
     override val previewChannelBrowsable: StateFlow<Boolean>
-        get() = if (isTelevision) real.previewChannelBrowsable else notBrowsable
+        get() = if (isTelevision) real.get().previewChannelBrowsable else notBrowsable
 
     override fun start() {
-        if (isTelevision) real.start()
+        if (isTelevision) real.get().start()
     }
 
     override fun requestPreviewChannelBrowsable() {
-        if (isTelevision) real.requestPreviewChannelBrowsable()
+        if (isTelevision) real.get().requestPreviewChannelBrowsable()
     }
 
     override fun refreshPreviewChannelStatus() {
-        if (isTelevision) real.refreshPreviewChannelStatus()
+        if (isTelevision) real.get().refreshPreviewChannelStatus()
     }
 
     override fun bindBrowsableChannelRequests(
         activityResultCaller: ActivityResultCaller,
         scope: CoroutineScope,
     ) {
-        if (isTelevision) real.bindBrowsableChannelRequests(activityResultCaller, scope)
+        if (isTelevision) real.get().bindBrowsableChannelRequests(activityResultCaller, scope)
     }
 }
