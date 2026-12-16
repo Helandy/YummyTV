@@ -14,6 +14,9 @@ internal val ARTWORK_NAME = Regex("^[a-f0-9]{64}-[a-f0-9]{64}\\.(jpg|png|webp)$"
 internal fun digest(value: ByteArray): String = MessageDigest.getInstance("SHA-256")
     .digest(value).joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
+// A new namespace migrates earlier lossless AVIF conversions to lossy WebP one card at a time.
+internal fun artworkCacheKey(url: String): String = digest("lossy-v1\u0000$url".toByteArray(Charsets.UTF_8))
+
 internal fun imageKind(bytes: ByteArray): String? = when {
     bytes.size >= 3 && bytes[0] == 0xff.toByte() && bytes[1] == 0xd8.toByte() && bytes[2] == 0xff.toByte() -> "jpg"
     bytes.size >= 8 && bytes.copyOfRange(0, 8).contentEquals(byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) -> "png"

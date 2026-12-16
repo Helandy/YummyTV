@@ -5,7 +5,12 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import okhttp3.Request
 import org.aomedia.avif.android.AvifDecoder
 import java.io.ByteArrayOutputStream
@@ -42,9 +47,9 @@ class TvArtworkStore @Inject constructor(
     }
 
     /** A failed refresh keeps the old copy; callers can also keep their previous poster URI. */
-    fun prepare(url: String?, protected: Set<String>): String? {
+    suspend fun prepare(url: String?, protected: Set<String>): String? {
         if (url.isNullOrBlank()) return null
-        val key = digest(url.toByteArray(Charsets.UTF_8))
+        val key = artworkCacheKey(url)
         val dir = directory
         if (!dir.isDirectory && !dir.mkdirs()) return null
         // Interrupted writes must not accumulate outside the bounded cache.
@@ -56,16 +61,14 @@ class TvArtworkStore @Inject constructor(
 
         return try {
             val request = Request.Builder().url(url).header("Accept", "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8").build()
-            val bytes = client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw IOException("Poster HTTP ${response.code}")
-                val body = response.body ?: throw IOException("Empty poster")
-                body.byteStream().use(::readLimited)
-            }
+            val bytes = download(request)
             val kind = imageKind(bytes) ?: throw IOException("Unsupported poster format")
-            val (stored, extension) = if (kind == "avif") decodeAndCompress(bytes) to "webp" else bytes to kind
+            val extension = if (kind == "avif") "webp" else kind
             val name = "$key-${digest(bytes)}.$extension"
             val file = File(dir, name)
             if (!file.isFile) {
+                // A stale but unchanged image does not need another AVIF decode.
+                val stored = if (kind == "avif") decodeAndCompress(bytes) else bytes
                 if (!makeRoom(dir, stored.size.toLong(), protected + listOfNotNull(old?.name))) return old?.let(::uri)
                 val tmp = File(dir, ".$name.tmp")
                 try {
@@ -77,6 +80,8 @@ class TvArtworkStore @Inject constructor(
             }
             file.setLastModified(now)
             uri(file)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             old?.let(::uri)
         } catch (_: LinkageError) {
@@ -84,6 +89,27 @@ class TvArtworkStore @Inject constructor(
         } catch (_: OutOfMemoryError) {
             old?.let(::uri)
         }
+    }
+
+    private suspend fun download(request: Request): ByteArray = suspendCancellableCoroutine { continuation ->
+        val call = client.newCall(request)
+        continuation.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, error: IOException) {
+                continuation.resumeWith(Result.failure(error))
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val result = runCatching {
+                    response.use {
+                        if (!it.isSuccessful) throw IOException("Poster HTTP ${it.code}")
+                        val body = it.body ?: throw IOException("Empty poster")
+                        body.byteStream().use(::readLimited)
+                    }
+                }
+                continuation.resumeWith(result)
+            }
+        })
     }
 
     private fun uri(file: File): String = Uri.Builder().scheme("content")
@@ -108,14 +134,12 @@ class TvArtworkStore @Inject constructor(
             ) else full
             val result = ByteArrayOutputStream()
             val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Bitmap.CompressFormat.WEBP_LOSSLESS
+                Bitmap.CompressFormat.WEBP_LOSSY
             } else {
                 @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP
             }
-            // API 29 WEBP at 100 is lossless; on API 24–28 it is high-quality lossy.
-            // Lossless quality controls encoding effort, not visual quality; avoid max CPU on TV.
-            val effort = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) 60 else 100
-            if (!scaled.compress(format, effort, BoundedOutputStream(result, MAX_ARTWORK_BYTES))) {
+            // Use lossy WebP on all supported Android versions to keep TV CPU and cache use down.
+            if (!scaled.compress(format, 85, BoundedOutputStream(result, MAX_ARTWORK_BYTES))) {
                 throw IOException("WebP encoding failed")
             }
             return result.toByteArray()
@@ -126,7 +150,7 @@ class TvArtworkStore @Inject constructor(
     }
 
     private companion object {
-        const val MAX_DECODE_PIXELS = 8_000_000L
+        const val MAX_DECODE_PIXELS = 4_000_000L
     }
 }
 
