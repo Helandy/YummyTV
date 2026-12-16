@@ -22,6 +22,15 @@ class TvArtworkFilesTest {
     }
 
     @Test
+    fun lossyCacheUsesANewNamespaceWithoutChangingProviderFilenameFormat() {
+        val url = "https://example.org/poster.avif"
+        val key = artworkCacheKey(url)
+        assertEquals(key, artworkCacheKey(url))
+        assertFalse(key == digest(url.toByteArray(Charsets.UTF_8)))
+        assertTrue(ARTWORK_NAME.matches(key + "-" + digest("poster".toByteArray()) + ".webp"))
+    }
+
+    @Test
     fun rejectsPathsAndNamesOutsideDedicatedCache() {
         val valid = "a".repeat(64) + "-" + "b".repeat(64) + ".webp"
         assertTrue(ARTWORK_NAME.matches(valid))
