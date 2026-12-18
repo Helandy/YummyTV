@@ -300,6 +300,9 @@ fun DesktopScreen(koin: Koin) {
                 DialogsDesktopScreen(
                     state = state,
                     onEvent = presenter::setEvent,
+                    onChat = { userId, nickname, avatarUrl ->
+                        controller.navigate(DesktopNavKey.Chat(userId, nickname, avatarUrl))
+                    },
                 )
             }
             controller.openUpdate != null -> UpdateDesktopScreen(

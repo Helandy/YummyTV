@@ -56,6 +56,7 @@ import su.afk.yummy.tv.feature.posts.resources.posts_reactions_title
 import su.afk.yummy.tv.feature.posts.resources.posts_related_anime
 import su.afk.yummy.tv.feature.posts.resources.posts_title
 import su.afk.yummy.tv.feature.posts.resources.posts_views
+import su.afk.yummy.tv.feature.posts.resources.posts_load_error
 
 @Composable
 fun PostsListDesktopScreen(

@@ -44,6 +44,7 @@ dependencies {
     implementation(project(":feature:home:api"))
     implementation(project(":feature:schedule:presentation"))
     implementation(project(":feature:library:presentation"))
+    implementation(project(":feature:library:domain"))
     implementation(project(":feature:details:presentation"))
     implementation(project(":feature:comments:presentation"))
     implementation(project(":feature:reviews:presentation"))

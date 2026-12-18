@@ -99,6 +99,7 @@ import su.afk.yummy.tv.feature.messages.resources.messages_unread_count
 fun DialogsDesktopScreen(
     state: DialogsState.State,
     onEvent: (DialogsState.Event) -> Unit,
+    onChat: (userId: Int, nickname: String, avatarUrl: String?) -> Unit,
 ) {
     val dialogs = state.dialogs.collectAsLazyPagingItems()
     DisposableEffect(Unit) {
@@ -167,7 +168,13 @@ fun ChatDesktopScreen(
     onEvent: (ChatState.Event) -> Unit,
 ) {
     var notice by remember { mutableStateOf<ChatState.MessageType?>(null) }
-    LaunchedEffect(effect) { effect.collect { notice = it.type } }
+    LaunchedEffect(effect) {
+        effect.collect { item ->
+            when (item) {
+                is ChatState.Effect.ShowMessage -> notice = item.type
+            }
+        }
+    }
     DisposableEffect(state.userId) {
         onEvent(ChatState.Event.ScreenStarted)
         onDispose { onEvent(ChatState.Event.ScreenStopped) }
@@ -284,9 +291,10 @@ fun ChatDesktopScreen(
                         )
                     }
                 }
-                if (state.replyingTo != null) {
+                val replyingTo = state.replyingTo
+                if (replyingTo != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(Res.string.messages_reply, state.replyingTo.nickname), Modifier.weight(1f))
+                        Text(stringResource(Res.string.messages_reply, replyingTo.nickname), Modifier.weight(1f))
                         TextButton(onClick = { onEvent(ChatState.Event.ReplyCancelled) }) { Text(stringResource(DesktopRes.string.desktop_cancel)) }
                     }
                 }

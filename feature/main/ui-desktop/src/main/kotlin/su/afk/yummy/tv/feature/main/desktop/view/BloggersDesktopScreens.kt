@@ -58,6 +58,8 @@ import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_reactions_title
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_views
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_reset
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_section
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all_bloggers
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
