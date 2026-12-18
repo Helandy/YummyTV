@@ -1,13 +1,17 @@
 package su.afk.yummy.tv.di.feature.account.data
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import org.koin.dsl.onClose
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
+import su.afk.yummy.tv.data.account.localauth.DesktopLocalAuthRepository
 import su.afk.yummy.tv.data.account.repository.YaniPasskeyRepository
-import su.afk.yummy.tv.domain.account.model.DiscoveredDevice
-import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
 import su.afk.yummy.tv.domain.account.repository.PasskeyRepository
 
@@ -17,16 +21,18 @@ private object NoOpAuthTokenBackup : AuthTokenBackup {
     override suspend fun clear() = Unit
 }
 
-private object NoOpLocalAuthRepository : LocalAuthRepository {
-    override fun startServer(): Flow<LocalAuthServerState> = flowOf(LocalAuthServerState.Idle)
-    override suspend fun stopServer() = Unit
-    override fun discoverDevices(): Flow<List<DiscoveredDevice>> = flowOf(emptyList())
-    override suspend fun transferSession(device: DiscoveredDevice, pin: String, refreshToken: String) = Unit
-}
-
 fun desktopAccountDataModule(): Module = module {
     single<AuthTokenBackup> { NoOpAuthTokenBackup }
-    single<LocalAuthRepository> { NoOpLocalAuthRepository }
+    single<HttpClient>(named("DesktopLocalAuthHttpClient")) {
+        HttpClient(CIO) {
+            expectSuccess = false
+            followRedirects = false
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+    } onClose { it?.close() }
+    single<LocalAuthRepository> {
+        DesktopLocalAuthRepository(httpClient = get(named("DesktopLocalAuthHttpClient")))
+    }
     includes(featureAccountCommonDataModule)
     single<PasskeyRepository> {
         YaniPasskeyRepository(

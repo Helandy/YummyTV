@@ -42,9 +42,15 @@ import su.afk.yummy.tv.core.designsystem.desktop.account_password
 import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
 import su.afk.yummy.tv.core.designsystem.desktop.account_title
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_subscriptions_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_glossary_title
 import su.afk.yummy.tv.core.designsystem.desktop.faq_title
 import su.afk.yummy.tv.core.designsystem.desktop.site_pages_title
 import su.afk.yummy.tv.feature.account.account.AccountState
+import su.afk.yummy.tv.feature.account.resources.Res as AccountRes
+import su.afk.yummy.tv.feature.account.resources.account_user_search
+import su.afk.yummy.tv.feature.account.resources.account_forgot_password
+import su.afk.yummy.tv.feature.account.resources.account_edit_profile
+import su.afk.yummy.tv.feature.account.resources.account_mobile_register
 import su.afk.yummy.tv.feature.account.desktop.view.AccountStatsCard
 
 @Composable
@@ -53,6 +59,9 @@ fun AccountDesktopScreen(
     effect: Flow<AccountState.Effect>,
     onEvent: (AccountState.Event) -> Unit,
     onSubscriptions: () -> Unit,
+    onGlossary: () -> Unit,
+    onUserSearch: () -> Unit,
+    onLocalAuth: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     val busy = state.isLoading || state.isLogoutInProgress
@@ -174,10 +183,32 @@ fun AccountDesktopScreen(
                         }
                     }
                 }
+                if (!state.isSignedIn) {
+                    TextButton(onClick = { onEvent(AccountState.Event.PasswordResetSelected) }, modifier = Modifier.testTag("accountPasswordReset")) {
+                        Text(stringResource(AccountRes.string.account_forgot_password))
+                    }
+                }
+                if (!state.isSignedIn) {
+                    TextButton(onClick = { onEvent(AccountState.Event.RegistrationSelected) }, modifier = Modifier.testTag("accountRegistration")) {
+                        Text(stringResource(AccountRes.string.account_mobile_register))
+                    }
+                }
                 if (state.isSignedIn) {
+                    OutlinedButton(onClick = { onEvent(AccountState.Event.ProfileEditSelected) }, modifier = Modifier.testTag("accountProfileEdit")) {
+                        Text(stringResource(AccountRes.string.account_edit_profile))
+                    }
                     OutlinedButton(onClick = onSubscriptions, modifier = Modifier.testTag("accountSubscriptions")) {
                         Text(stringResource(Res.string.desktop_subscriptions_title))
                     }
+                    OutlinedButton(onClick = onLocalAuth, modifier = Modifier.testTag("accountLocalAuth")) {
+                        Text(stringResource(AccountRes.string.account_local_auth_login_on_tv))
+                    }
+                }
+                OutlinedButton(onClick = onUserSearch, modifier = Modifier.testTag("accountUserSearch")) {
+                    Text(stringResource(AccountRes.string.account_user_search))
+                }
+                OutlinedButton(onClick = onGlossary, modifier = Modifier.testTag("accountGlossary")) {
+                    Text(stringResource(Res.string.desktop_glossary_title))
                 }
                 OutlinedButton(
                     onClick = { onEvent(AccountState.Event.FaqSelected) },

@@ -11,4 +11,6 @@ dependencies {
     implementation(project(":core:designsystem-desktop"))
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)
+    implementation(libs.androidx.paging.compose)
+    implementation(libs.coil.compose)
 }
