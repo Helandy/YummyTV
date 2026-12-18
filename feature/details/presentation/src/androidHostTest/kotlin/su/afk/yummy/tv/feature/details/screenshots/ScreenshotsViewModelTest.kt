@@ -40,7 +40,7 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { imageViewNavigator(any(), any(), any(), any(), any(), any(), any(), any()) } returns navKey
+        every { imageViewNavigator.galleryWithFallbacks(any(), any(), any()) } returns navKey
         coEvery { episodeMetadataRepository.getAnimeEpisodeFrames(any()) } returns AnimeEpisodeFrames()
     }
 
@@ -116,15 +116,10 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.ScreenshotSelected(2))
 
         verify(exactly = 1) {
-            imageViewNavigator(
-                imageUrl = "full3",
+            imageViewNavigator.galleryWithFallbacks(
                 imageUrls = listOf("full1", "small2", "full3"),
                 selectedIndex = 2,
-                service = any(),
-                creatorName = any(),
-                postId = any(),
-                postTitle = any(),
-                thumbnailUrls = any(),
+                fallbackUrls = listOf(emptyList(), emptyList(), emptyList()),
             )
         }
         verify(exactly = 1) { nav.navigate(navKey) }

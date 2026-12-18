@@ -197,8 +197,8 @@ class DetailsViewModelTest : BaseUnitTest() {
         navigateBloggers = { nav.navigate(bloggerVideosNavigator.anime(ANIME_ID)) },
         navigateSearch = { catalogSearchOpener.openSearch() },
         navigateImage = { nav.navigate(imageViewNavigator(imageUrl = it)) },
-        navigateGallery = { url, urls, index ->
-            nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = urls, selectedIndex = index))
+        navigateGallery = { urls, index, _ ->
+            nav.navigate(imageViewNavigator(imageUrl = urls[index], imageUrls = urls, selectedIndex = index))
         },
         loadError = UiText.Plain("load error"),
         screenDataHandler = screenDataHandler,

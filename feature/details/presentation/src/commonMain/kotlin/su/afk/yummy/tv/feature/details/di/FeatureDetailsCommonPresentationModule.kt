@@ -131,8 +131,8 @@ val featureDetailsCommonPresentationModule = module {
                 navigateBloggers = { nav.navigate(bloggerVideosNavigator.anime(animeId)) },
                 navigateSearch = { catalogSearchOpener.openSearch() },
                 navigateImage = { nav.navigate(imageViewNavigator(imageUrl = it)) },
-                navigateGallery = { url, urls, index ->
-                    nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = urls, selectedIndex = index))
+                navigateGallery = { urls, index, fallbacks ->
+                    nav.navigate(imageViewNavigator.galleryWithFallbacks(urls, index, fallbacks))
                 },
                 loadError = UiText.ComposeRes(Res.string.details_load_error),
                 screenDataHandler = get(),

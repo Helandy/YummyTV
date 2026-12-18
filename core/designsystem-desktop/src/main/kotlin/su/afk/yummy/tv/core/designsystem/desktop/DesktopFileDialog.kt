@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.core.designsystem.desktop
 
+import java.awt.Component
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
@@ -19,11 +20,11 @@ object DesktopFileDialog {
         }
     }
 
-    fun pickDirectory(initialPath: String): String? {
+    fun pickDirectory(initialPath: String, parent: Component? = null): String? {
         val picker = JFileChooser(initialPath).apply {
             fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
         }
-        return if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+        return if (picker.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) {
             picker.selectedFile.absolutePath
         } else {
             null

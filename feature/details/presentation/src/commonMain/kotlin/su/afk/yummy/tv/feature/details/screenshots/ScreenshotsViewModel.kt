@@ -12,8 +12,7 @@ import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeEpisodeFramesUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.mapper.mergeScreenshotSources
-import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrlAt
-import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrls
+import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotGallery
 
 class ScreenshotsViewModel internal constructor(
     private val animeId: Int,
@@ -23,7 +22,7 @@ class ScreenshotsViewModel internal constructor(
     private val getAnimeDetails: GetAnimeDetailsUseCase,
     private val getAnimeEpisodeFrames: GetAnimeEpisodeFramesUseCase,
     private val analytics: DetailsAnalytics,
-    private val showImage: (String, List<String>, Int) -> Unit,
+    private val showImage: (List<String>, Int, List<List<String>>) -> Unit,
 ) : BaseViewModel<ScreenshotsState.State, ScreenshotsState.Event, ScreenshotsState.Effect>() {
 
     fun interface Factory {
@@ -52,9 +51,8 @@ class ScreenshotsViewModel internal constructor(
 
     /** Просмотр всех скриншотов галереей, начиная с выбранного. */
     private fun openScreenshot(index: Int) {
-        val urls = currentState.screenshots.galleryUrls()
-        val url = currentState.screenshots.galleryUrlAt(index) ?: return
-        showImage(url, urls, urls.indexOf(url).coerceAtLeast(0))
+        val gallery = currentState.screenshots.screenshotGallery(index) ?: return
+        showImage(gallery.urls, gallery.selectedIndex, gallery.fallbacks)
     }
 
     private suspend fun load() {

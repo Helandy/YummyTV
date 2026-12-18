@@ -50,11 +50,10 @@ import su.afk.yummy.tv.feature.details.episodes.dubbings.sameEpisodeDubbing
 import su.afk.yummy.tv.feature.details.episodes.dubbings.selectEpisodeDubbingLaunchVideo
 import su.afk.yummy.tv.feature.details.mapper.episodeDubbingItems
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
-import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrlAt
-import su.afk.yummy.tv.feature.details.screenshots.utils.galleryUrls
 import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.details.utils.animeSiteUrl
 import su.afk.yummy.tv.feature.details.utils.fullscreenUrl
+import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotGallery
 import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
 import su.afk.yummy.tv.feature.details.utils.withStars
 
@@ -85,7 +84,7 @@ class DetailsViewModel internal constructor(
     private val navigateBloggers: () -> Unit,
     private val navigateSearch: () -> Unit,
     private val navigateImage: (String) -> Unit,
-    private val navigateGallery: (String, List<String>, Int) -> Unit,
+    private val navigateGallery: (List<String>, Int, List<List<String>>) -> Unit,
     private val loadError: UiText,
     private val screenDataHandler: DetailsScreenDataHandler,
     private val libraryHandler: DetailsLibraryHandler,
@@ -608,10 +607,8 @@ class DetailsViewModel internal constructor(
 
     /** Галерея всех скриншотов, начиная с выбранного. */
     private fun openScreenshot(index: Int) {
-        val screenshots = currentState.screenshots
-        val urls = screenshots.galleryUrls()
-        val url = screenshots.galleryUrlAt(index) ?: return
-        navigateGallery(url, urls, urls.indexOf(url).coerceAtLeast(0))
+        val gallery = currentState.screenshots.screenshotGallery(index) ?: return
+        navigateGallery(gallery.urls, gallery.selectedIndex, gallery.fallbacks)
     }
 
     private suspend fun refreshLibraryState(forceRefresh: Boolean = false) {

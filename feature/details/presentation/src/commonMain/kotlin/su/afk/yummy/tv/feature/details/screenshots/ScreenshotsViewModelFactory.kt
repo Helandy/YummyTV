@@ -25,7 +25,7 @@ internal fun createAndroidScreenshotsViewModel(
     getAnimeDetails = getAnimeDetails,
     getAnimeEpisodeFrames = getAnimeEpisodeFrames,
     analytics = analytics,
-    showImage = { url, urls, index ->
-        nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = urls, selectedIndex = index))
+    showImage = { urls, index, fallbacks ->
+        nav.navigate(imageViewNavigator.galleryWithFallbacks(urls, index, fallbacks))
     },
 )
