@@ -87,7 +87,7 @@ fun desktopNavigationModule(): Module = module {
                 animeId: Int,
                 posterUrl: String,
                 resumeFromMs: Long,
-            ): NavKey = DesktopNavKey.Player(iframeUrl)
+            ): NavKey = DesktopNavKey.Player(iframeUrl, resumeFromMs.coerceAtLeast(0))
 
             override fun getDownloadedPlayerDest(downloadId: Long, resumeFromMs: Long): NavKey = DesktopNavKey.NoOp
             override fun getLocalFilePlayerDest(uri: String, title: String): NavKey = DesktopNavKey.Player(uri)

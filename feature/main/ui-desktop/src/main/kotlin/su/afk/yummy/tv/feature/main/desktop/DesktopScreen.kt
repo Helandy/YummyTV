@@ -69,7 +69,7 @@ fun DesktopScreen(koin: Koin) {
     val window = desktopViewModel { koin.get<DesktopWindowViewModel>() }
     val engine = remember(koin) { koin.get<PlaybackEngine>() }
     val options by window.options.collectAsState()
-    val controller = remember(engine) { DesktopAppController(openMedia = { engine.open(it) }) }
+    val controller = remember(engine) { DesktopAppController(openMedia = { url, start -> engine.open(url, startSeconds = start) }) }
     val navigationManager = remember(koin) { koin.get<DesktopNavigationManager>() }
     DisposableEffect(navigationManager, controller) {
         navigationManager.attach(controller)

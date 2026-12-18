@@ -14,7 +14,7 @@ import java.util.prefs.Preferences
  * боковой панели и запуском плеера/загрузок вне Composable-слоя.
  */
 internal class DesktopAppController(
-    private val openMedia: (String) -> Unit,
+    private val openMedia: (String, Double) -> Unit,
     private val prefs: Preferences = Preferences.userRoot().node("su/afk/yummy/desktop"),
 ) {
     var section by mutableStateOf(Section.Home)
@@ -83,7 +83,7 @@ internal class DesktopAppController(
 
     fun openLocalFile(uri: String) {
         playerLink = ""
-        openMedia(uri)
+        openMedia(uri, 0.0)
         detailsStack.clear()
         closeDiscussions()
         section = Section.Player
@@ -93,12 +93,12 @@ internal class DesktopAppController(
         playStream(video.iframeUrl)
     }
 
-    fun playStream(stream: String) {
+    fun playStream(stream: String, resumeFromMs: Long = 0L) {
         playerLink = stream
         detailsStack.clear()
         closeDiscussions()
         section = Section.Player
-        openMedia(stream)
+        openMedia(stream, resumeFromMs.coerceAtLeast(0) / 1000.0)
     }
 
     fun toggleSidebar(currentlyExpanded: Boolean) {

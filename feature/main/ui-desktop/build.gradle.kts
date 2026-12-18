@@ -49,4 +49,5 @@ dependencies {
     implementation(libs.koinCore)
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)
+    testImplementation(libs.kotlin.test)
 }
