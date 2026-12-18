@@ -12,6 +12,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_home
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_library
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_playback
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_schedule
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_settings
 
 internal enum class Section(
@@ -25,6 +26,7 @@ internal enum class Section(
     Schedule("schedule", Res.string.desktop_schedule, DesktopIcons.Schedule),
     Library("library", Res.string.desktop_library, DesktopIcons.Library),
     History("history", Res.string.desktop_history, DesktopIcons.History),
+    WatchLater("watchLater", Res.string.desktop_watch_later, DesktopIcons.Library),
     Downloads("downloads", Res.string.desktop_downloads, DesktopIcons.Downloads),
     Player("playback", Res.string.desktop_playback, DesktopIcons.Player),
     Account("account", Res.string.desktop_account, DesktopIcons.Account, footer = true),

@@ -31,11 +31,18 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopScaffold
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.community_comments
 import su.afk.yummy.tv.core.designsystem.desktop.community_reviews
-import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.preferences.api.AccountDataOwner
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
+import su.afk.yummy.tv.feature.details.desktop.ViewingOrderDesktopScreen
+import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
+import su.afk.yummy.tv.feature.details.desktop.SubscriptionsDesktopScreen
+import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
+import su.afk.yummy.tv.feature.account.navigator.MySubscriptionsDestination
+import su.afk.yummy.tv.feature.account.desktop.MySubscriptionsDesktopScreen
+import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsState
+import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsViewModel
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.account.AccountViewModel
 import su.afk.yummy.tv.feature.account.desktop.AccountDesktopScreen
@@ -46,7 +53,11 @@ import su.afk.yummy.tv.feature.comments.CommentsViewModel
 import su.afk.yummy.tv.feature.community.desktop.CommentsDesktopScreen
 import su.afk.yummy.tv.feature.community.desktop.ReviewsDesktopScreen
 import su.afk.yummy.tv.feature.details.desktop.DetailsDesktopScreen
+import su.afk.yummy.tv.feature.details.desktop.ScreenshotsDesktopScreen
+import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.details.DetailsViewModel
+import su.afk.yummy.tv.feature.faq.FaqViewModel
+import su.afk.yummy.tv.feature.pages.SitePagesViewModel
 import su.afk.yummy.tv.feature.home.HomeViewModel
 import su.afk.yummy.tv.feature.home.desktop.HomeDesktopScreen
 import su.afk.yummy.tv.feature.library.LibraryState
@@ -54,12 +65,19 @@ import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.library.desktop.LibraryDesktopScreen
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopAppController
+import su.afk.yummy.tv.feature.main.desktop.image.DesktopImageSaver
 import su.afk.yummy.tv.feature.main.desktop.model.DesktopAnimeDestination
 import su.afk.yummy.tv.feature.main.desktop.model.Section
 import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavigationManager
 import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
 import su.afk.yummy.tv.feature.main.desktop.progress.DesktopProgressTracker
+import su.afk.yummy.tv.feature.main.desktop.view.FaqDesktopScreen
+import su.afk.yummy.tv.feature.main.desktop.view.SitePagesDesktopScreen
+import su.afk.yummy.tv.feature.main.desktop.view.ImageViewerDesktop
 import su.afk.yummy.tv.feature.main.desktop.view.Sidebar
+import su.afk.yummy.tv.feature.main.desktop.view.WatchLaterDesktopScreen
+import su.afk.yummy.tv.feature.watchlater.WatchLaterViewModel
+import su.afk.yummy.tv.domain.watchlater.usecase.AddWatchLaterEpisodeUseCase
 import su.afk.yummy.tv.feature.main.desktop.view.desktopViewModel
 import su.afk.yummy.tv.feature.player.desktop.PlayerDesktopScreen
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
@@ -124,7 +142,7 @@ fun DesktopScreen(koin: Koin) {
         backgroundStyle = options.backgroundStyle(),
         modifier = Modifier.onPreviewKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            if (event.key == Key.Escape && controller.currentDetails != null) {
+            if (event.key == Key.Escape && !controller.isSitePagesOpen && (controller.currentDetails != null || controller.isFaqOpen || controller.isMySubscriptionsOpen || controller.openSubscriptionsAnimeId != null || controller.openViewingOrderAnimeId != null || controller.openScreenshotsAnimeId != null)) {
                 controller.navigateBack()
                 return@onPreviewKeyEvent true
             }
@@ -153,6 +171,54 @@ fun DesktopScreen(koin: Koin) {
     ) { wide ->
         val details = controller.currentDetails
         when {
+            controller.openViewingOrderAnimeId != null -> {
+                val animeId = checkNotNull(controller.openViewingOrderAnimeId)
+                key(animeId, koin) {
+                    val presenter = desktopViewModel { koin.get<ViewingOrderViewModel.Factory>().create(animeId) }
+                    val viewingOrderState by presenter.state.collectAsState()
+                    ViewingOrderDesktopScreen(state = viewingOrderState, onEvent = presenter::setEvent)
+                }
+            }
+            controller.openSubscriptionsAnimeId != null -> {
+                val animeId = checkNotNull(controller.openSubscriptionsAnimeId)
+                key(animeId, koin) {
+                    val presenter = desktopViewModel { koin.get<SubscriptionsViewModel.Factory>().create(animeId) }
+                    val subscriptionState by presenter.state.collectAsState()
+                    SubscriptionsDesktopScreen(state = subscriptionState, onEvent = presenter::setEvent)
+                }
+            }
+            controller.isMySubscriptionsOpen -> key(koin) {
+                val presenter = desktopViewModel {
+                    MySubscriptionsViewModel(
+                        errorHandler = koin.get(),
+                        retryStorage = koin.get(),
+                        back = controller::navigateBack,
+                        openDetails = { id -> controller.openDetails(DesktopAnimeDestination(id = id, title = "")) },
+                        getAccountSession = koin.get(),
+                        getVideoSubscriptions = koin.get(),
+                    )
+                }
+                LaunchedEffect(presenter) { presenter.setEvent(MySubscriptionsState.Event.ScreenShown) }
+                val subscriptionsState by presenter.state.collectAsState()
+                MySubscriptionsDesktopScreen(state = subscriptionsState, onEvent = presenter::setEvent)
+            }
+            controller.isSitePagesOpen -> key(koin) {
+                val sitePagesVm = desktopViewModel { koin.get<SitePagesViewModel>() }
+                val pagesState by sitePagesVm.state.collectAsState()
+                SitePagesDesktopScreen(state = pagesState, onEvent = sitePagesVm::setEvent)
+            }
+            controller.isFaqOpen -> key(koin) {
+                val presenter = desktopViewModel { koin.get<FaqViewModel>() }
+                FaqDesktopScreen(onEvent = presenter::setEvent)
+            }
+            controller.openScreenshotsAnimeId != null -> {
+                val animeId = checkNotNull(controller.openScreenshotsAnimeId)
+                key(animeId, koin) {
+                    val presenter = desktopViewModel { koin.get<ScreenshotsViewModel.Factory>().create(animeId) }
+                    val screenshotState by presenter.state.collectAsState()
+                    ScreenshotsDesktopScreen(state = screenshotState, onEvent = presenter::setEvent)
+                }
+            }
             controller.section == Section.Player -> key(engine, options.mirrorBaseUrl, options.mirrorHeaderName, options.mirrorToken) {
                 val playerScope = rememberCoroutineScope()
                 val presenter = remember(playerScope) {
@@ -185,6 +251,17 @@ fun DesktopScreen(koin: Koin) {
                     wide = wide,
                     fallbackTitle = details.title,
                     fallbackPoster = details.posterUrl,
+                    showEpisodes = details.showEpisodes,
+                    pendingEpisode = details.pendingEpisode,
+                    onAddWatchLater = { video ->
+                        koin.get<AddWatchLaterEpisodeUseCase>()(
+                            animeId = details.id,
+                            episode = video.episode,
+                            animeTitle = state.details?.title ?: details.title,
+                            posterUrl = state.details?.poster?.big ?: details.posterUrl.orEmpty(),
+                            screenshotUrl = "",
+                        )
+                    },
                     onPlayVideo = { video ->
                         val actual = state.details
                         controller.playVideo(
@@ -206,6 +283,12 @@ fun DesktopScreen(koin: Koin) {
                 )
             }
 
+            controller.section == Section.WatchLater -> key(koin) {
+                val presenter = desktopViewModel { koin.get<WatchLaterViewModel>() }
+                val state by presenter.state.collectAsState()
+                WatchLaterDesktopScreen(state = state, onEvent = presenter::setEvent)
+            }
+
             controller.section == Section.Account -> {
                 LaunchedEffect(Unit) {
                     accountVm.setEvent(AccountState.Event.ScreenShown)
@@ -215,6 +298,7 @@ fun DesktopScreen(koin: Koin) {
                     state = state,
                     effect = accountVm.effect,
                     onEvent = accountVm::setEvent,
+                    onSubscriptions = { controller.navigate(MySubscriptionsDestination) },
                 )
             }
 
@@ -312,10 +396,22 @@ fun DesktopScreen(koin: Koin) {
         }
     }
 
-    controller.openCommentsForAnimeId?.let { animeId ->
-        key(animeId, koin) {
+    controller.openImageDestination?.let { destination ->
+        key(destination) {
+            val saver = remember(koin) { koin.get<DesktopImageSaver>() }
+            ImageViewerDesktop(destination, saver, onClose = controller::navigateBack)
+        }
+    }
+
+    controller.openCommentsDestination?.let { destination ->
+        key(destination, koin) {
             val vm = desktopViewModel {
-                koin.get<CommentsViewModel.Factory>().create(CommentTargetType.ANIME, animeId, null, false)
+                koin.get<CommentsViewModel.Factory>().create(
+                    destination.targetType,
+                    destination.targetId,
+                    destination.totalCount,
+                    destination.showDetailsAction,
+                )
             }
             val state by vm.state.collectAsState()
             DialogWindow(

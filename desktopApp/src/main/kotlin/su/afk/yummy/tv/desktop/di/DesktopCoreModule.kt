@@ -34,6 +34,9 @@ import su.afk.yummy.tv.core.storage.di.desktopStorageModule
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.desktop.network.buildDesktopYaniHttpClient
 import su.afk.yummy.tv.di.feature.account.data.desktopAccountDataModule
+import su.afk.yummy.tv.di.feature.pages.data.featurePagesDataModule
+import su.afk.yummy.tv.di.feature.pages.domain.featurePagesDomainModule
+import su.afk.yummy.tv.feature.pages.di.featurePagesPresentationModule
 import su.afk.yummy.tv.di.feature.account.domain.featureAccountDomainModule
 import su.afk.yummy.tv.di.feature.catalog.data.defaultDesktopSearchHistoryPath
 import su.afk.yummy.tv.di.feature.catalog.data.desktopCatalogDataModule
@@ -54,11 +57,15 @@ import su.afk.yummy.tv.di.feature.schedule.data.featureScheduleDataModule
 import su.afk.yummy.tv.di.feature.schedule.domain.featureScheduleDomainModule
 import su.afk.yummy.tv.di.feature.settings.data.desktopSettingsDataModule
 import su.afk.yummy.tv.di.feature.videodownload.data.desktopDownloadDataModule
+import su.afk.yummy.tv.di.feature.watchlater.data.featureWatchLaterDataModule
+import su.afk.yummy.tv.di.feature.watchlater.domain.featureWatchLaterDomainModule
+import su.afk.yummy.tv.feature.watchlater.di.featureWatchLaterPresentationModule
 import su.afk.yummy.tv.di.feature.watching.domain.featureWatchingDomainModule
 import su.afk.yummy.tv.feature.account.di.featureAccountPresentationModule
 import su.afk.yummy.tv.feature.catalog.di.featureCatalogPresentationModule
 import su.afk.yummy.tv.feature.comments.di.featureCommentsCommonPresentationModule
 import su.afk.yummy.tv.feature.details.di.desktopDetailsPresentationModule
+import su.afk.yummy.tv.feature.faq.di.featureFaqPresentationModule
 import su.afk.yummy.tv.feature.details.di.featureDetailsCommonPresentationModule
 import su.afk.yummy.tv.feature.home.di.desktopHomePresentationModule
 import su.afk.yummy.tv.feature.home.di.featureHomeCommonPresentationModule
@@ -112,6 +119,9 @@ fun desktopMainArchitectureModules(
 ): List<Module> = listOf(
     featureMainDataModule,
     featureWatchingDomainModule,
+    featureWatchLaterDataModule,
+    featureWatchLaterDomainModule,
+    featureWatchLaterPresentationModule,
     desktopWindowModule(),
     desktopSettingsDataModule(env),
     desktopDownloadDataModule(downloadDirectory),
@@ -200,6 +210,10 @@ fun desktopMainArchitectureModules(
     featureDetailsCommonPresentationModule,
     desktopDetailsPresentationModule,
     featureAccountPresentationModule,
+    featureFaqPresentationModule,
+    featurePagesDataModule,
+    featurePagesDomainModule,
+    featurePagesPresentationModule,
     featureScheduleCommonPresentationModule,
     scheduleTimelineModule,
     featureCommentsCommonPresentationModule,

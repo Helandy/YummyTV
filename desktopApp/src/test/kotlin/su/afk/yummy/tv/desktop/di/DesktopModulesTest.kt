@@ -13,12 +13,24 @@ import su.afk.yummy.tv.feature.account.account.AccountViewModel
 import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.comments.CommentsViewModel
 import su.afk.yummy.tv.feature.details.details.DetailsViewModel
+import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
+import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
+import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
+import su.afk.yummy.tv.feature.faq.FaqViewModel
+import su.afk.yummy.tv.feature.faq.IFaqNavigator
+import su.afk.yummy.tv.feature.faq.navigator.FaqDestination
+import su.afk.yummy.tv.feature.pages.SitePagesViewModel
+import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
+import su.afk.yummy.tv.feature.pages.navigator.SitePagesDestination
 import su.afk.yummy.tv.feature.home.HomeViewModel
 import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.main.desktop.DesktopWindowViewModel
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
 import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
+import su.afk.yummy.tv.feature.watchlater.WatchLaterViewModel
 import su.afk.yummy.tv.testing.checkSharedGraph
 import java.nio.file.Files
 import kotlin.test.Test
@@ -65,8 +77,19 @@ class DesktopModulesTest {
             assertNotNull(app.koin.get<CatalogViewModel>())
             assertNotNull(app.koin.get<LibraryViewModel>())
             assertNotNull(app.koin.get<ScheduleViewModel>())
+            assertNotNull(app.koin.get<FaqViewModel>())
+            assertNotNull(app.koin.get<SitePagesViewModel>())
+            assertEquals(SitePagesDestination, app.koin.get<ISitePagesNavigator>().pages())
+            assertEquals(FaqDestination, app.koin.get<IFaqNavigator>().getFaqDest())
+            assertNotNull(app.koin.get<WatchLaterViewModel>())
             assertNotNull(app.koin.get<AccountViewModel>())
             assertNotNull(app.koin.get<DetailsViewModel.Factory>())
+            assertNotNull(app.koin.get<ScreenshotsViewModel.Factory>())
+            assertNotNull(app.koin.get<SubscriptionsViewModel.Factory>())
+            assertNotNull(app.koin.get<ViewingOrderViewModel.Factory>())
+            assertEquals(DesktopNavKey.ViewingOrder(42), app.koin.get<IDetailsNavigator>().getViewingOrderDest(42))
+            assertEquals(DesktopNavKey.Subscriptions(42), app.koin.get<IDetailsNavigator>().getSubscriptionsDest(42))
+            assertEquals(DesktopNavKey.Screenshots(42), app.koin.get<IDetailsNavigator>().getScreenshotsDest(42))
             assertNotNull(app.koin.get<CommentsViewModel.Factory>())
             assertNotNull(app.koin.get<ReviewsListViewModel.Factory>())
         } finally {
