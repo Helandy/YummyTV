@@ -12,8 +12,11 @@ import org.junit.Test
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import su.afk.yummy.tv.domain.anime.usecase.FetchAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
+import su.afk.yummy.tv.domain.home.model.ContinueWatchingSource
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.MigrateContinueWatchingProgressUseCase
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
@@ -62,6 +65,26 @@ class ContinueWatchingLaunchUseCasesTest : BaseUnitTest() {
 
         assertEquals(17L, launch.downloadId)
         assertEquals(300_000L, launch.resumeFromMs)
+    }
+
+    @Test
+    fun `downloaded next episode resolves to the local file`() = runTest {
+        val fetch: FetchAnimeVideosUseCase = mockk()
+        val cached: GetCachedAnimeVideosUseCase = mockk()
+        coEvery { fetch(ANIME_ID) } returns listOf(ep3)
+        coEvery { findDownloadedEpisode(ANIME_ID, "3", "AniLibria") } returns
+            DownloadedEpisode(ANIME_ID, "3", "AniLibria", localUri = "file:///tmp/episode.mp4")
+        val resolver = ResolveContinueWatchingLaunchUseCase(
+            LoadContinueWatchingVideosUseCase(getAnimeVideos, refreshAnimeVideos),
+            migrateProgress,
+            ResolveNextEpisodeLaunchUseCase(fetch, cached, removeCachedContinueWatching),
+            findDownloadedEpisode,
+        )
+        val next = entry(videoId = 3, episode = "3", positionMs = 0)
+            .copy(source = ContinueWatchingSource.REMOTE_NEXT_EPISODE)
+        val launch = resolver(next, refreshProgressOnLaunch = false)!!
+        assertEquals("file:///tmp/episode.mp4", launch.video.iframeUrl)
+        assertEquals(0L, launch.resumeFromMs)
     }
 
     @Test
