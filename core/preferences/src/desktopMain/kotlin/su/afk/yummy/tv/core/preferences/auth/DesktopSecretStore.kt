@@ -3,11 +3,15 @@ package su.afk.yummy.tv.core.preferences.auth
 import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.attribute.PosixFilePermissions
 import java.nio.file.attribute.PosixFilePermission
 import java.util.Base64
 import java.util.Locale
 import java.util.Properties
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.Executors
 
 /**
  * Платформенное хранилище секретов Desktop (токены авторизации, API-токены).
@@ -81,9 +85,25 @@ class FileDesktopSecretStore(
     }
 
     private fun saveProperties(props: Properties) {
-        file.parentFile?.mkdirs()
-        file.outputStream().use { props.store(it, null) }
-        restrictToOwner(file)
+        val path = file.toPath().toAbsolutePath()
+        Files.createDirectories(path.parent)
+        val temp = if ("posix" in path.fileSystem.supportedFileAttributeViews()) {
+            Files.createTempFile(path.parent, ".yummytv-secrets-", ".tmp", PosixFilePermissions.asFileAttribute(
+                setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
+            ))
+        } else {
+            Files.createTempFile(path.parent, ".yummytv-secrets-", ".tmp").also { restrictToOwner(it.toFile()) }
+        }
+        try {
+            Files.newOutputStream(temp).use { props.store(it, null) }
+            try {
+                Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING)
+            }
+        } finally {
+            Files.deleteIfExists(temp)
+        }
     }
 
     companion object {
@@ -117,6 +137,7 @@ class OsKeychainSecretStore(
     private val serviceName: String = DEFAULT_SERVICE_NAME,
     private val fallback: DesktopSecretStore = FileDesktopSecretStore(),
     private val osName: String = System.getProperty("os.name").orEmpty(),
+    private val secretTool: String = "secret-tool",
 ) : DesktopSecretStore {
 
     private enum class Backend { MACOS_KEYCHAIN, LINUX_SECRET_TOOL, FALLBACK }
@@ -129,8 +150,12 @@ class OsKeychainSecretStore(
     override val storageMode: TokenStorageMode
         get() = if (degradedToFallback) fallback.storageMode else TokenStorageMode.KEYSTORE
 
+    @Synchronized
     override fun read(account: String): String? {
         val safeAccount = sanitizeAccount(account)
+        // A previous keychain failure may have left a newer value (or a deletion) in fallback.
+        // Never resurrect the older keychain value while this durable marker is present.
+        if (fallback.read(dirtyKey(safeAccount)) != null) return fallback.read(safeAccount)
         if (!degradedToFallback) {
             val result = when (backend) {
                 Backend.MACOS_KEYCHAIN -> readMacOs(safeAccount)
@@ -146,6 +171,7 @@ class OsKeychainSecretStore(
         return fallback.read(safeAccount)
     }
 
+    @Synchronized
     override fun write(account: String, value: String) {
         val safeAccount = sanitizeAccount(account)
         if (!degradedToFallback) {
@@ -156,24 +182,39 @@ class OsKeychainSecretStore(
             }
             if (ok) {
                 fallback.delete(safeAccount)
+                fallback.delete(dirtyKey(safeAccount))
                 return
             }
             degradedToFallback = true
         }
+        // A marker makes the fallback authoritative across restarts; clear the old value first.
+        fallback.write(dirtyKey(safeAccount), "1")
+        fallback.delete(safeAccount)
         fallback.write(safeAccount, value)
     }
 
+    @Synchronized
     override fun delete(account: String) {
         val safeAccount = sanitizeAccount(account)
         if (!degradedToFallback) {
-            when (backend) {
+            val deleted = when (backend) {
                 Backend.MACOS_KEYCHAIN -> deleteMacOs(safeAccount)
                 Backend.LINUX_SECRET_TOOL -> deleteLinux(safeAccount)
-                Backend.FALLBACK -> Unit
+                Backend.FALLBACK -> false
             }
+            if (deleted) {
+                fallback.delete(safeAccount)
+                fallback.delete(dirtyKey(safeAccount))
+                return
+            }
+            degradedToFallback = true
         }
+        // A tombstone prevents a failed OS deletion from reviving the old secret.
+        fallback.write(dirtyKey(safeAccount), "1")
         fallback.delete(safeAccount)
     }
+
+    private fun dirtyKey(account: String): String = "__pending_keychain_$account"
 
     private fun readMacOs(account: String): KeychainResult {
         val res = runProcess(listOf("/usr/bin/security", "find-generic-password", "-s", serviceName, "-a", account, "-w"))
@@ -192,12 +233,13 @@ class OsKeychainSecretStore(
         return res.exitCode == 0
     }
 
-    private fun deleteMacOs(account: String) {
-        runProcess(listOf("/usr/bin/security", "delete-generic-password", "-s", serviceName, "-a", account))
+    private fun deleteMacOs(account: String): Boolean {
+        val result = runProcess(listOf("/usr/bin/security", "delete-generic-password", "-s", serviceName, "-a", account))
+        return result?.exitCode in setOf(0, 44)
     }
 
     private fun readLinux(account: String): KeychainResult {
-        val res = runProcess(listOf("secret-tool", "lookup", "service", serviceName, "account", account))
+        val res = runProcess(listOf(secretTool, "lookup", "service", serviceName, "account", account))
             ?: return KeychainResult.Unavailable
         return when (res.exitCode) {
             0 -> decodeSecret(res.stdout.trim())?.let { KeychainResult.Found(it) } ?: KeychainResult.NotFound
@@ -209,15 +251,14 @@ class OsKeychainSecretStore(
     private fun writeLinux(account: String, value: String): Boolean {
         val encoded = Base64.getEncoder().encodeToString(value.toByteArray(Charsets.UTF_8))
         val res = runProcess(
-            listOf("secret-tool", "store", "--label=YummyTV $account", "service", serviceName, "account", account),
+            listOf(secretTool, "store", "--label=YummyTV $account", "service", serviceName, "account", account),
             stdin = encoded,
         ) ?: return false
         return res.exitCode == 0
     }
 
-    private fun deleteLinux(account: String) {
-        runProcess(listOf("secret-tool", "clear", "service", serviceName, "account", account))
-    }
+    private fun deleteLinux(account: String): Boolean =
+        runProcess(listOf(secretTool, "clear", "service", serviceName, "account", account))?.exitCode == 0
 
     private sealed interface KeychainResult {
         data class Found(val value: String) : KeychainResult
@@ -227,26 +268,42 @@ class OsKeychainSecretStore(
 
     private data class ProcessResult(val exitCode: Int, val stdout: String)
 
-    private fun runProcess(command: List<String>, stdin: String? = null): ProcessResult? = runCatching {
-        val process = ProcessBuilder(command)
-            .redirectErrorStream(false)
-            .start()
-        if (stdin != null) {
-            process.outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
-                writer.write(stdin)
-                writer.flush()
-            }
-        } else {
-            process.outputStream.close()
-        }
-        val stdout = process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-        val finished = process.waitFor(PROCESS_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        if (!finished) {
-            process.destroyForcibly()
+    private fun runProcess(command: List<String>, stdin: String? = null): ProcessResult? {
+        val process = try {
+            ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        } catch (_: Exception) {
             return null
         }
-        ProcessResult(process.exitValue(), stdout)
-    }.getOrNull()
+        val executor = Executors.newFixedThreadPool(2) { task ->
+            Thread(task, "yummytv-keychain-io").apply { isDaemon = true }
+        }
+        return try {
+            val stdout = executor.submit<String> {
+                process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            }
+            val writer = executor.submit {
+                process.outputStream.bufferedWriter(Charsets.UTF_8).use { out ->
+                    if (stdin != null) out.write(stdin)
+                }
+            }
+            if (!process.waitFor(PROCESS_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                null
+            } else {
+                writer.get(1, TimeUnit.SECONDS)
+                ProcessResult(process.exitValue(), stdout.get(1, TimeUnit.SECONDS))
+            }
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
+        } catch (_: Exception) {
+            null
+        } finally {
+            process.destroyForcibly()
+            runCatching { process.inputStream.close() }
+            runCatching { process.outputStream.close() }
+            executor.shutdownNow()
+        }
+    }
 
     private fun decodeSecret(raw: String): String? {
         if (raw.isEmpty()) return ""
