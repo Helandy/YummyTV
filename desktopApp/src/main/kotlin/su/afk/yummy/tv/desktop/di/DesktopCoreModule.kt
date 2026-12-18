@@ -60,7 +60,7 @@ import su.afk.yummy.tv.di.feature.home.data.desktopHomeDataModule
 import su.afk.yummy.tv.di.feature.home.domain.featureHomeDomainModule
 import su.afk.yummy.tv.di.feature.library.data.featureLibraryCommonDataModule
 import su.afk.yummy.tv.data.library.network.YaniListTransferApi
-import su.afk.yummy.tv.data.library.repository.AnimeListTransferRepository
+import su.afk.yummy.tv.domain.library.repository.AnimeListTransferRepository
 import su.afk.yummy.tv.data.library.repository.DefaultAnimeListTransferRepository
 import su.afk.yummy.tv.data.library.repository.AnimeListFiles
 import su.afk.yummy.tv.desktop.library.DesktopAnimeListFiles

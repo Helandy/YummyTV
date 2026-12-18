@@ -100,12 +100,12 @@ class DesktopPlaybackEngine internal constructor(
         current.value = PlaybackState(error = code, sessionId = current.value.sessionId)
     }
 
-    private fun release() {
+    private fun release(finalState: PlaybackState? = null) {
         vlc?.close()
         vlc = null
         val old = handle
         handle = null
-        current.value = PlaybackState(sessionId = current.value.sessionId)
+        current.value = finalState ?: PlaybackState(sessionId = current.value.sessionId)
         if (old != null) mpv.mpv_terminate_destroy(old)
     }
 
@@ -117,7 +117,15 @@ class DesktopPlaybackEngine internal constructor(
     // mpv_event на x64 и arm64 хранит указатель data после двух int и uint64.
     private fun poll() {
         vlc?.let {
-            current.value = it.poll()?.copy(sessionId = current.value.sessionId) ?: return release()
+            val state = it.poll()?.copy(sessionId = current.value.sessionId) ?: return release()
+            if (state.completed) {
+                val duration = state.durationSeconds.takeIf { it.isFinite() && it > 0 }
+                    ?: current.value.durationSeconds
+                val position = state.positionSeconds.takeIf { it.isFinite() && it > 0 }
+                    ?: current.value.positionSeconds
+                return release(state.copy(durationSeconds = duration, positionSeconds = position).asCompleted())
+            }
+            current.value = state
             return
         }
         val h = handle ?: return
@@ -127,8 +135,11 @@ class DesktopPlaybackEngine internal constructor(
                 0 -> break
                 1 -> return release() // SHUTDOWN
                 7 -> { // END_FILE
-                    if (event.getPointer(16)?.getInt(0) == 4) return fail("stream")
-                    return release()
+                    when (event.getPointer(16)?.getInt(0)) {
+                        4 -> return fail("stream") // MPV_END_FILE_REASON_ERROR
+                        0 -> return release(current.value.asCompleted()) // MPV_END_FILE_REASON_EOF
+                        else -> return release() // stop, quit, redirect
+                    }
                 }
 
                 8 -> current.value = current.value.copy(ready = true) // FILE_LOADED

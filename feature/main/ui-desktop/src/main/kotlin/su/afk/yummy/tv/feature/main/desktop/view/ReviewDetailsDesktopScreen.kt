@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.reviews.resources.Res

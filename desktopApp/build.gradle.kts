@@ -13,6 +13,7 @@ kotlin {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:model"))
+    implementation(project(":core:navigation"))
     implementation(project(":core:error:api"))
     implementation(project(":core:preferences"))
     implementation(project(":core:storage"))
@@ -26,6 +27,7 @@ dependencies {
     implementation(project(":feature:details:domain"))
     implementation(project(":feature:details:data"))
     implementation(project(":feature:details:presentation"))
+    implementation(project(":feature:account:api"))
     implementation(project(":feature:account:presentation"))
     implementation(project(":feature:messages:api"))
     implementation(project(":feature:messages:data"))

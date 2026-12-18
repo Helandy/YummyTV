@@ -37,10 +37,12 @@ class DesktopAnimeListFiles : AnimeListFiles {
         ExternalListFormat.SHIKIMORI_JSON -> formatShikimoriJsonAnimeList(entries)
     }
 
-    override suspend fun writeExportToUri(uriString: String, content: String) = withContext(Dispatchers.IO) {
-        val path = uriPath(uriString)
-        path.parent?.let { parent -> Files.createDirectories(parent) }
-        Files.writeString(path, content, StandardCharsets.UTF_8)
+    override suspend fun writeExportToUri(uriString: String, content: String) {
+        withContext(Dispatchers.IO) {
+            val path = uriPath(uriString)
+            path.parent?.let { parent -> Files.createDirectories(parent) }
+            Files.writeString(path, content, StandardCharsets.UTF_8)
+        }
     }
 
     override suspend fun saveExportToStorage(fileName: String, mimeType: String, content: String): String =
