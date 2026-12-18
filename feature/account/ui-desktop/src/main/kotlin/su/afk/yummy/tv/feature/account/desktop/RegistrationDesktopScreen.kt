@@ -92,8 +92,12 @@ fun RegistrationDesktopScreen(
                     singleLine = true,
                     enabled = !state.isLoading,
                 )
-                state.errorMessage?.let { errorMessage -> Text(errorMessage, color = MaterialTheme.colorScheme.error) }
-                else if (state.error != null) Text(stringResource(Res.string.account_error_registration_failed), color = MaterialTheme.colorScheme.error)
+                val registrationErrorMessage = state.errorMessage
+                if (registrationErrorMessage != null) {
+                    Text(registrationErrorMessage, color = MaterialTheme.colorScheme.error)
+                } else if (state.error != null) {
+                    Text(stringResource(Res.string.account_error_registration_failed), color = MaterialTheme.colorScheme.error)
+                }
                 if (state.isCaptchaRequired) Text(stringResource(Res.string.account_captcha_hint_tv), color = MaterialTheme.colorScheme.error)
                 val termsLink = stringResource(Res.string.account_registration_terms_link_text)
                 val termsNotice = stringResource(Res.string.account_registration_terms_notice, termsLink)
