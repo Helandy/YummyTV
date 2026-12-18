@@ -7,6 +7,8 @@ kotlin { jvmToolchain(21) }
 
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":core:preferences:api"))
+    implementation(project(":core:storage:api"))
     implementation(project(":core:navigation"))
     implementation(project(":core:error:api"))
     implementation(project(":feature:details:api"))

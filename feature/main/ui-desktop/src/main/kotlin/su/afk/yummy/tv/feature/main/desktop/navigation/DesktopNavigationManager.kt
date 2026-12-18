@@ -40,7 +40,7 @@ class DesktopNavigationManager : INavigationManager {
             is DesktopNavKey.Details -> target.openDetails(DesktopAnimeDestination(id = dest.animeId, title = ""))
             is DesktopNavKey.Comments -> target.openComments(dest.animeId)
             is DesktopNavKey.Reviews -> target.openReviews(dest.animeId)
-            is DesktopNavKey.Player -> target.playStream(dest.streamUrl, dest.resumeFromMs)
+            is DesktopNavKey.Player -> target.playStream(dest)
             DesktopNavKey.Schedule -> target.selectSection(Section.Schedule)
             DesktopNavKey.Downloads -> target.selectSection(Section.Downloads)
             DesktopNavKey.Settings -> target.selectSection(Section.Settings)

@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.koin.core.Koin
 import org.koin.core.parameter.parametersOf
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopScaffold
@@ -29,6 +32,9 @@ import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.community_comments
 import su.afk.yummy.tv.core.designsystem.desktop.community_reviews
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
+import su.afk.yummy.tv.core.preferences.api.AccountDataOwner
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.account.AccountViewModel
@@ -51,6 +57,8 @@ import su.afk.yummy.tv.feature.main.desktop.handler.DesktopAppController
 import su.afk.yummy.tv.feature.main.desktop.model.DesktopAnimeDestination
 import su.afk.yummy.tv.feature.main.desktop.model.Section
 import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavigationManager
+import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
+import su.afk.yummy.tv.feature.main.desktop.progress.DesktopProgressTracker
 import su.afk.yummy.tv.feature.main.desktop.view.Sidebar
 import su.afk.yummy.tv.feature.main.desktop.view.desktopViewModel
 import su.afk.yummy.tv.feature.player.desktop.PlayerDesktopScreen
@@ -69,7 +77,35 @@ fun DesktopScreen(koin: Koin) {
     val window = desktopViewModel { koin.get<DesktopWindowViewModel>() }
     val engine = remember(koin) { koin.get<PlaybackEngine>() }
     val options by window.options.collectAsState()
-    val controller = remember(engine) { DesktopAppController(openMedia = { url, start -> engine.open(url, startSeconds = start) }) }
+    val progress = remember(koin, engine) {
+        val account = koin.get<YaniAccountSettingsStore>()
+        val store = koin.get<WatchProgressStorage>()
+        DesktopProgressTracker(
+            engine = engine,
+            currentOwner = { runCatching { runBlocking { account.yaniUserId.first() } }.getOrNull() },
+            save = { owner, player, position, duration ->
+                withContext(AccountDataOwner(owner)) {
+                    val previous = store.get(player.animeId, player.episode)?.updatedAt ?: 0L
+                    store.save(
+                        animeId = player.animeId,
+                        episode = player.episode,
+                        videoId = player.videoId,
+                        episodeUrl = player.streamUrl,
+                        positionMs = position,
+                        durationMs = duration,
+                        updatedAt = maxOf(System.currentTimeMillis(), previous + 1),
+                        animeTitle = player.animeTitle,
+                        posterUrl = player.posterUrl,
+                        playerName = player.playerName,
+                        dubbing = player.dubbing,
+                        screenshotUrl = player.screenshotUrl,
+                    )
+                }
+            },
+        )
+    }
+    DisposableEffect(progress) { onDispose { progress.close() } }
+    val controller = remember(progress) { DesktopAppController(openMedia = progress::open) }
     val navigationManager = remember(koin) { koin.get<DesktopNavigationManager>() }
     DisposableEffect(navigationManager, controller) {
         navigationManager.attach(controller)
@@ -121,7 +157,9 @@ fun DesktopScreen(koin: Koin) {
                 val playerScope = rememberCoroutineScope()
                 val presenter = remember(playerScope) {
                     koin.get<PlaybackViewModel> {
-                        parametersOf(playerScope, controller.playerLink, controller::updatePlayerLink)
+                        parametersOf(playerScope, controller.playerLink, controller::updatePlayerLink, { url: String ->
+                            progress.open(DesktopNavKey.Player(url))
+                        })
                     }
                 }
                 LaunchedEffect(controller.playerLink) {
@@ -147,7 +185,14 @@ fun DesktopScreen(koin: Koin) {
                     wide = wide,
                     fallbackTitle = details.title,
                     fallbackPoster = details.posterUrl,
-                    onPlayVideo = controller::playVideo,
+                    onPlayVideo = { video ->
+                        val actual = state.details
+                        controller.playVideo(
+                            video = video,
+                            title = actual?.title ?: details.title,
+                            posterUrl = actual?.poster?.big ?: actual?.poster?.medium ?: actual?.poster?.small ?: details.posterUrl,
+                        )
+                    },
                     onDownloadVideo = { video ->
                         window.enqueueEpisode(
                             animeId = details.id,

@@ -15,7 +15,13 @@ class DesktopResumeNavigationTest {
                 iframeUrl = "https://example.org/video.mp4",
                 animeTitle = "Title", episode = "2", playerName = "Player", resumeFromMs = 123_456,
             )
-            assertEquals(DesktopNavKey.Player("https://example.org/video.mp4", 123_456), result)
+            assertEquals(
+                DesktopNavKey.Player(
+                    "https://example.org/video.mp4", 123_456,
+                    episode = "2", animeTitle = "Title", playerName = "Player",
+                ),
+                result,
+            )
         } finally { app.close() }
     }
 }
