@@ -48,7 +48,7 @@ jobs:
                 if: runner.os == 'Linux'
                 run: ./gradlew testAndroidHostTest :app:assembleDebug testDebugUnitTest
             -   name: iOS library targets
-            if: matrix.os == 'macos-latest'
+                if: matrix.os == 'macos-latest'
                 run: ./gradlew compileKotlinIosArm64 compileKotlinIosSimulatorArm64
             -   name: Install RPM tools
                 if: runner.os == 'Linux' && github.event_name != 'pull_request'
