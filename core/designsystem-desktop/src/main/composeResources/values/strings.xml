@@ -167,7 +167,22 @@
     <string name="community_confirm_delete">Подтвердить удаление</string>
     <string name="community_delete">Удалить</string>
     <string name="community_edit">Изменить</string>
+    <string name="desktop_watch_later">Смотреть позже</string>
+    <string name="desktop_watch_later_empty">Список пока пуст</string>
+    <string name="desktop_watch_later_add">Отложить</string>
+    <string name="desktop_watch_later_added">Серия добавлена в «Смотреть позже»</string>
+    <string name="desktop_watch_later_add_error">Не удалось добавить серию</string>
     <string name="community_cancel">Отмена</string>
+    <string name="community_report">Пожаловаться</string>
+    <string name="community_report_title">Причина жалобы</string>
+    <string name="community_report_spam">Спам</string>
+    <string name="community_report_insult">Оскорбление</string>
+    <string name="community_report_spoiler">Спойлер</string>
+    <string name="community_report_flood">Флуд</string>
+    <string name="community_report_offtopic">Не по теме</string>
+    <string name="community_report_other">Другая причина</string>
+    <string name="community_load_more_replies">Показать ещё ответы</string>
+    <string name="community_retry_replies">Повторить загрузку ответов</string>
     <string name="community_save">Сохранить</string>
 
     <!-- Schedule / Catalog / Library / Details / Account extras -->
@@ -194,4 +209,31 @@
     <string name="account_stats_total">Всего: %1$d</string>
     <string name="account_stats_episodes">Серий: %1$d</string>
     <string name="account_stats_rating">Средняя оценка: %1$s</string>
+    <string name="desktop_image_title">Просмотр изображения</string>
+    <string name="desktop_image_previous">Назад</string>
+    <string name="desktop_image_next">Вперёд</string>
+    <string name="desktop_image_zoom_in">Увеличить</string>
+    <string name="desktop_image_zoom_out">Уменьшить</string>
+    <string name="desktop_image_reset_zoom">Сбросить масштаб</string>
+    <string name="desktop_image_error">Не удалось загрузить изображение</string>
+    <string name="desktop_image_save">Сохранить</string>
+    <string name="desktop_image_saving">Сохранение…</string>
+    <string name="desktop_image_saved">Изображение сохранено: %1$s</string>
+    <string name="desktop_image_save_error">Не удалось сохранить изображение</string>
+    <string name="catalog_clear_history">Очистить историю</string>
+    <string name="catalog_excluded_genres">Исключить жанры</string>
+    <string name="catalog_season">Сезон</string>
+    <string name="catalog_age">Возрастной рейтинг</string>
+    <string name="catalog_year_from">Год от</string>
+    <string name="catalog_year_to">Год до</string>
+    <string name="catalog_status_released">Вышел</string>
+    <string name="catalog_status_ongoing">Онгоинг</string>
+    <string name="catalog_status_announcement">Анонс</string>
+    <string name="catalog_season_winter">Зима</string>
+    <string name="catalog_season_spring">Весна</string>
+    <string name="catalog_season_summer">Лето</string>
+    <string name="catalog_season_fall">Осень</string>
+    <string name="catalog_sort_title">Название</string>
+    <string name="catalog_sort_year">Год</string>
+    <string name="catalog_sort_rating_count">Количество оценок</string>
 </resources>

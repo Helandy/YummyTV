@@ -31,7 +31,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +53,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPosterCard
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.catalog_filters
+import su.afk.yummy.tv.core.designsystem.desktop.catalog_clear_history
 import su.afk.yummy.tv.core.designsystem.desktop.catalog_random
 import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_asc
 import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_desc
@@ -77,6 +86,14 @@ fun CatalogSearchDesktopScreen(
     val isLoading = (refreshState is LoadState.Loading && pagingItems.itemCount == 0) || state.isSearchPending
     val isError = (refreshState is LoadState.Error && pagingItems.itemCount == 0) || state.error != null
     val isEmpty = !isLoading && !isError && pagingItems.itemCount == 0
+
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(state.isSearchFocusRequested) {
+        if (state.isSearchFocusRequested) {
+            searchFocus.requestFocus()
+            onEvent(CatalogState.Event.SearchFocusHandled)
+        }
+    }
 
     val detailsLabel = stringResource(Res.string.desktop_details)
     val findSimilarLabel = stringResource(Res.string.desktop_find_similar)
@@ -135,7 +152,7 @@ fun CatalogSearchDesktopScreen(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val sorts = listOf(SearchSort.TOP, SearchSort.RATING, SearchSort.VIEWS, SearchSort.ID, SearchSort.YEAR)
+                val sorts = SearchSort.options
                 sorts.forEach { sort ->
                     FilterChip(
                         selected = state.filters.sort == sort,
@@ -171,18 +188,28 @@ fun CatalogSearchDesktopScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    state.searchHistory.take(8).forEach { entry ->
+                    state.searchHistory.forEach { entry ->
                         AssistChip(
-                            onClick = { onEvent(CatalogState.Event.QueryChanged(entry)) },
+                            onClick = { onEvent(CatalogState.Event.SearchHistorySelected(entry)) },
                             label = { Text(entry) },
                         )
                     }
+                    AssistChip(
+                        onClick = { onEvent(CatalogState.Event.SearchHistoryCleared) },
+                        label = { Text(stringResource(Res.string.catalog_clear_history)) },
+                        modifier = Modifier.testTag("catalogClearHistory"),
+                    )
                 }
             }
             OutlinedTextField(
                 value = state.query,
                 onValueChange = { onEvent(CatalogState.Event.QueryChanged(it)) },
-                modifier = Modifier.fillMaxWidth().testTag("search"),
+                modifier = Modifier.fillMaxWidth().focusRequester(searchFocus).onPreviewKeyEvent { event ->
+                    if (event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
+                        onEvent(CatalogState.Event.SearchSubmitted)
+                        true
+                    } else false
+                }.testTag("search"),
                 singleLine = true,
                 placeholder = { Text(stringResource(Res.string.desktop_search)) },
                 leadingIcon = {
