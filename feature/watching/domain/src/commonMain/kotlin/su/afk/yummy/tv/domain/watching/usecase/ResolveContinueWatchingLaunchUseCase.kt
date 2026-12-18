@@ -25,7 +25,7 @@ class ResolveContinueWatchingLaunchUseCase internal constructor(
         refreshProgressOnLaunch: Boolean,
     ): ContinueWatchingLaunch? {
         if (entry.source == ContinueWatchingSource.REMOTE_NEXT_EPISODE) {
-            return resolveNextEpisodeLaunch(entry)
+            return resolveNextEpisodeLaunch(entry)?.withDownloadedCopy()
         }
         // Карточка из серверной истории всегда стартует с серверного прогресса, без оглядки на настройку.
         val useServerProgress =
