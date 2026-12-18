@@ -29,6 +29,7 @@ import su.afk.yummy.tv.feature.account.resources.password_reset_send
 import su.afk.yummy.tv.feature.account.resources.password_reset_success
 import su.afk.yummy.tv.feature.account.resources.password_reset_success_description
 import su.afk.yummy.tv.feature.account.resources.password_reset_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 
 @Composable
 fun PasswordResetDesktopScreen(

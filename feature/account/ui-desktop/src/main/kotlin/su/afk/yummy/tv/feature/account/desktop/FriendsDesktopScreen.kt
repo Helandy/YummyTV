@@ -31,6 +31,9 @@ import su.afk.yummy.tv.feature.account.resources.friends_empty_description
 import su.afk.yummy.tv.feature.account.resources.friends_empty_title
 import su.afk.yummy.tv.feature.account.resources.account_user_search
 import su.afk.yummy.tv.feature.account.resources.user_profile_tab_friends
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 
 @Composable
 fun FriendsDesktopScreen(

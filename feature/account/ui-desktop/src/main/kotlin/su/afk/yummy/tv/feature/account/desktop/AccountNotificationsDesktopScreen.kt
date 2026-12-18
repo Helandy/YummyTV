@@ -49,6 +49,8 @@ import su.afk.yummy.tv.feature.account.resources.account_notification_expand
 import su.afk.yummy.tv.feature.account.resources.account_notifications_empty
 import su.afk.yummy.tv.feature.account.resources.account_notifications_load_more
 import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_subscriptions_title
 
 @Composable
 fun AccountNotificationsDesktopScreen(

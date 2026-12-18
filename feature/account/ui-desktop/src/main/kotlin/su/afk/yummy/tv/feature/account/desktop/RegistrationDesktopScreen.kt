@@ -39,6 +39,9 @@ import su.afk.yummy.tv.feature.account.resources.account_registration_terms_noti
 import su.afk.yummy.tv.feature.account.resources.account_registration_title
 import su.afk.yummy.tv.feature.account.resources.account_username_placeholder
 import su.afk.yummy.tv.feature.account.resources.account_registration_site_fallback_hint
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
+import su.afk.yummy.tv.feature.account.resources.account_mobile_register
 
 @Composable
 fun RegistrationDesktopScreen(
@@ -89,7 +92,7 @@ fun RegistrationDesktopScreen(
                     singleLine = true,
                     enabled = !state.isLoading,
                 )
-                if (state.errorMessage != null) Text(state.errorMessage, color = MaterialTheme.colorScheme.error)
+                state.errorMessage?.let { errorMessage -> Text(errorMessage, color = MaterialTheme.colorScheme.error) }
                 else if (state.error != null) Text(stringResource(Res.string.account_error_registration_failed), color = MaterialTheme.colorScheme.error)
                 if (state.isCaptchaRequired) Text(stringResource(Res.string.account_captcha_hint_tv), color = MaterialTheme.colorScheme.error)
                 val termsLink = stringResource(Res.string.account_registration_terms_link_text)

@@ -36,6 +36,29 @@ import su.afk.yummy.tv.feature.details.resources.details_full_details
 import su.afk.yummy.tv.feature.details.resources.details_rating_button
 import su.afk.yummy.tv.feature.details.resources.details_trailers
 import su.afk.yummy.tv.feature.details.navigator.DetailsAuxiliaryKind
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_description
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_metadata
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_year
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_type
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_status
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_age
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_views
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_episodes
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_rating
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_titles
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_relations_hint
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_creators
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_studios
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_empty
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_aux_rating_votes
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_aux_your_rating
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_aux_not_rated
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_aux_views
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_aux_episode
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_browser
+import su.afk.yummy.tv.feature.details.resources.details_episodes
 
 @Composable
 fun DetailsAuxiliaryDesktopScreen(

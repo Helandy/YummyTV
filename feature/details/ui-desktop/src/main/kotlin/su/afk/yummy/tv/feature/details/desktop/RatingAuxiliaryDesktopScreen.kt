@@ -29,6 +29,8 @@ import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
 import su.afk.yummy.tv.feature.details.rating.RatingState
+import su.afk.yummy.tv.feature.details.resources.details_rating_button
+import su.afk.yummy.tv.feature.details.resources.details_rating_delete
 
 @Composable
 fun RatingAuxiliaryDesktopScreen(

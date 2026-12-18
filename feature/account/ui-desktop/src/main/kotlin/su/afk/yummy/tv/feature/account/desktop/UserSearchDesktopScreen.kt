@@ -38,6 +38,7 @@ import su.afk.yummy.tv.feature.account.resources.user_search_submit
 import su.afk.yummy.tv.feature.account.resources.user_search_hint
 import su.afk.yummy.tv.feature.account.resources.user_search_initial
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 
 @Composable
 fun UserSearchDesktopScreen(

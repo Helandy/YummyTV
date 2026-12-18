@@ -52,6 +52,8 @@ import su.afk.yummy.tv.feature.account.resources.account_forgot_password
 import su.afk.yummy.tv.feature.account.resources.account_edit_profile
 import su.afk.yummy.tv.feature.account.resources.account_mobile_register
 import su.afk.yummy.tv.feature.account.desktop.view.AccountStatsCard
+import androidx.compose.material3.TextButton
+import su.afk.yummy.tv.feature.account.resources.account_local_auth_login_on_tv
 
 @Composable
 fun AccountDesktopScreen(

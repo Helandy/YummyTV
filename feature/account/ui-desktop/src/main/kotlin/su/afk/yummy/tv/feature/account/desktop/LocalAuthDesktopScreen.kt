@@ -42,6 +42,7 @@ import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_searc
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_transferred_hint
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_transferred_title
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_transfer_button
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 
 @Composable
 fun LocalAuthDesktopScreen(

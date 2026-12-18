@@ -68,6 +68,8 @@ import su.afk.yummy.tv.feature.account.resources.user_profile_tab_posts
 import su.afk.yummy.tv.feature.account.resources.user_profile_tab_reviews
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileResolverState
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 
 @Composable
 fun UserProfileDesktopScreen(
