@@ -58,7 +58,7 @@ class FileDesktopSecretStore(
     override fun read(account: String): String? {
         val props = loadProperties()
         val encoded = props.getProperty(account) ?: return null
-        return runCatching { String(Base64.getDecoder().decode(encoded), Charsets.UTF_8) }.getOrNull()
+        return String(Base64.getDecoder().decode(encoded), Charsets.UTF_8)
     }
 
     @Synchronized
@@ -76,15 +76,29 @@ class FileDesktopSecretStore(
         }
     }
 
+    /** A format marker distinguishes encrypted values from arbitrary legacy strings. */
+    @Synchronized
+    internal fun migrateToDpapi(transform: (String) -> String) {
+        val props = loadProperties()
+        if (props.getProperty(DPAPI_FORMAT_KEY) == "1") return
+        for (key in props.stringPropertyNames()) {
+            val original = String(Base64.getDecoder().decode(props.getProperty(key)), Charsets.UTF_8)
+            val next = transform(original)
+            props.setProperty(key, Base64.getEncoder().encodeToString(next.toByteArray(Charsets.UTF_8)))
+        }
+        props.setProperty(DPAPI_FORMAT_KEY, "1")
+        saveProperties(props, requireAtomic = true)
+    }
+
     private fun loadProperties(): Properties {
         val props = Properties()
         if (file.isFile) {
-            runCatching { file.inputStream().use(props::load) }
+            file.inputStream().use(props::load)
         }
         return props
     }
 
-    private fun saveProperties(props: Properties) {
+    private fun saveProperties(props: Properties, requireAtomic: Boolean = false) {
         val path = file.toPath().toAbsolutePath()
         Files.createDirectories(path.parent)
         val temp = if ("posix" in path.fileSystem.supportedFileAttributeViews()) {
@@ -98,7 +112,8 @@ class FileDesktopSecretStore(
             Files.newOutputStream(temp).use { props.store(it, null) }
             try {
                 Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
+            } catch (e: AtomicMoveNotSupportedException) {
+                if (requireAtomic) throw e
                 Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING)
             }
         } finally {
@@ -107,6 +122,9 @@ class FileDesktopSecretStore(
     }
 
     companion object {
+        // The OS store sanitizes account names, so this key cannot collide with an account.
+        private const val DPAPI_FORMAT_KEY = "~yummytv.dpapi.format"
+
         fun defaultDesktopSecretsFile(): File {
             val dir = File(System.getProperty("user.home"), ".yummytv").apply { mkdirs() }
             return File(dir, ".secrets")
@@ -135,10 +153,16 @@ class FileDesktopSecretStore(
  */
 class OsKeychainSecretStore(
     private val serviceName: String = DEFAULT_SERVICE_NAME,
-    private val fallback: DesktopSecretStore = FileDesktopSecretStore(),
+    fallback: DesktopSecretStore? = null,
     private val osName: String = System.getProperty("os.name").orEmpty(),
     private val secretTool: String = "secret-tool",
 ) : DesktopSecretStore {
+
+    private val fallback: DesktopSecretStore = fallback ?: if (osName.lowercase(Locale.ROOT).contains("windows")) {
+        WindowsDpapiSecretStore()
+    } else {
+        FileDesktopSecretStore()
+    }
 
     private enum class Backend { MACOS_KEYCHAIN, LINUX_SECRET_TOOL, FALLBACK }
 
@@ -174,6 +198,10 @@ class OsKeychainSecretStore(
     @Synchronized
     override fun write(account: String, value: String) {
         val safeAccount = sanitizeAccount(account)
+        if (backend == Backend.FALLBACK && fallback is WindowsDpapiSecretStore) {
+            fallback.write(safeAccount, value)
+            return
+        }
         if (!degradedToFallback) {
             val ok = when (backend) {
                 Backend.MACOS_KEYCHAIN -> writeMacOs(safeAccount, value)
@@ -196,6 +224,10 @@ class OsKeychainSecretStore(
     @Synchronized
     override fun delete(account: String) {
         val safeAccount = sanitizeAccount(account)
+        if (backend == Backend.FALLBACK && fallback is WindowsDpapiSecretStore) {
+            fallback.delete(safeAccount)
+            return
+        }
         if (!degradedToFallback) {
             val deleted = when (backend) {
                 Backend.MACOS_KEYCHAIN -> deleteMacOs(safeAccount)

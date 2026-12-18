@@ -23,6 +23,11 @@ kotlin {
             implementation(libs.datastore.preferences.core)
             implementation(libs.okio)
         }
+        named("desktopMain") {
+            dependencies {
+                implementation("net.java.dev.jna:jna-platform:${libs.versions.jna.get()}")
+            }
+        }
         androidMain.dependencies {
             implementation(project(":core:analytics"))
             implementation(project(":core:utils"))
