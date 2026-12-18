@@ -68,6 +68,7 @@ class DetailsViewModel internal constructor(
     private val navigateDetails: (Int) -> Unit,
     private val navigateFullDetails: () -> Unit,
     private val navigateEpisodes: () -> Unit,
+    private val navigateEpisodeDubbings: (String) -> Unit,
     private val navigateTrailers: () -> Unit,
     private val navigateSimilar: () -> Unit,
     private val navigateViewingOrder: () -> Unit,
@@ -328,6 +329,9 @@ class DetailsViewModel internal constructor(
 
             DetailsState.Event.EpisodesSelected ->
                 navigateEpisodes()
+
+            is DetailsState.Event.EpisodeDubbingsSelected ->
+                navigateEpisodeDubbings(event.episode)
 
             DetailsState.Event.TrailersSelected ->
                 navigateTrailers()

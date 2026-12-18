@@ -37,6 +37,16 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        named("desktopMain") {
+            dependencies {
+                implementation(libs.koinCore)
+                implementation(project(":core:navigation"))
+                implementation(project(":core:preferences"))
+                implementation(project(":feature:account:api"))
+                implementation(project(":feature:comments:api"))
+                implementation(project(":feature:details:api"))
+            }
+        }
         androidMain.dependencies {
             implementation(libs.bundles.compose.presentation)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))

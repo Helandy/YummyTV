@@ -408,4 +408,6 @@
     <string name="settings_update_checking">Проверяем…</string>
     <string name="settings_update_current">Установлена последняя версия</string>
     <string name="settings_update_failed">Не удалось проверить обновления</string>
+    <string name="settings_details_sections_reset">Сбросить разделы карточки</string>
+    <string name="settings_structure_title">Расположение и порядок</string>
 </resources>

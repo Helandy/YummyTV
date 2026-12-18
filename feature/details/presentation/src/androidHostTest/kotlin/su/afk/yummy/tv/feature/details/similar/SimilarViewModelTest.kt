@@ -6,6 +6,11 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.compose.resources.StringResource
@@ -127,6 +132,25 @@ class SimilarViewModelTest : BaseUnitTest() {
         coVerify(exactly = 1) { repository.getAnimeRecommendations(ANIME_ID, true) }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `stale result from previous request cannot replace a newer result for the same source`() {
+        val firstResult = CompletableDeferred<List<AnimeRecommendation>>()
+        var siteCalls = 0
+        coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } coAnswers {
+            if (++siteCalls == 1) withContext(NonCancellable) { firstResult.await() }
+            else listOf(recommendation(2))
+        }
+        val vm = createViewModel()
+        vm.setEvent(Event.SourceSelected(true))
+        vm.setEvent(Event.SourceSelected(false))
+        testScheduler.runCurrent()
+        assertEquals(listOf(2), vm.currentState.items().map { it.animeId })
+        firstResult.complete(listOf(recommendation(1)))
+        testScheduler.runCurrent()
+        assertEquals(listOf(2), vm.currentState.items().map { it.animeId })
+    }
+
     @Test
     fun `hidden flag follows the store`() {
         hiddenIds.value = setOf(ANIME_ID)
@@ -209,6 +233,58 @@ class SimilarViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.VoteSelected(1, AnimeRecommendationVote.LIKE))
 
         coVerify(exactly = 1) { repository.voteAnimeRecommendation(ANIME_ID, 1, AnimeRecommendationVote.NONE) }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `pending account lookup reserves visibility and vote actions`() {
+        val account = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+        every { settingsStore.yaniUserId } returns account
+        val hiddenResult = CompletableDeferred<Boolean>()
+        val voteResult = CompletableDeferred<AnimeRecommendationReaction>()
+        coEvery { repository.setAnimeRecommendationIgnored(ANIME_ID, any()) } coAnswers { hiddenResult.await() }
+        coEvery { repository.voteAnimeRecommendation(ANIME_ID, 1, any()) } coAnswers { voteResult.await() }
+        val vm = createViewModel()
+
+        vm.setEvent(Event.RecommendationVisibilityToggled)
+        vm.setEvent(Event.RecommendationVisibilityToggled)
+        vm.setEvent(Event.VoteSelected(1, AnimeRecommendationVote.LIKE))
+        vm.setEvent(Event.VoteSelected(1, AnimeRecommendationVote.LIKE))
+        assertTrue(vm.currentState.isRecommendationMutationPending)
+        assertTrue(1 in vm.currentState.pendingVoteAnimeIds)
+        coVerify(exactly = 0) { repository.setAnimeRecommendationIgnored(any(), any()) }
+        coVerify(exactly = 0) { repository.voteAnimeRecommendation(any(), any(), any()) }
+
+        // Another screen changes the preference while this screen waits for the account.
+        hiddenIds.value = setOf(ANIME_ID)
+        testScheduler.runCurrent()
+        assertTrue(account.tryEmit(USER_ID))
+        testScheduler.runCurrent()
+        coVerify(exactly = 1) { repository.setAnimeRecommendationIgnored(ANIME_ID, false) }
+        coVerify(exactly = 1) { repository.voteAnimeRecommendation(ANIME_ID, 1, any()) }
+        hiddenResult.complete(false)
+        voteResult.complete(AnimeRecommendationReaction(7, 2, AnimeRecommendationVote.LIKE))
+        testScheduler.runCurrent()
+        assertTrue(vm.currentState.isRecommendationIgnored)
+        assertFalse(vm.currentState.isRecommendationMutationPending)
+        assertTrue(vm.currentState.pendingVoteAnimeIds.isEmpty())
+        assertEquals(7, vm.currentState.items().first { it.animeId == 1 }.likes)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `failed old vote does not overwrite a freshly reloaded list`() {
+        val voteResult = CompletableDeferred<AnimeRecommendationReaction>()
+        coEvery { repository.voteAnimeRecommendation(ANIME_ID, 1, any()) } coAnswers { voteResult.await() }
+        val vm = createViewModel()
+        vm.setEvent(Event.VoteSelected(1, AnimeRecommendationVote.LIKE))
+        coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } returns listOf(recommendation(1).copy(title = "fresh"))
+        vm.setEvent(Event.RetrySelected)
+        voteResult.completeExceptionally(IllegalStateException("offline"))
+        testScheduler.runCurrent()
+        assertEquals("fresh", vm.currentState.items().single().title)
+        assertEquals(AnimeRecommendationVote.NONE, vm.currentState.items().single().vote)
+        assertTrue(vm.currentState.pendingVoteAnimeIds.isEmpty())
     }
 
     @Test

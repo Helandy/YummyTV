@@ -7,6 +7,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -256,6 +258,38 @@ class LibraryViewModelTest : BaseUnitTest() {
         assertEquals(listOf<Effect>(Effect.ItemRemoved), effects)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `pending entry removal suppresses duplicates and failure releases it`() {
+        val reply = CompletableDeferred<Result<Unit>>()
+        coEvery { remoteLibrarySyncHandler.removeRemoteEntry(7, LibraryRemoveTarget.LIST) } coAnswers { reply.await() }
+        val vm = createViewModel()
+        vm.setEvent(Event.RemoveEntry(7, LibraryRemoveTarget.LIST))
+        vm.setEvent(Event.RemoveEntry(7, LibraryRemoveTarget.LIST))
+        assertTrue(7 in vm.currentState.pendingRemovalAnimeIds)
+        coVerify(exactly = 1) { remoteLibrarySyncHandler.removeRemoteEntry(7, LibraryRemoveTarget.LIST) }
+        reply.complete(Result.failure(IllegalStateException("offline")))
+        testScheduler.runCurrent()
+        assertTrue(vm.currentState.pendingRemovalAnimeIds.isEmpty())
+        assertEquals("offline", (vm.currentState.remoteError as UiText.Failure).cause.message)
+        coVerify(exactly = 0) { removeLibraryItem(7) }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `pending continue removal suppresses duplicate requests`() {
+        val reply = CompletableDeferred<Unit>()
+        coEvery { removeCachedContinueWatching(5) } coAnswers { reply.await() }
+        val vm = createViewModel()
+        vm.setEvent(Event.RemoveWatchProgress(watching()))
+        vm.setEvent(Event.RemoveWatchProgress(watching()))
+        assertTrue(5 in vm.currentState.pendingProgressRemovalIds)
+        coVerify(exactly = 1) { removeCachedContinueWatching(5) }
+        reply.complete(Unit)
+        testScheduler.runCurrent()
+        assertTrue(vm.currentState.pendingProgressRemovalIds.isEmpty())
+    }
+
     @Test
     fun `failed server removal keeps the local entry and shows the error`() = runTest {
         coEvery { remoteLibrarySyncHandler.removeRemoteEntry(any(), any()) } returns
@@ -292,6 +326,15 @@ class LibraryViewModelTest : BaseUnitTest() {
 
         coVerify(exactly = 1) { removeCachedContinueWatching(5) }
         assertEquals(listOf<Effect>(Effect.ItemRemoved), effects)
+    }
+
+    @Test
+    fun `failed local continue removal clears pending and exposes an error`() {
+        coEvery { removeCachedContinueWatching(5) } throws IllegalStateException("disk")
+        val vm = createViewModel()
+        vm.setEvent(Event.RemoveWatchProgress(watching()))
+        assertTrue(vm.currentState.pendingProgressRemovalIds.isEmpty())
+        assertEquals("disk", (vm.currentState.localRemovalError as UiText.Failure).cause.message)
     }
 
     @Test

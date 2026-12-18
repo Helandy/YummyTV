@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import androidx.paging.PagingData
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.PersistentSet
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
@@ -48,6 +50,9 @@ class LibraryState {
         val showTitleYear: Boolean = false,
         val sort: LibrarySort = LibrarySort.ADDED_DATE,
         val sortDirection: LibrarySortDirection = LibrarySortDirection.DESC,
+        val pendingRemovalAnimeIds: PersistentSet<Int> = persistentSetOf(),
+        val pendingProgressRemovalIds: PersistentSet<Int> = persistentSetOf(),
+        val localRemovalError: UiText? = null,
     ) : UiState
 
     /** Пользовательские действия на экране библиотеки. */

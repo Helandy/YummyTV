@@ -9,6 +9,9 @@ import su.afk.yummy.tv.core.navigation.scene.FullscreenDestination
 data class DetailsDestination(val animeId: Int, val fromRandom: Boolean = false) : NavKey
 
 @Serializable
+enum class DetailsAuxiliaryKind { FULL, TRAILERS, RATING, COLLECTIONS, EPISODE_DUBBINGS }
+
+@Serializable
 data class DetailsFullDestination(val animeId: Int) : NavKey
 
 @Serializable

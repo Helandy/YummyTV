@@ -7,6 +7,8 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -134,6 +136,8 @@ class HomeViewModel internal constructor(
 
     /** Отложенные удаления из «Продолжить просмотр»: id тайтла → таймер окна отмены. */
     private val continueWatchingRemovalJobs = mutableMapOf<Int, Job>()
+    private var latestHiddenRecommendations: Set<Int>? = null
+    private val optimisticRecommendationChanges = mutableMapOf<Int, Boolean>()
 
     init {
         analytics.eventScreenOpened()
@@ -265,9 +269,15 @@ class HomeViewModel internal constructor(
         if (animeId in continueWatchingRemovalJobs) return
         setContinueWatchingRemovalPending(animeId, pending = true)
         continueWatchingRemovalJobs[animeId] = viewModelScope.launch {
-            continueWatchingHandler.commitRemoval(animeId)
-            continueWatchingRemovalJobs.remove(animeId)
-            setContinueWatchingRemovalPending(animeId, pending = false)
+            try {
+                continueWatchingHandler.commitRemoval(animeId).onFailure { error ->
+                    val message = errorHandler.parse(error, owner = "HomeViewModel").message
+                    setEffect(HomeState.Effect.ShowToast(message))
+                }
+            } finally {
+                continueWatchingRemovalJobs.remove(animeId)
+                setContinueWatchingRemovalPending(animeId, pending = false)
+            }
         }
         setEffect(
             HomeState.Effect.ShowContinueWatchingUndo(
@@ -341,7 +351,12 @@ class HomeViewModel internal constructor(
     private fun observeHiddenRecommendations() {
         settingsStore.hiddenRecommendationIds
             .onEach { hiddenIds ->
-                setState { copy(hiddenRecommendationIds = hiddenIds.toPersistentSet()) }
+                latestHiddenRecommendations = hiddenIds.toSet()
+                val visibleState = hiddenIds.toMutableSet()
+                optimisticRecommendationChanges.forEach { (id, hidden) ->
+                    if (hidden) visibleState.add(id) else visibleState.remove(id)
+                }
+                setState { copy(hiddenRecommendationIds = visibleState.toPersistentSet()) }
                 applyHiddenRecommendations()
             }
             .launchIn(viewModelScope)
@@ -350,57 +365,59 @@ class HomeViewModel internal constructor(
     /** Скрывает тайтл из рекомендаций или возвращает обратно, откатываясь при отказе сервера. */
     private fun setRecommendationHidden(animeId: Int, hidden: Boolean) {
         if (animeId in currentState.pendingRecommendationIds) return
+        // Reserve before waiting for the account flow, so rapid clicks cannot enqueue duplicates.
+        setState { copy(pendingRecommendationIds = pendingRecommendationIds + animeId) }
         viewModelScope.launch {
-            if (!recommendationHandler.isAuthorized()) {
-                setEffect(
-                    HomeState.Effect.ShowToast(
-                        textRecommendationAuthRequired(),
-                    ),
-                )
-                return@launch
-            }
-            setState {
-                copy(
-                    hiddenRecommendationIds = if (hidden) {
-                        hiddenRecommendationIds + animeId
-                    } else {
-                        hiddenRecommendationIds - animeId
-                    },
-                    pendingRecommendationIds = pendingRecommendationIds + animeId,
-                )
-            }
-            applyHiddenRecommendations()
-            if (recommendationHandler.setIgnored(animeId, hidden)) {
-                val animeName = rawFeed?.sections?.asSequence()
-                    ?.flatMap { it.items.asSequence() }
-                    ?.firstOrNull { it.action == HomeFeedItemAction.OpenSeries(animeId) }
-                    ?.title
-                if (hidden) {
-                    analytics.eventRecommendationHidden(animeId, animeName)
-                    setEffect(
-                        HomeState.Effect.ShowRecommendationUndo(
-                            message = textRecommendationHidden(),
-                            animeId = animeId,
-                        ),
-                    )
-                } else {
-                    analytics.eventRecommendationRestored(animeId, animeName)
+            try {
+                val authorization = runSuspendCatching { recommendationHandler.isAuthorized() }
+                currentCoroutineContext().ensureActive()
+                if (authorization.isFailure) {
+                    setEffect(HomeState.Effect.ShowToast(textRecommendationError()))
+                    return@launch
                 }
+                if (!authorization.getOrThrow()) {
+                    setEffect(HomeState.Effect.ShowToast(textRecommendationAuthRequired()))
+                    return@launch
+                }
+                val wasHidden = animeId in currentState.hiddenRecommendationIds
+                optimisticRecommendationChanges[animeId] = hidden
+                setState {
+                    copy(hiddenRecommendationIds = if (hidden) hiddenRecommendationIds + animeId else hiddenRecommendationIds - animeId)
+                }
+                applyHiddenRecommendations()
+                val succeeded = recommendationHandler.setIgnored(animeId, hidden)
+                currentCoroutineContext().ensureActive()
+                if (succeeded) {
+                    val animeName = rawFeed?.sections?.asSequence()
+                        ?.flatMap { it.items.asSequence() }
+                        ?.firstOrNull { it.action == HomeFeedItemAction.OpenSeries(animeId) }
+                        ?.title
+                    if (hidden) {
+                        analytics.eventRecommendationHidden(animeId, animeName)
+                        setEffect(HomeState.Effect.ShowRecommendationUndo(textRecommendationHidden(), animeId))
+                    } else {
+                        analytics.eventRecommendationRestored(animeId, animeName)
+                    }
+                } else {
+                    optimisticRecommendationChanges.remove(animeId)
+                    rollbackRecommendation(animeId, wasHidden)
+                }
+            } finally {
+                optimisticRecommendationChanges.remove(animeId)
                 setState { copy(pendingRecommendationIds = pendingRecommendationIds - animeId) }
-            } else {
-                rollbackRecommendation(animeId, hidden)
             }
         }
     }
 
     /** Возвращает тайтл в исходное состояние, если сервер не принял изменение. */
-    private fun rollbackRecommendation(animeId: Int, hidden: Boolean) {
+    private fun rollbackRecommendation(animeId: Int, wasHidden: Boolean) {
+        val restoreHidden = latestHiddenRecommendations?.contains(animeId) ?: wasHidden
         setState {
             copy(
-                hiddenRecommendationIds = if (hidden) {
-                    hiddenRecommendationIds - animeId
-                } else {
+                hiddenRecommendationIds = if (restoreHidden) {
                     hiddenRecommendationIds + animeId
+                } else {
+                    hiddenRecommendationIds - animeId
                 },
                 pendingRecommendationIds = pendingRecommendationIds - animeId,
             )

@@ -115,6 +115,7 @@ val featureDetailsCommonPresentationModule = module {
                 navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
                 navigateFullDetails = { nav.navigate(detailsNavigator.getFullDetailsDest(animeId)) },
                 navigateEpisodes = { nav.navigate(detailsNavigator.getEpisodesDest(animeId)) },
+                navigateEpisodeDubbings = { episode -> nav.navigate(detailsNavigator.getEpisodeDubbingsDest(animeId, episode)) },
                 navigateTrailers = { nav.navigate(detailsNavigator.getTrailersDest(animeId)) },
                 navigateSimilar = { nav.navigate(detailsNavigator.getSimilarDest(animeId)) },
                 navigateViewingOrder = { nav.navigate(detailsNavigator.getViewingOrderDest(animeId)) },

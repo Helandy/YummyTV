@@ -1,6 +1,10 @@
 package su.afk.yummy.tv.feature.details.sitelink
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -24,24 +28,29 @@ class DetailsSiteLinkViewModel internal constructor(
 
     override fun createInitialState() = DetailsSiteLinkState.State()
 
-    init {
-        resolve()
-    }
+    private var resolveJob: Job? = null
 
     override fun onEvent(event: DetailsSiteLinkState.Event) {
         when (event) {
+            DetailsSiteLinkState.Event.ScreenShown,
             DetailsSiteLinkState.Event.RetrySelected -> resolve()
             DetailsSiteLinkState.Event.BackSelected -> back()
         }
     }
 
     private fun resolve() {
+        if (resolveJob?.isActive == true) return
         setState { copy(isFailed = false) }
-        viewModelScope.launch {
+        resolveJob = viewModelScope.launch {
             val animeId = runSuspendCatching { resolveAnimeId(slug) }.getOrNull()
+            // Some resolvers complete despite cancellation: do not navigate after disposal.
+            currentCoroutineContext().ensureActive()
+            // Даже при синхронном ответе от Main.immediate не меняем стек внутри Compose composition.
+            yield()
+            currentCoroutineContext().ensureActive()
             // Пока шёл запрос, пользователь мог уйти назад — заменяем только свой экран.
             if (!isCurrent()) return@launch
-            if (animeId == null) {
+            if (animeId == null || animeId <= 0) {
                 setState { copy(isFailed = true) }
             } else {
                 replaceWithAnime(animeId)

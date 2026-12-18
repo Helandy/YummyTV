@@ -73,7 +73,7 @@ internal fun parseShikimoriJsonAnimeList(json: String): ParsedExternalList {
 }
 
 /** Сериализует список в канонический JSON-формат экспорта Shikimori. */
-internal fun formatShikimoriJsonAnimeList(entries: List<ExternalListEntry>): String =
+fun formatShikimoriJsonAnimeList(entries: List<ExternalListEntry>): String =
     ShikimoriExportJson.encodeToString(
         ShikimoriListSerializer,
         entries.map(ExternalListEntry::toShikimoriDto),

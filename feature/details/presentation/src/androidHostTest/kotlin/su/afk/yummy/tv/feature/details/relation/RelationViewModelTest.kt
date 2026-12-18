@@ -6,6 +6,10 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -91,6 +95,24 @@ class RelationViewModelTest : BaseUnitTest() {
 
         assertNull(vm.currentState.error)
         assertEquals(relation, vm.currentState.relation)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `retry ignores an older response even when repository ignores cancellation`() {
+        val older = CompletableDeferred<AnimeRelation>()
+        val newer: AnimeRelation = mockk()
+        var calls = 0
+        coEvery { repository.getAnimeRelation(any()) } coAnswers {
+            if (++calls == 1) withContext(NonCancellable) { older.await() } else newer
+        }
+        val vm = createViewModel()
+        vm.setEvent(Event.RetrySelected)
+        assertEquals(newer, vm.currentState.relation)
+        older.complete(relation)
+        testScheduler.runCurrent()
+        assertEquals(newer, vm.currentState.relation)
+        assertNull(vm.currentState.error)
     }
 
     @Test

@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":feature:account:domain"))
     implementation(project(":feature:details:presentation"))
+    implementation(project(":feature:details:api"))
     implementation(project(":core:designsystem-desktop"))
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.desktopFoundation)

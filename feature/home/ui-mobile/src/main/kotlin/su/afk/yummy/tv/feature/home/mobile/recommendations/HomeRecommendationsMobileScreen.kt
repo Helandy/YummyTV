@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
+import su.afk.yummy.tv.core.designsystem.error.asString
+import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobilePosterCard
@@ -32,6 +34,8 @@ fun HomeRecommendationsMobileScreen(
     BaseScreen(
         isScroll = false,
         isLoading = state.isLoading,
+        error = state.error?.asString()?.let { ErrorItem(title = it, message = it) },
+        onRetry = { onEvent(HomeRecommendationsState.Event.RetrySelected) },
         customTopBar = {
             MobileTopBar(
                 title = state.title,

@@ -63,6 +63,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_browser
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_download
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_empty
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode_dubbings
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episodes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_hint
@@ -326,6 +327,11 @@ fun DetailsDesktopScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            OutlinedButton(
+                                onClick = { onEvent(DetailsState.Event.EpisodeDubbingsSelected(video.episode)) },
+                                modifier = Modifier.testTag("episodeDubbings_$index"),
+                                enabled = video.episode.isNotBlank(),
+                            ) { Text(stringResource(Res.string.desktop_episode_dubbings)) }
                             OutlinedButton(
                                 onClick = {
                                     scope.launch {

@@ -7,11 +7,8 @@ import su.afk.yummy.tv.domain.library.utils.decodeExternalListText
 import su.afk.yummy.tv.domain.library.utils.detectExternalListFormat
 import su.afk.yummy.tv.domain.library.utils.parseMalXmlAnimeList
 
-/**
- * Автоматически определяет формат входных байтов (MAL XML, MAL `.xml.gz` или Shikimori JSON) и
- * разбирает список аниме.
- */
-internal fun parseExternalListBytes(
+/** Detects and parses MAL XML (including gzip) and Shikimori JSON from bounded input bytes. */
+fun parseExternalListBytes(
     bytes: ByteArray,
     maxDecompressedBytes: Int = MAX_IMPORT_DECOMPRESSED_BYTES,
 ): ParsedExternalList {

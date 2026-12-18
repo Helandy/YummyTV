@@ -3,6 +3,9 @@ package su.afk.yummy.tv.feature.details.similar
 import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -44,17 +47,23 @@ class SimilarViewModel internal constructor(
 
     override fun createInitialState() = SimilarState.State()
 
+    private var loadJob: Job? = null
+    private var loadGeneration = 0L
+    private var latestHiddenState: Boolean? = null
+
     init {
         analytics.eventSimilarScreenOpened(animeId)
         // Скрытие живёт в сторе и переживает перезапуск — кнопка должна показывать его состояние.
         hiddenIdsFlow
             .onEach { hiddenIds ->
+                val ignored = animeId in hiddenIds
+                latestHiddenState = ignored
                 if (!currentState.isRecommendationMutationPending) {
-                    setState { copy(isRecommendationIgnored = animeId in hiddenIds) }
+                    setState { copy(isRecommendationIgnored = ignored) }
                 }
             }
             .launchIn(viewModelScope)
-        viewModelScope.launch { load() }
+        requestLoad(currentState.fromAi)
     }
 
     override fun onEvent(event: SimilarState.Event) {
@@ -71,7 +80,7 @@ class SimilarViewModel internal constructor(
 
             is SimilarState.Event.SourceSelected -> selectSource(event.fromAi)
             SimilarState.Event.SourceToggled -> selectSource(!currentState.fromAi)
-            SimilarState.Event.RetrySelected -> viewModelScope.launch { load() }
+            SimilarState.Event.RetrySelected -> requestLoad(currentState.fromAi)
             SimilarState.Event.RecommendationVisibilityToggled -> toggleRecommendationVisibility()
             is SimilarState.Event.VoteSelected -> vote(event.similarAnimeId, event.vote)
         }
@@ -81,12 +90,21 @@ class SimilarViewModel internal constructor(
         if (currentState.fromAi == fromAi) return
         analytics.eventSimilarSourceSelected(animeId, fromAi)
         setState { copy(fromAi = fromAi) }
-        viewModelScope.launch { load(fromAi) }
+        requestLoad(fromAi)
     }
 
-    private suspend fun load(fromAi: Boolean = currentState.fromAi) {
+    private fun requestLoad(fromAi: Boolean) {
+        loadGeneration++
+        loadJob?.cancel()
         setState { copy(similarState = SimilarUiState.Loading) }
-        runSuspendCatching { getAnimeRecommendations(animeId, fromAi) }.fold(
+        loadJob = viewModelScope.launch { load(fromAi) }
+    }
+
+    private suspend fun load(fromAi: Boolean) {
+        val result = runSuspendCatching { getAnimeRecommendations(animeId, fromAi) }
+        // A data source may ignore cancellation and return after another request wins.
+        currentCoroutineContext().ensureActive()
+        result.fold(
             // Выдача (особенно AI) может повторить тайтл — в lazy-списке это дубль ключа и краш.
             onSuccess = { loaded ->
                 val items = loaded.distinctBy { it.animeId }
@@ -117,94 +135,101 @@ class SimilarViewModel internal constructor(
 
     private fun toggleRecommendationVisibility() {
         if (currentState.isRecommendationMutationPending) return
+        // Reserve before the first suspension (including reading the account), not after it.
+        setState { copy(isRecommendationMutationPending = true) }
         viewModelScope.launch {
-            if (!canMutate()) return@launch
-            val previous = currentState.isRecommendationIgnored
-            val target = !previous
-            setState {
-                copy(
-                    isRecommendationIgnored = target,
-                    isRecommendationMutationPending = true,
-                )
-            }
-            runSuspendCatching { setAnimeRecommendationIgnored(animeId, target) }.fold(
-                onSuccess = { success ->
-                    if (!success) {
-                        setState { copy(isRecommendationIgnored = previous) }
+            var previous: Boolean? = null
+            var changed = false
+            try {
+                if (!canMutate()) return@launch
+                // The preference stream may emit while account lookup is suspended. Read its
+                // latest value, and wait for the first one instead of guessing an initial false.
+                if (latestHiddenState == null) {
+                    val initial = runSuspendCatching { animeId in hiddenIdsFlow.first() }
+                    currentCoroutineContext().ensureActive()
+                    if (initial.isFailure) {
                         showMutationError()
+                        return@launch
                     }
-                    setState { copy(isRecommendationMutationPending = false) }
-                },
-                onFailure = {
-                    setState {
-                        copy(
-                            isRecommendationIgnored = previous,
-                            isRecommendationMutationPending = false,
-                        )
-                    }
-                    showMutationError()
-                },
-            )
+                    if (latestHiddenState == null) latestHiddenState = initial.getOrThrow()
+                }
+                previous = latestHiddenState ?: return@launch
+                val target = !previous
+                setState { copy(isRecommendationIgnored = target) }
+                val result = runSuspendCatching { setAnimeRecommendationIgnored(animeId, target) }
+                currentCoroutineContext().ensureActive()
+                changed = result.getOrDefault(false)
+                if (!changed) showMutationError()
+            } finally {
+                setState {
+                    copy(
+                        isRecommendationMutationPending = false,
+                        // Reconcile preference updates that arrived while the request was pending.
+                        isRecommendationIgnored = if (changed) isRecommendationIgnored
+                            else latestHiddenState ?: previous ?: isRecommendationIgnored,
+                    )
+                }
+            }
         }
     }
 
     private fun vote(similarAnimeId: Int, selectedVote: AnimeRecommendationVote) {
-        if (similarAnimeId in currentState.pendingVoteAnimeIds) return
-        val currentItem = currentState.contentItems()
-            .firstOrNull { it.animeId == similarAnimeId } ?: return
-        val targetVote = if (currentItem.vote == selectedVote) {
-            AnimeRecommendationVote.NONE
-        } else {
-            selectedVote
-        }
+        if (currentState.fromAi || similarAnimeId in currentState.pendingVoteAnimeIds) return
+        if (currentState.contentItems().none { it.animeId == similarAnimeId }) return
+        // Disable duplicate votes even while the account flow has not emitted yet.
+        setState { copy(pendingVoteAnimeIds = pendingVoteAnimeIds + similarAnimeId) }
         viewModelScope.launch {
-            if (!canMutate()) return@launch
-            setState {
-                copy(
-                    similarState = similarState.updateItem(
-                        currentItem.optimistic(targetVote)
-                    ),
-                    pendingVoteAnimeIds = pendingVoteAnimeIds + similarAnimeId,
+            try {
+                if (!canMutate() || currentState.fromAi) return@launch
+                val currentItem = currentState.contentItems()
+                    .firstOrNull { it.animeId == similarAnimeId } ?: return@launch
+                val targetVote = if (currentItem.vote == selectedVote) {
+                    AnimeRecommendationVote.NONE
+                } else {
+                    selectedVote
+                }
+                val generation = loadGeneration
+                setState { copy(similarState = similarState.updateItem(currentItem.optimistic(targetVote))) }
+                val result = runSuspendCatching { voteAnimeRecommendation(animeId, similarAnimeId, targetVote) }
+                currentCoroutineContext().ensureActive()
+                result.fold(
+                    onSuccess = { reaction ->
+                        setState {
+                            // Keep metadata from the latest list, only replace authoritative vote fields.
+                            val latest = contentItems().firstOrNull { it.animeId == similarAnimeId }
+                            if (!fromAi && latest != null) {
+                                copy(similarState = similarState.updateItem(latest.copy(
+                                    likes = reaction.likes,
+                                    dislikes = reaction.dislikes,
+                                    vote = reaction.vote,
+                                )))
+                            } else this
+                        }
+                    },
+                    onFailure = {
+                        setState {
+                            // Do not overwrite a list loaded after this optimistic change.
+                            if (!fromAi && generation == loadGeneration) {
+                                copy(similarState = similarState.updateItem(currentItem))
+                            } else this
+                        }
+                        showMutationError()
+                    },
                 )
+            } finally {
+                setState { copy(pendingVoteAnimeIds = pendingVoteAnimeIds - similarAnimeId) }
             }
-            runSuspendCatching { voteAnimeRecommendation(animeId, similarAnimeId, targetVote) }.fold(
-                onSuccess = { reaction ->
-                    setState {
-                        if (!fromAi) {
-                            copy(
-                                similarState = similarState.updateItem(
-                                    currentItem.copy(
-                                        likes = reaction.likes,
-                                        dislikes = reaction.dislikes,
-                                        vote = reaction.vote,
-                                    )
-                                ),
-                                pendingVoteAnimeIds = pendingVoteAnimeIds - similarAnimeId,
-                            )
-                        } else {
-                            copy(pendingVoteAnimeIds = pendingVoteAnimeIds - similarAnimeId)
-                        }
-                    }
-                },
-                onFailure = {
-                    setState {
-                        if (!fromAi) {
-                            copy(
-                                similarState = similarState.updateItem(currentItem),
-                                pendingVoteAnimeIds = pendingVoteAnimeIds - similarAnimeId,
-                            )
-                        } else {
-                            copy(pendingVoteAnimeIds = pendingVoteAnimeIds - similarAnimeId)
-                        }
-                    }
-                    showMutationError()
-                },
-            )
         }
     }
 
     private suspend fun canMutate(): Boolean {
-        if (userIds.first() > 0) return true
+        val userId = runSuspendCatching { userIds.first() }
+        currentCoroutineContext().ensureActive()
+        if (userId.isFailure) {
+            showMutationError()
+            return false
+        }
+        if (userId.getOrThrow() > 0) return true
         setEffect(
             SimilarState.Effect.ShowToast(
                 authRequired()
