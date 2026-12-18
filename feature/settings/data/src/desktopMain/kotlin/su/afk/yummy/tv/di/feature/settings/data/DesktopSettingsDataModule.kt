@@ -5,11 +5,11 @@ import su.afk.yummy.tv.data.settings.desktop.createDesktopSettings
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 
 fun desktopSettingsDataModule(env: (String) -> String?) = module {
+    includes(featureSettingsDataModule)
     single<ClientSettingsRepository> {
         createDesktopSettings(
             dataStore = get(),
-            appearanceStore = get(),
-            yaniAccountStore = get(),
+            preferences = get(),
             secretStore = get(),
             env = env,
         )

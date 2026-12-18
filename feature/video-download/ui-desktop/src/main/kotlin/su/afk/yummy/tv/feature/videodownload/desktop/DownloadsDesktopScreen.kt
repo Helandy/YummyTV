@@ -51,6 +51,8 @@ import su.afk.yummy.tv.core.designsystem.desktop.downloads_title
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_url
 import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
+import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
+import su.afk.yummy.tv.domain.videodownload.model.queueStatus
 import su.afk.yummy.tv.feature.videodownload.DownloadQueueEffect
 import su.afk.yummy.tv.feature.videodownload.DownloadQueueEvent
 import su.afk.yummy.tv.feature.videodownload.DownloadQueueState
@@ -138,7 +140,7 @@ fun DownloadsDesktopScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(state.tasks, key = { it.id }) { row ->
-                    val running = row.status == DownloadStatus.Running || row.status == DownloadStatus.Queued
+                    val running = row.queueStatus.canPause
                     Surface(
                         shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -173,7 +175,7 @@ fun DownloadsDesktopScreen(
                                         modifier = Modifier.testTag("pause_${row.id}"),
                                     ) { Text(stringResource(Res.string.downloads_pause)) }
                                 } else {
-                                    if (row.status == DownloadStatus.Done) {
+                                    if (row.queueStatus == VideoDownloadStatus.Downloaded) {
                                         FilledTonalButton(
                                             onClick = { onEvent(DownloadQueueEvent.OpenClicked(row.id)) },
                                             modifier = Modifier.testTag("play_${row.id}"),

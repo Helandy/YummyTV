@@ -12,6 +12,9 @@ internal class DefaultAnimeWatchProgressRepository(
     private val watchProgressStore: WatchProgressStorage,
 ) : AnimeWatchProgressRepository {
 
+    override suspend fun allMeaningfulVideoProgress(): List<AnimeWatchProgress> =
+        watchProgressStore.allMeaningfulVideoProgress().map { it.toAnimeWatchProgress() }
+
     override fun observeWatchProgress(animeId: Int): Flow<List<AnimeWatchProgress>> =
         watchProgressStore.observeByAnimeId(animeId)
             .map { entries -> entries.map { it.toAnimeWatchProgress() } }

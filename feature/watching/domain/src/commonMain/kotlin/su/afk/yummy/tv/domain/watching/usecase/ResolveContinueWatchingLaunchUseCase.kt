@@ -47,6 +47,7 @@ class ResolveContinueWatchingLaunchUseCase internal constructor(
 
     private suspend fun ContinueWatchingLaunch.withDownloadedCopy(): ContinueWatchingLaunch {
         val download = findDownloadedEpisode(animeId, video.episode, video.dubbing) ?: return this
-        return copy(downloadId = download.id)
+        val uri = download.localUri
+        return if (uri == null) copy(downloadId = download.id) else copy(video = video.copy(iframeUrl = uri))
     }
 }

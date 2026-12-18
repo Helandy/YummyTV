@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.settings
 
-import java.util.Optional
 import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
@@ -22,6 +21,7 @@ import su.afk.yummy.tv.core.utils.logging.AppLogExporter
 import su.afk.yummy.tv.core.utils.system.CacheStorageInspector
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
 import su.afk.yummy.tv.core.utils.system.PlatformInfo
+import su.afk.yummy.tv.domain.settings.repository.ClientPreferencesRepository
 import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinationUseCase
@@ -34,11 +34,13 @@ import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestina
 import su.afk.yummy.tv.feature.settings.navigator.SettingsHomeBlocksDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsLibraryTabOrderDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
+import java.util.Optional
 
 internal fun createAndroidSettingsViewModel(
     errorHandler: ErrorHandler,
     retryStorage: RetryStorage,
     settingsStore: SettingsStore,
+    clientPreferences: ClientPreferencesRepository,
     appClock: AppClock,
     episodePushSettingsStore: EpisodePushSettingsStore,
     appLifecycleSettingsStore: AppLifecycleSettingsStore,
@@ -67,6 +69,7 @@ internal fun createAndroidSettingsViewModel(
     errorHandler = errorHandler,
     retryStorage = retryStorage,
     settingsStore = settingsStore,
+    clientPreferences = clientPreferences,
     appClock = appClock,
     episodePushSettingsStore = episodePushSettingsStore,
     appLifecycleSettingsStore = appLifecycleSettingsStore,

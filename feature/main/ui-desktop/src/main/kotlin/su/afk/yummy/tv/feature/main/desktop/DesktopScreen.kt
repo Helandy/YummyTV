@@ -150,6 +150,8 @@ fun DesktopScreen(koin: Koin) {
                     onPlayVideo = controller::playVideo,
                     onDownloadVideo = { video ->
                         window.enqueueEpisode(
+                            animeId = details.id,
+                            dubbing = video.dubbing,
                             title = state.details?.title ?: details.title,
                             episode = video.episode.toString(),
                             url = video.iframeUrl,

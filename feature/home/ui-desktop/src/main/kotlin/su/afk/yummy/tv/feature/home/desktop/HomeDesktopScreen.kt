@@ -121,7 +121,6 @@ fun HomeDesktopScreen(
                             episodesLabel = entry.episode.takeIf { it.isNotBlank() },
                             onClick = {
                                 onEvent(HomeState.Event.ContinueWatchingSelected(entry))
-                                onOpenAnime(entry.animeId, entry.animeTitle, posterUrl, "", null, entry.description)
                             },
                             modifier = Modifier.testTag("title_${entry.animeId}"),
                         )

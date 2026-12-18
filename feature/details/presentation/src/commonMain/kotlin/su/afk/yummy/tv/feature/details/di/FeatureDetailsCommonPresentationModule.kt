@@ -19,11 +19,11 @@ import su.afk.yummy.tv.feature.details.details.handler.DetailsScreenDataHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsSubscriptionHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsVideoHandler
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
-import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
+import su.afk.yummy.tv.feature.details.mapper.toPlayerVideoSource
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_load_error
-import su.afk.yummy.tv.feature.player.IPlayerNavigator
+import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 
 fun interface DetailsResumeVideoResolver {
@@ -77,21 +77,20 @@ val featureDetailsCommonPresentationModule = module {
             setVideoSubscription = get(),
         )
     }
+    factory<DetailsResumeVideoResolver> {
+        DetailsResumeVideoResolver { id, videos, progress ->
+            val target = resolveDetailsContinueTarget(animeId = id, videos = videos, watchProgress = progress)
+            target?.let { videos.firstOrNull { video -> video.toPlayerVideoSource() == it.video } }
+        }
+    }
     factory { SourceStarsHandler(store = get()) }
     factory {
-        val resolver = getOrNull<DetailsResumeVideoResolver>()
+        val resolver = get<DetailsResumeVideoResolver>()
         DetailsVideoHandler(
             getAnimeVideos = get(),
             getCachedAnimeVideos = get(),
             refreshAnimeVideos = get(),
-            resumeVideo = { id, videos, progress ->
-                if (resolver != null) {
-                    resolver.resolve(id, videos, progress)
-                } else {
-                    val last = progress.latestMeaningful(id)
-                    last?.let { videos.firstOrNull { video -> video.episode == it.episode } }
-                }
-            },
+            resumeVideo = resolver::resolve,
         )
     }
     factory {
@@ -103,30 +102,7 @@ val featureDetailsCommonPresentationModule = module {
         val bloggerVideosNavigator = get<IBloggerVideosNavigator>()
         val catalogSearchOpener = get<ICatalogSearchOpener>()
         val imageViewNavigator = get<IImageViewNavigator>()
-        val playerNavigator = get<IPlayerNavigator>()
-        val playback = getOrNull<DetailsPlayback>() ?: DetailsPlayback(
-            confirmOpen = { true },
-            select = { video, _, _ -> DetailsPlayerSelection.Navigate(video) },
-            prepare = { video, title, id, poster, resumeMs ->
-                {
-                    nav.navigate(
-                        playerNavigator.getPlayerDest(
-                            iframeUrl = video.iframeUrl,
-                            animeTitle = title,
-                            episode = video.episode,
-                            playerName = video.player,
-                            dubbing = video.dubbing,
-                            selectedVideoId = video.id,
-                            selectedPlayerId = video.playerId,
-                            animeId = id,
-                            posterUrl = poster,
-                            resumeFromMs = resumeMs,
-                        ),
-                    )
-                }
-            },
-            openDownload = {},
-        )
+        val playback = get<DetailsPlayback>()
         DetailsViewModel.Factory { animeId, fromRandom ->
             DetailsViewModel(
                 animeId = animeId,

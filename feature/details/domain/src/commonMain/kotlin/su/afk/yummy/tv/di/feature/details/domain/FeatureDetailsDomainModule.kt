@@ -11,6 +11,7 @@ import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTmdbImagesUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTrailersUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeEpisodeFlagsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
@@ -31,6 +32,7 @@ val featureDetailsDomainModule = module {
     factory { GetCachedAnimeVideosUseCase(repository = get()) }
     factory { ObserveAnimeEpisodeFlagsUseCase(animeRepository = get()) }
     factory { ObserveAnimeVideosUseCase(repository = get()) }
+    factory { GetMeaningfulAnimeProgressUseCase(get()) }
     factory { ObserveAnimeWatchProgressUseCase(repository = get()) }
     factory { RefreshAnimeVideosUseCase(repository = get()) }
     factory { SetAnimeRecommendationIgnoredUseCase(repository = get()) }

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
+import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
 import java.io.File
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -18,6 +19,28 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DownloadManagerTest {
+    @Test
+    fun restoredEpisodeRequiresMatchingIdentityAndExistingFile() = runBlocking {
+        val dir = Files.createTempDirectory("yummy-episode").toFile()
+        val id = UUID.randomUUID().toString()
+        try {
+            val video = File(dir, "$id.mp4").apply { writeText("video") }
+            File(dir, "queue.json").writeText(
+                """[{"id":"$id","title":"Test","hls":false,"status":"Done","animeId":42,"episode":"01","dubbing":"Dub"}]""",
+            )
+            DownloadManager(dir).use { queue ->
+                val find = FindDownloadedEpisodeUseCase(queue)
+                assertEquals(video.toURI(), URI(find(42, "1", "dub")!!.localUri))
+                assertEquals(null, find(42, "1", "other"))
+                assertEquals(null, find(41, "1", "Dub"))
+                assertTrue(video.delete())
+                assertEquals(null, find(42, "1", "dub"))
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test
     fun restoresRangeAndRemovesOnlyManagedFile() {
         val dir = Files.createTempDirectory("yummy-downloads").toFile()

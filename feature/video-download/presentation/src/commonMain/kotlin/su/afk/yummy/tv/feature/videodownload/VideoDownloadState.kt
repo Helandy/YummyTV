@@ -51,7 +51,7 @@ class VideoDownloadState {
         /** Есть загрузки в очереди или в работе, которые можно приостановить разом. */
         val canPauseAll: Boolean
             get() = items.any {
-                it.status == VideoDownloadStatus.Queued || it.status == VideoDownloadStatus.Downloading
+                it.status.canPause
             }
 
         /** Есть загрузки на паузе, которые можно возобновить разом. */

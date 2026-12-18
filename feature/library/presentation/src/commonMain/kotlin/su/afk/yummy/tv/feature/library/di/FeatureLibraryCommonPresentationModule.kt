@@ -6,8 +6,9 @@ import org.koin.dsl.module
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
+import su.afk.yummy.tv.domain.watching.utils.formatWatchProgressClock
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.library.LibraryAnalytics
 import su.afk.yummy.tv.feature.library.LibraryViewModel
@@ -21,22 +22,6 @@ interface LibraryTabStateStorage {
     fun read(key: String): String?
     fun contains(key: String): Boolean
     fun save(key: String, value: String)
-}
-
-private class InMemoryLibraryTabStateStorage : LibraryTabStateStorage {
-    private val map = HashMap<String, String>()
-    override fun read(key: String): String? = map[key]
-    override fun contains(key: String): Boolean = map.containsKey(key)
-    override fun save(key: String, value: String) {
-        map[key] = value
-    }
-}
-
-private fun formatMillisClock(millis: Long): String {
-    val totalSeconds = (millis / 1000L).coerceAtLeast(0L)
-    val minutes = totalSeconds / 60L
-    val seconds = totalSeconds % 60L
-    return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
 
 val featureLibraryCommonPresentationModule = module {
@@ -53,9 +38,9 @@ val featureLibraryCommonPresentationModule = module {
         val detailsNavigator = get<IDetailsNavigator>()
         val playerNavigator = get<IPlayerNavigator>()
         val settingsStore = get<SettingsStore>()
-        val tabStorage = getOrNull<LibraryTabStateStorage>() ?: InMemoryLibraryTabStateStorage()
-        val resolveLaunch = getOrNull<ResolveContinueWatchingLaunchUseCase>()
-        val getProgress = getOrNull<GetMeaningfulVideoProgressUseCase>()
+        val tabStorage = get<LibraryTabStateStorage>()
+        val resolveLaunch = get<ResolveContinueWatchingLaunchUseCase>()
+        val getProgress = get<GetMeaningfulAnimeProgressUseCase>()
         LibraryViewModel(
             readTab = tabStorage::read,
             hasTab = tabStorage::contains,
@@ -75,18 +60,16 @@ val featureLibraryCommonPresentationModule = module {
             navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
             openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },
             remoteLibrarySyncHandler = get(),
-            resolveContinueWatchingLaunch = { item, refresh ->
-                resolveLaunch?.invoke(item, refresh)
-            },
+            resolveContinueWatchingLaunch = resolveLaunch::invoke,
             openPlayer = { nav.navigate(playerNavigator.getPlayerDest(it)) },
             getWatchHistoryPage = get(),
-            getMeaningfulVideoProgress = { getProgress?.invoke().orEmpty() },
+            getMeaningfulVideoProgress = getProgress::invoke,
             progressText = { progress ->
                 runBlocking {
                     getString(
                         Res.string.library_remote_continue_progress_toast,
                         progress.episode,
-                        formatMillisClock(progress.positionMs),
+                        formatWatchProgressClock(progress.positionMs),
                     )
                 }
             },

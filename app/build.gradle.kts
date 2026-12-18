@@ -11,6 +11,7 @@ val appVersionName = providers.gradleProperty("yummytv.versionName").get()
 val appVersionCode = providers.gradleProperty("yummytv.versionCode").get().toInt()
 
 android {
+    sourceSets.getByName("test").kotlin.srcDir("../config/kmp-tests")
     namespace = "su.afk.yummy.tv"
 
     defaultConfig {
@@ -105,6 +106,7 @@ dependencies {
     implementation(project(":feature:glossary:presentation"))
     implementation(project(":feature:home:presentation"))
     implementation(project(":feature:library:domain"))
+    implementation(project(":feature:main:data"))
     implementation(project(":feature:main:presentation"))
     implementation(project(":feature:messages:domain"))
     implementation(project(":feature:messages:presentation"))
@@ -118,6 +120,8 @@ dependencies {
     implementation(project(":feature:posts:presentation"))
     implementation(project(":feature:reviews:presentation"))
     implementation(project(":feature:schedule:presentation"))
+    implementation(project(":feature:settings:data"))
+    implementation(project(":feature:settings:domain"))
     implementation(project(":feature:settings:presentation"))
     implementation(project(":feature:update:domain"))
     implementation(project(":feature:video-download:presentation"))
@@ -441,6 +445,7 @@ val koinModules = buildList {
     add("su.afk.yummy.tv.feature.schedule.di.featureSchedulePresentationModule")
     add("su.afk.yummy.tv.di.feature.schedule.uimobile.featureScheduleUiMobileModule")
     add("su.afk.yummy.tv.di.feature.schedule.uitv.featureScheduleUiTvModule")
+    add("su.afk.yummy.tv.di.feature.settings.data.featureSettingsDataModule")
     add("su.afk.yummy.tv.feature.settings.di.featureSettingsPresentationModule")
     add("su.afk.yummy.tv.di.feature.settings.uimobile.featureSettingsUiMobileModule")
     add("su.afk.yummy.tv.di.feature.settings.uitv.featureSettingsUiTvModule")

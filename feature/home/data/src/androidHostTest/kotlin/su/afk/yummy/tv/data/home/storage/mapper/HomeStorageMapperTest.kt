@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.home.storage.mapper
 
-import su.afk.yummy.tv.data.home.di.sectionTitle
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -9,6 +8,7 @@ import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.data.home.dto.YaniAnimeDto
 import su.afk.yummy.tv.data.home.dto.YaniFeedDto
 import su.afk.yummy.tv.data.home.dto.YaniFeedResponseDto
+import su.afk.yummy.tv.data.home.utils.sectionTitle
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 
 class HomeStorageMapperTest {

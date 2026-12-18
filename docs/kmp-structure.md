@@ -113,7 +113,7 @@ flowchart TD
 
 | Фича                       | Domain / Data / Presentation в KMP                                                                           | Android Mobile / TV                            | Desktop UI                                                                                                                            | Статус на Desktop                                                                                                                                 |
 |----------------------------|--------------------------------------------------------------------------------------------------------------|------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| `main`                     | `presentation` в KMP                                                                                         | `ui-mobile`, `ui-tv`                           | `:feature:main:ui-desktop` (`DesktopScreen`, `DesktopWindowViewModel`, `Sidebar`, `DesktopAppController`, `DesktopNavigationManager`) | Базовый каркас + Главная                                                                                                                          |
+| `main`                     | `data`, `presentation` в KMP                                                                                 | `ui-mobile`, `ui-tv`                           | `:feature:main:ui-desktop` (`DesktopScreen`, `DesktopWindowViewModel`, `Sidebar`, `DesktopAppController`, `DesktopNavigationManager`) | Базовый каркас + Главная                                                                                                                          |
 | `home`                     | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`                           | `HomeDesktopScreen` (в `:feature:home:ui-desktop`), общая `HomeViewModel`                                                             | Перенесена (без подборок/видео в ленте и `HomeRecommendations`)                                                                                   |
 | `catalog`                  | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`, `android`                | `:feature:catalog:ui-desktop` (`CatalogSearchDesktopScreen`, `CatalogFilterPanel`), общая `CatalogViewModel`                          | Поиск, сортировка + направление, панель фильтров (типы/жанры), история поиска, случайное аниме                                                    |
 | `details`                  | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile` (13 экранов), `ui-tv` (14 экранов) | `:feature:details:ui-desktop` (`DetailsDesktopScreen`, `DetailsLibraryBar`), общая `DetailsViewModel`                                 | Основная карточка, библиотека, избранное, комментарии/отзывы, список серий Yani; 11 подэкранов и `:source:*:data` пока не подключены              |
@@ -161,14 +161,17 @@ flowchart TD
       ViewModel, а закрытие Koin освобождает менеджер загрузок и движок.
     - Целостность графа без переопределений проверяет `DesktopModulesTest` (`allowOverride(false)`).
 - **Платформенные точки расширения без конфликтов Koin**:
-    - `DetailsResumeVideoResolver` — `FeatureDetailsCommonPresentationModule` регистрирует
-      единственный `DetailsVideoHandler` и опционально подхватывает платформенный резолвер
-      (`getOrNull<DetailsResumeVideoResolver>()`), который Android регистрирует в
-      `FeatureDetailsPresentationModule`.
-    - `DetailsPlayback` — аналогично через `getOrNull<DetailsPlayback>()`.
-    - `PendingMutationSyncScheduler` —
-      `desktopStorageModule(includeDefaultMutationScheduler = false)` позволяет `DesktopCoreModule`
-      подставить реальный планировщик поверх `DesktopPendingMutationFlusher`.
+    - Общие модули фич регистрируют репозитории и обработчики. Android и Desktop передают
+      хранилища и платформенные зависимости. Оба приложения проверяют типы реализаций через
+      [checkSharedGraph](../config/kmp-tests/su/afk/yummy/tv/testing/SharedGraph.kt).
+    - Обязательные зависимости включают `DetailsResumeVideoResolver`, выбор продолжения просмотра,
+      прогресс, расчёт расписания и версию приложения. Каждая платформа регистрирует
+      `DetailsPlayback`,
+      хранение вкладок и поддержку канала Android TV явно.
+    - `DownloadQueueViewModel` управляет действиями очереди. Android подключает её к
+      `VideoDownloadViewModel`, Desktop использует напрямую. `FindDownloadedEpisodeUseCase`
+      сопоставляет тайтл, серию и озвучку. Старые загрузки Desktop без идентификатора тайтла
+      доступны вручную.
 
 ---
 
@@ -177,10 +180,10 @@ flowchart TD
 ### Настройки и секреты (Keychain)
 
 - **Единый файл настроек Desktop**: `~/.yummytv/app_settings.preferences_pb` (через
-  `core:preferences` `createDesktopPreferencesDataStore`). `ClientSettingsRepository`
-  (`DesktopSettings.kt`) читает и пишет `palette` через `AppearanceSettingsStore`, `language` через
-  `YaniAccountSettingsStore`, а Desktop-параметры (тема, ширина карточки, качество постеров, папка
-  загрузок, URL/заголовок зеркала) — в тот же `DataStore<Preferences>`.
+  `core:preferences` `createDesktopPreferencesDataStore`).
+  Общий `ClientPreferencesRepository` хранит палитру и фон через `AppearanceSettingsStore`,
+  язык через `YaniAccountSettingsStore`. Desktop переносит старый ключ темы при запуске.
+  `ClientSettingsRepository` дополняет их настройками карточек, каталога загрузок и зеркала.
 - **Хранение секретов Desktop**: `DesktopSecretStore` (`core:preferences` `desktopMain`):
     - `OsKeychainSecretStore`: macOS Keychain (`/usr/bin/security -i`, секреты передаются в Base64
       через stdin, не попадая в аргументы процесса), Linux `secret-tool`, при недоступности —
@@ -207,9 +210,10 @@ flowchart TD
 ### Кэш и офлайн-мутации
 
 - Room KMP (`AppDatabase`) + `UserScopedCache` работают на обеих платформах.
-- Офлайн-очередь `PendingMutationOutbox` дожимается на Android через `PendingMutationFlushRunner` +
-  WorkManager, на Desktop — через `DesktopPendingMutationFlusher` и `PendingMutationSyncScheduler`
-  на `IoApplicationScope`.
+- `PendingMutationFlushRunner` из `:feature:main:data` обрабатывает очередь на обеих платформах.
+  На Android его запускает WorkManager, на Desktop — планировщик в `IoApplicationScope`.
+- Политика HTTP в `:core:network:transport` задаёт заголовки Yani и один повтор GET
+  при временной ошибке. Проверка хоста выполняется до добавления заголовков.
 
 ---
 

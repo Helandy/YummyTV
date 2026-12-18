@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.network.platformClient
 import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
@@ -93,7 +92,7 @@ class DownloadManager(
     }
 
     @Synchronized
-    override fun enqueue(title: String, url: String) {
+    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String) {
         if (closed) return
         val link = url.trim()
         if (!valid(link)) {
@@ -110,7 +109,9 @@ class DownloadManager(
         links[id] = link
         // Не записываем query и фрагменты с временными подписями.
         val source = link.takeIf { uri.rawQuery == null && uri.rawFragment == null }
-        update((previous ?: DownloadTask(id, title, hls)).copy(source = source, status = DownloadStatus.Queued))
+        val row = previous ?: DownloadTask(id, title, hls)
+        val identified = if (animeId > 0) row.copy(animeId = animeId, episode = episode, dubbing = dubbing) else row
+        update(identified.copy(source = source, status = DownloadStatus.Queued))
         resume(id)
     }
 

@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.account.di
 
-import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
 import org.koin.dsl.module
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.account.account.AccountAnalytics
 import su.afk.yummy.tv.feature.account.account.createAndroidAccountViewModel
@@ -37,7 +37,8 @@ import su.afk.yummy.tv.feature.account.usersearch.createAndroidUserSearchViewMod
 
 val featureAccountPresentationModule = module {
     factory { AccountAnalytics(tracker = get()) }
-    factory { createAndroidAccountViewModel(
+    factory {
+        createAndroidAccountViewModel(
             errorHandler = get(),
             retryStorage = get(),
             nav = get(),
@@ -53,8 +54,10 @@ val featureAccountPresentationModule = module {
             localAuthHandler = get(),
             analytics = get(),
             localAuthAnalytics = get(),
-        ) }
-    factory { AccountAuthHandler(
+        )
+    }
+    factory {
+        AccountAuthHandler(
             loginUseCase = get(),
             getPasskeyLoginRequestUseCase = get(),
             loginWithPasskeyUseCase = get(),
@@ -62,11 +65,13 @@ val featureAccountPresentationModule = module {
             refreshAccountUseCase = get(),
             syncVideoWatches = get(),
             refreshHomeFeed = get(),
-            getMeaningfulVideoProgress = getOrNull<GetMeaningfulVideoProgressUseCase>()?.let { it::invoke } ?: { emptyList() },
+            getMeaningfulVideoProgress = get<GetMeaningfulAnimeProgressUseCase>()::invoke,
             analyticsTracker = get(),
             errorHandler = get(),
-        ) }
-    factory { AccountHubHandler(
+        )
+    }
+    factory {
+        AccountHubHandler(
             settingsStore = get(),
             getUserProfileSummary = get(),
             getUserStats = get(),
@@ -75,25 +80,31 @@ val featureAccountPresentationModule = module {
             getCachedUserProfileSummary = get(),
             getCachedUserStats = get(),
             getCachedNotifications = get(),
-        ) }
-    factory { AccountLocalAuthHandler(
+        )
+    }
+    factory {
+        AccountLocalAuthHandler(
             startServerUseCase = get(),
             stopServerUseCase = get(),
             discoverDevicesUseCase = get(),
             transferSessionUseCase = get(),
             authPreferences = get(),
-        ) }
-    factory { AccountNotificationHandler(
+        )
+    }
+    factory {
+        AccountNotificationHandler(
             settingsStore = get(),
             resolveNotificationAnimeId = get(),
             markNotificationReadUseCase = get(),
             markAllNotificationsReadUseCase = get(),
             deleteNotificationUseCase = get(),
             deleteAllNotificationsUseCase = get(),
-        ) }
+        )
+    }
     factory { AccountNotificationMutationHandler(notificationHandler = get()) }
     factory { AccountSessionHandler(authHandler = get()) }
-    factory { createAndroidAccountChooserViewModel(
+    factory {
+        createAndroidAccountChooserViewModel(
             getSavedAccounts = get(),
             getSession = get(),
             observeSession = get(),
@@ -102,35 +113,45 @@ val featureAccountPresentationModule = module {
             lifecycleSettings = get(),
             errorHandler = get(),
             retryStorage = get(),
-        ) }
-    factory { FriendsViewModel.Factory { userId -> createAndroidFriendsViewModel(
-            userId = userId,
-            errorHandler = get(),
-            retryStorage = get(),
-            nav = get(),
-            accountNavigator = get(),
-            getUserFriends = get(),
-            getAccountSession = get(),
-            messagesNavigator = get(),
-        ) } }
+        )
+    }
+    factory {
+        FriendsViewModel.Factory { userId ->
+            createAndroidFriendsViewModel(
+                userId = userId,
+                errorHandler = get(),
+                retryStorage = get(),
+                nav = get(),
+                accountNavigator = get(),
+                getUserFriends = get(),
+                getAccountSession = get(),
+                messagesNavigator = get(),
+            )
+        }
+    }
     factory { LocalAuthAnalytics(tracker = get()) }
-    factory { createAndroidLocalAuthViewModel(
+    factory {
+        createAndroidLocalAuthViewModel(
             errorHandler = get(),
             retryStorage = get(),
             nav = get(),
             localAuthHandler = get(),
             analytics = get(),
-        ) }
-    factory { createAndroidMySubscriptionsViewModel(
+        )
+    }
+    factory {
+        createAndroidMySubscriptionsViewModel(
             errorHandler = get(),
             retryStorage = get(),
             nav = get(),
             detailsNavigator = get(),
             getAccountSession = get(),
             getVideoSubscriptions = get(),
-        ) }
+        )
+    }
     factory { AccountNavigator() }
-    factory { createAndroidNotificationsViewModel(
+    factory {
+        createAndroidNotificationsViewModel(
             errorHandler = get(),
             retryStorage = get(),
             nav = get(),
@@ -143,17 +164,21 @@ val featureAccountPresentationModule = module {
             notificationHandler = get(),
             notificationMutationHandler = get(),
             analytics = get(),
-        ) }
+        )
+    }
     factory { createAndroidPasswordResetViewModel(errorHandler = get(), retryStorage = get(), nav = get(), handler = get()) }
     factory { PasswordResetHandler(requestPasswordReset = get()) }
-    factory { createAndroidProfileEditViewModel(
+    factory {
+        createAndroidProfileEditViewModel(
             errorHandler = get(),
             retryStorage = get(),
             nav = get(),
             handler = get(),
             settingsStore = get(),
-        ) }
-    factory { ProfileEditHandler(
+        )
+    }
+    factory {
+        ProfileEditHandler(
             getProfile = get(),
             updateProfile = get(),
             uploadImage = get(),
@@ -162,67 +187,86 @@ val featureAccountPresentationModule = module {
             getPasskeyCreationOptionsUseCase = get(),
             registerPasskeyUseCase = get(),
             unlinkAccountUseCase = get(),
-        ) }
-    factory { createAndroidRegistrationViewModel(
+        )
+    }
+    factory {
+        createAndroidRegistrationViewModel(
             errorHandler = get(),
             retryStorage = get(),
             nav = get(),
             registerUserUseCase = get(),
-        ) }
+        )
+    }
     factory { UserProfileAnalytics(tracker = get()) }
-    factory { UserProfileResolverViewModel.Factory { nickname -> createAndroidUserProfileResolverViewModel(
-            nickname = nickname,
-            errorHandler = get(),
-            retryStorage = get(),
-            nav = get(),
-            accountNavigator = get(),
-            getProfile = get(),
-        ) } }
-    factory { UserProfileViewModel.Factory { userId -> createAndroidUserProfileViewModel(
-            userId = userId,
-            errorHandler = get(),
-            retryStorage = get(),
-            nav = get(),
-            accountNavigator = get(),
-            collectionNavigator = get(),
-            detailsNavigator = get(),
-            messagesNavigator = get(),
-            postsNavigator = get(),
-            reviewsNavigator = get(),
-            commentsNavigator = get(),
-            contentHandler = get(),
-            pagingFetchHandler = get(),
-            friendshipHandler = get(),
-            commentsHandler = get(),
-            appearanceSettingsStore = get(),
-            collectionMutationNotifier = get(),
-            analytics = get(),
-        ) } }
+    factory {
+        UserProfileResolverViewModel.Factory { nickname ->
+            createAndroidUserProfileResolverViewModel(
+                nickname = nickname,
+                errorHandler = get(),
+                retryStorage = get(),
+                nav = get(),
+                accountNavigator = get(),
+                getProfile = get(),
+            )
+        }
+    }
+    factory {
+        UserProfileViewModel.Factory { userId ->
+            createAndroidUserProfileViewModel(
+                userId = userId,
+                errorHandler = get(),
+                retryStorage = get(),
+                nav = get(),
+                accountNavigator = get(),
+                collectionNavigator = get(),
+                detailsNavigator = get(),
+                messagesNavigator = get(),
+                postsNavigator = get(),
+                reviewsNavigator = get(),
+                commentsNavigator = get(),
+                contentHandler = get(),
+                pagingFetchHandler = get(),
+                friendshipHandler = get(),
+                commentsHandler = get(),
+                appearanceSettingsStore = get(),
+                collectionMutationNotifier = get(),
+                analytics = get(),
+            )
+        }
+    }
     factory { UserProfileCommentsHandler(getComments = get()) }
-    factory { UserProfileContentHandler(
+    factory {
+        UserProfileContentHandler(
             getUserProfileSummary = get(),
             getUserStats = get(),
             getUserFavoriteAnimeList = get(),
             getUserAnimeList = get(),
-        ) }
-    factory { UserProfileFriendshipHandler(
+        )
+    }
+    factory {
+        UserProfileFriendshipHandler(
             getAccountSession = get(),
             getFriendship = get(),
             addFriend = get(),
             removeFriend = get(),
-        ) }
-    factory { UserProfilePagingFetchHandler(
+        )
+    }
+    factory {
+        UserProfilePagingFetchHandler(
             getUserCollections = get(),
             getUserPosts = get(),
             getUserReviews = get(),
             getUserFriends = get(),
-        ) }
-    factory { createAndroidUserSearchViewModel(
+        )
+    }
+    factory {
+        createAndroidUserSearchViewModel(
             errorHandler = get(),
             retryStorage = get(),
             nav = get(),
             accountNavigator = get(),
             searchUsers = get(),
-        ) }
+        )
+    }
     single<IAccountNavigator> { get<AccountNavigator>() }
 }

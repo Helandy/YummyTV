@@ -18,6 +18,7 @@ import su.afk.yummy.tv.core.storage.outbox.PendingMutationEntry
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationOutbox
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationTypes
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import su.afk.yummy.tv.data.main.outbox.PendingMutationFlushRunner
 import su.afk.yummy.tv.domain.account.usecase.DeleteAnimeRatingUseCase
 import su.afk.yummy.tv.domain.account.usecase.RemoveAnimeListUseCase
 import su.afk.yummy.tv.domain.account.usecase.RemoveWatchedVideosUseCase

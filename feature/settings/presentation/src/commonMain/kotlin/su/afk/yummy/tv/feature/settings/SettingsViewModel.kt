@@ -31,6 +31,7 @@ import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
+import su.afk.yummy.tv.domain.settings.repository.ClientPreferencesRepository
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
@@ -53,6 +54,7 @@ class SettingsViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val settingsStore: SettingsStore,
+    private val clientPreferences: ClientPreferencesRepository,
     private val appClock: AppClock,
     private val episodePushSettingsStore: EpisodePushSettingsStore,
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore,
@@ -276,12 +278,12 @@ class SettingsViewModel internal constructor(
 
             is SettingsState.Event.AppThemeSelected -> viewModelScope.launch {
                 analytics.eventAppThemeSelected(event.theme)
-                settingsStore.setAppTheme(event.theme)
+                clientPreferences.update(palette = event.theme)
             }
 
             is SettingsState.Event.BackgroundStyleSelected -> viewModelScope.launch {
                 analytics.eventBackgroundStyleSelected(event.style)
-                settingsStore.setBackgroundStyle(event.style)
+                clientPreferences.update(background = event.style)
             }
 
             is SettingsState.Event.NavTransitionStyleSelected -> viewModelScope.launch {
@@ -581,7 +583,7 @@ class SettingsViewModel internal constructor(
 
             is SettingsState.Event.ContentLanguageSelected -> viewModelScope.launch {
                 analytics.eventContentLanguageSelected(event.language)
-                settingsStore.setYaniContentLanguage(event.language)
+                clientPreferences.update(language = event.language)
             }
 
             is SettingsState.Event.LibraryTabMoved -> viewModelScope.launch {

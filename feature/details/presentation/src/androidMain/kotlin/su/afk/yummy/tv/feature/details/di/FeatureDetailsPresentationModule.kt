@@ -23,7 +23,6 @@ import su.afk.yummy.tv.feature.details.episodes.handler.createAndroidEpisodeDown
 import su.afk.yummy.tv.feature.details.episodes.handler.createAndroidEpisodeWatchedHandler
 import su.afk.yummy.tv.feature.details.full.FullDetailsViewModel
 import su.afk.yummy.tv.feature.details.full.createAndroidFullDetailsViewModel
-import su.afk.yummy.tv.feature.details.mapper.toPlayerVideoSource
 import su.afk.yummy.tv.feature.details.navigator.DetailsNavigator
 import su.afk.yummy.tv.feature.details.rating.RatingViewModel
 import su.afk.yummy.tv.feature.details.rating.createAndroidRatingViewModel
@@ -40,7 +39,6 @@ import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
 import su.afk.yummy.tv.feature.details.subscriptions.createAndroidSubscriptionsViewModel
 import su.afk.yummy.tv.feature.details.trailers.TrailersViewModel
 import su.afk.yummy.tv.feature.details.trailers.createAndroidTrailersViewModel
-import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
 import su.afk.yummy.tv.feature.details.viewingorder.createAndroidViewingOrderViewModel
 
@@ -69,12 +67,6 @@ val featureDetailsPresentationModule = module {
         )
     }
     factory<DetailsPlayback> { get<DetailsPlayerNavigationHandler>().playback(get()) }
-    factory<DetailsResumeVideoResolver> {
-        DetailsResumeVideoResolver { id, videos, progress ->
-            val target = resolveDetailsContinueTarget(animeId = id, videos = videos, watchProgress = progress)
-            target?.let { videos.firstOrNull { video -> video.toPlayerVideoSource() == it.video } }
-        }
-    }
     factory {
         EpisodesViewModel.Factory { animeId, pendingEpisode ->
             createAndroidEpisodesViewModel(

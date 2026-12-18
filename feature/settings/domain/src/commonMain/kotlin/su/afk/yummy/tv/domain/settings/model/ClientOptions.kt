@@ -40,3 +40,10 @@ data class ClientOptions(
     override fun toString(): String =
         "ClientOptions(theme=$theme, palette=$palette, cardSize=$cardSize, posterSize=$posterSize, language=$language)"
 }
+
+fun BackgroundStyle.toClientTheme(): String = when (this) {
+    BackgroundStyle.LIGHT -> "themeLight"
+    BackgroundStyle.DARK -> "themeDark"
+    BackgroundStyle.AMOLED -> "themeAmoled"
+    BackgroundStyle.SYSTEM -> "themeSystem"
+}

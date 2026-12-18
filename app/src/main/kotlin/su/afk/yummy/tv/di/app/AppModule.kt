@@ -18,7 +18,6 @@ import su.afk.yummy.tv.android.image.ImageFormatAnalytics
 import su.afk.yummy.tv.android.image.ImageFormatProbe
 import su.afk.yummy.tv.android.lifecycle.OnlineStatusCoordinator
 import su.afk.yummy.tv.android.outbox.AndroidPendingMutationSyncScheduler
-import su.afk.yummy.tv.android.outbox.PendingMutationFlushRunner
 import su.afk.yummy.tv.android.outbox.PendingMutationOnlineFlusher
 import su.afk.yummy.tv.android.outbox.PendingMutationSyncWorker
 import su.afk.yummy.tv.android.prefetch.DetailsPrefetchScheduler
@@ -36,10 +35,10 @@ import su.afk.yummy.tv.android.widget.ContinueWatchingWidgetUpdater
 import su.afk.yummy.tv.android.widget.GlanceHomeScreenWidgetRefresher
 import su.afk.yummy.tv.core.common.widget.HomeScreenWidgetRefresher
 import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
-import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.model.settings.ImageFormatSupport
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
+import su.afk.yummy.tv.di.feature.main.data.featureMainDataModule
 
 val appModule = module {
     factory { CastAnalytics(tracker = get()) }
@@ -86,18 +85,7 @@ val appModule = module {
             scope = get(named("DefaultApplicationScope")),
         ) }
     single { AndroidPendingMutationSyncScheduler(context = get()) }
-    single { PendingMutationFlushRunner(
-            outbox = get(),
-            settings = get(),
-            saveVideoWatchProgress = get(),
-            removeWatchedVideos = get(),
-            setAnimeList = get(),
-            removeAnimeList = get(),
-            setAnimeFavorite = get(),
-            setAnimeRating = get(),
-            deleteAnimeRating = get(),
-            voteReview = get(),
-        ) }
+    includes(featureMainDataModule)
     single { PendingMutationOnlineFlusher(
             connectivity = get(),
             scheduler = get(),
@@ -173,6 +161,5 @@ val appModule = module {
     factory<ImageCacheCleaner> { get<CoilImageCacheCleaner>() }
     factory<ImageFormatSupport> { get<ImageFormatProbe>() }
     single<PendingMutationSyncScheduler> { get<AndroidPendingMutationSyncScheduler>() }
-    single<PendingMutationFlusher> { get<PendingMutationFlushRunner>() }
     factory<HomeScreenWidgetRefresher> { get<GlanceHomeScreenWidgetRefresher>() }
 }

@@ -5,7 +5,10 @@ plugins {
     id("yummytv.compose.multiplatform")
 }
 
-kotlin { jvmToolchain(21) }
+kotlin {
+    jvmToolchain(21)
+    sourceSets.test { kotlin.srcDir("../config/kmp-tests") }
+}
 
 dependencies {
     implementation(project(":core:common"))
@@ -45,6 +48,9 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(libs.desktopMaterial)
     implementation(project(":feature:main:ui-desktop"))
+    implementation(project(":feature:main:data"))
+    implementation(project(":feature:watching:domain"))
+    implementation(project(":feature:video-download:domain"))
     implementation(project(":feature:main:presentation"))
     implementation(project(":feature:account:data"))
     implementation(project(":core:designsystem-desktop"))
@@ -73,4 +79,10 @@ compose.desktop {
             windows { upgradeUuid = "76334c22-a62c-4c65-9854-47b6bf0301f7" }
         }
     }
+}
+
+tasks.processResources {
+    val versionName = providers.gradleProperty("yummytv.versionName").get()
+    inputs.property("versionName", versionName)
+    filesMatching("yummytv-version.txt") { expand("versionName" to versionName) }
 }

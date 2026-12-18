@@ -1,10 +1,14 @@
 package su.afk.yummy.tv.desktop.di
 
+import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toPath
 import org.koin.dsl.koinApplication
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
+import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.preferences.auth.InMemoryDesktopSecretStore
+import su.afk.yummy.tv.domain.settings.repository.ClientPreferencesRepository
+import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import su.afk.yummy.tv.feature.account.account.AccountViewModel
 import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.comments.CommentsViewModel
@@ -15,8 +19,10 @@ import su.afk.yummy.tv.feature.main.desktop.DesktopWindowViewModel
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
 import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
+import su.afk.yummy.tv.testing.checkSharedGraph
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
 
@@ -39,14 +45,22 @@ class DesktopModulesTest {
             )
         }
         try {
+            app.koin.checkSharedGraph()
             assertNotNull(app.koin.get<YaniClientProvider>())
             assertNotNull(app.koin.get<PendingMutationFlusher>())
             val window = app.koin.get<DesktopWindowViewModel>()
             val settings = app.koin.get<ClientSettingsViewModel>()
             assertNotSame(settings, app.koin.get<ClientSettingsViewModel>())
             window.changeTheme("themeLight")
-            kotlin.test.assertEquals("themeLight", window.options.value.theme)
-            kotlin.test.assertEquals(window.options.value, app.koin.get<ClientSettingsViewModel>().state.value.draft)
+            val preferences = app.koin.get<ClientPreferencesRepository>()
+            runBlocking {
+                assertEquals(BackgroundStyle.LIGHT, preferences.read().background)
+                preferences.update(background = BackgroundStyle.DARK)
+                app.koin.get<ClientSettingsRepository>().update { copy(cardSize = 176) }
+                assertEquals(BackgroundStyle.DARK, preferences.read().background)
+            }
+            assertEquals("themeLight", window.options.value.theme)
+            assertEquals(window.options.value, app.koin.get<ClientSettingsViewModel>().state.value.draft)
             assertNotNull(app.koin.get<HomeViewModel>())
             assertNotNull(app.koin.get<CatalogViewModel>())
             assertNotNull(app.koin.get<LibraryViewModel>())

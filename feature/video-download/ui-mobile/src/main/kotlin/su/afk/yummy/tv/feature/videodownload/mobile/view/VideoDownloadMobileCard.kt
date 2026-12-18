@@ -33,9 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileExpandableErrorBanner
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
@@ -47,7 +47,6 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.balancerLabel
-import su.afk.yummy.tv.feature.videodownload.mobile.utils.canPause
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.diskSizeText
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.dubbingLabel
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.errorText
@@ -67,6 +66,7 @@ import su.afk.yummy.tv.feature.videodownload.resources.video_download_restart
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_resume
 import su.afk.yummy.tv.feature.videodownload.resources.video_export_cancel
 import su.afk.yummy.tv.feature.videodownload.resources.video_export_item
+
 private val DownloadActiveColor = YummySemanticColors.InProgress
 
 @Composable

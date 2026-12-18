@@ -16,13 +16,13 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":feature:settings:domain"))
-            implementation(project(":feature:settings:api"))
+            implementation(libs.koinCore)
+            implementation(project(":core:preferences"))
+            implementation(project(":core:preferences:api"))
         }
         named("desktopMain") {
             dependencies {
-                implementation(libs.koinCore)
                 implementation(project(":core:model"))
-                implementation(project(":core:preferences"))
                 implementation(libs.datastore.preferences.core)
                 implementation(libs.okio)
             }

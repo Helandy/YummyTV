@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.home.repository
 
-import su.afk.yummy.tv.data.home.di.sectionTitle
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
@@ -18,6 +17,7 @@ import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressEntry
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.home.network.YaniHomeApi
+import su.afk.yummy.tv.data.home.utils.sectionTitle
 
 /** Только [YaniHomeFeedRepository.observeWatchedEpisodes]: остальные зависимости не участвуют. */
 class YaniHomeFeedRepositoryWatchedEpisodesTest : BaseUnitTest() {

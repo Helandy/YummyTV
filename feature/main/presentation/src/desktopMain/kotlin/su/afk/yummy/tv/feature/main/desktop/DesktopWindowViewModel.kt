@@ -15,7 +15,7 @@ class DesktopWindowViewModel(
         settings.update { copy(theme = theme) }
     }
 
-    fun enqueueEpisode(title: String, episode: String, url: String) {
-        downloads.enqueue("$title - $episode", url)
+    fun enqueueEpisode(animeId: Int, title: String, episode: String, dubbing: String, url: String) {
+        downloads.enqueue("$title - $episode", url, animeId, episode, dubbing)
     }
 }

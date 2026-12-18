@@ -10,6 +10,7 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
+import su.afk.yummy.tv.domain.watching.utils.formatWatchProgressClock
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
@@ -41,15 +42,6 @@ interface HomePreviewChannelBridge {
     fun requestPreviewChannelBrowsable() = Unit
 }
 
-private object NoOpHomePreviewChannelBridge : HomePreviewChannelBridge
-
-private fun formatMillisClock(millis: Long): String {
-    val totalSeconds = (millis / 1000L).coerceAtLeast(0L)
-    val minutes = totalSeconds / 60L
-    val seconds = totalSeconds % 60L
-    return "$minutes:${seconds.toString().padStart(2, '0')}"
-}
-
 val featureHomeCommonPresentationModule = module {
     factory { HomeAnalytics(tracker = get()) }
     factory {
@@ -58,17 +50,15 @@ val featureHomeCommonPresentationModule = module {
             featureToggleProvider = get(),
             featureToggleUpdateObserver = get(),
             analyticsTracker = get(),
-            appVersionName = getOrNull<String>(named("appVersionName")) ?: "",
+            appVersionName = get<String>(named("appVersionName")),
         )
     }
     factory {
-        val resolveLaunch = getOrNull<ResolveContinueWatchingLaunchUseCase>()
+        val resolveLaunch = get<ResolveContinueWatchingLaunchUseCase>()
         HomeContinueWatchingHandler(
             observeContinueWatching = get(),
             removeCachedContinueWatching = get(),
-            resolveContinueWatchingLaunch = { item, refresh ->
-                resolveLaunch?.invoke(item, refresh)
-            },
+            resolveContinueWatchingLaunch = resolveLaunch::invoke,
             settingsStore = get(),
         )
     }
@@ -83,7 +73,7 @@ val featureHomeCommonPresentationModule = module {
         val catalogSearchOpener = get<ICatalogSearchOpener>()
         val playerNavigator = get<IPlayerNavigator>()
         val settingsStore = get<SettingsStore>()
-        val previewChannel = getOrNull<HomePreviewChannelBridge>() ?: NoOpHomePreviewChannelBridge
+        val previewChannel = get<HomePreviewChannelBridge>()
         HomeViewModel(
             errorHandler = get(),
             retryStorage = get(),
@@ -114,7 +104,7 @@ val featureHomeCommonPresentationModule = module {
                     getString(
                         Res.string.home_remote_continue_progress_toast,
                         progress.episode,
-                        formatMillisClock(progress.positionMs),
+                        formatWatchProgressClock(progress.positionMs),
                     )
                 }
             },

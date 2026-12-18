@@ -12,7 +12,10 @@ data class DownloadTask(
     val total: Long? = null,
     val source: String? = null,
     val validator: String? = null,
-) {
+    override val animeId: Int = 0,
+    override val episode: String = "",
+    override val dubbing: String = "",
+) : DownloadQueueEntry {
     fun restoredStatus(fileExists: Boolean, hasSource: Boolean): DownloadStatus = when {
         fileExists -> DownloadStatus.Done
         status == DownloadStatus.Done -> DownloadStatus.Missing

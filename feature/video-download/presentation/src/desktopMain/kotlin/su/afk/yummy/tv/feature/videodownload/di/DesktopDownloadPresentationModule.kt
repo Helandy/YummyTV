@@ -15,7 +15,7 @@ fun desktopDownloadPresentationModule() = module {
             scope = scope,
             idOf = DownloadTask::id,
             tasks = queue.tasks,
-            enqueue = queue::enqueue,
+            enqueue = { title, url -> queue.enqueue(title, url) },
             open = queue::open,
         )
     }

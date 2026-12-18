@@ -4,14 +4,14 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideoSkips
 
 data class VideoDownloadItem(
     val id: Long,
-    val animeId: Int,
+    override val animeId: Int,
     val animeTitle: String,
     val posterUrl: String,
-    val episode: String,
+    override val episode: String,
     val videoId: Int,
     val playerName: String,
     val playerId: Int?,
-    val dubbing: String,
+    override val dubbing: String,
     val iframeUrl: String,
     val screenshotUrl: String,
     val qualityLabel: String,
@@ -32,4 +32,4 @@ data class VideoDownloadItem(
     val createdAt: Long,
     val updatedAt: Long,
     val skips: AnimeVideoSkips = AnimeVideoSkips(),
-)
+) : DownloadQueueEntry

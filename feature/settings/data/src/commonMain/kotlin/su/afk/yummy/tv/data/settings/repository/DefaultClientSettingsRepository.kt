@@ -7,7 +7,7 @@ import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 
 class DefaultClientSettingsRepository(
     initial: ClientOptions,
-    private val persist: (ClientOptions) -> Unit,
+    private val persist: (ClientOptions, ClientOptions) -> Unit,
     private val exclusive: (() -> Unit) -> Unit,
 ) : ClientSettingsRepository {
     private val current = MutableStateFlow(initial)
@@ -16,7 +16,7 @@ class DefaultClientSettingsRepository(
     override fun update(change: ClientOptions.() -> ClientOptions) = exclusive {
         val next = current.value.change()
         next.validate()
-        persist(next)
+        persist(current.value, next)
         current.value = next
     }
 }

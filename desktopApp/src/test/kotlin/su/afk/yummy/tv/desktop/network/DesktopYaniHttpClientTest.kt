@@ -4,7 +4,10 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +23,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.auth.InMemoryDesktopSecretStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.desktopPreferencesModule
 import su.afk.yummy.tv.data.settings.desktop.createDesktopSettings
+import su.afk.yummy.tv.data.settings.repository.DefaultClientPreferencesRepository
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
@@ -42,8 +46,7 @@ class DesktopYaniHttpClientTest {
             val authPrefs = koinApp.koin.get<YaniAuthPreferences>()
             val clientSettings = createDesktopSettings(
                 dataStore = koinApp.koin.get(),
-                appearanceStore = koinApp.koin.get(),
-                yaniAccountStore = accountStore,
+                preferences = DefaultClientPreferencesRepository(koinApp.koin.get(), accountStore),
                 secretStore = secretStore,
                 env = { null },
             )
@@ -60,7 +63,12 @@ class DesktopYaniHttpClientTest {
             var capturedLang: String? = null
             val attempts = AtomicInteger(0)
 
+            val writes = AtomicInteger()
             val engine = MockEngine { request ->
+                if (request.method == HttpMethod.Post) {
+                    writes.incrementAndGet()
+                    return@MockEngine respond("unavailable", HttpStatusCode.ServiceUnavailable)
+                }
                 if (request.url.encodedPath == "/unauthorized") {
                     return@MockEngine respond(
                         content = """{"error":"unauthorized"}""",
@@ -101,6 +109,14 @@ class DesktopYaniHttpClientTest {
             assertFailsWith<ResponseException> {
                 client.get("https://api.yani.tv/unauthorized")
             }
+            assertFailsWith<ResponseException> { client.post("https://api.yani.tv/mutation") }
+            assertEquals(1, writes.get())
+            client.get("https://api.yani.tv/profile") { header(HttpHeaders.Authorization, "Bearer explicit") }
+            assertEquals("Bearer explicit", capturedAuth)
+            client.get("https://example.org/anime")
+            assertEquals(null, capturedApp)
+            assertEquals(null, capturedAuth)
+            assertEquals(null, capturedLang)
             client.close()
         } finally {
             scope.cancel()

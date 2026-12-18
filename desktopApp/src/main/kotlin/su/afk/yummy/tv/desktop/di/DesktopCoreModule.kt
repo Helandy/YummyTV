@@ -33,7 +33,6 @@ import su.afk.yummy.tv.core.storage.di.DesktopStorageModule
 import su.afk.yummy.tv.core.storage.di.desktopStorageModule
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.desktop.network.buildDesktopYaniHttpClient
-import su.afk.yummy.tv.desktop.outbox.DesktopPendingMutationFlusher
 import su.afk.yummy.tv.di.feature.account.data.desktopAccountDataModule
 import su.afk.yummy.tv.di.feature.account.domain.featureAccountDomainModule
 import su.afk.yummy.tv.di.feature.catalog.data.defaultDesktopSearchHistoryPath
@@ -41,12 +40,13 @@ import su.afk.yummy.tv.di.feature.catalog.data.desktopCatalogDataModule
 import su.afk.yummy.tv.di.feature.catalog.domain.featureCatalogDomainModule
 import su.afk.yummy.tv.di.feature.comments.data.featureCommentsDataModule
 import su.afk.yummy.tv.di.feature.comments.domain.featureCommentsDomainModule
-import su.afk.yummy.tv.di.feature.details.data.desktopDetailsDataModule
+import su.afk.yummy.tv.di.feature.details.data.featureDetailsCommonDataModule
 import su.afk.yummy.tv.di.feature.details.domain.featureDetailsDomainModule
 import su.afk.yummy.tv.di.feature.home.data.desktopHomeDataModule
 import su.afk.yummy.tv.di.feature.home.domain.featureHomeDomainModule
-import su.afk.yummy.tv.di.feature.library.data.desktopLibraryDataModule
+import su.afk.yummy.tv.di.feature.library.data.featureLibraryCommonDataModule
 import su.afk.yummy.tv.di.feature.library.domain.featureLibraryDomainModule
+import su.afk.yummy.tv.di.feature.main.data.featureMainDataModule
 import su.afk.yummy.tv.di.feature.player.desktop.desktopPlaybackModule
 import su.afk.yummy.tv.di.feature.reviews.data.featureReviewsDataModule
 import su.afk.yummy.tv.di.feature.reviews.domain.featureReviewsDomainModule
@@ -54,16 +54,21 @@ import su.afk.yummy.tv.di.feature.schedule.data.featureScheduleDataModule
 import su.afk.yummy.tv.di.feature.schedule.domain.featureScheduleDomainModule
 import su.afk.yummy.tv.di.feature.settings.data.desktopSettingsDataModule
 import su.afk.yummy.tv.di.feature.videodownload.data.desktopDownloadDataModule
+import su.afk.yummy.tv.di.feature.watching.domain.featureWatchingDomainModule
 import su.afk.yummy.tv.feature.account.di.featureAccountPresentationModule
 import su.afk.yummy.tv.feature.catalog.di.featureCatalogPresentationModule
 import su.afk.yummy.tv.feature.comments.di.featureCommentsCommonPresentationModule
+import su.afk.yummy.tv.feature.details.di.desktopDetailsPresentationModule
 import su.afk.yummy.tv.feature.details.di.featureDetailsCommonPresentationModule
+import su.afk.yummy.tv.feature.home.di.desktopHomePresentationModule
 import su.afk.yummy.tv.feature.home.di.featureHomeCommonPresentationModule
+import su.afk.yummy.tv.feature.library.di.desktopLibraryPresentationModule
 import su.afk.yummy.tv.feature.library.di.featureLibraryCommonPresentationModule
 import su.afk.yummy.tv.feature.main.desktop.navigation.desktopNavigationModule
 import su.afk.yummy.tv.feature.main.di.desktopWindowModule
 import su.afk.yummy.tv.feature.reviews.di.featureReviewsCommonPresentationModule
 import su.afk.yummy.tv.feature.schedule.di.featureScheduleCommonPresentationModule
+import su.afk.yummy.tv.feature.schedule.di.scheduleTimelineModule
 import su.afk.yummy.tv.feature.settings.di.clientSettingsPresentationModule
 import su.afk.yummy.tv.feature.videodownload.di.desktopDownloadPresentationModule
 import java.io.File
@@ -105,6 +110,8 @@ fun desktopMainArchitectureModules(
     secretStore: DesktopSecretStore = OsKeychainSecretStore(),
     env: (String) -> String? = System::getenv,
 ): List<Module> = listOf(
+    featureMainDataModule,
+    featureWatchingDomainModule,
     desktopWindowModule(),
     desktopSettingsDataModule(env),
     desktopDownloadDataModule(downloadDirectory),
@@ -120,21 +127,11 @@ fun desktopMainArchitectureModules(
                 override fun nowMillis(): Long = System.currentTimeMillis()
             }
         }
-        single<CoroutineScope>(named("IoApplicationScope")) { CoroutineScope(SupervisorJob() + Dispatchers.IO) } onClose { it?.cancel() }
-        single<PendingMutationFlusher> {
-            DesktopPendingMutationFlusher(
-                outbox = get(),
-                settings = get(),
-                saveVideoWatchProgress = get(),
-                removeWatchedVideos = get(),
-                setAnimeList = get(),
-                removeAnimeList = get(),
-                setAnimeFavorite = get(),
-                setAnimeRating = get(),
-                deleteAnimeRating = get(),
-                voteReview = get(),
-            )
+        single<String>(named("appVersionName")) {
+            checkNotNull(DesktopErrorHandler::class.java.getResourceAsStream("/yummytv-version.txt"))
+                .bufferedReader().use { it.readText().trim() }
         }
+        single<CoroutineScope>(named("IoApplicationScope")) { CoroutineScope(SupervisorJob() + Dispatchers.IO) } onClose { it?.cancel() }
         single<PendingMutationSyncScheduler> {
             val scope: CoroutineScope = get(named("IoApplicationScope"))
             object : PendingMutationSyncScheduler {
@@ -183,9 +180,9 @@ fun desktopMainArchitectureModules(
     featureCatalogDomainModule,
     desktopHomeDataModule(),
     featureHomeDomainModule,
-    desktopLibraryDataModule(),
+    featureLibraryCommonDataModule,
     featureLibraryDomainModule,
-    desktopDetailsDataModule(),
+    featureDetailsCommonDataModule,
     featureDetailsDomainModule,
     desktopAccountDataModule(),
     featureAccountDomainModule,
@@ -197,10 +194,14 @@ fun desktopMainArchitectureModules(
     featureReviewsDomainModule,
     featureCatalogPresentationModule,
     featureHomeCommonPresentationModule,
+    desktopHomePresentationModule,
     featureLibraryCommonPresentationModule,
+    desktopLibraryPresentationModule,
     featureDetailsCommonPresentationModule,
+    desktopDetailsPresentationModule,
     featureAccountPresentationModule,
     featureScheduleCommonPresentationModule,
+    scheduleTimelineModule,
     featureCommentsCommonPresentationModule,
     featureReviewsCommonPresentationModule,
     desktopNavigationModule(),

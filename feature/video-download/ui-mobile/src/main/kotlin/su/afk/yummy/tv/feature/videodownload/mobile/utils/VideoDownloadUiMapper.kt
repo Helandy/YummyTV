@@ -117,7 +117,3 @@ internal val VideoExportStatus.isActive: Boolean
     get() = this == VideoExportStatus.Queued ||
         this == VideoExportStatus.Preparing ||
         this == VideoExportStatus.Copying
-
-internal val VideoDownloadStatus.canPause: Boolean
-    get() = this == VideoDownloadStatus.Queued ||
-        this == VideoDownloadStatus.Downloading

@@ -58,6 +58,7 @@ include(":core:error:api")
 include(":core:mvi")
 
 include(":feature:main:api")
+include(":feature:main:data")
 include(":feature:main:presentation")
 include(":feature:main:ui-tv")
 include(":feature:main:ui-mobile")

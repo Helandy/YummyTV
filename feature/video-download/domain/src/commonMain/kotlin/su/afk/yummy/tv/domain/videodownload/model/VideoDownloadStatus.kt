@@ -9,5 +9,8 @@ enum class VideoDownloadStatus {
     Downloaded,
     Failed,
     Deleting,
-    Deleted,
+    Deleted;
+
+    val canPause: Boolean
+        get() = this == Queued || this == Downloading
 }

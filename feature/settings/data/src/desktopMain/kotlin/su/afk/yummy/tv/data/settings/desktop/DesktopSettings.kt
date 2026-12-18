@@ -9,14 +9,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okio.Path
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
-import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.auth.DesktopSecretStore
 import su.afk.yummy.tv.core.preferences.auth.OsKeychainSecretStore
-import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.createDesktopPreferencesDataStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.defaultDesktopSettingsPath
 import su.afk.yummy.tv.data.settings.repository.DefaultClientSettingsRepository
 import su.afk.yummy.tv.domain.settings.model.ClientOptions
+import su.afk.yummy.tv.domain.settings.model.toClientTheme
+import su.afk.yummy.tv.domain.settings.repository.ClientPreferencesRepository
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import java.net.URI
 import java.nio.file.Path as NioPath
@@ -37,8 +37,7 @@ private const val KEYCHAIN_APPLICATION_TOKEN = "yani_application_token"
  */
 fun createDesktopSettings(
     dataStore: DataStore<Preferences>,
-    appearanceStore: AppearanceSettingsStore? = null,
-    yaniAccountStore: YaniAccountSettingsStore? = null,
+    preferences: ClientPreferencesRepository? = null,
     secretStore: DesktopSecretStore = OsKeychainSecretStore(),
     env: (String) -> String? = System::getenv,
 ): ClientSettingsRepository {
@@ -50,11 +49,12 @@ fun createDesktopSettings(
     val mirror = stored[KEY_DESKTOP_MIRROR_BASE_URL] ?: env("YUMMYTV_S3_MIRROR_BASE_URL").orEmpty()
     val header = stored[KEY_DESKTOP_MIRROR_HEADER_NAME] ?: env("YUMMYTV_S3_MIRROR_HEADER_NAME").orEmpty()
 
-    val storedPalette = runBlocking { appearanceStore?.appTheme?.first() }
+    val shared = runBlocking { preferences?.read() }
+    val storedPalette = shared?.palette
         ?.takeIf { it in ClientOptions.palettes }
         ?: initial.palette
 
-    val storedLanguage = runBlocking { yaniAccountStore?.yaniContentLanguage?.first()?.apiCode }
+    val storedLanguage = shared?.language?.apiCode
         ?.takeIf { it in ClientOptions.languages }
         ?: initial.language
 
@@ -70,8 +70,9 @@ fun createDesktopSettings(
         env("YUMMYTV_YANI_APPLICATION_TOKEN").orEmpty()
     }
 
+    val legacyTheme = stored[KEY_DESKTOP_THEME]?.takeIf { it in ClientOptions.themes }
     val options = ClientOptions(
-        theme = stored[KEY_DESKTOP_THEME]?.takeIf { it in ClientOptions.themes } ?: initial.theme,
+        theme = legacyTheme ?: shared?.background?.toClientTheme() ?: initial.theme,
         palette = storedPalette,
         cardSize = (stored[KEY_DESKTOP_CARD_SIZE] ?: initial.cardSize).coerceIn(116, 280),
         posterSize = stored[KEY_DESKTOP_POSTER_SIZE]?.takeIf { it in ClientOptions.qualities } ?: initial.posterSize,
@@ -83,7 +84,13 @@ fun createDesktopSettings(
         applicationToken = storedApplicationToken,
     )
 
-    fun persist(next: ClientOptions) {
+    // Переносим старый ключ только после успешной записи в общее хранилище.
+    if (preferences != null && legacyTheme != null) runBlocking {
+        preferences.update(background = options.backgroundStyle())
+        dataStore.edit { it.remove(KEY_DESKTOP_THEME) }
+    }
+
+    fun persist(previous: ClientOptions, next: ClientOptions) {
         require(NioPath.of(next.downloadFolder).isAbsolute)
         if (next.mirrorBaseUrl.isNotBlank()) {
             val url = URI.create(next.mirrorBaseUrl)
@@ -97,18 +104,19 @@ fun createDesktopSettings(
         }
         runBlocking {
             dataStore.edit { prefs ->
-                prefs[KEY_DESKTOP_THEME] = next.theme
+                if (preferences == null) prefs[KEY_DESKTOP_THEME] = next.theme
                 prefs[KEY_DESKTOP_CARD_SIZE] = next.cardSize
                 prefs[KEY_DESKTOP_POSTER_SIZE] = next.posterSize
                 prefs[KEY_DESKTOP_DOWNLOAD_FOLDER] = next.downloadFolder
                 prefs[KEY_DESKTOP_MIRROR_BASE_URL] = next.mirrorBaseUrl
                 prefs[KEY_DESKTOP_MIRROR_HEADER_NAME] = next.mirrorHeaderName
             }
-            appearanceStore?.setAppTheme(next.palette)
-            val lang = YaniContentLanguage.entries.firstOrNull {
-                it.apiCode.equals(next.language, ignoreCase = true)
-            } ?: YaniContentLanguage.DEFAULT
-            yaniAccountStore?.setYaniContentLanguage(lang)
+            preferences?.update(
+                palette = next.palette.takeIf { it != previous.palette },
+                background = next.backgroundStyle().takeIf { previous.theme != next.theme },
+                language = YaniContentLanguage.entries.first { it.apiCode == next.language }
+                    .takeIf { previous.language != next.language },
+            )
         }
         if (next.mirrorToken.isBlank()) {
             secretStore.delete(KEYCHAIN_MIRROR_TOKEN)
@@ -132,8 +140,7 @@ fun createDesktopSettings(
     env: (String) -> String? = System::getenv,
 ): ClientSettingsRepository = createDesktopSettings(
     dataStore = createDesktopPreferencesDataStore(filePath),
-    appearanceStore = null,
-    yaniAccountStore = null,
+    preferences = null,
     secretStore = secretStore,
     env = env,
 )

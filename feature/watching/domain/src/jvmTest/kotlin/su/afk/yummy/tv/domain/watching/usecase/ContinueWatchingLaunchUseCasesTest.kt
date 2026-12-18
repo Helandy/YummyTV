@@ -2,7 +2,6 @@ package su.afk.yummy.tv.domain.watching.usecase
 
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -18,6 +17,7 @@ import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.MigrateContinueWatchingProgressUseCase
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
+import su.afk.yummy.tv.domain.videodownload.model.DownloadedEpisode
 import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
 
 class ContinueWatchingLaunchUseCasesTest : BaseUnitTest() {
@@ -56,7 +56,7 @@ class ContinueWatchingLaunchUseCasesTest : BaseUnitTest() {
     @Test
     fun `downloaded copy of the episode is launched from the local cache`() = runTest {
         coEvery { getAnimeVideos(ANIME_ID) } returns listOf(ep2, ep3)
-        coEvery { findDownloadedEpisode(ANIME_ID, "2", any()) } returns mockk { every { id } returns 17L }
+        coEvery { findDownloadedEpisode(ANIME_ID, "2", any()) } returns DownloadedEpisode(ANIME_ID, "2", "", id = 17L)
 
         val launch = resolve(entry(videoId = 2, episode = "2", positionMs = 300_000L), refresh = false)
 

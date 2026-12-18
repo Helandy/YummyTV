@@ -6,7 +6,7 @@ import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
 /** Очередь файлов Desktop. Загрузки продолжаются после закрытия экрана. */
 interface DesktopDownloadRepository {
     val tasks: StateFlow<List<DownloadTask>>
-    fun enqueue(title: String, url: String)
+    fun enqueue(title: String, url: String, animeId: Int = 0, episode: String = "", dubbing: String = "")
     fun resume(id: String)
     fun pause(id: String)
     fun delete(id: String)

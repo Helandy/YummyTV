@@ -21,8 +21,7 @@ val featureScheduleCommonPresentationModule = module {
     factory {
         val nav = get<INavigationManager>()
         val detailsNavigator = get<IDetailsNavigator>()
-        val timelineBuilder = getOrNull<ScheduleTimelineBuilder>()
-            ?: ScheduleTimelineBuilder { _, _, _ -> ScheduleTimelineUi() }
+        val timelineBuilder = get<ScheduleTimelineBuilder>()
         ScheduleViewModel(
             errorHandler = get(),
             retryStorage = get(),

@@ -126,7 +126,7 @@ class DefaultVideoDownloadRepository internal constructor(
 
     override suspend fun pauseAll() {
         visibleDownloads()
-            .filter { it.status == VideoDownloadStatus.Queued || it.status == VideoDownloadStatus.Downloading }
+            .filter { it.status.canPause }
             .forEach { pause(it.id) }
     }
 

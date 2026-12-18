@@ -16,6 +16,8 @@ kotlin {
         androidResources.enable = true
     }
     sourceSets {
+        androidMain { kotlin.srcDir("src/jvmMain/kotlin") }
+        named("desktopMain") { kotlin.srcDir("src/jvmMain/kotlin") }
         commonMain.dependencies {
             api(libs.compose.resources)
             api(project(":feature:schedule:domain"))

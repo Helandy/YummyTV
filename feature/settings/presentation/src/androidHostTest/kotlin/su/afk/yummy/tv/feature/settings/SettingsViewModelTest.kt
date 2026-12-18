@@ -54,6 +54,7 @@ import su.afk.yummy.tv.core.utils.logging.AppLogExporter
 import su.afk.yummy.tv.core.utils.system.CacheStorageInspector
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
+import su.afk.yummy.tv.domain.settings.repository.ClientPreferencesRepository
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
@@ -82,6 +83,7 @@ class SettingsViewModelTest : BaseUnitTest() {
 
     private val errorHandler: ErrorHandler = mockk(relaxed = true)
     private val retryStorage: RetryStorage = mockk(relaxed = true)
+    private val clientPreferences: ClientPreferencesRepository = mockk(relaxed = true)
     private val settingsStore: SettingsStore = mockk(relaxed = true)
     private val episodePushSettingsStore: EpisodePushSettingsStore = mockk(relaxed = true)
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore = mockk(relaxed = true)
@@ -152,6 +154,7 @@ class SettingsViewModelTest : BaseUnitTest() {
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         settingsStore = settingsStore,
+        clientPreferences = clientPreferences,
         appClock = object : AppClock {
             override fun nowMillis() = 0L
         },
@@ -396,7 +399,7 @@ class SettingsViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.AutoSkipDelayChanged(7))
         vm.setEvent(Event.TitleCardLayoutSelected(TitleCardLayout.ROW))
 
-        coVerify(exactly = 1) { settingsStore.setAppTheme(AppTheme.entries.last()) }
+        coVerify(exactly = 1) { clientPreferences.update(palette = AppTheme.entries.last()) }
         coVerify(exactly = 1) { settingsStore.setAutoSkipDelaySeconds(7) }
         coVerify(exactly = 1) { settingsStore.setTitleCardLayout(TitleCardLayout.ROW) }
     }

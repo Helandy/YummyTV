@@ -41,9 +41,9 @@ class DownloadQueueViewModel<Id : Any, Item : Any>(
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
     fun onEvent(event: DownloadQueueEvent) {
         val items = tasks?.value.orEmpty()
+        fun key(value: String): Id? = items.firstOrNull { idOf(it).toString() == value }?.let(idOf)
         when (event) {
             is DownloadQueueEvent.LinkChanged -> link.value = event.value
             DownloadQueueEvent.EnqueueClicked -> {
@@ -57,13 +57,13 @@ class DownloadQueueViewModel<Id : Any, Item : Any>(
 
             DownloadQueueEvent.PickLocalFileClicked -> _effect.tryEmit(DownloadQueueEffect.PickLocalFile)
             is DownloadQueueEvent.LocalFilePicked -> _effect.tryEmit(DownloadQueueEffect.OpenMedia(event.uri))
-            is DownloadQueueEvent.PauseClicked -> pause(event.id as Id)
-            is DownloadQueueEvent.ResumeClicked -> resume(event.id as Id)
+            is DownloadQueueEvent.PauseClicked -> key(event.id)?.let(::pause)
+            is DownloadQueueEvent.ResumeClicked -> key(event.id)?.let(::resume)
             is DownloadQueueEvent.OpenClicked -> {
-                open?.invoke(event.id as Id)?.let { _effect.tryEmit(DownloadQueueEffect.OpenMedia(it)) }
+                key(event.id)?.let { open?.invoke(it) }?.let { _effect.tryEmit(DownloadQueueEffect.OpenMedia(it)) }
             }
 
-            is DownloadQueueEvent.RequestDeleteClicked -> requestDelete(items, event.id as Id)
+            is DownloadQueueEvent.RequestDeleteClicked -> key(event.id)?.let { requestDelete(items, it) }
             DownloadQueueEvent.ConfirmDeleteClicked -> confirmDelete(items)
             DownloadQueueEvent.DismissDeleteClicked -> dismissDelete()
         }
