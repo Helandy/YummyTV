@@ -41,10 +41,20 @@ import su.afk.yummy.tv.core.designsystem.desktop.community_error
 import su.afk.yummy.tv.core.designsystem.desktop.community_newest
 import su.afk.yummy.tv.core.designsystem.desktop.community_oldest
 import su.afk.yummy.tv.core.designsystem.desktop.community_refresh
+import su.afk.yummy.tv.core.designsystem.desktop.community_report_title
+import su.afk.yummy.tv.core.designsystem.desktop.community_report_spam
+import su.afk.yummy.tv.core.designsystem.desktop.community_report_insult
+import su.afk.yummy.tv.core.designsystem.desktop.community_report_spoiler
+import su.afk.yummy.tv.core.designsystem.desktop.community_report_flood
+import su.afk.yummy.tv.core.designsystem.desktop.community_report_offtopic
+import su.afk.yummy.tv.core.designsystem.desktop.community_report_other
 import su.afk.yummy.tv.core.designsystem.desktop.community_send
 import su.afk.yummy.tv.core.designsystem.desktop.community_sign_in
 import su.afk.yummy.tv.domain.comments.model.CommentSort
+import su.afk.yummy.tv.domain.comments.model.CommentReportReason
 import su.afk.yummy.tv.feature.comments.CommentsState
+import su.afk.yummy.tv.feature.comments.utils.buildVisibleComments
+import su.afk.yummy.tv.feature.comments.utils.resolve
 import su.afk.yummy.tv.feature.community.desktop.view.CommentRowCard
 
 @Composable
@@ -57,6 +67,17 @@ fun CommentsDesktopScreen(
     val pagingItems = state.comments.collectAsLazyPagingItems()
     val listState = rememberLazyListState()
     var toastMessage by remember { mutableStateOf<String?>(null) }
+    val visibleComments = remember(
+        state.prependedComments,
+        state.commentOverlays,
+        state.deletedCommentIds,
+        pagingItems.itemSnapshotList.items,
+    ) {
+        buildVisibleComments(state, pagingItems.itemSnapshotList.items)
+    }
+    LaunchedEffect(visibleComments) {
+        onEvent(CommentsState.Event.VisibleCommentsChanged(visibleComments))
+    }
 
     LaunchedEffect(effect) {
         effect.collect { item ->
@@ -125,17 +146,17 @@ fun CommentsDesktopScreen(
 
             items(state.prependedComments.size, key = { "prep_${state.prependedComments[it].comment.id}" }) { idx ->
                 val raw = state.prependedComments[idx]
-                val item = state.commentOverlays[raw.comment.id] ?: raw
-                if (item.comment.id !in state.deletedCommentIds) {
+                raw.resolve(state)?.let { item ->
                     CommentRowCard(item = item, state = state, isLoading = isLoading, onEvent = onEvent)
                 }
             }
 
             items(pagingItems.itemCount) { index ->
                 val raw = pagingItems[index] ?: return@items
-                val item = state.commentOverlays[raw.comment.id] ?: raw
-                if (item.comment.id !in state.deletedCommentIds) {
-                    CommentRowCard(item = item, state = state, isLoading = isLoading, onEvent = onEvent)
+                if (state.prependedComments.none { it.comment.id == raw.comment.id }) {
+                    raw.resolve(state)?.let { item ->
+                        CommentRowCard(item = item, state = state, isLoading = isLoading, onEvent = onEvent)
+                    }
                 }
             }
         }
@@ -195,4 +216,38 @@ fun CommentsDesktopScreen(
             },
         )
     }
+
+    if (state.pendingReport != null) {
+        AlertDialog(
+            onDismissRequest = { if (!state.isMutating) onEvent(CommentsState.Event.ReportDismissed) },
+            title = { Text(stringResource(Res.string.community_report_title)) },
+            text = {
+                Column {
+                    CommentReportReason.entries.forEach { reason ->
+                        val label = when (reason) {
+                            CommentReportReason.SPAM -> Res.string.community_report_spam
+                            CommentReportReason.INSULT -> Res.string.community_report_insult
+                            CommentReportReason.SPOILER -> Res.string.community_report_spoiler
+                            CommentReportReason.FLOOD -> Res.string.community_report_flood
+                            CommentReportReason.OFFTOPIC -> Res.string.community_report_offtopic
+                            CommentReportReason.OTHER -> Res.string.community_report_other
+                        }
+                        TextButton(
+                            onClick = { onEvent(CommentsState.Event.ReportConfirmed(reason)) },
+                            enabled = !state.isMutating,
+                            modifier = Modifier.fillMaxWidth().testTag("discussion_report_${reason.name.lowercase()}"),
+                        ) { Text(stringResource(label)) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(
+                    onClick = { onEvent(CommentsState.Event.ReportDismissed) },
+                    enabled = !state.isMutating,
+                ) { Text(stringResource(Res.string.community_cancel)) }
+            },
+        )
+    }
+
 }

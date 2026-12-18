@@ -1,16 +1,20 @@
 package su.afk.yummy.tv.feature.community.desktop.view
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.Res
@@ -19,6 +23,10 @@ import su.afk.yummy.tv.core.designsystem.desktop.community_delete
 import su.afk.yummy.tv.core.designsystem.desktop.community_deleted
 import su.afk.yummy.tv.core.designsystem.desktop.community_edit
 import su.afk.yummy.tv.core.designsystem.desktop.community_replies
+import su.afk.yummy.tv.core.designsystem.desktop.community_report
+import su.afk.yummy.tv.core.designsystem.desktop.community_load_more_replies
+import su.afk.yummy.tv.core.designsystem.desktop.community_retry_replies
+import su.afk.yummy.tv.core.designsystem.desktop.community_error
 import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.feature.comments.CommentsState
 
@@ -28,6 +36,7 @@ internal fun CommentRowCard(
     state: CommentsState.State,
     isLoading: Boolean,
     onEvent: (CommentsState.Event) -> Unit,
+    depth: Int = 0,
 ) {
     val comment = item.comment
     val isDeleted = comment.deletedAtEpochSeconds != null
@@ -44,7 +53,10 @@ internal fun CommentRowCard(
             Text(comment.author.name, style = MaterialTheme.typography.titleMedium)
             Text(if (isDeleted) stringResource(Res.string.community_deleted) else comment.text)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 if (comment.childrenCount > 0) {
                     TextButton(
                         onClick = { onEvent(CommentsState.Event.ChildrenToggleSelected(comment.id)) },
@@ -75,7 +87,14 @@ internal fun CommentRowCard(
                         }
                     }
                 }
-                if (isOwn && !isDeleted) {
+                if (state.isSignedIn && !isDeleted) {
+                    TextButton(
+                        onClick = { onEvent(CommentsState.Event.ReportSelected(comment.id)) },
+                        enabled = !isLoading,
+                        modifier = Modifier.testTag("discussion_report_${comment.id}"),
+                    ) { Text(stringResource(Res.string.community_report)) }
+                }
+                if ((isOwn || state.isModerator) && !isDeleted) {
                     TextButton(
                         onClick = { onEvent(CommentsState.Event.EditSelected(comment.id)) },
                         enabled = !isLoading,
@@ -91,16 +110,32 @@ internal fun CommentRowCard(
                 }
             }
 
-            if (item.childrenVisible && item.children.isNotEmpty()) {
+            if (item.childrenVisible) {
                 Column(
-                    modifier = Modifier.padding(start = 16.dp),
+                    modifier = Modifier.padding(start = if (depth < 2) 16.dp else 0.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     item.children.forEach { child ->
-                        Text(
-                            text = "${child.comment.author.name}: ${child.comment.text}",
-                            style = MaterialTheme.typography.bodySmall,
+                        CommentRowCard(
+                            item = child,
+                            state = state,
+                            isLoading = isLoading,
+                            onEvent = onEvent,
+                            depth = depth + 1,
                         )
+                    }
+                    if (item.childrenLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (item.childrenError != null) {
+                        Text(stringResource(Res.string.community_error), color = MaterialTheme.colorScheme.error)
+                    }
+                    if (item.childrenHasMore || item.childrenError != null) {
+                        TextButton(
+                            onClick = { onEvent(CommentsState.Event.LoadMoreChildrenSelected(comment.id)) },
+                            enabled = !isLoading && !item.childrenLoading,
+                            modifier = Modifier.testTag("discussion_replies_more_${comment.id}"),
+                        ) {
+                            Text(stringResource(if (item.childrenError != null) Res.string.community_retry_replies else Res.string.community_load_more_replies))
+                        }
                     }
                 }
             }
