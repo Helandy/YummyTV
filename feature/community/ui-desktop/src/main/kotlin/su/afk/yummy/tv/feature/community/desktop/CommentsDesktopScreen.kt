@@ -33,6 +33,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.community_answer
 import su.afk.yummy.tv.core.designsystem.desktop.community_best
 import su.afk.yummy.tv.core.designsystem.desktop.community_cancel
 import su.afk.yummy.tv.core.designsystem.desktop.community_close
+import su.afk.yummy.tv.core.designsystem.desktop.community_details
 import su.afk.yummy.tv.core.designsystem.desktop.community_comment
 import su.afk.yummy.tv.core.designsystem.desktop.community_confirm_delete
 import su.afk.yummy.tv.core.designsystem.desktop.community_delete
@@ -106,6 +107,12 @@ fun CommentsDesktopScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (state.hasDetailsAction) {
+                TextButton(
+                    onClick = { onEvent(CommentsState.Event.DetailsSelected) },
+                    modifier = Modifier.testTag("discussionDetails"),
+                ) { Text(stringResource(Res.string.community_details)) }
+            }
             TextButton(
                 onClick = { onEvent(CommentsState.Event.SortSelected(nextSort)) },
                 modifier = Modifier.testTag("discussion_sort"),

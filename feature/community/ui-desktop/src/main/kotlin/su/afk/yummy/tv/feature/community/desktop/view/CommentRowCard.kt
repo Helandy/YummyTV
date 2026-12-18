@@ -50,7 +50,13 @@ internal fun CommentRowCard(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(comment.author.name, style = MaterialTheme.typography.titleMedium)
+            TextButton(
+                onClick = { onEvent(CommentsState.Event.AuthorSelected(comment.author.id)) },
+                enabled = comment.author.id > 0 && !isLoading,
+                modifier = Modifier.testTag("discussion_author_${comment.author.id}"),
+            ) {
+                Text(comment.author.name, style = MaterialTheme.typography.titleMedium)
+            }
             Text(if (isDeleted) stringResource(Res.string.community_deleted) else comment.text)
 
             Row(

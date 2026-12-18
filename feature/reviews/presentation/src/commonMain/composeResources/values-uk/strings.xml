@@ -24,4 +24,8 @@
     <string name="review_approved">Опубліковано</string>
     <string name="review_delete_confirm">Видалити цю рецензію?</string>
     <string name="reviews_mobile_detail_placeholder">Оберіть рецензію, щоб прочитати її тут</string>
+    <string name="review_delete_action">Видалити</string>
+    <string name="review_status_approved">Опубліковано</string>
+    <string name="review_status_waiting">Очікує модерації</string>
+    <string name="review_status_declined">Відхилено</string>
 </resources>

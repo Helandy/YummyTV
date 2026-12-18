@@ -39,6 +39,8 @@ import su.afk.yummy.tv.domain.reviews.model.ReviewSort
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.community.desktop.utils.stripReviewHtml
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListState
+import su.afk.yummy.tv.feature.reviews.resources.Res as ReviewsRes
+import su.afk.yummy.tv.feature.reviews.resources.review_details_title
 
 @Composable
 fun ReviewsDesktopScreen(
@@ -125,8 +127,15 @@ fun ReviewsDesktopScreen(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text(review.author.nickname, style = MaterialTheme.typography.titleMedium)
+                        TextButton(
+                            onClick = { onEvent(ReviewsListState.Event.AuthorSelected(review.author.id)) },
+                            modifier = Modifier.testTag("reviewAuthor_${review.author.id}"),
+                        ) { Text(review.author.nickname, style = MaterialTheme.typography.titleMedium) }
                         Text(plainText)
+                        TextButton(
+                            onClick = { onEvent(ReviewsListState.Event.ReviewSelected(review.id)) },
+                            modifier = Modifier.testTag("reviewDetails_${review.id}"),
+                        ) { Text(stringResource(ReviewsRes.string.review_details_title)) }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             TextButton(
                                 onClick = { onEvent(ReviewsListState.Event.VoteSelected(review, ReviewVote.LIKE)) },
