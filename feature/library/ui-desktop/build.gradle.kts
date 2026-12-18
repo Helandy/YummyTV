@@ -7,6 +7,7 @@ kotlin { jvmToolchain(21) }
 
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":feature:account:domain"))
     implementation(project(":feature:library:presentation"))
     implementation(project(":feature:catalog:domain"))
     implementation(project(":feature:library:domain"))

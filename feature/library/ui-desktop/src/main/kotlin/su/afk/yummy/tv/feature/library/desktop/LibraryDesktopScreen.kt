@@ -69,6 +69,7 @@ import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
 import su.afk.yummy.tv.feature.library.LibraryState
 import su.afk.yummy.tv.feature.library.resources.Res as LibraryRes
+import su.afk.yummy.tv.feature.library.resources.library_transfer_title
 import su.afk.yummy.tv.feature.library.desktop.utils.accentColor
 import su.afk.yummy.tv.feature.library.desktop.utils.labelRes
 import su.afk.yummy.tv.feature.library.model.LibraryTab

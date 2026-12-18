@@ -57,6 +57,8 @@ import su.afk.yummy.tv.core.designsystem.desktop.community_reviews
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_recommendations_all
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_home
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_new_selection
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_posts
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_blogger_videos
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.feature.home.HomeState

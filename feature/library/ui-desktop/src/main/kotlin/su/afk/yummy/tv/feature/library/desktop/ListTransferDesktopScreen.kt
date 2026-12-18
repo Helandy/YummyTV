@@ -35,6 +35,8 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.domain.library.model.AnimeListImportPhase
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat
@@ -51,6 +53,10 @@ import su.afk.yummy.tv.feature.library.resources.library_transfer_conflict_overw
 import su.afk.yummy.tv.feature.library.resources.library_transfer_conflict_skip
 import su.afk.yummy.tv.feature.library.resources.library_transfer_conflict_skip_hint
 import su.afk.yummy.tv.feature.library.resources.library_transfer_dismiss
+import su.afk.yummy.tv.feature.library.resources.library_transfer_error_import_failed
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_confirm
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_continue
+import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_message
 import su.afk.yummy.tv.feature.library.resources.library_transfer_error_export_failed
 import su.afk.yummy.tv.feature.library.resources.library_transfer_export_description
 import su.afk.yummy.tv.feature.library.resources.library_transfer_export_done_title
@@ -82,7 +88,10 @@ import su.afk.yummy.tv.feature.library.resources.library_transfer_preview_skippe
 import su.afk.yummy.tv.feature.library.resources.library_transfer_preview_skipped_non_anime
 import su.afk.yummy.tv.feature.library.resources.library_transfer_preview_title
 import su.afk.yummy.tv.feature.library.resources.library_transfer_select_file
+import su.afk.yummy.tv.feature.library.resources.library_transfer_section_export
+import su.afk.yummy.tv.feature.library.resources.library_transfer_section_import
 import su.afk.yummy.tv.feature.library.resources.library_transfer_start_import
+import su.afk.yummy.tv.feature.library.resources.library_transfer_retry_failed
 import su.afk.yummy.tv.feature.library.resources.library_transfer_subtitle
 import su.afk.yummy.tv.feature.library.resources.library_transfer_status_count
 import su.afk.yummy.tv.feature.library.resources.library_tab_watching
@@ -150,17 +159,18 @@ fun ListTransferDesktopScreen(
             Text(stringResource(if (state.isSignedIn) Res.string.library_transfer_account_signed_in else Res.string.library_transfer_account_guest))
             Text(stringResource(Res.string.library_transfer_section_import), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(Res.string.library_transfer_import_description))
-            if (state.importPreview == null) {
+            val importPreview = state.importPreview
+            if (importPreview == null) {
                 Button(onClick = { onEvent(ListTransferState.Event.PickImportFileClicked) }, enabled = !state.isBusy, modifier = Modifier.testTag("pickImportFile")) {
                     Text(stringResource(Res.string.library_transfer_select_file))
                 }
             } else {
-                Text(stringResource(Res.string.library_transfer_preview_title, state.importPreview.totalCount), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.library_transfer_preview_format, externalFormatName(state.importPreview.format)))
-                Text(stringResource(Res.string.library_transfer_preview_scores_episodes, state.importPreview.ratedCount, state.importPreview.withWatchedEpisodesCount))
-                if (state.importPreview.skippedNonAnimeCount > 0) Text(stringResource(Res.string.library_transfer_preview_skipped_non_anime, state.importPreview.skippedNonAnimeCount))
-                if (state.importPreview.skippedInvalidCount > 0) Text(stringResource(Res.string.library_transfer_preview_skipped_invalid, state.importPreview.skippedInvalidCount))
-                state.importPreview.statusCounts.forEach { item ->
+                Text(stringResource(Res.string.library_transfer_preview_title, importPreview.totalCount), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.library_transfer_preview_format, externalFormatName(importPreview.format)))
+                Text(stringResource(Res.string.library_transfer_preview_scores_episodes, importPreview.ratedCount, importPreview.withWatchedEpisodesCount))
+                if (importPreview.skippedNonAnimeCount > 0) Text(stringResource(Res.string.library_transfer_preview_skipped_non_anime, importPreview.skippedNonAnimeCount))
+                if (importPreview.skippedInvalidCount > 0) Text(stringResource(Res.string.library_transfer_preview_skipped_invalid, importPreview.skippedInvalidCount))
+                importPreview.statusCounts.forEach { item ->
                     Text(stringResource(Res.string.library_transfer_status_count, transferStatusLabel(item.list), item.count))
                 }
                 TextButton(onClick = { onEvent(ListTransferState.Event.PickImportFileClicked) }, enabled = !state.isBusy) { Text(stringResource(Res.string.library_transfer_change_file)) }
@@ -188,8 +198,8 @@ fun ListTransferDesktopScreen(
                     Text(stringResource(Res.string.library_transfer_start_import))
                 }
             }
-            if (state.importProgress != null) {
-                val progress = state.importProgress
+            val progress = state.importProgress
+            if (progress != null) {
                 val caption = when (progress.phase) {
                     AnimeListImportPhase.RESOLVING_TITLES -> stringResource(Res.string.library_transfer_phase_resolving, progress.processed, progress.total)
                     AnimeListImportPhase.LOADING_CURRENT_LIST -> stringResource(Res.string.library_transfer_phase_loading_current)
