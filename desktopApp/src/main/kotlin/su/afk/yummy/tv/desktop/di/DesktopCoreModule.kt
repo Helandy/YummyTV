@@ -6,7 +6,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import okio.Path
 import org.koin.core.module.Module
@@ -25,6 +30,9 @@ import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.network.platformClient
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
+import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketConnectionState
+import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketFrame
 import su.afk.yummy.tv.core.preferences.auth.DesktopSecretStore
 import su.afk.yummy.tv.core.preferences.auth.OsKeychainSecretStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.defaultDesktopSettingsPath
@@ -43,15 +51,29 @@ import su.afk.yummy.tv.di.feature.catalog.data.desktopCatalogDataModule
 import su.afk.yummy.tv.di.feature.catalog.domain.featureCatalogDomainModule
 import su.afk.yummy.tv.di.feature.comments.data.featureCommentsDataModule
 import su.afk.yummy.tv.di.feature.comments.domain.featureCommentsDomainModule
+import su.afk.yummy.tv.di.feature.collection.data.featureCollectionDataModule
+import su.afk.yummy.tv.di.feature.collection.domain.featureCollectionDomainModule
+import su.afk.yummy.tv.feature.collection.di.desktopCollectionPresentationModule
 import su.afk.yummy.tv.di.feature.details.data.featureDetailsCommonDataModule
 import su.afk.yummy.tv.di.feature.details.domain.featureDetailsDomainModule
 import su.afk.yummy.tv.di.feature.home.data.desktopHomeDataModule
 import su.afk.yummy.tv.di.feature.home.domain.featureHomeDomainModule
 import su.afk.yummy.tv.di.feature.library.data.featureLibraryCommonDataModule
+import su.afk.yummy.tv.data.library.network.YaniListTransferApi
+import su.afk.yummy.tv.data.library.repository.AnimeListTransferRepository
+import su.afk.yummy.tv.data.library.repository.DefaultAnimeListTransferRepository
+import su.afk.yummy.tv.data.library.repository.AnimeListFiles
+import su.afk.yummy.tv.desktop.library.DesktopAnimeListFiles
 import su.afk.yummy.tv.di.feature.library.domain.featureLibraryDomainModule
 import su.afk.yummy.tv.di.feature.main.data.featureMainDataModule
 import su.afk.yummy.tv.di.feature.player.desktop.desktopPlaybackModule
 import su.afk.yummy.tv.di.feature.reviews.data.featureReviewsDataModule
+import su.afk.yummy.tv.di.feature.posts.data.featurePostsDataModule
+import su.afk.yummy.tv.di.feature.posts.domain.featurePostsDomainModule
+import su.afk.yummy.tv.di.feature.bloggers.data.featureBloggersDataModule
+import su.afk.yummy.tv.di.feature.bloggers.domain.featureBloggersDomainModule
+import su.afk.yummy.tv.di.feature.messages.data.featureMessagesDataModule
+import su.afk.yummy.tv.di.feature.messages.domain.featureMessagesDomainModule
 import su.afk.yummy.tv.di.feature.reviews.domain.featureReviewsDomainModule
 import su.afk.yummy.tv.di.feature.schedule.data.featureScheduleDataModule
 import su.afk.yummy.tv.di.feature.schedule.domain.featureScheduleDomainModule
@@ -74,11 +96,23 @@ import su.afk.yummy.tv.feature.library.di.featureLibraryCommonPresentationModule
 import su.afk.yummy.tv.feature.main.desktop.navigation.desktopNavigationModule
 import su.afk.yummy.tv.feature.main.di.desktopWindowModule
 import su.afk.yummy.tv.feature.reviews.di.featureReviewsCommonPresentationModule
+import su.afk.yummy.tv.feature.reviews.di.desktopReviewDetailsPresentationModule
+import su.afk.yummy.tv.feature.posts.di.desktopPostsPresentationModule
+import su.afk.yummy.tv.feature.bloggers.di.desktopBloggersPresentationModule
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.messages.IMessagesNavigator
+import su.afk.yummy.tv.feature.messages.chat.ChatViewModel
+import su.afk.yummy.tv.feature.messages.chat.handler.ChatMutationHandler
+import su.afk.yummy.tv.feature.messages.chat.handler.ChatPollingHandler
+import su.afk.yummy.tv.feature.messages.chat.handler.ChatUpdatesHandler
+import su.afk.yummy.tv.feature.messages.dialogs.DialogsViewModel
 import su.afk.yummy.tv.feature.schedule.di.featureScheduleCommonPresentationModule
 import su.afk.yummy.tv.feature.schedule.di.scheduleTimelineModule
 import su.afk.yummy.tv.feature.settings.di.clientSettingsPresentationModule
 import su.afk.yummy.tv.feature.videodownload.di.desktopDownloadPresentationModule
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 private object NoOpAnalyticsTracker : AnalyticsTracker {
     override fun track(eventName: String, params: Map<String, String>) = Unit
@@ -86,13 +120,18 @@ private object NoOpAnalyticsTracker : AnalyticsTracker {
     override fun log(tag: String, throwable: Throwable?, message: () -> String) = Unit
 }
 
-private class DesktopErrorHandler : ErrorHandler {
-    override fun parse(t: Throwable, navigate: Boolean, retryKey: String?, owner: String?): ErrorItem =
-        ErrorItem(
+private class DesktopErrorHandler(
+    private val navigateToError: (ErrorItem) -> Unit,
+) : ErrorHandler {
+    override fun parse(t: Throwable, navigate: Boolean, retryKey: String?, owner: String?): ErrorItem {
+        val item = ErrorItem(
             title = t::class.simpleName.orEmpty(),
             message = t.message.orEmpty(),
             retryKey = retryKey,
         )
+        if (navigate) navigateToError(item)
+        return item
+    }
 }
 
 private class DesktopRetryStorage : RetryStorage {
@@ -105,6 +144,85 @@ private class DesktopRetryStorage : RetryStorage {
 
     override fun remove(key: String) {
         actions.remove(key)
+    }
+}
+
+private object DesktopOfflineYaniRealtimeClient : YaniRealtimeClient {
+    override val connectionState: StateFlow<YaniSocketConnectionState> =
+        MutableStateFlow(YaniSocketConnectionState.DISCONNECTED).asStateFlow()
+    override val reconnected: SharedFlow<Unit> = MutableSharedFlow(extraBufferCapacity = 1)
+    override fun events(): Flow<YaniSocketFrame> = emptyFlow()
+    override fun globalChatEvents(): Flow<YaniSocketFrame> = emptyFlow()
+}
+
+private fun desktopMessagesPresentationModule() = module {
+    single<YaniRealtimeClient> { DesktopOfflineYaniRealtimeClient }
+    single { ConcurrentHashMap<String, String>() }
+    factory { ChatMutationHandler(
+        sendMessage = get(),
+        markMessagesRead = get(),
+        editMessage = get(),
+        deleteMessage = get(),
+        restoreMessage = get(),
+        getMessageHistory = get(),
+        claimMessage = get(),
+        setDialogUserBanned = get(),
+    ) }
+    factory { ChatPollingHandler(getMessages = get()) }
+    factory { ChatUpdatesHandler(
+        observeChatRealtime = get(),
+        observeRealtimeState = get(),
+        pollingHandler = get(),
+        getMessages = get(),
+    ) }
+    factory {
+        val nav = get<INavigationManager>()
+        val accountNavigator = get<IAccountNavigator>()
+        val messagesNavigator = get<IMessagesNavigator>()
+        DialogsViewModel(
+            errorHandler = get(),
+            retryStorage = get(),
+            back = nav::back,
+            openChat = { nav.navigateDetail(messagesNavigator.chat(it)) },
+            login = { nav.navigate(accountNavigator.getAccountDest()) },
+            observeAccountSession = get(),
+            getDialogs = get(),
+            observeDialogsRealtime = get(),
+            mutationNotifier = get(),
+        )
+    }
+    factory<ChatViewModel.Factory> {
+        val nav = get<INavigationManager>()
+        val accountNavigator = get<IAccountNavigator>()
+        val drafts = get<ConcurrentHashMap<String, String>>()
+        val errorHandler = get<ErrorHandler>()
+        val retryStorage = get<RetryStorage>()
+        val observeAccountSession = get<su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase>()
+        val getDialogs = get<su.afk.yummy.tv.domain.messages.usecase.GetDialogsUseCase>()
+        val getMessages = get<su.afk.yummy.tv.domain.messages.usecase.GetMessagesUseCase>()
+        val updates = get<ChatUpdatesHandler>()
+        val mutations = get<ChatMutationHandler>()
+        val notifier = get<su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository>()
+        ChatViewModel.Factory { userId, nickname, avatarUrl ->
+            ChatViewModel(
+                userId = userId,
+                nickname = nickname,
+                avatarUrl = avatarUrl,
+                readDraft = { drafts[it] },
+                writeDraft = { key, text -> drafts[key] = text },
+                errorHandler = errorHandler,
+                retryStorage = retryStorage,
+                back = nav::back,
+                login = { nav.navigate(accountNavigator.getAccountDest()) },
+                openProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+                observeAccountSession = observeAccountSession,
+                getDialogs = getDialogs,
+                getMessages = getMessages,
+                updatesHandler = updates,
+                mutationHandler = mutations,
+                mutationNotifier = notifier,
+            )
+        }
     }
 }
 
@@ -169,7 +287,18 @@ fun desktopMainArchitectureModules(
                 override val updates: Flow<Long> = emptyFlow()
             }
         }
-        single<ErrorHandler> { DesktopErrorHandler() }
+        single<ErrorHandler> {
+            val nav = get<su.afk.yummy.tv.core.navigation.manager.INavigationManager>()
+            DesktopErrorHandler { error ->
+                nav.navigate(
+                    su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey.Error(
+                        title = error.title,
+                        message = error.message,
+                        retryKey = error.retryKey,
+                    ),
+                )
+            }
+        }
         single<RetryStorage> { DesktopRetryStorage() }
         single<HttpClient>(named("YaniDesktopHttpClient")) {
             httpClient?.invoke() ?: buildDesktopYaniHttpClient(
@@ -191,6 +320,21 @@ fun desktopMainArchitectureModules(
     desktopHomeDataModule(),
     featureHomeDomainModule,
     featureLibraryCommonDataModule,
+    module {
+        factory { YaniListTransferApi(clientProvider = get<YaniClientProvider>()::get) }
+        single<AnimeListFiles> { DesktopAnimeListFiles() }
+        factory {
+            DefaultAnimeListTransferRepository(
+                files = get(),
+                api = get(),
+                settingsStore = get(),
+                libraryStorage = get(),
+                watchProgressStorage = get(),
+                clock = get(),
+            )
+        }
+        single<AnimeListTransferRepository> { get<DefaultAnimeListTransferRepository>() }
+    },
     featureLibraryDomainModule,
     featureDetailsCommonDataModule,
     featureDetailsDomainModule,
@@ -200,8 +344,17 @@ fun desktopMainArchitectureModules(
     featureScheduleDomainModule,
     featureCommentsDataModule,
     featureCommentsDomainModule,
+    featureCollectionDataModule,
+    featureCollectionDomainModule,
     featureReviewsDataModule,
     featureReviewsDomainModule,
+    featurePostsDataModule,
+    featurePostsDomainModule,
+    featureBloggersDataModule,
+    featureBloggersDomainModule,
+    featureMessagesDataModule,
+    featureMessagesDomainModule,
+    desktopMessagesPresentationModule(),
     featureCatalogPresentationModule,
     featureHomeCommonPresentationModule,
     desktopHomePresentationModule,
@@ -209,6 +362,7 @@ fun desktopMainArchitectureModules(
     desktopLibraryPresentationModule,
     featureDetailsCommonPresentationModule,
     desktopDetailsPresentationModule,
+    desktopCollectionPresentationModule,
     featureAccountPresentationModule,
     featureFaqPresentationModule,
     featurePagesDataModule,
@@ -218,5 +372,8 @@ fun desktopMainArchitectureModules(
     scheduleTimelineModule,
     featureCommentsCommonPresentationModule,
     featureReviewsCommonPresentationModule,
+    desktopReviewDetailsPresentationModule,
+    desktopPostsPresentationModule,
+    desktopBloggersPresentationModule,
     desktopNavigationModule(),
 )

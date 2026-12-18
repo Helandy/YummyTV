@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_collections">Колекції</string>
+    <string name="desktop_create_collection">Створити колекцію</string>
+    <string name="desktop_collection_title">Назва</string>
+    <string name="desktop_collection_description">Опис</string>
+    <string name="desktop_collection_public">Публічна</string>
+    <string name="desktop_collection_views">переглядів</string>
+    <string name="desktop_collection_likes">вподобань</string>
+    <string name="desktop_collection_dislikes">неподобань</string>
+    <string name="desktop_collection_edit">Змінити</string>
+    <string name="desktop_collection_delete">Видалити</string>
+    <string name="desktop_collection_save">Зберегти</string>
+    <string name="desktop_collection_delete_question">Видалити колекцію?</string>
+    <string name="desktop_collection_like">Подобається</string>
+    <string name="desktop_collection_dislike">Не подобається</string>
+    <string name="desktop_collection_liked">Вподобано</string>
+    <string name="desktop_collection_disliked">Не подобається</string>
+    <string name="desktop_collection_comments">Коментарі</string>
+    <string name="desktop_collection_create_progress">Створення…</string>
+    <string name="desktop_collection_edit_title">Змінити колекцію</string>
+    <string name="desktop_collection_create_confirm">Створити</string>
+    <string name="desktop_collection_fallback_title">Колекція</string>
+    <string name="desktop_collection_sort_new">Нові</string>
+    <string name="desktop_collection_sort_popular">Популярні</string>
+    <string name="desktop_collection_sort_best">За рейтингом</string>
+    <string name="desktop_collection_sort_old">Нещодавно оновлені</string>
+    <string name="desktop_collection_loading">Завантаження…</string>
+</resources>

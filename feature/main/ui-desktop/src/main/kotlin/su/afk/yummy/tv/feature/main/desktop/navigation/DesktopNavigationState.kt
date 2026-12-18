@@ -11,6 +11,9 @@ internal data class DesktopRoute(val key: NavKey, val details: DesktopAnimeDesti
 internal fun Section.rootTabOrNull(): RootTab? = when (this) {
     Section.Home -> RootTab.HOME
     Section.Catalog -> RootTab.CATALOG
+    Section.Community -> RootTab.COMMUNITY
+    Section.Posts -> RootTab.POSTS
+    Section.Collections -> RootTab.COLLECTIONS
     Section.Schedule -> RootTab.SCHEDULE
     Section.Library -> RootTab.LIBRARY
     Section.History -> RootTab.HISTORY

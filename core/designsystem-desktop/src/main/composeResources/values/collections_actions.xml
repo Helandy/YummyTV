@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_collections">Коллекции</string>
+    <string name="desktop_create_collection">Создать коллекцию</string>
+    <string name="desktop_collection_title">Название</string>
+    <string name="desktop_collection_description">Описание</string>
+    <string name="desktop_collection_public">Публичная</string>
+    <string name="desktop_collection_views">просмотров</string>
+    <string name="desktop_collection_likes">нравится</string>
+    <string name="desktop_collection_dislikes">не нравится</string>
+    <string name="desktop_collection_edit">Редактировать</string>
+    <string name="desktop_collection_delete">Удалить</string>
+    <string name="desktop_collection_save">Сохранить</string>
+    <string name="desktop_collection_delete_question">Удалить коллекцию?</string>
+    <string name="desktop_collection_like">Нравится</string>
+    <string name="desktop_collection_dislike">Не нравится</string>
+    <string name="desktop_collection_liked">Нравится</string>
+    <string name="desktop_collection_disliked">Не нравится</string>
+    <string name="desktop_collection_comments">Комментарии</string>
+    <string name="desktop_collection_create_progress">Создание…</string>
+    <string name="desktop_collection_edit_title">Редактировать коллекцию</string>
+    <string name="desktop_collection_create_confirm">Создать</string>
+    <string name="desktop_collection_fallback_title">Коллекция</string>
+    <string name="desktop_collection_sort_new">Новые</string>
+    <string name="desktop_collection_sort_popular">Популярные</string>
+    <string name="desktop_collection_sort_best">По рейтингу</string>
+    <string name="desktop_collection_sort_old">Недавно обновлённые</string>
+    <string name="desktop_collection_loading">Загрузка…</string>
+</resources>

@@ -34,6 +34,7 @@ ksp = "2.3.14"
 
 # Network / Serialization / Async
 ktor = "3.6.3"
+jmdns = "3.5.10"
 okhttp = "5.5.1"
 kotlinx-serialization-json = "1.13.0"
 kotlinx-coroutines = "1.11.0"
@@ -143,6 +144,7 @@ androidx-navigation3-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmo
 
 
 # Network / Ktor
+jmdns = { module = "org.jmdns:jmdns", version.ref = "jmdns" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }

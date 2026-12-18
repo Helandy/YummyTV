@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_collections">Collections</string>
+    <string name="desktop_create_collection">Create collection</string>
+    <string name="desktop_collection_title">Title</string>
+    <string name="desktop_collection_description">Description</string>
+    <string name="desktop_collection_public">Public</string>
+    <string name="desktop_collection_views">views</string>
+    <string name="desktop_collection_likes">likes</string>
+    <string name="desktop_collection_dislikes">dislikes</string>
+    <string name="desktop_collection_edit">Edit</string>
+    <string name="desktop_collection_delete">Delete</string>
+    <string name="desktop_collection_save">Save</string>
+    <string name="desktop_collection_delete_question">Delete collection?</string>
+    <string name="desktop_collection_like">Like</string>
+    <string name="desktop_collection_dislike">Dislike</string>
+    <string name="desktop_collection_liked">Liked</string>
+    <string name="desktop_collection_disliked">Disliked</string>
+    <string name="desktop_collection_comments">Comments</string>
+    <string name="desktop_collection_create_progress">Creating…</string>
+    <string name="desktop_collection_edit_title">Edit collection</string>
+    <string name="desktop_collection_create_confirm">Create</string>
+    <string name="desktop_collection_fallback_title">Collection</string>
+    <string name="desktop_collection_sort_new">New</string>
+    <string name="desktop_collection_sort_popular">Popular</string>
+    <string name="desktop_collection_sort_best">Top rated</string>
+    <string name="desktop_collection_sort_old">Recently updated</string>
+    <string name="desktop_collection_loading">Loading…</string>
+</resources>

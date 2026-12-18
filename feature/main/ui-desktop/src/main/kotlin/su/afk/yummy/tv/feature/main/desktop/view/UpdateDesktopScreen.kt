@@ -1,0 +1,70 @@
+package su.afk.yummy.tv.feature.main.desktop.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_changelog
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_count
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_no_notes
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_open_releases
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_prerelease
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_required
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_updates_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_version
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
+
+private const val OFFICIAL_RELEASES_URL = "https://github.com/Helandy/YummyTV/releases"
+
+@Composable
+fun UpdateDesktopScreen(destination: UpdateDestination, onBack: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    BaseDesktopScreen(
+        topBar = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(onClick = onBack, modifier = Modifier.testTag("updateBack")) {
+                    Text(stringResource(Res.string.desktop_back))
+                }
+                Text(
+                    stringResource(if (destination.version.isBlank()) Res.string.desktop_updates_title else Res.string.desktop_update_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            }
+        },
+    ) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            if (destination.version.isNotBlank()) Text(stringResource(Res.string.desktop_update_version, destination.version), style = MaterialTheme.typography.titleLarge)
+            if (destination.required) Text(stringResource(Res.string.desktop_update_required), color = MaterialTheme.colorScheme.error)
+            if (destination.isPrerelease) Text(stringResource(Res.string.desktop_update_prerelease), color = MaterialTheme.colorScheme.tertiary)
+            if (destination.updatesCount > 0) Text(stringResource(Res.string.desktop_update_count, destination.updatesCount))
+            Text(stringResource(Res.string.desktop_update_changelog), style = MaterialTheme.typography.titleMedium)
+            Text(
+                destination.changelog.ifBlank { stringResource(Res.string.desktop_update_no_notes) },
+                modifier = Modifier.fillMaxWidth().testTag("updateChangelog"),
+            )
+            Button(onClick = { uriHandler.openUri(OFFICIAL_RELEASES_URL) }, modifier = Modifier.testTag("openOfficialReleases")) {
+                Text(stringResource(Res.string.desktop_update_open_releases))
+            }
+        }
+    }
+}

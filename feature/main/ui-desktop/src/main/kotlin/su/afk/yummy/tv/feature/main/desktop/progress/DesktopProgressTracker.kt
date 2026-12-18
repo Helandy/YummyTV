@@ -58,8 +58,13 @@ internal class DesktopProgressTracker(
     @Synchronized
     private fun observe(state: PlaybackState) {
         val active = session ?: return
-        if (state.sessionId != active.id || !state.ready || !valid(state)) return
+        if (state.sessionId != active.id || (!state.ready && !state.completed) || !valid(state)) return
         active.last = state
+        if (state.completed) {
+            enqueue(active, state)
+            session = null
+            return
+        }
         val now = System.nanoTime()
         if (active.lastSaveNanos == 0L || now - active.lastSaveNanos >= SAVE_INTERVAL_NANOS) {
             enqueue(active, state)
@@ -68,7 +73,8 @@ internal class DesktopProgressTracker(
     }
 
     private fun valid(state: PlaybackState): Boolean = state.positionSeconds.isFinite() &&
-        state.durationSeconds.isFinite() && state.positionSeconds >= 0 && state.durationSeconds > 0
+        state.durationSeconds.isFinite() && state.positionSeconds >= 0 &&
+        (state.durationSeconds > 0 || state.completed)
 
     private fun enqueue(active: Session, state: PlaybackState) {
         writes.trySend(Save(active.owner, active.player, (state.positionSeconds * 1000).toLong(), (state.durationSeconds * 1000).toLong()))
@@ -78,7 +84,7 @@ internal class DesktopProgressTracker(
     private fun finish() {
         val active = session ?: return
         val now = engine.state.value
-        val last = if (now.sessionId == active.id && now.ready && valid(now)) now else active.last
+        val last = if (now.sessionId == active.id && (now.ready || now.completed) && valid(now)) now else active.last
         if (last != null) enqueue(active, last)
         session = null
     }

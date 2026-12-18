@@ -1,0 +1,8 @@
+<resources>
+    <string name="desktop_site_link_title">Open site link</string>
+    <string name="desktop_site_link_label">Title link</string>
+    <string name="desktop_site_link_hint">Enter a YummyAnime title page URL</string>
+    <string name="desktop_site_link_invalid">Invalid title link</string>
+    <string name="desktop_site_link_open">Open</string>
+    <string name="desktop_site_link_error">Could not find the title from this link</string>
+</resources>

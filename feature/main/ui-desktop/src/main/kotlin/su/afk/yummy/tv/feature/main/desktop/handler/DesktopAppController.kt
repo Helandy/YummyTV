@@ -6,7 +6,24 @@ import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.navigation.root.RootTab
+import su.afk.yummy.tv.feature.glossary.navigator.GlossaryDestination
+import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
+import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
 import su.afk.yummy.tv.feature.account.navigator.MySubscriptionsDestination
+import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
+import su.afk.yummy.tv.feature.account.navigator.AccountDestination
+import su.afk.yummy.tv.feature.account.navigator.UserSearchDestination
+import su.afk.yummy.tv.feature.account.navigator.UserProfileDestination
+import su.afk.yummy.tv.feature.account.navigator.UserProfileByNicknameDestination
+import su.afk.yummy.tv.feature.account.navigator.FriendsDestination
+import su.afk.yummy.tv.feature.account.navigator.PasswordResetDestination
+import su.afk.yummy.tv.feature.account.navigator.ProfileEditDestination
+import su.afk.yummy.tv.feature.account.navigator.RegistrationDestination
+import su.afk.yummy.tv.feature.account.navigator.LocalAuthDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsHomeBlocksDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsLibraryTabOrderDestination
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import su.afk.yummy.tv.feature.faq.navigator.FaqDestination
 import su.afk.yummy.tv.feature.pages.navigator.SitePagesDestination
 import su.afk.yummy.tv.feature.main.desktop.model.DesktopAnimeDestination
@@ -37,6 +54,12 @@ internal class DesktopAppController(
     val currentDetails: DesktopAnimeDestination?
         get() = navigation.visibleRoutes.asReversed().firstNotNullOfOrNull { it.details }
 
+    val openCollectionId: Int?
+        get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Collection)?.collectionId
+    val isCollectionsCatalogOpen: Boolean
+        get() = navigation.activeStack.lastOrNull()?.key == DesktopNavKey.CollectionsCatalog
+    val openDetailsAuxiliary: DesktopNavKey.DetailsAuxiliary?
+        get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.DetailsAuxiliary
     val openCommentsDestination: DesktopNavKey.Comments?
         get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Comments
     // Dialog routes leave their underlying full-screen gallery visible.
@@ -46,17 +69,56 @@ internal class DesktopAppController(
                 it.key == FaqDestination || it.key == SitePagesDestination
         }?.key as? DesktopNavKey.Screenshots)?.animeId
 
+    val openSiteLinkSlug: String?
+        get() = (navigation.activeStack.lastOrNull()?.key as? DetailsSiteLinkDestination)?.slug
+    val isSiteLinkInputOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == DesktopNavKey.SiteLinkInput
+    val openRelation: DesktopNavKey.Relation?
+        get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Relation
+    val openSimilarAnimeId: Int?
+        get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Similar)?.animeId
     val openViewingOrderAnimeId: Int?
         get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.ViewingOrder)?.animeId
     val openSubscriptionsAnimeId: Int?
         get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Subscriptions)?.animeId
+    val isHomeRecommendationsOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == HomeRecommendationsDestination
     val isMySubscriptionsOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == MySubscriptionsDestination
+    val isAccountNotificationsOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == AccountNotificationsDestination
+    val isUserSearchOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == UserSearchDestination
+    val openUserProfileId: Int? get() = (navigation.activeStack.lastOrNull()?.key as? UserProfileDestination)?.userId
+    val openUserProfileNickname: String? get() = (navigation.activeStack.lastOrNull()?.key as? UserProfileByNicknameDestination)?.nickname
+    val openFriendsUserId: Int? get() = (navigation.activeStack.lastOrNull()?.key as? FriendsDestination)?.userId
+    val isPasswordResetOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == PasswordResetDestination
+    val isProfileEditOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == ProfileEditDestination
+    val isRegistrationOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == RegistrationDestination
+    val isLocalAuthOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == LocalAuthDestination
+    val isSettingsHomeBlocksOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == SettingsHomeBlocksDestination
+    val isSettingsDetailsSectionsOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == SettingsDetailsSectionsDestination
+    val isSettingsLibraryTabOrderOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == SettingsLibraryTabOrderDestination
+    val openUpdate: UpdateDestination? get() = navigation.activeStack.lastOrNull()?.key as? UpdateDestination
+    val isGlossaryOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == GlossaryDestination
     val isFaqOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == FaqDestination
     val isSitePagesOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == SitePagesDestination
     val openImageDestination: DesktopNavKey.ImageView?
         get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.ImageView
-    val openReviewsForAnimeId: Int?
-        get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Reviews)?.animeId
+    val openReviewsDestination: DesktopNavKey.Reviews?
+        get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Reviews
+    val openReviewDetailsId: Int?
+        get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.ReviewDetails)?.reviewId
+    val isPostsOpen: Boolean
+        get() = navigation.activeStack.lastOrNull()?.key == DesktopNavKey.Posts || (navigation.section == Section.Posts && navigation.app.isEmpty())
+    val isCommunityRoot: Boolean get() = navigation.section == Section.Community && navigation.app.isEmpty()
+    val isCollectionsRoot: Boolean get() = navigation.section == Section.Collections && navigation.app.isEmpty()
+    val openPostId: Int?
+        get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.PostDetails)?.postId
+    val openBloggerVideos: DesktopNavKey.BloggerVideos?
+        get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.BloggerVideos
+    val openBloggerId: Int?
+        get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.BloggerDetails)?.bloggerId
+    val openBloggerVideoId: Int?
+        get() = (navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.BloggerVideoDetails)?.videoId
+    val isDialogsOpen: Boolean get() = navigation.activeStack.lastOrNull()?.key == DesktopNavKey.Dialogs
+    val openError: DesktopNavKey.Error? get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Error
+    val openChat: DesktopNavKey.Chat? get() = navigation.activeStack.lastOrNull()?.key as? DesktopNavKey.Chat
 
     var playerLink by mutableStateOf("")
         private set
@@ -98,9 +160,10 @@ internal class DesktopAppController(
                 DesktopAnimeDestination(destination.animeId, "", showEpisodes = true, pendingEpisode = destination.pendingEpisode),
                 overlay,
             )
-            is DesktopNavKey.Comments, is DesktopNavKey.Reviews, is DesktopNavKey.ImageView, is DesktopNavKey.Screenshots, is DesktopNavKey.Subscriptions, is DesktopNavKey.ViewingOrder -> navigation = navigation.push(DesktopRoute(destination), overlay)
-            FaqDestination, SitePagesDestination, MySubscriptionsDestination -> navigation = navigation.push(DesktopRoute(destination), overlay)
+            is DesktopNavKey.Comments, is DesktopNavKey.Reviews, is DesktopNavKey.ReviewDetails, DesktopNavKey.Posts, is DesktopNavKey.PostDetails, is DesktopNavKey.BloggerVideos, is DesktopNavKey.BloggerDetails, is DesktopNavKey.BloggerVideoDetails, DesktopNavKey.Dialogs, is DesktopNavKey.Error, is DesktopNavKey.Chat, is DesktopNavKey.ImageView, is DesktopNavKey.Screenshots, is DesktopNavKey.Subscriptions, is DesktopNavKey.ViewingOrder, is DesktopNavKey.Similar, is DesktopNavKey.Relation, is DesktopNavKey.Collection, DesktopNavKey.CollectionsCatalog, is DesktopNavKey.DetailsAuxiliary -> navigation = navigation.push(DesktopRoute(destination), overlay)
+            FaqDestination, SitePagesDestination, MySubscriptionsDestination, AccountNotificationsDestination, UserSearchDestination, is UserProfileDestination, is UserProfileByNicknameDestination, is FriendsDestination, PasswordResetDestination, ProfileEditDestination, RegistrationDestination, LocalAuthDestination, SettingsHomeBlocksDestination, SettingsDetailsSectionsDestination, SettingsLibraryTabOrderDestination, is UpdateDestination, HomeRecommendationsDestination, GlossaryDestination, DesktopNavKey.SiteLinkInput, is DetailsSiteLinkDestination -> navigation = navigation.push(DesktopRoute(destination), overlay)
             is DesktopNavKey.Player -> playStream(destination)
+            AccountDestination -> selectSection(Section.Account)
             WatchLaterDestination -> selectSection(Section.WatchLater)
             DesktopNavKey.Schedule -> selectSection(Section.Schedule)
             DesktopNavKey.Downloads -> selectSection(Section.Downloads)
@@ -117,7 +180,7 @@ internal class DesktopAppController(
             destination,
             DesktopAnimeDestination(destination.animeId, "", showEpisodes = true, pendingEpisode = destination.pendingEpisode),
         )
-        is DesktopNavKey.Comments, is DesktopNavKey.Reviews, is DesktopNavKey.ImageView, is DesktopNavKey.Screenshots, is DesktopNavKey.Subscriptions, is DesktopNavKey.ViewingOrder, FaqDestination, SitePagesDestination, MySubscriptionsDestination -> DesktopRoute(destination)
+        is DesktopNavKey.Comments, is DesktopNavKey.Reviews, is DesktopNavKey.ReviewDetails, DesktopNavKey.Posts, is DesktopNavKey.PostDetails, is DesktopNavKey.BloggerVideos, is DesktopNavKey.BloggerDetails, is DesktopNavKey.BloggerVideoDetails, DesktopNavKey.Dialogs, is DesktopNavKey.Error, is DesktopNavKey.Chat, is DesktopNavKey.ImageView, is DesktopNavKey.Screenshots, is DesktopNavKey.Subscriptions, is DesktopNavKey.ViewingOrder, is DesktopNavKey.Similar, is DesktopNavKey.Relation, is DesktopNavKey.Collection, DesktopNavKey.CollectionsCatalog, is DesktopNavKey.DetailsAuxiliary, FaqDestination, SitePagesDestination, MySubscriptionsDestination, AccountNotificationsDestination, UserSearchDestination, is UserProfileDestination, is UserProfileByNicknameDestination, is FriendsDestination, PasswordResetDestination, ProfileEditDestination, RegistrationDestination, LocalAuthDestination, SettingsHomeBlocksDestination, SettingsDetailsSectionsDestination, SettingsLibraryTabOrderDestination, is UpdateDestination, HomeRecommendationsDestination, GlossaryDestination, DesktopNavKey.SiteLinkInput, is DetailsSiteLinkDestination -> DesktopRoute(destination)
         else -> null
     }
 
@@ -150,9 +213,9 @@ internal class DesktopAppController(
     fun resetAllRoots() { navigation = DesktopNavigationState() }
 
     fun openComments(destination: DesktopNavKey.Comments) = navigate(destination)
-    fun openReviews(animeId: Int) = navigate(DesktopNavKey.Reviews(animeId))
+    fun openReviews(animeId: Int? = null) = navigate(DesktopNavKey.Reviews(animeId))
     fun closeDiscussions() {
-        if (openCommentsDestination != null || openReviewsForAnimeId != null) navigateBack()
+        if (openCommentsDestination != null || openReviewsDestination != null) navigateBack()
     }
     fun updatePlayerLink(value: String) { playerLink = value }
 

@@ -1,0 +1,11 @@
+<resources>
+    <string name="desktop_similar_title">Similar titles</string>
+    <string name="desktop_similar_users">Users</string>
+    <string name="desktop_similar_ai">AI</string>
+    <string name="desktop_similar_empty">No similar titles found</string>
+    <string name="desktop_similar_hide">Hide this title from recommendations</string>
+    <string name="desktop_similar_restore">Restore this title to recommendations</string>
+    <string name="desktop_similar_like">Like</string>
+    <string name="desktop_similar_dislike">Dislike</string>
+    <string name="desktop_similar_dismiss">Dismiss</string>
+</resources>
