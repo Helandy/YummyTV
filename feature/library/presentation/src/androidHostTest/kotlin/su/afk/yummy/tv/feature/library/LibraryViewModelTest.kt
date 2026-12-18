@@ -19,7 +19,6 @@ import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
@@ -49,6 +48,7 @@ import su.afk.yummy.tv.feature.library.handler.RemoteLibrarySyncHandler
 import su.afk.yummy.tv.feature.library.model.LibraryRemoveTarget
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
+import su.afk.yummy.tv.feature.player.getPlayerDest
 
 class LibraryViewModelTest : BaseUnitTest() {
 
@@ -68,7 +68,6 @@ class LibraryViewModelTest : BaseUnitTest() {
     private val playerNavigator: IPlayerNavigator = mockk()
     private val getWatchHistoryPage: GetWatchHistoryPageUseCase = mockk()
     private val getMeaningfulVideoProgress: GetMeaningfulVideoProgressUseCase = mockk()
-    private val stringProvider: StringProvider = mockk()
     private val analytics: LibraryAnalytics = mockk(relaxed = true)
 
     private val savedStateHandle = SavedStateHandle()
@@ -89,7 +88,6 @@ class LibraryViewModelTest : BaseUnitTest() {
         every { settingsStore.showLibraryTitleYear } returns flowOf(true)
         every { settingsStore.librarySort } returns sort
         every { settingsStore.librarySortDirection } returns sortDirection
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
         every { detailsNavigator.getEpisodesDest(any(), any()) } returns navKey
         coEvery { getCachedHomeFeed() } returns null
@@ -97,8 +95,11 @@ class LibraryViewModelTest : BaseUnitTest() {
         coEvery { remoteLibrarySyncHandler.loadRemoteLists(any(), any()) } returns RemoteLibrarySyncResult.Success()
     }
 
-    private fun createViewModel() = createAndroidLibraryViewModel(
-        savedStateHandle = savedStateHandle,
+    private fun createViewModel() = LibraryViewModel(
+        readTab = { savedStateHandle[it] },
+        hasTab = savedStateHandle::contains,
+        saveTab = { key, value -> savedStateHandle[key] = value },
+        appearance = settingsStore,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         observeLibraryItems = observeLibraryItems,
@@ -108,14 +109,16 @@ class LibraryViewModelTest : BaseUnitTest() {
         getCachedHomeFeed = getCachedHomeFeed,
         observeContinueWatching = observeContinueWatching,
         removeCachedContinueWatching = removeCachedContinueWatching,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
+        openAccount = { nav.switchRoot(RootTab.ACCOUNT) },
+        openCatalog = { nav.switchRoot(RootTab.CATALOG) },
+        navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },
         remoteLibrarySyncHandler = remoteLibrarySyncHandler,
-        resolveContinueWatchingLaunch = resolveContinueWatchingLaunch,
-        playerNavigator = playerNavigator,
+        resolveContinueWatchingLaunch = resolveContinueWatchingLaunch::invoke,
+        openPlayer = { nav.navigate(playerNavigator.getPlayerDest(it)) },
+        progressText = { it.toString() },
         getWatchHistoryPage = getWatchHistoryPage,
-        getMeaningfulVideoProgress = getMeaningfulVideoProgress,
-        stringProvider = stringProvider,
+        getMeaningfulVideoProgress = getMeaningfulVideoProgress::invoke,
         analytics = analytics,
     )
 

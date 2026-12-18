@@ -22,6 +22,10 @@ dependencies {
 
 gradlePlugin {
     plugins {
+        register("kmpDomain") {
+            id = "yummytv.kmp.domain"
+            implementationClass = "su.afk.yummy.tv.buildlogic.KmpDomainPlugin"
+        }
         register("kmpLibrary") {
             id = "yummytv.kmp.library"
             implementationClass = "su.afk.yummy.tv.buildlogic.KmpLibraryPlugin"

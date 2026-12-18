@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import su.afk.yummy.details.data.repository.progressiveEpisodes
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
@@ -29,6 +28,7 @@ import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
 import su.afk.yummy.tv.data.details.mapper.ExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.mapper.toExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
+import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideos as toStoredAnimeVideos
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideosCache
 import su.afk.yummy.tv.data.details.utils.InFlightRequests
 import su.afk.yummy.tv.data.details.utils.withUserStateFrom
@@ -38,7 +38,6 @@ import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.anime.utils.dropDuplicateExtras
 import su.afk.yummy.tv.domain.anime.utils.mergeExtraDubbings
 import su.afk.yummy.tv.domain.anime.utils.retainBaseDubbings
-import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideos as toStoredAnimeVideos
 
 private const val ANIME_VIDEOS_TTL_MS = 5 * 60 * 1000L
 private const val EXTRA_VIDEOS_TTL_MS = 5 * 60 * 1000L

@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -53,7 +54,7 @@ class SimilarViewModelTest : BaseUnitTest() {
     fun setUp() {
         every { settingsStore.yaniUserId } returns userId
         every { settingsStore.hiddenRecommendationIds } returns hiddenIds
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
+        every { stringProvider.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
         coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } returns listOf(recommendation(1), recommendation(2))
         coEvery { repository.getAnimeRecommendations(ANIME_ID, true) } returns listOf(recommendation(3))

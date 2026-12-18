@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.reviews.details
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -45,9 +43,9 @@ internal fun createAndroidReviewDetailsViewModel(
     getReviewDetails = getReviewDetails,
     voteReview = voteReview,
     deleteReview = deleteReview,
-    authRequired = { runBlocking { getString(Res.string.reviews_auth_required) } },
-    voteError = { runBlocking { getString(Res.string.reviews_vote_error) } },
-    deleteError = { runBlocking { getString(Res.string.reviews_delete_error) } },
+    authRequired = { strings.getString(Res.string.reviews_auth_required) },
+    voteError = { strings.getString(Res.string.reviews_vote_error) },
+    deleteError = { strings.getString(Res.string.reviews_delete_error) },
     pendingMutationQueue = pendingMutationQueue,
     userIds = settingsStore.yaniUserId,
 )

@@ -17,7 +17,6 @@ import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.text.UiText
@@ -55,7 +54,6 @@ class CommentsViewModelTest : BaseUnitTest() {
     private val detailsNavigator: IDetailsNavigator = mockk()
     private val postsNavigator: IPostsNavigator = mockk()
     private val settingsStore: YaniAccountSettingsStore = mockk()
-    private val stringProvider: StringProvider = mockk()
     private val repository: CommentsRepository = mockk()
     private val mutationHandler: CommentsMutationHandler = mockk()
     private val analytics: CommentsAnalytics = mockk(relaxed = true)
@@ -65,7 +63,6 @@ class CommentsViewModelTest : BaseUnitTest() {
     @Before
     fun setUp() {
         every { settingsStore.yaniUserId } returns userId
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
         every { accountNavigator.getUserProfileDest(any()) } returns navKey
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
         every { postsNavigator.details(any()) } returns navKey
@@ -74,19 +71,20 @@ class CommentsViewModelTest : BaseUnitTest() {
     private fun createViewModel(
         targetType: CommentTargetType = CommentTargetType.POST,
         showDetailsAction: Boolean = false,
-    ) = createAndroidCommentsViewModel(
+    ) = CommentsViewModel(
         targetType = targetType,
         targetId = TARGET_ID,
         initialTotalCount = null,
         showDetailsAction = showDetailsAction,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        accountNavigator = accountNavigator,
-        detailsNavigator = detailsNavigator,
-        postsNavigator = postsNavigator,
-        settingsStore = settingsStore,
-        stringProvider = stringProvider,
+        back = nav::back,
+        openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        openPost = { nav.navigate(postsNavigator.details(it)) },
+        userIds = settingsStore.yaniUserId,
+        loadError = UiText.Plain("load error"),
+        message = { it.toString() },
         getComments = GetCommentsUseCase(repository),
         getCommentChildren = GetCommentChildrenUseCase(repository),
         mutationHandler = mutationHandler,

@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -58,7 +59,7 @@ class PostDetailsViewModelTest : BaseUnitTest() {
     @Before
     fun setUp() {
         every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
-        every { strings.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
+        every { strings.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { settingsStore.yaniUserId } returns userId
         every { accountNavigator.getUserProfileDest(any()) } returns navKey
         every { detailsNavigator.getDetailsDest(any()) } returns navKey

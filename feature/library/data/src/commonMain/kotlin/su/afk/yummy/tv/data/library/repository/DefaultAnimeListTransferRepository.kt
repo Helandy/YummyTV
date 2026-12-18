@@ -7,7 +7,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import su.afk.yummy.library.data.utils.uniqueAnimeBy
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.error.isRetryableMutationFailure
@@ -20,6 +19,7 @@ import su.afk.yummy.tv.data.library.mapper.toExportableLibraryAnime
 import su.afk.yummy.tv.data.library.mapper.toResolvedExternalAnime
 import su.afk.yummy.tv.data.library.network.YaniListTransferApi
 import su.afk.yummy.tv.data.library.utils.countWatchedEpisodesByAnimeId
+import su.afk.yummy.tv.data.library.utils.uniqueAnimeBy
 import su.afk.yummy.tv.domain.library.model.AnimeListTransferStage
 import su.afk.yummy.tv.domain.library.model.AnimeListTransferStageException
 import su.afk.yummy.tv.domain.library.model.ExportableLibraryAnime

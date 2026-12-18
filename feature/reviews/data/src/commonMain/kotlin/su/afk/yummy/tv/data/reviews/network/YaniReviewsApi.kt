@@ -5,7 +5,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
-import su.afk.yummy.community.data.network.YaniDiscussionApi
+import su.afk.yummy.tv.core.network.yani.YaniDiscussionApi
 import su.afk.yummy.tv.data.reviews.dto.YaniBooleanResponseDto
 import su.afk.yummy.tv.data.reviews.dto.YaniReviewResponseDto
 import su.afk.yummy.tv.data.reviews.dto.YaniReviewVoteResponseDto

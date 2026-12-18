@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.rating
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -10,10 +8,10 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
+import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
-import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
 
 internal fun createAndroidRatingViewModel(
     animeId: Int,
@@ -32,6 +30,6 @@ internal fun createAndroidRatingViewModel(
     ratingMutationHandler = ratingMutationHandler,
     userIds = settingsStore.yaniUserId,
     loadError = UiText.ComposeRes(Res.string.details_load_error),
-    authRequired = { runBlocking { getString(Res.string.details_rating_auth_required) } },
+    authRequired = { stringProvider.getString(Res.string.details_rating_auth_required) },
     analytics = analytics,
 )

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -103,7 +104,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
         every { sourceStars.starredBalancers } returns MutableStateFlow(emptySet())
         coEvery { playerNavigationHandler.confirmOpen(any()) } returns true
         every { settingsStore.anime4kDubbing(any()) } returns flowOf(null)
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
+        every { stringProvider.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { accountRepository.observeSession() } returns session
         every { observeWatchLaterEpisodes(any()) } returns watchLater
         every { observeVideoDownloadStatuses(any()) } returns flowOf(emptyMap())

@@ -38,7 +38,7 @@ class FullDetailsViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { stringProvider.get(any<Int>()) } returns "load error"
+        every { stringProvider.getString(any()) } returns "load error"
         every { detailsNavigator.getRelationDest(any(), any(), any()) } returns navKey
         coEvery { repository.getAnimeDetails(ANIME_ID) } returns animeDetails(id = ANIME_ID, title = "Anime")
     }

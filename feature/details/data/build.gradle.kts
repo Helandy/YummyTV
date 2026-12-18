@@ -23,7 +23,6 @@ kotlin {
             implementation(project(":core:storage:api"))
             implementation(project(":core:common"))
             implementation(project(":core:model"))
-            implementation(project(":feature:catalog:domain"))
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {

@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.similar
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.plus
@@ -41,7 +39,7 @@ internal fun createAndroidSimilarViewModel(
     voteAnimeRecommendation = voteAnimeRecommendation,
     hiddenIdsFlow = settingsStore.hiddenRecommendationIds,
     userIds = settingsStore.yaniUserId,
-    authRequired = { runBlocking { getString(Res.string.details_similar_auth_required) } },
-    mutationError = { runBlocking { getString(Res.string.details_similar_mutation_error) } },
+    authRequired = { stringProvider.getString(Res.string.details_similar_auth_required) },
+    mutationError = { stringProvider.getString(Res.string.details_similar_mutation_error) },
     analytics = analytics,
 )

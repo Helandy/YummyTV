@@ -44,6 +44,13 @@ kotlin {
             implementation(project(":feature:playersetup:api"))
             implementation(project(":feature:settings:api"))
         }
+        named("desktopMain") {
+            dependencies {
+                implementation(libs.androidx.lifecycle.viewmodel)
+                api(project(":feature:settings:domain"))
+                implementation(project(":feature:video-download:domain"))
+            }
+        }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(project(":core:analytics"))

@@ -24,8 +24,6 @@ kotlin {
             implementation(project(":core:preferences:api"))
             implementation(project(":core:network:transport"))
             implementation(libs.kotlinx.serialization.json)
-            implementation(project(":feature:catalog:data"))
-            implementation(project(":feature:account:data"))
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

@@ -3,7 +3,6 @@ package su.afk.yummy.tv.data.library.mapper
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
-import su.afk.yummy.library.data.utils.watchListOrNull
 import su.afk.yummy.tv.core.model.anime.AnimeReleaseStatus
 import su.afk.yummy.tv.core.model.anime.AnimeSeason
 import su.afk.yummy.tv.core.storage.library.LibraryEntry
@@ -11,6 +10,7 @@ import su.afk.yummy.tv.core.utils.formatting.toShortAnimeTypeName
 import su.afk.yummy.tv.core.utils.poster.animePosterOrNull
 import su.afk.yummy.tv.data.library.dto.YaniTransferLookupAnimeDto
 import su.afk.yummy.tv.data.library.dto.YaniTransferUserAnimeDto
+import su.afk.yummy.tv.data.library.utils.watchListOrNull
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.library.model.ExportableLibraryAnime
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat

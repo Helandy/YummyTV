@@ -4,7 +4,7 @@ import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleDay
 import su.afk.yummy.tv.feature.schedule.model.ScheduleDayUi
 import su.afk.yummy.tv.feature.schedule.model.ScheduleReleaseUi
 import su.afk.yummy.tv.feature.schedule.model.ScheduleTimelineUi
-import su.afk.yummy.schedule.presentation.utils.orderedReleases
+import su.afk.yummy.tv.feature.schedule.utils.orderedReleases
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

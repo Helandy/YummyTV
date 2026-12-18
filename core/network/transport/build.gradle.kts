@@ -5,7 +5,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "su.afk.yummy.network.transport"
+        namespace = "su.afk.yummy.tv.core.network.transport"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()

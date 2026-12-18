@@ -32,6 +32,9 @@ import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleItem
 import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.schedule.mapper.toTimelineUi
+import java.time.Instant
+import java.time.ZoneId
 
 class ScheduleViewModelTest : BaseUnitTest() {
 
@@ -61,16 +64,24 @@ class ScheduleViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel() = createAndroidScheduleViewModel(
+    private fun createViewModel() = ScheduleViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         getSchedule = GetAnimeScheduleUseCase(repository),
         observeLibraryAnimeIds = ObserveLibraryAnimeIdsUseCase(libraryRepository),
-        nav = nav,
-        detailsNavigator = detailsNavigator,
+        back = nav::back,
+        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         analytics = ScheduleAnalytics(tracker),
         accountSettingsStore = mockk<YaniAccountSettingsStore> { every { yaniContentLanguage } returns emptyFlow() },
-        appClock = appClock,
+        timeline = { days, selected, allowed ->
+            val zone = ZoneId.systemDefault()
+            days.toTimelineUi(
+                zone = zone,
+                now = Instant.ofEpochMilli(appClock.nowMillis()).atZone(zone),
+                selectedEpochDay = selected,
+                allowedAnimeIds = allowed,
+            )
+        },
     )
 
     private fun givenSchedule(vararg days: AnimeScheduleDay) {

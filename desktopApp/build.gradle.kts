@@ -34,8 +34,10 @@ dependencies {
     implementation(project(":feature:catalog:domain"))
     implementation(project(":feature:library:domain"))
     implementation(project(":feature:schedule:domain"))
+    implementation(project(":feature:settings:domain"))
     implementation(project(":feature:settings:api"))
-    implementation(project(":source:dreamerscast:parser"))
+    implementation(project(":feature:settings:presentation"))
+    implementation(project(":feature:video-download:presentation"))
     implementation(project(":feature:player:desktop-engine"))
     implementation(project(":feature:catalog:data"))
     implementation(project(":feature:library:data"))
@@ -43,6 +45,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(libs.desktopMaterial)
     implementation(project(":feature:main:ui-desktop"))
+    implementation(project(":feature:main:presentation"))
     implementation(project(":feature:account:data"))
     implementation(project(":core:designsystem-desktop"))
     implementation(project(":feature:settings:data"))
@@ -59,7 +62,7 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "su.afk.yummy.desktop.MainKt"
+        mainClass = "su.afk.yummy.tv.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Exe, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "YummyTV"

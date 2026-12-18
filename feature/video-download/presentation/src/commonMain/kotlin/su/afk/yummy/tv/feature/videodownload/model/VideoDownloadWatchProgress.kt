@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.videodownload.model
 
 import androidx.compose.runtime.Immutable
-import su.afk.yummy.downloads.presentation.progressFraction
+import su.afk.yummy.tv.feature.videodownload.progressFraction
 
 /** Прогресс просмотра скачанной серии для карточки в списке загрузок. */
 @Immutable

@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.collection.catalog
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -34,6 +32,6 @@ internal fun createAndroidCollectionsCatalogViewModel(
     mutationNotifier = mutationNotifier,
     createCollection = createCollection,
     getAccountSession = getAccountSession,
-    createAuthRequired = { runBlocking { getString(Res.string.collection_create_auth_required) } },
-    createError = { runBlocking { getString(Res.string.collection_create_error) } },
+    createAuthRequired = { stringProvider.getString(Res.string.collection_create_auth_required) },
+    createError = { stringProvider.getString(Res.string.collection_create_error) },
 )

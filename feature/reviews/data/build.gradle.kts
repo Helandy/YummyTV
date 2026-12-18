@@ -20,7 +20,6 @@ kotlin {
             implementation(project(":feature:reviews:domain"))
             implementation(project(":core:common"))
             implementation(libs.ktor.client.core)
-            implementation(project(":feature:community:data"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.koinCore)
             implementation(project(":core:network:transport"))

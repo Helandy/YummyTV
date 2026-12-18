@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -39,8 +40,8 @@ import su.afk.yummy.tv.domain.collection.usecase.GetCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.RemoveCollectionVoteUseCase
 import su.afk.yummy.tv.domain.collection.usecase.UpdateCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.VoteCollectionUseCase
-import su.afk.yummy.tv.feature.collection.CollectionState.Event
 import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.collection.CollectionState.Event
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
@@ -65,7 +66,7 @@ class CollectionViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
+        every { stringProvider.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
         every { commentsNavigator.getCommentsDest(any(), any(), any()) } returns navKey
         every { accountNavigator.getUserProfileDest(any()) } returns navKey

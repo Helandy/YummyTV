@@ -7,6 +7,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -46,7 +47,7 @@ class RatingViewModelTest : BaseUnitTest() {
     @Before
     fun setUp() {
         every { settingsStore.yaniUserId } returns userId
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
+        every { stringProvider.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         coEvery { ratingMutationHandler.load(ANIME_ID) } returns RatingLoadResult(
             ratingSummary = Result.success(summary),
             listStats = Result.success(AnimeListStats(mapOf(1 to 2))),

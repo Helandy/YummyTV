@@ -10,7 +10,6 @@ kotlin {
     iosSimulatorArm64()
     sourceSets {
         commonMain.dependencies {
-            api(project(":feature:catalog:domain"))
             api(project(":core:network:transport"))
             implementation(libs.kotlinx.serialization.json)
         }

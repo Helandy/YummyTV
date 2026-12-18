@@ -25,7 +25,6 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
@@ -64,6 +63,7 @@ import su.afk.yummy.tv.feature.details.details.handler.DetailsVideoHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsVideosResult
 import su.afk.yummy.tv.feature.details.details.handler.DetailsWatchTarget
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
+import su.afk.yummy.tv.feature.details.details.handler.playback
 import su.afk.yummy.tv.feature.details.details.model.DetailsCollections
 import su.afk.yummy.tv.feature.details.details.model.DetailsRatingOverview
 import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
@@ -99,7 +99,6 @@ class DetailsViewModelTest : BaseUnitTest() {
     private val bloggerVideosNavigator: IBloggerVideosNavigator = mockk()
     private val catalogSearchOpener: ICatalogSearchOpener = mockk(relaxed = true)
     private val imageViewNavigator: IImageViewNavigator = mockk()
-    private val stringProvider: StringProvider = mockk()
     private val screenDataHandler: DetailsScreenDataHandler = mockk()
     private val libraryHandler: DetailsLibraryHandler = mockk()
     private val videoHandler: DetailsVideoHandler = mockk()
@@ -129,7 +128,6 @@ class DetailsViewModelTest : BaseUnitTest() {
         every { sourceStars.starredDubbings } returns MutableStateFlow(emptySet())
         every { sourceStars.starredBalancers } returns MutableStateFlow(emptySet())
         coEvery { playerNavigationHandler.confirmOpen(any()) } returns true
-        every { stringProvider.get(any<Int>()) } returns "load error"
         every { screenDataHandler.yaniUserId } returns flowOf(0)
         every { screenDataHandler.detailsSections } returns flowOf(DetailsSectionKind.entries)
         every { screenDataHandler.minimalDetails } returns flowOf(false)
@@ -172,25 +170,42 @@ class DetailsViewModelTest : BaseUnitTest() {
         viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() }
     }
 
-    private fun createViewModel(fromRandom: Boolean = false) = createAndroidDetailsViewModel(
+    private fun createViewModel(fromRandom: Boolean = false) = DetailsViewModel(
         animeId = ANIME_ID,
         fromRandom = fromRandom,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
-        commentsNavigator = commentsNavigator,
-        reviewsNavigator = reviewsNavigator,
-        collectionNavigator = collectionNavigator,
-        bloggerVideosNavigator = bloggerVideosNavigator,
-        catalogSearchOpener = catalogSearchOpener,
-        imageViewNavigator = imageViewNavigator,
-        stringProvider = stringProvider,
+        navigateBack = { nav.back() },
+        navigateAccount = { nav.switchRoot(RootTab.ACCOUNT) },
+        navigateRandom = { nav.replace(detailsNavigator.getRandomDetailsDest(it)) },
+        navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        navigateFullDetails = { nav.navigate(detailsNavigator.getFullDetailsDest(ANIME_ID)) },
+        navigateEpisodes = { nav.navigate(detailsNavigator.getEpisodesDest(ANIME_ID)) },
+        navigateTrailers = { nav.navigate(detailsNavigator.getTrailersDest(ANIME_ID)) },
+        navigateSimilar = { nav.navigate(detailsNavigator.getSimilarDest(ANIME_ID)) },
+        navigateViewingOrder = { nav.navigate(detailsNavigator.getViewingOrderDest(ANIME_ID)) },
+        navigateScreenshots = { nav.navigate(detailsNavigator.getScreenshotsDest(ANIME_ID)) },
+        navigateRating = { nav.navigate(detailsNavigator.getRatingDest(ANIME_ID)) },
+        navigateCollections = { nav.navigate(detailsNavigator.getCollectionsDest(ANIME_ID)) },
+        navigateGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
+        navigateDirector = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, it)) },
+        navigateStudio = { id, url -> nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.STUDIO, id, url)) },
+        navigateSubscriptions = { nav.navigate(detailsNavigator.getSubscriptionsDest(ANIME_ID)) },
+        navigateComments = { nav.navigate(commentsNavigator.getAnimeCommentsDest(ANIME_ID, it)) },
+        navigateReviews = { nav.navigate(reviewsNavigator.list(ANIME_ID)) },
+        navigateCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
+        navigateBloggers = { nav.navigate(bloggerVideosNavigator.anime(ANIME_ID)) },
+        navigateSearch = { catalogSearchOpener.openSearch() },
+        navigateImage = { nav.navigate(imageViewNavigator(imageUrl = it)) },
+        navigateGallery = { url, urls, index ->
+            nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = urls, selectedIndex = index))
+        },
+        loadError = UiText.Plain("load error"),
         screenDataHandler = screenDataHandler,
         libraryHandler = libraryHandler,
         videoHandler = videoHandler,
         subscriptionHandler = subscriptionHandler,
-        playerNavigationHandler = playerNavigationHandler,
+        playerNavigationHandler = playerNavigationHandler.playback(nav),
         sourceStars = SourceStarsHandler(sourceStars),
         extrasHandler = extrasHandler,
         getRandomAnime = GetRandomAnimeUseCase(randomAnimeRepository),

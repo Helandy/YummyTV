@@ -6,7 +6,6 @@ plugins {
 kotlin { jvmToolchain(21) }
 
 dependencies {
-    implementation(project(":source:dreamerscast:parser"))
     implementation(project(":feature:player:desktop-engine"))
     implementation(project(":core:designsystem-desktop"))
     implementation(libs.desktopFoundation)

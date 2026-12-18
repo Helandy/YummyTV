@@ -9,7 +9,6 @@ dependencies {
     implementation(project(":feature:video-download:presentation"))
 
     implementation(project(":core:designsystem-desktop"))
-    implementation(project(":feature:video-download:data"))
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)
 }

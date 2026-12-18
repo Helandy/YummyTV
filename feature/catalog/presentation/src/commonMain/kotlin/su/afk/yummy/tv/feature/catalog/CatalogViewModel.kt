@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import su.afk.yummy.catalog.presentation.utils.catalogQuery
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -40,6 +39,7 @@ import su.afk.yummy.tv.domain.catalog.usecase.SearchUseCase
 import su.afk.yummy.tv.feature.catalog.mapper.toLastSearchSnapshot
 import su.afk.yummy.tv.feature.catalog.mapper.toOffsetPage
 import su.afk.yummy.tv.feature.catalog.mapper.toSearchFilters
+import su.afk.yummy.tv.feature.catalog.utils.catalogQuery
 import su.afk.yummy.tv.feature.catalog.utils.normalizedYears
 import su.afk.yummy.tv.feature.catalog.utils.toggle
 import su.afk.yummy.tv.feature.catalog.utils.toggleSingle

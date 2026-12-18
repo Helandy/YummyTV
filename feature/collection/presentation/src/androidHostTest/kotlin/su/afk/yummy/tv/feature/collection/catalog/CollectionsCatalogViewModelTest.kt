@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
@@ -49,7 +50,7 @@ class CollectionsCatalogViewModelTest : BaseUnitTest() {
     @Before
     fun setUp() {
         every { mutationNotifier.version } returns MutableStateFlow(0L)
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
+        every { stringProvider.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { collectionNavigator.getCollectionDest(any()) } returns collectionKey
         coEvery { accountRepository.getSession() } returns AccountSession(isAuthorized = true, userId = 1)
     }

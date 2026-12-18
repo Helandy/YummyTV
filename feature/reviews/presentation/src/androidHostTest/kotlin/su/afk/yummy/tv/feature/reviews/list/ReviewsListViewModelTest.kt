@@ -16,7 +16,6 @@ import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -45,7 +44,6 @@ class ReviewsListViewModelTest : BaseUnitTest() {
     private val navigator: IReviewsNavigator = mockk()
     private val accountNavigator: IAccountNavigator = mockk()
     private val repository: ReviewsRepository = mockk()
-    private val strings: StringProvider = mockk()
     private val pendingMutationQueue: PendingMutationQueue = mockk()
     private val mutationNotifier: ReviewMutationRepository = mockk(relaxed = true)
     private val settingsStore: YaniAccountSettingsStore = mockk()
@@ -54,27 +52,27 @@ class ReviewsListViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { strings.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
         every { mutationNotifier.version } returns MutableStateFlow(0L)
         every { settingsStore.yaniUserId } returns userId
         every { navigator.details(any()) } returns navKey
         every { accountNavigator.getUserProfileDest(any()) } returns navKey
     }
 
-    private fun createViewModel(animeId: Int? = null) = createAndroidReviewsListViewModel(
+    private fun createViewModel(animeId: Int? = null) = ReviewsListViewModel(
         animeId = animeId,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        navigator = navigator,
-        accountNavigator = accountNavigator,
+        back = nav::back,
+        openReview = { nav.navigateDetail(navigator.details(it)) },
+        openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
         getReviewFeed = GetReviewFeedUseCase(repository),
         getAnimeReviews = GetAnimeReviewsUseCase(repository),
         voteReview = VoteReviewUseCase(repository, mutationNotifier),
-        strings = strings,
+        authRequired = { "authorization required" },
+        voteError = { "vote error" },
         pendingMutationQueue = pendingMutationQueue,
         mutationNotifier = mutationNotifier,
-        settingsStore = settingsStore,
+        userIds = settingsStore.yaniUserId,
     )
 
     @Test

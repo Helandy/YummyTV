@@ -1,12 +1,11 @@
 package su.afk.yummy.tv.data.catalog.network
 
-import su.afk.yummy.catalog.data.network.catalogRequest
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
-import io.ktor.client.HttpClient
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchHit
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchQuery

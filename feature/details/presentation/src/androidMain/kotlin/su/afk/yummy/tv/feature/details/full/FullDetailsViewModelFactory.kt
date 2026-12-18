@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.full
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -31,8 +29,8 @@ internal fun createAndroidFullDetailsViewModel(
     retryStorage = retryStorage,
     back = { nav.back() },
     getAnimeDetails = getAnimeDetails,
-    authRequired = { runBlocking { getString(Res.string.details_similar_auth_required) } },
-    mutationError = { runBlocking { getString(Res.string.details_similar_mutation_error) } },
+    authRequired = { stringProvider.getString(Res.string.details_similar_auth_required) },
+    mutationError = { stringProvider.getString(Res.string.details_similar_mutation_error) },
     analytics = analytics,
     loadError = UiText.ComposeRes(Res.string.details_load_error),
     openGenre = { nav.navigate(

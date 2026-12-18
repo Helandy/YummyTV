@@ -10,7 +10,6 @@
 - [kmp-structure.md](kmp-structure.md) — структура KMP: таргеты, source sets, матрица 25 фич Android
   vs
   Desktop, граф Koin, единые настройки `core:preferences`, Keychain и сеть.
-- [kmp-migration.md](kmp-migration.md) — журнал KMP-миграции, запуск Desktop и результаты проверок.
 - [navigation.md](navigation.md) — Navigation3: два уровня back stack, сцены, как добавить экран,
   диплинки.
 - [deeplinks.md](deeplinks.md) — таблица всех диплинков: схема `yummytv://`, ссылки сайта, поиск,

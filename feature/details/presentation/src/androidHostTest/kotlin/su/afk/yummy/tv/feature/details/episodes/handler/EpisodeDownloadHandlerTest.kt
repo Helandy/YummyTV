@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -48,7 +49,7 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { strings.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
+        every { strings.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         coEvery { thumbnailResolver.resolveUrl(any()) } returns THUMBNAIL
     }
 

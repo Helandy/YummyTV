@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.data.account.network
 
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.expectSuccess
@@ -27,7 +28,6 @@ import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
-import io.ktor.client.HttpClient
 import su.afk.yummy.tv.data.account.dto.auth.YaniPasswordChangeBodyDto
 import su.afk.yummy.tv.data.account.dto.auth.YaniPasswordChangeResponseDto
 import su.afk.yummy.tv.data.account.dto.auth.YaniPasswordResetBodyDto
@@ -46,7 +46,6 @@ import su.afk.yummy.tv.data.account.dto.lists.YaniAnimeListStatDto
 import su.afk.yummy.tv.data.account.dto.lists.YaniAnimeListStateDto
 import su.afk.yummy.tv.data.account.dto.lists.YaniAnimeListStateResponseDto
 import su.afk.yummy.tv.data.account.dto.lists.YaniAnimeListStatsResponseDto
-import su.afk.yummy.account.data.repository.YaniMembershipRepository
 import su.afk.yummy.tv.data.account.dto.lists.YaniUserAnimeDto
 import su.afk.yummy.tv.data.account.dto.lists.YaniUserListResponseDto
 import su.afk.yummy.tv.data.account.dto.notifications.YaniNotificationAnimeResponseDto
@@ -83,6 +82,7 @@ import su.afk.yummy.tv.data.account.dto.video.YaniPostVideoBodyDto
 import su.afk.yummy.tv.data.account.dto.video.YaniPostVideoItemDto
 import su.afk.yummy.tv.data.account.dto.video.YaniPutVideoBodyDto
 import su.afk.yummy.tv.data.account.dto.video.YaniVideoSubscriptionsResponseDto
+import su.afk.yummy.tv.data.account.repository.YaniMembershipRepository
 import su.afk.yummy.tv.domain.account.model.LinkedAccountProvider
 
 

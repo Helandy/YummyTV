@@ -1,25 +1,20 @@
 plugins {
-    alias(libs.plugins.multiplatform)
+    alias(libs.plugins.kotlinSerialization)
+    id("yummytv.kmp.domain")
 }
 
 kotlin {
-    jvmToolchain(21)
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.kotlinx.serialization.json)
             api(project(":core:model"))
             implementation(project(":core:common"))
             api(libs.kotlinx.coroutines.core)
         }
         jvmMain {
-            kotlin.srcDir("src/main/kotlin")
             dependencies { implementation(libs.koinCore) }
         }
         jvmTest {
-            kotlin.srcDir("src/test/kotlin")
             dependencies {
                 implementation(project(":core:testing"))
                 implementation(libs.bundles.unit.test)

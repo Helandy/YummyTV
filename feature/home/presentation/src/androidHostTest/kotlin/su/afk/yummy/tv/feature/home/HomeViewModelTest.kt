@@ -21,7 +21,6 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
@@ -63,10 +62,12 @@ import su.afk.yummy.tv.feature.home.handler.HomeAnnouncementHandler
 import su.afk.yummy.tv.feature.home.handler.HomeContinueWatchingHandler
 import su.afk.yummy.tv.feature.home.handler.HomePromptsHandler
 import su.afk.yummy.tv.feature.home.handler.HomeRecommendationHandler
+import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
 import su.afk.yummy.tv.feature.home.resources.Res
 import su.afk.yummy.tv.feature.home.resources.home_next_episode_unavailable_toast
 import su.afk.yummy.tv.feature.home.resources.home_refresh_error
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
+import su.afk.yummy.tv.feature.player.getPlayerDest
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 import su.afk.yummy.tv.feature.schedule.IScheduleNavigator
 
@@ -90,7 +91,6 @@ class HomeViewModelTest : BaseUnitTest() {
     private val observeLibraryNewEpisodeAnimeIds: ObserveLibraryNewEpisodeAnimeIdsUseCase = mockk()
     private val getRecentlyAiredSchedule: GetRecentlyAiredScheduleUseCase = mockk()
     private val observeWatchedEpisodes: ObserveWatchedEpisodesUseCase = mockk()
-    private val stringProvider: StringProvider = mockk()
     private val resolveContinueWatchingLaunch: ResolveContinueWatchingLaunchUseCase = mockk()
     private val playerNavigator: IPlayerNavigator = mockk()
     private val settingsStore: SettingsStore = mockk(relaxed = true)
@@ -130,7 +130,6 @@ class HomeViewModelTest : BaseUnitTest() {
         every { featureToggleUpdateObserver.currentActivationId } returns 1L
         every { featureToggleUpdateObserver.updates } returns flowOf()
         every { featureToggleProvider.getString(any()) } returns ""
-        every { stringProvider.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
         every { collectionNavigator.getCollectionDest(any()) } returns navKey
         every { collectionNavigator.getCollectionsCatalogDest() } returns navKey
@@ -143,15 +142,16 @@ class HomeViewModelTest : BaseUnitTest() {
         coEvery { getRecentlyAiredSchedule(any()) } returns emptyList()
     }
 
-    private fun createViewModel() = createAndroidHomeViewModel(
+    private fun createViewModel() = HomeViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
-        collectionNavigator = collectionNavigator,
-        reviewsNavigator = reviewsNavigator,
-        scheduleNavigator = scheduleNavigator,
-        catalogSearchOpener = catalogSearchOpener,
+        navigateRecommendations = { nav.navigate(HomeRecommendationsDestination) },
+        navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        navigateCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
+        navigateCollections = { nav.navigate(collectionNavigator.getCollectionsCatalogDest()) },
+        navigateReviews = { nav.navigate(reviewsNavigator.feed()) },
+        navigateSchedule = { nav.navigate(scheduleNavigator.getScheduleDest()) },
+        navigateSearch = { catalogSearchOpener.openSearch() },
         getHomeFeed = getHomeFeed,
         getCachedHomeFeed = getCachedHomeFeed,
         refreshHomeFeed = refreshHomeFeed,
@@ -160,10 +160,22 @@ class HomeViewModelTest : BaseUnitTest() {
         getRecentlyAiredSchedule = getRecentlyAiredSchedule,
         appClock = appClock,
         observeWatchedEpisodes = observeWatchedEpisodes,
-        stringProvider = stringProvider,
-        playerNavigator = playerNavigator,
+        textContinueWatchingRemoved = { "removed" },
+        textNextEpisodeUnavailableToast = { "res${Res.string.home_next_episode_unavailable_toast}:$it" },
+        textRecommendationAuthRequired = { "authorization required" },
+        textRecommendationError = { "failed" },
+        textRecommendationHidden = { "hidden" },
+        textRefreshError = { "res${Res.string.home_refresh_error}" },
+        textSectionMyNewEpisodes = { "new episodes" },
+        progressText = { it.toString() },
+        loadError = UiText.Plain("load error"),
+        navigatePlayer = { nav.navigate(playerNavigator.getPlayerDest(it)) },
         settingsStore = settingsStore,
-        tvIntegration = tvIntegration,
+        appearance = settingsStore,
+        lifecycle = settingsStore,
+        supportsPreview = tvIntegration.isSupported,
+        channelBrowsable = tvIntegration.previewChannelBrowsable,
+        requestChannel = tvIntegration::requestPreviewChannelBrowsable,
         analytics = analytics,
         continueWatchingHandler = HomeContinueWatchingHandler(
             observeContinueWatching = observeContinueWatching,
@@ -590,7 +602,6 @@ class HomeViewModelTest : BaseUnitTest() {
     @Test
     fun `missing suggested next episode shows a toast and opens the details`() = runTest {
         every { settingsStore.yaniUserId } returns flowOf(0)
-        every { stringProvider.get(any<Int>(), *anyVararg()) } answers { "res${firstArg<Int>()}:${secondArg<Array<Any>>().joinToString()}" }
         coEvery { resolveContinueWatchingLaunch(any(), any()) } returns null
         val vm = createViewModel()
         val effects = collectEmissions(vm.effect)

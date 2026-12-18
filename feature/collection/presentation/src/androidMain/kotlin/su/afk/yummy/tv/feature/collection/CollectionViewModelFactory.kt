@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.collection
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -57,11 +55,11 @@ internal fun createAndroidCollectionViewModel(
     removeCollectionVote = removeCollectionVote,
     updateCollection = updateCollection,
     deleteCollection = deleteCollection,
-    deleteError = { runBlocking { getString(Res.string.collection_delete_error) } },
+    deleteError = { stringProvider.getString(Res.string.collection_delete_error) },
     loadError = UiText.ComposeRes(Res.string.collection_load_error),
-    updateError = { runBlocking { getString(Res.string.collection_update_error) } },
-    voteAuthRequired = { runBlocking { getString(Res.string.collection_vote_auth_required) } },
-    voteError = { runBlocking { getString(Res.string.collection_vote_error) } },
+    updateError = { stringProvider.getString(Res.string.collection_update_error) },
+    voteAuthRequired = { stringProvider.getString(Res.string.collection_vote_auth_required) },
+    voteError = { stringProvider.getString(Res.string.collection_vote_error) },
     layouts = appearanceSettingsStore.titleCardLayout,
     analytics = analytics,
 )

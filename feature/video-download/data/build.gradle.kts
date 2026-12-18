@@ -29,6 +29,12 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
+        named("desktopMain") {
+            dependencies {
+                implementation(libs.koinCore)
+                implementation(project(":feature:settings:domain"))
+            }
+        }
         androidMain.dependencies {
             implementation(libs.koinCore)
             implementation(project(":core:analytics"))

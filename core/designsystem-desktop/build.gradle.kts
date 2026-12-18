@@ -16,5 +16,5 @@ dependencies {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "su.afk.yummy.desktop.resources"
+    packageOfResClass = "su.afk.yummy.tv.core.designsystem.desktop"
 }

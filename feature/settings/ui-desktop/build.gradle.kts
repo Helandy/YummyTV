@@ -7,9 +7,9 @@ kotlin { jvmToolchain(21) }
 
 dependencies {
     implementation(project(":feature:settings:presentation"))
+    implementation(project(":feature:settings:domain"))
     implementation(project(":feature:settings:api"))
     implementation(project(":core:designsystem-desktop"))
-    implementation(project(":feature:settings:data"))
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)
 }

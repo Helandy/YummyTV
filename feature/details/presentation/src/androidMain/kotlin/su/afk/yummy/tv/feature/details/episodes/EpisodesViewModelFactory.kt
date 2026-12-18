@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.plus
@@ -88,11 +86,11 @@ internal fun createAndroidEpisodesViewModel(
     observeVideoDownloadStatuses = observeVideoDownloadStatuses,
     observeWatchLaterEpisodes = observeWatchLaterEpisodes,
     watchLaterMessage = { removed ->
-        runBlocking { getString(if (removed) Res.string.details_episode_watch_later_removed else Res.string.details_episode_watch_later_added) }
+        stringProvider.getString(if (removed) Res.string.details_episode_watch_later_removed else Res.string.details_episode_watch_later_added)
     },
-    textEpisodeWatchedSyncFailed = { runBlocking { getString(Res.string.details_episode_watched_sync_failed) } },
-    textDownloadResolvingQuality = { runBlocking { getString(Res.string.details_download_resolving_quality) } },
-    textDownloadReplaceDeleteError = { runBlocking { getString(Res.string.details_download_replace_delete_error) } },
-    textDownloadEnqueueError = { runBlocking { getString(Res.string.details_download_enqueue_error) } },
+    textEpisodeWatchedSyncFailed = { stringProvider.getString(Res.string.details_episode_watched_sync_failed) },
+    textDownloadResolvingQuality = { stringProvider.getString(Res.string.details_download_resolving_quality) },
+    textDownloadReplaceDeleteError = { stringProvider.getString(Res.string.details_download_replace_delete_error) },
+    textDownloadEnqueueError = { stringProvider.getString(Res.string.details_download_enqueue_error) },
     analytics = analytics,
 )

@@ -24,3 +24,16 @@ class MultiplatformComposePlugin : Plugin<Project> {
         target.pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
     }
 }
+
+/** Чистый Kotlin для Android/JVM и библиотек iOS без Android Gradle Plugin. */
+class KmpDomainPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("org.jetbrains.kotlin.multiplatform")
+        extensions.configure<KotlinMultiplatformExtension> {
+            jvmToolchain(21)
+            jvm()
+            iosArm64()
+            iosSimulatorArm64()
+        }
+    }
+}

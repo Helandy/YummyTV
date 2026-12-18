@@ -7,7 +7,7 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
-import su.afk.yummy.community.data.network.YaniDiscussionApi
+import su.afk.yummy.tv.core.network.yani.YaniDiscussionApi
 import su.afk.yummy.tv.data.comments.dto.YaniBooleanResponseDto
 import su.afk.yummy.tv.data.comments.dto.YaniClaimCommentBodyDto
 import su.afk.yummy.tv.data.comments.dto.YaniCommentResponseDto

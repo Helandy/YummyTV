@@ -2,9 +2,6 @@ package su.afk.yummy.tv.data.catalog.repository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import su.afk.yummy.catalog.data.repository.CatalogPageRepository
-import su.afk.yummy.tv.core.storage.search.SearchPageCache
-import su.afk.yummy.tv.data.catalog.dto.YaniSearchItemDto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
@@ -14,11 +11,15 @@ import su.afk.yummy.tv.core.network.yani.withMirrorTrace
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
+import su.afk.yummy.tv.core.storage.search.SearchPageCache
 import su.afk.yummy.tv.core.storage.search.SearchStorage
 import su.afk.yummy.tv.core.storage.search.isFresh
+import su.afk.yummy.tv.data.catalog.dto.YaniSearchItemDto
 import su.afk.yummy.tv.data.catalog.mapper.toSearchItem
 import su.afk.yummy.tv.data.catalog.network.YaniSearchApi
+import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchFilterOptions as toStoredSearchFilterOptions
 import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchFilterOptionsCache
+import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchPage as toStoredSearchPage
 import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchPageCache
 import su.afk.yummy.tv.domain.catalog.model.CachedSearchPage
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
@@ -26,8 +27,6 @@ import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.domain.catalog.model.SearchItem
 import su.afk.yummy.tv.domain.catalog.model.SearchPage
 import su.afk.yummy.tv.domain.catalog.repository.SearchRepository
-import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchFilterOptions as toStoredSearchFilterOptions
-import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchPage as toStoredSearchPage
 
 private const val SEARCH_FILTER_OPTIONS_TTL_MS = 24 * 60 * 60 * 1000L
 class YaniSearchRepository(

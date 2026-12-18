@@ -19,6 +19,9 @@ kotlin {
         named("desktopMain") {
             dependencies {
                 implementation(libs.jna)
+                implementation(libs.koinCore)
+                implementation(project(":core:network:transport"))
+                implementation(project(":feature:settings:domain"))
                 implementation(project(":source:dreamerscast:parser"))
             }
         }

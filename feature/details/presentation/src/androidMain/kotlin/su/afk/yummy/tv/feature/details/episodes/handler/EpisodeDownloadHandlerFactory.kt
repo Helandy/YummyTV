@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes.handler
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
@@ -33,18 +31,18 @@ internal fun createAndroidEpisodeDownloadHandler(
     cancelOrDeleteVideoDownload = cancelOrDeleteVideoDownload,
     clearVideoDownloadError = clearVideoDownloadError,
     downloadSettings = downloadSettings,
-    resolutionError = { runBlocking { getString(Res.string.details_download_resolve_error) } },
+    resolutionError = { strings.getString(Res.string.details_download_resolve_error) },
     thumbnail = { id, episode, url ->
         thumbnailResolver.resolveUrl(EpisodeThumbnail(animeId = id, episode = episode, iframeUrl = url)).orEmpty()
     },
     resolveStream = { url ->
-        val request = PlayerStreamRequest(iframeUrl = url, autoQualityLabel = runBlocking { getString(Res.string.details_quality_auto) })
+        val request = PlayerStreamRequest(iframeUrl = url, autoQualityLabel = strings.getString(Res.string.details_quality_auto))
         when (val result = resolvePlayerStream(request)) {
             is PlayerStreamResolveResult.Stream ->
                 EpisodeStream.Ready(result.url, result.headers, result.qualities, result.qualityHeaders)
             is PlayerStreamResolveResult.KodikBlocked -> EpisodeStream.Failed(result.message)
             is PlayerStreamResolveResult.Unavailable ->
-                EpisodeStream.Failed(result.message ?: runBlocking { getString(Res.string.details_download_dubbing_unavailable) })
+                EpisodeStream.Failed(result.message ?: strings.getString(Res.string.details_download_dubbing_unavailable))
             is PlayerStreamResolveResult.Failed, PlayerStreamResolveResult.Unsupported -> EpisodeStream.Failed(null)
         }
     },

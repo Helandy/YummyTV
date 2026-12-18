@@ -1,19 +1,13 @@
 plugins {
-    alias(libs.plugins.multiplatform)
+    id("yummytv.kmp.domain")
 }
 
 kotlin {
-    jvmToolchain(21)
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-
     sourceSets {
         commonMain.dependencies {
             implementation(libs.koinCore)
             api(libs.kotlinx.coroutines.core)
             api(project(":core:model"))
-            api(project(":feature:catalog:domain"))
             implementation(project(":core:common"))
             implementation(project(":core:preferences:api"))
             implementation(project(":feature:account:domain"))

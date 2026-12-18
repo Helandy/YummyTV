@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.main
 
-import su.afk.yummy.tv.core.common.coroutines.AppClock
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -16,8 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import su.afk.yummy.tv.core.network.yani.MirrorState
-import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -31,6 +29,8 @@ import su.afk.yummy.tv.core.model.settings.YaniApplicationTokenState
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
+import su.afk.yummy.tv.core.network.yani.MirrorState
+import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
@@ -88,7 +88,7 @@ class MainViewModelTest : BaseUnitTest() {
         every { accountMutationErrorRepository.events } returns mutationErrors
         every { featureToggleUpdateObserver.currentActivationId } returns 1L
         every { featureToggleUpdateObserver.updates } returns toggleUpdates
-        every { stringProvider.get(any<Int>()) } returns "mutation error"
+        every { stringProvider.getString(any()) } returns "mutation error"
         coEvery { mainSideEffectsHandler.checkForUpdates() } returns MainUpdateCheckResult.NotAvailable
         coEvery { mainSideEffectsHandler.restoreAccountIfMissing() } returns Unit
         coEvery { mainSideEffectsHandler.refreshAccountIfStale(any()) } returns Unit

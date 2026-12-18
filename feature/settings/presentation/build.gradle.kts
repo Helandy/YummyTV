@@ -25,6 +25,7 @@ kotlin {
             implementation(project(":feature:video-download:domain"))
             implementation(project(":core:preferences:api"))
             implementation(project(":core:common"))
+            api(project(":feature:settings:domain"))
             api(project(":feature:settings:api"))
             api(libs.kotlinx.collections.immutable)
             implementation(libs.multiplatformRuntime)

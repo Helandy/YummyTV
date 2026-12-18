@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.main
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
@@ -65,7 +63,7 @@ internal fun createAndroidMainViewModel(
     observeAccountSession = observeAccountSession,
     mainSideEffectsHandler = mainSideEffectsHandler,
     accountMutationErrorRepository = accountMutationErrorRepository,
-    mutationMessage = { runBlocking { getString(Res.string.main_mutation_error_toast) } },
+    mutationMessage = { stringProvider.getString(Res.string.main_mutation_error_toast) },
     themeAt = ::seasonalThemeAt,
     announcementKey = ::seasonalAnnouncementKey,
     online = networkConnectivityMonitor.isOnline,

@@ -15,15 +15,15 @@ kotlin {
         withHostTest {}
     }
     sourceSets {
+        androidMain { kotlin.srcDir("src/jvmMain/kotlin") }
+        named("desktopMain") { kotlin.srcDir("src/jvmMain/kotlin") }
         commonMain.dependencies {
             implementation(project(":feature:schedule:domain"))
             implementation(project(":core:preferences:api"))
             implementation(project(":core:network:transport"))
             implementation(project(":core:storage:api"))
             implementation(project(":core:common"))
-            implementation(project(":feature:catalog:domain"))
             implementation(libs.kotlinx.serialization.json)
-            implementation(project(":feature:catalog:data"))
             implementation(libs.koinCore)
             implementation(project(":core:storage"))
             implementation(project(":core:preferences"))

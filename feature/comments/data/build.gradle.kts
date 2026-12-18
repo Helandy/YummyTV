@@ -21,7 +21,6 @@ kotlin {
             implementation(project(":core:common"))
             implementation(project(":core:storage:api"))
             implementation(libs.ktor.client.core)
-            implementation(project(":feature:community:data"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.koinCore)
             implementation(project(":core:network:transport"))
