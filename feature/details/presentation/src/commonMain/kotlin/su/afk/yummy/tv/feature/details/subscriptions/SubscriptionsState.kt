@@ -14,6 +14,10 @@ class SubscriptionsState {
     data class State(
         val isLoading: Boolean = true,
         val error: UiText? = null,
+        val isSignedIn: Boolean = true,
+        /** Only one change is sent at a time so responses cannot overwrite newer choices. */
+        val isMutationInProgress: Boolean = false,
+        val mutationFailed: Boolean = false,
         val subscriptions: ImmutableList<SubscriptionOption> = persistentListOf(),
         /** Системный запрос разрешения на уведомления уже показывали. */
         val notificationPermissionRequested: Boolean = false,

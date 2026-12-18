@@ -41,6 +41,9 @@ import su.afk.yummy.tv.core.designsystem.desktop.account_logout
 import su.afk.yummy.tv.core.designsystem.desktop.account_password
 import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
 import su.afk.yummy.tv.core.designsystem.desktop.account_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_subscriptions_title
+import su.afk.yummy.tv.core.designsystem.desktop.faq_title
+import su.afk.yummy.tv.core.designsystem.desktop.site_pages_title
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.desktop.view.AccountStatsCard
 
@@ -49,6 +52,7 @@ fun AccountDesktopScreen(
     state: AccountState.State,
     effect: Flow<AccountState.Effect>,
     onEvent: (AccountState.Event) -> Unit,
+    onSubscriptions: () -> Unit,
 ) {
     val scrollState = rememberScrollState()
     val busy = state.isLoading || state.isLogoutInProgress
@@ -170,6 +174,19 @@ fun AccountDesktopScreen(
                         }
                     }
                 }
+                if (state.isSignedIn) {
+                    OutlinedButton(onClick = onSubscriptions, modifier = Modifier.testTag("accountSubscriptions")) {
+                        Text(stringResource(Res.string.desktop_subscriptions_title))
+                    }
+                }
+                OutlinedButton(
+                    onClick = { onEvent(AccountState.Event.FaqSelected) },
+                    modifier = Modifier.testTag("accountFaq"),
+                ) { Text(stringResource(Res.string.faq_title)) }
+                OutlinedButton(
+                    onClick = { onEvent(AccountState.Event.SitePagesSelected) },
+                    modifier = Modifier.testTag("accountSitePages"),
+                ) { Text(stringResource(Res.string.site_pages_title)) }
             }
             VerticalScrollbar(
                 adapter = rememberScrollbarAdapter(scrollState),

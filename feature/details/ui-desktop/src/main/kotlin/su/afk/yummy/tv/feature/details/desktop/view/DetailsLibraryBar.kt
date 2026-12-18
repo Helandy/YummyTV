@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_viewing_order
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_subscriptions_title
 import su.afk.yummy.tv.core.designsystem.desktop.community_collapse
 import su.afk.yummy.tv.core.designsystem.desktop.community_comments
 import su.afk.yummy.tv.core.designsystem.desktop.community_creators
@@ -106,6 +108,18 @@ internal fun DetailsLibraryBar(
                     }
                 }
 
+                if (state.isSignedIn) {
+                    OutlinedButton(
+                        onClick = { onEvent(DetailsState.Event.SubscriptionsRouteSelected) },
+                        modifier = Modifier.testTag("title_subscriptions"),
+                    ) { Text(stringResource(Res.string.desktop_subscriptions_title)) }
+                }
+                if (details?.viewingOrder?.isNotEmpty() == true) {
+                    OutlinedButton(
+                        onClick = { onEvent(DetailsState.Event.ViewingOrderSelected) },
+                        modifier = Modifier.testTag("title_viewing_order"),
+                    ) { Text(stringResource(Res.string.desktop_viewing_order)) }
+                }
                 OutlinedButton(
                     onClick = { onEvent(DetailsState.Event.CommentsSelected) },
                     modifier = Modifier.testTag("title_comments"),

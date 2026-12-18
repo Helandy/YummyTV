@@ -43,8 +43,11 @@ class SubscriptionsViewModel internal constructor(
         when (event) {
             SubscriptionsState.Event.BackSelected -> back()
             SubscriptionsState.Event.RetrySelected -> {
-                analytics.eventSubscriptionsRetry(animeId)
-                viewModelScope.launch { load() }
+                if (!currentState.isMutationInProgress && !currentState.isLoading) {
+                    setState { copy(isLoading = true, error = null, mutationFailed = false) }
+                    analytics.eventSubscriptionsRetry(animeId)
+                    viewModelScope.launch { load() }
+                }
             }
 
             is SubscriptionsState.Event.SubscriptionToggled -> toggleSubscription(event.key)
@@ -56,18 +59,19 @@ class SubscriptionsViewModel internal constructor(
 
     private suspend fun load(showLoading: Boolean = true) {
         if (showLoading) {
-            setState { copy(isLoading = true, error = null) }
+            setState { copy(isLoading = true, error = null, mutationFailed = false) }
         }
 
         when (val result = subscriptionHandler.loadScreenSubscriptionBase(animeId)) {
             ScreenSubscriptionBaseResult.SignedOut -> {
-                setState { copy(isLoading = false, subscriptions = persistentListOf()) }
+                setState { copy(isLoading = false, isSignedIn = false, error = null, subscriptions = persistentListOf()) }
             }
 
             is ScreenSubscriptionBaseResult.Content -> {
                 setState {
                     copy(
                         isLoading = false,
+                        isSignedIn = true,
                         error = null,
                         subscriptions = result.base.subscriptions.toImmutableList(),
                     )
@@ -79,6 +83,7 @@ class SubscriptionsViewModel internal constructor(
                 setState {
                     copy(
                         isLoading = false,
+                        isSignedIn = true,
                         error = UiText.Failure(result.error),
                         subscriptions = persistentListOf(),
                     )
@@ -88,6 +93,7 @@ class SubscriptionsViewModel internal constructor(
     }
 
     private fun toggleSubscription(key: String) {
+        if (currentState.isMutationInProgress || currentState.isLoading || !currentState.isSignedIn) return
         val option = currentState.subscriptions.firstOrNull { it.key == key } ?: return
         val wasSubscribed = option.isSubscribed
         analytics.eventSubscriptionsSubscriptionToggled(
@@ -95,19 +101,26 @@ class SubscriptionsViewModel internal constructor(
             videoId = option.subscriptionVideoId,
             targetState = !wasSubscribed,
         )
+        setState { copy(isMutationInProgress = true, mutationFailed = false) }
         setSubscriptionState(key, !wasSubscribed)
         viewModelScope.launch {
-            val changed = subscriptionHandler.commitSubscriptionChange(
-                animeId = animeId,
-                option = option,
-                subscribed = !wasSubscribed,
-            )
-            if (!changed) {
-                setSubscriptionState(key, wasSubscribed)
-                return@launch
-            }
-            subscriptionHandler.reloadSubscriptions(animeId).onSuccess { subscriptions ->
-                setState { copy(subscriptions = subscriptions.toImmutableList()) }
+            try {
+                val changed = subscriptionHandler.commitSubscriptionChange(
+                    animeId = animeId,
+                    option = option,
+                    subscribed = !wasSubscribed,
+                )
+                if (!changed) {
+                    setSubscriptionState(key, wasSubscribed)
+                    setState { copy(mutationFailed = true) }
+                    return@launch
+                }
+                subscriptionHandler.reloadSubscriptions(animeId).fold(
+                    onSuccess = { subscriptions -> setState { copy(subscriptions = subscriptions.toImmutableList()) } },
+                    onFailure = { setState { copy(mutationFailed = true) } },
+                )
+            } finally {
+                setState { copy(isMutationInProgress = false) }
             }
         }
     }
