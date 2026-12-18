@@ -68,6 +68,7 @@ class PendingMutationFlushRunner(
     private suspend fun flushEntry(entry: PendingMutationEntry): Boolean {
         val error = runSuspendCatching { apply(entry) }.exceptionOrNull()
         return when {
+            error is ServerDidNotApplyMutation -> false
             error == null || error.isPermanentRejection() -> {
                 outbox.remove(entry.id)
                 true
@@ -103,16 +104,19 @@ class PendingMutationFlushRunner(
         when (entry.type) {
             PendingMutationTypes.MARK_WATCHED -> {
                 val payload = MarkWatchedPayload.decode(entry.payloadJson)
-                saveVideoWatchProgress(
+                val applied = saveVideoWatchProgress(
                     videoId = payload.videoId,
                     timeSeconds = payload.timeSeconds,
                     durationSeconds = payload.durationSeconds,
                     times = payload.times,
                 )
+                if (!applied) throw ServerDidNotApplyMutation()
             }
 
-            PendingMutationTypes.REMOVE_WATCHED ->
-                removeWatchedVideos(RemoveWatchedPayload.decode(entry.payloadJson).videoIds)
+            PendingMutationTypes.REMOVE_WATCHED -> {
+                val applied = removeWatchedVideos(RemoveWatchedPayload.decode(entry.payloadJson).videoIds)
+                if (!applied) throw ServerDidNotApplyMutation()
+            }
 
             PendingMutationTypes.SET_LIST -> {
                 val payload = SetListPayload.decode(entry.payloadJson)
@@ -145,6 +149,10 @@ class PendingMutationFlushRunner(
             else -> Unit
         }
     }
+
+    // A successful HTTP response can still report that the mutation was not applied.
+    // Keep the row without spending attempts until a later retry can confirm delivery.
+    private class ServerDidNotApplyMutation : Exception()
 
     private companion object {
         const val MAX_ATTEMPTS = 8

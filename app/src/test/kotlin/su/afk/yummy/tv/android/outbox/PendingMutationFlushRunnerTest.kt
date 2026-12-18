@@ -134,6 +134,18 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
     }
 
     @Test
+    fun `false от сервера сохраняет прогресс в очереди`() = runTest {
+        val payload = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1400, times = listOf(1, 2))
+        coEvery { outbox.pending() } returns listOf(
+            PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, payload.encode(), ownerId = 42),
+        )
+        coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns false
+        assertFalse(runner().flush())
+        coVerify(exactly = 0) { outbox.remove(any()) }
+        coVerify(exactly = 0) { outbox.recordAttemptFailure(any()) }
+    }
+
+    @Test
     fun `секунды просмотра уходят вместе с позицией`() = runTest {
         val payload = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1_400, times = listOf(1, 2, 3, 50))
         coEvery { outbox.pending() } returns listOf(
