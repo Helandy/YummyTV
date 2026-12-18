@@ -20,6 +20,7 @@ class PlaybackViewModel(
     private val scope: CoroutineScope,
     initialUrl: String = "",
     private val onUrlChange: (String) -> Unit = {},
+    private val openMedia: (String) -> Unit = { engine.open(it) },
 ) {
     private data class UiInput(
         val url: String = "",
@@ -94,7 +95,7 @@ class PlaybackViewModel(
             is PlaybackEvent.LocalFilePicked -> {
                 input.update { it.copy(url = "", invalidUrl = false, streamFailed = false) }
                 onUrlChange("")
-                engine.open(event.uri)
+                openMedia(event.uri)
             }
 
             is PlaybackEvent.SubtitlePicked -> engine.addSubtitle(event.uri)
@@ -117,7 +118,7 @@ class PlaybackViewModel(
                 if (stream == null) {
                     input.update { it.copy(streamFailed = true) }
                 } else {
-                    engine.open(stream)
+                    openMedia(stream)
                     engine.setVolume(input.value.volume.toInt())
                     engine.setSpeed(input.value.speed.toDouble())
                 }

@@ -15,7 +15,7 @@ fun desktopPlaybackModule() = module {
         val options = get<ClientSettingsRepository>().state.value
         DreamerscastResolver(get(), options.mirrorBaseUrl, options.mirrorHeaderName, options.mirrorToken)
     }
-    factory { (scope: CoroutineScope, url: String, onChange: (String) -> Unit) ->
-        PlaybackViewModel(get(), get(), scope, url, onChange)
+    factory { (scope: CoroutineScope, url: String, onChange: (String) -> Unit, openMedia: (String) -> Unit) ->
+        PlaybackViewModel(get(), get(), scope, url, onChange, openMedia)
     }
 }

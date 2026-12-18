@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.feature.main.desktop.model.DesktopAnimeDestination
 import su.afk.yummy.tv.feature.main.desktop.model.Section
+import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
 import java.util.prefs.Preferences
 
 /**
@@ -14,7 +15,7 @@ import java.util.prefs.Preferences
  * боковой панели и запуском плеера/загрузок вне Composable-слоя.
  */
 internal class DesktopAppController(
-    private val openMedia: (String) -> Unit,
+    private val openMedia: (DesktopNavKey.Player) -> Unit,
     private val prefs: Preferences = Preferences.userRoot().node("su/afk/yummy/desktop"),
 ) {
     var section by mutableStateOf(Section.Home)
@@ -83,22 +84,34 @@ internal class DesktopAppController(
 
     fun openLocalFile(uri: String) {
         playerLink = ""
-        openMedia(uri)
+        openMedia(DesktopNavKey.Player(uri))
         detailsStack.clear()
         closeDiscussions()
         section = Section.Player
     }
 
-    fun playVideo(video: AnimeVideo) {
-        playStream(video.iframeUrl)
+    fun playVideo(video: AnimeVideo, title: String, posterUrl: String?) {
+        val details = currentDetails
+        playStream(
+            DesktopNavKey.Player(
+                streamUrl = video.iframeUrl,
+                animeId = details?.id ?: 0,
+                episode = video.episode,
+                videoId = video.id,
+                animeTitle = title.ifBlank { details?.title.orEmpty() },
+                posterUrl = (posterUrl ?: details?.posterUrl).orEmpty(),
+                playerName = video.player,
+                dubbing = video.dubbing,
+            ),
+        )
     }
 
-    fun playStream(stream: String) {
-        playerLink = stream
+    fun playStream(player: DesktopNavKey.Player) {
+        playerLink = player.streamUrl
         detailsStack.clear()
         closeDiscussions()
         section = Section.Player
-        openMedia(stream)
+        openMedia(player)
     }
 
     fun toggleSidebar(currentlyExpanded: Boolean) {
