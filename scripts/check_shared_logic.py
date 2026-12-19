@@ -11,6 +11,12 @@ PROJECT = re.compile(r'project\(\s*"(:[\w:-]+)"\s*\)')
 DATA_IMPORT = re.compile(r"^import su\.afk\.yummy\.tv\.data\.", re.MULTILINE)
 
 
+DESKTOP_BUSINESS_IMPORT = re.compile(
+    r"^import (?:su\.afk\.yummy\.tv\.domain\.[\w.]+\.(?:usecase|repository)\.|java\.net\.HttpURLConnection\b)",
+    re.MULTILINE,
+)
+
+
 def check_source(path):
     text = (ROOT / path).read_text(encoding="utf-8")
     package = PACKAGE.search(text)
@@ -26,6 +32,9 @@ def check_source(path):
                 yield "feature data implementation outside data layer"
         if layer == "ui-desktop" and package:
             feature = path.parts[1].replace("-", "").lower()
+            if path.parts[4] == "main" and feature not in {"player", "playersetup"}:
+                if DESKTOP_BUSINESS_IMPORT.search(text):
+                    yield "move network and domain operations out of desktop UI"
             expected = f"su.afk.yummy.tv.feature.{feature}.desktop"
             if not (package[1] == expected or package[1].startswith(expected + ".")):
                 yield f"expected desktop package under {expected}"

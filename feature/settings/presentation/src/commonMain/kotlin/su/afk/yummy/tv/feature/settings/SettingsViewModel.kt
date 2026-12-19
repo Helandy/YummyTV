@@ -38,7 +38,7 @@ import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SetVideoDownloadWifiOnlyUseCase
-import su.afk.yummy.tv.feature.settings.mapper.toReleaseNoteItem
+import su.afk.yummy.tv.feature.settings.handler.ReleaseHistoryHandler
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.model.UpdateCheckStatus
@@ -797,20 +797,9 @@ class SettingsViewModel internal constructor(
             copy(releaseNotes = loaded?.copy(loadingMore = true, loadMoreFailed = false) ?: ReleaseNotesStatus.Loading)
         }
         releaseNotesJob = viewModelScope.launch {
-            val result = runSuspendCatching {
-                getAppReleaseHistory(versionName, settingsStore.betaUpdatesEnabled.first(), page)
-            }.fold(
-                onSuccess = { history ->
-                    val items = loaded?.items.orEmpty() + history.items.map { it.toReleaseNoteItem(versionName) }
-                    ReleaseNotesStatus.Loaded(
-                        items = items.distinctBy { it.version to it.isPrerelease }.toImmutableList(),
-                        nextPage = if (history.hasNext) page + 1 else null,
-                    )
-                },
-                onFailure = {
-                    loaded?.copy(loadingMore = false, loadMoreFailed = true) ?: ReleaseNotesStatus.Error
-                },
-            )
+            val result = ReleaseHistoryHandler(getAppReleaseHistory).load(versionName, loaded, page) {
+                settingsStore.betaUpdatesEnabled.first()
+            }
             setState { copy(releaseNotes = result) }
         }
     }

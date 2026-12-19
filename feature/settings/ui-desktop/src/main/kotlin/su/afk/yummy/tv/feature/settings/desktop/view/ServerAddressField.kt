@@ -6,21 +6,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.*
-import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.feature.settings.desktop.utils.checkTorrServer
-import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
+import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
 import su.afk.yummy.tv.feature.settings.resources.*
+import su.afk.yummy.tv.feature.settings.resources.Res
 
 @Composable
-internal fun ServerAddressField(settings: SettingsStore) {
+internal fun ServerAddressField(settings: DesktopPreferencesViewModel) {
     val scope = rememberCoroutineScope()
     val configuration by settings.torrentSettings.collectAsState(null)
     val initial = configuration ?: return
     var address by remember(initial.torrServerUrl) { mutableStateOf(initial.torrServerUrl) }
     var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf<Int?>(null) }
+    var status by remember { mutableStateOf<TorrServerCheckResult?>(null) }
     OutlinedTextField(
         value = address, onValueChange = { address = it; status = null }, enabled = !busy, singleLine = true,
         label = { Text(stringResource(DesktopRes.string.server_address)) },
@@ -33,22 +33,20 @@ internal fun ServerAddressField(settings: SettingsStore) {
                 busy = true
                 try {
                     val url = address.trim().trimEnd('/')
-                    status = checkTorrServer(url)
+                    status = settings.checkServer(url)
                 } finally { busy = false }
             }
         },
     ) { Text(stringResource(if (busy) Res.string.settings_torrent_check_checking else DesktopRes.string.action_server)) }
     val candidate = address.trim().trimEnd('/')
-    if ((status ?: 0) in 200..299 && candidate != initial.torrServerUrl.trimEnd('/')) {
+    if (status is TorrServerCheckResult.Ok && candidate != initial.torrServerUrl.trimEnd('/')) {
         val hasCredentials = initial.torrServerUser.isNotEmpty() || initial.torrServerPassword.isNotEmpty()
         Button(
             modifier = Modifier.testTag("saveServer"),
             enabled = !busy,
             onClick = {
                 scope.launch {
-                    settings.setTorrentSettings(
-                        initial.copy(torrServerUrl = candidate, torrServerUser = "", torrServerPassword = "")
-                    )
+                    settings.replaceServer(candidate, initial)
                 }
             },
         ) {
@@ -57,10 +55,10 @@ internal fun ServerAddressField(settings: SettingsStore) {
     }
     status?.let { code ->
         Text(when (code) {
-            in 200..299 -> stringResource(DesktopRes.string.server_ok)
-            401, 403 -> stringResource(Res.string.settings_torrent_check_unauthorized)
-            0 -> stringResource(Res.string.settings_torrent_check_unreachable)
-            else -> stringResource(Res.string.settings_torrent_check_unexpected, code)
+            is TorrServerCheckResult.Ok -> stringResource(DesktopRes.string.server_ok)
+            TorrServerCheckResult.Unauthorized -> stringResource(Res.string.settings_torrent_check_unauthorized)
+            TorrServerCheckResult.Unreachable -> stringResource(Res.string.settings_torrent_check_unreachable)
+            is TorrServerCheckResult.UnexpectedResponse -> stringResource(Res.string.settings_torrent_check_unexpected, code.httpCode)
         })
     }
 }

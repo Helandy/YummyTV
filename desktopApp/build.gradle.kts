@@ -11,6 +11,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":feature:glossary:presentation"))
     implementation(project(":feature:update:data"))
     implementation(project(":feature:update:domain"))
 

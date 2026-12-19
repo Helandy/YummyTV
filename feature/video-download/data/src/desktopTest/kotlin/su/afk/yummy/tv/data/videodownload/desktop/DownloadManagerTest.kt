@@ -19,6 +19,30 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DownloadManagerTest {
+    @Test
+    fun exportCopiesOnlyKnownFilesAndNeverOverwrites() = runBlocking {
+        val dir = Files.createTempDirectory("download-export").toFile()
+        val id = UUID.randomUUID().toString()
+        try {
+            val destination = File(dir, "export").apply { mkdir() }
+            File(dir, "$id.mp4").writeText("video")
+            File(dir, "queue.json").writeText(
+                """[{"id":"$id","title":"Test","hls":false,"status":"Done","animeId":42,"episode":"01","dubbing":"Dub"}]""",
+            )
+            DownloadManager(dir).use { queue ->
+                val exporter = DesktopDownloadExporter(queue)
+                assertEquals(1, exporter.export(listOf(id, id, "missing"), destination.toURI().toASCIIString()))
+                val output = destination.listFiles()!!.single()
+                assertEquals("video", output.readText())
+                output.writeText("keep")
+                assertEquals(0, exporter.export(listOf(id), destination.path))
+                assertEquals("keep", output.readText())
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun restrictedQueueCanBePausedBeforeNetworkAccess() = runBlocking {
         val dir = Files.createTempDirectory("download-restricted").toFile()
         try {

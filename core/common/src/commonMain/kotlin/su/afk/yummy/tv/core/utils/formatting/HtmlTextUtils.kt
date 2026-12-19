@@ -22,3 +22,12 @@ fun String.htmlToPlainText(): String =
         .decodeCommonHtmlEntities()
         .replace(WHITESPACE_REGEX, " ")
         .trim()
+
+/** Preserve paragraph breaks in long posts and reviews and omit non-visible content. */
+fun String.htmlToParagraphs(): String = this
+    .replace(Regex("""(?is)<(script|style)[^>]*>.*?</\1>"""), "")
+    .replace(Regex("""(?i)<br\s*/?>"""), "\n")
+    .replace(Regex("""(?i)</(p|div|li|blockquote|h[1-6])\s*>"""), "\n\n")
+    .stripHtmlTags()
+    .decodeCommonHtmlEntities()
+    .trim()

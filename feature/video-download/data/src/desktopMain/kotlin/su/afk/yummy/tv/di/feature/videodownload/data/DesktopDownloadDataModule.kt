@@ -1,19 +1,22 @@
 package su.afk.yummy.tv.di.feature.videodownload.data
 
+import java.io.File
 import kotlinx.coroutines.flow.first
-import su.afk.yummy.tv.data.videodownload.desktop.usesWifi
-import su.afk.yummy.tv.data.videodownload.desktop.DownloadManager
-import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 import org.koin.dsl.module
 import org.koin.dsl.onClose
+import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
+import su.afk.yummy.tv.data.videodownload.desktop.DesktopDownloadExporter
 import su.afk.yummy.tv.data.videodownload.desktop.DownloadDirectories
 import su.afk.yummy.tv.data.videodownload.desktop.DownloadDirectoryRegistry
+import su.afk.yummy.tv.data.videodownload.desktop.DownloadManager
+import su.afk.yummy.tv.data.videodownload.desktop.usesWifi
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
+import su.afk.yummy.tv.domain.videodownload.repository.DownloadExportRepository
 import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
-import java.io.File
 
 fun desktopDownloadDataModule(directory: File? = null) = module {
+    single<DownloadExportRepository> { DesktopDownloadExporter(get()) }
     factory { FindDownloadedEpisodeUseCase(queue = get()) }
     single<DesktopDownloadRepository> {
         val settings = get<ClientSettingsRepository>()

@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.library.di
 
+import su.afk.yummy.tv.feature.library.transfer.createDesktopListTransferViewModel
+
 import org.koin.dsl.module
 
 private class InMemoryLibraryTabStateStorage : LibraryTabStateStorage {
@@ -12,5 +14,19 @@ private class InMemoryLibraryTabStateStorage : LibraryTabStateStorage {
 }
 
 val desktopLibraryPresentationModule = module {
+    factory { (back: () -> Unit) ->
+        createDesktopListTransferViewModel(
+            errorHandler = get(),
+            retryStorage = get(),
+            back = back,
+            observeAccountSession = get(),
+            parseExternalAnimeList = get(),
+            importAnimeList = get(),
+            exportAnimeList = get(),
+            saveExportedAnimeList = get(),
+            shareExportedAnimeList = get(),
+            analytics = get(),
+        )
+    }
     factory<LibraryTabStateStorage> { InMemoryLibraryTabStateStorage() }
 }

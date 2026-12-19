@@ -43,6 +43,7 @@ class DesktopNavigationTest {
             }
             val path = request.url.encodedPath
             val body = when {
+                request.url.host == "api.github.com" -> "[]"
                 path.endsWith("/anime/111") -> """{"response":{"anime_id":111,"title":"Naruto","year":2002,"description":"Ninja story"}}"""
                 path.endsWith("/anime/111/videos") -> """{"response":[]}"""
                 else -> """{"response":[{"anime_id":111,"title":"Naruto","year":2002}]}"""
@@ -74,11 +75,19 @@ class DesktopNavigationTest {
             }
             click("account")
             compose.onNodeWithTag("profileLogin").assertExists()
+            click("accountGlossary")
+            compose.onNodeWithTag("glossaryBack").performClick()
+            click("accountFaq")
+            compose.onNodeWithTag("faqBack").performClick()
+            click("accountSitePages")
+            compose.onNodeWithTag("sitePagesBack").performClick()
             click("community")
             compose.onNodeWithTag("communityMessages").performClick()
             compose.onNodeWithTag("dialogsBack").assertExists()
             compose.onNodeWithTag("dialogsBack").performClick()
             click("library")
+            compose.onNodeWithTag("libraryListTransfer").performClick()
+            compose.onNodeWithTag("listTransferBack").performClick()
             click("schedule")
             compose.onNodeWithTag("scheduleRefresh").assertExists()
             click("playback")
@@ -87,6 +96,8 @@ class DesktopNavigationTest {
             compose.onNodeWithTag("downloadUrl").assertExists()
             click("settings")
             compose.onNodeWithTag("settingsCardSize").assertExists()
+            click("openUpdateHistory")
+            compose.onNodeWithTag("updateBack").performClick()
             click("openHomeBlocksSettings")
             compose.onNodeWithTag("resetHomeBlocks").assertExists()
             compose.onNodeWithTag("homeBlock_HERO_enabled").performClick()

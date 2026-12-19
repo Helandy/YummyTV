@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.settings.desktop.view
 
-import java.io.File
-import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,18 +10,17 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
-import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
-import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
 import su.afk.yummy.tv.feature.settings.resources.*
+import su.afk.yummy.tv.feature.settings.resources.Res
 
 @Composable
 internal fun DesktopPreferencesCard(
-    settings: SettingsStore,
-    pushes: EpisodePushSettingsStore,
+    settings: DesktopPreferencesViewModel,
     clearCaches: suspend () -> Unit,
     saveLog: suspend (String) -> Unit,
 ) {
@@ -40,12 +37,12 @@ internal fun DesktopPreferencesCard(
         PreferenceSwitch("autoLists", Res.string.settings_auto_manage_library_lists_label, settings.autoManageLibraryLists, settings::setAutoManageLibraryLists)
         PreferenceSwitch("betaReleases", Res.string.settings_beta_updates_label, settings.betaUpdatesEnabled, settings::setBetaUpdatesEnabled)
         Text(stringResource(DesktopRes.string.episode_notices))
-        PreferenceSwitch("episodeNotices", Res.string.settings_episode_push_label, pushes.enabled, pushes::setEnabled)
-        PreferenceSwitch("libraryNotices", Res.string.settings_library_episode_push_label, pushes.libraryEnabled, pushes::setLibraryEnabled)
+        PreferenceSwitch("episodeNotices", Res.string.settings_episode_push_label, settings.enabled, settings::setEnabled)
+        PreferenceSwitch("libraryNotices", Res.string.settings_library_episode_push_label, settings.libraryEnabled, settings::setLibraryEnabled)
         val exportFolder by settings.videoExportDirectoryName.collectAsState("")
         OutlinedButton(onClick = {
             DesktopFileDialog.pickDirectory(exportFolder.ifBlank { System.getProperty("user.home") })?.let { path ->
-                scope.launch { settings.setVideoExportDirectory(File(path).toURI().toASCIIString(), path) }
+                scope.launch { settings.setVideoExportDirectory(path) }
             }
         }, modifier = Modifier.testTag("pickExportFolder")) {
             Text(stringResource(DesktopRes.string.auto_folder) + " " + exportFolder)
@@ -67,7 +64,7 @@ internal fun DesktopPreferencesCard(
                 }
                 FilterChip(
                     selected = source in sources,
-                    onClick = { scope.launch { settings.setNewEpisodesSources(if (source in sources) sources - source else sources + source) } },
+                    onClick = { scope.launch { settings.toggleSource(source) } },
                     modifier = Modifier.testTag("newEpisodes_${source.name}"),
                     label = { Text(stringResource(label)) },
                 )

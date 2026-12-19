@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -34,6 +33,7 @@ import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.LibraryTabKind
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
+import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_collections
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_comments
@@ -46,40 +46,40 @@ import su.afk.yummy.tv.feature.settings.resources.settings_details_section_simil
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_universe
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_video
 import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_reset
 import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_title
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_announcements
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_collections
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_continue_watching
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hero
+import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hidden
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_my_new_episodes
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_new_releases
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_new_titles
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_quick_actions
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_recommendations
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_shown
-import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hidden
 import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_reset
 import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_title
-import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_history
-import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_continue_watching
-import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_favorites
-import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_watching
-import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_planned
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_completed
-import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_postponed
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_continue_watching
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_dropped
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_favorites
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_history
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_planned
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_postponed
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_watching
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_reset
-import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_reset
 
 enum class SettingsStructureKind { HOME_BLOCKS, DETAILS_SECTIONS, LIBRARY_TAB_ORDER }
 
 @Composable
 fun SettingsStructureDesktopScreen(
     kind: SettingsStructureKind,
-    settings: SettingsStore,
+    settings: DesktopPreferencesViewModel,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()

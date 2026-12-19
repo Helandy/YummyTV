@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.settings.desktop
 
-import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
-import su.afk.yummy.tv.feature.settings.desktop.view.DesktopPreferencesCard
-import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,11 +34,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_open_releases
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_updates_title
 import su.afk.yummy.tv.core.designsystem.desktop.settings_app
 import su.afk.yummy.tv.core.designsystem.desktop.settings_base
 import su.afk.yummy.tv.core.designsystem.desktop.settings_browse
@@ -58,8 +58,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.settings_save
 import su.afk.yummy.tv.core.designsystem.desktop.settings_success
 import su.afk.yummy.tv.core.designsystem.desktop.settings_theme
 import su.afk.yummy.tv.core.designsystem.desktop.settings_title
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_updates_title
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_open_releases
 import su.afk.yummy.tv.core.designsystem.resources.Res as ThemeRes
 import su.afk.yummy.tv.core.designsystem.resources.palette_title
 import su.afk.yummy.tv.core.designsystem.theme.accentColor
@@ -68,24 +66,24 @@ import su.afk.yummy.tv.domain.settings.model.ClientOptions
 import su.afk.yummy.tv.feature.settings.ClientSettingsEffect
 import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsState
-import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
-import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_title
-import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_title
-import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order
-import su.afk.yummy.tv.feature.settings.resources.settings_structure_title
+import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
 import su.afk.yummy.tv.feature.settings.desktop.utils.languageLabelRes
 import su.afk.yummy.tv.feature.settings.desktop.utils.qualityLabelRes
 import su.afk.yummy.tv.feature.settings.desktop.utils.themeLabelRes
 import su.afk.yummy.tv.feature.settings.desktop.view.Choice
+import su.afk.yummy.tv.feature.settings.desktop.view.DesktopPreferencesCard
 import su.afk.yummy.tv.feature.settings.desktop.view.Field
 import su.afk.yummy.tv.feature.settings.desktop.view.SettingsCard
-import kotlin.math.roundToInt
+import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
+import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_title
+import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_title
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order
+import su.afk.yummy.tv.feature.settings.resources.settings_structure_title
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsDesktopScreen(
-    preferences: SettingsStore,
-    pushes: EpisodePushSettingsStore,
+    preferences: DesktopPreferencesViewModel,
     clearCaches: suspend () -> Unit,
     saveLog: suspend (String) -> Unit,
     state: ClientSettingsState,
@@ -236,7 +234,7 @@ fun SettingsDesktopScreen(
                     }
                 }
 
-                DesktopPreferencesCard(preferences, pushes, clearCaches, saveLog)
+                DesktopPreferencesCard(preferences, clearCaches, saveLog)
                 SettingsCard(title = stringResource(DesktopRes.string.desktop_updates_title)) {
                     OutlinedButton(onClick = onUpdate, modifier = Modifier.testTag("openUpdateHistory")) {
                         Text(stringResource(DesktopRes.string.desktop_update_open_releases))

@@ -8,9 +8,13 @@ import su.afk.yummy.tv.domain.update.usecase.GetLatestAppReleaseUseCase
 import su.afk.yummy.tv.domain.update.usecase.ObserveUpdateDownloadUseCase
 import su.afk.yummy.tv.domain.update.usecase.StartUpdateDownloadUseCase
 
-val featureUpdateDomainModule = module {
-    factory { CheckAppUpdateUseCase(latest = get(), prefetch = get(), current = get(named("appVersionName"))) }
+val releaseHistoryDomainModule = module {
     factory { GetAppReleaseHistoryUseCase(updateRepository = get()) }
+}
+
+val featureUpdateDomainModule = module {
+    includes(releaseHistoryDomainModule)
+    factory { CheckAppUpdateUseCase(latest = get(), prefetch = get(), current = get(named("appVersionName"))) }
     factory { GetLatestAppReleaseUseCase(updateRepository = get()) }
     factory { ObserveUpdateDownloadUseCase(repository = get()) }
     factory { StartUpdateDownloadUseCase(repository = get()) }
