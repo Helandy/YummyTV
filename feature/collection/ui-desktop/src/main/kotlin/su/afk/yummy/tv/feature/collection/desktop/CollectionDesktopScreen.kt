@@ -1,5 +1,11 @@
 package su.afk.yummy.tv.feature.collection.desktop
 
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
+import su.afk.yummy.tv.core.model.settings.TitleCardLayout
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopPosterCard
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,6 +62,7 @@ import su.afk.yummy.tv.feature.collection.CollectionState
 
 @Composable
 fun CollectionDesktopScreen(
+    initialPosition: Pair<Int, Int>? = null,
     state: CollectionState.State,
     effect: Flow<CollectionState.Effect>,
     onEvent: (CollectionState.Event) -> Unit,
@@ -99,12 +106,22 @@ fun CollectionDesktopScreen(
         collection?.let { data ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (data.description.isNotBlank()) Text(data.description, modifier = Modifier.padding(12.dp))
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val grid = rememberLazyGridState(initialPosition?.first ?: state.firstVisibleItemIndex, initialPosition?.second ?: state.firstVisibleItemScrollOffset)
+                LaunchedEffect(grid) {
+                    snapshotFlow { grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset }
+                        .collect { (index, offset) -> onEvent(CollectionState.Event.GridScrolled(index, offset)) }
+                }
+                val rows = state.titleCardLayout == TitleCardLayout.ROW
+                LazyVerticalGrid(columns = if (rows) GridCells.Fixed(1) else GridCells.Adaptive(166.dp),
+                    state = grid, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(data.animes, key = { it.id }) { anime ->
-                        Column(Modifier.fillMaxWidth().clickable { onEvent(CollectionState.Event.AnimeSelected(anime.id)) }.testTag("collectionAnime_${anime.id}").padding(14.dp)) {
+                        val open = { onEvent(CollectionState.Event.AnimeSelected(anime.id)) }
+                        val tag = Modifier.testTag("collectionAnime_${anime.id}")
+                        if (rows) Column(tag.fillMaxWidth().clickable(onClick = open).padding(14.dp)) {
                             Text(anime.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
-                            Text(listOfNotNull(anime.year?.toString(), anime.rating?.let { "%.1f".format(it) }).joinToString(" · "), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                        }
+                            Text(anime.description, maxLines = 3)
+                        } else DesktopPosterCard(title = anime.title, posterUrl = anime.poster?.medium ?: anime.poster?.big,
+                            rating = anime.rating, year = anime.year?.toString().orEmpty(), modifier = tag, onClick = open)
                     }
                 }
             }

@@ -44,6 +44,7 @@ import su.afk.yummy.tv.feature.main.desktop.utils.toThemeStringRes
 
 @Composable
 internal fun Sidebar(
+    themeOverride: SeasonalTheme?,
     seasonal: Boolean,
     section: Section,
     expanded: Boolean,
@@ -86,7 +87,7 @@ internal fun Sidebar(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = when (if (seasonal) seasonalThemeAt(System.currentTimeMillis()) else SeasonalTheme.NONE) {
+                                text = when (if (seasonal) themeOverride ?: seasonalThemeAt(System.currentTimeMillis()) else SeasonalTheme.NONE) {
                                     SeasonalTheme.HALLOWEEN -> "🎃"
                                     SeasonalTheme.NEW_YEAR -> "❄"
                                     SeasonalTheme.NONE -> "Y"

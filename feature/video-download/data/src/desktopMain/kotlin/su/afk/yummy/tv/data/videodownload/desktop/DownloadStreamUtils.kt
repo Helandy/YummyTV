@@ -12,7 +12,7 @@ internal fun selectDownloadStream(lines: List<String>, limit: Int): Int? =
     }.maxByOrNull { it.second }?.first
 
 /** Probe only direct network streams. Stop the child on timeout or queue cancellation. */
-internal suspend fun probeVideoStream(executable: String, link: String, height: Int): Int {
+internal suspend fun probeVideoLines(executable: String, link: String): List<String> {
     val probe = ProcessBuilder(
         executable, "-v", "error", "-protocol_whitelist", "https,http,tls,tcp,crypto",
         "-rw_timeout", "15000000", "-select_streams", "v", "-show_entries", "stream=index,height",
@@ -25,8 +25,15 @@ internal suspend fun probeVideoStream(executable: String, link: String, height: 
             delay(100)
         }
         check(probe.exitValue() == 0)
-        return checkNotNull(selectDownloadStream(probe.inputStream.bufferedReader().use { it.readLines() }, height))
+        return probe.inputStream.bufferedReader().use { it.readLines() }
     } finally {
         if (probe.isAlive) probe.destroyForcibly()
     }
 }
+
+internal suspend fun probeVideoStream(executable: String, link: String, height: Int): Int =
+    checkNotNull(selectDownloadStream(probeVideoLines(executable, link), height))
+
+internal fun streamHeights(lines: List<String>) = lines.mapNotNull {
+    it.split(',').getOrNull(1)?.toIntOrNull()?.takeIf { value -> value > 0 }
+}.distinct().sortedDescending()

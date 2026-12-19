@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.videodownload.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
+
+import su.afk.yummy.tv.core.designsystem.desktop.*
+
 import su.afk.yummy.tv.core.designsystem.desktop.*
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.*
@@ -68,19 +72,38 @@ fun DownloadsDesktopScreen(
     state: DownloadQueueState<DownloadTask>,
     effect: Flow<DownloadQueueEffect>,
     onEvent: (DownloadQueueEvent) -> Unit,
-    onExport: suspend (List<String>, String) -> Int,
+    onExport: suspend (List<String>, String, Boolean) -> Int,
+    onDetails: (Int) -> Unit,
+    onLater: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var exporting by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
     val collapsed = remember { mutableStateListOf<Int>() }
+    var active by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var repeat by remember { mutableStateOf<Pair<List<String>, String>?>(null) }
     fun export(ids: List<String>) {
         val path = DesktopFileDialog.pickDirectory(System.getProperty("user.home")) ?: return
-        scope.launch {
+        active = scope.launch {
             exporting = true
-            try { result = "${onExport(ids, path)} / ${ids.size}" } finally { exporting = false }
+            try {
+                val pending = ids.filter { onExport(listOf(it), path, false) == 0 }
+                result = "${ids.size - pending.size} / ${ids.size}"
+                if (pending.isNotEmpty()) repeat = pending to path
+            } finally { exporting = false }
         }
+    }
+    repeat?.let { (ids, path) ->
+        AlertDialog(onDismissRequest = { repeat = null }, title = { Text(stringResource(DRes.string.re_export)) },
+            confirmButton = { TextButton(onClick = {
+                repeat = null
+                active = scope.launch {
+                    exporting = true
+                    try { result = "${onExport(ids, path, true)} / ${ids.size}" } finally { exporting = false }
+                }
+            }, modifier = Modifier.testTag("repeatExport")) { Text(stringResource(DRes.string.batch_save)) } },
+            dismissButton = { TextButton(onClick = { repeat = null }) { Text(stringResource(DRes.string.downloads_cancel)) } })
     }
     val listState = rememberLazyListState()
     val fileDialogTitle = stringResource(Res.string.downloads_file)
@@ -167,11 +190,18 @@ fun DownloadsDesktopScreen(
                             Text(stringResource(Res.string.batch_save))
                         }
                     }
-                    if (exporting) LinearProgressIndicator()
+                    TextButton(onClick = onLater, modifier = Modifier.testTag("queueLater")) { Text(stringResource(DRes.string.later_link)) }
+                    if (exporting) {
+                        LinearProgressIndicator()
+                        TextButton(onClick = { active?.cancel() }, modifier = Modifier.testTag("stopExport")) { Text(stringResource(DRes.string.stop_export)) }
+                    }
                     result?.let { Text(stringResource(Res.string.batch_saved) + " · " + it) }
                 }
                 state.tasks.groupBy { it.animeId }.forEach { (animeId, group) ->
                     item(key = "group_$animeId") {
+                        if (animeId > 0) TextButton(onClick = { onDetails(animeId) }, modifier = Modifier.testTag("queueTitle_$animeId")) {
+                            Text(stringResource(DRes.string.go_title))
+                        }
                         TextButton(onClick = {
                             if (!collapsed.remove(animeId)) collapsed.add(animeId)
                         }, modifier = Modifier.testTag("downloadsGroup_$animeId")) {

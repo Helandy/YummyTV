@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.details.episodes.handler
 
+import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeEpisodeFlagsUseCase
+import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
+
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
@@ -12,6 +15,8 @@ import su.afk.yummy.tv.domain.watchlater.usecase.RemoveWatchLaterEpisodeUseCase
 /** Apply the same local and remote mark as the Android episode menu. */
 class DesktopEpisodeActions internal constructor(
     private val handler: EpisodeWatchedHandler,
+    val flags: ObserveAnimeEpisodeFlagsUseCase,
+    val appearance: AppearanceSettingsStore,
     private val info: GetAnimeEpisodeInfoUseCase,
     val observeLater: ObserveWatchLaterEpisodesUseCase,
     val addLater: AddWatchLaterEpisodeUseCase,

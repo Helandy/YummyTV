@@ -64,6 +64,11 @@ internal class DownloadDirectories(
         publish()
     }
 
+    override suspend fun heights(link: String): List<Int> {
+        val manager = synchronized(this) { check(!closed); register(selectedDirectory()) }
+        return manager.heights(link)
+    }
+
     @Synchronized override fun resume(id: String) { if (!closed) owner(id)?.resume(id); publish() }
     @Synchronized override fun pause(id: String) { if (!closed) owner(id)?.pause(id); publish() }
     @Synchronized override fun delete(id: String) { if (!closed) owner(id)?.delete(id); publish() }

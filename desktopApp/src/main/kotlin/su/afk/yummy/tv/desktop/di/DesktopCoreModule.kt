@@ -7,11 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import okio.Path
@@ -32,9 +27,9 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.network.platformClient
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.network.yani.realtime.DefaultYaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
-import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketConnectionState
-import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketFrame
+import su.afk.yummy.tv.core.network.yani.realtime.di.RealtimeNetworkModule
 import su.afk.yummy.tv.core.preferences.auth.DesktopSecretStore
 import su.afk.yummy.tv.core.preferences.auth.OsKeychainSecretStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.defaultDesktopSettingsPath
@@ -43,6 +38,7 @@ import su.afk.yummy.tv.core.storage.di.DesktopStorageModule
 import su.afk.yummy.tv.core.storage.di.desktopStorageModule
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.data.update.di.desktopUpdateModule
+import su.afk.yummy.tv.desktop.network.DesktopConnectivity
 import su.afk.yummy.tv.desktop.network.buildDesktopYaniHttpClient
 import su.afk.yummy.tv.di.feature.account.data.desktopAccountDataModule
 import su.afk.yummy.tv.di.feature.account.domain.featureAccountDomainModule
@@ -138,14 +134,6 @@ private class DesktopRetryStorage : RetryStorage {
     override fun remove(key: String) {
         actions.remove(key)
     }
-}
-
-private object DesktopOfflineYaniRealtimeClient : YaniRealtimeClient {
-    override val connectionState: StateFlow<YaniSocketConnectionState> =
-        MutableStateFlow(YaniSocketConnectionState.DISCONNECTED).asStateFlow()
-    override val reconnected: SharedFlow<Unit> = MutableSharedFlow(extraBufferCapacity = 1)
-    override fun events(): Flow<YaniSocketFrame> = emptyFlow()
-    override fun globalChatEvents(): Flow<YaniSocketFrame> = emptyFlow()
 }
 
 fun desktopMainArchitectureModules(
@@ -262,7 +250,19 @@ fun desktopMainArchitectureModules(
     featureBloggersDomainModule,
     featureMessagesDataModule,
     featureMessagesDomainModule,
-    module { single<YaniRealtimeClient> { DesktopOfflineYaniRealtimeClient } },
+    module {
+        single<YaniRealtimeClient> {
+            val scope = get<CoroutineScope>(named("IoApplicationScope"))
+            DefaultYaniRealtimeClient(
+                webSocketFactory = RealtimeNetworkModule.desktopSocketFactory(),
+                config = RealtimeNetworkModule.provideYaniRealtimeConfig(),
+                authPreferences = get(),
+                settingsStore = get(),
+                connectivityMonitor = DesktopConnectivity(scope),
+                scope = scope,
+            )
+        }
+    },
     desktopMessagesPresentationModule(),
     featureCatalogPresentationModule,
     featureHomeCommonPresentationModule,

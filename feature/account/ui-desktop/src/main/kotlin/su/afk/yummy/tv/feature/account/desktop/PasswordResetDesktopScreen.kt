@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.feature.account.desktop.view.CaptchaChallenge
+
 import su.afk.yummy.tv.core.designsystem.desktop.captcha_phone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,7 +66,7 @@ fun PasswordResetDesktopScreen(
                 if (state.validationError) Text(stringResource(Res.string.password_reset_invalid_email), color = MaterialTheme.colorScheme.error)
                 if (state.requestError) Text(stringResource(Res.string.password_reset_error), color = MaterialTheme.colorScheme.error)
                 if (state.captchaError) Text(stringResource(Res.string.password_reset_captcha_error), color = MaterialTheme.colorScheme.error)
-                if (state.isCaptchaRequired) Text(stringResource(DesktopRes.string.captcha_phone), color = MaterialTheme.colorScheme.error)
+                if (state.isCaptchaRequired) CaptchaChallenge(state.captchaChallengeId, state.isLoading) { onEvent(PasswordResetState.Event.CaptchaSolved(it)) }
                 if (state.isLoading) CircularProgressIndicator()
                 Button(
                     onClick = { onEvent(PasswordResetState.Event.SubmitSelected) },

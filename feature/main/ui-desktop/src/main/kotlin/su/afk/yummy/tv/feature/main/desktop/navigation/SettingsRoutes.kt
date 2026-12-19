@@ -19,6 +19,8 @@ internal fun UpdateRoute(controller: DesktopAppController, koin: Koin) {
     UpdateDesktopScreen(
         destination = checkNotNull(controller.openUpdate),
         status = history.state.collectAsState().value,
+        check = history.update.collectAsState().value,
+        onCheck = history::checkVersion,
         onLoad = history::load,
         onBack = controller::navigateBack,
     )

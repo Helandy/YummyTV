@@ -14,6 +14,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 
 @Composable
 internal fun EpisodeDownloadDialog(
+    heights: suspend (String) -> List<Int>,
     selected: AnimeVideo,
     preset: VideoDownloadPreset?,
     onClear: () -> Unit,
@@ -43,7 +44,13 @@ internal fun EpisodeDownloadDialog(
                 }
                 if (video.iframeUrl.substringBefore('?').endsWith(".m3u8", true)) {
                     Text(stringResource(Res.string.batch_quality))
-                    listOf(null, 480, 720, 1080, 2160).forEach { cap ->
+                    val available by produceState<List<Int>?>(null, video.iframeUrl) {
+                        value = null
+                        value = runCatching { heights(video.iframeUrl) }.getOrDefault(emptyList())
+                    }
+                    if (available == null) LinearProgressIndicator()
+                    else if (available.isNullOrEmpty()) Text(stringResource(Res.string.probe_failed))
+                    (listOf<Int?>(null) + available.orEmpty()).forEach { cap ->
                         FilterChip(
                             selected = height == cap,
                             onClick = { height = cap },

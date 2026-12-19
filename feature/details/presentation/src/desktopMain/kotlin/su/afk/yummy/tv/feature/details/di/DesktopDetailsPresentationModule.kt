@@ -50,6 +50,8 @@ val desktopDetailsPresentationModule = module {
                 removeWatchedVideos = get(),
                 pendingMutationQueue = get(),
             ),
+            flags = get(),
+            appearance = get(),
             info = get(),
             observeLater = get(),
             addLater = get(),

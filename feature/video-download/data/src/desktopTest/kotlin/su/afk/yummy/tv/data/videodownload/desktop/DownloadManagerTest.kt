@@ -36,6 +36,8 @@ class DownloadManagerTest {
                 assertEquals("video", output.readText())
                 output.writeText("keep")
                 assertEquals(0, exporter.export(listOf(id), destination.path))
+                assertEquals(1, exporter.export(listOf(id), destination.path, anotherCopy = true))
+                assertEquals(2, destination.listFiles()!!.size)
                 assertEquals("keep", output.readText())
             }
         } finally {

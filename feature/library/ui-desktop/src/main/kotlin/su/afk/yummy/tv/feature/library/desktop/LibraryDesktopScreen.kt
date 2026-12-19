@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.library.desktop
 
+import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
+
 import su.afk.yummy.tv.core.designsystem.desktop.*
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -243,7 +245,11 @@ fun LibraryDesktopScreen(
     ) {
         Box(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(cardSize.dp),
+                columns = GridCells.Adaptive((if (selectedTab != LibraryTab.CONTINUE_WATCHING) cardSize else when (state.continueWatchingCardSize) {
+                    LibraryContinueWatchingCardSize.COMPACT -> cardSize * 3 / 4
+                    LibraryContinueWatchingCardSize.LARGE -> cardSize * 5 / 4
+                    LibraryContinueWatchingCardSize.STANDARD -> cardSize
+                }).dp),
                 state = gridState,
                 modifier = Modifier.fillMaxSize().padding(end = 12.dp),
                 contentPadding = PaddingValues(bottom = 16.dp),

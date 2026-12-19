@@ -169,11 +169,16 @@ internal fun DetailsRoute(controller: DesktopAppController, koin: Koin, details:
         }
         val preset by remember(details.id) { transfers.source(details.id) }.collectAsState(null)
         val queue by transfers.downloadTasks.collectAsState()
+        val showFlags by actions.appearance.showEpisodeFlags.collectAsState(false)
+        val flags = if (showFlags) remember(details.id) { actions.flags(details.id) }.collectAsState(emptyMap()).value else emptyMap()
         DetailsDesktopScreen(
+            episodeFlags = flags,
             selectedSource = preset,
             onClearSource = { transfers.clearSource(details.id) },
+            heights = transfers::heights,
+            deleteFile = transfers::delete,
             completedEpisodes = queue.filter { it.animeId == details.id && it.status == DownloadStatus.Done }
-                .map { it.episode.episodeGroupKey() to it.dubbing }.toSet(),
+                .associate { (it.episode.episodeGroupKey() to it.dubbing) to it.id },
             onOpenDownloads = { controller.selectSection(Section.Downloads) },
             episodeInfo = info,
             watchLater = later,

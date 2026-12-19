@@ -44,7 +44,9 @@ class DesktopHlsDownloadTest {
             }
             server.start()
             DownloadManager(File(root, "queue")).use { queue ->
-                queue.enqueue("test", "http://127.0.0.1:${server.address.port}/master.m3u8", maxHeight = 180)
+                val url = "http://127.0.0.1:${server.address.port}/master.m3u8"
+                assertEquals(setOf(180, 360), runBlocking { queue.heights(url) }.toSet())
+                queue.enqueue("test", url, maxHeight = 180)
                 val result = runBlocking {
                     withTimeout(20_000) {
                         queue.tasks.first { it.single().status !in listOf(DownloadStatus.Queued, DownloadStatus.Running) }.single()

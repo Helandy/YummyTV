@@ -1,5 +1,11 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
+
+import su.afk.yummy.tv.core.designsystem.desktop.*
+import androidx.compose.runtime.*
+import su.afk.yummy.tv.feature.account.desktop.utils.scanPairingCamera
+
 import su.afk.yummy.tv.feature.account.desktop.utils.readPairingQr
 import su.afk.yummy.tv.core.designsystem.desktop.action_qr
 import javax.swing.JFileChooser
@@ -86,6 +92,16 @@ fun LocalAuthDesktopScreen(
             }
 
             val scope = rememberCoroutineScope()
+            var scanning by remember { mutableStateOf(false) }
+            TextButton(enabled = !scanning && !state.isTransferring, modifier = Modifier.testTag("scanCamera"), onClick = {
+                scanning = true
+                scope.launch {
+                    try {
+                        val code = withContext(Dispatchers.IO) { runCatching { scanPairingCamera() }.getOrNull() }
+                        onEvent(if (code == null) LocalAuthState.Event.QrScanFailed else LocalAuthState.Event.QrScanned(code))
+                    } finally { scanning = false }
+                }
+            }) { Text(stringResource(DRes.string.qr_camera)) }
             TextButton(
                 enabled = !state.isTransferring,
                 modifier = Modifier.testTag("pairingQrFile"),

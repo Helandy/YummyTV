@@ -51,6 +51,9 @@ internal class DesktopAppController(
         navigation.stacks.getValue(target).map { it.key }
     } ?: listOf(DesktopNavKey.Root(root))
 
+    val isDetailsOnTop: Boolean
+        get() = navigation.visibleRoutes.lastOrNull()?.details != null
+
     val currentDetails: DesktopAnimeDestination?
         get() = navigation.visibleRoutes.asReversed().firstNotNullOfOrNull { it.details }
 
@@ -126,6 +129,8 @@ internal class DesktopAppController(
         private set
 
     /** Sidebar selection dismisses app overlays. Other roots keep their back stacks. */
+    val collectionPositions = mutableMapOf<Int, Pair<Int, Int>>()
+
     fun selectSection(target: Section) {
         navigation = navigation.copy(app = emptyList()).switchSection(target)
     }

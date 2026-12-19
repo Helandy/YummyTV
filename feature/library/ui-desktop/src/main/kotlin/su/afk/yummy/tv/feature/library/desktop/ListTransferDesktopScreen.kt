@@ -126,7 +126,7 @@ fun ListTransferDesktopScreen(
                     else onEvent(ListTransferState.Event.ExportDestinationSelected(uri))
                 }
                 is ListTransferState.Effect.ShareExportFile -> runCatching {
-                    DesktopFileDialog.openFileUri(action.uriString)
+                    DesktopFileDialog.shareFile(action.uriString)
                 }.onFailure { onEvent(ListTransferState.Event.ExportSaverUnavailable) }
                 is ListTransferState.Effect.ShowExportSavedToast -> noticePath = action.savedPath
             }

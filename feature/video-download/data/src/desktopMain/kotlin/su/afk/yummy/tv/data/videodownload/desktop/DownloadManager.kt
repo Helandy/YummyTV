@@ -92,6 +92,13 @@ class DownloadManager(
         }
     }
 
+    override suspend fun heights(link: String) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        require(valid(link) && allowed(link))
+        val tool = listOf("/opt/homebrew/bin/ffprobe", "/usr/local/bin/ffprobe", "/usr/bin/ffprobe")
+            .firstOrNull { File(it).canExecute() } ?: "ffprobe"
+        streamHeights(probeVideoLines(tool, link))
+    }
+
     @Synchronized
     override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?) {
         if (closed) return
@@ -126,6 +133,17 @@ class DownloadManager(
             slots.withPermit {
                 try {
                     while (!allowed(link)) delay(5_000)
+                    val transfer = currentCoroutineContext()[kotlinx.coroutines.Job]!!
+                    val guard = launch {
+                        while (true) {
+                            delay(3000)
+                            if (!allowed(link)) {
+                                transfer.cancel()
+                                break
+                            }
+                        }
+                    }
+                    try {
                     directory.mkdirs()
                     val running = task.copy(status = DownloadStatus.Running)
                     update(running)
@@ -142,6 +160,7 @@ class DownloadManager(
                     check(file.length() > 0)
                     Files.move(file.toPath(), target(id).toPath())
                     update(task.copy(status = DownloadStatus.Done, bytes = target(id).length(), source = null, validator = null))
+                    } finally { guard.cancel() }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {

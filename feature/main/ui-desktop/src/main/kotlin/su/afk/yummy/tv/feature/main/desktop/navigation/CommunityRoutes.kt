@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.main.desktop.navigation
 
+import su.afk.yummy.tv.feature.collection.CollectionState
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -122,7 +124,16 @@ internal fun CollectionRoute(controller: DesktopAppController, koin: Koin) {
     key(collectionId, koin) {
         val presenter = desktopViewModel { koin.get<CollectionViewModel.Factory>().create(collectionId) }
         val state by presenter.state.collectAsState()
-        CollectionDesktopScreen(state = state, effect = presenter.effect, onEvent = presenter::setEvent)
+        val position = controller.collectionPositions[collectionId]
+        CollectionDesktopScreen(
+            state = state, effect = presenter.effect, initialPosition = position,
+            onEvent = { event ->
+                if (event is CollectionState.Event.GridScrolled) {
+                    controller.collectionPositions[collectionId] = event.index to event.offset
+                }
+                presenter.setEvent(event)
+            },
+        )
     }
 }
 

@@ -1,5 +1,10 @@
 package su.afk.yummy.tv.feature.details.desktop
 
+import su.afk.yummy.tv.core.model.anime.EpisodeFlags
+
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+
 import su.afk.yummy.tv.core.model.settings.VideoDownloadPreset
 import su.afk.yummy.tv.feature.details.desktop.view.EpisodeDownloadDialog
 import su.afk.yummy.tv.feature.details.resources.*
@@ -110,7 +115,10 @@ fun DetailsDesktopScreen(
     showEpisodes: Boolean,
     pendingEpisode: String?,
     selectedSource: VideoDownloadPreset?,
-    completedEpisodes: Set<Pair<String, String>>,
+    episodeFlags: Map<String, EpisodeFlags>,
+    heights: suspend (String) -> List<Int>,
+    deleteFile: (String) -> Unit,
+    completedEpisodes: Map<Pair<String, String>, String>,
     onClearSource: () -> Unit,
     onOpenDownloads: () -> Unit,
     episodeInfo: Map<String, AnimeEpisodeInfo>,
@@ -128,19 +136,23 @@ fun DetailsDesktopScreen(
     val displayPoster = details?.poster?.big ?: details?.poster?.medium ?: details?.poster?.small ?: fallbackPoster
     val lastWatchedEpisode = details?.let { state.watchProgress.latestMeaningful(it.id)?.episode }
     val videos = (state.videosState as? VideosUiState.Content)?.videos.orEmpty()
-    val sortedVideos = videos.sortedByDescending { it.episode == lastWatchedEpisode }
+    var filter by remember(details?.id) { mutableStateOf(0) }
+    val groups = remember(videos) { videos.groupBy { it.episode.episodeGroupKey() } }
+    val sortedVideos = videos.filter {
+        filter == 0 || (state.watchProgress.bestFor(groups.getValue(it.episode.episodeGroupKey()))?.isWatchedProgress() == true) == (filter == 2)
+    }.sortedByDescending { it.episode == lastWatchedEpisode }
     val orderedSections = state.sections.filter {
         (!state.minimalDetails || it !in setOf(DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION, DetailsSectionKind.SCREENSHOTS)) &&
             (it != DetailsSectionKind.SCREENSHOTS || state.screenshots.any { frame -> !frame.url.isNullOrBlank() })
     }.let { if (showEpisodes && DetailsSectionKind.VIDEO !in it) it + DetailsSectionKind.VIDEO else it }
     val headingIndex = 2 + orderedSections.indexOf(DetailsSectionKind.VIDEO).coerceAtLeast(0)
     var episodeJumpDone by remember(details?.id, showEpisodes, pendingEpisode) { mutableStateOf(false) }
-    val groups = remember(videos) { videos.groupBy { it.episode.episodeGroupKey() } }
     var notice by remember(details?.id) { mutableStateOf<StringResource?>(null) }
     var changing by remember(details?.id) { mutableStateOf(false) }
     var download by remember(details?.id) { mutableStateOf<AnimeVideo?>(null) }
     download?.let { selected ->
         EpisodeDownloadDialog(
+            heights = heights,
             selected = selected,
             preset = selectedSource,
             onClear = onClearSource,
@@ -150,6 +162,13 @@ fun DetailsDesktopScreen(
         )
     }
     val scope = rememberCoroutineScope()
+    var removal by remember { mutableStateOf<String?>(null) }
+    removal?.let { id ->
+        AlertDialog(onDismissRequest = { removal = null }, title = { Text(stringResource(Res.string.ep_remove)) },
+            confirmButton = { Button(onClick = { deleteFile(id); removal = null }, modifier = Modifier.testTag("deleteEpisodeConfirm")) {
+                Text(stringResource(Res.string.downloads_delete))
+            } }, dismissButton = { TextButton(onClick = { removal = null }) { Text(stringResource(Res.string.downloads_cancel)) } })
+    }
     LaunchedEffect(showEpisodes, pendingEpisode, state.videosState, lastWatchedEpisode) {
         if (showEpisodes && !episodeJumpDone) {
             when (state.videosState) {
@@ -337,7 +356,12 @@ fun DetailsDesktopScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
 
-                                    is VideosUiState.Content -> Unit
+                                    is VideosUiState.Content -> Row {
+                                        listOf(Res.string.ep_all, Res.string.ep_missing, Res.string.ep_seen).forEachIndexed { i, label ->
+                                            FilterChip(selected = filter == i, onClick = { filter = i },
+                                                label = { Text(stringResource(label)) }, modifier = Modifier.testTag("episodeFilter_$i"))
+                                        }
+                                    }
                                 }
                             }
 
@@ -388,6 +412,10 @@ fun DetailsDesktopScreen(
                                                     overflow = TextOverflow.Ellipsis,
                                                 )
                                                 val key = video.episode.episodeGroupKey()
+                                                episodeFlags[key]?.let { flags ->
+                                                    if (flags.filler) Text(stringResource(Res.string.ep_filler))
+                                                    if (flags.recap) Text(stringResource(Res.string.ep_recap))
+                                                }
                                                 val group = groups.getValue(key)
                                                 val progress = state.watchProgress.bestFor(group)
                                                 val inLater = key in watchLater
@@ -439,7 +467,32 @@ fun DetailsDesktopScreen(
                                                     modifier = Modifier.testTag("episodeDubbings_$index"),
                                                     enabled = video.episode.isNotBlank(),
                                                 ) { Text(stringResource(Res.string.desktop_episode_dubbings)) }
-                                                if ((video.episode.episodeGroupKey() to video.dubbing) in completedEpisodes) {
+                                                val seen = state.watchProgress.bestFor(groups.getValue(video.episode.episodeGroupKey()))?.isWatchedProgress() == true
+                                                val end = video.episode.toDoubleOrNull()
+                                                if (end != null) TextButton(enabled = !changing, modifier = Modifier.testTag("watchedThrough_$index"), onClick = {
+                                                    scope.launch {
+                                                        changing = true
+                                                        try {
+                                                            for (batch in groups.values) {
+                                                                val first = batch.first()
+                                                                if ((first.episode.toDoubleOrNull() ?: continue) > end) continue
+                                                                val old = state.watchProgress.bestFor(batch)
+                                                                if ((old?.isWatchedProgress() == true) != seen) continue
+                                                                if (!runSuspendCatching { onToggleWatched(first, batch, old) }.getOrDefault(false)) {
+                                                                    notice = DetailsRes.string.details_episode_watched_sync_failed
+                                                                }
+                                                            }
+                                                        } finally { changing = false }
+                                                    }
+                                                }) { Text(stringResource(if (seen) Res.string.ep_clear else Res.string.ep_mark)) }
+                                                val savedId = completedEpisodes[video.episode.episodeGroupKey() to video.dubbing]
+                                                if (savedId != null) {
+                                                    TextButton(onClick = { removal = savedId }, modifier = Modifier.testTag("deleteEpisode_$index")) {
+                                                        Text(stringResource(Res.string.downloads_delete))
+                                                    }
+                                                    if (direct && video.iframeUrl.startsWith("http")) TextButton(
+                                                        onClick = { download = video }, modifier = Modifier.testTag("downloadAgain_$index")
+                                                    ) { Text(stringResource(Res.string.ep_again)) }
                                                     TextButton(onClick = onOpenDownloads, modifier = Modifier.testTag("downloaded_$index")) {
                                                         Text(stringResource(Res.string.download_saved))
                                                     }

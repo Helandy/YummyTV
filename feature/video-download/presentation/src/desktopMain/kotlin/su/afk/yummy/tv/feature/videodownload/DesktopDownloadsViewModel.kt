@@ -33,11 +33,14 @@ class DesktopDownloadsViewModel(
         }
     }
 
-    suspend fun exportDownloads(ids: List<String>, path: String) = exporter.export(ids, path)
+    suspend fun exportDownloads(ids: List<String>, path: String, anotherCopy: Boolean = false) = exporter.export(ids, path, anotherCopy)
 
     fun clearSource(id: Int) {
         viewModelScope.launch { preferences.setVideoDownloadPreset(id, null) }
     }
+
+    suspend fun heights(video: String) = downloads.heights(video)
+    fun delete(id: String) = downloads.delete(id)
 
     fun source(id: Int) = preferences.videoDownloadPreset(id)
 

@@ -1,5 +1,12 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
+
+import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.feature.account.desktop.view.PairingCode
+
+import su.afk.yummy.tv.feature.account.desktop.view.CaptchaChallenge
+
 import su.afk.yummy.tv.feature.account.desktop.view.AccountSwitcher
 import su.afk.yummy.tv.feature.account.resources.*
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
@@ -104,6 +111,12 @@ fun AccountDesktopScreen(
                     TextButton(onClick = { onEvent(AccountState.Event.StartLocalAuthServerSelected) }, modifier = Modifier.testTag("pairFromPhone")) {
                         Text(stringResource(AccountRes.string.account_local_auth_login_from_mobile))
                     }
+                    if (pairing is LocalAuthServerState.Pairing) {
+                        PairingCode(pairing.serviceName, pairing.pin)
+                        TextButton(onClick = { onEvent(AccountState.Event.RefreshLocalAuthPinSelected) }, modifier = Modifier.testTag("refreshPin")) {
+                            Text(stringResource(DRes.string.fresh_pin))
+                        }
+                    }
                     if (pairing != LocalAuthServerState.Idle) {
                         Text(when (pairing) {
                             is LocalAuthServerState.Pairing -> pairing.pin.chunked(4).joinToString(" ")
@@ -163,7 +176,7 @@ fun AccountDesktopScreen(
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 if (state.isCaptchaRequired) {
-                    Text(stringResource(DesktopRes.string.captcha_phone), color = MaterialTheme.colorScheme.error)
+                    CaptchaChallenge(state.captchaChallengeId, state.isLoading) { onEvent(AccountState.Event.CaptchaSolved(it)) }
                 }
                 state.errorMessage?.takeIf { it.isNotBlank() }?.let { msg ->
                     Text(msg, color = MaterialTheme.colorScheme.error)
@@ -223,6 +236,9 @@ fun AccountDesktopScreen(
                     }
                 }
                 if (state.isSignedIn) {
+                    TextButton(onClick = { onEvent(AccountState.Event.RefreshHubSelected) }, modifier = Modifier.testTag("refreshHub")) {
+                        Text(stringResource(DRes.string.refresh_hub))
+                    }
                     TextButton(onClick = { onEvent(AccountState.Event.NotificationsSelected) }, modifier = Modifier.testTag("accountNotifications")) {
                         Text(stringResource(AccountRes.string.account_tab_notifications))
                     }

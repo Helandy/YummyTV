@@ -1,5 +1,10 @@
 package su.afk.yummy.tv.feature.update.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
+
+import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.feature.settings.model.ReleaseCheck
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +45,8 @@ private const val OFFICIAL_RELEASES_URL = "https://github.com/Helandy/YummyTV/re
 
 @Composable
 fun UpdateDesktopScreen(
+    check: ReleaseCheck,
+    onCheck: () -> Unit,
     destination: UpdateDestination,
     status: ReleaseNotesStatus,
     onLoad: () -> Unit,
@@ -68,6 +75,18 @@ fun UpdateDesktopScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Button(onClick = onCheck, enabled = check != ReleaseCheck.Loading, modifier = Modifier.testTag("checkVersion")) {
+                Text(stringResource(DRes.string.update_check))
+            }
+            when (check) {
+                ReleaseCheck.Loading -> LinearProgressIndicator()
+                ReleaseCheck.Idle -> Unit
+                ReleaseCheck.Failed -> Text(stringResource(DRes.string.update_failed))
+                ReleaseCheck.Current -> Text(stringResource(DRes.string.update_current))
+                is ReleaseCheck.Available -> Button(onClick = { uriHandler.openUri(check.url) }, modifier = Modifier.testTag("getUpdate")) {
+                    Text(stringResource(if (check.installer) DRes.string.update_get else DRes.string.update_page) + " · " + check.version)
+                }
+            }
             if (destination.version.isNotBlank()) Text(stringResource(Res.string.desktop_update_version, destination.version), style = MaterialTheme.typography.titleLarge)
             if (destination.required) Text(stringResource(Res.string.desktop_update_required), color = MaterialTheme.colorScheme.error)
             if (destination.isPrerelease) Text(stringResource(Res.string.desktop_update_prerelease), color = MaterialTheme.colorScheme.tertiary)

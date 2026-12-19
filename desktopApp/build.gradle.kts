@@ -7,10 +7,13 @@ plugins {
 
 kotlin {
     jvmToolchain(21)
+    sourceSets.main { kotlin.srcDir("../core/network/src/jvmMain/kotlin") }
     sourceSets.test { kotlin.srcDir("../config/kmp-tests") }
 }
 
 dependencies {
+    implementation(libs.okhttp)
+    implementation(project(":core:preferences:api"))
     implementation(project(":feature:glossary:presentation"))
     implementation(project(":feature:update:data"))
     implementation(project(":feature:update:domain"))
@@ -111,7 +114,19 @@ compose.desktop {
             packageVersion = providers.gradleProperty("yummytv.versionName").get()
                 .substringBefore('-').split('.').take(3).plus("0").take(3).joinToString(".")
             modules("java.desktop", "java.net.http", "java.prefs", "jdk.crypto.ec", "jdk.unsupported")
-            macOS { bundleID = "su.afk.yummy.desktop" }
+            macOS {
+                bundleID = "su.afk.yummy.desktop"
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>CFBundleURLTypes</key>
+                        <array><dict>
+                        <key>CFBundleURLName</key><string>su.afk.yummy.desktop</string>
+                        <key>CFBundleURLSchemes</key><array><string>yummytv</string></array>
+                        </dict></array>
+                        <key>NSCameraUsageDescription</key><string>Scan a pairing QR code</string>
+                    """.trimIndent()
+                }
+            }
             windows { upgradeUuid = "76334c22-a62c-4c65-9854-47b6bf0301f7" }
         }
     }

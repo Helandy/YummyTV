@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.settings
 
+import kotlinx.coroutines.flow.map
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+
 import androidx.lifecycle.ViewModel
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -38,6 +41,19 @@ class DesktopPreferencesViewModel(
     val appLogRecordingEnabled = settings.appLogRecordingEnabled
     suspend fun setAppLogRecordingEnabled(value: Boolean) = settings.setAppLogRecordingEnabled(value)
 
+    val language = settings.yaniContentLanguage
+    val layout = settings.titleCardLayout
+    val flags = settings.showEpisodeFlags
+    val size = settings.libraryContinueWatchingCardSize
+    val season = settings.mainSettingsSnapshot.map { it.seasonalThemeOverride }
+    suspend fun language(value: YaniContentLanguage) = settings.setYaniContentLanguage(value)
+    suspend fun layout(value: TitleCardLayout) = settings.setTitleCardLayout(value)
+    suspend fun flags(value: Boolean) = settings.setShowEpisodeFlags(value)
+    suspend fun size(value: LibraryContinueWatchingCardSize) = settings.setLibraryContinueWatchingCardSize(value)
+    suspend fun season(value: SeasonalTheme?) = settings.selectSeasonalTheme(value)
+    suspend fun saveTorrent(value: TorrentSettings) = settings.setTorrentSettings(value)
+    suspend fun probe(value: TorrentSettings, index: TorrentIndexer?) = server.probe(value, index)
+
     val homeBlocks = settings.homeBlocks
     val detailsSections = settings.detailsSections
     val libraryTabOrder = settings.libraryTabOrder
@@ -54,13 +70,5 @@ class DesktopPreferencesViewModel(
     suspend fun toggleSource(source: NewEpisodesSource) {
         val sources = newEpisodesSources.first()
         settings.setNewEpisodesSources(if (source in sources) sources - source else sources + source)
-    }
-
-    suspend fun checkServer(address: String) = server.check(address)
-
-    suspend fun replaceServer(address: String, previous: TorrentSettings) {
-        val latest = torrentSettings.first()
-        if (latest != previous || latest.torrServerUrl.trimEnd('/') == address) return
-        settings.setTorrentSettings(latest.copy(torrServerUrl = address, torrServerUser = "", torrServerPassword = ""))
     }
 }

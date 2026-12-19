@@ -6,6 +6,6 @@ import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
 import su.afk.yummy.tv.feature.settings.ReleaseHistoryViewModel
 
 fun clientSettingsPresentationModule() = module {
-    factory { ReleaseHistoryViewModel(get(named("appVersionName")), get(), get()) }
+    factory { ReleaseHistoryViewModel(get(named("appVersionName")), get(), get(), get()) }
     factory { ClientSettingsViewModel(get()) }
 }

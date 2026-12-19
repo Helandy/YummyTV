@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.settings.desktop.view
 
+import su.afk.yummy.tv.core.model.settings.*
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +24,8 @@ import su.afk.yummy.tv.feature.settings.resources.Res
 @Composable
 internal fun DesktopPreferencesCard(
     settings: DesktopPreferencesViewModel,
+    cacheSize: suspend () -> String,
+    shareDiagnostics: suspend () -> Unit,
     clearCaches: suspend () -> Unit,
     saveLog: suspend (String) -> Unit,
 ) {
@@ -28,6 +33,37 @@ internal fun DesktopPreferencesCard(
     var message by remember { mutableStateOf<StringResource?>(null) }
     val sources by settings.newEpisodesSources.collectAsState(NewEpisodesSource.DEFAULT)
     SettingsCard(title = stringResource(DesktopRes.string.settings_app)) {
+        val lang by settings.language.collectAsState(YaniContentLanguage.DEFAULT)
+        val layout by settings.layout.collectAsState(TitleCardLayout.TILE)
+        val size by settings.size.collectAsState(LibraryContinueWatchingCardSize.STANDARD)
+        val season by settings.season.collectAsState(null)
+        Text(stringResource(DesktopRes.string.lang_content))
+        Row { YaniContentLanguage.entries.forEach { choice ->
+            FilterChip(lang == choice, { scope.launch { settings.language(choice) } }, { Text(choice.apiCode) }, modifier = Modifier.testTag("content_$choice"))
+        } }
+        Text(stringResource(DesktopRes.string.layout_title))
+        Row { TitleCardLayout.entries.forEach { choice ->
+            FilterChip(layout == choice, { scope.launch { settings.layout(choice) } },
+                { Text(stringResource(if (choice == TitleCardLayout.ROW) DesktopRes.string.row_layout else DesktopRes.string.tiles_layout)) },
+                modifier = Modifier.testTag("layout_$choice"))
+        } }
+        Text(stringResource(DesktopRes.string.contsize))
+        Row { LibraryContinueWatchingCardSize.entries.forEach { choice ->
+            FilterChip(size == choice, { scope.launch { settings.size(choice) } }, { Text(choice.name) }, modifier = Modifier.testTag("size_$choice"))
+        } }
+        Text(stringResource(DesktopRes.string.season_choice))
+        FlowRow { (listOf<SeasonalTheme?>(null) + SeasonalTheme.entries).forEach { choice ->
+            FilterChip(season == choice, { scope.launch { settings.season(choice) } },
+                { Text(choice?.name ?: stringResource(DesktopRes.string.batch_best)) }, modifier = Modifier.testTag("season_$choice"))
+        } }
+        PreferenceSwitch("flags", DesktopRes.string.episode_labels, settings.flags, settings::flags)
+        var usage by remember { mutableStateOf("") }
+        TextButton(onClick = { scope.launch { usage = cacheSize() } }, modifier = Modifier.testTag("cacheUsage")) {
+            Text(stringResource(DesktopRes.string.stats_cache) + " " + usage)
+        }
+        TextButton(onClick = { scope.launch {
+            message = runCatching { shareDiagnostics(); DesktopRes.string.settings_success }.getOrDefault(Res.string.settings_logs_failed)
+        } }, modifier = Modifier.testTag("shareDiagnostics")) { Text(stringResource(DesktopRes.string.share_logs)) }
         PreferenceSwitch("wifiOnly", DesktopRes.string.wifi_download, settings.videoDownloadWifiOnly, settings::setVideoDownloadWifiOnly)
         PreferenceSwitch("catalogYear", Res.string.settings_show_catalog_title_year, settings.showCatalogTitleYear, settings::setShowCatalogTitleYear)
         PreferenceSwitch("libraryYear", Res.string.settings_show_library_title_year, settings.showLibraryTitleYear, settings::setShowLibraryTitleYear)

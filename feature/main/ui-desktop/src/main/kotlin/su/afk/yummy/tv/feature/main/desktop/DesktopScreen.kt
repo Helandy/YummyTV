@@ -1,5 +1,14 @@
 package su.afk.yummy.tv.feature.main.desktop
 
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.withTimeoutOrNull
+import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
+import su.afk.yummy.tv.feature.home.HomeState
+import su.afk.yummy.tv.feature.main.desktop.view.DesktopGuide
+import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
+
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
+
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -71,7 +80,7 @@ import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import su.afk.yummy.tv.feature.videodownload.DesktopDownloadsViewModel
 
 @Composable
-fun DesktopScreen(koin: Koin) {
+fun DesktopScreen(koin: Koin, links: Flow<String> = emptyFlow(), notifyEpisode: (String) -> Unit = {}) {
     var isLibraryTransferOpen by remember { mutableStateOf(false) }
     val transfers = desktopViewModel { koin.get<DesktopDownloadsViewModel>() }
     val window = desktopViewModel { koin.get<DesktopWindowViewModel>() }
@@ -82,6 +91,7 @@ fun DesktopScreen(koin: Koin) {
         account.yaniUserId.collect { accountOwner.set(it) }
     }
     val options by window.options.collectAsState()
+    val mainOptions by window.main.collectAsState(null)
     val seasonal by window.seasonal.collectAsState(false)
     val recording by window.recording.collectAsState(false)
     val log = remember { DesktopSectionLog() }
@@ -89,6 +99,7 @@ fun DesktopScreen(koin: Koin) {
     val alerts = remember(owner) { SnackbarHostState() }
     LaunchedEffect(owner) {
         if (owner >= 0) koin.get<DesktopEpisodeNoticeHandler>().notices(owner).collect {
+            runCatching { notifyEpisode(it) }
             alerts.showSnackbar(it)
         }
     }
@@ -132,6 +143,21 @@ fun DesktopScreen(koin: Koin) {
     }
 
     val homeVm = desktopViewModel { koin.get<HomeViewModel>() }
+    LaunchedEffect(links) {
+        links.collectLatest { input ->
+            when (val target = parseDesktopLink(input)) {
+                is DesktopExternalLink.Title -> controller.navigate(DetailsSiteLinkDestination(target.slug))
+                is DesktopExternalLink.Continue -> {
+                    val entry = withTimeoutOrNull(3500) {
+                        homeVm.state.map { it.continueWatching.firstOrNull { row -> row.animeId == target.id } }.filterNotNull().first()
+                    }
+                    if (entry == null) controller.navigate(DesktopNavKey.Episodes(target.id))
+                    else homeVm.setEvent(HomeState.Event.ContinueWatchingSelected(entry))
+                }
+                null -> Unit
+            }
+        }
+    }
     val catalogVm = desktopViewModel { koin.get<CatalogViewModel>() }
     val libraryVm = desktopViewModel { koin.get<LibraryViewModel>() }
     val transferVm = if (isLibraryTransferOpen) desktopViewModel {
@@ -171,6 +197,7 @@ fun DesktopScreen(koin: Koin) {
         navigation = { wide ->
             val expanded = wide && controller.sidebarExpandedPref
             Sidebar(
+                themeOverride = mainOptions?.seasonalThemeOverride,
                 seasonal = seasonal,
                 section = controller.section,
                 expanded = expanded,
@@ -183,6 +210,14 @@ fun DesktopScreen(koin: Koin) {
     ) { wide ->
         SnackbarHost(alerts, Modifier.align(Alignment.BottomCenter).zIndex(1f))
         val details = controller.currentDetails
+        val homeOnTop = controller.section == Section.Home && controller.backStack.size == 1 &&
+            controller.appBackStack.isEmpty()
+        if (controller.section != Section.Player && (controller.isDetailsOnTop || homeOnTop)) {
+            val season = seasonalAnnouncementKey(System.currentTimeMillis()).takeIf {
+                seasonal && mainOptions != null && mainOptions?.seasonalAnnouncedKey != it
+            }
+            DesktopGuide(window, details != null, season, Modifier.align(Alignment.BottomEnd).zIndex(2f))
+        }
         when {
             controller.openChat != null -> ChatRoute(controller, koin)
             controller.isDialogsOpen -> DialogsRoute(controller, koin)
@@ -280,6 +315,15 @@ fun DesktopScreen(koin: Koin) {
                 SettingsDesktopScreen(
                     preferences = desktopViewModel { koin.get<DesktopPreferencesViewModel>() },
                     saveLog = log::save,
+                    cacheSize = {
+                        val loader = SingletonImageLoader.get(context)
+                        withContext(Dispatchers.IO) {
+                            val disk = loader.diskCache?.size ?: 0L
+                            val ram = loader.memoryCache?.size ?: 0L
+                            "RAM ${ram / 1024} KiB · SSD ${disk / 1024} KiB"
+                        }
+                    },
+                    shareDiagnostics = { DesktopFileDialog.shareFile(log.shareUri()) },
                     clearCaches = {
                         val loader = SingletonImageLoader.get(context)
                         koin.get<StorageCleanup>().purgeAllCaches()

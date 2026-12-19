@@ -84,6 +84,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_structure_title
 @Composable
 fun SettingsDesktopScreen(
     preferences: DesktopPreferencesViewModel,
+    cacheSize: suspend () -> String,
+    shareDiagnostics: suspend () -> Unit,
     clearCaches: suspend () -> Unit,
     saveLog: suspend (String) -> Unit,
     state: ClientSettingsState,
@@ -234,7 +236,7 @@ fun SettingsDesktopScreen(
                     }
                 }
 
-                DesktopPreferencesCard(preferences, clearCaches, saveLog)
+                DesktopPreferencesCard(preferences, cacheSize, shareDiagnostics, clearCaches, saveLog)
                 SettingsCard(title = stringResource(DesktopRes.string.desktop_updates_title)) {
                     OutlinedButton(onClick = onUpdate, modifier = Modifier.testTag("openUpdateHistory")) {
                         Text(stringResource(DesktopRes.string.desktop_update_open_releases))

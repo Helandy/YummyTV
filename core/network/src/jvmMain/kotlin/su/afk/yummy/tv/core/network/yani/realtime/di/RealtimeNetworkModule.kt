@@ -13,6 +13,9 @@ internal interface RealtimeNetworkModule {
 
     companion object {
 
+        fun desktopSocketFactory(): YaniWebSocketFactory =
+            provideYaniWebSocketFactory(OkHttpClient.Builder().followRedirects(false).build())
+
         fun provideYaniWebSocketFactory(okHttpClient: OkHttpClient): YaniWebSocketFactory {
             val wsClient = okHttpClient.newBuilder()
                 .readTimeout(0, TimeUnit.MILLISECONDS)

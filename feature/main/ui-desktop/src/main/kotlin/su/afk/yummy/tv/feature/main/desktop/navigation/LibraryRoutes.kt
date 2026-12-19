@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.main.desktop.navigation
 
+import su.afk.yummy.tv.feature.main.desktop.model.DesktopAnimeDestination
+import su.afk.yummy.tv.feature.main.desktop.model.Section
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,6 +75,8 @@ internal fun DownloadsRoute(controller: DesktopAppController, koin: Koin, transf
         val state by presenter.state.collectAsState()
         DownloadsDesktopScreen(
             onExport = transfers::exportDownloads,
+            onDetails = { controller.openDetails(DesktopAnimeDestination(it, "")) },
+            onLater = { controller.selectSection(Section.WatchLater) },
             state = state,
             effect = presenter.effect,
             onEvent = presenter::onEvent,

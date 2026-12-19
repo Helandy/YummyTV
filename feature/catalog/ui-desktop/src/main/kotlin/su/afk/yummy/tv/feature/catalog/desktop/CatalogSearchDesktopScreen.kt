@@ -1,5 +1,12 @@
 package su.afk.yummy.tv.feature.catalog.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
+
+import su.afk.yummy.tv.core.designsystem.desktop.*
+
+import su.afk.yummy.tv.core.model.settings.TitleCardLayout
+import androidx.compose.material3.TextButton
+
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.VerticalScrollbar
@@ -123,6 +130,12 @@ fun CatalogSearchDesktopScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = {
+                        onEvent(CatalogState.Event.PullRefreshed)
+                        pagingItems.refresh()
+                    }, enabled = !isLoading, modifier = Modifier.testTag("catalogRefresh")) {
+                        Text(stringResource(DRes.string.visit_catalog))
+                    }
                     OutlinedButton(
                         onClick = { onEvent(CatalogState.Event.RandomAnimeSelected) },
                         enabled = !state.isRandomAnimeLoading,
@@ -230,7 +243,7 @@ fun CatalogSearchDesktopScreen(
     ) {
         Box(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(cardSize.dp),
+                columns = if (state.titleCardLayout == TitleCardLayout.ROW) GridCells.Fixed(1) else GridCells.Adaptive(cardSize.dp),
                 state = grid,
                 modifier = Modifier.fillMaxSize().padding(end = 12.dp),
                 contentPadding = PaddingValues(bottom = 16.dp),
@@ -254,7 +267,14 @@ fun CatalogSearchDesktopScreen(
                             },
                         )
                     }) {
-                        DesktopPosterCard(
+                        if (state.titleCardLayout == TitleCardLayout.ROW) {
+                            TextButton(onClick = {
+                                onEvent(CatalogState.Event.ItemSelected(item.id, item.title))
+                                onOpenItem(item)
+                            }, modifier = Modifier.fillMaxWidth().testTag("title_${item.id}")) {
+                                Text(listOfNotNull(item.title, item.year?.takeIf { state.showTitleYear }, item.rating).joinToString(" · "))
+                            }
+                        } else DesktopPosterCard(
                             title = item.title,
                             posterUrl = posterUrl,
                             year = if (state.showTitleYear) item.year?.toString().orEmpty() else "",
