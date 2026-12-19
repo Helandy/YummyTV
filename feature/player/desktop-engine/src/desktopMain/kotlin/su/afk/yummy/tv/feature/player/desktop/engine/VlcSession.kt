@@ -77,13 +77,14 @@ internal class VlcSession(headless: Boolean) : AutoCloseable {
         if (dismissed) return null
         val handle = checkNotNull(player)
         val state = vlc.libvlc_media_player_get_state(handle)
-        if (state == 5 || state == 6) return null
+        if (state == 5) return null // VLC stopped; this is not natural completion.
         check(state != 7)
         return PlaybackState(
             playing = state == 3,
             ready = state == 3 || state == 4,
             positionSeconds = vlc.libvlc_media_player_get_time(handle).coerceAtLeast(0) / 1000.0,
             durationSeconds = vlc.libvlc_media_player_get_length(handle).coerceAtLeast(0) / 1000.0,
+            completed = state == 6,
         )
     }
 

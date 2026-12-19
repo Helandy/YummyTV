@@ -5,6 +5,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +79,7 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
 
         assertFalse(state.isLoading)
         assertTrue(state.subscriptions.isEmpty())
+        assertFalse(state.isSignedIn)
         assertNull(state.error)
     }
 
@@ -119,6 +121,42 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
 
         assertFalse(vm.currentState.subscriptions.single().isSubscribed)
         coVerify(exactly = 0) { subscriptionHandler.reloadSubscriptions(any()) }
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `a pending change blocks later changes until server refresh completes`() {
+        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns content(option("a"), option("b"))
+        val gate = CompletableDeferred<Boolean>()
+        coEvery { subscriptionHandler.commitSubscriptionChange(ANIME_ID, any(), true) } coAnswers { gate.await() }
+        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns Result.success(listOf(option("a", true), option("b")))
+        val vm = createViewModel()
+
+        vm.setEvent(Event.SubscriptionToggled("a"))
+        assertTrue(vm.currentState.isMutationInProgress)
+        vm.setEvent(Event.SubscriptionToggled("b"))
+        vm.setEvent(Event.RetrySelected)
+        coVerify(exactly = 1) { subscriptionHandler.commitSubscriptionChange(ANIME_ID, any(), true) }
+        coVerify(exactly = 1) { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) }
+        gate.complete(true)
+        testScheduler.runCurrent()
+        assertFalse(vm.currentState.isMutationInProgress)
+        assertTrue(vm.currentState.subscriptions.first().isSubscribed)
+    }
+
+    @Test
+    fun `failed refresh is reported and retry reloads authoritative state`() {
+        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns content(option("a"))
+        coEvery { subscriptionHandler.commitSubscriptionChange(ANIME_ID, any(), true) } returns true
+        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns Result.failure(IllegalStateException("offline"))
+        val vm = createViewModel()
+        vm.setEvent(Event.SubscriptionToggled("a"))
+        assertTrue(vm.currentState.mutationFailed)
+        coVerify(exactly = 1) { subscriptionHandler.commitSubscriptionChange(ANIME_ID, any(), any()) }
+        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns content(option("a", true))
+        vm.setEvent(Event.RetrySelected)
+        assertFalse(vm.currentState.mutationFailed)
+        assertTrue(vm.currentState.subscriptions.single().isSubscribed)
     }
 
     @Test

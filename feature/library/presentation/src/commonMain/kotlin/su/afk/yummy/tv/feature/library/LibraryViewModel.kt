@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.library
 
+import kotlinx.collections.immutable.plus
+import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.CancellationException
@@ -253,10 +255,20 @@ class LibraryViewModel internal constructor(
 
     private fun removeWatchProgress(entry: HomeContinueWatchingItem) {
         val animeId = entry.animeId
+        if (animeId in currentState.pendingProgressRemovalIds) return
         analytics.eventRemoveWatchProgress(animeId, entry.animeTitle)
+        setState { copy(pendingProgressRemovalIds = pendingProgressRemovalIds + animeId, localRemovalError = null) }
         viewModelScope.launch {
-            suppressContinueWatchingLocally(animeId)
-            setEffect(LibraryState.Effect.ItemRemoved)
+            try {
+                suppressContinueWatchingLocally(animeId)
+                setEffect(LibraryState.Effect.ItemRemoved)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                setState { copy(localRemovalError = UiText.Failure(error)) }
+            } finally {
+                setState { copy(pendingProgressRemovalIds = pendingProgressRemovalIds - animeId) }
+            }
         }
     }
 
@@ -341,6 +353,7 @@ class LibraryViewModel internal constructor(
     }
 
     private fun removeEntry(event: LibraryState.Event.RemoveEntry) {
+        if (event.animeId in currentState.pendingRemovalAnimeIds) return
         val shouldRemoveRemote = signedInUserId > 0
         val selectedTab = currentState.selectedTab
         analytics.eventRemoveEntry(
@@ -355,16 +368,26 @@ class LibraryViewModel internal constructor(
                 null
             },
         )
+        setState { copy(pendingRemovalAnimeIds = pendingRemovalAnimeIds + event.animeId, localRemovalError = null) }
         viewModelScope.launch {
-            if (shouldRemoveRemote) {
-                remoteLibrarySyncHandler.removeRemoteEntry(event.animeId, event.target)
-                    .onSuccess { removeLocalEntry(event) }
-                    .onFailure { error ->
-                        analytics.eventRemoveError(event.target, error)
-                        setState { copy(remoteError = UiText.Failure(error)) }
-                    }
-            } else {
-                removeLocalEntry(event)
+            try {
+                if (shouldRemoveRemote) {
+                    remoteLibrarySyncHandler.removeRemoteEntry(event.animeId, event.target)
+                        .onSuccess { removeLocalEntry(event) }
+                        .onFailure { error ->
+                            analytics.eventRemoveError(event.target, error)
+                            setState { copy(remoteError = UiText.Failure(error)) }
+                        }
+                } else {
+                    removeLocalEntry(event)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                analytics.eventRemoveError(event.target, error)
+                setState { copy(localRemovalError = UiText.Failure(error)) }
+            } finally {
+                setState { copy(pendingRemovalAnimeIds = pendingRemovalAnimeIds - event.animeId) }
             }
         }
     }

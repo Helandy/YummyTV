@@ -1,0 +1,8 @@
+<resources>
+    <string name="desktop_home_remove_continue">Прибрати з продовження перегляду</string>
+    <string name="desktop_home_hide_recommendation">Приховати рекомендацію</string>
+    <string name="desktop_home_undo">Скасувати</string>
+    <string name="desktop_posts">Дописи</string>
+    <string name="desktop_blogger_videos">Відео блогерів</string>
+    <string name="desktop_community">Спільнота</string>
+</resources>

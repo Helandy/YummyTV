@@ -111,7 +111,7 @@
     <string name="user_profile_comments_error">Не вдалося завантажити коментарі</string>
     <string name="user_profile_tab_overview">Огляд</string>
     <string name="user_profile_tab_lists">Списки</string>
-        <string name="user_profile_tab_posts">Новини</string>
+        <string name="user_profile_tab_posts">Дописи</string>
             <string name="user_profile_load_error">Не вдалося завантажити профіль</string>
     <string name="user_profile_section_error">Не вдалося завантажити розділ</string>
     <string name="user_profile_section_empty">Тут поки порожньо</string>
@@ -316,4 +316,21 @@
     <string name="profile_passkey_created">Ключ доступу додано</string>
     <string name="profile_passkey_already_registered">Ключ доступу для цього пристрою вже додано</string>
     <string name="profile_passkey_create_failed">Не вдалося створити ключ доступу</string>
+    <string name="account_delete_notification">Видалити</string>
+    <string name="user_search_submit">Знайти</string>
+    <string name="user_profile_tab_collections">Добірки</string>
+    <string name="user_profile_tab_reviews">Відгуки</string>
+    <string name="user_profile_tab_friends">Друзі</string>
+    <string name="user_profile_days_online">Днів онлайн: %1$d</string>
+    <string name="user_profile_list_counts">Дивиться %1$d · У планах %2$d · Переглянуто %3$d</string>
+    <string name="user_profile_social_counts">Друзі %1$d · Добірки %2$d</string>
+    <string name="profile_privacy_friends">Лише друзі</string>
+    <string name="account_profile_sex_unknown">Не вказано</string>
+    <string name="profile_edit_visibility">Видимість профілю</string>
+    <string name="profile_delete_image_confirm">Видалити</string>
+    <string name="profile_edit_cancel">Скасувати</string>
+    <string name="profile_edit_choose_image_dialog">Виберіть зображення профілю</string>
+    <string name="profile_edit_image_filter">Зображення (PNG, JPEG, WebP)</string>
+    <string name="profile_passkey_origin_not_verified">Не вдалося перевірити джерело ключа доступу</string>
+    <string name="profile_passkey_unavailable">Ключі доступу недоступні на цьому пристрої</string>
 </resources>

@@ -2,6 +2,7 @@ package su.afk.yummy.tv.feature.details.mobile.navigator
 
 import su.afk.yummy.tv.core.di.appViewModel
 import androidx.navigation3.runtime.EntryProviderScope
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -55,6 +56,7 @@ class DetailsNavRegistrar() : IMobileDetailsEntry {
                     key = "mobile-details-site-link-${dest.slug}",
                     creationCallback = { factory -> factory.create(dest.slug) },
                 )
+                LaunchedEffect(viewModel) { viewModel.setEvent(su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkState.Event.ScreenShown) }
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     DetailsSiteLinkMobileScreen(state = state, effect = effect, onEvent = onEvent)
                 }

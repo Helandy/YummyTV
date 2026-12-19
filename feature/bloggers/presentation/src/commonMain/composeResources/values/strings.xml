@@ -39,4 +39,6 @@
         <string name="blogger_filters_reset">Reset</string>
     <string name="blogger_subscribers_tv">%1$s subscribers</string>
     <string name="blogger_videos_count_tv">%1$s videos</string>
+    <string name="blogger_video_like">Like</string>
+    <string name="blogger_video_dislike">Dislike</string>
 </resources>

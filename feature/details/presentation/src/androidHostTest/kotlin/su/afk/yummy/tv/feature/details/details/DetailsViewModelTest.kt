@@ -181,6 +181,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         navigateFullDetails = { nav.navigate(detailsNavigator.getFullDetailsDest(ANIME_ID)) },
         navigateEpisodes = { nav.navigate(detailsNavigator.getEpisodesDest(ANIME_ID)) },
+        navigateEpisodeDubbings = { nav.navigate(detailsNavigator.getEpisodeDubbingsDest(ANIME_ID, it)) },
         navigateTrailers = { nav.navigate(detailsNavigator.getTrailersDest(ANIME_ID)) },
         navigateSimilar = { nav.navigate(detailsNavigator.getSimilarDest(ANIME_ID)) },
         navigateViewingOrder = { nav.navigate(detailsNavigator.getViewingOrderDest(ANIME_ID)) },
@@ -197,8 +198,8 @@ class DetailsViewModelTest : BaseUnitTest() {
         navigateBloggers = { nav.navigate(bloggerVideosNavigator.anime(ANIME_ID)) },
         navigateSearch = { catalogSearchOpener.openSearch() },
         navigateImage = { nav.navigate(imageViewNavigator(imageUrl = it)) },
-        navigateGallery = { url, urls, index ->
-            nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = urls, selectedIndex = index))
+        navigateGallery = { urls, index, _ ->
+            nav.navigate(imageViewNavigator(imageUrl = urls[index], imageUrls = urls, selectedIndex = index))
         },
         loadError = UiText.Plain("load error"),
         screenDataHandler = screenDataHandler,
@@ -677,6 +678,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.AnimeSelected(9))
         vm.setEvent(Event.FullDetailsSelected)
         vm.setEvent(Event.EpisodesSelected)
+        vm.setEvent(Event.EpisodeDubbingsSelected("12"))
         vm.setEvent(Event.TrailersSelected)
         vm.setEvent(Event.SimilarSelected)
         vm.setEvent(Event.RatingScreenSelected)
@@ -686,7 +688,8 @@ class DetailsViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.SubscriptionsRouteSelected)
         vm.setEvent(Event.BackSelected)
 
-        verify(exactly = 10) { nav.navigate(navKey) }
+        verify(exactly = 11) { nav.navigate(navKey) }
+        verify(exactly = 1) { detailsNavigator.getEpisodeDubbingsDest(ANIME_ID, "12") }
         verify(exactly = 1) { nav.back() }
         verify(exactly = 1) { detailsNavigator.getDetailsDest(9) }
     }

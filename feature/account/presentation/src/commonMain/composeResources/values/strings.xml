@@ -108,7 +108,7 @@
     <string name="user_profile_comments_error">Couldn\'t load comments</string>
     <string name="user_profile_tab_overview">Overview</string>
     <string name="user_profile_tab_lists">Lists</string>
-        <string name="user_profile_tab_posts">News</string>
+        <string name="user_profile_tab_posts">Posts</string>
             <string name="user_profile_load_error">Could not load profile</string>
     <string name="user_profile_section_error">Could not load this section</string>
     <string name="user_profile_section_empty">Nothing here yet</string>
@@ -311,4 +311,21 @@
     <string name="profile_passkey_created">Passkey added</string>
     <string name="profile_passkey_already_registered">A passkey is already added on this device</string>
     <string name="profile_passkey_create_failed">Could not create passkey</string>
+    <string name="account_delete_notification">Delete</string>
+    <string name="user_search_submit">Search</string>
+    <string name="user_profile_tab_collections">Collections</string>
+    <string name="user_profile_tab_reviews">Reviews</string>
+    <string name="user_profile_tab_friends">Friends</string>
+    <string name="user_profile_days_online">Days online: %1$d</string>
+    <string name="user_profile_list_counts">Watching %1$d · Planned %2$d · Completed %3$d</string>
+    <string name="user_profile_social_counts">Friends %1$d · Collections %2$d</string>
+    <string name="profile_privacy_friends">Friends only</string>
+    <string name="account_profile_sex_unknown">Not specified</string>
+    <string name="profile_edit_visibility">Profile visibility</string>
+    <string name="profile_delete_image_confirm">Delete image</string>
+    <string name="profile_edit_cancel">Cancel</string>
+    <string name="profile_edit_choose_image_dialog">Choose profile image</string>
+    <string name="profile_edit_image_filter">Images (PNG, JPEG, WebP)</string>
+    <string name="profile_passkey_origin_not_verified">Passkey origin could not be verified</string>
+    <string name="profile_passkey_unavailable">Passkeys are not available on this device</string>
 </resources>

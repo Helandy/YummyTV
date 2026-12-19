@@ -70,6 +70,56 @@ class DesktopProgressTrackerTest {
     }
 
     @Test
+    fun naturalCompletionSavesFinalPositionImmediately() {
+        val engine = FakeEngine()
+        val saved = java.util.Collections.synchronizedList(mutableListOf<Saved>())
+        val completedSave = CountDownLatch(1)
+        val player = DesktopNavKey.Player("https://example.org/video", animeId = 1, episode = "1")
+        val tracker = DesktopProgressTracker(engine, { 5 }) { who, target, position, duration ->
+            saved += Saved(who, target, position, duration)
+            if (position == 90_000L) completedSave.countDown()
+        }
+        try {
+            tracker.open(player)
+            engine.state.value = PlaybackState(
+                positionSeconds = 90.0,
+                durationSeconds = 90.0,
+                sessionId = 1,
+                completed = true,
+            )
+            assertTrue(completedSave.await(5, TimeUnit.SECONDS))
+            assertEquals(Saved(5, player, 90_000, 90_000), saved.last())
+        } finally {
+            tracker.close()
+        }
+    }
+
+    @Test
+    fun completionCanPersistKnownPositionEvenWithoutDuration() {
+        val engine = FakeEngine()
+        val saved = java.util.Collections.synchronizedList(mutableListOf<Saved>())
+        val completedSave = CountDownLatch(1)
+        val player = DesktopNavKey.Player("https://example.org/video", animeId = 1, episode = "1")
+        val tracker = DesktopProgressTracker(engine, { 5 }) { who, target, position, duration ->
+            saved += Saved(who, target, position, duration)
+            completedSave.countDown()
+        }
+        try {
+            tracker.open(player)
+            engine.state.value = PlaybackState(
+                positionSeconds = 17.0,
+                durationSeconds = 0.0,
+                sessionId = 1,
+                completed = true,
+            )
+            assertTrue(completedSave.await(5, TimeUnit.SECONDS))
+            assertEquals(Saved(5, player, 17_000, 0), saved.single())
+        } finally {
+            tracker.close()
+        }
+    }
+
+    @Test
     fun staleEngineStateAndManualFilesDoNotCreateMisattributedProgress() {
         val engine = FakeEngine()
         val saved = mutableListOf<Saved>()

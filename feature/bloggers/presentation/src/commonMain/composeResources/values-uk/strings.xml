@@ -39,4 +39,6 @@
         <string name="blogger_filters_reset">Скинути</string>
     <string name="blogger_subscribers_tv">Підписників: %1$s</string>
     <string name="blogger_videos_count_tv">Відео: %1$s</string>
+    <string name="blogger_video_like">Подобається</string>
+    <string name="blogger_video_dislike">Не подобається</string>
 </resources>

@@ -24,4 +24,8 @@
     <string name="review_approved">Published</string>
     <string name="review_delete_confirm">Delete this review?</string>
     <string name="reviews_mobile_detail_placeholder">Select a review to read it here</string>
+    <string name="review_delete_action">Delete</string>
+    <string name="review_status_approved">Published</string>
+    <string name="review_status_waiting">Awaiting moderation</string>
+    <string name="review_status_declined">Declined</string>
 </resources>

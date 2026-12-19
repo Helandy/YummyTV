@@ -17,4 +17,7 @@
     <string name="posts_mobile_detail_placeholder">Оберіть публікацію, щоб прочитати її тут</string>
         <string name="posts_count_thousands">%1$sтис.</string>
     <string name="posts_count_millions">%1$s млн</string>
+    <string name="posts_like">Подобається</string>
+    <string name="posts_dislike">Не подобається</string>
+    <string name="posts_open_image">Відкрити зображення</string>
 </resources>

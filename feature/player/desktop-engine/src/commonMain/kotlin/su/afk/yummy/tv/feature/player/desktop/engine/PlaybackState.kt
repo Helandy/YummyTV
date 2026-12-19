@@ -7,4 +7,6 @@ data class PlaybackState(
     val error: String? = null,
     val ready: Boolean = false,
     val sessionId: Long = 0,
+    /** Natural end-of-media only; stop, error, and replacement never set this flag. */
+    val completed: Boolean = false,
 )

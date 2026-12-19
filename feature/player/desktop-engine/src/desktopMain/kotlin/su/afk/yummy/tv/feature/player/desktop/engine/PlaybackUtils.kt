@@ -16,3 +16,11 @@ internal fun headerList(headers: Map<String, String>): String =
         require(value.none { it.isISOControl() })
         "$key: " + value.replace("\\", "\\\\").replace(",", "\\,")
     }
+
+/** Natural end-of-media only; stop, error, and replacement never set this flag. */
+internal fun PlaybackState.asCompleted(): PlaybackState = copy(
+    playing = false,
+    ready = false,
+    positionSeconds = if (durationSeconds.isFinite() && durationSeconds > 0) durationSeconds else positionSeconds,
+    completed = true,
+)

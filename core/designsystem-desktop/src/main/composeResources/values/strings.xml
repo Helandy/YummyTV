@@ -1,5 +1,5 @@
 <resources>
-    <!-- Common Desktop -->
+
     <string name="desktop_brand">YummyTV</string>
     <string name="desktop_home">Главная</string>
     <string name="desktop_catalog">Каталог</string>
@@ -14,6 +14,8 @@
     <string name="desktop_open">Открыть</string>
     <string name="desktop_url">Ссылка на MP4, HLS или релиз DreamersCast</string>
     <string name="desktop_error">Не удалось загрузить данные. Проверьте подключение.</string>
+    <string name="desktop_open_link_failed">Не удалось открыть ссылку в браузере.</string>
+    <string name="desktop_error_title">Не удалось выполнить действие</string>
     <string name="desktop_retry">Повторить</string>
     <string name="desktop_empty">Ничего не найдено</string>
     <string name="desktop_back">Назад</string>
@@ -54,7 +56,7 @@
     <string name="desktop_order_latest">Недавно добавленные</string>
     <string name="desktop_order_top">Топ</string>
 
-    <!-- Account -->
+
     <string name="account_title">Профили YummyAnime</string>
     <string name="account_guest">Гостевой режим</string>
     <string name="account_login">Логин или почта</string>
@@ -75,7 +77,7 @@
     <string name="account_storage_error">Не удалось открыть хранилище. Проверьте пароль и доступ к файлу.</string>
     <string name="account_captcha">Сайт запрашивает CAPTCHA. Можно войти по действующему токену.</string>
 
-    <!-- Settings -->
+
     <string name="settings_title">Настройки</string>
     <string name="settings_theme">Оформление</string>
     <string name="settings_card_size">Ширина карточки</string>
@@ -99,7 +101,7 @@
     <string name="settings_success">Настройки сохранены</string>
     <string name="settings_invalid">Проверьте адрес HTTPS, заголовок зеркала и абсолютный путь к папке.</string>
 
-    <!-- Library -->
+
     <string name="library_watching">Смотрю</string>
     <string name="library_planned">В планах</string>
     <string name="library_completed">Просмотрено</string>
@@ -116,7 +118,7 @@
     <string name="library_favorite">В избранное</string>
     <string name="library_unfavorite">Убрать из избранного</string>
 
-    <!-- Downloads -->
+
     <string name="downloads_title">Загрузки</string>
     <string name="downloads_url">Прямая ссылка на MP4 или HLS (.m3u8)</string>
     <string name="downloads_add">Скачать</string>
@@ -138,7 +140,7 @@
     <string name="downloads_status_needs_ffmpeg">Для HLS установите ffmpeg</string>
     <string name="downloads_status_missing">Файл больше не доступен</string>
 
-    <!-- Community -->
+
     <string name="community_episodes">Серий: %1$d</string>
     <string name="community_comments">Комментарии</string>
     <string name="community_reviews">Отзывы</string>
@@ -167,10 +169,25 @@
     <string name="community_confirm_delete">Подтвердить удаление</string>
     <string name="community_delete">Удалить</string>
     <string name="community_edit">Изменить</string>
+    <string name="desktop_watch_later">Смотреть позже</string>
+    <string name="desktop_watch_later_empty">Список пока пуст</string>
+    <string name="desktop_watch_later_add">Отложить</string>
+    <string name="desktop_watch_later_added">Серия добавлена в «Смотреть позже»</string>
+    <string name="desktop_watch_later_add_error">Не удалось добавить серию</string>
     <string name="community_cancel">Отмена</string>
+    <string name="community_report">Пожаловаться</string>
+    <string name="community_report_title">Причина жалобы</string>
+    <string name="community_report_spam">Спам</string>
+    <string name="community_report_insult">Оскорбление</string>
+    <string name="community_report_spoiler">Спойлер</string>
+    <string name="community_report_flood">Флуд</string>
+    <string name="community_report_offtopic">Не по теме</string>
+    <string name="community_report_other">Другая причина</string>
+    <string name="community_load_more_replies">Показать ещё ответы</string>
+    <string name="community_retry_replies">Повторить загрузку ответов</string>
     <string name="community_save">Сохранить</string>
 
-    <!-- Schedule / Catalog / Library / Details / Account extras -->
+
     <string name="schedule_only_in_library">Только в библиотеке</string>
     <string name="schedule_refresh">Обновить</string>
     <string name="catalog_random">Случайное</string>
@@ -194,4 +211,42 @@
     <string name="account_stats_total">Всего: %1$d</string>
     <string name="account_stats_episodes">Серий: %1$d</string>
     <string name="account_stats_rating">Средняя оценка: %1$s</string>
+    <string name="desktop_image_title">Просмотр изображения</string>
+    <string name="desktop_image_previous">Назад</string>
+    <string name="desktop_image_next">Вперёд</string>
+    <string name="desktop_image_zoom_in">Увеличить</string>
+    <string name="desktop_image_zoom_out">Уменьшить</string>
+    <string name="desktop_image_reset_zoom">Сбросить масштаб</string>
+    <string name="desktop_image_error">Не удалось загрузить изображение</string>
+    <string name="desktop_image_save">Сохранить</string>
+    <string name="desktop_image_saving">Сохранение…</string>
+    <string name="desktop_image_saved">Изображение сохранено: %1$s</string>
+    <string name="desktop_image_save_error">Не удалось сохранить изображение</string>
+    <string name="catalog_clear_history">Очистить историю</string>
+    <string name="catalog_excluded_genres">Исключить жанры</string>
+    <string name="catalog_season">Сезон</string>
+    <string name="catalog_age">Возрастной рейтинг</string>
+    <string name="catalog_year_from">Год от</string>
+    <string name="catalog_year_to">Год до</string>
+    <string name="catalog_status_released">Вышел</string>
+    <string name="catalog_status_ongoing">Онгоинг</string>
+    <string name="catalog_status_announcement">Анонс</string>
+    <string name="catalog_season_winter">Зима</string>
+    <string name="catalog_season_spring">Весна</string>
+    <string name="catalog_season_summer">Лето</string>
+    <string name="catalog_season_fall">Осень</string>
+    <string name="catalog_sort_title">Название</string>
+    <string name="catalog_sort_year">Год</string>
+    <string name="catalog_sort_rating_count">Количество оценок</string>
+    <string name="desktop_update_title">Доступно обновление</string>
+    <string name="desktop_update_version">Версия: %1$s</string>
+    <string name="desktop_update_prerelease">Предварительная версия</string>
+    <string name="desktop_update_count">Обновлений с вашей версии: %1$d</string>
+    <string name="desktop_update_changelog">Список изменений</string>
+    <string name="desktop_update_no_notes">Описание выпуска отсутствует.</string>
+    <string name="desktop_update_open_releases">Открыть официальные релизы</string>
+    <string name="desktop_update_required">Это обновление помечено обязательным в исходном приложении. Установите Desktop-версию со страницы официальных релизов.</string>
+    <string name="desktop_updates_title">Обновления и релизы</string>
+    <string name="desktop_cancel">Отмена</string>
+    <string name="desktop_more">Загрузить ещё</string>
 </resources>

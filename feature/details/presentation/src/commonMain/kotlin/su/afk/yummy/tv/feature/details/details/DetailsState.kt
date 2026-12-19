@@ -149,6 +149,9 @@ class DetailsState {
         /** Пользователь открыл список эпизодов. */
         data object EpisodesSelected : Event
 
+        /** Пользователь запросил выбор озвучки для указанной серии. */
+        data class EpisodeDubbingsSelected(val episode: String) : Event
+
         /** Пользователь открыл трейлеры. */
         data object TrailersSelected : Event
 

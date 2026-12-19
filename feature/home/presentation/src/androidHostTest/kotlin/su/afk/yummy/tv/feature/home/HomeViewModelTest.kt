@@ -6,6 +6,9 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -31,6 +34,7 @@ import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.core.model.settings.SupportPromptSnapshot
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
@@ -316,6 +320,25 @@ class HomeViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `failed continue watching removal restores the entry and reports error`() = runTest {
+        val vm = createViewModel()
+        continueWatching.value = listOf(watching(videoId = 1))
+        coEvery { removeCachedContinueWatching(5) } throws IllegalStateException("disk")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem("Error", "Removal failed")
+        val effects = collectEmissions(vm.effect)
+
+        vm.setEvent(Event.ContinueWatchingRemoveRequested(watching(videoId = 1)))
+        assertTrue(vm.currentState.continueWatching.isEmpty())
+        testScheduler.advanceTimeBy(6_000)
+        testScheduler.runCurrent()
+
+        assertEquals(1, vm.currentState.continueWatching.size)
+        assertTrue(vm.currentState.pendingContinueWatchingRemovalIds.isEmpty())
+        assertEquals("Removal failed", (effects.last() as Effect.ShowToast).message)
+        verify(exactly = 1) { errorHandler.parse(any(), owner = "HomeViewModel") }
+    }
+
+    @Test
     fun `undoing continue watching removal restores the entry without removing`() {
         val vm = createViewModel()
         continueWatching.value = listOf(watching(videoId = 1))
@@ -362,6 +385,42 @@ class HomeViewModelTest : BaseUnitTest() {
         assertEquals(1, effects.size)
         assertTrue(effects.single() is Effect.ShowRecommendationUndo)
         verify(exactly = 1) { analytics.eventRecommendationHidden(1, "Title 1") }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `duplicate hide is reserved while account id is still loading`() {
+        val account = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+        every { settingsStore.yaniUserId } returns account
+        val response = CompletableDeferred<Boolean>()
+        coEvery { setAnimeRecommendationIgnored(1, true) } coAnswers { response.await() }
+        val vm = createViewModel()
+        vm.setEvent(Event.RecommendationHideRequested(1))
+        vm.setEvent(Event.RecommendationHideRequested(1))
+        assertTrue(1 in vm.currentState.pendingRecommendationIds)
+        coVerify(exactly = 0) { setAnimeRecommendationIgnored(1, true) }
+        assertTrue(account.tryEmit(USER_ID))
+        testScheduler.runCurrent()
+        coVerify(exactly = 1) { setAnimeRecommendationIgnored(1, true) }
+        response.complete(true)
+        testScheduler.runCurrent()
+        assertTrue(vm.currentState.pendingRecommendationIds.isEmpty())
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `in flight hide survives preference emissions and failure reconciles latest preference`() {
+        val response = CompletableDeferred<Boolean>()
+        coEvery { setAnimeRecommendationIgnored(1, true) } coAnswers { response.await() }
+        val vm = createViewModel()
+        vm.setEvent(Event.RecommendationHideRequested(1))
+        assertEquals(listOf(2), vm.currentState.feed?.recommendationIds())
+        hiddenIds.value = setOf(2)
+        testScheduler.runCurrent()
+        assertEquals(emptyList<Int>(), vm.currentState.feed?.recommendationIds())
+        response.complete(false)
+        testScheduler.runCurrent()
+        assertEquals(listOf(1), vm.currentState.feed?.recommendationIds())
     }
 
     @Test

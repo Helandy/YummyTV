@@ -1,0 +1,11 @@
+<resources>
+    <string name="desktop_library_remove">Remove</string>
+    <string name="desktop_library_cancel">Cancel</string>
+    <string name="desktop_library_confirm">Confirm</string>
+    <string name="desktop_library_remove_list_question">Remove “%1$s” from this list?</string>
+    <string name="desktop_library_remove_favorite_question">Remove “%1$s” from favorites?</string>
+    <string name="desktop_library_remove_continue_question">Remove “%1$s” from Continue watching? Saved progress and history are not deleted.</string>
+    <string name="desktop_library_removed">Entry removed</string>
+    <string name="desktop_library_update_error">Could not update the library</string>
+    <string name="desktop_library_removal_error">Could not finish removing the entry. Refresh the library and check its state.</string>
+</resources>

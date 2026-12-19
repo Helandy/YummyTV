@@ -1,9 +1,12 @@
 package su.afk.yummy.tv.feature.home.recommendations
 
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
@@ -29,23 +32,36 @@ class HomeRecommendationsViewModel internal constructor(
 
     override fun createInitialState() = HomeRecommendationsState.State()
 
-    init {
-        viewModelScope.launch {
-            val section = getCachedHomeFeed()?.sections
-                ?.firstOrNull { it.type == HomeFeedSectionType.RECOMMENDATIONS }
-            setState { copy(title = section?.title.orEmpty()) }
-            settingsStore.hiddenRecommendationIds
-                .onEach { hiddenIds ->
+    private var loadJob: Job? = null
+
+    init { load() }
+
+    private fun load() {
+        loadJob?.cancel()
+        setState { copy(isLoading = true, error = null) }
+        loadJob = viewModelScope.launch {
+            try {
+                val section = getCachedHomeFeed()?.sections
+                    ?.firstOrNull { it.type == HomeFeedSectionType.RECOMMENDATIONS }
+                // A repository may return after cancellation; never publish its stale result.
+                currentCoroutineContext().ensureActive()
+                setState { copy(title = section?.title.orEmpty()) }
+                settingsStore.hiddenRecommendationIds.collect { hiddenIds ->
                     val visible = section?.items.orEmpty().filterNot { it.id in hiddenIds }
-                    setState { copy(items = visible.toImmutableList(), isLoading = false) }
+                    setState { copy(items = visible.toImmutableList(), isLoading = false, error = null) }
                 }
-                .launchIn(this)
+            } catch (error: Throwable) {
+                // Preserve cancellation, but report cache, timeout and preference-flow failures.
+                currentCoroutineContext().ensureActive()
+                setState { copy(isLoading = false, error = UiText.Failure(error)) }
+            }
         }
     }
 
     override fun onEvent(event: HomeRecommendationsState.Event) {
         when (event) {
             HomeRecommendationsState.Event.BackSelected -> back()
+            HomeRecommendationsState.Event.RetrySelected -> if (!currentState.isLoading) load()
             is HomeRecommendationsState.Event.AnimeSelected -> {
                 analytics.eventAnimeSelected(event.animeId, event.animeName)
                 navigateDetails(event.animeId)

@@ -9,6 +9,8 @@ class DetailsSiteLinkState {
     data class State(val isFailed: Boolean = false) : UiState
 
     sealed interface Event : UiEvent {
+        /** Экран уже вошёл в композицию; запускать сеть из конструктора ViewModel нельзя. */
+        data object ScreenShown : Event
         data object RetrySelected : Event
 
         data object BackSelected : Event

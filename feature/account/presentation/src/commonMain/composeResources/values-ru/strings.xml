@@ -111,7 +111,7 @@
     <string name="user_profile_comments_error">Не удалось загрузить комментарии</string>
     <string name="user_profile_tab_overview">Обзор</string>
     <string name="user_profile_tab_lists">Списки</string>
-        <string name="user_profile_tab_posts">Новости</string>
+        <string name="user_profile_tab_posts">Публикации</string>
             <string name="user_profile_load_error">Не удалось загрузить профиль</string>
     <string name="user_profile_section_error">Не удалось загрузить раздел</string>
     <string name="user_profile_section_empty">Здесь пока пусто</string>
@@ -316,4 +316,21 @@
     <string name="profile_passkey_created">Ключ доступа добавлен</string>
     <string name="profile_passkey_already_registered">Ключ доступа для этого устройства уже добавлен</string>
     <string name="profile_passkey_create_failed">Не удалось создать ключ доступа</string>
+    <string name="account_delete_notification">Удалить</string>
+    <string name="user_search_submit">Найти</string>
+    <string name="user_profile_tab_collections">Подборки</string>
+    <string name="user_profile_tab_reviews">Отзывы</string>
+    <string name="user_profile_tab_friends">Друзья</string>
+    <string name="user_profile_days_online">Дней онлайн: %1$d</string>
+    <string name="user_profile_list_counts">Смотрит %1$d · В планах %2$d · Просмотрено %3$d</string>
+    <string name="user_profile_social_counts">Друзья %1$d · Подборки %2$d</string>
+    <string name="profile_privacy_friends">Только друзья</string>
+    <string name="account_profile_sex_unknown">Не указан</string>
+    <string name="profile_edit_visibility">Видимость профиля</string>
+    <string name="profile_delete_image_confirm">Удалить</string>
+    <string name="profile_edit_cancel">Отмена</string>
+    <string name="profile_edit_choose_image_dialog">Выберите изображение профиля</string>
+    <string name="profile_edit_image_filter">Изображения (PNG, JPEG, WebP)</string>
+    <string name="profile_passkey_origin_not_verified">Не удалось проверить источник ключа доступа</string>
+    <string name="profile_passkey_unavailable">Ключи доступа недоступны на этом устройстве</string>
 </resources>

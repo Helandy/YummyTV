@@ -30,6 +30,14 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
+        named("desktopMain") {
+            dependencies {
+                implementation(libs.jmdns)
+                implementation(libs.ktor.client.cio)
+                implementation(libs.ktor.client.contentNegotiation)
+                implementation(libs.ktor.serialization.kotlinxJson)
+            }
+        }
         androidMain.dependencies {
             implementation(project(":core:analytics"))
             implementation(project(":core:network"))

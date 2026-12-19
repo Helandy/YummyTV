@@ -55,6 +55,8 @@ import su.afk.yummy.tv.core.designsystem.desktop.settings_save
 import su.afk.yummy.tv.core.designsystem.desktop.settings_success
 import su.afk.yummy.tv.core.designsystem.desktop.settings_theme
 import su.afk.yummy.tv.core.designsystem.desktop.settings_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_updates_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_open_releases
 import su.afk.yummy.tv.core.designsystem.resources.Res as ThemeRes
 import su.afk.yummy.tv.core.designsystem.resources.palette_title
 import su.afk.yummy.tv.core.designsystem.theme.accentColor
@@ -63,6 +65,11 @@ import su.afk.yummy.tv.domain.settings.model.ClientOptions
 import su.afk.yummy.tv.feature.settings.ClientSettingsEffect
 import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsState
+import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
+import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_title
+import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_title
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order
+import su.afk.yummy.tv.feature.settings.resources.settings_structure_title
 import su.afk.yummy.tv.feature.settings.desktop.utils.languageLabelRes
 import su.afk.yummy.tv.feature.settings.desktop.utils.qualityLabelRes
 import su.afk.yummy.tv.feature.settings.desktop.utils.themeLabelRes
@@ -77,6 +84,10 @@ fun SettingsDesktopScreen(
     state: ClientSettingsState,
     effect: Flow<ClientSettingsEffect>,
     onEvent: (ClientSettingsEvent) -> Unit,
+    onHomeBlocks: () -> Unit = {},
+    onDetailsSections: () -> Unit = {},
+    onLibraryTabOrder: () -> Unit = {},
+    onUpdate: () -> Unit = {},
 ) {
     val draft = state.draft
     val scrollState = rememberScrollState()
@@ -203,6 +214,24 @@ fun SettingsDesktopScreen(
                         ) {
                             Text(stringResource(DesktopRes.string.settings_browse))
                         }
+                    }
+                }
+
+                SettingsCard(title = stringResource(SettingsRes.string.settings_structure_title)) {
+                    OutlinedButton(onClick = onHomeBlocks, modifier = Modifier.testTag("openHomeBlocksSettings")) {
+                        Text(stringResource(SettingsRes.string.settings_home_blocks_title))
+                    }
+                    OutlinedButton(onClick = onDetailsSections, modifier = Modifier.testTag("openDetailsSectionsSettings")) {
+                        Text(stringResource(SettingsRes.string.settings_details_sections_title))
+                    }
+                    OutlinedButton(onClick = onLibraryTabOrder, modifier = Modifier.testTag("openLibraryTabOrderSettings")) {
+                        Text(stringResource(SettingsRes.string.settings_library_tabs_order))
+                    }
+                }
+
+                SettingsCard(title = stringResource(DesktopRes.string.desktop_updates_title)) {
+                    OutlinedButton(onClick = onUpdate, modifier = Modifier.testTag("openUpdateHistory")) {
+                        Text(stringResource(DesktopRes.string.desktop_update_open_releases))
                     }
                 }
 

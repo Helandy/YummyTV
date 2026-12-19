@@ -1,0 +1,5 @@
+<resources>
+    <string name="desktop_viewing_order">Порядок просмотра</string>
+    <string name="desktop_viewing_order_empty">Порядок просмотра не найден</string>
+    <string name="desktop_viewing_order_current">Текущий тайтл</string>
+</resources>

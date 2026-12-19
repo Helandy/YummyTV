@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.pages
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -118,4 +121,38 @@ class SitePagesViewModelTest : BaseUnitTest() {
 
         verify(exactly = 1) { nav.back() }
     }
+
+    @Test
+    fun `back during a non cooperative load keeps the page list visible`() {
+        val pending = CompletableDeferred<SitePage>()
+        coEvery { repository.getPage(SitePageType.FAQ) } coAnswers {
+            withContext(NonCancellable) { pending.await() }
+        }
+        val vm = createViewModel()
+        vm.setEvent(SitePagesState.Event.PageSelected(SitePageType.FAQ))
+        testScheduler.runCurrent()
+        vm.setEvent(SitePagesState.Event.BackSelected)
+        pending.complete(SitePage("old", "old text"))
+        testScheduler.runCurrent()
+        assertEquals(SitePagesState.State(), vm.currentState)
+    }
+
+    @Test
+    fun `older request cannot overwrite a newer page`() {
+        val pending = CompletableDeferred<SitePage>()
+        coEvery { repository.getPage(SitePageType.FAQ) } coAnswers {
+            withContext(NonCancellable) { pending.await() }
+        }
+        coEvery { repository.getPage(SitePageType.RULES) } returns SitePage("new", "new text")
+        val vm = createViewModel()
+        vm.setEvent(SitePagesState.Event.PageSelected(SitePageType.FAQ))
+        testScheduler.runCurrent()
+        vm.setEvent(SitePagesState.Event.PageSelected(SitePageType.RULES))
+        testScheduler.runCurrent()
+        pending.complete(SitePage("old", "old text"))
+        testScheduler.runCurrent()
+        assertEquals(SitePageType.RULES, vm.currentState.selectedType)
+        assertEquals(SitePage("new", "new text"), vm.currentState.page)
+    }
+
 }

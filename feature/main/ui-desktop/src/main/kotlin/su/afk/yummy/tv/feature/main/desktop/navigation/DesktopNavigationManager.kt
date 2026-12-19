@@ -4,102 +4,44 @@ import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopAppController
-import su.afk.yummy.tv.feature.main.desktop.model.DesktopAnimeDestination
-import su.afk.yummy.tv.feature.main.desktop.model.Section
 
-/**
- * Реализация общего [INavigationManager] для Desktop-окна: транслирует переходы
- * из общих `commonMain` ViewModel в состояние [DesktopAppController].
- */
+/** Shared navigation calls and direct Desktop UI actions use the controller's same stacks. */
 class DesktopNavigationManager : INavigationManager {
     private var controller: DesktopAppController? = null
+    private val pending = ArrayDeque<(DesktopAppController) -> Unit>()
 
     internal fun attach(target: DesktopAppController) {
         controller = target
+        while (pending.isNotEmpty()) pending.removeFirst()(target)
+    }
+    internal fun detach(target: DesktopAppController) { if (controller === target) controller = null }
+
+    private fun dispatch(action: (DesktopAppController) -> Unit) {
+        val target = controller
+        if (target == null) pending.addLast(action) else action(target)
     }
 
-    internal fun detach(target: DesktopAppController) {
-        if (controller === target) controller = null
+    override val roots: Map<RootTab, NavKey> = RootTab.entries.associateWith { DesktopNavKey.Root(it) }
+    override val backStack: List<NavKey> get() = controller?.backStack ?: listOf(roots.getValue(RootTab.HOME))
+    override val appBackStack: List<NavKey> get() = controller?.appBackStack.orEmpty()
+    override val currentRoot: RootTab get() = controller?.currentRoot ?: RootTab.HOME
+    override fun stack(root: RootTab): List<NavKey> = controller?.stack(root) ?: listOf(roots.getValue(root))
+
+    override fun navigate(dest: NavKey) = dispatch { it.navigate(dest) }
+    override fun navigateApp(dest: NavKey) = dispatch { it.navigate(dest, overlay = true) }
+    override fun navigateDetail(dest: NavKey) = dispatch { target ->
+        val top = target.backStack.lastOrNull()
+        if (top != null && top != dest && top::class == dest::class) target.replaceDestination(dest)
+        else target.navigate(dest)
     }
-
-    override val backStack: List<NavKey> get() = emptyList()
-    override val appBackStack: List<NavKey> get() = emptyList()
-    override val currentRoot: RootTab
-        get() = when (controller?.section) {
-            Section.Home -> RootTab.HOME
-            Section.Catalog -> RootTab.CATALOG
-            Section.Library, Section.History -> RootTab.LIBRARY
-            Section.Account -> RootTab.ACCOUNT
-            else -> RootTab.HOME
-        }
-    override val roots: Map<RootTab, NavKey> get() = emptyMap()
-
-    override fun navigate(dest: NavKey) {
-        val target = controller ?: return
-        when (dest) {
-            is DesktopNavKey.Details -> target.openDetails(DesktopAnimeDestination(id = dest.animeId, title = ""))
-            is DesktopNavKey.Comments -> target.openComments(dest.animeId)
-            is DesktopNavKey.Reviews -> target.openReviews(dest.animeId)
-            is DesktopNavKey.Player -> target.playStream(dest)
-            DesktopNavKey.Schedule -> target.selectSection(Section.Schedule)
-            DesktopNavKey.Downloads -> target.selectSection(Section.Downloads)
-            DesktopNavKey.Settings -> target.selectSection(Section.Settings)
-            DesktopNavKey.NoOp -> Unit
-            else -> Unit
-        }
-    }
-
-    override fun navigateApp(dest: NavKey) = navigate(dest)
-
-    override fun navigateDetail(dest: NavKey) = navigate(dest)
-
-    override fun replace(dest: NavKey) {
-        controller?.navigateBack()
-        navigate(dest)
-    }
-
-    override fun back() {
-        controller?.navigateBack()
-    }
-
-    override fun backTwo() {
-        controller?.navigateBack()
-        controller?.navigateBack()
-    }
-
-    override fun popBackTo(dest: NavKey, inclusive: Boolean) {
-        controller?.navigateBack()
-    }
-
-    override fun popToRoot() {
-        val target = controller ?: return
-        target.selectSection(target.section)
-    }
-
-    override fun resetRoot(root: RootTab) = Unit
-
-    override fun switchRoot(root: RootTab, reselectPopToRoot: Boolean) {
-        val target = controller ?: return
-        val section = when (root) {
-            RootTab.HOME -> Section.Home
-            RootTab.CATALOG -> Section.Catalog
-            RootTab.LIBRARY -> Section.Library
-            RootTab.ACCOUNT -> Section.Account
-            else -> Section.Home
-        }
-        target.selectSection(section)
-    }
-
-    override fun restoreRoot(root: RootTab) = switchRoot(root)
-
-    override fun replaceRoot(root: RootTab, dest: NavKey) {
-        switchRoot(root)
-        navigate(dest)
-    }
-
-    override fun resetAllRoots() {
-        controller?.selectSection(Section.Home)
-    }
-
-    override fun stack(root: RootTab): List<NavKey> = emptyList()
+    override fun replace(dest: NavKey) = dispatch { it.replaceDestination(dest) }
+    override fun back() = dispatch { it.navigateBack() }
+    override fun backTwo() = dispatch { it.backTwo() }
+    override fun popBackTo(dest: NavKey, inclusive: Boolean) = dispatch { it.popBackTo(dest, inclusive) }
+    override fun popToRoot() = dispatch { it.popToRoot() }
+    override fun resetRoot(root: RootTab) = dispatch { it.resetRoot(root) }
+    override fun switchRoot(root: RootTab, reselectPopToRoot: Boolean) = dispatch { it.switchRoot(root, reselectPopToRoot) }
+    override fun restoreRoot(root: RootTab) = dispatch { it.switchRoot(root, reselectPopToRoot = false) }
+    override fun replaceRoot(root: RootTab, dest: NavKey) = dispatch { it.replaceRoot(root, dest) }
+    override fun resetAllRoots() = dispatch { it.resetAllRoots() }
 }

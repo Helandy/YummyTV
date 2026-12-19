@@ -412,4 +412,6 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_update_checking">Checking…</string>
     <string name="settings_update_current">The latest version is installed</string>
     <string name="settings_update_failed">Could not check for updates</string>
+    <string name="settings_details_sections_reset">Reset details sections</string>
+    <string name="settings_structure_title">Layout and order</string>
 </resources>

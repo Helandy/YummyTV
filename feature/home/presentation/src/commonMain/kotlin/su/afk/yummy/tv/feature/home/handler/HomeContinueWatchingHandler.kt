@@ -20,9 +20,9 @@ internal class HomeContinueWatchingHandler(
     fun observe() = observeContinueWatching()
 
     /** Ждёт окно отмены и только затем убирает запись насовсем; отмена корутины отменяет удаление. */
-    suspend fun commitRemoval(animeId: Int) {
+    suspend fun commitRemoval(animeId: Int): Result<Unit> {
         delay(UNDO_WINDOW)
-        runSuspendCatching { removeCachedContinueWatching(animeId) }
+        return runSuspendCatching { removeCachedContinueWatching(animeId) }
     }
 
     /** Цель запуска плеера для [entry]; для авторизованного заодно подтягивает удалённый прогресс. */

@@ -24,4 +24,8 @@
     <string name="review_approved">Опубликован</string>
     <string name="review_delete_confirm">Удалить эту рецензию?</string>
     <string name="reviews_mobile_detail_placeholder">Выберите рецензию, чтобы прочитать её здесь</string>
+    <string name="review_delete_action">Удалить</string>
+    <string name="review_status_approved">Опубликован</string>
+    <string name="review_status_waiting">Ожидает модерации</string>
+    <string name="review_status_declined">Отклонён</string>
 </resources>

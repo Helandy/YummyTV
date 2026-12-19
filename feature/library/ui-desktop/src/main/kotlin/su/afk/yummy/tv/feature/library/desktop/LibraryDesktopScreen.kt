@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,13 +22,19 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
@@ -48,9 +56,20 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_library
 import su.afk.yummy.tv.core.designsystem.desktop.library_empty
 import su.afk.yummy.tv.core.designsystem.desktop.library_failed
 import su.afk.yummy.tv.core.designsystem.desktop.library_refresh
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_cancel
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_confirm
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_list_question
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_favorite_question
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_continue_question
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_removed
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_update_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_removal_error
 import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
 import su.afk.yummy.tv.feature.library.LibraryState
+import su.afk.yummy.tv.feature.library.resources.Res as LibraryRes
+import su.afk.yummy.tv.feature.library.resources.library_transfer_title
 import su.afk.yummy.tv.feature.library.desktop.utils.accentColor
 import su.afk.yummy.tv.feature.library.desktop.utils.labelRes
 import su.afk.yummy.tv.feature.library.model.LibraryTab
@@ -62,15 +81,32 @@ fun LibraryDesktopScreen(
     onEvent: (LibraryState.Event) -> Unit,
     cardSize: Int,
     onOpenAnime: (animeId: Int, title: String, posterUrl: String?, year: String) -> Unit,
+    onOpenListTransfer: () -> Unit = {},
 ) {
     val gridState = rememberLazyGridState()
     val historyPaging = state.watchHistory.collectAsLazyPagingItems()
 
-    LaunchedEffect(effect) {
-        effect.collect {}
+    val removedMessage = stringResource(Res.string.desktop_library_removed)
+    var notice by remember { mutableStateOf<Pair<Long, String>?>(null) }
+    LaunchedEffect(effect, removedMessage) {
+        var serial = 0L
+        effect.collect { event ->
+            val message = when (event) {
+                LibraryState.Effect.ItemRemoved -> removedMessage
+                is LibraryState.Effect.ShowToast -> event.message
+            }
+            notice = ++serial to message
+        }
+    }
+    LaunchedEffect(notice) {
+        if (notice != null) {
+            delay(4_000)
+            notice = null
+        }
     }
 
     val selectedTab = state.selectedTab
+    var pendingRemoval by remember(selectedTab) { mutableStateOf<PendingLibraryRemoval?>(null) }
     val listItems = state.tabItems[selectedTab].orEmpty()
     val isLoading = when (selectedTab) {
         LibraryTab.HISTORY -> historyPaging.loadState.refresh is LoadState.Loading && historyPaging.itemCount == 0
@@ -84,6 +120,7 @@ fun LibraryDesktopScreen(
     }
     val hasError = when (selectedTab) {
         LibraryTab.HISTORY -> historyPaging.loadState.refresh is LoadState.Error && historyPaging.itemCount == 0
+        LibraryTab.CONTINUE_WATCHING -> false
         else -> state.remoteError != null && listItems.isEmpty()
     }
 
@@ -116,15 +153,33 @@ fun LibraryDesktopScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                if (!hasError && !isLoading) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
-                        onClick = { onEvent(LibraryState.Event.RefreshRequested) },
-                        modifier = Modifier.testTag("libraryRefresh"),
+                        onClick = onOpenListTransfer,
+                        modifier = Modifier.testTag("libraryListTransfer"),
                     ) {
-                        Icon(DesktopIcons.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(Res.string.library_refresh))
+                        Text(stringResource(LibraryRes.string.library_transfer_title))
                     }
+                    if (!hasError && !isLoading) {
+                        OutlinedButton(
+                            onClick = { onEvent(LibraryState.Event.RefreshRequested) },
+                            modifier = Modifier.testTag("libraryRefresh"),
+                        ) {
+                            Icon(DesktopIcons.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(Res.string.library_refresh))
+                        }
+                    }
+                }
+            }
+            notice?.let { Text(it.second, modifier = Modifier.testTag("libraryNotice")) }
+            if (state.localRemovalError != null) {
+                Text(stringResource(Res.string.desktop_library_removal_error), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("libraryRemovalError"))
+            }
+            if (state.remoteError != null && !hasError) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.desktop_library_update_error), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { onEvent(LibraryState.Event.RetrySelected) }) { Text(stringResource(Res.string.library_refresh)) }
                 }
             }
             Row(
@@ -214,18 +269,25 @@ fun LibraryDesktopScreen(
                     LibraryTab.CONTINUE_WATCHING -> {
                         items(state.continueWatching, key = { it.animeId }) { item ->
                             val posterUrl = item.poster?.big ?: item.poster?.medium ?: item.poster?.small
-                            DesktopPosterCard(
-                                title = item.animeTitle,
-                                posterUrl = posterUrl,
-                                year = "",
-                                rating = null,
-                                type = null,
-                                onClick = {
-                                    onEvent(LibraryState.Event.ContinueWatchingDetailsSelected(item))
-                                    onOpenAnime(item.animeId, item.animeTitle, posterUrl, "")
-                                },
-                                modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
-                            )
+                            Column {
+                                DesktopPosterCard(
+                                    title = item.animeTitle,
+                                    posterUrl = posterUrl,
+                                    year = "",
+                                    rating = null,
+                                    type = null,
+                                    onClick = {
+                                        onEvent(LibraryState.Event.ContinueWatchingDetailsSelected(item))
+                                        onOpenAnime(item.animeId, item.animeTitle, posterUrl, "")
+                                    },
+                                    modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
+                                )
+                                TextButton(
+                                    enabled = item.animeId !in state.pendingProgressRemovalIds,
+                                    onClick = { pendingRemoval = PendingLibraryRemoval.Continue(item) },
+                                    modifier = Modifier.testTag("libraryRemoveProgress_${item.animeId}"),
+                                ) { Text(stringResource(Res.string.desktop_library_remove)) }
+                            }
                         }
                     }
 
@@ -233,18 +295,25 @@ fun LibraryDesktopScreen(
                         items(listItems, key = { it.animeId }) { item ->
                             val posterUrl = item.poster?.big ?: item.poster?.medium ?: item.poster?.small
                             val yearStr = item.year?.toString().orEmpty()
-                            DesktopPosterCard(
-                                title = item.title,
-                                posterUrl = posterUrl,
-                                year = yearStr,
-                                rating = item.rating,
-                                type = item.kind,
-                                onClick = {
-                                    onEvent(LibraryState.Event.AnimeSelected(item.animeId, item.title))
-                                    onOpenAnime(item.animeId, item.title, posterUrl, yearStr)
-                                },
-                                modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
-                            )
+                            Column {
+                                DesktopPosterCard(
+                                    title = item.title,
+                                    posterUrl = posterUrl,
+                                    year = yearStr,
+                                    rating = item.rating,
+                                    type = item.kind,
+                                    onClick = {
+                                        onEvent(LibraryState.Event.AnimeSelected(item.animeId, item.title))
+                                        onOpenAnime(item.animeId, item.title, posterUrl, yearStr)
+                                    },
+                                    modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
+                                )
+                                TextButton(
+                                    enabled = item.animeId !in state.pendingRemovalAnimeIds,
+                                    onClick = { pendingRemoval = PendingLibraryRemoval.Entry(item.animeId, item.title, selectedTab) },
+                                    modifier = Modifier.testTag("libraryRemoveEntry_${item.animeId}"),
+                                ) { Text(stringResource(Res.string.desktop_library_remove)) }
+                            }
                         }
                     }
                 }
@@ -254,5 +323,35 @@ fun LibraryDesktopScreen(
                 modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
             )
         }
+    }
+
+    pendingRemoval?.let { removal ->
+        AlertDialog(
+            onDismissRequest = { pendingRemoval = null },
+            title = { Text(stringResource(Res.string.desktop_library_confirm)) },
+            text = {
+                val resource = when {
+                    removal is PendingLibraryRemoval.Continue -> Res.string.desktop_library_remove_continue_question
+                    removal.tab == LibraryTab.FAVORITES -> Res.string.desktop_library_remove_favorite_question
+                    else -> Res.string.desktop_library_remove_list_question
+                }
+                Text(stringResource(resource, removal.title))
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = removal.isStillApplicable(state),
+                    onClick = {
+                        if (removal.isStillApplicable(state)) onEvent(removal.event())
+                        pendingRemoval = null
+                    },
+                    modifier = Modifier.testTag("libraryRemovalConfirm"),
+                ) { Text(stringResource(Res.string.desktop_library_remove)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRemoval = null }, modifier = Modifier.testTag("libraryRemovalCancel")) {
+                    Text(stringResource(Res.string.desktop_library_cancel))
+                }
+            },
+        )
     }
 }

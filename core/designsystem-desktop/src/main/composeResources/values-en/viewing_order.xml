@@ -1,0 +1,5 @@
+<resources>
+    <string name="desktop_viewing_order">Viewing order</string>
+    <string name="desktop_viewing_order_empty">No viewing order found</string>
+    <string name="desktop_viewing_order_current">Current title</string>
+</resources>
