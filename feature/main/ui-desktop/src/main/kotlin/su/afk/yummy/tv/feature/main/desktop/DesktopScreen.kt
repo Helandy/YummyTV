@@ -1,5 +1,31 @@
 package su.afk.yummy.tv.feature.main.desktop
 
+import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
+import kotlinx.coroutines.launch
+import su.afk.yummy.tv.core.common.episode.episodeGroupKey
+import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
+import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
+import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import kotlinx.coroutines.Dispatchers
+import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
+import org.koin.core.qualifier.named
+import coil3.compose.LocalPlatformContext
+import coil3.SingletonImageLoader
+import su.afk.yummy.tv.feature.community.CommunityViewModel
+import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
+import su.afk.yummy.tv.feature.account.chooser.AccountChooserViewModel
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
+import su.afk.yummy.tv.feature.details.episodes.handler.DesktopEpisodeActions
+import su.afk.yummy.tv.domain.watchlater.usecase.RemoveWatchLaterEpisodeUseCase
+import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterEpisodesUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetAnimeEpisodeInfoUseCase
+import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
+import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Surface
@@ -188,6 +214,18 @@ fun DesktopScreen(koin: Koin) {
         account.yaniUserId.collect { accountOwner.set(it) }
     }
     val options by window.options.collectAsState()
+    val preferences = remember(koin) { koin.get<SettingsStore>() }
+    val seasonal by preferences.seasonalDecorationsEnabled.collectAsState(false)
+    val recording by preferences.appLogRecordingEnabled.collectAsState(false)
+    val log = remember { DesktopSectionLog() }
+    val pushes = remember(koin) { koin.get<EpisodePushSettingsStore>() }
+    val owner by account.yaniUserId.collectAsState(-1)
+    val alerts = remember(owner) { SnackbarHostState() }
+    LaunchedEffect(owner) {
+        if (owner >= 0) koin.get<DesktopEpisodeNoticeHandler>().notices(owner).collect {
+            alerts.showSnackbar(it)
+        }
+    }
     val progress = remember(koin, engine, accountOwner) {
         val store = koin.get<WatchProgressStorage>()
         DesktopProgressTracker(
@@ -248,6 +286,9 @@ fun DesktopScreen(koin: Koin) {
     val homeGrid = rememberLazyGridState()
     val searchGrid = rememberLazyGridState()
 
+    LaunchedEffect(controller.section, recording) {
+        if (recording) log.record(controller.section.name) else log.clear()
+    }
     DesktopScaffold(
         appTheme = options.palette,
         backgroundStyle = options.backgroundStyle(),
@@ -275,6 +316,7 @@ fun DesktopScreen(koin: Koin) {
         navigation = { wide ->
             val expanded = wide && controller.sidebarExpandedPref
             Sidebar(
+                seasonal = seasonal,
                 section = controller.section,
                 expanded = expanded,
                 theme = options.theme,
@@ -284,6 +326,7 @@ fun DesktopScreen(koin: Koin) {
             )
         },
     ) { wide ->
+        SnackbarHost(alerts, Modifier.align(Alignment.BottomCenter).zIndex(1f))
         val details = controller.currentDetails
         when {
             controller.openChat != null -> {
@@ -307,6 +350,9 @@ fun DesktopScreen(koin: Koin) {
             }
             controller.openUpdate != null -> UpdateDesktopScreen(
                 destination = checkNotNull(controller.openUpdate),
+                version = koin.get(named("appVersionName")),
+                history = remember(koin) { koin.get<GetAppReleaseHistoryUseCase>() },
+                beta = preferences.betaUpdatesEnabled.collectAsState(false).value,
                 onBack = controller::navigateBack,
             )
             controller.openError != null -> {
@@ -591,7 +637,31 @@ fun DesktopScreen(koin: Koin) {
                     koin.get<DetailsViewModel.Factory>().create(details.id, false)
                 }
                 val state by presenter.state.collectAsState()
+                val later by remember(details.id) {
+                    koin.get<ObserveWatchLaterEpisodesUseCase>()(details.id)
+                }.collectAsState(initial = emptySet())
+                val info by produceState<Map<String, AnimeEpisodeInfo>>(emptyMap(), details.id) {
+                    value = runSuspendCatching { koin.get<GetAnimeEpisodeInfoUseCase>()(details.id) }.getOrDefault(emptyMap())
+                }
+                val preset by remember(details.id) { preferences.videoDownloadPreset(details.id) }.collectAsState(null)
+                val queue by window.downloadTasks.collectAsState()
+                val actionScope = rememberCoroutineScope()
                 DetailsDesktopScreen(
+                    selectedSource = preset,
+                    onClearSource = { actionScope.launch { preferences.setVideoDownloadPreset(details.id, null) } },
+                    completedEpisodes = queue.filter { it.animeId == details.id && it.status == DownloadStatus.Done }
+                        .map { it.episode.episodeGroupKey() to it.dubbing }.toSet(),
+                    onOpenDownloads = { controller.selectSection(Section.Downloads) },
+                    episodeInfo = info,
+                    watchLater = later,
+                    onRemoveLater = { koin.get<RemoveWatchLaterEpisodeUseCase>()(details.id, it) },
+                    onToggleWatched = { video, group, progress ->
+                        koin.get<DesktopEpisodeActions>().toggle(
+                            details.id, video, group, progress,
+                            EpisodeMeta(state.details?.title ?: details.title, state.details?.poster?.big ?: details.posterUrl.orEmpty()),
+                            state.isSignedIn,
+                        )
+                    },
                     state = state,
                     effect = presenter.effect,
                     onEvent = presenter::setEvent,
@@ -617,8 +687,10 @@ fun DesktopScreen(koin: Koin) {
                             posterUrl = actual?.poster?.big ?: actual?.poster?.medium ?: actual?.poster?.small ?: details.posterUrl,
                         )
                     },
-                    onDownloadVideo = { video ->
+                    onDownloadVideo = { video, maxHeight ->
+                        window.rememberSource(details.id, video.dubbing, video.player)
                         window.enqueueEpisode(
+                            maxHeight = maxHeight,
                             animeId = details.id,
                             dubbing = video.dubbing,
                             title = state.details?.title ?: details.title,
@@ -630,11 +702,11 @@ fun DesktopScreen(koin: Koin) {
                 )
             }
 
-            controller.isCommunityRoot -> CommunityDesktopScreen(
-                onOpenReviews = { controller.openReviews() },
-                onOpenPosts = { controller.navigate(DesktopNavKey.Posts) },
-                onOpenBloggers = { controller.navigate(DesktopNavKey.BloggerVideos()) },
-            )
+            controller.isCommunityRoot -> key(koin) {
+                val presenter = desktopViewModel { koin.get<CommunityViewModel>() }
+                val state by presenter.state.collectAsState()
+                CommunityDesktopScreen(state, presenter::setEvent)
+            }
 
             controller.section == Section.WatchLater -> key(koin) {
                 val presenter = desktopViewModel { koin.get<WatchLaterViewModel>() }
@@ -646,11 +718,24 @@ fun DesktopScreen(koin: Koin) {
                 LaunchedEffect(Unit) {
                     accountVm.setEvent(AccountState.Event.ScreenShown)
                 }
-                val state by accountVm.state.collectAsState()
+                val picker = desktopViewModel { koin.get<AccountChooserViewModel>() }
+                val chooser by picker.state.collectAsState()
+                LaunchedEffect(picker) { picker.setEvent(AccountChooserState.Event.Start(false)) }
+                val adding = chooser.phase == AccountChooserState.State.Phase.SIGN_IN
+                val current = if (adding) desktopViewModel { koin.get<AccountViewModel>() } else accountVm
+                val state by current.state.collectAsState()
+                DisposableEffect(current) {
+                    onDispose { current.setEvent(AccountState.Event.StopLocalAuthServerSelected) }
+                }
+                LaunchedEffect(current, state.signInCompleted) {
+                    if (adding && state.signInCompleted) picker.setEvent(AccountChooserState.Event.SignInCompleted)
+                }
                 AccountDesktopScreen(
-                    state = state,
-                    effect = accountVm.effect,
-                    onEvent = accountVm::setEvent,
+                    chooser = chooser,
+                    onChooser = picker::setEvent,
+                    state = if (adding) state.copy(isSignedIn = false, profileSummary = null, stats = null) else state,
+                    effect = current.effect,
+                    onEvent = current::setEvent,
                     onSubscriptions = { controller.navigate(MySubscriptionsDestination) },
                     onGlossary = { controller.navigate(GlossaryDestination) },
                     onUserSearch = { controller.navigate(UserSearchDestination) },
@@ -691,7 +776,17 @@ fun DesktopScreen(koin: Koin) {
                 val presenter = desktopViewModel { koin.get<ClientSettingsViewModel>() }
                 LaunchedEffect(options) { presenter.sync(options) }
                 val state by presenter.state.collectAsState()
+                val context = LocalPlatformContext.current
                 SettingsDesktopScreen(
+                    preferences = preferences,
+                    pushes = pushes,
+                    saveLog = log::save,
+                    clearCaches = {
+                        val loader = SingletonImageLoader.get(context)
+                        koin.get<StorageCleanup>().purgeAllCaches()
+                        loader.memoryCache?.clear()
+                        withContext(Dispatchers.IO) { loader.diskCache?.clear() }
+                    },
                     state = state,
                     effect = presenter.effect,
                     onEvent = presenter::onEvent,
@@ -709,6 +804,7 @@ fun DesktopScreen(koin: Koin) {
                 }
                 val state by presenter.state.collectAsState()
                 DownloadsDesktopScreen(
+                    onExport = window::exportDownloads,
                     state = state,
                     effect = presenter.effect,
                     onEvent = presenter::onEvent,

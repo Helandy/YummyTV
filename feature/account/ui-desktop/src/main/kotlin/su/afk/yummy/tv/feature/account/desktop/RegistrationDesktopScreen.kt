@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.captcha_phone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -98,7 +99,7 @@ fun RegistrationDesktopScreen(
                 } else if (state.error != null) {
                     Text(stringResource(Res.string.account_error_registration_failed), color = MaterialTheme.colorScheme.error)
                 }
-                if (state.isCaptchaRequired) Text(stringResource(Res.string.account_captcha_hint_tv), color = MaterialTheme.colorScheme.error)
+                if (state.isCaptchaRequired) Text(stringResource(DesktopRes.string.captcha_phone), color = MaterialTheme.colorScheme.error)
                 val termsLink = stringResource(Res.string.account_registration_terms_link_text)
                 val termsNotice = stringResource(Res.string.account_registration_terms_notice, termsLink)
                 val termsLinkStart = termsNotice.indexOf(termsLink)

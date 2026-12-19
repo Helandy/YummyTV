@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.settings.desktop
 
+import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
+import su.afk.yummy.tv.feature.settings.desktop.view.DesktopPreferencesCard
+import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +84,10 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsDesktopScreen(
+    preferences: SettingsStore,
+    pushes: EpisodePushSettingsStore,
+    clearCaches: suspend () -> Unit,
+    saveLog: suspend (String) -> Unit,
     state: ClientSettingsState,
     effect: Flow<ClientSettingsEffect>,
     onEvent: (ClientSettingsEvent) -> Unit,
@@ -229,6 +236,7 @@ fun SettingsDesktopScreen(
                     }
                 }
 
+                DesktopPreferencesCard(preferences, pushes, clearCaches, saveLog)
                 SettingsCard(title = stringResource(DesktopRes.string.desktop_updates_title)) {
                     OutlinedButton(onClick = onUpdate, modifier = Modifier.testTag("openUpdateHistory")) {
                         Text(stringResource(DesktopRes.string.desktop_update_open_releases))

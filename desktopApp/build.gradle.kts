@@ -11,6 +11,10 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":feature:update:data"))
+    implementation(project(":feature:update:domain"))
+
+    implementation(project(":feature:community:presentation"))
     implementation(project(":core:common"))
     implementation(project(":core:model"))
     implementation(project(":core:navigation"))
@@ -83,7 +87,11 @@ dependencies {
     implementation(libs.koinCore)
     implementation(libs.datastore.preferences.core)
     implementation(libs.kotlinx.coroutines.swing)
+    testImplementation(project(":feature:reviews:api"))
+    testImplementation(project(":feature:posts:api"))
+    testImplementation(project(":feature:bloggers:api"))
     testImplementation(project(":feature:details:api"))
+
     testImplementation(project(":feature:faq:api"))
     testImplementation(project(":feature:pages:api"))
     testImplementation(project(":feature:glossary:api"))

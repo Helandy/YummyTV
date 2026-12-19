@@ -201,9 +201,9 @@ private fun StructureRow(
             Text(title)
             status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        Switch(checked = enabled, onCheckedChange = onEnabled)
-        OutlinedButton(onClick = { onMove(-1) }, enabled = index > 0) { Text("↑") }
-        OutlinedButton(onClick = { onMove(1) }, enabled = index < lastIndex) { Text("↓") }
+        Switch(checked = enabled, onCheckedChange = onEnabled, modifier = Modifier.testTag("${tag}_enabled"))
+        OutlinedButton(onClick = { onMove(-1) }, modifier = Modifier.testTag("${tag}_up"), enabled = index > 0) { Text("↑") }
+        OutlinedButton(onClick = { onMove(1) }, modifier = Modifier.testTag("${tag}_down"), enabled = index < lastIndex) { Text("↓") }
     }
 }
 

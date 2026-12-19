@@ -1,6 +1,6 @@
 package su.afk.yummy.tv.data.account.utils
 
-import android.util.Base64
+import kotlin.io.encoding.Base64
 import su.afk.yummy.tv.domain.account.model.LocalAuthCode
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -60,12 +60,21 @@ object LocalAuthCrypto {
     private fun deriveKey(pin: String, salt: ByteArray): SecretKeySpec {
         val spec = PBEKeySpec(pin.toCharArray(), salt, ITERATIONS, KEY_LENGTH)
         val factory = SecretKeyFactory.getInstance(KDF_ALGORITHM)
-        return SecretKeySpec(factory.generateSecret(spec).encoded, "AES")
+        val bytes = try {
+            factory.generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
+        }
+        return try {
+            SecretKeySpec(bytes, "AES")
+        } finally {
+            bytes.fill(0)
+        }
     }
 
-    private fun ByteArray.toBase64(): String = Base64.encodeToString(this, Base64.NO_WRAP)
+    private fun ByteArray.toBase64(): String = Base64.encode(this)
 
-    private fun String.fromBase64(): ByteArray = Base64.decode(this, Base64.NO_WRAP)
+    private fun String.fromBase64(): ByteArray = Base64.decode(this)
 
     data class EncryptedPayload(val data: String, val iv: String, val salt: String)
 }

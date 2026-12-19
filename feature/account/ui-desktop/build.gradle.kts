@@ -6,6 +6,7 @@ plugins {
 kotlin { jvmToolchain(21) }
 
 dependencies {
+    implementation(libs.zxing.core)
     implementation(project(":feature:account:presentation"))
     implementation(project(":feature:account:domain"))
     implementation(project(":core:designsystem-desktop"))

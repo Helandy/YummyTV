@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.data.account.localauth
 
+import su.afk.yummy.tv.data.account.utils.LocalAuthCrypto
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
@@ -16,7 +17,7 @@ class DesktopLocalAuthCryptoTest {
     fun payloadUsesAndroidCompatiblePbkdf2AesGcmParameters() {
         val pin = "1234ACDE5678"
         val token = "refresh-token-that-must-never-be-logged"
-        val payload = DesktopLocalAuthCrypto.encrypt(token, pin)
+        val payload = LocalAuthCrypto.encrypt(token, pin)
         val decoder = Base64.getDecoder()
         val salt = decoder.decode(payload.salt)
         val keySpec = PBEKeySpec(pin.toCharArray(), salt, 200_000, 256)

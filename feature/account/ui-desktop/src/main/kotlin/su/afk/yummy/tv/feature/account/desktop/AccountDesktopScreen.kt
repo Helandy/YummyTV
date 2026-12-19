@@ -1,5 +1,12 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.feature.account.desktop.view.AccountSwitcher
+import su.afk.yummy.tv.feature.account.resources.*
+import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
+import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
+import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.core.designsystem.desktop.captcha_phone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +70,8 @@ fun AccountDesktopScreen(
     onSubscriptions: () -> Unit,
     onGlossary: () -> Unit,
     onUserSearch: () -> Unit,
+    chooser: AccountChooserState.State,
+    onChooser: (AccountChooserState.Event) -> Unit,
     onLocalAuth: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
@@ -89,6 +98,24 @@ fun AccountDesktopScreen(
                     .padding(end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                AccountSwitcher(chooser, onChooser)
+                if (!state.isSignedIn) {
+                    val pairing = state.localAuthServerState
+                    TextButton(onClick = { onEvent(AccountState.Event.StartLocalAuthServerSelected) }, modifier = Modifier.testTag("pairFromPhone")) {
+                        Text(stringResource(AccountRes.string.account_local_auth_login_from_mobile))
+                    }
+                    if (pairing != LocalAuthServerState.Idle) {
+                        Text(when (pairing) {
+                            is LocalAuthServerState.Pairing -> pairing.pin.chunked(4).joinToString(" ")
+                            LocalAuthServerState.Success -> stringResource(AccountRes.string.account_local_auth_success)
+                            is LocalAuthServerState.Error -> stringResource(Res.string.account_error)
+                            else -> stringResource(AccountRes.string.account_local_auth_transferring)
+                        })
+                        TextButton(onClick = { onEvent(AccountState.Event.StopLocalAuthServerSelected) }, modifier = Modifier.testTag("stopPairing")) {
+                            Text(stringResource(AccountRes.string.account_remove_viewer_cancel))
+                        }
+                    }
+                }
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -136,7 +163,7 @@ fun AccountDesktopScreen(
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 if (state.isCaptchaRequired) {
-                    Text(stringResource(Res.string.account_captcha), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(DesktopRes.string.captcha_phone), color = MaterialTheme.colorScheme.error)
                 }
                 state.errorMessage?.takeIf { it.isNotBlank() }?.let { msg ->
                     Text(msg, color = MaterialTheme.colorScheme.error)
@@ -196,6 +223,9 @@ fun AccountDesktopScreen(
                     }
                 }
                 if (state.isSignedIn) {
+                    TextButton(onClick = { onEvent(AccountState.Event.NotificationsSelected) }, modifier = Modifier.testTag("accountNotifications")) {
+                        Text(stringResource(AccountRes.string.account_tab_notifications))
+                    }
                     OutlinedButton(onClick = { onEvent(AccountState.Event.ProfileEditSelected) }, modifier = Modifier.testTag("accountProfileEdit")) {
                         Text(stringResource(AccountRes.string.account_edit_profile))
                     }

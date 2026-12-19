@@ -59,8 +59,8 @@ internal class DownloadDirectories(
         managers.values.firstOrNull { manager -> manager.tasks.value.any { it.id == id } }
 
     @Synchronized
-    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String) {
-        if (!closed) register(selectedDirectory()).enqueue(title, url, animeId, episode, dubbing)
+    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?) {
+        if (!closed) register(selectedDirectory()).enqueue(title, url, animeId, episode, dubbing, maxHeight)
         publish()
     }
 

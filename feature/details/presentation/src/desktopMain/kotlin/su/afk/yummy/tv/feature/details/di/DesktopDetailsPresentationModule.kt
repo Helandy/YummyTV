@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.details.di
 
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchedHandler
+import su.afk.yummy.tv.feature.details.episodes.handler.DesktopEpisodeActions
+import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import org.koin.dsl.module
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
@@ -35,6 +38,20 @@ import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
 val desktopDetailsPresentationModule = module {
+    factory {
+        val marks = get<EpisodeMarkRepository>()
+        DesktopEpisodeActions(
+            EpisodeWatchedHandler(
+                markEpisodeWatchedLocally = { id, episode, video, duration, meta ->
+                    marks.mark(id, episode, video, duration, meta.animeTitle, meta.posterUrl)
+                },
+                clearEpisodeWatchProgress = marks::clear,
+                saveVideoWatchProgress = get(),
+                removeWatchedVideos = get(),
+                pendingMutationQueue = get(),
+            ),
+        )
+    }
     factory {
         EpisodeDubbingsViewModel.Factory { animeId, episode ->
             val nav = get<INavigationManager>()

@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.desktop.di
 
+import su.afk.yummy.tv.data.update.di.desktopUpdateModule
+import su.afk.yummy.tv.feature.community.di.featureCommunityPresentationModule
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -374,6 +376,8 @@ fun desktopMainArchitectureModules(
     featureReviewsCommonPresentationModule,
     desktopReviewDetailsPresentationModule,
     desktopPostsPresentationModule,
+    featureCommunityPresentationModule,
+    desktopUpdateModule,
     desktopBloggersPresentationModule,
     desktopNavigationModule(),
 )

@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.main.desktop.navigation
 
+import org.koin.dsl.onClose
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import io.ktor.client.HttpClient

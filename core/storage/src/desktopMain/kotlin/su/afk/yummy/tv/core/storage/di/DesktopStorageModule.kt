@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.core.storage.di
 
+import su.afk.yummy.tv.core.storage.maintenance.di.MaintenanceStorageModule
+import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,7 @@ fun desktopStorageModule(
     includeDefaultMutationScheduler: Boolean = true,
 ): Module = module {
     single { DesktopStorageModule.createAppDatabase(dbFile) }
+    single<StorageCleanup> { MaintenanceStorageModule.provideStorageCleanupStore(get()) }
     single { ScheduleStorageModule.provideAnimeScheduleStore(get()) }
     single<AnimeScheduleStorage> { ScheduleStorageModule.provideAnimeScheduleStorage(get()) }
     single { LibraryStorageModule.provideLibraryStore(get(), get()) }

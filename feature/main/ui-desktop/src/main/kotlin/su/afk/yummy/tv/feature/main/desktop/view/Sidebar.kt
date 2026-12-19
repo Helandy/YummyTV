@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.main.desktop.view
 
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +44,7 @@ import su.afk.yummy.tv.feature.main.desktop.utils.toThemeStringRes
 
 @Composable
 internal fun Sidebar(
+    seasonal: Boolean,
     section: Section,
     expanded: Boolean,
     theme: String,
@@ -83,7 +86,11 @@ internal fun Sidebar(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "Y",
+                                text = when (if (seasonal) seasonalThemeAt(System.currentTimeMillis()) else SeasonalTheme.NONE) {
+                                    SeasonalTheme.HALLOWEEN -> "🎃"
+                                    SeasonalTheme.NEW_YEAR -> "❄"
+                                    SeasonalTheme.NONE -> "Y"
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,

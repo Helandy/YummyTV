@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.feature.account.resources.account_notification_type_message
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,6 +61,9 @@ fun FriendsDesktopScreen(
                         Text(stringResource(DesktopRes.string.desktop_back))
                     }
                     Text(stringResource(Res.string.user_profile_tab_friends), style = MaterialTheme.typography.headlineSmall)
+                }
+                if (state.isOwnList) TextButton(onClick = { onEvent(FriendsState.Event.MessagesSelected) }, modifier = Modifier.testTag("friendsMessages")) {
+                    Text(stringResource(Res.string.account_notification_type_message))
                 }
                 TextButton(onClick = { onEvent(FriendsState.Event.UserSearchSelected) }, modifier = Modifier.testTag("friendsSearch")) {
 Text(stringResource(Res.string.account_user_search))

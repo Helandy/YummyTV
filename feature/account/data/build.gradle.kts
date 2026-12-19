@@ -30,9 +30,14 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
+        androidMain { kotlin.srcDir("src/jvmMain/kotlin") }
         named("desktopMain") {
+            kotlin.srcDir("src/jvmMain/kotlin")
             dependencies {
                 implementation(libs.jmdns)
+                implementation(libs.ktor.server.core)
+                implementation(libs.ktor.server.cio)
+                implementation(libs.ktor.server.contentNegotiation)
                 implementation(libs.ktor.client.cio)
                 implementation(libs.ktor.client.contentNegotiation)
                 implementation(libs.ktor.serialization.kotlinxJson)

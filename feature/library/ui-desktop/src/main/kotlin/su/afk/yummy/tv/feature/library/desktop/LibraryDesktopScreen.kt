@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.library.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.*
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -134,7 +135,13 @@ fun LibraryDesktopScreen(
         },
         retryTag = "libraryRefresh",
         emptyContent = {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                if (!state.isSignedIn) TextButton(onClick = { onEvent(LibraryState.Event.SignInSelected) }, modifier = Modifier.testTag("libraryLogin")) {
+                    Text(stringResource(Res.string.library_login))
+                }
+                TextButton(onClick = { onEvent(LibraryState.Event.OpenCatalogSelected) }, modifier = Modifier.testTag("libraryCatalog")) {
+                    Text(stringResource(Res.string.desktop_catalog))
+                }
                 Text(
                     text = stringResource(Res.string.library_empty),
                     style = MaterialTheme.typography.bodyLarge,
@@ -251,6 +258,7 @@ fun LibraryDesktopScreen(
                         ) { index ->
                             val item = historyPaging[index] ?: return@items
                             val posterUrl = item.posterUrl ?: item.screenshotUrl
+                            Column {
                             DesktopPosterCard(
                                 title = item.title,
                                 posterUrl = posterUrl,
@@ -263,6 +271,10 @@ fun LibraryDesktopScreen(
                                 },
                                 modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
                             )
+                            TextButton(onClick = { onEvent(LibraryState.Event.HistorySelected(item)) }, modifier = Modifier.testTag("resumeHistory_$index")) {
+                                Text(stringResource(Res.string.desktop_continue_watching))
+                            }
+                            }
                         }
                     }
 
@@ -282,6 +294,9 @@ fun LibraryDesktopScreen(
                                     },
                                     modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
                                 )
+                                TextButton(onClick = { onEvent(LibraryState.Event.ContinueWatchingSelected(item)) }, modifier = Modifier.testTag("resumeLibrary_${item.animeId}")) {
+                                    Text(stringResource(Res.string.desktop_continue_watching))
+                                }
                                 TextButton(
                                     enabled = item.animeId !in state.pendingProgressRemovalIds,
                                     onClick = { pendingRemoval = PendingLibraryRemoval.Continue(item) },
@@ -299,7 +314,7 @@ fun LibraryDesktopScreen(
                                 DesktopPosterCard(
                                     title = item.title,
                                     posterUrl = posterUrl,
-                                    year = yearStr,
+                                    year = if (state.showTitleYear) yearStr else "",
                                     rating = item.rating,
                                     type = item.kind,
                                     onClick = {

@@ -1,5 +1,11 @@
 package su.afk.yummy.tv.data.account.localauth
 
+import su.afk.yummy.tv.data.account.utils.LocalAuthCrypto
+import kotlinx.serialization.json.Json
+import su.afk.yummy.tv.data.account.repository.PairingEndpoint
+import su.afk.yummy.tv.data.account.repository.NsdLocalAuthRepository
+import su.afk.yummy.tv.domain.account.repository.AccountRepository
+import javax.jmdns.ServiceInfo
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
@@ -39,15 +45,47 @@ import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.domain.account.model.SessionTransferException
 import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
 
-/** Desktop phone-side client: resolves YummyTV DNS-SD services and sends an encrypted session. */
+/** Advertise a receiving session or discover a nearby device for an explicit transfer. */
 class DesktopLocalAuthRepository(
     private val httpClient: HttpClient,
+    accountRepository: AccountRepository,
 ) : LocalAuthRepository {
 
-    override fun startServer(): Flow<LocalAuthServerState> =
-        flowOf(LocalAuthServerState.Error(LocalAuthError.SERVICE_UNAVAILABLE))
+    private val server = LocalAuthServer(Json { ignoreUnknownKeys = true }, accountRepository)
+    private val pairing = NsdLocalAuthRepository(
+        start = { emit ->
+            val session = PairingSession()
+            val handle = server.start(session, emit)
+            PairingEndpoint(handle.port, handle::stop) { name ->
+                session.serviceName = name
+                LocalAuthServerState.Pairing(session.pin, handle.port, name, session.attemptsLeft)
+            }
+        },
+        advertise = { port, ready, failed ->
+            val services = localIpv4Addresses().mapNotNull { address ->
+                runCatching {
+                    val dns = JmDNS.create(address)
+                    try {
+                        val info = ServiceInfo.create(SERVICE_TYPE, "YummyTV-Desktop", port, "YummyTV")
+                        dns.registerService(info)
+                        dns to info
+                    } catch (error: Exception) {
+                        dns.close()
+                        throw error
+                    }
+                }.getOrNull()
+            }
+            if (services.isEmpty()) failed() else ready(services.first().second.name)
+            val close: () -> Unit = { services.forEach { (dns, _) -> runCatching { dns.close() } } }
+            close
+        },
+        discover = ::discoverDevices,
+        transfer = ::transferSession,
+    )
 
-    override suspend fun stopServer() = Unit
+    override fun startServer(): Flow<LocalAuthServerState> = pairing.startServer()
+
+    override suspend fun stopServer() = pairing.stopServer()
 
     override fun discoverDevices(): Flow<List<DiscoveredDevice>> = callbackFlow {
         val addresses = localIpv4Addresses()
@@ -117,7 +155,7 @@ class DesktopLocalAuthRepository(
             ) {
                 throw SessionTransferException("Invalid local TV address")
             }
-            val encrypted = DesktopLocalAuthCrypto.encrypt(refreshToken, pin)
+            val encrypted = LocalAuthCrypto.encrypt(refreshToken, pin)
             val urlHost = target.hostAddress
             val response = httpClient.post("http://$urlHost:${device.port}/transfer") {
                 contentType(ContentType.Application.Json)
@@ -150,38 +188,4 @@ class DesktopLocalAuthRepository(
     private companion object {
         const val SERVICE_TYPE = "_yummytv_auth._tcp.local."
     }
-}
-
-/** Wire-compatible with Android LocalAuthCrypto; never logs or persists the pairing code/token. */
-internal object DesktopLocalAuthCrypto {
-    private const val CIPHER = "AES/GCM/NoPadding"
-    private const val KDF = "PBKDF2WithHmacSHA256"
-    private const val TAG_BITS = 128
-    private const val KEY_BITS = 256
-    private const val SALT_BYTES = 16
-    private const val ITERATIONS = 200_000
-    private val random = SecureRandom()
-
-    fun encrypt(data: String, pin: String): Payload {
-        val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
-        val keySpec = PBEKeySpec(pin.toCharArray(), salt, ITERATIONS, KEY_BITS)
-        val keyBytes = try {
-            SecretKeyFactory.getInstance(KDF).generateSecret(keySpec).encoded
-        } finally {
-            keySpec.clearPassword()
-        }
-        val key = SecretKeySpec(keyBytes, "AES")
-        keyBytes.fill(0)
-        val cipher = Cipher.getInstance(CIPHER)
-        cipher.init(Cipher.ENCRYPT_MODE, key)
-        val encrypted = cipher.doFinal(data.toByteArray(Charsets.UTF_8))
-        val encoder = Base64.getEncoder()
-        return Payload(
-            data = encoder.encodeToString(encrypted),
-            iv = encoder.encodeToString(cipher.iv),
-            salt = encoder.encodeToString(salt),
-        )
-    }
-
-    data class Payload(val data: String, val iv: String, val salt: String)
 }

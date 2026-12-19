@@ -4,6 +4,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EpisodeJumpTest {
+    @Test fun followsMovedSection() {
+        assertEquals(9, episodeJumpListIndex(listOf("01", "02"), "2", 7))
+        assertEquals(7, episodeJumpListIndex(emptyList(), null, 7))
+    }
+
     @Test fun findsNormalizedEpisodesAfterHeaders() {
         assertEquals(4, episodeJumpListIndex(listOf("10", "01", "2"), "1"))
         assertEquals(3, episodeJumpListIndex(listOf(" OVA 1 "), "ova 1"))

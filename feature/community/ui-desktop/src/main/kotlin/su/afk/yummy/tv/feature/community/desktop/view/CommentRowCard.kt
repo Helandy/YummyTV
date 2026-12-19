@@ -57,6 +57,11 @@ internal fun CommentRowCard(
             ) {
                 Text(comment.author.name, style = MaterialTheme.typography.titleMedium)
             }
+            if (!isDeleted) comment.item?.let { anime ->
+                TextButton(onClick = { onEvent(CommentsState.Event.AnimeSelected(anime.animeId)) }, modifier = Modifier.testTag("commentAnime_${comment.id}")) {
+                    Text(anime.title)
+                }
+            }
             Text(if (isDeleted) stringResource(Res.string.community_deleted) else comment.text)
 
             Row(

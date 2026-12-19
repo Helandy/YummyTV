@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.desktop.di
 
+import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
+import su.afk.yummy.tv.feature.details.episodes.handler.DesktopEpisodeActions
+import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
+import su.afk.yummy.tv.feature.account.chooser.AccountChooserViewModel
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toPath
 import org.koin.dsl.koinApplication
@@ -46,7 +50,7 @@ import su.afk.yummy.tv.feature.pages.navigator.SitePagesDestination
 import su.afk.yummy.tv.feature.home.recommendations.HomeRecommendationsViewModel
 import su.afk.yummy.tv.feature.home.HomeViewModel
 import su.afk.yummy.tv.feature.library.LibraryViewModel
-import su.afk.yummy.tv.data.library.repository.AnimeListTransferRepository
+import su.afk.yummy.tv.domain.library.repository.AnimeListTransferRepository
 import su.afk.yummy.tv.data.library.repository.AnimeListFiles
 import su.afk.yummy.tv.feature.main.desktop.DesktopWindowViewModel
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
@@ -121,6 +125,10 @@ class DesktopModulesTest {
             assertEquals(GlossaryDestination, app.koin.get<IGlossaryNavigator>().getGlossaryDest())
             assertNotNull(app.koin.get<WatchLaterViewModel>())
             assertNotNull(app.koin.get<AccountViewModel>())
+            assertNotNull(app.koin.get<AccountChooserViewModel>())
+            assertNotNull(app.koin.get<GetAppReleaseHistoryUseCase>())
+            assertNotNull(app.koin.get<DesktopEpisodeActions>())
+            assertNotNull(app.koin.get<DesktopEpisodeNoticeHandler>())
             assertNotNull(app.koin.get<LocalAuthRepository>())
             assertNotNull(app.koin.get<LocalAuthViewModel>())
             assertNotNull(app.koin.get<NotificationsViewModel>())

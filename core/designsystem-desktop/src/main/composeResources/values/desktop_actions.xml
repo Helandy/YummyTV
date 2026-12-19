@@ -1,0 +1,29 @@
+<resources>
+    <string name="action_copy_link">Скопировать ссылку</string>
+    <string name="action_copied">Ссылка скопирована</string>
+    <string name="action_later_remove">Убрать из «Позже»</string>
+    <string name="action_qr">Выбрать изображение QR-кода</string>
+    <string name="batch_pause">Пауза всех</string>
+    <string name="batch_resume">Продолжить все</string>
+    <string name="batch_save">Экспорт готовых</string>
+    <string name="batch_saved">Скопировано файлов</string>
+    <string name="batch_quality">Максимальная высота видео</string>
+    <string name="batch_best">Авто</string>
+    <string name="batch_other">Другие файлы</string>
+    <string name="action_friends">Друзья</string>
+    <string name="action_users">Пользователи</string>
+    <string name="action_more">Показать ещё</string>
+    <string name="action_logs">Сохранить журнал разделов</string>
+    <string name="action_record">Записывать открытие разделов в памяти</string>
+    <string name="action_server">Проверить TorrServer</string>
+    <string name="action_hints">Порядок разделов можно изменить в настройках</string>
+    <string name="auto_folder">Папка экспорта</string>
+    <string name="episode_notices">Уведомления при открытом приложении</string>
+    <string name="download_saved">Серия скачана</string>
+    <string name="preset_clear">Сбросить выбор источника</string>
+    <string name="captcha_phone">Завершите проверку на телефоне. После входа выберите «Вход с телефона» на компьютере.</string>
+    <string name="wifi_download">Начинать загрузки только по Wi-Fi</string>
+    <string name="server_ok">Сервер отвечает</string>
+    <string name="server_address">Адрес TorrServer</string>
+    <string name="server_replace">Сохранить новый адрес и удалить прежние логин и пароль</string>
+</resources>

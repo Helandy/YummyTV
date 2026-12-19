@@ -30,14 +30,15 @@ import su.afk.yummy.tv.domain.account.repository.AccountRepository
 internal class LocalAuthServer(
     private val json: Json,
     private val accountRepository: AccountRepository,
+    private val host: String = "0.0.0.0",
 ) {
 
     suspend fun start(session: PairingSession, onState: (LocalAuthServerState) -> Unit): Handle {
         val handle = Handle()
-        val engine = embeddedServer(CIO, port = ANY_FREE_PORT) {
+        val engine = embeddedServer(CIO, host = host, port = ANY_FREE_PORT) {
             install(ContentNegotiation) { json(json) }
             routing {
-                post(LocalAuthContract.TRANSFER_PATH) {
+                post("/transfer") {
                     handleTransfer(session, handle, onState)
                 }
             }

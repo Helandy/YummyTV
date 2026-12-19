@@ -19,6 +19,23 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DownloadManagerTest {
+    @Test fun restrictedQueueCanBePausedBeforeNetworkAccess() = runBlocking {
+        val dir = Files.createTempDirectory("download-restricted").toFile()
+        try {
+            val checked = CompletableFuture<Boolean>()
+            DownloadManager(dir) { checked.complete(true); false }.use { queue ->
+                queue.enqueue("test", "https://example.invalid/a.mp4")
+                assertTrue(checked.get(3, TimeUnit.SECONDS))
+                val task = queue.tasks.value.single()
+                assertEquals(DownloadStatus.Queued, task.status)
+                queue.pause(task.id)
+                withTimeout(3_000) { queue.tasks.first { it.single().status == DownloadStatus.Paused } }
+                assertEquals(0L, queue.tasks.value.single().bytes)
+            }
+        } finally { dir.deleteRecursively() }
+    }
+
+
     @Test
     fun restoredEpisodeRequiresMatchingIdentityAndExistingFile() = runBlocking {
         val dir = Files.createTempDirectory("yummy-episode").toFile()

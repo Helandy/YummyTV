@@ -150,7 +150,9 @@ fun PostDetailsDesktopScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(post.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                        Text("${post.category.title} · ${post.author.nickname}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { onEvent(PostDetailsState.Event.AuthorSelected(post.author.id)) }, modifier = Modifier.testTag("postAuthor")) {
+                            Text("${post.category.title} · ${post.author.nickname}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         Text(stringResource(Res.string.posts_views, post.views.toString()), style = MaterialTheme.typography.bodySmall)
                     }
                 }

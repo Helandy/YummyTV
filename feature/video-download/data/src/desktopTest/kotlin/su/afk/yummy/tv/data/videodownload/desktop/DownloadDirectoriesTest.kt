@@ -25,7 +25,7 @@ class DownloadDirectoriesTest {
     private class FakeQueue(private val directory: File) : DesktopDownloadRepository, AutoCloseable {
         override val tasks = MutableStateFlow<List<DownloadTask>>(emptyList())
         var closed = false
-        override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String) {
+        override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?) {
             tasks.value += DownloadTask(id = title, title = title, hls = false, status = DownloadStatus.Running)
         }
         override fun resume(id: String) = Unit
@@ -37,7 +37,7 @@ class DownloadDirectoriesTest {
 
     @Test
     fun changeFolderKeepsOldManagerAliveAndRestoresBothDirectories() {
-        val root = Files.createTempDirectory("download-directories").toFile()
+        val root = Files.createTempDirectory("download-directories").toFile().canonicalFile
         try {
             val old = File(root, "old"); val new = File(root, "new")
             val registry = DownloadDirectoryRegistry(File(root, "registry"))
@@ -61,7 +61,7 @@ class DownloadDirectoriesTest {
 
     @Test
     fun activeDownloadContinuesWhenNewFolderIsSelected() {
-        val root = Files.createTempDirectory("download-active-switch").toFile()
+        val root = Files.createTempDirectory("download-active-switch").toFile().canonicalFile
         val release = CountDownLatch(1)
         try {
             val old = File(root, "old")
@@ -103,7 +103,7 @@ class DownloadDirectoriesTest {
 
     @Test
     fun actualQueuesRemainAvailableAfterRestart() {
-        val root = Files.createTempDirectory("download-queues-restart").toFile()
+        val root = Files.createTempDirectory("download-queues-restart").toFile().canonicalFile
         try {
             val old = File(root, "old").apply { mkdirs() }
             val new = File(root, "new")
@@ -129,7 +129,7 @@ class DownloadDirectoriesTest {
 
     @Test
     fun registryFailureDoesNotStartNewManager() {
-        val root = Files.createTempDirectory("download-directories-failure").toFile()
+        val root = Files.createTempDirectory("download-directories-failure").toFile().canonicalFile
         try {
             val registryFile = File(root, "registry")
             var selected = File(root, "old")

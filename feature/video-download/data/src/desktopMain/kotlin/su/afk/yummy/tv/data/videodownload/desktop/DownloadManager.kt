@@ -36,6 +36,7 @@ import java.util.UUID
 
 class DownloadManager(
     private val directory: File = File(System.getProperty("user.home"), "Downloads/YummyTV"),
+    private val allowed: suspend (String) -> Boolean = { true },
 ) : DesktopDownloadRepository, AutoCloseable {
     private val client = platformClient()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -92,7 +93,7 @@ class DownloadManager(
     }
 
     @Synchronized
-    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String) {
+    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?) {
         if (closed) return
         val link = url.trim()
         if (!valid(link)) {
@@ -111,7 +112,7 @@ class DownloadManager(
         val source = link.takeIf { uri.rawQuery == null && uri.rawFragment == null }
         val row = previous ?: DownloadTask(id, title, hls)
         val identified = if (animeId > 0) row.copy(animeId = animeId, episode = episode, dubbing = dubbing) else row
-        update(identified.copy(source = source, status = DownloadStatus.Queued))
+        update(identified.copy(maxHeight = maxHeight, source = source, status = DownloadStatus.Queued))
         resume(id)
     }
 
@@ -124,6 +125,7 @@ class DownloadManager(
         val job = scope.launch {
             slots.withPermit {
                 try {
+                    while (!allowed(link)) delay(5_000)
                     directory.mkdirs()
                     val running = task.copy(status = DownloadStatus.Running)
                     update(running)
@@ -210,11 +212,15 @@ class DownloadManager(
         val file = partial(task.id)
         val executable = listOf("/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg")
             .firstOrNull { File(it).canExecute() } ?: "ffmpeg"
+        val selection = task.maxHeight?.let { height ->
+            val index = probeVideoStream(executable.replace("ffmpeg", "ffprobe"), link, height)
+            listOf("-map", "0:$index", "-map", "0:a:0?")
+        }.orEmpty()
         val process = try {
             ProcessBuilder(
                 executable, "-nostdin", "-v", "error", "-y",
                 "-protocol_whitelist", "https,http,tls,tcp,crypto", "-rw_timeout", "30000000",
-                "-i", link, "-c", "copy", "-f", "mp4", file.absolutePath,
+                "-i", link, *selection.toTypedArray(), "-c", "copy", "-f", "mp4", file.absolutePath,
             ).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start()
         } catch (_: java.io.IOException) {
             return false

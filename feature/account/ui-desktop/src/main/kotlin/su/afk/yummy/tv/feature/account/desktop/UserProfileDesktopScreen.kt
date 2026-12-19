@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.feature.account.resources.user_profile_message
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,6 +100,9 @@ fun UserProfileDesktopScreen(
                 }
                 if (profile != null && !state.isOwnProfile) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { onEvent(UserProfileState.Event.MessageSelected) }, modifier = Modifier.testTag("profileMessage")) {
+                            Text(stringResource(Res.string.user_profile_message))
+                        }
                         Button(onClick = { onEvent(UserProfileState.Event.FriendshipActionSelected) }, enabled = !state.isFriendshipLoading, modifier = Modifier.testTag("userProfileFriendship")) {
                             Text(stringResource(friendshipLabel(state)))
                         }

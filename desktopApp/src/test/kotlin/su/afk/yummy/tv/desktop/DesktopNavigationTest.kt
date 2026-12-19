@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.desktop
 
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -70,6 +74,10 @@ class DesktopNavigationTest {
             }
             click("account")
             compose.onNodeWithTag("profileLogin").assertExists()
+            click("community")
+            compose.onNodeWithTag("communityMessages").performClick()
+            compose.onNodeWithTag("dialogsBack").assertExists()
+            compose.onNodeWithTag("dialogsBack").performClick()
             click("library")
             click("schedule")
             compose.onNodeWithTag("scheduleRefresh").assertExists()
@@ -79,6 +87,26 @@ class DesktopNavigationTest {
             compose.onNodeWithTag("downloadUrl").assertExists()
             click("settings")
             compose.onNodeWithTag("settingsCardSize").assertExists()
+            click("openHomeBlocksSettings")
+            compose.onNodeWithTag("resetHomeBlocks").assertExists()
+            compose.onNodeWithTag("homeBlock_HERO_enabled").performClick()
+            compose.waitUntil(5000) {
+                runCatching { compose.onNodeWithTag("homeBlock_HERO_enabled").assertIsOff() }.isSuccess
+            }
+            compose.onNodeWithTag("resetHomeBlocks").performClick()
+            compose.waitUntil(5000) {
+                runCatching { compose.onNodeWithTag("homeBlock_HERO_enabled").assertIsOn() }.isSuccess
+            }
+            compose.onNodeWithTag("settingsStructureBack").performClick()
+            click("openDetailsSectionsSettings")
+            compose.onNodeWithTag("resetDetailsSections").assertExists()
+            compose.onNodeWithTag("settingsStructureBack").performClick()
+            click("openLibraryTabOrderSettings")
+            compose.onNodeWithTag("resetLibraryTabOrder").assertExists()
+            compose.onNodeWithTag("settingsStructureBack").performClick()
+            click("catalogYear")
+            click("catalogYear")
+            click("clearCaches")
             click("catalog")
             compose.onNodeWithTag("orderPopular").performClick()
             compose.onNodeWithTag("search").performTextInput("Naruto")
@@ -87,7 +115,12 @@ class DesktopNavigationTest {
             compose.waitUntil(10000) { runCatching { compose.onNodeWithTag("title_111").assertExists() }.isSuccess }
             compose.onNodeWithTag("title_111").performClick()
             compose.onNodeWithTag("back").assertExists()
+            compose.waitUntil(10000) {
+                runCatching { compose.onNodeWithTag("title_full_details").assertExists() }.isSuccess
+            }
+            compose.onNodeWithTag("detailsList").performScrollToNode(hasTestTag("title_comments"))
             compose.onNodeWithTag("title_comments").assertExists()
+            compose.onNodeWithTag("detailsList").performScrollToNode(hasTestTag("title_reviews"))
             compose.onNodeWithTag("title_reviews").assertExists()
         } finally {
             graph.close()

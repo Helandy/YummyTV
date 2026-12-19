@@ -31,7 +31,7 @@ fun desktopAccountDataModule(): Module = module {
         }
     } onClose { it?.close() }
     single<LocalAuthRepository> {
-        DesktopLocalAuthRepository(httpClient = get(named("DesktopLocalAuthHttpClient")))
+        DesktopLocalAuthRepository(accountRepository = get(), httpClient = get(named("DesktopLocalAuthHttpClient")))
     }
     includes(featureAccountCommonDataModule)
     single<PasskeyRepository> {

@@ -15,6 +15,7 @@ data class DownloadTask(
     override val animeId: Int = 0,
     override val episode: String = "",
     override val dubbing: String = "",
+    val maxHeight: Int? = null,
 ) : DownloadQueueEntry {
     fun restoredStatus(fileExists: Boolean, hasSource: Boolean): DownloadStatus = when {
         fileExists -> DownloadStatus.Done

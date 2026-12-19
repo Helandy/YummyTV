@@ -23,8 +23,17 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
+            implementation(libs.ktor.client.mock)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+        }
+        androidMain { kotlin.srcDir("src/jvmMain/kotlin") }
+        named("desktopMain") {
+            kotlin.srcDir("src/jvmMain/kotlin")
+            dependencies {
+                implementation(libs.jsoup)
+                implementation(libs.koinCore)
+            }
         }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
@@ -39,7 +48,6 @@ kotlin {
         }
         named("androidHostTest") {
             dependencies {
-                implementation(libs.ktor.client.mock)
                 implementation(project(":core:testing"))
             }
         }

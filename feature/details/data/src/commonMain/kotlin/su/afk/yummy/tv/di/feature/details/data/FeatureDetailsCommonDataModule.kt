@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.di.feature.details.data
 
+import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import kotlinx.coroutines.CoroutineScope
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -81,5 +82,6 @@ val featureDetailsCommonDataModule = module {
     single<AnimeRecommendationsRepository> { get<YaniAnimeRecommendationsRepository>() }
     single<AnimeEpisodeMetadataRepository> { get<YaniAnimeEpisodeMetadataRepository>() }
     single<AnimeTrailersRelationsRepository> { get<YaniAnimeTrailersRelationsRepository>() }
+    single<EpisodeMarkRepository> { get<DefaultAnimeWatchProgressRepository>() }
     single<AnimeWatchProgressRepository> { get<DefaultAnimeWatchProgressRepository>() }
 }

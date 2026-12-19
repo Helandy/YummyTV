@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.videodownload.desktop
 
+import su.afk.yummy.tv.core.designsystem.desktop.*
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.layout.Arrangement
@@ -65,8 +68,20 @@ fun DownloadsDesktopScreen(
     state: DownloadQueueState<DownloadTask>,
     effect: Flow<DownloadQueueEffect>,
     onEvent: (DownloadQueueEvent) -> Unit,
+    onExport: suspend (List<String>, String) -> Int,
     onOpen: (String) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
+    var exporting by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    val collapsed = remember { mutableStateListOf<Int>() }
+    fun export(ids: List<String>) {
+        val path = DesktopFileDialog.pickDirectory(System.getProperty("user.home")) ?: return
+        scope.launch {
+            exporting = true
+            try { result = "${onExport(ids, path)} / ${ids.size}" } finally { exporting = false }
+        }
+    }
     val listState = rememberLazyListState()
     val fileDialogTitle = stringResource(Res.string.downloads_file)
 
@@ -139,64 +154,95 @@ fun DownloadsDesktopScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(state.tasks, key = { it.id }) { row ->
-                    val running = row.queueStatus.canPause
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(row.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                            val size = formatDownloadedBytes(row.bytes)
-                            Text(
-                                text = stringResource(row.status.labelRes()) + " · " + size,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (running) {
-                                val total = row.total ?: 0L
-                                if (total > 0) {
-                                    LinearProgressIndicator(
-                                        progress = { progressFraction(row.bytes, total) },
-                                        modifier = Modifier.fillMaxWidth(),
+                item {
+                    val completed = state.tasks.filter { it.status == DownloadStatus.Done }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            state.tasks.filter { it.queueStatus.canPause }.forEach { onEvent(DownloadQueueEvent.PauseClicked(it.id)) }
+                        }, modifier = Modifier.testTag("pauseAll")) { Text(stringResource(Res.string.batch_pause)) }
+                        TextButton(onClick = {
+                            state.tasks.filter { it.status == DownloadStatus.Paused }.forEach { onEvent(DownloadQueueEvent.ResumeClicked(it.id)) }
+                        }, modifier = Modifier.testTag("resumeAll")) { Text(stringResource(Res.string.batch_resume)) }
+                        TextButton(enabled = !exporting && completed.isNotEmpty(), onClick = { export(completed.map { it.id }) }, modifier = Modifier.testTag("exportAll")) {
+                            Text(stringResource(Res.string.batch_save))
+                        }
+                    }
+                    if (exporting) LinearProgressIndicator()
+                    result?.let { Text(stringResource(Res.string.batch_saved) + " · " + it) }
+                }
+                state.tasks.groupBy { it.animeId }.forEach { (animeId, group) ->
+                    item(key = "group_$animeId") {
+                        TextButton(onClick = {
+                            if (!collapsed.remove(animeId)) collapsed.add(animeId)
+                        }, modifier = Modifier.testTag("downloadsGroup_$animeId")) {
+                            val title = if (animeId > 0) group.first().title.substringBeforeLast(" - ") else stringResource(Res.string.batch_other)
+                            Text((if (animeId in collapsed) "▸ " else "▾ ") + title + " (${group.size})")
+                        }
+                    }
+                    if (animeId !in collapsed) {
+                        items(group, key = { it.id }) { row ->
+                            val running = row.queueStatus.canPause
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(row.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                                    val size = formatDownloadedBytes(row.bytes)
+                                    Text(
+                                        text = stringResource(row.status.labelRes()) + " · " + size,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                } else {
-                                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                                }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (running) {
-                                    OutlinedButton(
-                                        onClick = { onEvent(DownloadQueueEvent.PauseClicked(row.id)) },
-                                        modifier = Modifier.testTag("pause_${row.id}"),
-                                    ) { Text(stringResource(Res.string.downloads_pause)) }
-                                } else {
-                                    if (row.queueStatus == VideoDownloadStatus.Downloaded) {
-                                        FilledTonalButton(
-                                            onClick = { onEvent(DownloadQueueEvent.OpenClicked(row.id)) },
-                                            modifier = Modifier.testTag("play_${row.id}"),
-                                        ) { Text(stringResource(Res.string.downloads_open)) }
-                                    } else if (row.status != DownloadStatus.NeedsLink && row.status != DownloadStatus.Missing) {
-                                        OutlinedButton(
-                                            onClick = { onEvent(DownloadQueueEvent.ResumeClicked(row.id)) },
-                                            modifier = Modifier.testTag("retry_${row.id}"),
-                                        ) {
-                                            Text(
-                                                stringResource(
-                                                    if (row.hls || row.validator == null) Res.string.downloads_restart
-                                                    else Res.string.downloads_retry,
-                                                ),
+                                    if (running) {
+                                        val total = row.total ?: 0L
+                                        if (total > 0) {
+                                            LinearProgressIndicator(
+                                                progress = { progressFraction(row.bytes, total) },
+                                                modifier = Modifier.fillMaxWidth(),
                                             )
+                                        } else {
+                                            LinearProgressIndicator(Modifier.fillMaxWidth())
                                         }
                                     }
-                                    TextButton(
-                                        onClick = { onEvent(DownloadQueueEvent.RequestDeleteClicked(row.id)) },
-                                        modifier = Modifier.testTag("delete_${row.id}"),
-                                    ) { Text(stringResource(Res.string.downloads_delete)) }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (running) {
+                                            OutlinedButton(
+                                                onClick = { onEvent(DownloadQueueEvent.PauseClicked(row.id)) },
+                                                modifier = Modifier.testTag("pause_${row.id}"),
+                                            ) { Text(stringResource(Res.string.downloads_pause)) }
+                                        } else {
+                                            if (row.queueStatus == VideoDownloadStatus.Downloaded) {
+                                                TextButton(enabled = !exporting, onClick = { export(listOf(row.id)) }, modifier = Modifier.testTag("export_${row.id}")) {
+                                                    Text(stringResource(Res.string.batch_save))
+                                                }
+                                                FilledTonalButton(
+                                                    onClick = { onEvent(DownloadQueueEvent.OpenClicked(row.id)) },
+                                                    modifier = Modifier.testTag("play_${row.id}"),
+                                                ) { Text(stringResource(Res.string.downloads_open)) }
+                                            } else if (row.status != DownloadStatus.NeedsLink && row.status != DownloadStatus.Missing) {
+                                                OutlinedButton(
+                                                    onClick = { onEvent(DownloadQueueEvent.ResumeClicked(row.id)) },
+                                                    modifier = Modifier.testTag("retry_${row.id}"),
+                                                ) {
+                                                    Text(
+                                                        stringResource(
+                                                            if (row.hls || row.validator == null) Res.string.downloads_restart
+                                                            else Res.string.downloads_retry,
+                                                        ),
+                                                    )
+                                                }
+                                            }
+                                            TextButton(
+                                                onClick = { onEvent(DownloadQueueEvent.RequestDeleteClicked(row.id)) },
+                                                modifier = Modifier.testTag("delete_${row.id}"),
+                                            ) { Text(stringResource(Res.string.downloads_delete)) }
+                                        }
+                                    }
                                 }
                             }
                         }

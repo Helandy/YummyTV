@@ -1,5 +1,11 @@
 package su.afk.yummy.tv.feature.main.desktop.view
 
+import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
+import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
+import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.designsystem.desktop.*
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +41,30 @@ import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 private const val OFFICIAL_RELEASES_URL = "https://github.com/Helandy/YummyTV/releases"
 
 @Composable
-fun UpdateDesktopScreen(destination: UpdateDestination, onBack: () -> Unit) {
+fun UpdateDesktopScreen(
+    destination: UpdateDestination,
+    version: String,
+    history: GetAppReleaseHistoryUseCase,
+    beta: Boolean,
+    onBack: () -> Unit,
+) {
+    var page by remember(beta) { mutableIntStateOf(1) }
+    var retry by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(true) }
+    var failed by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
+    val notes = remember(beta) { mutableStateListOf<AppReleaseNotes>() }
+    LaunchedEffect(version, beta, page, retry) {
+        failed = false
+        loading = true
+        runSuspendCatching { history(version, beta, page) }
+            .onSuccess { result ->
+                notes.addAll(result.items.filterNot { entry -> notes.any { it.version == entry.version } })
+                more = result.hasNext
+            }
+            .onFailure { failed = true }
+        loading = false
+    }
     val uriHandler = LocalUriHandler.current
     BaseDesktopScreen(
         topBar = {
@@ -59,10 +88,24 @@ fun UpdateDesktopScreen(destination: UpdateDestination, onBack: () -> Unit) {
             if (destination.isPrerelease) Text(stringResource(Res.string.desktop_update_prerelease), color = MaterialTheme.colorScheme.tertiary)
             if (destination.updatesCount > 0) Text(stringResource(Res.string.desktop_update_count, destination.updatesCount))
             Text(stringResource(Res.string.desktop_update_changelog), style = MaterialTheme.typography.titleMedium)
-            Text(
-                destination.changelog.ifBlank { stringResource(Res.string.desktop_update_no_notes) },
+            if (destination.changelog.isNotBlank()) Text(
+                destination.changelog,
                 modifier = Modifier.fillMaxWidth().testTag("updateChangelog"),
             )
+            notes.forEach { entry ->
+                Text(listOfNotNull(entry.version, entry.publishedDate).joinToString(" · "), style = MaterialTheme.typography.titleMedium)
+                Text(entry.changelog.ifBlank { stringResource(Res.string.desktop_update_no_notes) }, modifier = Modifier.testTag("release_${entry.version}"))
+            }
+            when {
+                loading -> LinearProgressIndicator()
+                failed -> Button(onClick = { retry++ }, modifier = Modifier.testTag("retryHistory")) {
+                    Text(stringResource(Res.string.desktop_retry))
+                }
+                more -> Button(onClick = { page++ }, modifier = Modifier.testTag("moreHistory")) {
+                    Text(stringResource(Res.string.action_more))
+                }
+                notes.isEmpty() -> Text(stringResource(Res.string.desktop_update_no_notes))
+            }
             Button(onClick = { uriHandler.openUri(OFFICIAL_RELEASES_URL) }, modifier = Modifier.testTag("openOfficialReleases")) {
                 Text(stringResource(Res.string.desktop_update_open_releases))
             }

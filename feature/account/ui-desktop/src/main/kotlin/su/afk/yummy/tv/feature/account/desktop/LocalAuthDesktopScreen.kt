@@ -1,5 +1,13 @@
 package su.afk.yummy.tv.feature.account.desktop
 
+import su.afk.yummy.tv.feature.account.desktop.utils.readPairingQr
+import su.afk.yummy.tv.core.designsystem.desktop.action_qr
+import javax.swing.JFileChooser
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,6 +85,20 @@ fun LocalAuthDesktopScreen(
                 return@Column
             }
 
+            val scope = rememberCoroutineScope()
+            TextButton(
+                enabled = !state.isTransferring,
+                modifier = Modifier.testTag("pairingQrFile"),
+                onClick = {
+                    val picker = JFileChooser()
+                    if (picker.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+                        scope.launch {
+                            val code = withContext(Dispatchers.IO) { readPairingQr(picker.selectedFile) }
+                            onEvent(if (code == null) LocalAuthState.Event.QrScanFailed else LocalAuthState.Event.QrScanned(code))
+                        }
+                    }
+                },
+            ) { Text(stringResource(DesktopRes.string.action_qr)) }
             Text(stringResource(Res.string.account_local_auth_discovery_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(Res.string.account_local_auth_discovery_title), style = MaterialTheme.typography.titleLarge)
 

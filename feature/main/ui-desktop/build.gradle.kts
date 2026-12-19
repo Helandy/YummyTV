@@ -6,6 +6,9 @@ plugins {
 kotlin { jvmToolchain(21) }
 
 dependencies {
+    implementation(project(":feature:update:domain"))
+
+    implementation(project(":feature:community:presentation"))
     implementation(project(":core:model"))
     implementation(project(":core:common"))
     implementation(project(":core:preferences:api"))

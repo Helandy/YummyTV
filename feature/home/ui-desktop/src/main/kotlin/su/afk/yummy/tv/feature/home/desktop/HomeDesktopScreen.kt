@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.home.desktop
 
+import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
+import su.afk.yummy.tv.domain.home.model.HomeFeedItem
+import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.VerticalScrollbar
@@ -121,7 +124,16 @@ fun HomeDesktopScreen(
     }
 
     val sections = state.feed?.sections.orEmpty().filter { it.items.isNotEmpty() }
-    val hasContent = sections.isNotEmpty() || state.continueWatching.isNotEmpty()
+    fun openItem(item: HomeFeedItem) {
+        val event = item.toHomeEventOrNull() ?: return
+        onEvent(event)
+        if (event is HomeState.Event.AnimeSelected) {
+            onOpenAnime(event.seriesId, item.title, item.poster?.big ?: item.poster?.medium ?: item.poster?.small,
+                item.year?.toString().orEmpty(), item.rating, item.description)
+        }
+    }
+
+    val hasContent = !state.feed?.heroItems.isNullOrEmpty() || sections.isNotEmpty() || state.continueWatching.isNotEmpty()
 
     BaseDesktopScreen(
         isLoading = state.isLoading && !hasContent,
@@ -140,15 +152,6 @@ fun HomeDesktopScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onOpenReviews, modifier = Modifier.testTag("openReviewsFeed")) {
-                        Text(stringResource(Res.string.community_reviews))
-                    }
-                    OutlinedButton(onClick = onOpenPosts, modifier = Modifier.testTag("openPosts")) {
-                        Text(stringResource(Res.string.desktop_posts))
-                    }
-                    OutlinedButton(onClick = onOpenBloggers, modifier = Modifier.testTag("openBloggerVideos")) {
-                        Text(stringResource(Res.string.desktop_blogger_videos))
-                    }
                     OutlinedButton(onClick = onOpenSiteLink, modifier = Modifier.testTag("openSiteLink")) {
                         Text(stringResource(Res.string.desktop_site_link_title))
                     }
@@ -187,79 +190,120 @@ fun HomeDesktopScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (state.continueWatching.isNotEmpty()) {
+                state.announcement?.let { notice ->
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(
-                            text = stringResource(Res.string.desktop_continue_watching),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    items(state.continueWatching, key = { "cw_${it.animeId}" }) { entry ->
-                        val posterUrl = entry.poster?.big ?: entry.poster?.medium ?: entry.poster?.small
-                        ContextMenuArea(items = {
-                            listOf(ContextMenuItem(removeContinueLabel) { onEvent(HomeState.Event.ContinueWatchingRemoveRequested(entry)) })
-                        }) {
-                            DesktopPosterCard(
-                                title = entry.animeTitle,
-                                posterUrl = posterUrl,
-                                year = "",
-                                rating = null,
-                                type = null,
-                                episodesLabel = entry.episode.takeIf { it.isNotBlank() },
-                                onClick = { onEvent(HomeState.Event.ContinueWatchingSelected(entry)) },
-                                modifier = Modifier.testTag("title_${entry.animeId}"),
-                            )
+                        OutlinedButton(onClick = { onEvent(HomeState.Event.AnnouncementDismissed) }, modifier = Modifier.testTag("homeAnnouncement")) {
+                            Text(listOfNotNull(notice.title, notice.message, notice.buttonText ?: "×").joinToString(" · "))
                         }
                     }
                 }
-
-                sections.forEach { section ->
-                    val animeItems = section.items.filter { it.action is HomeFeedItemAction.OpenSeries }
-                    if (animeItems.isNotEmpty()) {
-                        item(key = "sec_${section.type.name}", span = { GridItemSpan(maxLineSpan) }) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(text = section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                                if (section.type == HomeFeedSectionType.RECOMMENDATIONS) {
-                                    TextButton(
-                                        onClick = { onEvent(HomeState.Event.RecommendationsCatalogSelected) },
-                                        modifier = Modifier.testTag("allRecommendations"),
-                                    ) { Text(stringResource(Res.string.desktop_recommendations_all)) }
+                state.blocks.forEach { block ->
+                    when (block) {
+                        HomeBlockKind.QUICK_ACTIONS -> item(span = { GridItemSpan(maxLineSpan) }) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = onOpenReviews, modifier = Modifier.testTag("openReviewsFeed")) {
+                                    Text(stringResource(Res.string.community_reviews))
+                                }
+                                OutlinedButton(onClick = onOpenPosts, modifier = Modifier.testTag("openPosts")) {
+                                    Text(stringResource(Res.string.desktop_posts))
+                                }
+                                OutlinedButton(onClick = onOpenBloggers, modifier = Modifier.testTag("openBloggerVideos")) {
+                                    Text(stringResource(Res.string.desktop_blogger_videos))
                                 }
                             }
                         }
-                        items(animeItems, key = { "${section.type.name}_${it.id}" }) { item ->
-                            val posterUrl = item.poster?.big ?: item.poster?.medium ?: item.poster?.small
-                            val yearStr = item.year?.toString().orEmpty()
-                            ContextMenuArea(items = {
-                                buildList {
-                                    add(ContextMenuItem(detailsLabel) {
-                                        onEvent(HomeState.Event.AnimeSelected(item.id, item.title))
-                                        onOpenAnime(item.id, item.title, posterUrl, yearStr, item.rating, item.description)
-                                    })
-                                    add(ContextMenuItem(findSimilarLabel) { onSearchSimilar(item.title) })
-                                    if (section.type == HomeFeedSectionType.RECOMMENDATIONS && item.id !in state.pendingRecommendationIds) {
-                                        add(ContextMenuItem(hideRecommendationLabel) { onEvent(HomeState.Event.RecommendationHideRequested(item.id)) })
-                                    }
-                                }
-                            }) {
+                        HomeBlockKind.HERO -> {
+                            items(state.feed?.heroItems.orEmpty().filterNot { it.action is HomeFeedItemAction.OpenVideo },
+                                key = { "hero_${it.action}" }) { item ->
                                 DesktopPosterCard(
                                     title = item.title,
-                                    posterUrl = posterUrl,
-                                    year = yearStr,
+                                    posterUrl = item.poster?.big ?: item.poster?.medium ?: item.poster?.small,
+                                    year = item.year?.toString().orEmpty(),
                                     rating = item.rating,
                                     type = null,
-                                    episodesLabel = item.episodeNumber?.toString(),
-                                    onClick = {
-                                        onEvent(HomeState.Event.AnimeSelected(item.id, item.title))
-                                        onOpenAnime(item.id, item.title, posterUrl, yearStr, item.rating, item.description)
-                                    },
-                                    modifier = Modifier.testTag("title_${item.id}"),
+                                    episodesLabel = null,
+                                    onClick = { openItem(item) },
+                                    modifier = Modifier.testTag("hero_${item.id}"),
                                 )
+                            }
+                        }
+                        HomeBlockKind.CONTINUE_WATCHING -> {
+                            if (state.continueWatching.isNotEmpty()) {
+                                item(span = { GridItemSpan(maxLineSpan) }) {
+                                    Text(
+                                        text = stringResource(Res.string.desktop_continue_watching),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                items(state.continueWatching, key = { "cw_${it.animeId}" }) { entry ->
+                                    val posterUrl = entry.poster?.big ?: entry.poster?.medium ?: entry.poster?.small
+                                    ContextMenuArea(items = {
+                                        listOf(ContextMenuItem(removeContinueLabel) { onEvent(HomeState.Event.ContinueWatchingRemoveRequested(entry)) })
+                                    }) {
+                                        DesktopPosterCard(
+                                            title = entry.animeTitle,
+                                            posterUrl = posterUrl,
+                                            year = "",
+                                            rating = null,
+                                            type = null,
+                                            episodesLabel = entry.episode.takeIf { it.isNotBlank() },
+                                            onClick = { onEvent(HomeState.Event.ContinueWatchingSelected(entry)) },
+                                            modifier = Modifier.testTag("title_${entry.animeId}"),
+                                        )
+                                    }
+                                }
+                            }
+
+                        }
+                        else -> {
+                            sections.filter { it.type.name == block.name }.forEach { section ->
+                                val animeItems = section.items.filterNot { it.action is HomeFeedItemAction.OpenVideo }
+                                if (animeItems.isNotEmpty()) {
+                                    item(key = "sec_${section.type.name}", span = { GridItemSpan(maxLineSpan) }) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Text(text = section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                                            if (section.type == HomeFeedSectionType.RECOMMENDATIONS) {
+                                                TextButton(
+                                                    onClick = { onEvent(HomeState.Event.RecommendationsCatalogSelected) },
+                                                    modifier = Modifier.testTag("allRecommendations"),
+                                                ) { Text(stringResource(Res.string.desktop_recommendations_all)) }
+                                            }
+                                        }
+                                    }
+                                    items(animeItems, key = { "${section.type.name}_${it.id}" }) { item ->
+                                        val posterUrl = item.poster?.big ?: item.poster?.medium ?: item.poster?.small
+                                        val yearStr = item.year?.toString().orEmpty()
+                                        ContextMenuArea(items = {
+                                            buildList {
+                                                add(ContextMenuItem(detailsLabel) {
+                                                    openItem(item)
+                                                })
+                                                add(ContextMenuItem(findSimilarLabel) { onSearchSimilar(item.title) })
+                                                if (section.type == HomeFeedSectionType.RECOMMENDATIONS && item.id !in state.pendingRecommendationIds) {
+                                                    add(ContextMenuItem(hideRecommendationLabel) { onEvent(HomeState.Event.RecommendationHideRequested(item.id)) })
+                                                }
+                                            }
+                                        }) {
+                                            DesktopPosterCard(
+                                                title = item.title,
+                                                posterUrl = posterUrl,
+                                                year = yearStr,
+                                                rating = item.rating,
+                                                type = null,
+                                                episodesLabel = item.episodeNumber?.toString(),
+                                                onClick = {
+                                                    openItem(item)
+                                                },
+                                                modifier = Modifier.testTag("title_${item.id}"),
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

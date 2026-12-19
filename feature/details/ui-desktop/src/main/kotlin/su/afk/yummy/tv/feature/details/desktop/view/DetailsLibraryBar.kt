@@ -56,7 +56,6 @@ internal fun DetailsLibraryBar(
     onEvent: (DetailsState.Event) -> Unit,
 ) {
     var listMenuExpanded by remember(details?.id) { mutableStateOf(false) }
-    var showMetadata by remember(details?.id) { mutableStateOf(false) }
 
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -122,37 +121,10 @@ internal fun DetailsLibraryBar(
                         modifier = Modifier.testTag("title_subscriptions"),
                     ) { Text(stringResource(Res.string.desktop_subscriptions_title)) }
                 }
-                if (details != null) {
-                    OutlinedButton(
-                        onClick = { onEvent(DetailsState.Event.SimilarSelected) },
-                        modifier = Modifier.testTag("title_similar"),
-                    ) { Text(stringResource(Res.string.desktop_similar_title)) }
-                }
-                if (details?.viewingOrder?.isNotEmpty() == true) {
-                    OutlinedButton(
-                        onClick = { onEvent(DetailsState.Event.ViewingOrderSelected) },
-                        modifier = Modifier.testTag("title_viewing_order"),
-                    ) { Text(stringResource(Res.string.desktop_viewing_order)) }
-                }
                 OutlinedButton(
                     onClick = { onEvent(DetailsState.Event.BloggerVideosSelected) },
                     modifier = Modifier.testTag("title_blogger_videos"),
                 ) { Text(stringResource(Res.string.desktop_blogger_videos)) }
-                OutlinedButton(
-                    onClick = { onEvent(DetailsState.Event.CommentsSelected) },
-                    modifier = Modifier.testTag("title_comments"),
-                ) {
-                    val count = details?.commentsCount?.takeIf { it > 0 }?.let { " ($it)" }.orEmpty()
-                    Text(stringResource(Res.string.community_comments) + count)
-                }
-
-                OutlinedButton(
-                    onClick = { onEvent(DetailsState.Event.ReviewsSelected) },
-                    modifier = Modifier.testTag("title_reviews"),
-                ) {
-                    val count = details?.reviewsCount?.takeIf { it > 0 }?.let { " ($it)" }.orEmpty()
-                    Text(stringResource(Res.string.community_reviews) + count)
-                }
             }
 
             if (details != null) {
@@ -168,56 +140,6 @@ internal fun DetailsLibraryBar(
                     }
                     OutlinedButton(onClick = { onEvent(DetailsState.Event.TrailersSelected) }, modifier = Modifier.testTag("title_trailers")) {
                         Text(stringResource(DetailsRes.string.details_trailers))
-                    }
-                    OutlinedButton(onClick = { onEvent(DetailsState.Event.RatingScreenSelected) }, modifier = Modifier.testTag("title_rating")) {
-                        Text(stringResource(DetailsRes.string.details_rating_button))
-                    }
-                    OutlinedButton(onClick = { onEvent(DetailsState.Event.CollectionsSelected) }, modifier = Modifier.testTag("title_collections")) {
-                        Text(stringResource(DetailsRes.string.details_collections_button))
-                    }
-                }
-                details.studios.filter { it.title.isNotBlank() }.forEach { studio ->
-                    val studioId = studio.id
-                    if (studioId != null) TextButton(
-                        onClick = { onEvent(DetailsState.Event.StudioSelected(studioId, studio.url)) },
-                        modifier = Modifier.testTag("title_studio_${studio.id}"),
-                    ) { Text(studio.title) } else Text(studio.title, style = MaterialTheme.typography.bodySmall)
-                }
-                details.genres.filter { it.title.isNotBlank() }.forEach { genre ->
-                    val genreId = genre.id
-                    if (genreId != null) TextButton(
-                        onClick = { onEvent(DetailsState.Event.GenreSelected(genreId)) },
-                        modifier = Modifier.testTag("title_genre_${genre.id}"),
-                    ) { Text(genre.title) } else Text(genre.title, style = MaterialTheme.typography.bodySmall)
-                }
-                if (details.otherTitles.isNotEmpty() || details.creators.isNotEmpty()) {
-                    TextButton(
-                        onClick = { showMetadata = !showMetadata },
-                        modifier = Modifier.testTag("title_info"),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (showMetadata) Res.string.community_collapse else Res.string.community_metadata,
-                            ),
-                        )
-                    }
-                    if (showMetadata) {
-                        if (details.creators.isNotEmpty()) {
-                            details.creators.filter { it.title.isNotBlank() }.forEach { creator ->
-                                val creatorId = creator.id
-                                if (creatorId != null) TextButton(
-                                    onClick = { onEvent(DetailsState.Event.DirectorSelected(creatorId)) },
-                                    modifier = Modifier.testTag("title_creator_${creator.id}"),
-                                ) { Text(creator.title) } else Text(creator.title, style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        if (details.otherTitles.isNotEmpty()) {
-                            Text(
-                                text = details.otherTitles.joinToString(" · "),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
                     }
                 }
             }

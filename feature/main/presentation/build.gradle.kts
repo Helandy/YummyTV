@@ -47,6 +47,7 @@ kotlin {
         named("desktopMain") {
             dependencies {
                 implementation(libs.androidx.lifecycle.viewmodel)
+                implementation(project(":feature:home:domain"))
                 api(project(":feature:settings:domain"))
                 implementation(project(":feature:video-download:domain"))
             }

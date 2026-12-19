@@ -257,7 +257,7 @@ fun CatalogSearchDesktopScreen(
                         DesktopPosterCard(
                             title = item.title,
                             posterUrl = posterUrl,
-                            year = item.year?.toString().orEmpty(),
+                            year = if (state.showTitleYear) item.year?.toString().orEmpty() else "",
                             rating = item.rating,
                             type = null,
                             episodesLabel = null,
