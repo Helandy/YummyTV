@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
 
     debugImplementation(libs.compose.uiTest.manifest)
+    androidTestImplementation(libs.kotlinx.collections.immutable)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.testExt.junit)
     androidTestImplementation(libs.compose.uiTest.junit4)

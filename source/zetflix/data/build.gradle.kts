@@ -10,7 +10,7 @@ android {
 dependencies {
     implementation(libs.koinCore)
     androidTestImplementation(libs.androidx.testExt.junit)
-    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation(libs.androidx.testRunner)
     androidTestImplementation(libs.media3.exoplayer.hls)
     implementation(project(":source:zetflix:domain"))
     implementation(project(":source:availability:domain"))

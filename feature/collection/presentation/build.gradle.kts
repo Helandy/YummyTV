@@ -15,7 +15,6 @@ kotlin {
             api(project(":core:mvi"))
             implementation(project(":core:common"))
             api(project(":core:paging"))
-            api(libs.kotlinx.collections.immutable)
             implementation(project(":core:model"))
             implementation(project(":feature:account:domain"))
             api(project(":feature:collection:domain"))

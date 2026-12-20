@@ -326,7 +326,6 @@ dependencies {
     implementation(libs.androidx.tvprovider)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.compose.runtime)
     implementation(libs.bundles.compose.core)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.work.runtime.ktx)

@@ -37,7 +37,7 @@ class ScheduleMobileScreenTest {
         item = AnimeScheduleItem(
             animeId = animeId,
             title = title,
-            posterUrl = null,
+            poster = null,
             nextDateEpochSeconds = null,
             airedEpisodes = 3,
             totalEpisodes = 12,

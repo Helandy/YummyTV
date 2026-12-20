@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlinx.collections.immutable)
     implementation(libs.koinCore)
     implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))

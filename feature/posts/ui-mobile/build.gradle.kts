@@ -27,6 +27,7 @@ dependencies {
     implementation(libs.coil.compose)
 
     debugImplementation(libs.compose.uiTest.manifest)
+    androidTestImplementation(libs.kotlinx.collections.immutable)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.testExt.junit)
     androidTestImplementation(libs.compose.uiTest.junit4)

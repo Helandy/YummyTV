@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -17,7 +16,11 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.domain.bloggers.model.Blogger
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoCategory
-import su.afk.yummy.tv.feature.bloggers.presentation.R
+import su.afk.yummy.tv.feature.bloggers.mobile.string
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_comments
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_load_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
 import su.afk.yummy.tv.feature.bloggers.video.BloggerVideoDetailsState
 
 class BloggerVideoDetailsMobileScreenTest {
@@ -41,9 +44,6 @@ class BloggerVideoDetailsMobileScreenTest {
         creator = creator,
         commentsCount = 6,
     )
-
-    private fun string(id: Int, vararg args: Any): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
     private fun setScreen(state: BloggerVideoDetailsState.State) {
         composeRule.setContent {
@@ -78,7 +78,7 @@ class BloggerVideoDetailsMobileScreenTest {
     fun commentsButtonSendsCommentsSelected() {
         setScreen(BloggerVideoDetailsState.State(loading = false, video = video))
 
-        composeRule.onNodeWithText(string(R.string.blogger_video_comments, "6")).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(Res.string.blogger_video_comments, "6")).performScrollTo().performClick()
 
         assertTrue(BloggerVideoDetailsState.Event.CommentsSelected in events)
     }
@@ -87,14 +87,14 @@ class BloggerVideoDetailsMobileScreenTest {
     fun heroWatchSendsWatchSelected() {
         setScreen(BloggerVideoDetailsState.State(loading = false, video = video))
 
-        composeRule.onNodeWithContentDescription(string(R.string.blogger_video_watch)).performClick()
+        composeRule.onNodeWithContentDescription(string(Res.string.blogger_video_watch)).performClick()
 
         assertTrue(BloggerVideoDetailsState.Event.WatchSelected in events)
     }
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(BloggerVideoDetailsState.State(loading = false, error = UiText.Res(R.string.blogger_video_load_error)))
+        setScreen(BloggerVideoDetailsState.State(loading = false, error = UiText.ComposeRes(Res.string.blogger_video_load_error)))
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 

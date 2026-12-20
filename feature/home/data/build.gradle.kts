@@ -30,7 +30,6 @@ kotlin {
             implementation(project(":core:network"))
             implementation(project(":core:error:api"))
             implementation(project(":core:tv:api"))
-            implementation(project(":core:preferences"))
             implementation(project(":core:storage"))
         }
         named("androidHostTest") {

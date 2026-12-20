@@ -32,8 +32,8 @@ import su.afk.yummy.tv.feature.comments.resources.comments_delete_title
 import su.afk.yummy.tv.feature.comments.resources.comments_empty
 import su.afk.yummy.tv.feature.comments.resources.comments_send
 import su.afk.yummy.tv.feature.comments.resources.comments_sign_in_hint
-import su.afk.yummy.tv.feature.comments.resources.comments_sort_best
-import su.afk.yummy.tv.feature.comments.resources.comments_sort_new
+import su.afk.yummy.tv.feature.comments.resources.comments_sort_best_first
+import su.afk.yummy.tv.feature.comments.resources.comments_sort_new_first
 import su.afk.yummy.tv.feature.comments.resources.comments_title
 class CommentsMobileScreenTest {
     @get:Rule
@@ -91,9 +91,10 @@ class CommentsMobileScreenTest {
         setScreen(stateWith())
 
         composeRule.onNodeWithText(string(Res.string.comments_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(Res.string.comments_sort_new)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(Res.string.comments_sort_best)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_best_first)).assertIsDisplayed()
         composeRule.onNodeWithText(string(Res.string.comments_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_best_first)).performClick()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_new_first)).assertIsDisplayed()
     }
 
     @Test
@@ -108,7 +109,8 @@ class CommentsMobileScreenTest {
     fun sortClickSendsSortSelected() {
         setScreen(stateWith())
 
-        composeRule.onNodeWithText(string(Res.string.comments_sort_new)).performClick()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_best_first)).performClick()
+        composeRule.onNodeWithText(string(Res.string.comments_sort_new_first)).performClick()
         composeRule.waitForIdle()
 
         assertTrue(CommentsState.Event.SortSelected(CommentSort.NEW) in events)

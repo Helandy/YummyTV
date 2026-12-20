@@ -49,7 +49,6 @@ class DesktopComposeLibraryPlugin : Plugin<Project> {
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(21)
         }
-        dependencies.add("api", libs.findLibrary("kotlinx-collections-immutable").get())
         enforceLayering()
     }
 }

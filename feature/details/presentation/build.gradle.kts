@@ -54,7 +54,6 @@ kotlin {
             implementation(project(":core:designsystem"))
             implementation(project(":core:utils"))
             implementation(libs.bundles.compose.presentation)
-            implementation(libs.compose.uiToolingPreview)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
         }
         named("androidHostTest") {

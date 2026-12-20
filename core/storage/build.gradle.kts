@@ -25,7 +25,6 @@ kotlin {
             dependencies {
                 implementation(project(":core:testing"))
                 implementation(libs.bundles.unit.test)
-                implementation(libs.kotlinx.coroutines.test)
             }
         }
     }

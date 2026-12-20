@@ -11,6 +11,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlinx.collections.immutable)
     implementation(project(":feature:comments:ui-common"))
     implementation(libs.koinCore)
     implementation(project(":core:koin-compose"))

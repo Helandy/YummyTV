@@ -38,8 +38,6 @@ kotlin {
             implementation(project(":core:utils"))
             implementation(libs.androidx.paging.runtime)
             implementation(libs.bundles.compose.presentation)
-            implementation(libs.compose.uiToolingPreview)
-            api(libs.kotlinx.collections.immutable)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
         }
         named("androidHostTest") {

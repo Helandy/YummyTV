@@ -48,7 +48,6 @@ kotlin {
             implementation(libs.androidx.activity)
             implementation(libs.androidx.paging.runtime)
             implementation(libs.bundles.compose.presentation)
-            implementation(libs.compose.uiToolingPreview)
             implementation(libs.coil.core)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
         }

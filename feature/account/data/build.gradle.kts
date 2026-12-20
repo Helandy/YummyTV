@@ -46,7 +46,6 @@ kotlin {
             implementation(project(":core:storage"))
             implementation(project(":core:utils"))
             implementation(libs.kotlinx.coroutines.playServices)
-            implementation(libs.kotlinx.serialization.json)
             implementation(libs.play.services.auth.blockstore)
         }
         named("androidHostTest") {

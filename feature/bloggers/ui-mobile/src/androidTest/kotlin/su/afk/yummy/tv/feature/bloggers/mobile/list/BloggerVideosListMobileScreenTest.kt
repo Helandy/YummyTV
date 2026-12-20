@@ -8,7 +8,6 @@ import androidx.compose.ui.test.performClick
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
-import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertTrue
@@ -20,7 +19,11 @@ import su.afk.yummy.tv.domain.bloggers.model.Blogger
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoCategory
 import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListState
-import su.afk.yummy.tv.feature.bloggers.presentation.R
+import su.afk.yummy.tv.feature.bloggers.mobile.string
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
 
 class BloggerVideosListMobileScreenTest {
     @get:Rule
@@ -50,9 +53,6 @@ class BloggerVideosListMobileScreenTest {
         commentsCount = 6,
     )
 
-    private fun string(id: Int, vararg args: Any): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
-
     private fun stateWith(vararg items: BloggerVideo, animeId: Int? = null) = BloggerVideosListState.State(
         animeId = animeId,
         videos = flowOf(PagingData.from(items.toList(), sourceLoadStates = loaded)),
@@ -74,15 +74,15 @@ class BloggerVideosListMobileScreenTest {
     fun showsTitleAndEmptyMessage() {
         setScreen(stateWith())
 
-        composeRule.onNodeWithText(string(R.string.blogger_videos_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.blogger_videos_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.blogger_videos_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.blogger_videos_empty)).assertIsDisplayed()
     }
 
     @Test
     fun animeModeShowsAnimeTitle() {
         setScreen(stateWith(animeId = 5))
 
-        composeRule.onNodeWithText(string(R.string.blogger_videos_anime_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.blogger_videos_anime_title)).assertIsDisplayed()
     }
 
     @Test

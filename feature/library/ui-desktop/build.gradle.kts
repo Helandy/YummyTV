@@ -19,5 +19,6 @@ dependencies {
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)
     implementation(libs.coil.compose)
+    testImplementation(libs.kotlinx.collections.immutable)
     testImplementation(libs.kotlin.test)
 }

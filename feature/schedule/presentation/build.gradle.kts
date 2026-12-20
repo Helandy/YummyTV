@@ -39,8 +39,6 @@ kotlin {
             implementation(project(":core:utils"))
             implementation(project(":core:analytics"))
             implementation(libs.bundles.compose.presentation)
-            implementation(libs.compose.uiToolingPreview)
-            api(libs.kotlinx.collections.immutable)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
         }
         named("androidHostTest") {

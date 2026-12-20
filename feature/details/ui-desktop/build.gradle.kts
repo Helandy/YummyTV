@@ -16,7 +16,6 @@ dependencies {
     implementation(project(":feature:video-download:domain"))
     implementation(project(":feature:video-download:presentation"))
     implementation(project(":core:designsystem-desktop"))
-    implementation(libs.kotlinx.collections.immutable)
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)
     implementation(libs.coil.compose)

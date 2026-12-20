@@ -45,7 +45,6 @@ kotlin {
             implementation(libs.androidx.media3.datasource.okhttp)
             implementation(libs.media3.transformer)
             implementation(libs.okhttp)
-            implementation(libs.kotlinx.serialization.json)
         }
         named("androidHostTest") {
             dependencies {

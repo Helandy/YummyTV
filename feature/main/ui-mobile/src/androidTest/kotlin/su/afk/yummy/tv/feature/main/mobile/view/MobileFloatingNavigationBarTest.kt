@@ -80,7 +80,7 @@ class MobileFloatingNavigationBarTest {
         composeRule.onNodeWithContentDescription("Сообщество").performClick().assertIsSelected()
         val active = composeRule.onNodeWithContentDescription("Сообщество").getUnclippedBoundsInRoot()
         val other = composeRule.onNodeWithContentDescription("Каталог").getUnclippedBoundsInRoot()
-        assertTrue(active.width > other.width)
+        assertTrue(active.right - active.left > other.right - other.left)
         labels.forEach { composeRule.onNodeWithContentDescription(it).assertIsDisplayed() }
         composeRule.onNodeWithContentDescription("Библиотека").performClick().assertIsSelected()
     }

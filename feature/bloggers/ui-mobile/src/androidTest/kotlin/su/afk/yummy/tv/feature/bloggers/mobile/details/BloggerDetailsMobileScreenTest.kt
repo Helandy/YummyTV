@@ -5,7 +5,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertTrue
@@ -19,7 +18,14 @@ import su.afk.yummy.tv.domain.bloggers.model.BloggerDetails
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoCategory
 import su.afk.yummy.tv.feature.bloggers.details.BloggerDetailsState
-import su.afk.yummy.tv.feature.bloggers.presentation.R
+import su.afk.yummy.tv.feature.bloggers.mobile.string
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_details_load_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribers
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_unsubscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_count
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
 
 class BloggerDetailsMobileScreenTest {
     @get:Rule
@@ -42,9 +48,6 @@ class BloggerDetailsMobileScreenTest {
         creator = creator,
         commentsCount = 6,
     )
-
-    private fun string(id: Int, vararg args: Any): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
     private val blogger = BloggerDetails(
         id = 4,
@@ -72,15 +75,15 @@ class BloggerDetailsMobileScreenTest {
     fun showsBloggerCounters() {
         setScreen(BloggerDetailsState.State(loading = false, blogger = blogger))
 
-        composeRule.onNodeWithText(string(R.string.blogger_subscribers, 120)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.blogger_videos_count, 8)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.blogger_subscribers, 120)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.blogger_videos_count, 8)).assertIsDisplayed()
     }
 
     @Test
     fun subscribeSendsSubscribeSelected() {
         setScreen(BloggerDetailsState.State(loading = false, blogger = blogger))
 
-        composeRule.onNodeWithText(string(R.string.blogger_subscribe)).performClick()
+        composeRule.onNodeWithText(string(Res.string.blogger_subscribe)).performClick()
 
         assertTrue(BloggerDetailsState.Event.SubscribeSelected in events)
     }
@@ -89,14 +92,14 @@ class BloggerDetailsMobileScreenTest {
     fun subscribedBloggerShowsUnsubscribe() {
         setScreen(BloggerDetailsState.State(loading = false, blogger = blogger.copy(isSubscribed = true)))
 
-        composeRule.onNodeWithText(string(R.string.blogger_unsubscribe)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.blogger_unsubscribe)).assertIsDisplayed()
     }
 
     @Test
     fun emptyVideosShowMessage() {
         setScreen(BloggerDetailsState.State(loading = false, blogger = blogger))
 
-        composeRule.onNodeWithText(string(R.string.blogger_videos_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.blogger_videos_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -112,7 +115,7 @@ class BloggerDetailsMobileScreenTest {
 
     @Test
     fun errorRetrySendsRetrySelected() {
-        setScreen(BloggerDetailsState.State(loading = false, error = UiText.Res(R.string.blogger_details_load_error)))
+        setScreen(BloggerDetailsState.State(loading = false, error = UiText.ComposeRes(Res.string.blogger_details_load_error)))
 
         composeRule.onNodeWithText(string(DesignSystemR.string.common_retry)).performClick()
 

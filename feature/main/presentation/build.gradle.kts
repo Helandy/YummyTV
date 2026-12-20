@@ -15,7 +15,6 @@ kotlin {
             implementation(project(":core:network:transport"))
             implementation(project(":core:common"))
             implementation(project(":core:preferences:api"))
-            api(libs.kotlinx.collections.immutable)
             implementation(libs.multiplatformRuntime)
             implementation(project(":core:error:api"))
             implementation(project(":core:model"))

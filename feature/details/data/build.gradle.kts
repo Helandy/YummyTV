@@ -25,12 +25,10 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
         androidMain.dependencies {
-            implementation(project(":core:model"))
             implementation(project(":core:network"))
             implementation(project(":core:preferences"))
             implementation(project(":core:storage"))
             implementation(project(":core:utils"))
-            implementation(libs.kotlinx.serialization.json)
         }
         named("androidHostTest") {
             dependencies {

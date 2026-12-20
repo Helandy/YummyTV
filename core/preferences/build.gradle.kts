@@ -19,7 +19,7 @@ kotlin {
         }
         named("desktopMain") {
             dependencies {
-                implementation("net.java.dev.jna:jna-platform:${libs.versions.jna.get()}")
+                implementation(libs.jnaPlatform)
             }
         }
         androidMain.dependencies {

@@ -10,7 +10,6 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
         }
         jvmTest.dependencies {
-            implementation(libs.kotlin.test)
             implementation(project(":core:testing"))
             implementation(libs.bundles.unit.test)
         }
