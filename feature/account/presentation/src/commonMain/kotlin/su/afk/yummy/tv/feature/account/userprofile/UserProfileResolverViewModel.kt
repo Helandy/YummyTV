@@ -15,9 +15,6 @@ class UserProfileResolverViewModel(
     private val openUserProfile: (Int) -> Unit,
     private val getProfile: GetUserProfileByNicknameUseCase,
 ) : BaseViewModel<UserProfileResolverState.State, UserProfileResolverState.Event, UserProfileResolverState.Effect>() {
-    fun interface Factory {
-        fun create(nickname: String): UserProfileResolverViewModel
-    }
 
     override fun createInitialState() = UserProfileResolverState.State()
 

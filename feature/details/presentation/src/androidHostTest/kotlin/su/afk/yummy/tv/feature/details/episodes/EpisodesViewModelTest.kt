@@ -51,6 +51,14 @@ import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadStatusesUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterEpisodesUseCase
+import su.afk.yummy.tv.feature.details.details.handler.playback
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_download_enqueue_error
+import su.afk.yummy.tv.feature.details.resources.details_download_replace_delete_error
+import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
+import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.animeDetails
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayerNavigationHandler
@@ -122,14 +130,14 @@ class EpisodesViewModelTest : BaseUnitTest() {
         every { appearanceSettingsStore.showEpisodeFlags } returns flowOf(true)
     }
 
-    private fun createViewModel(pendingEpisode: String? = null): EpisodesViewModel = createAndroidEpisodesViewModel(
+    private fun createViewModel(pendingEpisode: String? = null): EpisodesViewModel = EpisodesViewModel(
         animeId = ANIME_ID,
         pendingEpisode = pendingEpisode,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        navigateBack = { nav.back() },
         appLifecycleSettingsStore = appLifecycleSettingsStore,
-        videoDownloadNavigator = videoDownloadNavigator,
+        navigateDownloads = { nav.navigate(videoDownloadNavigator.getVideoDownloadDest()) },
         getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
         observeAnimeVideos = ObserveAnimeVideosUseCase(videosRepository),
         getAnimeEpisodeInfo = GetAnimeEpisodeInfoUseCase(episodeMetadataRepository),
@@ -139,14 +147,20 @@ class EpisodesViewModelTest : BaseUnitTest() {
         observeAnimeWatchProgress = ObserveAnimeWatchProgressUseCase(watchProgressRepository),
         settingsStore = settingsStore,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
-        playerNavigationHandler = playerNavigationHandler,
+        playerNavigationHandler = playerNavigationHandler.playback(nav),
         sourceStars = SourceStarsHandler(sourceStars),
         downloadHandler = downloadHandler,
         watchedHandler = watchedHandler,
         watchLaterHandler = watchLaterHandler,
         observeVideoDownloadStatuses = observeVideoDownloadStatuses,
         observeWatchLaterEpisodes = observeWatchLaterEpisodes,
-        stringProvider = stringProvider,
+        watchLaterMessage = { removed ->
+            stringProvider.getString(if (removed) Res.string.details_episode_watch_later_removed else Res.string.details_episode_watch_later_added)
+        },
+        textEpisodeWatchedSyncFailed = { stringProvider.getString(Res.string.details_episode_watched_sync_failed) },
+        textDownloadResolvingQuality = { stringProvider.getString(Res.string.details_download_resolving_quality) },
+        textDownloadReplaceDeleteError = { stringProvider.getString(Res.string.details_download_replace_delete_error) },
+        textDownloadEnqueueError = { stringProvider.getString(Res.string.details_download_enqueue_error) },
         analytics = DetailsAnalytics(tracker),
     ).also { vm -> vm.awaitState { it.videosState !is VideosUiState.Loading } }
 

@@ -32,11 +32,12 @@ class UserSearchViewModelTest : BaseUnitTest() {
         every { accountNavigator.getUserProfileDest(any()) } returns profileKey
     }
 
-    private fun createViewModel() = createAndroidUserSearchViewModel(
+    private fun createViewModel() = UserSearchViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        accountNavigator = accountNavigator,
+        back = { nav.back() },
+        openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+        openUserProfileByNickname = { nav.navigate(accountNavigator.getUserProfileByNicknameDest(it)) },
         searchUsers = SearchUsersUseCase(repository),
     )
 

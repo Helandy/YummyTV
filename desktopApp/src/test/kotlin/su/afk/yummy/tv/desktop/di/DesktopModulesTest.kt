@@ -4,9 +4,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import okio.Path.Companion.toPath
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
+import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
@@ -106,6 +109,7 @@ class DesktopModulesTest {
                     settingsPath = dir.resolve("app_settings.preferences_pb").toAbsolutePath().toString().toPath(),
                     dbFile = dir.resolve("cache.db").toFile(),
                     searchHistoryPath = dir.resolve("search_history.preferences_pb").toAbsolutePath().toString().toPath(),
+                    appDirectories = AppDirectories(dir.resolve("app").toFile(), dir.resolve("cache").toFile()),
                     secretStore = InMemoryDesktopSecretStore(),
                     env = { null },
                 ),
@@ -141,8 +145,12 @@ class DesktopModulesTest {
                 preferences.update(background = BackgroundStyle.DARK)
                 app.koin.get<ClientSettingsRepository>().update { copy(cardSize = 176) }
                 assertEquals(BackgroundStyle.DARK, preferences.read().background)
+                withTimeout(5_000) {
+                    val updated = window.options.first { it.theme == "themeDark" && it.cardSize == 176 }
+                    assertEquals(updated, settings.state.first { it.draft == updated }.draft)
+                }
             }
-            assertEquals("themeLight", window.options.value.theme)
+            assertEquals("themeDark", window.options.value.theme)
             assertEquals(window.options.value, app.koin.get<ClientSettingsViewModel>().state.value.draft)
             assertNotNull(app.koin.get<HomeViewModel>())
             assertNotNull(app.koin.get<HomeRecommendationsViewModel>())
@@ -167,7 +175,7 @@ class DesktopModulesTest {
             assertNotNull(app.koin.get<NotificationsViewModel>())
             assertNotNull(app.koin.get<UserSearchViewModel>())
             assertNotNull(app.koin.get<UserProfileViewModel.Factory>())
-            assertNotNull(app.koin.get<UserProfileResolverViewModel.Factory>())
+            assertNotNull(app.koin.get<UserProfileResolverViewModel> { parametersOf("sandy") })
             assertNotNull(app.koin.get<FriendsViewModel.Factory>())
             assertNotNull(app.koin.get<PasswordResetViewModel>())
             assertNotNull(app.koin.get<ProfileEditViewModel>())

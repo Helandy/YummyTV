@@ -1,6 +1,8 @@
 package su.afk.yummy.tv.feature.account.mobile.navigator
 
+import org.koin.core.parameter.parametersOf
 import su.afk.yummy.tv.core.di.appViewModel
+import su.afk.yummy.tv.core.di.appViewModelWithParams
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
@@ -65,12 +67,9 @@ class AccountNavRegistrar() : IMobileAccountEntry {
                 }
             }
             entry<UserProfileByNicknameDestination> { dest ->
-                val viewModel = appViewModel<
-                    UserProfileResolverViewModel,
-                    UserProfileResolverViewModel.Factory,
-                    >(
+                val viewModel = appViewModelWithParams<UserProfileResolverViewModel>(
                     key = "mobile-user-profile-nickname-${dest.nickname}",
-                    creationCallback = { factory -> factory.create(dest.nickname) },
+                    parameters = { parametersOf(dest.nickname) },
                 )
                 ScreenNavigator(viewModel) { state, effect, onEvent ->
                     UserProfileResolverMobileScreen(state, effect, onEvent)

@@ -23,10 +23,10 @@ class PasswordResetViewModelTest : BaseUnitTest() {
     private val nav: INavigationManager = mockk(relaxed = true)
     private val handler: PasswordResetHandler = mockk()
 
-    private fun createViewModel() = createAndroidPasswordResetViewModel(
+    private fun createViewModel() = PasswordResetViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
         handler = handler,
     )
 

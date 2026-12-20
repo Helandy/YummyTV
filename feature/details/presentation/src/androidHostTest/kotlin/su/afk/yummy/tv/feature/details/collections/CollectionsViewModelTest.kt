@@ -44,12 +44,12 @@ class CollectionsViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel() = createAndroidCollectionsViewModel(
+    private fun createViewModel() = CollectionsViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        collectionNavigator = collectionNavigator,
+        back = { nav.back() },
+        openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
         getAnimeCollections = GetAnimeCollectionsUseCase(repository),
         analytics = DetailsAnalytics(tracker),
     )

@@ -33,7 +33,7 @@ class ErrorViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel(retryKey: String? = "key") = createAndroidErrorViewModel(
+    private fun createViewModel(retryKey: String? = "key") = createErrorViewModel(
         dest = CommonScreenDestination.ErrorNavigatorDest(ErrorItem("title", "message", retryKey = retryKey)),
         errorHandler = errorHandler,
         retryStorage = retryStorage,

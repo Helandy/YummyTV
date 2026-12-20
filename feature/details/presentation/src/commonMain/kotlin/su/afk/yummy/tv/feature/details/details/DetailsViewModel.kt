@@ -252,6 +252,8 @@ class DetailsViewModel internal constructor(
 
     override fun onEvent(event: DetailsState.Event) {
         when (event) {
+            is DetailsState.Event.EpisodeFilterSelected -> setState { copy(episodeFilter = event.filter) }
+            is DetailsState.Event.DownloadedEpisodeSelected -> setState { copy(downloadedEpisode = event.action) }
             DetailsState.Event.RefreshSelected -> refresh()
             DetailsState.Event.BackSelected -> navigateBack()
             DetailsState.Event.ShareSelected -> shareAnime()

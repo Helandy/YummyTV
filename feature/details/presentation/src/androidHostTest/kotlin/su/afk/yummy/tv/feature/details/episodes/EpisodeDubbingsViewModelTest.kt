@@ -26,6 +26,7 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
+import su.afk.yummy.tv.feature.details.details.handler.playback
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.animeDetails
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayerNavigationHandler
@@ -34,7 +35,6 @@ import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
 import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState.Event
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsViewModel
-import su.afk.yummy.tv.feature.details.episodes.dubbings.createAndroidEpisodeDubbingsViewModel
 
 class EpisodeDubbingsViewModelTest : BaseUnitTest() {
 
@@ -66,16 +66,16 @@ class EpisodeDubbingsViewModelTest : BaseUnitTest() {
         )
     }
 
-    private fun createViewModel(episode: String = "1") = createAndroidEpisodeDubbingsViewModel(
+    private fun createViewModel(episode: String = "1") = EpisodeDubbingsViewModel(
         animeId = ANIME_ID,
         episode = episode,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        navigateBack = { nav.back() },
         getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
         getAnimeVideos = GetAnimeVideosUseCase(videosRepository),
         settingsStore = settingsStore,
-        playerNavigationHandler = playerNavigationHandler,
+        playerNavigationHandler = playerNavigationHandler.playback(nav),
         sourceStars = SourceStarsHandler(sourceStars),
         analytics = DetailsAnalytics(tracker),
     )

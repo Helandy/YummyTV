@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.di.feature.update.data
 
-import su.afk.yummy.tv.data.update.repository.createAndroidUpdateDownloadRepository
-import su.afk.yummy.tv.data.update.repository.createAndroidUpdatePrefetchRepository
+import su.afk.yummy.tv.data.update.repository.createUpdateDownloadRepository
+import su.afk.yummy.tv.data.update.repository.createUpdatePrefetchRepository
 import android.content.Context
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
@@ -40,8 +40,8 @@ val featureUpdateDataModule = module {
     single { GitHubReleaseSource(client = get(named("UnauthenticatedJsonClient")), parser = get<GitHubReleaseParser>(), json = get()) }
     factory { UpdateDownloadNotificationService(context = get()) }
     factory { GitHubUpdateRepository(source = get(), featureToggleProvider = get()) }
-    factory { createAndroidUpdateDownloadRepository(context = get(), stateHolder = get(), runner = get()) }
-    factory { createAndroidUpdatePrefetchRepository(context = get(), cache = get(), state = get(), network = get()) }
+    factory { createUpdateDownloadRepository(context = get(), stateHolder = get(), runner = get()) }
+    factory { createUpdatePrefetchRepository(context = get(), cache = get(), state = get(), network = get()) }
     single { UpdateDownloadRunner(
             context = get(),
             apkDownloadRepository = get(),

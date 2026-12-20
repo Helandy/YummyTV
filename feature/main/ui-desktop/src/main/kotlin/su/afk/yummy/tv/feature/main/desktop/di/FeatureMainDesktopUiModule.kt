@@ -1,12 +1,7 @@
 package su.afk.yummy.tv.feature.main.desktop.di
 
 import androidx.navigation3.runtime.NavKey
-import java.util.concurrent.atomic.AtomicInteger
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
@@ -14,6 +9,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopSettingsDiagnostics
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.api.AccountDataOwner
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.preferences.api.currentAccountDataOwner
 import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
 import su.afk.yummy.tv.feature.player.handler.DesktopProgressHandler
 import su.afk.yummy.tv.di.core.navigation.coreNavigationModule
@@ -46,15 +42,10 @@ val featureMainDesktopUiModule = module {
     }
     single {
         val account = get<YaniAccountSettingsStore>()
-        val scope = get<CoroutineScope>(named("IoApplicationScope"))
         val progress = get<DesktopProgressHandler>()
-        val accountOwner = AtomicInteger(0)
-        scope.launch {
-            account.yaniUserId.collect { accountOwner.set(it) }
-        }
         DesktopProgressTracker(
             engine = get(),
-            currentOwner = { accountOwner.get().takeIf { it > 0 } },
+            currentOwner = { account.yaniUserId.currentAccountDataOwner().takeIf { it > 0 } },
             save = { owner, player, position, duration ->
                 withContext(AccountDataOwner(owner)) {
                     progress.save(player, position, duration)

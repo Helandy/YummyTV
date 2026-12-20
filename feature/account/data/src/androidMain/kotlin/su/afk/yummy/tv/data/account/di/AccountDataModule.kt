@@ -17,7 +17,7 @@ import su.afk.yummy.tv.data.account.localauth.NsdDeviceDiscovery
 import su.afk.yummy.tv.data.account.localauth.SessionTransferClient
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
 import su.afk.yummy.tv.data.account.repository.YaniPasskeyRepository
-import su.afk.yummy.tv.data.account.repository.createAndroidLocalAuthRepository
+import su.afk.yummy.tv.data.account.repository.createLocalAuthRepository
 import su.afk.yummy.tv.data.account.utils.extractPasskeyAttestationKeyData
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
@@ -51,7 +51,7 @@ object AccountDataModule {
         advertiser: NsdAdvertiser,
         discovery: NsdDeviceDiscovery,
         transferClient: SessionTransferClient,
-    ): LocalAuthRepository = createAndroidLocalAuthRepository(
+    ): LocalAuthRepository = createLocalAuthRepository(
         server,
         advertiser,
         discovery,

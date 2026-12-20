@@ -11,7 +11,7 @@ import su.afk.yummy.tv.feature.commonscreen.resources.image_saved
 import su.afk.yummy.tv.feature.commonscreen.handler.ImageSaver
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 
-internal fun createAndroidImageViewViewModel(
+internal fun createImageViewViewModel(
     dest: CommonScreenDestination.ImageViewDest,
     errorHandler: ErrorHandler,
     retryStorage: RetryStorage,

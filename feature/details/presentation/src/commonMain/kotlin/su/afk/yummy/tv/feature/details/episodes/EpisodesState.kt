@@ -18,6 +18,7 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeRange
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 
 class EpisodesState {
@@ -34,7 +35,7 @@ class EpisodesState {
         val pendingDownloadDubbingSelection: EpisodeDownloadDubbingSelection? = null,
         val pendingDownloadBalancerSelection: EpisodeDownloadBalancerSelection? = null,
         val pendingDownloadQualitySelection: EpisodeDownloadQualitySelection? = null,
-        val pendingDownloadedEpisodeAction: DownloadedEpisodeAction? = null,
+        val pendingDownloadedEpisodeAction: DownloadedEpisodeAction<Long>? = null,
         /** Открытое меню действий над серией (долгое нажатие по карточке). */
         val pendingEpisodeAction: EpisodeAction? = null,
         /** Отложенные серии этого тайтла — нормализованные номера (episodeGroupKey). */
@@ -98,18 +99,6 @@ class EpisodesState {
         val episode: String,
         val options: ImmutableList<EpisodeDownloadDubbingOption>,
         val hasAlternativeDubbings: Boolean = false,
-    )
-
-    @Immutable
-    data class DownloadedEpisodeAction(
-        val downloadId: Long,
-        val episode: String,
-        val downloadedDubbing: String,
-        val playerName: String,
-        val qualityLabel: String,
-        val bytesDownloaded: Long,
-        val videos: ImmutableList<AnimeVideo>,
-        val hasAlternativeDubbings: Boolean,
     )
 
     @Immutable

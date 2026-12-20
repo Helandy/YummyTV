@@ -96,7 +96,7 @@ class DetailsVideoHandlerTest : BaseUnitTest() {
         views = views,
     )
 
-    private fun createHandler() = createAndroidDetailsVideoHandler(getAnimeVideos, getCachedAnimeVideos, refreshAnimeVideos)
+    private fun createHandler() = createDetailsVideoHandler(getAnimeVideos, getCachedAnimeVideos, refreshAnimeVideos)
 
     private companion object {
         const val ANIME_ID = 42

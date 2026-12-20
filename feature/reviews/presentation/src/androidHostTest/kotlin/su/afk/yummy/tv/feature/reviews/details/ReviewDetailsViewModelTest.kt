@@ -36,6 +36,10 @@ import su.afk.yummy.tv.domain.reviews.usecase.VoteReviewUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.reviews_auth_required
+import su.afk.yummy.tv.feature.reviews.resources.reviews_delete_error
+import su.afk.yummy.tv.feature.reviews.resources.reviews_vote_error
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState.Effect
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState.Event
 import su.afk.yummy.tv.feature.reviews.reviewDetails
@@ -67,20 +71,22 @@ class ReviewDetailsViewModelTest : BaseUnitTest() {
         coEvery { repository.getReview(REVIEW_ID) } returns reviewDetails(REVIEW_ID, authorId = OWNER_ID)
     }
 
-    private fun createViewModel() = createAndroidReviewDetailsViewModel(
+    private fun createViewModel() = ReviewDetailsViewModel(
         reviewId = REVIEW_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        accountNavigator = accountNavigator,
-        commentsNavigator = commentsNavigator,
-        detailsNavigator = detailsNavigator,
+        back = nav::back,
+        openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+        openComments = { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.REVIEW, REVIEW_ID, it)) },
+        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         getReviewDetails = GetReviewDetailsUseCase(repository),
         voteReview = VoteReviewUseCase(repository, mutationNotifier),
         deleteReview = DeleteReviewUseCase(repository, mutationNotifier),
-        strings = strings,
+        authRequired = { UiText.ComposeRes(Res.string.reviews_auth_required) },
+        voteError = { UiText.ComposeRes(Res.string.reviews_vote_error) },
+        deleteError = { UiText.ComposeRes(Res.string.reviews_delete_error) },
         pendingMutationQueue = pendingMutationQueue,
-        settingsStore = settingsStore,
+        userIds = settingsStore.yaniUserId,
     )
 
     @Test

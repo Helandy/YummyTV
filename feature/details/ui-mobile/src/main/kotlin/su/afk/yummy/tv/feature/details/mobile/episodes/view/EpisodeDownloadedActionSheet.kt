@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
-import su.afk.yummy.tv.feature.details.episodes.EpisodesState
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_episode_number
 import su.afk.yummy.tv.feature.details.resources.details_mobile_delete_downloaded_episode
@@ -26,7 +26,7 @@ import su.afk.yummy.tv.feature.details.resources.details_mobile_redownload_dubbi
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadedActionSheet(
-    action: EpisodesState.DownloadedEpisodeAction,
+    action: DownloadedEpisodeAction<Long>,
     onPlay: () -> Unit,
     onRedownloadDubbing: () -> Unit,
     onOpenDownloads: () -> Unit,

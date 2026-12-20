@@ -80,37 +80,41 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
     }
 
-    private fun createViewModel() = createAndroidVideoDownloadViewModel(
-        errorHandler = errorHandler,
-        retryStorage = retryStorage,
-        nav = nav,
-        appLifecycleSettingsStore = appLifecycleSettingsStore,
-        observeVideoDownloads = ObserveVideoDownloadsUseCase(downloadRepository),
-        observeWatchProgress = ObserveWatchProgressUseCase(watchProgressRepository),
-        cancelOrDeleteVideoDownload = CancelOrDeleteVideoDownloadUseCase(downloadRepository),
-        pauseVideoDownload = PauseVideoDownloadUseCase(downloadRepository),
-        pauseAllVideoDownloads = PauseAllVideoDownloadsUseCase(downloadRepository),
-        resumeAllVideoDownloads = ResumeAllVideoDownloadsUseCase(downloadRepository),
-        videoDownloadSettingsStore = videoDownloadSettingsStore,
-        networkConnectivityMonitor = networkConnectivityMonitor,
-        restartVideoDownload = RestartVideoDownloadUseCase(downloadRepository),
-        observeExportDestination = ObserveVideoExportDestinationUseCase(exportRepository),
-        selectExportDestination = SelectVideoExportDestinationUseCase(exportRepository),
-        enqueueVideoExport = EnqueueVideoExportUseCase(exportRepository),
-        cancelVideoExport = CancelVideoExportUseCase(exportRepository),
-        clearVideoExportError = ClearVideoExportErrorUseCase(exportRepository),
-        clearVideoDownloadError = ClearVideoDownloadErrorUseCase(downloadRepository),
-        checkExportedFileExists = CheckExportedFileExistsUseCase(exportRepository),
-        playerNavigator = playerNavigator,
-        detailsNavigator = detailsNavigator,
-        watchLaterNavigator = mockk(relaxed = true),
-        episodeFlagsHandler = VideoDownloadEpisodeFlagsHandler(
-            observeEpisodeFlags = mockk(relaxed = true),
-            appearanceSettings = mockk(relaxed = true) {
-                every { showEpisodeFlags } returns flowOf(false)
-            },
-        ),
-    )
+    private fun createViewModel(): VideoDownloadViewModel {
+        val observeWatchProgress = ObserveWatchProgressUseCase(watchProgressRepository)
+        val watchLaterNavigator: su.afk.yummy.tv.feature.watchlater.IWatchLaterNavigator = mockk(relaxed = true)
+        return VideoDownloadViewModel(
+            errorHandler = errorHandler,
+            retryStorage = retryStorage,
+            navigateBack = { nav.back() },
+            appLifecycleSettingsStore = appLifecycleSettingsStore,
+            observeVideoDownloads = ObserveVideoDownloadsUseCase(downloadRepository),
+            observeWatchProgress = observeWatchProgress::invoke,
+            cancelOrDeleteVideoDownload = CancelOrDeleteVideoDownloadUseCase(downloadRepository),
+            pauseVideoDownload = PauseVideoDownloadUseCase(downloadRepository),
+            pauseAllVideoDownloads = PauseAllVideoDownloadsUseCase(downloadRepository),
+            resumeAllVideoDownloads = ResumeAllVideoDownloadsUseCase(downloadRepository),
+            videoDownloadSettingsStore = videoDownloadSettingsStore,
+            unmetered = networkConnectivityMonitor.isUnmetered,
+            restartVideoDownload = RestartVideoDownloadUseCase(downloadRepository),
+            observeExportDestination = ObserveVideoExportDestinationUseCase(exportRepository),
+            selectExportDestination = SelectVideoExportDestinationUseCase(exportRepository),
+            enqueueVideoExport = EnqueueVideoExportUseCase(exportRepository),
+            cancelVideoExport = CancelVideoExportUseCase(exportRepository),
+            clearVideoExportError = ClearVideoExportErrorUseCase(exportRepository),
+            clearVideoDownloadError = ClearVideoDownloadErrorUseCase(downloadRepository),
+            checkExportedFileExists = CheckExportedFileExistsUseCase(exportRepository),
+            navigateDownload = { nav.navigate(playerNavigator.getDownloadedPlayerDest(it)) },
+            navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+            navigateWatchLater = { nav.navigate(watchLaterNavigator.getWatchLaterDest()) },
+            episodeFlagsHandler = VideoDownloadEpisodeFlagsHandler(
+                observeEpisodeFlags = mockk(relaxed = true),
+                appearanceSettings = mockk(relaxed = true) {
+                    every { showEpisodeFlags } returns flowOf(false)
+                },
+            ),
+        )
+    }
 
     private fun item(
         id: Long,

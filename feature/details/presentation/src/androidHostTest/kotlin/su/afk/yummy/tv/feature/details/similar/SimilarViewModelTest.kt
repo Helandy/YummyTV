@@ -35,6 +35,9 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeRecommendationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRecommendationsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.SetAnimeRecommendationIgnoredUseCase
 import su.afk.yummy.tv.domain.anime.usecase.VoteAnimeRecommendationUseCase
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
+import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
@@ -65,17 +68,19 @@ class SimilarViewModelTest : BaseUnitTest() {
         coEvery { repository.getAnimeRecommendations(ANIME_ID, true) } returns listOf(recommendation(3))
     }
 
-    private fun createViewModel() = createAndroidSimilarViewModel(
+    private fun createViewModel() = SimilarViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
+        back = { nav.back() },
+        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         getAnimeRecommendations = GetAnimeRecommendationsUseCase(repository),
         setAnimeRecommendationIgnored = SetAnimeRecommendationIgnoredUseCase(repository),
         voteAnimeRecommendation = VoteAnimeRecommendationUseCase(repository),
-        settingsStore = settingsStore,
-        stringProvider = stringProvider,
+        hiddenIdsFlow = settingsStore.hiddenRecommendationIds,
+        userIds = settingsStore.yaniUserId,
+        authRequired = { UiText.ComposeRes(Res.string.details_similar_auth_required) },
+        mutationError = { UiText.ComposeRes(Res.string.details_similar_mutation_error) },
         analytics = DetailsAnalytics(tracker),
     )
 

@@ -7,7 +7,7 @@ import su.afk.yummy.tv.data.update.service.UpdateDownloadRunner
 import su.afk.yummy.tv.data.update.service.UpdateDownloadService
 import su.afk.yummy.tv.data.update.service.UpdateDownloadStateHolder
 
-internal fun createAndroidUpdateDownloadRepository(
+internal fun createUpdateDownloadRepository(
     context: Context,
     stateHolder: UpdateDownloadStateHolder,
     runner: UpdateDownloadRunner,

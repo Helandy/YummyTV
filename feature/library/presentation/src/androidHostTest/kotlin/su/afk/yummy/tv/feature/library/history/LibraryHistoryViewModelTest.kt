@@ -45,14 +45,14 @@ class LibraryHistoryViewModelTest : BaseUnitTest() {
         coEvery { getMeaningfulVideoProgress() } returns emptyList()
     }
 
-    private fun createViewModel() = createAndroidLibraryHistoryViewModel(
+    private fun createViewModel() = LibraryHistoryViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         settingsStore = settingsStore,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
+        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },
         getWatchHistoryPage = getWatchHistoryPage,
-        getMeaningfulVideoProgress = getMeaningfulVideoProgress,
+        getMeaningfulVideoProgress = getMeaningfulVideoProgress::invoke,
     )
 
     @Test

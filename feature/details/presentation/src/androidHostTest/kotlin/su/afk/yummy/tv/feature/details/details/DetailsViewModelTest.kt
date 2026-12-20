@@ -152,6 +152,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         every { detailsNavigator.getFullDetailsDest(any()) } returns navKey
         every { detailsNavigator.getRelationDest(any(), any(), any()) } returns navKey
         every { detailsNavigator.getEpisodesDest(any(), any()) } returns navKey
+        every { detailsNavigator.getEpisodeDubbingsDest(any(), any()) } returns navKey
         every { detailsNavigator.getTrailersDest(any()) } returns navKey
         every { detailsNavigator.getSimilarDest(any()) } returns navKey
         every { detailsNavigator.getRatingDest(any()) } returns navKey

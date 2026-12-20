@@ -28,6 +28,7 @@ import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.SettingsSnapshot
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
@@ -77,6 +78,9 @@ import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.model.UpdateCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsHomeBlocksDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsLibraryTabOrderDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 class SettingsViewModelTest : BaseUnitTest() {
@@ -150,7 +154,7 @@ class SettingsViewModelTest : BaseUnitTest() {
             TorrentIndexerCheckResult.Ok
     }
 
-    private fun createViewModel(withTorrServerChecker: Boolean = false) = createAndroidSettingsViewModel(
+    private fun createViewModel(withTorrServerChecker: Boolean = false) = SettingsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         settingsStore = settingsStore,
@@ -161,25 +165,46 @@ class SettingsViewModelTest : BaseUnitTest() {
         episodePushSettingsStore = episodePushSettingsStore,
         appLifecycleSettingsStore = appLifecycleSettingsStore,
         yaniAuthPreferences = yaniAuthPreferences,
-        interfaceModePreferences = interfaceModePreferences,
-        interfaceLanguagePreferences = interfaceLanguagePreferences,
-        tvIntegration = tvIntegration,
-        nav = nav,
-        accountNavigator = accountNavigator,
-        libraryNavigator = libraryNavigator,
+        initialMode = interfaceModePreferences.selectedMode ?: AppInterfaceMode.MOBILE,
+        selectMode = interfaceModePreferences::select,
+        volumeSupported = true,
+        themeAt = ::seasonalThemeAt,
+        initialLanguage = interfaceLanguagePreferences.selectedLanguage,
+        selectLanguage = interfaceLanguagePreferences::select,
+        channelBrowsable = tvIntegration.previewChannelBrowsable,
+        requestChannel = tvIntegration::requestPreviewChannelBrowsable,
+        showUpdate = { release, required ->
+            val destination = UpdateDestination(
+                version = release.version,
+                apkUrl = release.apkUrl,
+                changelog = release.changelog,
+                required = required,
+                updatesCount = release.updatesCount,
+                isPrerelease = release.isPrerelease,
+            )
+            if (required) nav.replace(destination) else nav.navigate(destination)
+        },
+        navigateBack = { nav.back() },
+        navigateHomeBlocks = { nav.navigate(SettingsHomeBlocksDestination) },
+        navigateSections = { nav.navigate(SettingsDetailsSectionsDestination) },
+        navigateTabOrder = { nav.navigate(SettingsLibraryTabOrderDestination) },
+        navigateCategory = { nav.navigate(SettingsCategoryDestination(it)) },
+        navigateAuth = { nav.navigate(accountNavigator.getLocalAuthDest()) },
+        navigateTransfer = { nav.navigate(libraryNavigator.getListTransferDest()) },
         analytics = analytics,
         observeVideoExportDestination = ObserveVideoExportDestinationUseCase(exportRepository),
         selectVideoExportDestination = SelectVideoExportDestinationUseCase(exportRepository),
         setVideoDownloadWifiOnly = SetVideoDownloadWifiOnlyUseCase(downloadRepository),
-        cacheStorageInspector = cacheStorageInspector,
-        storageCleanup = storageCleanup,
-        imageCacheCleaner = imageCacheCleaner,
-        appLogExporter = appLogExporter,
+        inspectStorage = cacheStorageInspector::inspect,
+        purgeCaches = storageCleanup::purgeAllCaches,
+        clearImages = imageCacheCleaner::clear,
+        shareDump = { appLogExporter.shareUri(appLogExporter.buildDump()).toString() },
+        saveDump = { appLogExporter.saveToStorage(appLogExporter.buildDump()) },
         checkAppUpdate = checkUpdate,
         versionSupportChecker = mockk { every { isCurrentVersionSupported() } returns true },
         getAppReleaseHistory = GetAppReleaseHistoryUseCase(updateRepository),
         analyticsDeviceIdProvider = analyticsDeviceIdProvider,
-        torrServerChecker = java.util.Optional.ofNullable(torrServerChecker.takeIf { withTorrServerChecker }),
+        torrServerChecker = torrServerChecker.takeIf { withTorrServerChecker },
         versionName = "1.0.0",
     )
 

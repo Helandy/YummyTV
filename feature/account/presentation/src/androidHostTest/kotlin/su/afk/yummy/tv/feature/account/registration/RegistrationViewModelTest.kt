@@ -29,10 +29,10 @@ class RegistrationViewModelTest : BaseUnitTest() {
     private val nav: INavigationManager = mockk(relaxed = true)
     private val repository: AccountRepository = mockk(relaxed = true)
 
-    private fun createViewModel() = createAndroidRegistrationViewModel(
+    private fun createViewModel() = RegistrationViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
         registerUserUseCase = RegisterUserUseCase(repository),
     )
 

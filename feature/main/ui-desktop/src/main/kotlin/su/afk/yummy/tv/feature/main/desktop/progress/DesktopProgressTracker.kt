@@ -1,8 +1,11 @@
 package su.afk.yummy.tv.feature.main.desktop.progress
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,19 +22,19 @@ import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 /** Сериализует сохранение локального прогресса Desktop-плеера, привязывая сессию к аккаунту на старте. */
 internal class DesktopProgressTracker(
     private val engine: PlaybackEngine,
-    private val currentOwner: () -> Int?,
+    private val currentOwner: suspend () -> Int?,
     private val save: suspend (Int, PlayerDestination, Long, Long) -> Unit,
 ) : DesktopPlaybackBridge, AutoCloseable {
     private data class Session(
         val id: Long,
-        val owner: Int,
+        val owner: Deferred<Int?>,
         val player: PlayerDestination,
         var last: PlaybackState? = null,
         var lastSaveNanos: Long = 0,
     )
 
     private data class Save(
-        val owner: Int,
+        val owner: Deferred<Int?>,
         val player: PlayerDestination,
         val position: Long,
         val duration: Long,
@@ -45,7 +48,8 @@ internal class DesktopProgressTracker(
     private val writer = scope.launch {
         for (item in writes) {
             try {
-                save(item.owner, item.player, item.position, item.duration)
+                val owner = item.owner.await() ?: continue
+                save(owner, item.player, item.position, item.duration)
             } catch (e: Exception) {
                 System.err.println("Desktop progress save failed: ${e.javaClass.simpleName}")
             }
@@ -79,7 +83,9 @@ internal class DesktopProgressTracker(
         finish()
         val id = ++nextId
         if (destination.animeId > 0 && destination.episode.isNotBlank()) {
-            currentOwner()?.let { session = Session(id, it, destination) }
+            // Читаем владельца один раз при открытии. Все записи сессии ждут этот же результат.
+            val owner = scope.async(start = CoroutineStart.UNDISPATCHED) { currentOwner() }
+            session = Session(id, owner, destination)
         }
         engine.open(url, headers, startSeconds = destination.resumeFromMs.coerceAtLeast(0) / 1000.0, sessionId = id)
     }

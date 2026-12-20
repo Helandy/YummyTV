@@ -36,6 +36,7 @@ import su.afk.yummy.tv.feature.account.account.AccountState.AccountTab
 import su.afk.yummy.tv.feature.account.account.AccountState.Effect
 import su.afk.yummy.tv.feature.account.account.AccountState.Event
 import su.afk.yummy.tv.feature.account.account.handler.AccountCachedHub
+import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.account.handler.AccountHubHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLocalAuthHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLoginResult
@@ -89,17 +90,20 @@ class AccountViewModelTest : BaseUnitTest() {
         stubHub()
     }
 
-    private fun createViewModel() = createAndroidAccountViewModel(
+    private fun createViewModel() = AccountViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
+        openNotifications = { nav.navigate(AccountNotificationsDestination) },
         settingsStore = settingsStore,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
-        videoDownloadNavigator = videoDownloadNavigator,
-        accountNavigator = accountNavigator,
-        faqNavigator = faqNavigator,
-        sitePagesNavigator = sitePagesNavigator,
-        settingsNavigator = settingsNavigator,
+        openVideoDownload = { nav.navigate(videoDownloadNavigator.getVideoDownloadDest()) },
+        openProfileEdit = { nav.navigate(accountNavigator.getProfileEditDest()) },
+        openPasswordReset = { nav.navigate(accountNavigator.getPasswordResetDest()) },
+        openRegistration = { nav.navigate(accountNavigator.getRegistrationDest()) },
+        openFaq = { nav.navigate(faqNavigator.getFaqDest()) },
+        openSitepagesPages = { nav.navigate(sitePagesNavigator.pages()) },
+        openSettings = { nav.navigate(settingsNavigator.getSettingsDest()) },
         sessionHandler = sessionHandler,
         hubHandler = hubHandler,
         localAuthHandler = localAuthHandler,

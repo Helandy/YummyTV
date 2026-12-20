@@ -10,7 +10,7 @@ class DesktopProgressHandler internal constructor(private val saveProgress: Save
             animeId = player.animeId,
             episode = player.episode,
             videoId = player.selectedVideoId,
-            episodeUrl = player.localFileUri.ifBlank { player.iframeUrl },
+            episodeUrl = player.iframeUrl.ifBlank { player.localFileUri },
             positionMs = position,
             durationMs = duration,
             animeTitle = player.animeTitle,

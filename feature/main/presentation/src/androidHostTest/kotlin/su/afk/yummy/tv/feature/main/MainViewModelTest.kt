@@ -18,6 +18,12 @@ import org.junit.Test
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_mutation_error_toast
+import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
 import su.afk.yummy.tv.core.model.settings.AppTheme
@@ -31,6 +37,7 @@ import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.network.yani.MirrorState
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
@@ -48,7 +55,6 @@ import su.afk.yummy.tv.feature.main.MainState.Event
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 import su.afk.yummy.tv.feature.main.handler.MainUpdateCheckResult
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
-import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 class MainViewModelTest : BaseUnitTest() {
 
@@ -96,27 +102,44 @@ class MainViewModelTest : BaseUnitTest() {
         coEvery { mainSideEffectsHandler.refreshUnreadNotifications() } returns Unit
     }
 
-    private fun createViewModel() = createAndroidMainViewModel(
-        errorHandler = errorHandler,
-        retryStorage = retryStorage,
-        analytics = analytics,
-        settingsStore = settingsStore,
-        nav = nav,
-        featureToggleUpdateObserver = featureToggleUpdateObserver,
-        observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
-        mainSideEffectsHandler = mainSideEffectsHandler,
-        accountMutationErrorRepository = accountMutationErrorRepository,
-        stringProvider = stringProvider,
-        networkConnectivityMonitor = networkConnectivityMonitor,
-        yaniMirrorFallback = yaniMirrorFallback,
-        interfaceModePreferences = mockk(relaxed = true),
-        observeLibraryListStatuses = ObserveLibraryListStatusesUseCase(libraryRepository),
-        observeLibraryUserRatings = ObserveLibraryUserRatingsUseCase(libraryRepository),
-        appClock = object : AppClock {
-            // Середина июня 2025: вне праздничных периодов.
-            override fun nowMillis() = 1_750_000_000_000L
-        },
-    )
+    private fun createViewModel(): MainViewModel {
+        val interfaceModePreferences: AppInterfaceModePreferences = mockk(relaxed = true)
+        return MainViewModel(
+            errorHandler = errorHandler,
+            retryStorage = retryStorage,
+            analytics = analytics,
+            settingsStore = settingsStore,
+            switchRoot = { tab, pop -> nav.switchRoot(root = tab, reselectPopToRoot = pop) },
+            openSetup = { nav.navigate(PlayerSetupDestination) },
+            showUpdate = { result ->
+                val destination = UpdateDestination(
+                    version = result.version,
+                    apkUrl = result.apkUrl,
+                    changelog = result.changelog,
+                    required = result.required,
+                    updatesCount = result.updatesCount,
+                    isPrerelease = result.isPrerelease,
+                )
+                if (result.required) nav.replace(destination) else nav.navigate(destination)
+            },
+            featureToggleUpdateObserver = featureToggleUpdateObserver,
+            observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
+            mainSideEffectsHandler = mainSideEffectsHandler,
+            accountMutationErrorRepository = accountMutationErrorRepository,
+            mutationMessage = { stringProvider.getString(Res.string.main_mutation_error_toast) },
+            themeAt = ::seasonalThemeAt,
+            announcementKey = ::seasonalAnnouncementKey,
+            online = networkConnectivityMonitor.isOnline,
+            yaniMirrorFallback = yaniMirrorFallback,
+            consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
+            observeLibraryListStatuses = ObserveLibraryListStatusesUseCase(libraryRepository),
+            observeLibraryUserRatings = ObserveLibraryUserRatingsUseCase(libraryRepository),
+            appClock = object : AppClock {
+                // Середина июня 2025: вне праздничных периодов.
+                override fun nowMillis() = 1_750_000_000_000L
+            },
+        )
+    }
 
     private fun snapshot(nickname: String, unread: Int) = MainSettingsSnapshot(
         appTheme = AppTheme.entries.first(),

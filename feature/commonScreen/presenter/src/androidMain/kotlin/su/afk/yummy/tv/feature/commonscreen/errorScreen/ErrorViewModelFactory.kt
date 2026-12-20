@@ -6,7 +6,7 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.commonscreen.CommonScreenAnalytics
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 
-internal fun createAndroidErrorViewModel(
+internal fun createErrorViewModel(
     dest: CommonScreenDestination.ErrorNavigatorDest,
     errorHandler: ErrorHandler,
     retryStorage: RetryStorage,

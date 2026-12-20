@@ -46,10 +46,10 @@ class LocalAuthViewModelTest : BaseUnitTest() {
         coEvery { localAuthHandler.transferSession(any(), any()) } just Runs
     }
 
-    private fun createViewModel() = createAndroidLocalAuthViewModel(
+    private fun createViewModel() = LocalAuthViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
         localAuthHandler = localAuthHandler,
         analytics = analytics,
     )

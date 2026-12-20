@@ -6,7 +6,7 @@ import su.afk.yummy.tv.domain.account.usecase.SaveVideoWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 
-internal fun createAndroidEpisodeWatchedHandler(
+internal fun createEpisodeWatchedHandler(
     markEpisodeWatchedLocally: MarkEpisodeWatchedLocallyUseCase,
     clearEpisodeWatchProgress: ClearEpisodeWatchProgressUseCase,
     saveVideoWatchProgress: SaveVideoWatchProgressUseCase,

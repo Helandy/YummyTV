@@ -29,6 +29,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.anime.isWatchedProgress
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
@@ -308,7 +309,7 @@ class EpisodesViewModel internal constructor(
                 val downloadedDubbing = event.download.dubbing.ifBlank { return }
                 setState {
                     copy(
-                        pendingDownloadedEpisodeAction = EpisodesState.DownloadedEpisodeAction(
+                        pendingDownloadedEpisodeAction = DownloadedEpisodeAction(
                             downloadId = event.download.downloadId,
                             episode = event.videos.firstOrNull()?.episode.orEmpty(),
                             downloadedDubbing = downloadedDubbing,

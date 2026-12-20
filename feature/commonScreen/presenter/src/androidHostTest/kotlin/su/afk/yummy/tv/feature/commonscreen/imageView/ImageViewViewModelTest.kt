@@ -35,7 +35,7 @@ class ImageViewViewModelTest : BaseUnitTest() {
     }
 
     private fun createViewModel(selectedIndex: Int = 0, images: List<String> = listOf("a", "b", "c")) =
-        createAndroidImageViewViewModel(
+        createImageViewViewModel(
             dest = CommonScreenDestination.ImageViewDest(images, selectedIndex),
             errorHandler = errorHandler,
             retryStorage = retryStorage,

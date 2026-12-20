@@ -34,6 +34,10 @@ import su.afk.yummy.tv.domain.posts.repository.PostsRepository
 import su.afk.yummy.tv.domain.posts.usecase.GetPostDetailsUseCase
 import su.afk.yummy.tv.domain.posts.usecase.RemovePostVoteUseCase
 import su.afk.yummy.tv.domain.posts.usecase.VotePostUseCase
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_auth_required
+import su.afk.yummy.tv.feature.posts.resources.posts_vote_error
+import su.afk.yummy.tv.feature.posts.utils.imageUrls
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
@@ -68,20 +72,26 @@ class PostDetailsViewModelTest : BaseUnitTest() {
         coEvery { repository.details(POST_ID) } returns details()
     }
 
-    private fun createViewModel() = createAndroidPostDetailsViewModel(
+    private fun createViewModel() = PostDetailsViewModel(
         postId = POST_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = nav::back,
         getPostDetails = GetPostDetailsUseCase(repository),
         votePost = VotePostUseCase(repository),
         removePostVote = RemovePostVoteUseCase(repository),
-        accountNavigator = accountNavigator,
-        detailsNavigator = detailsNavigator,
-        commentsNavigator = commentsNavigator,
-        imageViewNavigator = imageViewNavigator,
-        strings = strings,
-        settingsStore = settingsStore,
+        openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        openComments = { count ->
+            nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.POST, POST_ID, count))
+        },
+        imagesFor = PostDetails::imageUrls,
+        showImage = { url, images, index ->
+            nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = images, selectedIndex = index))
+        },
+        authRequired = { UiText.ComposeRes(Res.string.posts_auth_required) },
+        voteError = { UiText.ComposeRes(Res.string.posts_vote_error) },
+        userIds = settingsStore.yaniUserId,
     )
 
     private fun details(vote: PostVote = PostVote.NONE) = PostDetails(

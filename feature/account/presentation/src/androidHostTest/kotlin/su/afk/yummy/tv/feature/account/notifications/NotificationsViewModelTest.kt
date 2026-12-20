@@ -12,9 +12,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
@@ -57,15 +57,16 @@ class NotificationsViewModelTest : BaseUnitTest() {
         stubNotifications()
     }
 
-    private fun createViewModel() = createAndroidNotificationsViewModel(
+    private fun createViewModel() = NotificationsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
         settingsStore = settingsStore,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
-        detailsNavigator = detailsNavigator,
-        commentsNavigator = commentsNavigator,
-        accountNavigator = accountNavigator,
+        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        postComments = { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.POST, it, showDetailsAction = true)) },
+        animeComments = { nav.navigate(commentsNavigator.getAnimeCommentsDest(it, showDetailsAction = true)) },
+        openMySubscriptions = { nav.navigate(accountNavigator.getMySubscriptionsDest()) },
         hubHandler = hubHandler,
         notificationHandler = notificationHandler,
         notificationMutationHandler = notificationMutationHandler,

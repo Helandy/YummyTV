@@ -112,6 +112,7 @@ import su.afk.yummy.tv.feature.details.desktop.view.MetaBadge
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
 import su.afk.yummy.tv.feature.details.episodes.utils.visibleEpisodeVideos
 import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
@@ -141,7 +142,7 @@ fun DetailsDesktopScreen(
     heights: suspend (String) -> List<Int>,
     deleteFile: (String) -> Unit,
     playFile: (String) -> Unit,
-    completedEpisodes: Map<Pair<String, String>, EpisodesState.DownloadedEpisodeAction<String>>,
+    completedEpisodes: Map<Pair<String, String>, DownloadedEpisodeAction<String>>,
     onClearSource: () -> Unit,
     onOpenDownloads: () -> Unit,
     episodeInfo: Map<String, AnimeEpisodeInfo>,
@@ -175,7 +176,10 @@ fun DetailsDesktopScreen(
         EpisodeDownloadDialog(
             heights = heights,
             selected = selected,
-            preset = selectedSource,
+            // A saved preference must not override the dubbing chosen for a repeat download.
+            preset = selectedSource.takeUnless {
+                (selected.episode.episodeGroupKey() to selected.dubbing) in completedEpisodes
+            },
             onClear = onClearSource,
             choices = groups[selected.episode.episodeGroupKey()].orEmpty().filter { it.isDirectStream() && it.iframeUrl.startsWith("http") },
             onDismiss = { download = null },

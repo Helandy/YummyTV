@@ -38,15 +38,16 @@ class FriendsViewModelTest : BaseUnitTest() {
         coEvery { accountRepository.getSession() } returns AccountSession(isAuthorized = true, userId = 7)
     }
 
-    private fun createViewModel() = createAndroidFriendsViewModel(
+    private fun createViewModel() = FriendsViewModel(
         userId = 7,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        accountNavigator = accountNavigator,
+        back = { nav.back() },
+        openUserSearch = { nav.navigate(accountNavigator.getUserSearchDest()) },
+        openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
         getUserFriends = GetUserFriendsUseCase(repository),
         getAccountSession = GetAccountSessionUseCase(accountRepository),
-        messagesNavigator = messagesNavigator,
+        openMessagesDialogs = { nav.navigate(messagesNavigator.dialogs()) },
     )
 
     @Test

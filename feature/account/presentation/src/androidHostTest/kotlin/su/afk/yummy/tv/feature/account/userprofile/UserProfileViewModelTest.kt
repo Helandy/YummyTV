@@ -16,9 +16,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.account.model.FriendshipStatus
@@ -92,23 +92,24 @@ class UserProfileViewModelTest : BaseUnitTest() {
         every { appearanceSettingsStore.showLibraryTitleYear } returns showTitleYear
     }
 
-    private fun createViewModel(userId: Int = USER_ID) = createAndroidUserProfileViewModel(
+    private fun createViewModel(userId: Int = USER_ID) = UserProfileViewModel(
         userId = userId,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        accountNavigator = accountNavigator,
-        collectionNavigator = collectionNavigator,
-        detailsNavigator = detailsNavigator,
-        messagesNavigator = messagesNavigator,
-        postsNavigator = postsNavigator,
-        reviewsNavigator = reviewsNavigator,
-        commentsNavigator = commentsNavigator,
+        back = { nav.back() },
+        openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+        openAccount = { nav.navigate(accountNavigator.getAccountDest()) },
+        openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
+        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        openChat = { id, nickname, avatar -> nav.navigate(messagesNavigator.chat(userId = id, nickname = nickname, avatarUrl = avatar)) },
+        openPostsDetails = { nav.navigate(postsNavigator.details(it)) },
+        openReviewsDetails = { nav.navigate(reviewsNavigator.details(it)) },
+        openComments = { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.USER, it)) },
         contentHandler = contentHandler,
         pagingFetchHandler = pagingFetchHandler,
         friendshipHandler = friendshipHandler,
         commentsHandler = commentsHandler,
-        appearanceSettingsStore = appearanceSettingsStore,
+        showTitleYear = appearanceSettingsStore.showLibraryTitleYear,
         collectionMutationNotifier = collectionMutationNotifier,
         analytics = analytics,
     )

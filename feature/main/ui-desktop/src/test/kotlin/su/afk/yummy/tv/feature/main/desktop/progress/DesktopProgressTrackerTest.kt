@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.main.desktop.progress
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackState
@@ -28,6 +29,28 @@ class DesktopProgressTrackerTest {
     }
 
     private data class Saved(val owner: Int, val player: PlayerDestination, val position: Long, val duration: Long)
+
+    @Test
+    fun firstSessionWaitsForOwnerEvenWhenNextSessionHasOpened() {
+        val engine = FakeEngine()
+        val saved = mutableListOf<Saved>()
+        val firstOwner = CompletableDeferred<Int>()
+        var reads = 0
+        val tracker = DesktopProgressTracker(engine, { if (++reads == 1) firstOwner.await() else 22 }) {
+                owner, player, position, duration ->
+            saved += Saved(owner, player, position, duration)
+        }
+        val first = PlayerDestination("a", "Title", "1", "player", animeId = 1)
+        val second = first.copy(episode = "2", iframeUrl = "b")
+        tracker.open(first)
+        engine.state.value = PlaybackState(ready = true, positionSeconds = 5.0, durationSeconds = 100.0, sessionId = 1)
+        tracker.open(second)
+        engine.state.value = PlaybackState(ready = true, positionSeconds = 9.0, durationSeconds = 100.0, sessionId = 2)
+        firstOwner.complete(11)
+        tracker.close()
+        assertEquals(2, reads)
+        assertEquals(listOf(Saved(11, first, 5000, 100000), Saved(22, second, 9000, 100000)), saved.distinct())
+    }
 
     @Test
     fun snapshotsOnSwitchAndCloseStayWithOriginalAccount() {

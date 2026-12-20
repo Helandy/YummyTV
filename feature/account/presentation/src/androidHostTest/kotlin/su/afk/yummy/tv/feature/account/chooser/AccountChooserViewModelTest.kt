@@ -35,13 +35,13 @@ class AccountChooserViewModelTest : BaseUnitTest() {
         every { repository.observeSession() } returns session
         coEvery { repository.getSession() } coAnswers { session.value }
         coEvery { repository.getSavedAccounts() } returns accounts
-        return createAndroidAccountChooserViewModel(
+        return AccountChooserViewModel(
             getSavedAccounts = GetSavedAccountsUseCase(repository),
             getSession = GetAccountSessionUseCase(repository),
             observeSession = ObserveAccountSessionUseCase(repository),
             selectAccount = SelectSavedAccountUseCase(repository),
             removeAccount = RemoveSavedAccountUseCase(repository),
-            lifecycleSettings = mockk<AppLifecycleSettingsStore> { every { tvViewerPickerOnStart } returns flowOf(showOnStart) },
+            viewerPickerOnStart = flowOf(showOnStart),
             errorHandler = mockk(relaxed = true),
             retryStorage = mockk(relaxed = true),
         ).also { it.setEvent(Event.Start(tv)) }
@@ -139,13 +139,13 @@ class AccountChooserViewModelTest : BaseUnitTest() {
         coEvery { repository.getSession() } coAnswers { session.value }
         coEvery { repository.getSavedAccounts() } coAnswers { stored }
         coEvery { repository.removeSavedAccount(second.id) } coAnswers { stored = listOf(first) }
-        val chooser = createAndroidAccountChooserViewModel(
+        val chooser = AccountChooserViewModel(
             getSavedAccounts = GetSavedAccountsUseCase(repository),
             getSession = GetAccountSessionUseCase(repository),
             observeSession = ObserveAccountSessionUseCase(repository),
             selectAccount = SelectSavedAccountUseCase(repository),
             removeAccount = RemoveSavedAccountUseCase(repository),
-            lifecycleSettings = mockk<AppLifecycleSettingsStore> { every { tvViewerPickerOnStart } returns flowOf(true) },
+            viewerPickerOnStart = flowOf(true),
             errorHandler = mockk(relaxed = true),
             retryStorage = mockk(relaxed = true),
         ).also { it.setEvent(Event.Start(true)) }

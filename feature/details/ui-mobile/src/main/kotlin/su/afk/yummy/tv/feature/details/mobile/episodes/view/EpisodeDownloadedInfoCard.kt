@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.details.episodes.EpisodesState
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.formatMegabytesOrNull
 import su.afk.yummy.tv.feature.details.mobile.episodes.utils.playerLabel
 import su.afk.yummy.tv.feature.details.resources.Res
@@ -31,7 +31,7 @@ import su.afk.yummy.tv.feature.details.resources.details_mobile_downloaded_episo
 import su.afk.yummy.tv.feature.details.resources.details_mobile_downloaded_episode_player_quality
 /** Сводка по скачанной серии: озвучка, плеер и качество, занятое место. */
 @Composable
-internal fun EpisodeDownloadedInfoCard(action: EpisodesState.DownloadedEpisodeAction) {
+internal fun EpisodeDownloadedInfoCard(action: DownloadedEpisodeAction<Long>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()

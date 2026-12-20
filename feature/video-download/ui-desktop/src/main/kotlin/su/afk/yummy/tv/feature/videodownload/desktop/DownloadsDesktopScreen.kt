@@ -226,7 +226,7 @@ fun DownloadsDesktopScreen(
                         }
                         TextButton(onClick = {
                             if (!collapsed.remove(series.key)) collapsed.add(series.key)
-                        }, modifier = Modifier.testTag("downloadsGroup_$animeId")) {
+                        }, modifier = Modifier.testTag("downloadsGroup_${series.key}")) {
                             val title = series.title
                             Text((if (series.key in collapsed) "▸ " else "▾ ") + title + " (${group.size})")
                         }

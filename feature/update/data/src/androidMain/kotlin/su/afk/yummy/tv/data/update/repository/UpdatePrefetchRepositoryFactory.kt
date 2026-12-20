@@ -12,7 +12,7 @@ import su.afk.yummy.tv.data.update.service.UpdateDownloadStateHolder
 import su.afk.yummy.tv.data.update.service.UpdateNetwork
 import su.afk.yummy.tv.data.update.service.UpdatePrefetchWorker
 
-internal fun createAndroidUpdatePrefetchRepository(
+internal fun createUpdatePrefetchRepository(
     context: Context,
     cache: PrefetchedApk,
     state: UpdateDownloadStateHolder,

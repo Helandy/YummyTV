@@ -25,6 +25,9 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
 import su.afk.yummy.tv.domain.account.model.AnimeListStats
 import su.afk.yummy.tv.domain.account.model.AnimeRatingSummary
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.rating.RatingState.Effect
 import su.afk.yummy.tv.feature.details.rating.RatingState.Event
@@ -56,14 +59,15 @@ class RatingViewModelTest : BaseUnitTest() {
         coEvery { ratingMutationHandler.refreshSummary(ANIME_ID) } returns summary
     }
 
-    private fun createViewModel() = createAndroidRatingViewModel(
+    private fun createViewModel() = RatingViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
         ratingMutationHandler = ratingMutationHandler,
-        settingsStore = settingsStore,
-        stringProvider = stringProvider,
+        userIds = settingsStore.yaniUserId,
+        loadError = UiText.ComposeRes(Res.string.details_load_error),
+        authRequired = { UiText.ComposeRes(Res.string.details_rating_auth_required) },
         analytics = DetailsAnalytics(tracker),
     )
 

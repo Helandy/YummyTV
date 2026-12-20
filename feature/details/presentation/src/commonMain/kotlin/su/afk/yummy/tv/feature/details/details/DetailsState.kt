@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.details.details
 
+import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -30,6 +32,8 @@ class DetailsState {
         val isLoading: Boolean = true,
         val isRefreshing: Boolean = false,
         val details: AnimeDetails? = null,
+        val episodeFilter: EpisodeWatchFilter = EpisodeWatchFilter.All,
+        val downloadedEpisode: DownloadedEpisodeAction<String>? = null,
         val videosState: VideosUiState = VideosUiState.NotLoaded,
         val error: UiText? = null,
         val isInLibrary: Boolean = false,
@@ -101,6 +105,9 @@ class DetailsState {
 
     /** Пользовательские действия на основном экране деталей аниме. */
     sealed interface Event : UiEvent {
+        data class EpisodeFilterSelected(val filter: EpisodeWatchFilter) : Event
+        data class DownloadedEpisodeSelected(val action: DownloadedEpisodeAction<String>?) : Event
+
         /** Пользователь нажал кнопку возврата. */
         data object RefreshSelected : Event
 

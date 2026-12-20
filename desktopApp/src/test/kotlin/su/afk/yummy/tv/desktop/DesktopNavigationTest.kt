@@ -1,6 +1,15 @@
 package su.afk.yummy.tv.desktop
 
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.assertIsOff
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollToNode
@@ -22,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.koin.dsl.koinApplication
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
+import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.preferences.auth.InMemoryDesktopSecretStore
 import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
 import su.afk.yummy.tv.feature.main.desktop.DesktopScreen
@@ -35,6 +45,10 @@ class DesktopNavigationTest {
     @Test
     fun guestCanNavigateSearchAndOpenDetails() {
         val dir = Files.createTempDirectory("yummy-downloads")
+        val videos = (1..15).joinToString(",") { episode ->
+            """{"video_id":$episode,"number":"$episode","iframe_url":"https://example.test/$episode.mp4","data":{"player":"MP4","dubbing":"Voice"}}"""
+        }
+        val detailsRequests = AtomicInteger()
         val firstSearch = AtomicBoolean(true)
         val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
         val client = HttpClient(MockEngine { request ->
@@ -42,10 +56,12 @@ class DesktopNavigationTest {
                 return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
             }
             val path = request.url.encodedPath
+            if (path == "/anime/111") detailsRequests.incrementAndGet()
             val body = when {
+                "/comments/" in path -> """{"response":{"comments":[{"id":1,"user_id":42,"name":"Viewer","text":"Hello"}]}}"""
                 request.url.host == "api.github.com" -> "[]"
                 path.endsWith("/anime/111") -> """{"response":{"anime_id":111,"title":"Naruto","year":2002,"description":"Ninja story"}}"""
-                path.endsWith("/anime/111/videos") -> """{"response":[]}"""
+                path.endsWith("/anime/111/videos") -> """{"response":[$videos]}"""
                 else -> """{"response":[{"anime_id":111,"title":"Naruto","year":2002}]}"""
             }
             respond(
@@ -58,11 +74,14 @@ class DesktopNavigationTest {
         val graph = koinApplication {
             modules(
                 desktopMainArchitectureModules(
+                    // The retry scenario uses only MockEngine. A live S3 fallback can satisfy the test's 503.
+                    sourceModules = emptyList(),
                     httpClient = { client },
                     downloadDirectory = dir.resolve("downloads").toFile(),
                     settingsPath = dir.resolve("settings.preferences_pb").toAbsolutePath().toString().toPath(),
                     dbFile = dir.resolve("cache.db").toFile(),
                     searchHistoryPath = dir.resolve("search_history.preferences_pb").toAbsolutePath().toString().toPath(),
+                    appDirectories = AppDirectories(dir.resolve("app").toFile(), dir.resolve("cache").toFile()),
                     secretStore = InMemoryDesktopSecretStore(),
                     env = { null },
                 ),
@@ -129,8 +148,40 @@ class DesktopNavigationTest {
             compose.waitUntil(10000) {
                 runCatching { compose.onNodeWithTag("title_full_details").assertExists() }.isSuccess
             }
+            compose.onNodeWithTag("detailsList").performScrollToNode(hasTestTag("episode_8"))
+            compose.onNodeWithTag("episode_8").assertIsDisplayed()
             compose.onNodeWithTag("detailsList").performScrollToNode(hasTestTag("title_comments"))
-            compose.onNodeWithTag("title_comments").assertExists()
+            fun scroll() = compose.onNodeWithTag("detailsList").fetchSemanticsNode()
+                .config[SemanticsProperties.VerticalScrollAxisRange].value()
+            compose.onNodeWithTag("title_comments").performScrollTo().assertIsDisplayed()
+            val before = scroll()
+            assertTrue(before > 0f)
+            val loads = detailsRequests.get()
+            assertTrue(loads > 0)
+            compose.onNodeWithTag("title_comments").performClick()
+            compose.waitUntil(10000) {
+                compose.onAllNodes(hasTestTag("discussion_author_42")).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("title_comments").assertIsDisplayed()
+            assertEquals(before, scroll())
+            // Native DialogWindow dispatches input on the Swing event thread.
+            val author = compose.onNodeWithTag("discussion_author_42").fetchSemanticsNode()
+            val clickAuthor = requireNotNull(author.config[SemanticsActions.OnClick].action)
+            compose.runOnUiThread { assertTrue(clickAuthor()) }
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasTestTag("userProfileBack")).fetchSemanticsNodes().isNotEmpty()
+            }
+            val profileBack = compose.onNodeWithTag("userProfileBack").assertIsDisplayed()
+            val focus = requireNotNull(profileBack.fetchSemanticsNode().config[SemanticsActions.RequestFocus].action)
+            compose.runOnUiThread { assertTrue(focus()) }
+            profileBack.performKeyInput { pressKey(Key.Escape) }
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasTestTag("userProfileBack")).fetchSemanticsNodes().isEmpty()
+            }
+            compose.onNodeWithTag("title_comments").assertIsDisplayed()
+            compose.onNodeWithTag("discussion_close").assertDoesNotExist()
+            assertEquals(before, scroll())
+            assertEquals(loads, detailsRequests.get())
             compose.onNodeWithTag("detailsList").performScrollToNode(hasTestTag("title_reviews"))
             compose.onNodeWithTag("title_reviews").assertExists()
         } finally {

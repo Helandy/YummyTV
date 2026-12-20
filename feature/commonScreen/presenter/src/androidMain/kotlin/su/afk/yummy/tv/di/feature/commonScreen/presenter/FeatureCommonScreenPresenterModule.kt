@@ -8,12 +8,12 @@ import su.afk.yummy.tv.feature.commonscreen.errorScreen.ErrorNavigator
 import su.afk.yummy.tv.feature.commonscreen.errorScreen.ErrorNavigatorRegister
 import su.afk.yummy.tv.feature.commonscreen.errorScreen.ErrorViewModel
 import su.afk.yummy.tv.feature.commonscreen.errorScreen.ErrorViewModelFactory
-import su.afk.yummy.tv.feature.commonscreen.errorScreen.createAndroidErrorViewModel
+import su.afk.yummy.tv.feature.commonscreen.errorScreen.createErrorViewModel
 import su.afk.yummy.tv.feature.commonscreen.handler.ImageSaver
 import su.afk.yummy.tv.feature.commonscreen.handler.MediaStoreImageSaver
 import su.afk.yummy.tv.feature.commonscreen.imageView.ImageViewViewModel
 import su.afk.yummy.tv.feature.commonscreen.imageView.ImageViewViewModelFactory
-import su.afk.yummy.tv.feature.commonscreen.imageView.createAndroidImageViewViewModel
+import su.afk.yummy.tv.feature.commonscreen.imageView.createImageViewViewModel
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
@@ -24,7 +24,7 @@ val featureCommonScreenPresenterModule = module {
     factory { CommonScreenAnalytics(tracker = get()) }
     factory { ErrorNavigator() }
     factory { ErrorNavigatorRegister() }
-    factory { ErrorViewModelFactory { dest -> createAndroidErrorViewModel(
+    factory { ErrorViewModelFactory { dest -> createErrorViewModel(
             dest = dest,
             errorHandler = get(),
             retryStorage = get(),
@@ -32,7 +32,7 @@ val featureCommonScreenPresenterModule = module {
             analytics = get(),
         ) } }
     factory { MediaStoreImageSaver(context = get(), okHttpClient = get(named("DownloadOkHttp"))) }
-    factory { ImageViewViewModelFactory { dest -> createAndroidImageViewViewModel(
+    factory { ImageViewViewModelFactory { dest -> createImageViewViewModel(
             dest = dest,
             errorHandler = get(),
             retryStorage = get(),

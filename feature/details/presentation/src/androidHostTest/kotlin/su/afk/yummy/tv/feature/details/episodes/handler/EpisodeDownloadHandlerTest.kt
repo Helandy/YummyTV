@@ -326,7 +326,7 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
         views = views,
     )
 
-    private fun createHandler() = createAndroidEpisodeDownloadHandler(
+    private fun createHandler() = createEpisodeDownloadHandler(
         resolvePlayerStream = resolvePlayerStream,
         prepareDownloadQualities = PrepareVideoDownloadQualityOptionsUseCase(),
         enqueueVideoDownload = enqueueVideoDownload,

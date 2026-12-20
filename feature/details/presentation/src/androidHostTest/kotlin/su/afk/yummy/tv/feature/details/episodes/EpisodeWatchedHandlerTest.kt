@@ -27,7 +27,7 @@ import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
-import su.afk.yummy.tv.feature.details.episodes.handler.createAndroidEpisodeWatchedHandler
+import su.afk.yummy.tv.feature.details.episodes.handler.createEpisodeWatchedHandler
 
 /**
  * Ручная отметка серии просмотренной: локально это позиция, равная длительности, на сервере —
@@ -63,7 +63,7 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         }
     }
 
-    private fun createHandler() = createAndroidEpisodeWatchedHandler(
+    private fun createHandler() = createEpisodeWatchedHandler(
         markEpisodeWatchedLocally = MarkEpisodeWatchedLocallyUseCase(progressRepository, clock),
         clearEpisodeWatchProgress = ClearEpisodeWatchProgressUseCase(progressRepository),
         saveVideoWatchProgress = SaveVideoWatchProgressUseCase(watchesRepository),

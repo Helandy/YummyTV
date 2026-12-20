@@ -12,13 +12,13 @@ import su.afk.yummy.tv.core.preferences.settings.currentUserId
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.hasPlayableTarget
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
+import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
 
 /**
  * Открывает плеер по записи «продолжить просмотр» тайтла из ярлыка или виджета — так же, как
  * карточка на главной. Нет записи, цели для запуска или запуск не разрешился — детали тайтла.
  * Тост о переключении на серверный прогресс здесь не показываем: экран сразу заменяется плеером.
  */
-
 class ContinueWatchingLaunchViewModel internal constructor(
     private val animeId: Int,
     private val explicit: Boolean,
@@ -60,4 +60,8 @@ class ContinueWatchingLaunchViewModel internal constructor(
         if (!isCurrent()) return
         replaceWithLaunch(target)
     }
+}
+
+fun interface ContinueWatchingLaunchViewModelFactory {
+    fun create(destination: ContinueWatchingLaunchDestination): ContinueWatchingLaunchViewModel
 }

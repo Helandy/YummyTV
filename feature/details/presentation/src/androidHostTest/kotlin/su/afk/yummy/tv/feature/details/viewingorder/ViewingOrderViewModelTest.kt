@@ -47,12 +47,12 @@ class ViewingOrderViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel() = createViewingOrderViewModel(
+    private fun createViewModel() = ViewingOrderViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
+        back = { nav.back() },
+        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         getAnimeDetails = GetAnimeDetailsUseCase(repository),
         analytics = DetailsAnalytics(tracker),
     )

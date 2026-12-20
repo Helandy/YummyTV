@@ -15,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -23,7 +24,6 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
-import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
 import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRelationUseCase
@@ -51,16 +51,16 @@ class RelationViewModelTest : BaseUnitTest() {
         coEvery { repository.getAnimeRelation(any()) } returns relation
     }
 
-    private fun createViewModel(kind: DetailsRelationKind = DetailsRelationKind.STUDIO) = createAndroidRelationViewModel(
-        kind = kind,
+    private fun createViewModel(kind: DetailsRelationKind = DetailsRelationKind.STUDIO) = RelationViewModel(
+        kind = AnimeRelationKind.valueOf(kind.name),
         id = RELATION_ID,
         url = "url",
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
+        back = { nav.back() },
+        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        openGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
         getAnimeRelation = GetAnimeRelationUseCase(repository),
-        stringProvider = stringProvider,
     )
 
     @Test

@@ -17,8 +17,8 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTrailersUseCase
-import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.navigator.DetailsTrailerPlayerDestination
+import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.trailers.TrailersState.Event
 
 class TrailersViewModelTest : BaseUnitTest() {
@@ -29,11 +29,20 @@ class TrailersViewModelTest : BaseUnitTest() {
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
     private val repository: AnimeTrailersRelationsRepository = mockk()
 
-    private fun createViewModel() = createAndroidTrailersViewModel(
+    private fun createViewModel() = TrailersViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
+        openTrailer = {
+            nav.navigate(
+                DetailsTrailerPlayerDestination(
+                    videoId = it.youtubeVideoId,
+                    embedUrl = it.iframeUrl,
+                    externalUrl = it.externalWatchUrl,
+                ),
+            )
+        },
         getAnimeTrailers = GetAnimeTrailersUseCase(repository),
         analytics = DetailsAnalytics(tracker),
     )

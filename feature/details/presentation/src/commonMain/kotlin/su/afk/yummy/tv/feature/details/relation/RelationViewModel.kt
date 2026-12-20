@@ -82,3 +82,5 @@ class RelationViewModel internal constructor(
         }
     }
 }
+
+typealias RelationViewModelFactory = RelationViewModel.Factory

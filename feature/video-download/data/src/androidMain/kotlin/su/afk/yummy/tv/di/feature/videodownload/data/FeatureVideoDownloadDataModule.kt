@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.di.feature.videodownload.data
 
-import su.afk.yummy.tv.data.videodownload.repository.createAndroidDownloadStreamRefresher
-import su.afk.yummy.tv.data.videodownload.repository.createAndroidVideoDownloadExportRepository
-import su.afk.yummy.tv.data.videodownload.repository.createAndroidVideoDownloadRepository
+import su.afk.yummy.tv.data.videodownload.repository.createDownloadStreamRefresher
+import su.afk.yummy.tv.data.videodownload.repository.createVideoDownloadExportRepository
+import su.afk.yummy.tv.data.videodownload.repository.createVideoDownloadRepository
 import android.content.Context
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
@@ -44,14 +44,14 @@ val featureVideoDownloadDataModule = module {
         ) }
     factory { VideoDownloadNotificationService(context = get()) }
     factory { VideoExportNotificationService(context = get()) }
-    factory { createAndroidVideoDownloadExportRepository(
+    factory { createVideoDownloadExportRepository(
             context = get(),
             settingsStore = get(),
             store = get(),
             analytics = get(),
             analyticsTracker = get(),
         ) }
-    factory { createAndroidVideoDownloadRepository(
+    factory { createVideoDownloadRepository(
             context = get(),
             store = get(),
             cacheProvider = get(),
@@ -60,7 +60,7 @@ val featureVideoDownloadDataModule = module {
             strategyResolver = get(),
             settings = get(),
         ) }
-    factory { createAndroidDownloadStreamRefresher(
+    factory { createDownloadStreamRefresher(
             resolvePlayerStream = get(),
             playerSourceRepository = get(),
             prepareDownloadQualities = get(),

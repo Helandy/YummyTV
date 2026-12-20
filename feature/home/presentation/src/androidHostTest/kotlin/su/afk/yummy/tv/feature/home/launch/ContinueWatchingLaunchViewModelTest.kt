@@ -24,6 +24,7 @@ import su.afk.yummy.tv.domain.watching.usecase.ResolveRequestedPlaybackUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
+import su.afk.yummy.tv.feature.player.getPlayerDest
 
 class ContinueWatchingLaunchViewModelTest : BaseUnitTest() {
 
@@ -167,16 +168,26 @@ class ContinueWatchingLaunchViewModelTest : BaseUnitTest() {
 
     private fun createViewModel(
         destination: ContinueWatchingLaunchDestination = ContinueWatchingLaunchDestination(ANIME_ID),
-    ) = createAndroidContinueWatchingLaunchViewModel(
-        destination = destination,
+    ) = ContinueWatchingLaunchViewModel(
+        animeId = destination.animeId,
+        explicit = destination.isExplicit,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
-        playerNavigator = playerNavigator,
+        isCurrent = { nav.backStack.lastOrNull() == destination },
+        replaceWithLaunch = { launch ->
+            nav.replace(launch?.let { playerNavigator.getPlayerDest(it) } ?: detailsNavigator.getDetailsDest(destination.animeId))
+        },
         observeContinueWatching = observeContinueWatching,
-        resolveContinueWatchingLaunch = resolveLaunch,
-        resolveRequestedPlayback = resolveRequested,
+        resolveContinueWatchingLaunch = resolveLaunch::invoke,
+        resolveRequestedPlayback = {
+            resolveRequested(
+                animeId = destination.animeId,
+                episode = destination.episode,
+                player = destination.player,
+                dubbing = destination.dubbing,
+                positionMs = (destination.positionSeconds ?: 0L) * 1_000L,
+            )
+        },
         settingsStore = settingsStore,
     )
 

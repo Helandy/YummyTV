@@ -6,7 +6,7 @@ import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.feature.details.mapper.toPlayerVideoSource
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 
-internal fun createAndroidDetailsVideoHandler(
+internal fun createDetailsVideoHandler(
     getAnimeVideos: GetAnimeVideosUseCase,
     getCachedAnimeVideos: GetCachedAnimeVideosUseCase,
     refreshAnimeVideos: RefreshAnimeVideosUseCase,

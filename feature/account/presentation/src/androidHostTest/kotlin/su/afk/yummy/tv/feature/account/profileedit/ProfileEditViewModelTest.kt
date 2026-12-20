@@ -12,6 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import su.afk.yummy.tv.feature.account.profileedit.utils.toIsoDate
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -44,10 +45,11 @@ class ProfileEditViewModelTest : BaseUnitTest() {
         coEvery { handler.load() } returns profile()
     }
 
-    private fun createViewModel() = createAndroidProfileEditViewModel(
+    private fun createViewModel() = ProfileEditViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
+        formatDate = { it.toIsoDate() },
         handler = handler,
         settingsStore = settingsStore,
     )

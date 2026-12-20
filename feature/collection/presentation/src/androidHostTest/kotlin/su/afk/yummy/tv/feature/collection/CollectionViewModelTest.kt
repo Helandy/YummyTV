@@ -42,6 +42,12 @@ import su.afk.yummy.tv.domain.collection.usecase.UpdateCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.VoteCollectionUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.collection.CollectionState.Event
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_delete_error
+import su.afk.yummy.tv.feature.collection.resources.collection_load_error
+import su.afk.yummy.tv.feature.collection.resources.collection_update_error
+import su.afk.yummy.tv.feature.collection.resources.collection_vote_auth_required
+import su.afk.yummy.tv.feature.collection.resources.collection_vote_error
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
@@ -74,22 +80,26 @@ class CollectionViewModelTest : BaseUnitTest() {
         coEvery { repository.getCollection(COLLECTION_ID) } returns collection()
     }
 
-    private fun createViewModel() = createAndroidCollectionViewModel(
+    private fun createViewModel() = CollectionViewModel(
         collectionId = COLLECTION_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
-        commentsNavigator = commentsNavigator,
-        accountNavigator = accountNavigator,
+        back = nav::back,
+        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        openComments = { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.COLLECTION, COLLECTION_ID, it)) },
+        openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
         getCollection = GetCollectionUseCase(repository),
         getAccountSession = GetAccountSessionUseCase(accountRepository),
         voteCollection = VoteCollectionUseCase(repository),
         removeCollectionVote = RemoveCollectionVoteUseCase(repository),
         updateCollection = UpdateCollectionUseCase(repository, mutationNotifier),
         deleteCollection = DeleteCollectionUseCase(repository, mutationNotifier),
-        stringProvider = stringProvider,
-        appearanceSettingsStore = appearanceSettingsStore,
+        deleteError = { UiText.ComposeRes(Res.string.collection_delete_error) },
+        loadError = UiText.ComposeRes(Res.string.collection_load_error),
+        updateError = { UiText.ComposeRes(Res.string.collection_update_error) },
+        voteAuthRequired = { UiText.ComposeRes(Res.string.collection_vote_auth_required) },
+        voteError = { UiText.ComposeRes(Res.string.collection_vote_error) },
+        layouts = appearanceSettingsStore.titleCardLayout,
         analytics = analytics,
     )
 

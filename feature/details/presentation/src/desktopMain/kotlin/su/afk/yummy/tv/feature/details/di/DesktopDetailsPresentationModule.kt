@@ -4,7 +4,9 @@ import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
+import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryUserRatingUseCase
@@ -25,13 +27,10 @@ import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
 import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
 import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
-import su.afk.yummy.tv.feature.details.screenshots.createScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkViewModel
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
-import su.afk.yummy.tv.feature.details.subscriptions.createSubscriptionsViewModel
 import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
-import su.afk.yummy.tv.feature.details.viewingorder.createViewingOrderViewModel
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
@@ -151,42 +150,51 @@ val desktopDetailsPresentationModule = module {
         }
     }
     factory {
+        val nav = get<INavigationManager>()
+        val detailsNavigator = get<IDetailsNavigator>()
         ViewingOrderViewModel.Factory { animeId ->
-            createViewingOrderViewModel(
+            ViewingOrderViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                nav = get(),
-                detailsNavigator = get(),
+                back = { nav.back() },
+                openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
                 getAnimeDetails = get(),
                 analytics = get(),
             )
         }
     }
     factory {
+        val nav = get<INavigationManager>()
+        val appLifecycleSettingsStore = get<AppLifecycleSettingsStore>()
         SubscriptionsViewModel.Factory { animeId ->
-            createSubscriptionsViewModel(
+            SubscriptionsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                nav = get(),
+                back = { nav.back() },
                 subscriptionHandler = get(),
                 analytics = get(),
-                appLifecycleSettingsStore = get(),
+                permissionRequested = appLifecycleSettingsStore.notificationPermissionRequested,
+                markRequested = appLifecycleSettingsStore::markNotificationPermissionRequested,
             )
         }
     }
     factory {
+        val nav = get<INavigationManager>()
+        val imageViewNavigator = get<IImageViewNavigator>()
         ScreenshotsViewModel.Factory { animeId ->
-            createScreenshotsViewModel(
+            ScreenshotsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                nav = get(),
+                back = { nav.back() },
                 getAnimeDetails = get(),
                 getAnimeEpisodeFrames = get(),
                 analytics = get(),
-                imageViewNavigator = get(),
+                showImage = { urls, index, fallbacks ->
+                    nav.navigate(imageViewNavigator.galleryWithFallbacks(urls, index, fallbacks))
+                },
             )
         }
     }

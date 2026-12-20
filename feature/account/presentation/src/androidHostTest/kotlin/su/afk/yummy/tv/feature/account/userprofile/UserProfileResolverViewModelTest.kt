@@ -34,12 +34,12 @@ class UserProfileResolverViewModelTest : BaseUnitTest() {
         every { accountNavigator.getUserProfileDest(any()) } returns profileKey
     }
 
-    private fun createViewModel(nickname: String = NICKNAME) = createAndroidUserProfileResolverViewModel(
+    private fun createViewModel(nickname: String = NICKNAME) = UserProfileResolverViewModel(
         nickname = nickname,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        accountNavigator = accountNavigator,
+        back = { nav.back() },
+        openUserProfile = { nav.replace(accountNavigator.getUserProfileDest(it)) },
         getProfile = GetUserProfileByNicknameUseCase(repository),
     )
 

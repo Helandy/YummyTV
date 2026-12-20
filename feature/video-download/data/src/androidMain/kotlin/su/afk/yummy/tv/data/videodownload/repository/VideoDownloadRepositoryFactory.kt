@@ -13,7 +13,7 @@ import su.afk.yummy.tv.data.videodownload.strategy.DownloadPlayerStrategyResolve
 import su.afk.yummy.tv.data.videodownload.worker.VideoDownloadAnalytics
 
 @OptIn(UnstableApi::class)
-internal fun createAndroidVideoDownloadRepository(
+internal fun createVideoDownloadRepository(
     context: Context,
     store: VideoDownloadStorage,
     cacheProvider: VideoDownloadCacheProvider,

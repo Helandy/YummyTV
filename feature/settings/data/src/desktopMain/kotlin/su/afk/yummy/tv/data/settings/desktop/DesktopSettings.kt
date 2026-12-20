@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.runBlocking
 import okio.Path
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
@@ -38,6 +39,7 @@ private const val KEYCHAIN_APPLICATION_TOKEN = "yani_application_token"
 fun createDesktopSettings(
     dataStore: DataStore<Preferences>,
     preferences: ClientPreferencesRepository? = null,
+    scope: CoroutineScope? = null,
     secretStore: DesktopSecretStore = OsKeychainSecretStore(),
     env: (String) -> String? = System::getenv,
 ): ClientSettingsRepository {
@@ -130,7 +132,13 @@ fun createDesktopSettings(
         }
     }
 
-    return DefaultClientSettingsRepository(options, ::persist) { block -> synchronized(lock, block) }
+    return DefaultClientSettingsRepository(
+        initial = options,
+        persist = ::persist,
+        exclusive = { block -> synchronized(lock, block) },
+        sharedPreferences = preferences?.changes,
+        scope = scope,
+    )
 }
 
 /** Упрощённая фабрика для тестов и изолированного пути `app_settings.preferences_pb`. */

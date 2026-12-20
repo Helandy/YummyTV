@@ -122,7 +122,7 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         updatedAt = 1L,
     )
 
-    private fun createHandler() = createAndroidEpisodeWatchedHandler(
+    private fun createHandler() = createEpisodeWatchedHandler(
         markEpisodeWatchedLocally = markLocally,
         clearEpisodeWatchProgress = clearProgress,
         saveVideoWatchProgress = saveVideoWatchProgress,

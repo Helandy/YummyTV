@@ -51,14 +51,15 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
     private fun content(vararg options: SubscriptionOption) =
         ScreenSubscriptionBaseResult.Content(ScreenSubscriptionBase(details = null, subscriptions = options.toList()))
 
-    private fun createViewModel() = createSubscriptionsViewModel(
+    private fun createViewModel() = SubscriptionsViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
         subscriptionHandler = subscriptionHandler,
         analytics = DetailsAnalytics(tracker),
-        appLifecycleSettingsStore = appLifecycleSettingsStore,
+        permissionRequested = appLifecycleSettingsStore.notificationPermissionRequested,
+        markRequested = appLifecycleSettingsStore::markNotificationPermissionRequested,
     )
 
     @Test

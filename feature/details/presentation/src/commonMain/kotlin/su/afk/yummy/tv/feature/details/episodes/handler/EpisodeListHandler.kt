@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes.handler
 
-import kotlinx.collections.immutable.toImmutableList
-import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
-import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
-import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.feature.details.episodes.utils.buildEpisodeGroups
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
@@ -53,28 +48,6 @@ class EpisodeListHandler internal constructor(
         removeLaterUseCase(animeId, episode)
 
     suspend fun episodeInfo(id: Int) = runSuspendCatching { info(id) }.getOrDefault(emptyMap())
-
-    fun completedEpisodes(
-        animeId: Int,
-        tasks: List<DownloadTask>,
-        videos: List<AnimeVideo>,
-    ): Map<Pair<String, String>, EpisodesState.DownloadedEpisodeAction<String>> {
-        val groups = videos.groupBy { it.episode.episodeGroupKey() }
-        return tasks.filter { it.animeId == animeId && it.status == DownloadStatus.Done }.associate { task ->
-            val key = task.episode.episodeGroupKey()
-            val group = groups[key].orEmpty()
-            (key to task.dubbing) to EpisodesState.DownloadedEpisodeAction(
-                downloadId = task.id,
-                episode = task.episode,
-                downloadedDubbing = task.dubbing,
-                playerName = "",
-                qualityLabel = task.maxHeight?.let { "${it}p" }.orEmpty(),
-                bytesDownloaded = task.bytes,
-                videos = group.toImmutableList(),
-                hasAlternativeDubbings = group.any { it.dubbing != task.dubbing },
-            )
-        }
-    }
 
     suspend fun setWatchedThrough(
         animeId: Int,

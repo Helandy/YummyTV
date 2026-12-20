@@ -32,6 +32,7 @@ import su.afk.yummy.tv.feature.details.details.DetailsViewModel
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsViewModel
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeListHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
+import su.afk.yummy.tv.feature.details.mapper.completedEpisodes
 import su.afk.yummy.tv.feature.details.navigator.DetailsAuxiliaryKind
 import su.afk.yummy.tv.feature.details.navigator.DetailsCollectionsDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
@@ -219,7 +220,7 @@ private fun DetailsEntryBody(
         heights = transfers::heights,
         deleteFile = transfers::delete,
         completedEpisodes = remember(queue, state.videosState, animeId) {
-            actions.completedEpisodes(animeId, queue, (state.videosState as? VideosUiState.Content)?.videos.orEmpty())
+            queue.completedEpisodes(animeId, (state.videosState as? VideosUiState.Content)?.videos.orEmpty())
         },
         playFile = { id ->
             transfers.open(id)?.let { uri ->

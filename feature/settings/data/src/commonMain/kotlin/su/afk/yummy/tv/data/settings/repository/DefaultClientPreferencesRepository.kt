@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.data.settings.repository
 
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
@@ -13,11 +15,14 @@ class DefaultClientPreferencesRepository(
     private val appearance: AppearanceSettingsStore,
     private val account: YaniAccountSettingsStore,
 ) : ClientPreferencesRepository {
-    override suspend fun read() = ClientPreferences(
-        palette = appearance.appTheme.first(),
-        background = appearance.backgroundStyle.first(),
-        language = account.yaniContentLanguage.first(),
-    )
+    override val changes = combine(
+        appearance.appTheme,
+        appearance.backgroundStyle,
+        account.yaniContentLanguage,
+        ::ClientPreferences,
+    ).distinctUntilChanged()
+
+    override suspend fun read() = changes.first()
 
     override suspend fun update(palette: AppTheme?, background: BackgroundStyle?, language: YaniContentLanguage?) {
         palette?.let { appearance.setAppTheme(it) }

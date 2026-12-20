@@ -7,7 +7,7 @@ import su.afk.yummy.tv.data.account.localauth.PairingSession
 import su.afk.yummy.tv.data.account.localauth.SessionTransferClient
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 
-internal fun createAndroidLocalAuthRepository(
+internal fun createLocalAuthRepository(
     server: LocalAuthServer,
     advertiser: NsdAdvertiser,
     discovery: NsdDeviceDiscovery,

@@ -44,11 +44,11 @@ class MySubscriptionsViewModelTest : BaseUnitTest() {
         coEvery { subscriptionRepository.getSubscriptions(USER_ID) } returns listOf(subscription(animeId = 1))
     }
 
-    private fun createViewModel() = createAndroidMySubscriptionsViewModel(
+    private fun createViewModel() = MySubscriptionsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        detailsNavigator = detailsNavigator,
+        back = { nav.back() },
+        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         getAccountSession = GetAccountSessionUseCase(accountRepository),
         getVideoSubscriptions = GetVideoSubscriptionsUseCase(subscriptionRepository),
     )

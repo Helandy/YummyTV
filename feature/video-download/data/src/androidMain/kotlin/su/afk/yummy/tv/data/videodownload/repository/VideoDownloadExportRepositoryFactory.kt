@@ -8,7 +8,7 @@ import su.afk.yummy.tv.data.videodownload.R
 import su.afk.yummy.tv.data.videodownload.worker.VideoExportAnalytics
 import su.afk.yummy.tv.data.videodownload.worker.logDownloadWarning
 
-internal fun createAndroidVideoDownloadExportRepository(
+internal fun createVideoDownloadExportRepository(
     context: Context,
     settingsStore: VideoExportSettingsStore,
     store: VideoDownloadStorage,

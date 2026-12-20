@@ -6,7 +6,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import org.koin.core.parameter.parametersOf
 import su.afk.yummy.tv.core.di.appViewModel
+import su.afk.yummy.tv.core.di.appViewModelWithParams
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.account.IDesktopAccountEntry
 import su.afk.yummy.tv.feature.account.account.AccountState
@@ -110,9 +112,9 @@ class AccountDesktopNavRegistrar : IDesktopAccountEntry {
                 )
             }
             entry<UserProfileByNicknameDestination> { dest ->
-                val presenter = appViewModel<UserProfileResolverViewModel, UserProfileResolverViewModel.Factory>(
+                val presenter = appViewModelWithParams<UserProfileResolverViewModel>(
                     key = "user-profile-nick-${dest.nickname}",
-                    creationCallback = { it.create(dest.nickname) },
+                    parameters = { parametersOf(dest.nickname) },
                 )
                 val state by presenter.state.collectAsState()
                 UserProfileResolverDesktopScreen(state = state, onEvent = presenter::setEvent)

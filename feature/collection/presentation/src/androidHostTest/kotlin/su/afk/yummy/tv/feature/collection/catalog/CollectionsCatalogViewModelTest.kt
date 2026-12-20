@@ -31,6 +31,10 @@ import su.afk.yummy.tv.domain.collection.repository.CollectionMutationRepository
 import su.afk.yummy.tv.domain.collection.repository.CollectionRepository
 import su.afk.yummy.tv.domain.collection.usecase.CreateCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.GetCollectionsUseCase
+import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_create_auth_required
+import su.afk.yummy.tv.feature.collection.resources.collection_create_error
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogState.Effect
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogState.Event
@@ -55,16 +59,17 @@ class CollectionsCatalogViewModelTest : BaseUnitTest() {
         coEvery { accountRepository.getSession() } returns AccountSession(isAuthorized = true, userId = 1)
     }
 
-    private fun createViewModel() = createAndroidCollectionsCatalogViewModel(
+    private fun createViewModel() = CollectionsCatalogViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
-        collectionNavigator = collectionNavigator,
+        back = nav::back,
+        openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
         getCollections = GetCollectionsUseCase(repository),
         mutationNotifier = mutationNotifier,
         createCollection = CreateCollectionUseCase(repository, mutationNotifier),
         getAccountSession = GetAccountSessionUseCase(accountRepository),
-        stringProvider = stringProvider,
+        createAuthRequired = { UiText.ComposeRes(Res.string.collection_create_auth_required) },
+        createError = { UiText.ComposeRes(Res.string.collection_create_error) },
     )
 
     @Test

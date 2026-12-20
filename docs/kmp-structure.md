@@ -18,11 +18,17 @@
 | **JVM Desktop (macOS / Linux / Windows)** | `:desktopApp` (`su.afk.yummy.tv.desktop.MainKt`)              | `:desktopApp:run`, `:desktopApp:packageDmg`               | `:feature:main:ui-desktop`, `:feature:*:ui-desktop`, `:core:designsystem-desktop` |
 | **iOS (библиотечный слой)**               | KMP-таргеты `iosArm64`, `iosSimulatorArm64`                   | `compileKotlinIosArm64`, `compileKotlinIosSimulatorArm64` | Отдельного `iosApp` пока нет                                                      |
 
-В модулях домена `yummytv.kmp.domain` задаёт единый JVM-таргет для Android и Desktop
-и две цели iOS. Платформенные UI-модули используют обычный `src/main`.
+### Конвенционные плагины
 
-Модули с раздельными целями Android и Desktop подключают convention-плагин `yummytv.kmp.library`
-(`build-logic/.../KmpLibraryPlugin.kt`), который настраивает source sets:
+| Плагин | Платформы и назначение |
+|---|---|
+| `yummytv.kmp.library` | Android, Desktop JVM, iosArm64 и iosSimulatorArm64. Библиотеки фич и core. |
+| `yummytv.kmp.jvm` | Android и Desktop с общим `jvmMain`. Сетевые источники и плеер с JVM-зависимостями. |
+| `yummytv.kmp.domain` | Единый JVM-таргет для Android и Desktop и два таргета iOS. Контракты и сценарии предметной области. |
+| `yummytv.desktop.compose` | JVM и Compose Desktop. Экраны и регистрация маршрутов в `src/main`. |
+
+Плагины определены в [build-logic](../build-logic/src/main/kotlin/su/afk/yummy/tv/buildlogic/KmpLibraryPlugin.kt).
+Чистые JVM-модули используют `kotlin.jvm`, включая `:feature:player:extractor` и `:feature:player:desktop-engine`.
 
 - `commonMain` / `commonTest` — платформонезависимые модели, контракты, репозитории, use cases,
   ViewModel/Handler, Koin-модули.
@@ -111,31 +117,39 @@ flowchart TD
 
 ### Матрица всех 25 фич
 
-| Фича                       | Domain / Data / Presentation в KMP                                                                           | Android Mobile / TV                            | Desktop UI                                                                                                                            | Статус на Desktop                                                                                                                                 |
-|----------------------------|--------------------------------------------------------------------------------------------------------------|------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| `main`                     | `data`, `presentation` в KMP                                                                                 | `ui-mobile`, `ui-tv`                           | `:feature:main:ui-desktop` (`DesktopScreen`, `DesktopWindowViewModel`, `Sidebar`, `DesktopAppController`, `DesktopNavigationManager`) | Базовый каркас + Главная                                                                                                                          |
-| `home`                     | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`                           | `HomeDesktopScreen` (в `:feature:home:ui-desktop`), общая `HomeViewModel`                                                             | Перенесена (без подборок/видео в ленте и `HomeRecommendations`)                                                                                   |
-| `catalog`                  | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`, `android`                | `:feature:catalog:ui-desktop` (`CatalogSearchDesktopScreen`, `CatalogFilterPanel`), общая `CatalogViewModel`                          | Поиск, сортировка + направление, панель фильтров (типы/жанры), история поиска, случайное аниме                                                    |
-| `details`                  | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile` (13 экранов), `ui-tv` (14 экранов) | `:feature:details:ui-desktop` (`DetailsDesktopScreen`, `DetailsLibraryBar`), общая `DetailsViewModel`                                 | Основная карточка, библиотека, избранное, комментарии/отзывы, список серий Yani; 11 подэкранов и `:source:*:data` пока не подключены              |
-| `library`                  | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`                           | `:feature:library:ui-desktop` (`LibraryDesktopScreen`), общая `LibraryViewModel`                                                      | Все вкладки + история, сортировка и направление; без `ListTransfer`                                                                               |
-| `schedule`                 | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`                           | `:feature:schedule:ui-desktop` (`ScheduleDesktopScreen`), общая `ScheduleViewModel`                                                   | Список, фильтр «Только в библиотеке», обновление, выбор дней                                                                                      |
-| `account`                  | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile` (11 экранов), `ui-tv` (3 экрана)   | `:feature:account:ui-desktop` (`AccountDesktopScreen`, `AccountStatsCard`), общая `AccountViewModel`                                  | Вход/выход (токены в Keychain), профиль, статистика; 10 подэкранов (друзья, уведомления, редактирование, регистрация и др.) пока не вынесены в UI |
-| `comments`                 | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`, `ui-common`              | `CommentsDesktopScreen` (в `:feature:community:ui-desktop`), общая `CommentsViewModel`                                                | Модальное окно из карточки: список, сортировка, ответы, лайки/дизлайки, редактирование, удаление с подтверждением                                 |
-| `reviews`                  | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`, `ui-tv`                           | `ReviewsDesktopScreen` (в `:feature:community:ui-desktop`), общая `ReviewsListViewModel`                                              | Модальное окно из карточки: чтение, сортировка, голосование; без детального экрана и создания отзывов                                             |
-| `player`                   | `domain`, `api` в KMP; `data`/`extractor`/`presentation` Android; `:feature:player:desktop-engine` (Desktop) | `ui-mobile`, `ui-tv`, `ui-common`              | `:feature:player:ui-desktop` (`PlayerDesktopScreen`) + `PlaybackViewModel` (libmpv/VLC)                                               | Отдельный Desktop-движок в отдельном окне; без iframe-экстракторов и плейлиста серий                                                              |
-| `settings`                 | `api`, `domain`, `data`, `presentation` в KMP                                                                | `ui-mobile` (5 экранов), `ui-tv`, `ui-common`  | `:feature:settings:ui-desktop` (`SettingsDesktopScreen`) + `ClientSettingsViewModel` поверх `core:preferences` + Keychain             | Основные настройки + единое хранилище с `core:preferences`; без 11 Android-категорий                                                              |
-| `video-download`           | `domain`, `data`, `presentation` в KMP                                                                       | `ui-mobile`                                    | `:feature:video-download:ui-desktop` (`DownloadsDesktopScreen`) + `DownloadQueueViewModel`                                            | Плоская очередь MP4/HLS (ffmpeg); без группировки по тайтлам                                                                                      |
-| `collection`               | `api`, `domain`, `data`, `presentation` в KMP                                                                | `ui-mobile`, `ui-tv`                           | —                                                                                                                                     | Отсутствует на Desktop (`NoOp`)                                                                                                                   |
-| `posts`                    | `api`, `domain`, `data`, `presentation` в KMP                                                                | `ui-mobile`, `ui-tv`                           | —                                                                                                                                     | Отсутствует на Desktop (`NoOp`)                                                                                                                   |
-| `community` (хаб)          | `api`, `presentation` в KMP                                                                                  | `ui-mobile`                                    | —                                                                                                                                     | Отсутствует на Desktop (модуль `community:ui-desktop` содержит только комментарии и отзывы)                                                       |
-| `bloggers`                 | `api`, `domain`, `data`, `presentation` в KMP                                                                | `ui-mobile`, `ui-tv`                           | —                                                                                                                                     | Отсутствует на Desktop (`NoOp`)                                                                                                                   |
-| `messages`                 | `api`, `domain`, `data`, `presentation` в KMP                                                                | `ui-mobile`                                    | —                                                                                                                                     | Отсутствует на Desktop                                                                                                                            |
-| `playersetup`              | `api` в KMP; `presentation` Android                                                                          | `ui-mobile`, `ui-tv`                           | —                                                                                                                                     | Отсутствует на Desktop                                                                                                                            |
-| `faq`, `glossary`, `pages` | `api`, `presentation` (`pages`: +`domain`/`data`) в KMP                                                      | `ui-mobile`                                    | —                                                                                                                                     | Отсутствуют на Desktop (`NoOp`)                                                                                                                   |
-| `watch-later`              | `api`, `domain`, `data`, `presentation` в KMP                                                                | `ui-mobile`                                    | —                                                                                                                                     | Отсутствует на Desktop                                                                                                                            |
-| `update`                   | `api`, `data`, `presentation` в KMP                                                                          | `ui`                                           | —                                                                                                                                     | Отсутствует на Desktop                                                                                                                            |
-| `commonScreen`             | `api`, `presenter` в KMP                                                                                     | `presenter` (`ErrorScreen`, `ImageViewScreen`) | —                                                                                                                                     | Отсутствует на Desktop (`NoOp`)                                                                                                                   |
-| `watching`                 | `domain`                                                                                                     | Используется в `home`/`library`                | —                                                                                                                                     | Только доменный модуль                                                                                                                            |
+| Фича | Модули логики и контрактов | Android UI | Desktop UI и регистраторы |
+|---|---|---|---|
+| account | api, data, domain, presentation | ui-common, ui-mobile, ui-tv | IDesktopAccountEntry |
+| bloggers | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopBloggerVideosEntry |
+| catalog | android, api, data, domain, presentation | ui-mobile, ui-tv | IDesktopCatalogEntry |
+| collection | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopCollectionEntry |
+| comments | api, data, domain, presentation | ui-common, ui-mobile, ui-tv | IDesktopCommentsEntry |
+| commonScreen | api, presenter | — | IImageViewEntry, IErrorScreenEntry (main) |
+| community | api, presentation | ui-mobile | IDesktopCommunityEntry |
+| details | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopDetailsEntry |
+| faq | api, presentation | ui-mobile | IDesktopFaqEntry |
+| glossary | api, presentation | ui-mobile | IDesktopGlossaryEntry |
+| home | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopHomeEntry |
+| library | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopLibraryEntry |
+| main | api, data, presentation | ui-mobile, ui-tv | DesktopScreen, DesktopNavigationHolder |
+| messages | api, data, domain, presentation | ui-mobile | IDesktopMessagesEntry |
+| pages | api, data, domain, presentation | ui-mobile | IDesktopSitePagesEntry |
+| player | api, data, desktop-engine, domain, extractor, presentation | ui-common, ui-mobile, ui-tv | IDesktopPlayerEntry |
+| playersetup | api, presentation | ui-mobile, ui-tv | — |
+| posts | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopPostsEntry |
+| reviews | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopReviewsEntry |
+| schedule | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopScheduleEntry |
+| settings | api, data, domain, presentation | ui-common, ui-mobile, ui-tv | IDesktopSettingsEntry |
+| update | api, data, domain, presentation | ui | IUpdateEntry |
+| video-download | api, data, domain, presentation | ui-mobile | IDesktopVideoDownloadEntry |
+| watch-later | api, data, domain, presentation | ui-mobile | IDesktopWatchLaterEntry |
+| watching | domain | — | Сценарии продолжения просмотра без экрана |
+
+В колонке Desktop указаны контракты регистрации. Реализации находятся в `ui-desktop` фич.
+У `playersetup` собственный экран есть только на Android. В `video-download` общий
+`DownloadQueueViewModel` управляет очередью, а `VideoDownloadGroup` объединяет серии тайтла.
+В `details` обе платформы используют фильтры серий и `EpisodeWatchedHandler`.
+Наличие общего модуля не гарантирует совпадения всех действий конкретного экрана.
 
 ---
 
@@ -155,9 +169,11 @@ flowchart TD
     - `desktopMainArchitectureModules(...)`
       ([DesktopCoreModule.kt](../desktopApp/src/main/kotlin/su/afk/yummy/tv/desktop/di/DesktopCoreModule.kt))
       собирает `desktopPreferencesModule`, `desktopStorageModule`, общие domain/data/presentation
-      модули и `desktopNavigationModule()`.
+      модули и `featureMainDesktopUiModule`. Задача `KoinGraphTask` генерирует `applicationModules()`
+      из включённых флагами `yummytv.source.*` и `yummytv.external.*` проектов. Zetflix требует
+      Android WebView и исключён из Desktop-графа.
     - Модули настроек, очереди загрузок и воспроизведения объявлены в своих фичах.
-      `DesktopWindowViewModel` получает контракты настроек и очереди. Закрытие окна очищает
+      `DesktopWindowViewModel` и `ClientSettingsViewModel` наблюдают один `ClientSettingsRepository.state`. Закрытие окна очищает
       ViewModel, а закрытие Koin освобождает менеджер загрузок и движок.
     - Целостность графа без переопределений проверяет `DesktopModulesTest` (`allowOverride(false)`).
 - **Платформенные точки расширения без конфликтов Koin**:
@@ -165,7 +181,7 @@ flowchart TD
       хранилища и платформенные зависимости. Оба приложения проверяют типы реализаций через
       [checkSharedGraph](../config/kmp-tests/su/afk/yummy/tv/testing/SharedGraph.kt).
     - Обязательные зависимости включают `DetailsResumeVideoResolver`, выбор продолжения просмотра,
-      прогресс, расчёт расписания и версию приложения. Каждая платформа регистрирует
+      `INavigationManager`, `YaniRealtimeClient`, `PlayerStreamRepository` и на Desktop также `DesktopNavigationHolder`. Каждая платформа регистрирует
       `DetailsPlayback`,
       хранение вкладок и поддержку канала Android TV явно.
     - `DownloadQueueViewModel` управляет действиями очереди. Android подключает её к
@@ -196,16 +212,11 @@ flowchart TD
 
 ### HTTP-клиенты
 
-- **Android**: `buildYaniHttpClient` (OkHttp, `expectSuccess = true`, `HttpRequestRetry` для GET,
-  `Authorization: Bearer`, `X-Application`, `Lang`, `Accept` для картинок, `YaniContactTracker`,
-  маскирующее логирование).
-- **Desktop**:
-    - `buildDesktopYaniHttpClient`
-      ([DesktopYaniHttpClient.kt](../desktopApp/src/main/kotlin/su/afk/yummy/tv/desktop/network/DesktopYaniHttpClient.kt))
-      для `YaniClientProvider`: `expectSuccess = true`, `HttpRequestRetry` для GET, автоматическая
-      подстановка `Authorization: Bearer`, `X-Application` и `Lang` для `api.yani.tv`.
-    - Отдельный `platformClient()` (`expectSuccess = false`) для `DreamerscastResolver`, который
-      вручную проверяет HTTP-статусы.
+В `:core:network:transport` общий слой задаёт контракты Yani, JSON, таймауты и политику зеркал.
+`jvmMain` содержит фабрику HTTP-клиента, DNS, перехватчики OkHttp, отчёты о разрешении
+потоков и WebSocket-клиент `DefaultYaniRealtimeClient`. Платформенные модули передают
+поставщиков настроек, токенов и монитор доступности сети. Android использует `:core:network`,
+а Desktop подключает `buildDesktopYaniHttpClient` и `DesktopConnectivity` из transport.
 
 ### Кэш и офлайн-мутации
 
@@ -219,14 +230,33 @@ flowchart TD
 
 ## 6. Навигация и видеоисточники
 
-- **Android**: Navigation3 (`AppNavHost`), два уровня back stack, `MobileNavigationHolder` (24
-  регистратора) и `TvNavigationHolder` (17 регистраторов).
-- **Desktop**: `DesktopAppController` (боковая панель `Section`, стек `detailsStack` с дедупликацией
-  верхнего `animeId`, модальные окна комментариев и отзывов) + `DesktopNavigationManager`
-  (`INavigationManager` → `DesktopNavKey`).
-- **Видеоисточники**: на Desktop подключён только KMP-парсер `:source:dreamerscast:parser` и
-  нативный движок `:feature:player:desktop-engine` (libmpv/VLC). Остальные `:source:*:data` и
-  `:feature:player:extractor` пока подключены только в `:app`.
+Общий `AppNavHost` из `:core:navigation` подключает стек приложения и стеки вкладок к
+`INavigationManager`. Для каждого стека Navigation3 сохраняет состояние Compose и
+`ViewModelStore` его записей. Mobile, TV и Desktop передают собственные наборы регистраторов.
+
+```mermaid
+flowchart LR
+    API["IDesktop*Entry"] --> DI["Koin и DesktopNavigationHolder"]
+    DI --> HOST["AppNavHost"]
+    HOST --> NAV["NavDisplay"]
+    NAV --> CARD["Карточка тайтла"]
+    NAV --> OVER["DialogWindowSceneStrategy"]
+    OVER --> DIALOG["DialogWindow с комментариями"]
+```
+
+Метаданные `dialogWindow()` передают экран стратегии `DialogWindowSceneStrategy`.
+Она сохраняет предыдущие записи как подложку `OverlayScene`. На Desktop выбор автора
+заменяет комментарии профилем. Escape возвращает пользователя в карточку.
+
+### Источники и плеер
+
+`DefaultPlayerStreamRepository` и `ExtraSourceExtractor` в `:feature:player:data`
+разрешают видео через общий контракт `PlayerStreamExtractor` без Android Context.
+Чистые экстракторы используют JVM. Для источников с ресурсами и проверками устройства
+общая логика находится в `jvmMain`, а DI платформы поставляет строки, каталоги кэша,
+сведения о памяти и кодеках. Desktop размещает зеркало в `~/.yummytv/s3mirror`.
+Воспроизведение на Desktop выполняет `PlaybackEngine` из `:feature:player:desktop-engine`
+через libmpv или VLC. На Android медиадвижок остаётся платформенным.
 
 ---
 
@@ -249,10 +279,12 @@ python3 scripts/check_shared_logic.py
 
 # Сборка и тесты Desktop + общих KMP-модулей
 ./gradlew --no-daemon :desktopApp:assemble :desktopApp:test \
-  :core:preferences:desktopTest :feature:settings:data:desktopTest
+  :core:preferences:desktopTest :feature:settings:data:desktopTest \
+  :feature:main:ui-desktop:test :feature:player:desktop-engine:desktopTest :feature:player:extractor:test
 
 # Проверка Android-приложения и Koin-графа
-./gradlew --no-daemon :app:testDebugUnitTest :feature:details:data:testAndroidHostTest
+./gradlew --no-daemon :app:testDebugUnitTest :feature:details:data:testAndroidHostTest \
+  :feature:settings:presentation:testAndroidHostTest :app:assembleDebug
 
 # Компиляция iOS-таргетов
 ./gradlew --no-daemon compileKotlinIosArm64 compileKotlinIosSimulatorArm64

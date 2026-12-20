@@ -24,6 +24,10 @@ class DesktopPlaybackEngineTest {
     fun mediaProtocols() {
         assertFailsWith<IllegalArgumentException> { mediaUri("edl://foo") }
         assertEquals("file:///a%20b", mediaUri("file:///a%20b"))
+        assertEquals("file:///a%20b%23c", mediaUri("file:/a%20b%23c"))
+        assertEquals("file:///C:/movie.mp4", mediaUri("file:/C:/movie.mp4"))
+        assertEquals("file://server/share/movie.mp4", mediaUri("file://server/share/movie.mp4"))
+        assertFailsWith<IllegalArgumentException> { mediaUri("file:relative.mp4") }
     }
 
     @Test

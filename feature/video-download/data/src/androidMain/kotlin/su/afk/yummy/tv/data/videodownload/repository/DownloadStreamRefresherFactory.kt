@@ -9,7 +9,7 @@ import su.afk.yummy.tv.domain.player.repository.PlayerSourceRepository
 import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.PrepareVideoDownloadQualityOptionsUseCase
 
-internal fun createAndroidDownloadStreamRefresher(
+internal fun createDownloadStreamRefresher(
     resolvePlayerStream: ResolvePlayerStreamUseCase,
     playerSourceRepository: PlayerSourceRepository,
     prepareDownloadQualities: PrepareVideoDownloadQualityOptionsUseCase,

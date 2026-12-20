@@ -44,15 +44,17 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
         coEvery { episodeMetadataRepository.getAnimeEpisodeFrames(any()) } returns AnimeEpisodeFrames()
     }
 
-    private fun createViewModel() = createScreenshotsViewModel(
+    private fun createViewModel() = ScreenshotsViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        nav = nav,
+        back = { nav.back() },
         getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
         getAnimeEpisodeFrames = GetAnimeEpisodeFramesUseCase(episodeMetadataRepository),
         analytics = DetailsAnalytics(tracker),
-        imageViewNavigator = imageViewNavigator,
+        showImage = { urls, index, fallbacks ->
+            nav.navigate(imageViewNavigator.galleryWithFallbacks(urls, index, fallbacks))
+        },
     )
 
     private fun screenshot(id: Int, url: String?) = AnimeScreenshot(id, null, url)
