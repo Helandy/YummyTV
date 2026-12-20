@@ -10,13 +10,15 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.model.settings.*
-import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
+import su.afk.yummy.tv.feature.settings.SettingsState
 
 @Composable
-internal fun ServerAddressField(settings: DesktopPreferencesViewModel) {
+internal fun ServerAddressField(
+    initial: TorrentSettings,
+    onSave: (TorrentSettings) -> Unit,
+    probe: suspend (TorrentSettings, TorrentIndexer?) -> TorrServerCheckResult,
+) {
     val scope = rememberCoroutineScope()
-    val stored by settings.torrentSettings.collectAsState(null)
-    val initial = stored ?: return
     var draft by remember(initial) { mutableStateOf(initial) }
     var result by remember(draft) { mutableStateOf<Pair<String, TorrServerCheckResult>?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -25,7 +27,7 @@ internal fun ServerAddressField(settings: DesktopPreferencesViewModel) {
         busy = true
         scope.launch {
             try {
-                val status = settings.probe(snapshot, index)
+                val status = probe(snapshot, index)
                 if (draft == snapshot) result = (index?.name ?: "TorrServer") to status
             } finally { busy = false }
         }
@@ -68,7 +70,7 @@ internal fun ServerAddressField(settings: DesktopPreferencesViewModel) {
     }
     FilterChip(draft.sortReversed, { draft = draft.copy(sortReversed = !draft.sortReversed) },
         { Text(stringResource(Res.string.tor_sort)) }, modifier = Modifier.testTag("reverseSort"))
-    Button(onClick = { scope.launch { settings.saveTorrent(draft) } }, enabled = !busy && draft != initial,
+    Button(onClick = { onSave(draft) }, enabled = !busy && draft != initial,
         modifier = Modifier.testTag("saveServer")) {
         Text(stringResource(if (draft.torrServerUrl != initial.torrServerUrl && initial.torrServerPassword.isNotBlank())
             Res.string.server_replace else Res.string.settings_save))

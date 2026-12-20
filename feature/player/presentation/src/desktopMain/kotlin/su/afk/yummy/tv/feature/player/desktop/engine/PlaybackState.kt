@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.player.desktop.engine
 
+/**
+ * Набросок состояния Desktop-плеера (пока отдельно от Android/TV `PlayerState`).
+ * Унификация с общей презентацией плеера вынесена в отдельный этап.
+ */
 data class PlaybackUiState(
     val url: String = "",
     val episode: String = "1",

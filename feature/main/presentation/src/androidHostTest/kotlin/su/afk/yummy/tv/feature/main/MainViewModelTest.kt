@@ -86,6 +86,7 @@ class MainViewModelTest : BaseUnitTest() {
         every { settingsStore.mainSettingsSnapshot } returns snapshot
         every { settingsStore.yaniApplicationTokenState } returns tokenState
         every { settingsStore.onboardingToursSeen } returns toursSeen
+        every { settingsStore.appLogRecordingEnabled } returns MutableStateFlow(false)
         coEvery { settingsStore.markOnboardingTourSeen(any()) } returns Unit
         every { accountRepository.observeSession() } returns session
         every { networkConnectivityMonitor.isOnline } returns isOnline

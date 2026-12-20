@@ -14,26 +14,20 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
-import su.afk.yummy.tv.core.model.settings.DetailsSectionConfig
 import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
-import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.LibraryTabKind
-import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
+import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_collections
 import su.afk.yummy.tv.feature.settings.resources.settings_details_section_comments
@@ -79,13 +73,13 @@ enum class SettingsStructureKind { HOME_BLOCKS, DETAILS_SECTIONS, LIBRARY_TAB_OR
 @Composable
 fun SettingsStructureDesktopScreen(
     kind: SettingsStructureKind,
-    settings: DesktopPreferencesViewModel,
+    state: SettingsState.State,
+    onEvent: (SettingsState.Event) -> Unit,
     onBack: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val homeBlocks by settings.homeBlocks.collectAsState(HomeBlockConfig.default)
-    val detailsSections by settings.detailsSections.collectAsState(DetailsSectionConfig.default)
-    val libraryTabs by settings.libraryTabOrder.collectAsState(SettingsStore.defaultLibraryTabOrder)
+    val homeBlocks = state.homeBlocks
+    val detailsSections = state.detailsSections
+    val libraryTabs = state.libraryTabOrder
     val title = when (kind) {
         SettingsStructureKind.HOME_BLOCKS -> Res.string.settings_home_blocks_title
         SettingsStructureKind.DETAILS_SECTIONS -> Res.string.settings_details_sections_title
@@ -114,7 +108,7 @@ fun SettingsStructureDesktopScreen(
             when (kind) {
                 SettingsStructureKind.HOME_BLOCKS -> {
                     item {
-                        OutlinedButton(onClick = { scope.launch { settings.setHomeBlocks(HomeBlockConfig.default) } }, modifier = Modifier.testTag("resetHomeBlocks")) {
+                        OutlinedButton(onClick = { onEvent(SettingsState.Event.HomeBlocksReset) }, modifier = Modifier.testTag("resetHomeBlocks")) {
                             Text(stringResource(Res.string.settings_home_blocks_reset))
                         }
                     }
@@ -125,12 +119,12 @@ fun SettingsStructureDesktopScreen(
                             lastIndex = homeBlocks.lastIndex,
                             enabled = item.enabled,
                             tag = "homeBlock_${item.kind.name}",
-                            onEnabled = { enabled ->
-                                scope.launch { settings.setHomeBlocks(homeBlocks.map { if (it.kind == item.kind) it.copy(enabled = enabled) else it }) }
+                            onEnabled = {
+                                onEvent(SettingsState.Event.HomeBlockToggled(item.kind))
                             },
                             onMove = { delta ->
-                                val next = homeBlocks.move(index, delta)
-                                scope.launch { settings.setHomeBlocks(next) }
+                                val direction = if (delta < 0) DetailsButtonMoveDirection.UP else DetailsButtonMoveDirection.DOWN
+                                onEvent(SettingsState.Event.HomeBlockMoved(item.kind, direction))
                             },
                             status = stringResource(if (item.enabled) Res.string.settings_home_block_shown else Res.string.settings_home_block_hidden),
                         )
@@ -138,7 +132,7 @@ fun SettingsStructureDesktopScreen(
                 }
                 SettingsStructureKind.DETAILS_SECTIONS -> {
                     item {
-                        OutlinedButton(onClick = { scope.launch { settings.setDetailsSections(DetailsSectionConfig.default) } }, modifier = Modifier.testTag("resetDetailsSections")) {
+                        OutlinedButton(onClick = { onEvent(SettingsState.Event.DetailsSectionsReset) }, modifier = Modifier.testTag("resetDetailsSections")) {
                             Text(stringResource(Res.string.settings_details_sections_reset))
                         }
                     }
@@ -149,16 +143,19 @@ fun SettingsStructureDesktopScreen(
                             lastIndex = detailsSections.lastIndex,
                             enabled = item.enabled,
                             tag = "detailsSection_${item.kind.name}",
-                            onEnabled = { enabled ->
-                                scope.launch { settings.setDetailsSections(detailsSections.map { if (it.kind == item.kind) it.copy(enabled = enabled) else it }) }
+                            onEnabled = {
+                                onEvent(SettingsState.Event.DetailsSectionToggled(item.kind))
                             },
-                            onMove = { delta -> scope.launch { settings.setDetailsSections(detailsSections.move(index, delta)) } },
+                            onMove = { delta ->
+                                val direction = if (delta < 0) DetailsButtonMoveDirection.UP else DetailsButtonMoveDirection.DOWN
+                                onEvent(SettingsState.Event.DetailsSectionMoved(item.kind, direction))
+                            },
                         )
                     }
                 }
                 SettingsStructureKind.LIBRARY_TAB_ORDER -> {
                     item {
-                        OutlinedButton(onClick = { scope.launch { settings.setLibraryTabOrder(SettingsStore.defaultLibraryTabOrder) } }, modifier = Modifier.testTag("resetLibraryTabOrder")) {
+                        OutlinedButton(onClick = { onEvent(SettingsState.Event.LibraryTabOrderReset) }, modifier = Modifier.testTag("resetLibraryTabOrder")) {
                             Text(stringResource(Res.string.settings_library_tabs_reset))
                         }
                     }
@@ -170,8 +167,14 @@ fun SettingsStructureDesktopScreen(
                         ) {
                             Text("${index + 1}.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(stringResource(libraryTabLabel(tab)), Modifier.weight(1f))
-                            OutlinedButton(onClick = { scope.launch { settings.setLibraryTabOrder(libraryTabs.move(index, -1)) } }, enabled = !tab.isPinnedFirst && index > 1) { Text("↑") }
-                            OutlinedButton(onClick = { scope.launch { settings.setLibraryTabOrder(libraryTabs.move(index, 1)) } }, enabled = !tab.isPinnedFirst && index < libraryTabs.lastIndex) { Text("↓") }
+                            OutlinedButton(
+                                onClick = { onEvent(SettingsState.Event.LibraryTabMoved(tab, DetailsButtonMoveDirection.UP)) },
+                                enabled = !tab.isPinnedFirst && index > 1,
+                            ) { Text("↑") }
+                            OutlinedButton(
+                                onClick = { onEvent(SettingsState.Event.LibraryTabMoved(tab, DetailsButtonMoveDirection.DOWN)) },
+                                enabled = !tab.isPinnedFirst && index < libraryTabs.lastIndex,
+                            ) { Text("↓") }
                         }
                     }
                 }

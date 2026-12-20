@@ -3,8 +3,8 @@ package su.afk.yummy.tv.desktop.di
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okio.Path.Companion.toPath
 import org.koin.core.parameter.parametersOf
@@ -68,7 +68,7 @@ import su.afk.yummy.tv.feature.home.HomeViewModel
 import su.afk.yummy.tv.feature.home.recommendations.HomeRecommendationsViewModel
 import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.library.transfer.ListTransferViewModel
-import su.afk.yummy.tv.feature.main.desktop.DesktopWindowViewModel
+import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
 import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavigationHolder
 import su.afk.yummy.tv.feature.messages.chat.ChatViewModel
@@ -87,7 +87,7 @@ import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
 import su.afk.yummy.tv.feature.reviews.navigator.ReviewDetailsDestination
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
 import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
-import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
+import su.afk.yummy.tv.feature.settings.SettingsViewModel
 import su.afk.yummy.tv.feature.watchlater.WatchLaterViewModel
 import su.afk.yummy.tv.testing.checkSharedGraph
 import java.nio.file.Files
@@ -119,18 +119,21 @@ class DesktopModulesTest {
             app.koin.checkSharedGraph { get<DesktopNavigationHolder>() }
             val playerScope = CoroutineScope(Dispatchers.Default)
             try {
-                assertNotNull(app.koin.get<PlaybackViewModel> {
-                    parametersOf(playerScope, "", { _: String -> Unit }, { _: String -> Unit })
-                })
+                assertNotNull(
+                    app.koin.get<PlaybackViewModel> {
+                        parametersOf(playerScope, "", { _: String -> Unit }, { _: String -> Unit })
+                    },
+                )
             } finally {
                 playerScope.cancel()
             }
             assertNotNull(app.koin.get<YaniClientProvider>())
             assertNotNull(app.koin.get<PendingMutationFlusher>())
-            val window = app.koin.get<DesktopWindowViewModel>()
+            assertNotNull(app.koin.get<MainViewModel>())
+            val clientSettings = app.koin.get<ClientSettingsRepository>()
             val settings = app.koin.get<ClientSettingsViewModel>()
             assertNotNull(app.koin.get<SettingsStore>())
-            assertNotNull(app.koin.get<DesktopPreferencesViewModel>())
+            assertNotNull(app.koin.get<SettingsViewModel>())
             assertNotNull(app.koin.get<MySubscriptionsViewModel>())
             assertNotNull(app.koin.get<GlossaryViewModel>())
             assertNotNull(app.koin.get<ListTransferViewModel> { parametersOf({ Unit }) })
@@ -138,7 +141,7 @@ class DesktopModulesTest {
             assertNotNull(app.koin.get<DialogsViewModel>())
             assertNotNull(app.koin.get<ChatViewModel.Factory>())
             assertNotSame(settings, app.koin.get<ClientSettingsViewModel>())
-            window.changeTheme("themeLight")
+            clientSettings.update { copy(theme = "themeLight") }
             val preferences = app.koin.get<ClientPreferencesRepository>()
             runBlocking {
                 assertEquals(BackgroundStyle.LIGHT, preferences.read().background)
@@ -146,12 +149,12 @@ class DesktopModulesTest {
                 app.koin.get<ClientSettingsRepository>().update { copy(cardSize = 176) }
                 assertEquals(BackgroundStyle.DARK, preferences.read().background)
                 withTimeout(5_000) {
-                    val updated = window.options.first { it.theme == "themeDark" && it.cardSize == 176 }
+                    val updated = clientSettings.state.first { it.theme == "themeDark" && it.cardSize == 176 }
                     assertEquals(updated, settings.state.first { it.draft == updated }.draft)
                 }
             }
-            assertEquals("themeDark", window.options.value.theme)
-            assertEquals(window.options.value, app.koin.get<ClientSettingsViewModel>().state.value.draft)
+            assertEquals("themeDark", clientSettings.state.value.theme)
+            assertEquals(clientSettings.state.value, app.koin.get<ClientSettingsViewModel>().state.value.draft)
             assertNotNull(app.koin.get<HomeViewModel>())
             assertNotNull(app.koin.get<HomeRecommendationsViewModel>())
             assertNotNull(app.koin.get<CatalogViewModel>())

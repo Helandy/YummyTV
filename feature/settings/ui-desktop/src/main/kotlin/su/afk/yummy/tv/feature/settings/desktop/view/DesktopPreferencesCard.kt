@@ -1,29 +1,83 @@
 package su.afk.yummy.tv.feature.settings.desktop.view
 
-import su.afk.yummy.tv.core.model.settings.*
-import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
-
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.core.designsystem.desktop.action_logs
+import su.afk.yummy.tv.core.designsystem.desktop.action_record
+import su.afk.yummy.tv.core.designsystem.desktop.auto_folder
+import su.afk.yummy.tv.core.designsystem.desktop.batch_best
+import su.afk.yummy.tv.core.designsystem.desktop.contsize
+import su.afk.yummy.tv.core.designsystem.desktop.episode_labels
+import su.afk.yummy.tv.core.designsystem.desktop.episode_notices
+import su.afk.yummy.tv.core.designsystem.desktop.lang_content
+import su.afk.yummy.tv.core.designsystem.desktop.layout_title
+import su.afk.yummy.tv.core.designsystem.desktop.row_layout
+import su.afk.yummy.tv.core.designsystem.desktop.season_choice
+import su.afk.yummy.tv.core.designsystem.desktop.settings_app
+import su.afk.yummy.tv.core.designsystem.desktop.settings_success
+import su.afk.yummy.tv.core.designsystem.desktop.share_logs
+import su.afk.yummy.tv.core.designsystem.desktop.stats_cache
+import su.afk.yummy.tv.core.designsystem.desktop.tiles_layout
+import su.afk.yummy.tv.core.designsystem.desktop.wifi_download
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
-import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
-import su.afk.yummy.tv.feature.settings.resources.*
+import su.afk.yummy.tv.core.model.settings.TitleCardLayout
+import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
+import su.afk.yummy.tv.core.model.settings.TorrentIndexer
+import su.afk.yummy.tv.core.model.settings.TorrentSettings
+import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
+import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_auto_manage_library_lists_label
+import su.afk.yummy.tv.feature.settings.resources.settings_beta_updates_label
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_done
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
+import su.afk.yummy.tv.feature.settings.resources.settings_episode_push_label
+import su.afk.yummy.tv.feature.settings.resources.settings_library_episode_push_label
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_completed
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_dropped
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_favorites
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_planned
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_postponed
+import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_watching
+import su.afk.yummy.tv.feature.settings.resources.settings_logs_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_minimal_details
+import su.afk.yummy.tv.feature.settings.resources.settings_new_episodes_sources_title
+import su.afk.yummy.tv.feature.settings.resources.settings_onboarding_reset
+import su.afk.yummy.tv.feature.settings.resources.settings_onboarding_reset_done
+import su.afk.yummy.tv.feature.settings.resources.settings_save_last_search_label
+import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations
+import su.afk.yummy.tv.feature.settings.resources.settings_show_catalog_title_year
+import su.afk.yummy.tv.feature.settings.resources.settings_show_library_title_year
+import su.afk.yummy.tv.feature.settings.resources.settings_video_export_auto_label
 
 @Composable
 internal fun DesktopPreferencesCard(
-    settings: DesktopPreferencesViewModel,
+    state: SettingsState.State,
+    onEvent: (SettingsState.Event) -> Unit,
+    probeTorrent: suspend (TorrentSettings, TorrentIndexer?) -> TorrServerCheckResult,
     cacheSize: suspend () -> String,
     shareDiagnostics: suspend () -> Unit,
     clearCaches: suspend () -> Unit,
@@ -31,62 +85,132 @@ internal fun DesktopPreferencesCard(
 ) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<StringResource?>(null) }
-    val sources by settings.newEpisodesSources.collectAsState(NewEpisodesSource.DEFAULT)
+    val sources = state.newEpisodesSources
     SettingsCard(title = stringResource(DesktopRes.string.settings_app)) {
-        val lang by settings.language.collectAsState(YaniContentLanguage.DEFAULT)
-        val layout by settings.layout.collectAsState(TitleCardLayout.TILE)
-        val size by settings.size.collectAsState(LibraryContinueWatchingCardSize.STANDARD)
-        val season by settings.season.collectAsState(null)
+        val lang = state.contentLanguage
+        val layout = state.titleCardLayout
+        val size = state.libraryContinueWatchingCardSize
+        val season = state.seasonalThemeOverride
         Text(stringResource(DesktopRes.string.lang_content))
-        Row { YaniContentLanguage.entries.forEach { choice ->
-            FilterChip(lang == choice, { scope.launch { settings.language(choice) } }, { Text(choice.apiCode) }, modifier = Modifier.testTag("content_$choice"))
-        } }
+        Row {
+            YaniContentLanguage.entries.forEach { choice ->
+                FilterChip(
+                    selected = lang == choice,
+                    onClick = { onEvent(SettingsState.Event.ContentLanguageSelected(choice)) },
+                    label = { Text(choice.apiCode) },
+                    modifier = Modifier.testTag("content_$choice"),
+                )
+            }
+        }
         Text(stringResource(DesktopRes.string.layout_title))
-        Row { TitleCardLayout.entries.forEach { choice ->
-            FilterChip(layout == choice, { scope.launch { settings.layout(choice) } },
-                { Text(stringResource(if (choice == TitleCardLayout.ROW) DesktopRes.string.row_layout else DesktopRes.string.tiles_layout)) },
-                modifier = Modifier.testTag("layout_$choice"))
-        } }
+        Row {
+            TitleCardLayout.entries.forEach { choice ->
+                FilterChip(
+                    selected = layout == choice,
+                    onClick = { onEvent(SettingsState.Event.TitleCardLayoutSelected(choice)) },
+                    label = {
+                        Text(
+                            stringResource(
+                                if (choice == TitleCardLayout.ROW) DesktopRes.string.row_layout else DesktopRes.string.tiles_layout,
+                            ),
+                        )
+                    },
+                    modifier = Modifier.testTag("layout_$choice"),
+                )
+            }
+        }
         Text(stringResource(DesktopRes.string.contsize))
-        Row { LibraryContinueWatchingCardSize.entries.forEach { choice ->
-            FilterChip(size == choice, { scope.launch { settings.size(choice) } }, { Text(choice.name) }, modifier = Modifier.testTag("size_$choice"))
-        } }
+        Row {
+            LibraryContinueWatchingCardSize.entries.forEach { choice ->
+                FilterChip(
+                    selected = size == choice,
+                    onClick = { onEvent(SettingsState.Event.LibraryContinueWatchingCardSizeSelected(choice)) },
+                    label = { Text(choice.name) },
+                    modifier = Modifier.testTag("size_$choice"),
+                )
+            }
+        }
         Text(stringResource(DesktopRes.string.season_choice))
-        FlowRow { (listOf<SeasonalTheme?>(null) + SeasonalTheme.entries).forEach { choice ->
-            FilterChip(season == choice, { scope.launch { settings.season(choice) } },
-                { Text(choice?.name ?: stringResource(DesktopRes.string.batch_best)) }, modifier = Modifier.testTag("season_$choice"))
-        } }
-        PreferenceSwitch("flags", DesktopRes.string.episode_labels, settings.flags, settings::flags)
+        FlowRow {
+            (listOf<SeasonalTheme?>(null) + SeasonalTheme.entries).forEach { choice ->
+                FilterChip(
+                    selected = season == choice,
+                    onClick = { onEvent(SettingsState.Event.SeasonalThemeSelected(choice)) },
+                    label = { Text(choice?.name ?: stringResource(DesktopRes.string.batch_best)) },
+                    modifier = Modifier.testTag("season_$choice"),
+                )
+            }
+        }
+        PreferenceSwitch("flags", DesktopRes.string.episode_labels, state.showEpisodeFlags) {
+            onEvent(SettingsState.Event.ShowEpisodeFlagsToggled)
+        }
         var usage by remember { mutableStateOf("") }
         TextButton(onClick = { scope.launch { usage = cacheSize() } }, modifier = Modifier.testTag("cacheUsage")) {
             Text(stringResource(DesktopRes.string.stats_cache) + " " + usage)
         }
-        TextButton(onClick = { scope.launch {
-            message = runCatching { shareDiagnostics(); DesktopRes.string.settings_success }.getOrDefault(Res.string.settings_logs_failed)
-        } }, modifier = Modifier.testTag("shareDiagnostics")) { Text(stringResource(DesktopRes.string.share_logs)) }
-        PreferenceSwitch("wifiOnly", DesktopRes.string.wifi_download, settings.videoDownloadWifiOnly, settings::setVideoDownloadWifiOnly)
-        PreferenceSwitch("catalogYear", Res.string.settings_show_catalog_title_year, settings.showCatalogTitleYear, settings::setShowCatalogTitleYear)
-        PreferenceSwitch("libraryYear", Res.string.settings_show_library_title_year, settings.showLibraryTitleYear, settings::setShowLibraryTitleYear)
-        PreferenceSwitch("minimalDetails", Res.string.settings_minimal_details, settings.minimalDetails, settings::setMinimalDetails)
-        PreferenceSwitch("rememberSearch", Res.string.settings_save_last_search_label, settings.saveLastSearchEnabled, settings::setSaveLastSearchEnabled)
-        PreferenceSwitch("seasonal", Res.string.settings_seasonal_decorations, settings.seasonalDecorationsEnabled, settings::setSeasonalDecorationsEnabled)
-        PreferenceSwitch("autoLists", Res.string.settings_auto_manage_library_lists_label, settings.autoManageLibraryLists, settings::setAutoManageLibraryLists)
-        PreferenceSwitch("betaReleases", Res.string.settings_beta_updates_label, settings.betaUpdatesEnabled, settings::setBetaUpdatesEnabled)
+        TextButton(
+            onClick = {
+                scope.launch {
+                    message = runCatching { shareDiagnostics(); DesktopRes.string.settings_success }
+                        .getOrDefault(Res.string.settings_logs_failed)
+                }
+            },
+            modifier = Modifier.testTag("shareDiagnostics"),
+        ) { Text(stringResource(DesktopRes.string.share_logs)) }
+        PreferenceSwitch("wifiOnly", DesktopRes.string.wifi_download, state.videoDownloadWifiOnly) {
+            onEvent(SettingsState.Event.VideoDownloadWifiOnlyToggled)
+        }
+        PreferenceSwitch("catalogYear", Res.string.settings_show_catalog_title_year, state.showCatalogTitleYear) {
+            onEvent(SettingsState.Event.ShowCatalogTitleYearToggled)
+        }
+        PreferenceSwitch("libraryYear", Res.string.settings_show_library_title_year, state.showLibraryTitleYear) {
+            onEvent(SettingsState.Event.ShowLibraryTitleYearToggled)
+        }
+        PreferenceSwitch("minimalDetails", Res.string.settings_minimal_details, state.minimalDetails) {
+            onEvent(SettingsState.Event.MinimalDetailsToggled)
+        }
+        PreferenceSwitch("rememberSearch", Res.string.settings_save_last_search_label, state.saveLastSearchEnabled) {
+            onEvent(SettingsState.Event.SaveLastSearchToggled)
+        }
+        PreferenceSwitch("seasonal", Res.string.settings_seasonal_decorations, state.seasonalDecorationsEnabled) {
+            onEvent(SettingsState.Event.SeasonalDecorationsToggled)
+        }
+        PreferenceSwitch("autoLists", Res.string.settings_auto_manage_library_lists_label, state.autoManageLibraryLists) {
+            onEvent(SettingsState.Event.AutoManageLibraryListsToggled)
+        }
+        PreferenceSwitch("betaReleases", Res.string.settings_beta_updates_label, state.betaUpdatesEnabled) {
+            onEvent(SettingsState.Event.BetaUpdatesToggled)
+        }
         Text(stringResource(DesktopRes.string.episode_notices))
-        PreferenceSwitch("episodeNotices", Res.string.settings_episode_push_label, settings.enabled, settings::setEnabled)
-        PreferenceSwitch("libraryNotices", Res.string.settings_library_episode_push_label, settings.libraryEnabled, settings::setLibraryEnabled)
-        val exportFolder by settings.videoExportDirectoryName.collectAsState("")
-        OutlinedButton(onClick = {
-            DesktopFileDialog.pickDirectory(exportFolder.ifBlank { System.getProperty("user.home") })?.let { path ->
-                scope.launch { settings.setVideoExportDirectory(path) }
-            }
-        }, modifier = Modifier.testTag("pickExportFolder")) {
+        PreferenceSwitch("episodeNotices", Res.string.settings_episode_push_label, state.episodePushEnabled) { enabled ->
+            onEvent(SettingsState.Event.EpisodePushToggled(enabled))
+        }
+        PreferenceSwitch("libraryNotices", Res.string.settings_library_episode_push_label, state.libraryEpisodePushEnabled) { enabled ->
+            onEvent(SettingsState.Event.LibraryEpisodePushToggled(enabled))
+        }
+        val exportFolder = state.videoExportDirectoryName.orEmpty()
+        OutlinedButton(
+            onClick = {
+                DesktopFileDialog.pickDirectory(exportFolder.ifBlank { System.getProperty("user.home") })?.let { path ->
+                    onEvent(SettingsState.Event.VideoExportDirectoryGranted(path))
+                }
+            },
+            modifier = Modifier.testTag("pickExportFolder"),
+        ) {
             Text(stringResource(DesktopRes.string.auto_folder) + " " + exportFolder)
         }
         if (exportFolder.isNotBlank()) {
-            PreferenceSwitch("autoExport", Res.string.settings_video_export_auto_label, settings.videoExportAutoEnabled, settings::setVideoExportAutoEnabled)
+            PreferenceSwitch("autoExport", Res.string.settings_video_export_auto_label, state.videoExportAutoEnabled) {
+                onEvent(SettingsState.Event.VideoExportAutoToggled)
+            }
         }
-        PreferenceSwitch("sectionLog", DesktopRes.string.action_record, settings.appLogRecordingEnabled, settings::setAppLogRecordingEnabled)
+        PreferenceSwitch("sectionLog", DesktopRes.string.action_record, state.appLogRecordingEnabled) { enabled ->
+            if (enabled) {
+                onEvent(SettingsState.Event.AppLogRecordingEnableConfirmed)
+            } else {
+                onEvent(SettingsState.Event.AppLogRecordingToggled)
+            }
+        }
         Text(stringResource(Res.string.settings_new_episodes_sources_title))
         FlowRow {
             NewEpisodesSource.entries.forEach { source ->
@@ -100,37 +224,58 @@ internal fun DesktopPreferencesCard(
                 }
                 FilterChip(
                     selected = source in sources,
-                    onClick = { scope.launch { settings.toggleSource(source) } },
+                    onClick = { onEvent(SettingsState.Event.NewEpisodesSourceToggled(source)) },
                     modifier = Modifier.testTag("newEpisodes_${source.name}"),
                     label = { Text(stringResource(label)) },
                 )
             }
         }
-        OutlinedButton(onClick = {
-            scope.launch {
-                message = runCatching { clearCaches(); Res.string.settings_clear_cache_done }.getOrDefault(Res.string.settings_clear_cache_failed)
-            }
-        }, modifier = Modifier.testTag("clearCaches")) { Text(stringResource(Res.string.settings_clear_cache_title)) }
+        OutlinedButton(
+            onClick = {
+                scope.launch {
+                    message = runCatching { clearCaches(); Res.string.settings_clear_cache_done }
+                        .getOrDefault(Res.string.settings_clear_cache_failed)
+                }
+            },
+            modifier = Modifier.testTag("clearCaches"),
+        ) { Text(stringResource(Res.string.settings_clear_cache_title)) }
         val logLabel = stringResource(DesktopRes.string.action_logs)
-        OutlinedButton(onClick = {
-            DesktopFileDialog.pickSaveFileUri(logLabel, "YummyTV.log")?.let { uri ->
-                scope.launch { message = runCatching { saveLog(uri); DesktopRes.string.settings_success }.getOrDefault(Res.string.settings_logs_failed) }
-            }
-        }, modifier = Modifier.testTag("saveSectionLog")) { Text(logLabel) }
-        OutlinedButton(onClick = {
-            scope.launch { settings.resetOnboarding(); message = Res.string.settings_onboarding_reset_done }
-        }, modifier = Modifier.testTag("resetHints")) { Text(stringResource(Res.string.settings_onboarding_reset)) }
-        ServerAddressField(settings)
+        OutlinedButton(
+            onClick = {
+                DesktopFileDialog.pickSaveFileUri(logLabel, "YummyTV.log")?.let { uri ->
+                    scope.launch {
+                        message = runCatching { saveLog(uri); DesktopRes.string.settings_success }
+                            .getOrDefault(Res.string.settings_logs_failed)
+                    }
+                }
+            },
+            modifier = Modifier.testTag("saveSectionLog"),
+        ) { Text(logLabel) }
+        OutlinedButton(
+            onClick = {
+                onEvent(SettingsState.Event.OnboardingReset)
+                message = Res.string.settings_onboarding_reset_done
+            },
+            modifier = Modifier.testTag("resetHints"),
+        ) { Text(stringResource(Res.string.settings_onboarding_reset)) }
+        ServerAddressField(
+            initial = state.torrent,
+            onSave = { onEvent(SettingsState.Event.TorrentSettingsChanged(it)) },
+            probe = probeTorrent,
+        )
         message?.let { Text(stringResource(it)) }
     }
 }
 
 @Composable
-private fun PreferenceSwitch(tag: String, label: StringResource, flow: Flow<Boolean>, save: suspend (Boolean) -> Unit) {
-    val value by flow.collectAsState(null)
-    val scope = rememberCoroutineScope()
+private fun PreferenceSwitch(
+    tag: String,
+    label: StringResource,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(label), modifier = Modifier.weight(1f))
-        Switch(checked = value == true, enabled = value != null, onCheckedChange = { scope.launch { save(it) } }, modifier = Modifier.testTag(tag))
+        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag(tag))
     }
 }

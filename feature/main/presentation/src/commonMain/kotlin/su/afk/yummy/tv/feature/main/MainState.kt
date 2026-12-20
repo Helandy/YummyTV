@@ -25,6 +25,10 @@ class MainState {
         val seasonalPrompt: SeasonalTheme? = null,
         /** Тур по главным вкладкам ещё не пройден. */
         val showMainOnboardingTour: Boolean = false,
+        /** Все пройденные туры онбординга (включая desktop.home / desktop.details). */
+        val onboardingToursSeen: Set<String> = emptySet(),
+        /** Запись логов приложения в файл включена. */
+        val appLogRecordingEnabled: Boolean = false,
         val posterCardSize: PosterCardSize = PosterCardSize.STANDARD,
         val yaniNickname: String = "",
         val yaniAvatarUrl: String = "",
@@ -55,6 +59,9 @@ class MainState {
 
         /** Тур по главным вкладкам завершён или пропущен. */
         data object OnboardingMainTourFinished : Event()
+
+        /** Конкретный тур онбординга завершён или пропущен. */
+        data class OnboardingTourFinished(val id: String) : Event()
     }
 
     sealed class Effect : UiEffect {

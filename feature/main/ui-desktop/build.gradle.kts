@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":core:designsystem-desktop"))
 
     implementation(project(":feature:main:presentation"))
+    implementation(project(":feature:settings:presentation"))
     implementation(project(":feature:details:presentation"))
     implementation(project(":feature:video-download:presentation"))
     implementation(project(":feature:player:presentation"))

@@ -11,16 +11,21 @@ import coil3.compose.LocalPlatformContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.mp.KoinPlatform
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopSettingsDiagnostics
 import su.afk.yummy.tv.core.di.LocalAppKoin
 import su.afk.yummy.tv.core.di.appViewModel
+import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
+import su.afk.yummy.tv.core.model.settings.TorrServerChecker
+import su.afk.yummy.tv.core.model.settings.TorrentIndexer
+import su.afk.yummy.tv.core.model.settings.TorrentIndexerCheckResult
+import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
-import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
 import su.afk.yummy.tv.feature.settings.IDesktopSettingsEntry
+import su.afk.yummy.tv.feature.settings.SettingsViewModel
 import su.afk.yummy.tv.feature.settings.desktop.SettingsDesktopScreen
 import su.afk.yummy.tv.feature.settings.desktop.SettingsStructureDesktopScreen
 import su.afk.yummy.tv.feature.settings.desktop.SettingsStructureKind
-import su.afk.yummy.tv.core.designsystem.desktop.DesktopSettingsDiagnostics
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsDestination
 import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestination
@@ -38,39 +43,45 @@ class SettingsDesktopNavRegistrar : IDesktopSettingsEntry {
                 SettingsEntryBody(nav = nav)
             }
             entry<SettingsHomeBlocksDestination> {
-                SettingsStructureDesktopScreen(
-                    kind = SettingsStructureKind.HOME_BLOCKS,
-                    settings = appViewModel<DesktopPreferencesViewModel>(),
-                    onBack = nav::back,
-                )
+                StructureEntryBody(kind = SettingsStructureKind.HOME_BLOCKS, nav = nav)
             }
             entry<SettingsDetailsSectionsDestination> {
-                SettingsStructureDesktopScreen(
-                    kind = SettingsStructureKind.DETAILS_SECTIONS,
-                    settings = appViewModel<DesktopPreferencesViewModel>(),
-                    onBack = nav::back,
-                )
+                StructureEntryBody(kind = SettingsStructureKind.DETAILS_SECTIONS, nav = nav)
             }
             entry<SettingsLibraryTabOrderDestination> {
-                SettingsStructureDesktopScreen(
-                    kind = SettingsStructureKind.LIBRARY_TAB_ORDER,
-                    settings = appViewModel<DesktopPreferencesViewModel>(),
-                    onBack = nav::back,
-                )
+                StructureEntryBody(kind = SettingsStructureKind.LIBRARY_TAB_ORDER, nav = nav)
             }
         }
+}
+
+@Composable
+private fun StructureEntryBody(kind: SettingsStructureKind, nav: INavigationManager) {
+    val settingsVm = appViewModel<SettingsViewModel>()
+    val state by settingsVm.state.collectAsState()
+    SettingsStructureDesktopScreen(
+        kind = kind,
+        state = state,
+        onEvent = settingsVm::setEvent,
+        onBack = nav::back,
+    )
 }
 
 @Composable
 private fun SettingsEntryBody(nav: INavigationManager) {
     val koin = LocalAppKoin.current ?: KoinPlatform.getKoin()
     val diagnostics = remember(koin) { koin.get<DesktopSettingsDiagnostics>() }
+    val torrServerChecker = remember(koin) { koin.getOrNull<TorrServerChecker>() }
     val presenter = appViewModel<ClientSettingsViewModel>()
-    val preferences = appViewModel<DesktopPreferencesViewModel>()
+    val settingsVm = appViewModel<SettingsViewModel>()
+    val settingsState by settingsVm.state.collectAsState()
     val state by presenter.state.collectAsState()
     val context = LocalPlatformContext.current
     SettingsDesktopScreen(
-        preferences = preferences,
+        settingsState = settingsState,
+        onSettingsEvent = settingsVm::setEvent,
+        probeTorrent = { draft, indexer ->
+            probeWithChecker(torrServerChecker, draft, indexer)
+        },
         saveLog = diagnostics::saveLog,
         cacheSize = {
             val loader = SingletonImageLoader.get(context)
@@ -95,4 +106,19 @@ private fun SettingsEntryBody(nav: INavigationManager) {
         onLibraryTabOrder = { nav.navigate(SettingsLibraryTabOrderDestination) },
         onUpdate = { nav.navigate(UpdateDestination(version = "", apkUrl = "", changelog = "")) },
     )
+}
+
+private suspend fun probeWithChecker(
+    checker: TorrServerChecker?,
+    settings: TorrentSettings,
+    indexer: TorrentIndexer?,
+): TorrServerCheckResult {
+    if (checker == null) return TorrServerCheckResult.Unreachable
+    if (indexer == null) return checker.check(settings)
+    return when (val result = checker.checkIndexer(settings, indexer)) {
+        TorrentIndexerCheckResult.Ok -> TorrServerCheckResult.Ok("")
+        TorrentIndexerCheckResult.Unauthorized -> TorrServerCheckResult.Unauthorized
+        TorrentIndexerCheckResult.Unreachable -> TorrServerCheckResult.Unreachable
+        is TorrentIndexerCheckResult.UnexpectedResponse -> TorrServerCheckResult.UnexpectedResponse(result.httpCode)
+    }
 }

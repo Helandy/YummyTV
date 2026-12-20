@@ -24,6 +24,10 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.source.dreamerscast.DreamerscastResolver
 import java.net.URI
 
+/**
+ * Набросок Desktop-плеера (пока отдельно от Android/TV `PlayerViewModel` и `PlayerState`).
+ * Унификация с общей презентацией плеера вынесена в отдельный этап.
+ */
 class PlaybackViewModel internal constructor(
     private val engine: PlaybackEngine,
     private val resolver: DreamerscastResolver,

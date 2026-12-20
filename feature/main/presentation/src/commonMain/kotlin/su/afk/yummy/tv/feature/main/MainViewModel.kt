@@ -66,13 +66,22 @@ class MainViewModel internal constructor(
             MainState.Event.OnboardingMainTourFinished -> viewModelScope.launch {
                 settingsStore.markOnboardingTourSeen(MAIN_ONBOARDING_TOUR_ID)
             }
+
+            is MainState.Event.OnboardingTourFinished -> viewModelScope.launch {
+                settingsStore.markOnboardingTourSeen(event.id)
+            }
         }
     }
 
     private fun observeOnboarding() {
         settingsStore.onboardingToursSeen
             .onEach { tours ->
-                setState { copy(showMainOnboardingTour = MAIN_ONBOARDING_TOUR_ID !in tours) }
+                setState {
+                    copy(
+                        onboardingToursSeen = tours,
+                        showMainOnboardingTour = MAIN_ONBOARDING_TOUR_ID !in tours,
+                    )
+                }
             }
             .launchIn(viewModelScope)
     }
@@ -130,6 +139,9 @@ class MainViewModel internal constructor(
     private fun observeSettings() {
         val yaniApplicationTokenState =
             settingsStore.yaniApplicationTokenState.distinctUntilChanged()
+        settingsStore.appLogRecordingEnabled
+            .onEach { enabled -> setState { copy(appLogRecordingEnabled = enabled) } }
+            .launchIn(viewModelScope)
         settingsStore.mainSettingsSnapshot
             .onEach { snapshot ->
                 val nowMillis = appClock.nowMillis()

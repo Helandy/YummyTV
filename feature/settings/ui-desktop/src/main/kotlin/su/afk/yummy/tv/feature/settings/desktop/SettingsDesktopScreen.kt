@@ -62,11 +62,14 @@ import su.afk.yummy.tv.core.designsystem.resources.Res as ThemeRes
 import su.afk.yummy.tv.core.designsystem.resources.palette_title
 import su.afk.yummy.tv.core.designsystem.theme.accentColor
 import su.afk.yummy.tv.core.designsystem.theme.displayNameRes
+import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
+import su.afk.yummy.tv.core.model.settings.TorrentIndexer
+import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.domain.settings.model.ClientOptions
 import su.afk.yummy.tv.feature.settings.ClientSettingsEffect
 import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsState
-import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
+import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.desktop.utils.languageLabelRes
 import su.afk.yummy.tv.feature.settings.desktop.utils.qualityLabelRes
 import su.afk.yummy.tv.feature.settings.desktop.utils.themeLabelRes
@@ -83,7 +86,9 @@ import su.afk.yummy.tv.feature.settings.resources.settings_structure_title
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsDesktopScreen(
-    preferences: DesktopPreferencesViewModel,
+    settingsState: SettingsState.State,
+    onSettingsEvent: (SettingsState.Event) -> Unit,
+    probeTorrent: suspend (TorrentSettings, TorrentIndexer?) -> TorrServerCheckResult,
     cacheSize: suspend () -> String,
     shareDiagnostics: suspend () -> Unit,
     clearCaches: suspend () -> Unit,
@@ -236,7 +241,15 @@ fun SettingsDesktopScreen(
                     }
                 }
 
-                DesktopPreferencesCard(preferences, cacheSize, shareDiagnostics, clearCaches, saveLog)
+                DesktopPreferencesCard(
+                    state = settingsState,
+                    onEvent = onSettingsEvent,
+                    probeTorrent = probeTorrent,
+                    cacheSize = cacheSize,
+                    shareDiagnostics = shareDiagnostics,
+                    clearCaches = clearCaches,
+                    saveLog = saveLog,
+                )
                 SettingsCard(title = stringResource(DesktopRes.string.desktop_updates_title)) {
                     OutlinedButton(onClick = onUpdate, modifier = Modifier.testTag("openUpdateHistory")) {
                         Text(stringResource(DesktopRes.string.desktop_update_open_releases))

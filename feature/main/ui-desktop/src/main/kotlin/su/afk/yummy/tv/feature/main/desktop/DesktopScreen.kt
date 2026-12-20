@@ -34,17 +34,19 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopScaffold
 import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopCardSize
 import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopWideWindow
 import su.afk.yummy.tv.core.di.LocalAppKoin
-import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
 import su.afk.yummy.tv.core.navigation.manager.BackStackHost
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.navigation.scene.DialogWindowSceneStrategy
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
+import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
 import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsEpisodesDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
+import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
 import su.afk.yummy.tv.feature.main.desktop.model.Section
 import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopExternalLink
@@ -68,9 +70,14 @@ fun DesktopScreen(
     DisposableEffect(windowStore) {
         onDispose { windowStore.clear() }
     }
-    val window = remember(windowStore, koin) {
-        val factory = viewModelFactory { initializer { koin.get<DesktopWindowViewModel>() } }
-        ViewModelProvider.create(windowStore, factory)[DesktopWindowViewModel::class]
+    // ClientSettingsViewModel инициализирует ClientSettingsRepository до подписки MainViewModel на тот же DataStore.
+    val clientSettingsVm = remember(windowStore, koin) {
+        val factory = viewModelFactory { initializer { koin.get<ClientSettingsViewModel>() } }
+        ViewModelProvider.create(windowStore, factory)[ClientSettingsViewModel::class]
+    }
+    val mainVm = remember(windowStore, koin) {
+        val factory = viewModelFactory { initializer { koin.get<MainViewModel>() } }
+        ViewModelProvider.create(windowStore, factory)[MainViewModel::class]
     }
     // Инициализирует наблюдение очереди для автоэкспорта завершённых загрузок на время работы окна.
     remember(koin) { koin.get<DesktopDownloadHandler>() }
@@ -85,10 +92,11 @@ fun DesktopScreen(
     val prefs = remember { Preferences.userRoot().node("su/afk/yummy/desktop") }
     var sidebarExpandedPref by remember { mutableStateOf(prefs.getBoolean("expanded", true)) }
 
-    val options by window.options.collectAsState()
-    val mainOptions by window.main.collectAsState(null)
-    val seasonal by window.seasonal.collectAsState(false)
-    val recording by window.recording.collectAsState(false)
+    val clientSettingsState by clientSettingsVm.state.collectAsState()
+    val options = clientSettingsState.draft
+    val mainState by mainVm.state.collectAsState()
+    val seasonal = mainState.seasonalDecorationsEnabled
+    val recording = mainState.appLogRecordingEnabled
     val owner by account.yaniUserId.collectAsState(-1)
     val alerts = remember(owner) { SnackbarHostState() }
 
@@ -158,7 +166,7 @@ fun DesktopScreen(
             navigation = { wide ->
                 val expanded = wide && sidebarExpandedPref
                 Sidebar(
-                    themeOverride = mainOptions?.seasonalThemeOverride,
+                    themeOverride = mainState.seasonalThemeOverride,
                     seasonal = seasonal,
                     section = activeSection,
                     expanded = expanded,
@@ -174,7 +182,10 @@ fun DesktopScreen(
                         sidebarExpandedPref = next
                         prefs.putBoolean("expanded", next)
                     },
-                    changeTheme = window::changeTheme,
+                    changeTheme = { theme ->
+                        clientSettingsVm.onEvent(ClientSettingsEvent.ThemeChanged(theme))
+                        clientSettingsVm.onEvent(ClientSettingsEvent.SaveClicked)
+                    },
                 )
             },
         ) { wide ->
@@ -185,10 +196,13 @@ fun DesktopScreen(
                 navManager.backStack.size <= 1 &&
                 navManager.appBackStack.isEmpty()
             if (activeSection != Section.Player && (isDetailsOnTop || homeOnTop)) {
-                val season = seasonalAnnouncementKey(System.currentTimeMillis()).takeIf {
-                    seasonal && mainOptions != null && mainOptions?.seasonalAnnouncedKey != it
-                }
-                DesktopGuide(window, isDetailsOnTop, season, Modifier.align(Alignment.BottomEnd).zIndex(2f))
+                DesktopGuide(
+                    seenTours = mainState.onboardingToursSeen,
+                    details = isDetailsOnTop,
+                    showSeasonalOffer = mainState.seasonalPrompt != null,
+                    onEvent = mainVm::setEvent,
+                    modifier = Modifier.align(Alignment.BottomEnd).zIndex(2f),
+                )
             }
             CompositionLocalProvider(
                 LocalDesktopCardSize provides options.cardSize,
