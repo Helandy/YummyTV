@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.aksor.data.extractor
 
-import android.content.Context
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -23,7 +22,6 @@ class AksorExtractorTest : BaseUnitTest() {
     private val http = FakePlayerHttpClient()
     private val analytics: AnalyticsTracker = mockk(relaxed = true)
     private val userAgents: BrowserUserAgentProvider = mockk()
-    private val context: Context = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -33,7 +31,7 @@ class AksorExtractorTest : BaseUnitTest() {
     private fun extractor() = AksorExtractor(http, analytics, userAgents)
 
     private suspend fun extract(url: String = PLAYER_URL) =
-        extractor().extract(streamRequest(url), context)
+        extractor().extract(streamRequest(url))
 
     @Test
     fun `api qualities are labelled and ordered`() = runTest {

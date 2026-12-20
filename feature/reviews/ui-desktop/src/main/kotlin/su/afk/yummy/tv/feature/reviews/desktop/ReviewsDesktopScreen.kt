@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.reviews.desktop
 
+import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +57,7 @@ fun ReviewsDesktopScreen(
     LaunchedEffect(effect) {
         effect.collect { item ->
             when (item) {
-                is ReviewsListState.Effect.ShowToast -> toastMessage = item.message
+                is ReviewsListState.Effect.ShowToast -> toastMessage = item.message.effectText()
             }
         }
     }

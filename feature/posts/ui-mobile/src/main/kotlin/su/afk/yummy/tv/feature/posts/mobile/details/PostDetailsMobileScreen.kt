@@ -6,20 +6,22 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.isInListDetailPane
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState
 import su.afk.yummy.tv.feature.posts.mobile.view.PostDetailsBody
 import su.afk.yummy.tv.feature.posts.resources.Res
 import su.afk.yummy.tv.feature.posts.resources.posts_empty
 import su.afk.yummy.tv.feature.posts.resources.posts_error
 import su.afk.yummy.tv.feature.posts.resources.posts_publication
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostDetailsMobileScreen(
@@ -32,7 +34,7 @@ fun PostDetailsMobileScreen(
         if (it is PostDetailsState.Effect.ShowToast) {
             Toast.makeText(
                 context,
-                it.message,
+                it.message.effectText(),
                 Toast.LENGTH_LONG,
             ).show()
         }

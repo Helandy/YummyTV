@@ -84,7 +84,7 @@ class CommentsViewModelTest : BaseUnitTest() {
         openPost = { nav.navigate(postsNavigator.details(it)) },
         userIds = settingsStore.yaniUserId,
         loadError = UiText.Plain("load error"),
-        message = { it.toString() },
+        message = { UiText.Plain(it.toString()) },
         getComments = GetCommentsUseCase(repository),
         getCommentChildren = GetCommentChildrenUseCase(repository),
         mutationHandler = mutationHandler,
@@ -278,7 +278,7 @@ class CommentsViewModelTest : BaseUnitTest() {
 
         assertEquals("hello", vm.currentState.composerText)
         assertFalse(vm.currentState.isMutating)
-        assertEquals(listOf<Effect>(Effect.ShowToast("boom")), effects)
+        assertEquals(listOf<Effect>(Effect.ShowToast(UiText.Plain("boom"))), effects)
     }
 
     @Test

@@ -25,18 +25,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.error.uiMessage
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.comments.CommentsState
 import su.afk.yummy.tv.feature.comments.resources.Res
 import su.afk.yummy.tv.feature.comments.resources.comments_empty
@@ -45,6 +45,7 @@ import su.afk.yummy.tv.feature.comments.tv.view.CommentsDialogs
 import su.afk.yummy.tv.feature.comments.tv.view.CommentsHeader
 import su.afk.yummy.tv.feature.comments.tv.view.CommentsList
 import su.afk.yummy.tv.feature.comments.utils.buildVisibleComments
+import androidx.compose.ui.res.stringResource as androidStringResource
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
@@ -75,7 +76,7 @@ fun CommentsTvScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is CommentsState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(Unit) {

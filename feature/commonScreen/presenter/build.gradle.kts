@@ -8,12 +8,6 @@ plugins {
 kotlin {
     android {
         namespace = "su.afk.yummy.tv.feature.commonscreen"
-        compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
-        }
-        minSdk = libs.versions.android.minSdk.get().toInt()
         withHostTest { isIncludeAndroidResources = true }
         androidResources.enable = true
     }
@@ -30,7 +24,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.koinCore)
             implementation(project(":core:navigation"))
-            implementation(project(":feature:commonScreen:api"))
+            api(project(":feature:commonScreen:api"))
         }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))

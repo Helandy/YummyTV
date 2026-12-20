@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.comments.mobile
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -116,7 +117,7 @@ fun CommentsMobileScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is CommentsState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
     // Сброс наверх — только при смене сортировки: при возврате с другого экрана (профиль автора)
@@ -155,7 +156,11 @@ fun CommentsMobileScreen(
                 .navigationBarsPadding()
                 .imePadding(),
         ) {
-            Box(modifier = Modifier.weight(1f).nestedScroll(sortRowScrollConnection)) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .nestedScroll(sortRowScrollConnection)
+            ) {
                 MobileSwipeableTabsPager(
                     state = tabsState,
                     modifier = Modifier.fillMaxSize(),

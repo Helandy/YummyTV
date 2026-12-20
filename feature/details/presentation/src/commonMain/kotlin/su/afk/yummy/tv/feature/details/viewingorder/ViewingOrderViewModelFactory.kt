@@ -7,7 +7,7 @@ import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
-internal fun createAndroidViewingOrderViewModel(
+internal fun createViewingOrderViewModel(
     animeId: Int,
     errorHandler: ErrorHandler,
     retryStorage: RetryStorage,

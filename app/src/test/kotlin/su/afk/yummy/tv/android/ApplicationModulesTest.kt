@@ -1,15 +1,20 @@
 package su.afk.yummy.tv.android
 
+import android.content.Context
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.StringProvider
+import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
@@ -33,6 +38,9 @@ import su.afk.yummy.tv.feature.main.navigation.TvNavigationHolder
 import su.afk.yummy.tv.testing.checkSharedGraph
 
 class ApplicationModulesTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
     @Test
     fun navigationGraphsResolveWithoutOverridingBindings() {
         val app = koinApplication {
@@ -56,6 +64,7 @@ class ApplicationModulesTest {
         try {
             // Реальные регистрации фич. Вместо Android SDK, Room и фонового сервиса — внешние порты.
             with(app.koin) {
+                declare<NetworkConnectivityMonitor>(mockk(relaxed = true), allowOverride = true)
                 declare<YaniClientProvider>(mockk(relaxed = true), allowOverride = true)
                 declare<YaniMirrorFallback>(mockk(relaxed = true), allowOverride = true)
                 declare<YaniAccountSettingsStore>(mockk(relaxed = true), allowOverride = true)
@@ -71,8 +80,11 @@ class ApplicationModulesTest {
                 declare<WatchProgressStorage>(mockk(relaxed = true), allowOverride = true)
                 declare<AppClock>(mockk(relaxed = true), allowOverride = true)
                 declare<AnalyticsTracker>(mockk(relaxed = true), allowOverride = true)
-                declare<su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository>(mockk(relaxed = true), allowOverride = true)
-                declare<android.content.Context>(mockk(relaxed = true), allowOverride = true)
+                val context = mockk<Context>(relaxed = true)
+                every { context.filesDir } returns temporaryFolder.newFolder("files")
+                every { context.cacheDir } returns temporaryFolder.newFolder("cache")
+                every { context.applicationContext } returns context
+                declare(context, allowOverride = true)
                 declare<su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings>(mockk(relaxed = true), allowOverride = true)
                 declare<StringProvider>(mockk(relaxed = true), allowOverride = true)
                 declare<PlayerSettingsStore>(mockk(relaxed = true), allowOverride = true)

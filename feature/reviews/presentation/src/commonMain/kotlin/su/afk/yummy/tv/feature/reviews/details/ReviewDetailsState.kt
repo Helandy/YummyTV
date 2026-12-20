@@ -29,7 +29,7 @@ class ReviewDetailsState {
     }
 
     sealed interface Effect : UiEffect {
-        data class ShowToast(val message: String) : Effect
+        data class ShowToast(val message: UiText) : Effect
         data object Deleted : Effect
     }
 }

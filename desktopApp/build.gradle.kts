@@ -7,11 +7,37 @@ plugins {
 
 kotlin {
     jvmToolchain(21)
-    sourceSets.main { kotlin.srcDir("../core/network/src/jvmMain/kotlin") }
     sourceSets.test { kotlin.srcDir("../config/kmp-tests") }
 }
 
+val optionalModules = rootProject.subprojects.mapNotNull { candidate ->
+    val parts = candidate.path.split(':').drop(1)
+    val name = parts.getOrNull(1) ?: return@mapNotNull null
+    val suffix = name.replaceFirstChar { it.uppercase() }
+    val entry = when {
+        parts.first() == "external" && parts.size == 2 -> "external${suffix}Module"
+        parts.first() == "source" && name != "zetflix" && parts.size == 3 &&
+            parts.last() in setOf("data", "domain") ->
+            "source$suffix${parts.last().replaceFirstChar { it.uppercase() }}Module"
+
+        else -> return@mapNotNull null
+    }
+    candidate.path to "su.afk.yummy.tv.di.${parts.joinToString(".")}.$entry"
+}.toMap()
+
+val generateKoinGraph = tasks.register<su.afk.yummy.tv.buildlogic.KoinGraphTask>("generateKoinGraph") {
+    modules.set(optionalModules.values.sorted())
+    packageName.set("su.afk.yummy.tv.desktop.di")
+    outputDirectory.set(layout.buildDirectory.dir("generated/koin"))
+}
+kotlin.sourceSets.main { kotlin.srcDir(generateKoinGraph) }
+
 dependencies {
+    optionalModules.keys.forEach { implementation(project(it)) }
+    implementation(project(":feature:player:domain"))
+    implementation(project(":feature:player:data"))
+    implementation(project(":feature:player:extractor"))
+    implementation(project(":feature:player:presentation"))
     implementation(libs.okhttp)
     implementation(project(":core:preferences:api"))
     implementation(project(":feature:glossary:presentation"))
@@ -74,8 +100,32 @@ dependencies {
     implementation(project(":feature:schedule:data"))
     implementation(compose.desktop.currentOs)
     implementation(libs.desktopMaterial)
+    implementation(project(":core:koin-compose"))
+    implementation(project(":feature:commonScreen:api"))
+    implementation(project(":feature:update:api"))
+    implementation(project(":feature:player:api"))
     implementation(project(":feature:main:ui-desktop"))
+    implementation(project(":feature:account:ui-desktop"))
+    implementation(project(":feature:bloggers:ui-desktop"))
+    implementation(project(":feature:catalog:ui-desktop"))
+    implementation(project(":feature:collection:ui-desktop"))
+    implementation(project(":feature:comments:ui-desktop"))
+    implementation(project(":feature:community:ui-desktop"))
+    implementation(project(":feature:details:ui-desktop"))
+    implementation(project(":feature:faq:ui-desktop"))
+    implementation(project(":feature:glossary:ui-desktop"))
+    implementation(project(":feature:home:ui-desktop"))
     implementation(project(":feature:library:ui-desktop"))
+    implementation(project(":feature:messages:ui-desktop"))
+    implementation(project(":feature:pages:ui-desktop"))
+    implementation(project(":feature:player:ui-desktop"))
+    implementation(project(":feature:posts:ui-desktop"))
+    implementation(project(":feature:reviews:ui-desktop"))
+    implementation(project(":feature:schedule:ui-desktop"))
+    implementation(project(":feature:settings:ui-desktop"))
+    implementation(project(":feature:update:ui-desktop"))
+    implementation(project(":feature:video-download:ui-desktop"))
+    implementation(project(":feature:watch-later:ui-desktop"))
     implementation(project(":feature:main:data"))
     implementation(project(":feature:watching:domain"))
     implementation(project(":feature:watch-later:domain"))

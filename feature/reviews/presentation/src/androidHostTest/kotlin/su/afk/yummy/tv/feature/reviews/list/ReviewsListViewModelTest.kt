@@ -18,6 +18,7 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
@@ -68,8 +69,8 @@ class ReviewsListViewModelTest : BaseUnitTest() {
         getReviewFeed = GetReviewFeedUseCase(repository),
         getAnimeReviews = GetAnimeReviewsUseCase(repository),
         voteReview = VoteReviewUseCase(repository, mutationNotifier),
-        authRequired = { "authorization required" },
-        voteError = { "vote error" },
+        authRequired = { UiText.Plain("authorization required") },
+        voteError = { UiText.Plain("vote error") },
         pendingMutationQueue = pendingMutationQueue,
         mutationNotifier = mutationNotifier,
         userIds = settingsStore.yaniUserId,

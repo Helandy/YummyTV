@@ -6,6 +6,7 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.reviews.usecase.DeleteReviewUseCase
@@ -18,6 +19,7 @@ import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.reviews_auth_required
 import su.afk.yummy.tv.feature.reviews.resources.reviews_delete_error
 import su.afk.yummy.tv.feature.reviews.resources.reviews_vote_error
+
 internal fun createAndroidReviewDetailsViewModel(
     reviewId: Int,
     errorHandler: ErrorHandler,
@@ -43,9 +45,9 @@ internal fun createAndroidReviewDetailsViewModel(
     getReviewDetails = getReviewDetails,
     voteReview = voteReview,
     deleteReview = deleteReview,
-    authRequired = { strings.getString(Res.string.reviews_auth_required) },
-    voteError = { strings.getString(Res.string.reviews_vote_error) },
-    deleteError = { strings.getString(Res.string.reviews_delete_error) },
+    authRequired = { UiText.ComposeRes(Res.string.reviews_auth_required) },
+    voteError = { UiText.ComposeRes(Res.string.reviews_vote_error) },
+    deleteError = { UiText.ComposeRes(Res.string.reviews_delete_error) },
     pendingMutationQueue = pendingMutationQueue,
     userIds = settingsStore.yaniUserId,
 )

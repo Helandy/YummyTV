@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.videodownload
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,13 +17,18 @@ import su.afk.yummy.tv.domain.videodownload.repository.DownloadQueueRepository
 /** Очередь привязана к области экрана, сама загрузка выполняется платформенным сервисом. */
 class DownloadQueueViewModel<Id : Any, Item : Any>(
     private val repository: DownloadQueueRepository<Id>,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope? = null,
     private val idOf: (Item) -> Id,
     private val onPendingChanged: (Item?) -> Unit = {},
     private val tasks: StateFlow<List<Item>>? = null,
     private val enqueue: ((name: String, url: String) -> Unit)? = null,
     private val open: ((id: Id) -> String?)? = null,
+    private val export: (suspend (List<Id>, String, Boolean) -> Int)? = null,
 ) : ViewModel() {
+    suspend fun exportDownloads(ids: List<Id>, path: String, anotherCopy: Boolean = false): Int =
+        requireNotNull(export)(ids, path, anotherCopy)
+
+    private val activeScope: CoroutineScope = scope ?: viewModelScope
     private val pending = MutableStateFlow<Item?>(null)
     val pendingDelete = pending.asStateFlow()
 
@@ -37,7 +43,7 @@ class DownloadQueueViewModel<Id : Any, Item : Any>(
         if (tasks != null) {
             combine(link, tasks, pending) { url, list, deleting ->
                 DownloadQueueState(link = url, tasks = list, pendingDelete = deleting)
-            }.onEach { _state.value = it }.launchIn(scope)
+            }.onEach { _state.value = it }.launchIn(activeScope)
         }
     }
 
@@ -82,14 +88,14 @@ class DownloadQueueViewModel<Id : Any, Item : Any>(
     fun confirmDelete(items: List<Item>) {
         val id = pending.value?.let(idOf) ?: return
         dismissDelete()
-        if (items.any { idOf(it) == id }) scope.launch { repository.delete(id) }
+        if (items.any { idOf(it) == id }) activeScope.launch { repository.delete(id) }
     }
 
     fun pause(id: Id) {
-        scope.launch { repository.pause(id) }
+        activeScope.launch { repository.pause(id) }
     }
 
     fun resume(id: Id) {
-        scope.launch { repository.resume(id) }
+        activeScope.launch { repository.resume(id) }
     }
 }

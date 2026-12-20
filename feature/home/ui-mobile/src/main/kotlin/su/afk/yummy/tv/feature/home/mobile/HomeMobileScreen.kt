@@ -31,8 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,6 +40,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.InfoBanner
 import su.afk.yummy.tv.core.designsystem.components.OfflineBanner
@@ -57,6 +56,7 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
@@ -88,6 +88,7 @@ import su.afk.yummy.tv.feature.home.resources.home_season_title
 import su.afk.yummy.tv.feature.home.utils.hasInitialContent
 import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
 import su.afk.yummy.tv.feature.home.utils.toSectionType
+import androidx.compose.ui.res.stringResource as androidStringResource
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
@@ -141,7 +142,7 @@ fun HomeMobileScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is HomeState.Effect.ShowToast -> {
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
             }
 
             is HomeState.Effect.OpenUri -> context.openExternalUri(event.uri)
@@ -149,7 +150,7 @@ fun HomeMobileScreen(
             is HomeState.Effect.ShowRecommendationUndo -> {
                 snackbarScope.launch {
                     val result = snackbarHostState.showSnackbar(
-                        message = event.message,
+                        message = event.message.effectText(),
                         actionLabel = undoLabel,
                     )
                     if (result == SnackbarResult.ActionPerformed) {
@@ -161,7 +162,7 @@ fun HomeMobileScreen(
             is HomeState.Effect.ShowContinueWatchingUndo -> {
                 snackbarScope.launch {
                     val result = snackbarHostState.showSnackbar(
-                        message = event.message,
+                        message = event.message.effectText(),
                         actionLabel = undoLabel,
                     )
                     if (result == SnackbarResult.ActionPerformed) {

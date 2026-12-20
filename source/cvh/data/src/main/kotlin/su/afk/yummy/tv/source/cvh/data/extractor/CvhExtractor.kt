@@ -52,7 +52,6 @@ internal class CvhExtractor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: android.content.Context,
     ): PlayerStreamResolveResult =
         extractQualities(
             iframeUrl = request.iframeUrl,

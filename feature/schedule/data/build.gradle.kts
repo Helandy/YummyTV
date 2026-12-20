@@ -6,17 +6,9 @@ plugins {
 kotlin {
     android {
         namespace = "su.afk.yummy.tv.data.schedule"
-        compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
-        }
-        minSdk = libs.versions.android.minSdk.get().toInt()
         withHostTest {}
     }
     sourceSets {
-        androidMain { kotlin.srcDir("src/jvmMain/kotlin") }
-        named("desktopMain") { kotlin.srcDir("src/jvmMain/kotlin") }
         commonMain.dependencies {
             implementation(project(":feature:schedule:domain"))
             implementation(project(":core:preferences:api"))

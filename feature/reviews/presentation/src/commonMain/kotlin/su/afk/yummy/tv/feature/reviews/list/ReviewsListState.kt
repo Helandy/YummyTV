@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.reviews.list
 
+import su.afk.yummy.tv.core.model.text.UiText
 import androidx.paging.PagingData
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentMap
@@ -43,6 +44,6 @@ class ReviewsListState {
     }
 
     sealed interface Effect : UiEffect {
-        data class ShowToast(val message: String) : Effect
+        data class ShowToast(val message: UiText) : Effect
     }
 }

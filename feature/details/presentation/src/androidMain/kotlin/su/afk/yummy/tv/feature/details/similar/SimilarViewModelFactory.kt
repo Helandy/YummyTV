@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.details.similar
 
 
+import su.afk.yummy.tv.core.model.text.UiText
 import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.plus
 import su.afk.yummy.tv.core.error.api.ErrorHandler
@@ -39,7 +40,7 @@ internal fun createAndroidSimilarViewModel(
     voteAnimeRecommendation = voteAnimeRecommendation,
     hiddenIdsFlow = settingsStore.hiddenRecommendationIds,
     userIds = settingsStore.yaniUserId,
-    authRequired = { stringProvider.getString(Res.string.details_similar_auth_required) },
-    mutationError = { stringProvider.getString(Res.string.details_similar_mutation_error) },
+    authRequired = { UiText.ComposeRes(Res.string.details_similar_auth_required) },
+    mutationError = { UiText.ComposeRes(Res.string.details_similar_mutation_error) },
     analytics = analytics,
 )

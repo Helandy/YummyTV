@@ -4,7 +4,6 @@ plugins {
 }
 
 android {
-    sourceSets.getByName("main").kotlin.srcDir("src/jvmMain/kotlin")
     namespace = "su.afk.yummy.tv.core.network"
     buildFeatures {
         buildConfig = true

@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.reviews.list
 
-import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
@@ -13,6 +13,7 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.utils.paging.PagedSource
 import su.afk.yummy.tv.core.utils.paging.pagingSource
@@ -34,8 +35,8 @@ class ReviewsListViewModel(
     private val getReviewFeed: GetReviewFeedUseCase,
     private val getAnimeReviews: GetAnimeReviewsUseCase,
     private val voteReview: VoteReviewUseCase,
-    private val authRequired: () -> String,
-    private val voteError: () -> String,
+    private val authRequired: () -> UiText,
+    private val voteError: () -> UiText,
     private val pendingMutationQueue: PendingMutationQueue,
     mutationNotifier: ReviewMutationRepository,
     private val userIds: Flow<Int>,
@@ -124,5 +125,5 @@ class ReviewsListViewModel(
         }
     }
 
-    private fun toast(message: String) = setEffect(ReviewsListState.Effect.ShowToast(message))
+    private fun toast(message: UiText) = setEffect(ReviewsListState.Effect.ShowToast(message))
 }

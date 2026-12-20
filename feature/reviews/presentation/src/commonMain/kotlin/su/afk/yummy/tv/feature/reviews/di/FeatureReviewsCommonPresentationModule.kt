@@ -1,8 +1,7 @@
 package su.afk.yummy.tv.feature.reviews.di
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 import org.koin.dsl.module
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.feature.account.IAccountNavigator
@@ -29,8 +28,8 @@ val featureReviewsCommonPresentationModule = module {
                 getReviewFeed = get(),
                 getAnimeReviews = get(),
                 voteReview = get(),
-                authRequired = { runBlocking { getString(Res.string.reviews_auth_required) } },
-                voteError = { runBlocking { getString(Res.string.reviews_vote_error) } },
+                authRequired = { UiText.ComposeRes(Res.string.reviews_auth_required) },
+                voteError = { UiText.ComposeRes(Res.string.reviews_vote_error) },
                 pendingMutationQueue = get(),
                 mutationNotifier = get(),
                 userIds = settingsStore.yaniUserId,

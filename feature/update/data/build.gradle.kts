@@ -6,12 +6,6 @@ plugins {
 kotlin {
     android {
         namespace = "su.afk.yummy.tv.data.update"
-        compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
-        }
-        minSdk = libs.versions.android.minSdk.get().toInt()
         withHostTest { isIncludeAndroidResources = true }
         androidResources.enable = true
     }
@@ -27,11 +21,13 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
-        androidMain { kotlin.srcDir("src/jvmMain/kotlin") }
-        named("desktopMain") {
-            kotlin.srcDir("src/jvmMain/kotlin")
+        named("jvmMain") {
             dependencies {
                 implementation(libs.jsoup)
+            }
+        }
+        named("desktopMain") {
+            dependencies {
                 implementation(libs.koinCore)
             }
         }
@@ -44,7 +40,6 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.lifecycle.process)
             implementation(libs.kotlinx.coroutines.android)
-            implementation(libs.jsoup)
         }
         named("androidHostTest") {
             dependencies {

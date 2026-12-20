@@ -29,11 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
@@ -49,6 +49,7 @@ import su.afk.yummy.tv.core.designsystem.tv.TvChip
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingFooter
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
 import su.afk.yummy.tv.feature.reviews.resources.reviews_error
@@ -69,7 +70,7 @@ fun ReviewsListTvScreen(
     val reviews = state.reviews.collectAsLazyPagingItems()
     effect.collectAsEffect {
         if (it is ReviewsListState.Effect.ShowToast) {
-            Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, it.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
     Column(

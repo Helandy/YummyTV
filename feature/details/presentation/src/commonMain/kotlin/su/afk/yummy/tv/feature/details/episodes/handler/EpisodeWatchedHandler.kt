@@ -1,12 +1,18 @@
 package su.afk.yummy.tv.feature.details.episodes.handler
 
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
+import su.afk.yummy.tv.core.model.anime.isWatchedProgress
 import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
 import su.afk.yummy.tv.domain.account.usecase.RemoveWatchedVideosUseCase
 import su.afk.yummy.tv.domain.account.usecase.SaveVideoWatchProgressUseCase
+import su.afk.yummy.tv.feature.details.episodes.EpisodesState
+import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchStatus
+import su.afk.yummy.tv.feature.details.episodes.utils.watchStatus
+import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 
 /**
  * Отметка серии просмотренной без фактического воспроизведения — и снятие такой отметки.
@@ -128,5 +134,33 @@ internal class EpisodeWatchedHandler(
 
         /** 24 минуты — типовая длительность серии, когда API её не сообщил. */
         const val FALLBACK_EPISODE_DURATION_MS = 24 * 60 * 1_000L
+    }
+
+    suspend fun setWatchedThrough(
+        groups: List<EpisodesState.EpisodeGroup>,
+        targetEpisode: String,
+        progressProvider: () -> DetailsWatchProgressIndex,
+        watched: Boolean,
+        fallback: EpisodesState.EpisodeGroup? = null,
+        apply: suspend (String, List<AnimeVideo>) -> Boolean,
+    ): Boolean {
+        val index = groups.indexOfFirst { it.episode == targetEpisode.episodeGroupKey() }
+        val targets = if (index < 0) {
+            listOfNotNull(fallback)
+        } else {
+            groups.take(index + 1)
+        }
+        var succeeded = true
+        targets.forEach { group ->
+            val progress = progressProvider()
+            val isWatched = progress.bestFor(group.videos)?.isWatchedProgress() == true
+            val hasProgress = group.videos.watchStatus(progress) != EpisodeWatchStatus.None
+            val needsChange = if (watched) !isWatched else (isWatched || hasProgress)
+            if (needsChange) {
+                val episode = group.videos.firstOrNull()?.episode ?: return@forEach
+                succeeded = apply(episode, group.videos) && succeeded
+            }
+        }
+        return succeeded
     }
 }

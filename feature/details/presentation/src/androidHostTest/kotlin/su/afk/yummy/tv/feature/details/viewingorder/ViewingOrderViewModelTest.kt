@@ -47,7 +47,7 @@ class ViewingOrderViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel() = createAndroidViewingOrderViewModel(
+    private fun createViewModel() = createViewingOrderViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,

@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import su.afk.yummy.tv.core.designsystem.error.asString
@@ -17,8 +16,10 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.details.rating.view.RatingBody
 import su.afk.yummy.tv.feature.details.view.common.DetailsError
+import java.io.IOException
 
 @Preview(
     name = "Default",
@@ -72,7 +73,7 @@ fun RatingTvScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is RatingState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

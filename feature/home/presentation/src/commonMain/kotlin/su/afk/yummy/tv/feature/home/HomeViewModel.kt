@@ -76,14 +76,13 @@ class HomeViewModel internal constructor(
     private val observeWatchedEpisodes: ObserveWatchedEpisodesUseCase,
     private val getRecentlyAiredSchedule: GetRecentlyAiredScheduleUseCase,
     private val appClock: AppClock,
-    private val textContinueWatchingRemoved: () -> String,
-    private val textNextEpisodeUnavailableToast: (String) -> String,
-    private val textRecommendationAuthRequired: () -> String,
-    private val textRecommendationError: () -> String,
-    private val textRecommendationHidden: () -> String,
-    private val textRefreshError: () -> String,
-    private val textSectionMyNewEpisodes: () -> String,
-    private val progressText: (ContinueWatchingRemoteProgressSwitch) -> String,
+    private val textContinueWatchingRemoved: () -> UiText,
+    private val textNextEpisodeUnavailableToast: (String) -> UiText,
+    private val textRecommendationAuthRequired: () -> UiText,
+    private val textRecommendationError: () -> UiText,
+    private val textRecommendationHidden: () -> UiText,
+    private val textRefreshError: () -> UiText,
+    private val progressText: (ContinueWatchingRemoteProgressSwitch) -> UiText,
     private val loadError: UiText,
     private val navigatePlayer: (ContinueWatchingLaunch) -> Unit,
     private val settingsStore: YaniAccountSettingsStore,
@@ -272,7 +271,7 @@ class HomeViewModel internal constructor(
             try {
                 continueWatchingHandler.commitRemoval(animeId).onFailure { error ->
                     val message = errorHandler.parse(error, owner = "HomeViewModel").message
-                    setEffect(HomeState.Effect.ShowToast(message))
+                    setEffect(HomeState.Effect.ShowToast(UiText.Plain(message)))
                 }
             } finally {
                 continueWatchingRemovalJobs.remove(animeId)
@@ -749,6 +748,6 @@ class HomeViewModel internal constructor(
 
     private fun HomeFeed.toVisibleFeed(hiddenIds: Set<Int>): HomeFeed =
         toVisibleFeed(hiddenIds, heroShuffleSeed, feedParams) {
-            textSectionMyNewEpisodes()
+            ""
         }
 }

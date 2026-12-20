@@ -30,6 +30,6 @@ internal fun createAndroidRatingViewModel(
     ratingMutationHandler = ratingMutationHandler,
     userIds = settingsStore.yaniUserId,
     loadError = UiText.ComposeRes(Res.string.details_load_error),
-    authRequired = { stringProvider.getString(Res.string.details_rating_auth_required) },
+    authRequired = { UiText.ComposeRes(Res.string.details_rating_auth_required) },
     analytics = analytics,
 )

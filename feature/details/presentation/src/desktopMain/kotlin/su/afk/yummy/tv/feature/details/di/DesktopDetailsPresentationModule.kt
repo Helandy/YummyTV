@@ -1,47 +1,45 @@
 package su.afk.yummy.tv.feature.details.di
 
-import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchedHandler
-import su.afk.yummy.tv.feature.details.episodes.handler.DesktopEpisodeActions
-import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import org.koin.dsl.module
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
-import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
-import su.afk.yummy.tv.feature.details.IDetailsNavigator
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
-import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
-import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
-import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkViewModel
-import su.afk.yummy.tv.feature.details.relation.RelationViewModel
-import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
-import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
-import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
-import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
-import su.afk.yummy.tv.feature.details.viewingorder.createAndroidViewingOrderViewModel
-import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
-import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsViewModel
-import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
-import su.afk.yummy.tv.feature.details.rating.RatingViewModel
-import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
-import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
-import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
+import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
+import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryUserRatingUseCase
-import su.afk.yummy.tv.feature.details.subscriptions.createAndroidSubscriptionsViewModel
-import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
-import su.afk.yummy.tv.feature.details.screenshots.createAndroidScreenshotsViewModel
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayback
 import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
+import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsViewModel
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeListHandler
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchedHandler
+import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
+import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
+import su.afk.yummy.tv.feature.details.rating.RatingViewModel
+import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
+import su.afk.yummy.tv.feature.details.relation.RelationViewModel
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
+import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
+import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
+import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
+import su.afk.yummy.tv.feature.details.screenshots.createScreenshotsViewModel
+import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
+import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkViewModel
+import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
+import su.afk.yummy.tv.feature.details.subscriptions.createSubscriptionsViewModel
+import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
+import su.afk.yummy.tv.feature.details.viewingorder.createViewingOrderViewModel
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
 val desktopDetailsPresentationModule = module {
     factory {
         val marks = get<EpisodeMarkRepository>()
-        DesktopEpisodeActions(
-            EpisodeWatchedHandler(
+        EpisodeListHandler(
+            handler = EpisodeWatchedHandler(
                 markEpisodeWatchedLocally = { id, episode, video, duration, meta ->
                     marks.mark(id, episode, video, duration, meta.animeTitle, meta.posterUrl)
                 },
@@ -50,12 +48,12 @@ val desktopDetailsPresentationModule = module {
                 removeWatchedVideos = get(),
                 pendingMutationQueue = get(),
             ),
-            flags = get(),
-            appearance = get(),
+            flagsUseCase = get(),
+            appearanceStore = get(),
             info = get(),
-            observeLater = get(),
-            addLater = get(),
-            removeLater = get(),
+            observeLaterUseCase = get(),
+            addLaterUseCase = get(),
+            removeLaterUseCase = get(),
         )
     }
     factory {
@@ -97,7 +95,7 @@ val desktopDetailsPresentationModule = module {
                 ratingMutationHandler = handler,
                 userIds = settings.yaniUserId,
                 loadError = UiText.ComposeRes(Res.string.details_load_error),
-                authRequired = { runBlocking { getString(Res.string.details_rating_auth_required) } },
+                authRequired = { UiText.ComposeRes(Res.string.details_rating_auth_required) },
                 analytics = get(),
             )
         }
@@ -146,15 +144,15 @@ val desktopDetailsPresentationModule = module {
                 voteAnimeRecommendation = get(),
                 hiddenIdsFlow = settings.hiddenRecommendationIds,
                 userIds = settings.yaniUserId,
-                authRequired = { runBlocking { getString(Res.string.details_similar_auth_required) } },
-                mutationError = { runBlocking { getString(Res.string.details_similar_mutation_error) } },
+                authRequired = { UiText.ComposeRes(Res.string.details_similar_auth_required) },
+                mutationError = { UiText.ComposeRes(Res.string.details_similar_mutation_error) },
                 analytics = get(),
             )
         }
     }
     factory {
         ViewingOrderViewModel.Factory { animeId ->
-            createAndroidViewingOrderViewModel(
+            createViewingOrderViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
@@ -167,7 +165,7 @@ val desktopDetailsPresentationModule = module {
     }
     factory {
         SubscriptionsViewModel.Factory { animeId ->
-            createAndroidSubscriptionsViewModel(
+            createSubscriptionsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
@@ -180,7 +178,7 @@ val desktopDetailsPresentationModule = module {
     }
     factory {
         ScreenshotsViewModel.Factory { animeId ->
-            createAndroidScreenshotsViewModel(
+            createScreenshotsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),

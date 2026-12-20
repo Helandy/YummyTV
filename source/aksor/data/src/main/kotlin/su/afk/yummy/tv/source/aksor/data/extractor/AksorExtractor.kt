@@ -37,7 +37,6 @@ internal class AksorExtractor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: android.content.Context,
     ): PlayerStreamResolveResult =
         extractStream(request.iframeUrl).let { outcome ->
             outcome.stream?.toResolveResult()

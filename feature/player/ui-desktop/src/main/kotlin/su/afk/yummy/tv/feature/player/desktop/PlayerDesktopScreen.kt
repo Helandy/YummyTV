@@ -56,6 +56,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_volume
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEffect
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEvent
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackUiState
+import su.afk.yummy.tv.feature.player.desktop.view.PlaybackChoices
 
 @Composable
 fun PlayerDesktopScreen(
@@ -102,6 +103,7 @@ fun PlayerDesktopScreen(
                     .padding(end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                PlaybackChoices(state, onEvent)
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainer,

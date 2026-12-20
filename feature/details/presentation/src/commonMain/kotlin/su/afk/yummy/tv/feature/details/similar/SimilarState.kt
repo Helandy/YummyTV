@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.details.similar
 
+import su.afk.yummy.tv.core.model.text.UiText
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentSetOf
@@ -47,6 +48,6 @@ class SimilarState {
     }
 
     sealed interface Effect : UiEffect {
-        data class ShowToast(val message: String) : Effect
+        data class ShowToast(val message: UiText) : Effect
     }
 }

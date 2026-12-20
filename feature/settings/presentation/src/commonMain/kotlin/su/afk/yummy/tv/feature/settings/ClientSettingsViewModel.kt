@@ -1,10 +1,12 @@
 package su.afk.yummy.tv.feature.settings
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import su.afk.yummy.tv.domain.settings.model.ClientOptions
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 
@@ -16,6 +18,12 @@ class ClientSettingsViewModel(private val settings: ClientSettingsRepository) : 
     val effect = effects.asSharedFlow()
 
     private var saved = settings.state.value
+
+    init {
+        viewModelScope.launch {
+            settings.state.collect(::sync)
+        }
+    }
 
     fun onEvent(event: ClientSettingsEvent) {
         when (event) {
@@ -36,7 +44,7 @@ class ClientSettingsViewModel(private val settings: ClientSettingsRepository) : 
         }
     }
 
-    fun sync(options: ClientOptions) {
+    private fun sync(options: ClientOptions) {
         if (saved == options) return
         saved = options
         current.value = ClientSettingsState(options)

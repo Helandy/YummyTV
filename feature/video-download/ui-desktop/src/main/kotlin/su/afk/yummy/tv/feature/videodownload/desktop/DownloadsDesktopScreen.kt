@@ -1,12 +1,5 @@
 package su.afk.yummy.tv.feature.videodownload.desktop
 
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
-
-import su.afk.yummy.tv.core.designsystem.desktop.*
-
-import su.afk.yummy.tv.core.designsystem.desktop.*
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.layout.Arrangement
@@ -34,16 +27,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.batch_pause
+import su.afk.yummy.tv.core.designsystem.desktop.batch_resume
+import su.afk.yummy.tv.core.designsystem.desktop.batch_save
+import su.afk.yummy.tv.core.designsystem.desktop.batch_saved
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_add
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_cancel
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_confirm
@@ -56,6 +60,10 @@ import su.afk.yummy.tv.core.designsystem.desktop.downloads_restart
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_retry
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_title
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_url
+import su.afk.yummy.tv.core.designsystem.desktop.go_title
+import su.afk.yummy.tv.core.designsystem.desktop.later_link
+import su.afk.yummy.tv.core.designsystem.desktop.re_export
+import su.afk.yummy.tv.core.designsystem.desktop.stop_export
 import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
@@ -65,7 +73,9 @@ import su.afk.yummy.tv.feature.videodownload.DownloadQueueEvent
 import su.afk.yummy.tv.feature.videodownload.DownloadQueueState
 import su.afk.yummy.tv.feature.videodownload.desktop.utils.formatDownloadedBytes
 import su.afk.yummy.tv.feature.videodownload.desktop.utils.labelRes
+import su.afk.yummy.tv.feature.videodownload.mapper.toTaskGroups
 import su.afk.yummy.tv.feature.videodownload.progressFraction
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
 
 @Composable
 fun DownloadsDesktopScreen(
@@ -80,7 +90,8 @@ fun DownloadsDesktopScreen(
     val scope = rememberCoroutineScope()
     var exporting by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
-    val collapsed = remember { mutableStateListOf<Int>() }
+    val collapsed = remember { mutableStateListOf<String>() }
+    val groups = remember(state.tasks) { state.tasks.toTaskGroups() }
     var active by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var repeat by remember { mutableStateOf<Pair<List<String>, String>?>(null) }
     fun export(ids: List<String>) {
@@ -91,18 +102,27 @@ fun DownloadsDesktopScreen(
                 val pending = ids.filter { onExport(listOf(it), path, false) == 0 }
                 result = "${ids.size - pending.size} / ${ids.size}"
                 if (pending.isNotEmpty()) repeat = pending to path
-            } finally { exporting = false }
+            } finally {
+                exporting = false
+            }
         }
     }
     repeat?.let { (ids, path) ->
-        AlertDialog(onDismissRequest = { repeat = null }, title = { Text(stringResource(DRes.string.re_export)) },
-            confirmButton = { TextButton(onClick = {
-                repeat = null
-                active = scope.launch {
-                    exporting = true
-                    try { result = "${onExport(ids, path, true)} / ${ids.size}" } finally { exporting = false }
-                }
-            }, modifier = Modifier.testTag("repeatExport")) { Text(stringResource(DRes.string.batch_save)) } },
+        AlertDialog(
+            onDismissRequest = { repeat = null }, title = { Text(stringResource(DRes.string.re_export)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    repeat = null
+                    active = scope.launch {
+                        exporting = true
+                        try {
+                            result = "${onExport(ids, path, true)} / ${ids.size}"
+                        } finally {
+                            exporting = false
+                        }
+                    }
+                }, modifier = Modifier.testTag("repeatExport")) { Text(stringResource(DRes.string.batch_save)) }
+            },
             dismissButton = { TextButton(onClick = { repeat = null }) { Text(stringResource(DRes.string.downloads_cancel)) } })
     }
     val listState = rememberLazyListState()
@@ -197,19 +217,21 @@ fun DownloadsDesktopScreen(
                     }
                     result?.let { Text(stringResource(Res.string.batch_saved) + " · " + it) }
                 }
-                state.tasks.groupBy { it.animeId }.forEach { (animeId, group) ->
-                    item(key = "group_$animeId") {
+                groups.forEach { series ->
+                    val animeId = series.animeId
+                    val group = series.episodes
+                    item(key = "group_${series.key}") {
                         if (animeId > 0) TextButton(onClick = { onDetails(animeId) }, modifier = Modifier.testTag("queueTitle_$animeId")) {
                             Text(stringResource(DRes.string.go_title))
                         }
                         TextButton(onClick = {
-                            if (!collapsed.remove(animeId)) collapsed.add(animeId)
+                            if (!collapsed.remove(series.key)) collapsed.add(series.key)
                         }, modifier = Modifier.testTag("downloadsGroup_$animeId")) {
-                            val title = if (animeId > 0) group.first().title.substringBeforeLast(" - ") else stringResource(Res.string.batch_other)
-                            Text((if (animeId in collapsed) "▸ " else "▾ ") + title + " (${group.size})")
+                            val title = series.title
+                            Text((if (series.key in collapsed) "▸ " else "▾ ") + title + " (${group.size})")
                         }
                     }
-                    if (animeId !in collapsed) {
+                    if (series.key !in collapsed) {
                         items(group, key = { it.id }) { row ->
                             val running = row.queueStatus.canPause
                             Surface(

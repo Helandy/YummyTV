@@ -8,7 +8,7 @@ import su.afk.yummy.tv.domain.anime.usecase.GetAnimeEpisodeFramesUseCase
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 
-internal fun createAndroidScreenshotsViewModel(
+internal fun createScreenshotsViewModel(
     animeId: Int,
     errorHandler: ErrorHandler,
     retryStorage: RetryStorage,

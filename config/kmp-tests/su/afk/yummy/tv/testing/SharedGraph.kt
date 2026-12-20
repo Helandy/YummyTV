@@ -1,6 +1,9 @@
 package su.afk.yummy.tv.testing
 
 import org.koin.core.Koin
+import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
+import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
@@ -38,7 +41,8 @@ import su.afk.yummy.tv.feature.details.di.DetailsResumeVideoResolver
 import su.afk.yummy.tv.feature.schedule.di.ScheduleTimelineBuilder
 
 /** Один набор ожиданий для фактически собранных графов обоих приложений. */
-fun Koin.checkSharedGraph() {
+fun Koin.checkSharedGraph(platformChecks: Koin.() -> Unit = {}) {
+    platformChecks()
     checkImplementation<AccountMutationErrorRepository>("su.afk.yummy.tv.data.account.repository.DefaultAccountMutationErrorNotifier")
     checkImplementation<AccountRepository>("su.afk.yummy.tv.data.account.repository.YaniAccountRepository")
     checkImplementation<AnimeDetailsRepository>("su.afk.yummy.tv.data.details.repository.YaniAnimeDetailsRepository")
@@ -74,6 +78,9 @@ fun Koin.checkSharedGraph() {
     get<FindDownloadedEpisodeUseCase>()
     get<DetailsResumeVideoResolver>()
     get<ScheduleTimelineBuilder>()
+    get<PlayerStreamRepository>()
+    get<YaniRealtimeClient>()
+    get<INavigationManager>()
 }
 
 private inline fun <reified T : Any> Koin.checkImplementation(expected: String) {

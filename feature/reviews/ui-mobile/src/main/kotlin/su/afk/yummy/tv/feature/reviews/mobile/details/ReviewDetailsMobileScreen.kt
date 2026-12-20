@@ -25,18 +25,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
-import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
+import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.isInListDetailPane
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState
 import su.afk.yummy.tv.feature.reviews.mobile.utils.displayCompactReviewCount
 import su.afk.yummy.tv.feature.reviews.mobile.view.ReviewAnimeCard
@@ -53,6 +52,8 @@ import su.afk.yummy.tv.feature.reviews.resources.review_details_title
 import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
 import su.afk.yummy.tv.feature.reviews.resources.reviews_error
 import su.afk.yummy.tv.feature.reviews.utils.parseReviewBlocks
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +66,7 @@ fun ReviewDetailsMobileScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     effect.collectAsEffect {
         if (it is ReviewDetailsState.Effect.ShowToast) {
-            Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, it.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -75,9 +76,9 @@ fun ReviewDetailsMobileScreen(
             title = { Text(stringResource(Res.string.review_delete_confirm)) },
             confirmText = androidStringResource(CoreR.string.common_delete),
             onConfirm = {
-                    confirmDelete = false
-                    onEvent(ReviewDetailsState.Event.DeleteConfirmed)
-                },
+                confirmDelete = false
+                onEvent(ReviewDetailsState.Event.DeleteConfirmed)
+            },
             dismissText = androidStringResource(CoreR.string.common_cancel),
             onDismiss = { confirmDelete = false },
         )

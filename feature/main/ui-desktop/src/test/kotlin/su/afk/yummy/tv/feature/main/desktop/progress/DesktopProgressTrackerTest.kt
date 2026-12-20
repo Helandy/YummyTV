@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.feature.main.desktop.progress
 
 import kotlinx.coroutines.flow.MutableStateFlow
-import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackState
+import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
@@ -17,6 +17,7 @@ class DesktopProgressTrackerTest {
         override fun open(url: String, headers: Map<String, String>, startSeconds: Double, sessionId: Long) {
             opened += Triple(url, startSeconds, sessionId)
         }
+
         override fun togglePause() = Unit
         override fun seek(seconds: Double) = Unit
         override fun setSpeed(speed: Double) = Unit
@@ -26,7 +27,7 @@ class DesktopProgressTrackerTest {
         override fun close() = Unit
     }
 
-    private data class Saved(val owner: Int, val player: DesktopNavKey.Player, val position: Long, val duration: Long)
+    private data class Saved(val owner: Int, val player: PlayerDestination, val position: Long, val duration: Long)
 
     @Test
     fun snapshotsOnSwitchAndCloseStayWithOriginalAccount() {
@@ -36,8 +37,25 @@ class DesktopProgressTrackerTest {
         val tracker = DesktopProgressTracker(engine, { owner }) { who, player, position, duration ->
             saved += Saved(who, player, position, duration)
         }
-        val first = DesktopNavKey.Player("https://example.org/a", 123_456, 3, "1", 31, "A", "poster", "player", "dub", "shot")
-        val second = DesktopNavKey.Player("https://example.org/b", animeId = 4, episode = "2")
+        val first = PlayerDestination(
+            iframeUrl = "https://example.org/a",
+            animeTitle = "A",
+            episode = "1",
+            playerName = "player",
+            dubbing = "dub",
+            animeId = 3,
+            posterUrl = "poster",
+            selectedVideoId = 31,
+            selectedScreenshotUrl = "shot",
+            resumeFromMs = 123_456,
+        )
+        val second = PlayerDestination(
+            iframeUrl = "https://example.org/b",
+            animeTitle = "B",
+            episode = "2",
+            playerName = "player",
+            animeId = 4,
+        )
         tracker.open(first)
         assertEquals(123.456, engine.opened.single().second)
         engine.state.value = PlaybackState(ready = true, positionSeconds = 67.5, durationSeconds = 600.0, sessionId = 1)
@@ -56,7 +74,7 @@ class DesktopProgressTrackerTest {
         val engine = FakeEngine()
         val saved = mutableListOf<Saved>()
         val firstSave = CountDownLatch(1)
-        val player = DesktopNavKey.Player("https://example.org/video", animeId = 1, episode = "1")
+        val player = PlayerDestination("https://example.org/video", "Title", "1", "player", animeId = 1)
         val tracker = DesktopProgressTracker(engine, { 5 }) { who, target, position, duration ->
             saved += Saved(who, target, position, duration)
             firstSave.countDown()
@@ -74,7 +92,7 @@ class DesktopProgressTrackerTest {
         val engine = FakeEngine()
         val saved = java.util.Collections.synchronizedList(mutableListOf<Saved>())
         val completedSave = CountDownLatch(1)
-        val player = DesktopNavKey.Player("https://example.org/video", animeId = 1, episode = "1")
+        val player = PlayerDestination("https://example.org/video", "Title", "1", "player", animeId = 1)
         val tracker = DesktopProgressTracker(engine, { 5 }) { who, target, position, duration ->
             saved += Saved(who, target, position, duration)
             if (position == 90_000L) completedSave.countDown()
@@ -99,7 +117,7 @@ class DesktopProgressTrackerTest {
         val engine = FakeEngine()
         val saved = java.util.Collections.synchronizedList(mutableListOf<Saved>())
         val completedSave = CountDownLatch(1)
-        val player = DesktopNavKey.Player("https://example.org/video", animeId = 1, episode = "1")
+        val player = PlayerDestination("https://example.org/video", "Title", "1", "player", animeId = 1)
         val tracker = DesktopProgressTracker(engine, { 5 }) { who, target, position, duration ->
             saved += Saved(who, target, position, duration)
             completedSave.countDown()
@@ -120,15 +138,17 @@ class DesktopProgressTrackerTest {
     }
 
     @Test
-    fun staleEngineStateAndManualFilesDoNotCreateMisattributedProgress() {
+    fun staleEngineStateEmptyRootAndManualFilesDoNotCreateMisattributedProgress() {
         val engine = FakeEngine()
         val saved = mutableListOf<Saved>()
         val tracker = DesktopProgressTracker(engine, { 10 }) { who, player, position, duration ->
             saved += Saved(who, player, position, duration)
         }
-        tracker.open(DesktopNavKey.Player("a", animeId = 1, episode = "1"))
+        tracker.open(PlayerDestination("", "", "", ""))
+        assertTrue(engine.opened.isEmpty())
+        tracker.open(PlayerDestination("a", "Title", "1", "player", animeId = 1))
         engine.state.value = PlaybackState(ready = true, positionSeconds = 65.0, durationSeconds = 700.0, sessionId = 99)
-        tracker.open(DesktopNavKey.Player("file:///movie.mp4"))
+        tracker.open(PlayerDestination("", "", "", "", localFileUri = "file:///movie.mp4"))
         engine.state.value = PlaybackState(ready = true, positionSeconds = 75.0, durationSeconds = 700.0, sessionId = 2)
         tracker.close()
         assertTrue(saved.isEmpty())

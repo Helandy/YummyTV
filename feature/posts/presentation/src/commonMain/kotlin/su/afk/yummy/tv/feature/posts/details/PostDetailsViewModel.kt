@@ -28,8 +28,8 @@ class PostDetailsViewModel(
     private val openComments: (Int?) -> Unit,
     private val imagesFor: (PostDetails) -> List<String>,
     private val showImage: (String, List<String>, Int) -> Unit,
-    private val authRequired: () -> String,
-    private val voteError: () -> String,
+    private val authRequired: () -> UiText,
+    private val voteError: () -> UiText,
     userIds: Flow<Int>,
 ) : BaseViewModel<PostDetailsState.State, PostDetailsState.Event, PostDetailsState.Effect>() {
     fun interface Factory {
@@ -116,5 +116,5 @@ class PostDetailsViewModel(
         }
     }
 
-    private fun toast(message: String) = setEffect(PostDetailsState.Effect.ShowToast(message))
+    private fun toast(message: UiText) = setEffect(PostDetailsState.Effect.ShowToast(message))
 }

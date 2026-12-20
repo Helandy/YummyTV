@@ -1,13 +1,18 @@
 plugins {
-    id("yummytv.android.library.compose")
+    id("yummytv.kmp.library")
+    id("yummytv.compose.multiplatform")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.core.di"
-}
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.core.di"
+    }
 
-dependencies {
-    implementation(libs.koinCore)
-    implementation(libs.bundles.compose.core)
-    api(libs.androidx.lifecycle.viewmodelCompose)
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.koinCore)
+            implementation(libs.multiplatformRuntime)
+            api(libs.androidx.lifecycle.viewmodelCompose)
+        }
+    }
 }

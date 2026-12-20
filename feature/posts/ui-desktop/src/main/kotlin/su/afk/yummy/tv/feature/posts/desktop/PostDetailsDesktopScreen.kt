@@ -27,11 +27,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.utils.formatting.htmlToParagraphs
 import su.afk.yummy.tv.domain.posts.model.PostVote
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState
@@ -46,6 +45,7 @@ import su.afk.yummy.tv.feature.posts.resources.posts_publication
 import su.afk.yummy.tv.feature.posts.resources.posts_reactions_title
 import su.afk.yummy.tv.feature.posts.resources.posts_related_anime
 import su.afk.yummy.tv.feature.posts.resources.posts_views
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun PostDetailsDesktopScreen(
@@ -55,7 +55,7 @@ fun PostDetailsDesktopScreen(
 ) {
     var notice by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(effect) {
-        effect.collect { if (it is PostDetailsState.Effect.ShowToast) notice = it.message }
+        effect.collect { if (it is PostDetailsState.Effect.ShowToast) notice = it.message.effectText() }
     }
     BaseDesktopScreen(
         isLoading = state.loading,
@@ -84,18 +84,20 @@ fun PostDetailsDesktopScreen(
                         Text(stringResource(Res.string.posts_views, post.views.toString()), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                post.previewImageUrl?.let { image -> item {
-                    AsyncImage(
-                        model = image,
-                        contentDescription = post.title,
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clickable {
-                            onEvent(PostDetailsState.Event.ImageSelected(image))
-                        }.testTag("postPreviewImage"),
-                    )
-                    TextButton(onClick = { onEvent(PostDetailsState.Event.ImageSelected(image)) }) {
-                        Text(stringResource(Res.string.posts_open_image))
+                post.previewImageUrl?.let { image ->
+                    item {
+                        AsyncImage(
+                            model = image,
+                            contentDescription = post.title,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clickable {
+                                onEvent(PostDetailsState.Event.ImageSelected(image))
+                            }.testTag("postPreviewImage"),
+                        )
+                        TextButton(onClick = { onEvent(PostDetailsState.Event.ImageSelected(image)) }) {
+                            Text(stringResource(Res.string.posts_open_image))
+                        }
                     }
-                } }
+                }
                 item { Text(post.contentHtml.htmlToParagraphs(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("postBody")) }
                 if (post.relatedAnime.isNotEmpty()) item {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -121,13 +121,13 @@ class HomeState {
     }
 
     sealed interface Effect : UiEffect {
-        data class ShowToast(val message: String) : Effect
+        data class ShowToast(val message: UiText) : Effect
         data class OpenUri(val uri: String) : Effect
 
         /** Тайтл скрыт из рекомендаций, действие можно откатить. */
-        data class ShowRecommendationUndo(val message: String, val animeId: Int) : Effect
+        data class ShowRecommendationUndo(val message: UiText, val animeId: Int) : Effect
 
         /** Тайтл убран из «Продолжить просмотр»; удаление ещё можно отменить. */
-        data class ShowContinueWatchingUndo(val message: String, val animeId: Int) : Effect
+        data class ShowContinueWatchingUndo(val message: UiText, val animeId: Int) : Effect
     }
 }

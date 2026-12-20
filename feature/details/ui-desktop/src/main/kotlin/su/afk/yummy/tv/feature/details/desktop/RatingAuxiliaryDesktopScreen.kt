@@ -25,12 +25,13 @@ import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.details.rating.RatingState
 import su.afk.yummy.tv.feature.details.resources.details_rating_button
 import su.afk.yummy.tv.feature.details.resources.details_rating_delete
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun RatingAuxiliaryDesktopScreen(
@@ -43,7 +44,7 @@ fun RatingAuxiliaryDesktopScreen(
     LaunchedEffect(effect) {
         effect.collect { action ->
             when (action) {
-                is RatingState.Effect.ShowToast -> notice = action.message
+                is RatingState.Effect.ShowToast -> notice = action.message.effectText()
             }
         }
     }
@@ -61,7 +62,7 @@ fun RatingAuxiliaryDesktopScreen(
                 Column {
                     Text(stringResource(su.afk.yummy.tv.feature.details.resources.Res.string.details_rating_button), style = MaterialTheme.typography.titleLarge)
                     Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                notice?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ratingNotice")) }
+                    notice?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ratingNotice")) }
                 }
             }
         },

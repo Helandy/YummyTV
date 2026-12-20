@@ -53,7 +53,7 @@ class CommentsViewModel internal constructor(
     private val openPost: (Int) -> Unit,
     private val userIds: Flow<Int>,
     private val loadError: UiText,
-    private val message: (CommentMessage) -> String,
+    private val message: (CommentMessage) -> UiText,
     private val getComments: GetCommentsUseCase,
     private val getCommentChildren: GetCommentChildrenUseCase,
     private val mutationHandler: CommentsMutationHandler,
@@ -587,7 +587,7 @@ class CommentsViewModel internal constructor(
 
     private fun showMutationError(error: Throwable, keepDialog: Boolean = false) {
         val message = errorHandler.parse(error).message
-        setEffect(CommentsState.Effect.ShowToast(message))
+        setEffect(CommentsState.Effect.ShowToast(UiText.Plain(message)))
         setState {
             copy(
                 isMutating = false,

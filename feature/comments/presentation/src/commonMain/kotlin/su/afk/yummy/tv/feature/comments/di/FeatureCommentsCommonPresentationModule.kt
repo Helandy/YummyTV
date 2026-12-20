@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.comments.di
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -23,7 +21,9 @@ import su.afk.yummy.tv.feature.comments.resources.comments_vote_error
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.posts.IPostsNavigator
 
-val featureCommentsCommonPresentationModule = module {
+val featureCommentsCommonPresentationModule = commentsPresentationModule(replaceDialog = false)
+
+fun commentsPresentationModule(replaceDialog: Boolean) = module {
     factory { CommentsAnalytics(tracker = get()) }
     factory {
         CommentsMutationHandler(
@@ -50,25 +50,26 @@ val featureCommentsCommonPresentationModule = module {
                 errorHandler = get(),
                 retryStorage = get(),
                 back = nav::back,
-                openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+                openAuthor = {
+                    val profile = accountNavigator.getUserProfileDest(it)
+                    if (replaceDialog) nav.replace(profile) else nav.navigate(profile)
+                },
                 openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
                 openPost = { nav.navigate(postsNavigator.details(it)) },
                 userIds = settingsStore.yaniUserId,
                 loadError = UiText.ComposeRes(Res.string.comments_load_error),
                 message = { key ->
-                    runBlocking {
-                        getString(
-                            when (key) {
-                                CommentMessage.AUTH_REQUIRED -> Res.string.comments_auth_required
-                                CommentMessage.DELETE_ERROR -> Res.string.comments_delete_error
-                                CommentMessage.EMPTY_TEXT -> Res.string.comments_empty_text
-                                CommentMessage.PERMISSION_DENIED -> Res.string.comments_permission_denied
-                                CommentMessage.REPORT_ERROR -> Res.string.comments_report_error
-                                CommentMessage.REPORT_SENT -> Res.string.comments_report_sent
-                                CommentMessage.VOTE_ERROR -> Res.string.comments_vote_error
-                            },
-                        )
-                    }
+                    UiText.ComposeRes(
+                        when (key) {
+                            CommentMessage.AUTH_REQUIRED -> Res.string.comments_auth_required
+                            CommentMessage.DELETE_ERROR -> Res.string.comments_delete_error
+                            CommentMessage.EMPTY_TEXT -> Res.string.comments_empty_text
+                            CommentMessage.PERMISSION_DENIED -> Res.string.comments_permission_denied
+                            CommentMessage.REPORT_ERROR -> Res.string.comments_report_error
+                            CommentMessage.REPORT_SENT -> Res.string.comments_report_sent
+                            CommentMessage.VOTE_ERROR -> Res.string.comments_vote_error
+                        },
+                    )
                 },
                 getComments = get(),
                 getCommentChildren = get(),

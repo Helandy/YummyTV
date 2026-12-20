@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.collection.catalog
 
+import su.afk.yummy.tv.core.model.text.UiText
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
@@ -30,8 +31,8 @@ class CollectionsCatalogViewModel internal constructor(
     private val mutationNotifier: CollectionMutationRepository,
     private val createCollection: CreateCollectionUseCase,
     private val getAccountSession: GetAccountSessionUseCase,
-    private val createAuthRequired: () -> String,
-    private val createError: () -> String,
+    private val createAuthRequired: () -> UiText,
+    private val createError: () -> UiText,
 ) : BaseViewModel<CollectionsCatalogState.State, CollectionsCatalogState.Event, CollectionsCatalogState.Effect>() {
 
     override fun createInitialState() =

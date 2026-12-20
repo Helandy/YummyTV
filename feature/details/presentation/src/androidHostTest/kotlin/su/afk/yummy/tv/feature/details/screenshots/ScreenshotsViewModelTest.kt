@@ -44,7 +44,7 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
         coEvery { episodeMetadataRepository.getAnimeEpisodeFrames(any()) } returns AnimeEpisodeFrames()
     }
 
-    private fun createViewModel() = createAndroidScreenshotsViewModel(
+    private fun createViewModel() = createScreenshotsViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,

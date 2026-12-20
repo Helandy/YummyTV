@@ -95,7 +95,6 @@ internal class VkExtractor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: android.content.Context,
     ): PlayerStreamResolveResult =
         when (
             val outcome = extractStream(

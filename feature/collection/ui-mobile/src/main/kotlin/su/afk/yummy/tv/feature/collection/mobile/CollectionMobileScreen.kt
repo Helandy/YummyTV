@@ -17,14 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
+import su.afk.yummy.tv.core.designsystem.components.CollectionAuthorChip
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -38,6 +37,7 @@ import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.collection.CollectionState
 import su.afk.yummy.tv.feature.collection.mobile.view.CollectionEngagementPanel
@@ -47,8 +47,8 @@ import su.afk.yummy.tv.feature.collection.mobile.view.MobileDeleteCollectionDial
 import su.afk.yummy.tv.feature.collection.resources.Res
 import su.afk.yummy.tv.feature.collection.resources.collection_load_error
 import su.afk.yummy.tv.feature.collection.resources.collection_mobile_title
+import androidx.compose.ui.res.stringResource as androidStringResource
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.core.designsystem.components.CollectionAuthorChip
 
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
@@ -110,7 +110,7 @@ fun CollectionMobileScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is CollectionState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

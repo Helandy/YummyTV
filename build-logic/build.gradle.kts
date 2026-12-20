@@ -30,6 +30,18 @@ gradlePlugin {
             id = "yummytv.kmp.library"
             implementationClass = "su.afk.yummy.tv.buildlogic.KmpLibraryPlugin"
         }
+        register("kmpJvm") {
+            id = "yummytv.kmp.jvm"
+            implementationClass = "su.afk.yummy.tv.buildlogic.KmpJvmLibraryPlugin"
+        }
+        register("jvmLibrary") {
+            id = "yummytv.jvm.library"
+            implementationClass = "su.afk.yummy.tv.buildlogic.JvmLibraryPlugin"
+        }
+        register("desktopCompose") {
+            id = "yummytv.desktop.compose"
+            implementationClass = "su.afk.yummy.tv.buildlogic.DesktopComposeLibraryPlugin"
+        }
         register("composeMultiplatform") {
             id = "yummytv.compose.multiplatform"
             implementationClass = "su.afk.yummy.tv.buildlogic.MultiplatformComposePlugin"

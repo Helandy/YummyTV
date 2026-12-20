@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.kodik.data.extractor
 
-import android.content.Context
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -18,30 +17,26 @@ import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.FakePlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.streamRequest
-import su.afk.yummy.tv.feature.player.extractor.testing.stubAndroidBase64
 import java.io.IOException
 
 /**
  * Kodik: страница плеера → скрипт плеера (путь эндпоинта в `atob(...)`) → POST → `links`.
- * `android.util.Base64` подменён на `java.util.Base64` (`stubAndroidBase64`).
  */
 class KodikExtractorTest : BaseUnitTest() {
 
     private val http = FakePlayerHttpClient()
     private val analytics: AnalyticsTracker = mockk(relaxed = true)
     private val userAgents: BrowserUserAgentProvider = mockk()
-    private val context: Context = mockk(relaxed = true)
 
     @Before
     fun setUp() {
-        stubAndroidBase64()
         every { userAgents.userAgent } returns "test-agent"
     }
 
     private fun extractor(client: PlayerHttpClient = http) = KodikExtractor(client, analytics, userAgents)
 
     private suspend fun extract(extractor: KodikExtractor = extractor()) =
-        extractor.extract(streamRequest(IFRAME_URL), context)
+        extractor.extract(streamRequest(IFRAME_URL))
 
     private fun pageHtml(
         urlParams: String? = URL_PARAMS,

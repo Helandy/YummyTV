@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.collection.desktop
 
+import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.LaunchedEffect
@@ -70,7 +71,7 @@ fun CollectionDesktopScreen(
     val collection = state.collection
     var notice by remember(effect) { mutableStateOf("") }
     LaunchedEffect(effect) {
-        effect.collect { if (it is CollectionState.Effect.ShowToast) notice = it.message }
+        effect.collect { if (it is CollectionState.Effect.ShowToast) notice = it.message.effectText() }
     }
     BaseDesktopScreen(
         isLoading = state.isLoading && collection == null,

@@ -66,10 +66,14 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_image_reset_zoom
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_image_title
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_image_zoom_in
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_image_zoom_out
-import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
+import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 
 @Composable
-internal fun ImageViewerDesktop(destination: DesktopNavKey.ImageView, saver: DesktopImageSaver, onClose: () -> Unit) {
+internal fun ImageViewerDesktop(
+    destination: CommonScreenDestination.ImageViewDest,
+    saver: DesktopImageSaver,
+    onClose: () -> Unit,
+) {
     val images = destination.imageUrls
     if (images.isEmpty()) return
     var index by remember(destination) { mutableStateOf(destination.selectedIndex.coerceIn(images.indices)) }

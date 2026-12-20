@@ -6,19 +6,14 @@ plugins {
 kotlin {
     android {
         namespace = "su.afk.yummy.tv.core.network.transport"
-        compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
-        }
         withHostTest {}
-        minSdk = libs.versions.android.minSdk.get().toInt()
     }
     sourceSets {
         named("androidHostTest") {
             dependencies {
                 implementation(project(":core:testing"))
                 implementation(libs.bundles.unit.test)
+                implementation(libs.ktor.client.mock)
             }
         }
         commonMain.dependencies {
@@ -26,10 +21,23 @@ kotlin {
             api(libs.ktor.client.contentNegotiation)
             api(libs.ktor.serialization.kotlinxJson)
             implementation(project(":core:common"))
+            implementation(project(":core:model"))
             implementation(project(":core:preferences:api"))
+        }
+        named("jvmMain") {
+            dependencies {
+                api(libs.okhttp)
+                implementation(libs.okhttp.dnsoverhttps)
+                implementation(libs.bundles.ktor.client.json)
+            }
         }
         androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
         iosMain.dependencies { implementation(libs.ktor.client.darwin) }
-        named("desktopMain") { dependencies { implementation(libs.ktor.client.cio) } }
+        named("desktopMain") {
+            dependencies {
+                implementation(libs.ktor.client.cio)
+                implementation(libs.koinCore)
+            }
+        }
     }
 }

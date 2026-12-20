@@ -36,8 +36,8 @@ class SimilarViewModel internal constructor(
     private val voteAnimeRecommendation: VoteAnimeRecommendationUseCase,
     private val hiddenIdsFlow: Flow<Set<Int>>,
     private val userIds: Flow<Int>,
-    private val authRequired: () -> String,
-    private val mutationError: () -> String,
+    private val authRequired: () -> UiText,
+    private val mutationError: () -> UiText,
     private val analytics: DetailsAnalytics,
 ) : BaseViewModel<SimilarState.State, SimilarState.Event, SimilarState.Effect>() {
 

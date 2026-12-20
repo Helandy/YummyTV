@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.feature.posts.di
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
+import su.afk.yummy.tv.core.model.text.UiText
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -54,8 +53,8 @@ val desktopPostsPresentationModule = module {
                 showImage = { url, images, index ->
                     nav.navigate(imageView(imageUrl = url, imageUrls = images, selectedIndex = index))
                 },
-                authRequired = { runBlocking { getString(Res.string.posts_auth_required) } },
-                voteError = { runBlocking { getString(Res.string.posts_vote_error) } },
+                authRequired = { UiText.ComposeRes(Res.string.posts_auth_required) },
+                voteError = { UiText.ComposeRes(Res.string.posts_vote_error) },
                 userIds = settings.yaniUserId,
             )
         }

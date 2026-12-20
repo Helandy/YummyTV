@@ -91,6 +91,9 @@ fun desktopPreferencesModule(
     }
     single<SettingsStore> { get<DataStoreSettingsStore>() }
     single<YaniAccountSettingsStore> { get<DataStoreYaniAccountSettingsStore>() }
+    single<su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider> {
+        DataStoreBrowserUserAgentProvider(get(), get(org.koin.core.qualifier.named("IoApplicationScope")))
+    }
     single<PlayerSettingsStore> { get<DataStorePlayerSettingsStore>() }
     single<AppearanceSettingsStore> { get<DataStoreAppearanceSettingsStore>() }
     single<VideoExportSettingsStore> { get<DataStoreVideoExportSettingsStore>() }

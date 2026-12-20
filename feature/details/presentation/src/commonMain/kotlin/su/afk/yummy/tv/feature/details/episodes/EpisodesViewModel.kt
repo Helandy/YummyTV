@@ -435,24 +435,13 @@ class EpisodesViewModel internal constructor(
      * в нужном состоянии серии пропускаются; список серий с сервера перечитывается один раз.
      */
     private suspend fun setEpisodesWatchedUpTo(action: EpisodesState.EpisodeAction, watched: Boolean) {
-        val groups = currentState.episodeGroups
-        val index = groups.indexOfFirst { it.episode == action.episode.episodeGroupKey() }
-        val targets = if (index < 0) {
-            listOf(EpisodesState.EpisodeGroup(action.episode, action.videos))
-        } else {
-            groups.take(index + 1)
-        }
-        var succeeded = true
-        targets.forEach { group ->
-            val progress = currentState.watchProgress
-            val isWatched = progress.bestFor(group.videos)?.isWatchedProgress() == true
-            val hasProgress = group.videos.watchStatus(progress) != EpisodeWatchStatus.None
-            val needsChange = if (watched) !isWatched else (isWatched || hasProgress)
-            if (needsChange) {
-                val episode = group.videos.firstOrNull()?.episode ?: return@forEach
-                succeeded = applyEpisodeWatched(episode, group.videos, watched) && succeeded
-            }
-        }
+        val succeeded = watchedHandler.setWatchedThrough(
+            groups = currentState.episodeGroups,
+            targetEpisode = action.episode,
+            progressProvider = { currentState.watchProgress },
+            watched = watched,
+            fallback = EpisodesState.EpisodeGroup(action.episode, action.videos),
+        ) { episode, videos -> applyEpisodeWatched(episode, videos, watched) }
         finishWatchedChange(succeeded)
     }
 

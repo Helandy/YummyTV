@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.details.similar
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -41,7 +42,7 @@ fun SimilarTvScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is SimilarState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

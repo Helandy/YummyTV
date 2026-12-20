@@ -24,11 +24,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.utils.formatting.htmlToParagraphs
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState
@@ -49,6 +48,7 @@ import su.afk.yummy.tv.feature.reviews.resources.review_status_waiting
 import su.afk.yummy.tv.feature.reviews.resources.review_views
 import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
 import su.afk.yummy.tv.feature.reviews.resources.reviews_error
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun ReviewDetailsDesktopScreen(
@@ -60,7 +60,7 @@ fun ReviewDetailsDesktopScreen(
     var notice by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(effect) {
         effect.collect { event ->
-            if (event is ReviewDetailsState.Effect.ShowToast) notice = event.message
+            if (event is ReviewDetailsState.Effect.ShowToast) notice = event.message.effectText()
         }
     }
 
@@ -123,9 +123,11 @@ fun ReviewDetailsDesktopScreen(
                         }
                     }
                 }
-                review.checkComment?.takeIf { it.isNotBlank() }?.let { warning -> item {
-                    Text(warning, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth().padding(12.dp))
-                } }
+                review.checkComment?.takeIf { it.isNotBlank() }?.let { warning ->
+                    item {
+                        Text(warning, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth().padding(12.dp))
+                    }
+                }
                 item {
                     val readableText = remember(review.html) { review.html.htmlToParagraphs() }
                     Text(readableText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("reviewBody"))

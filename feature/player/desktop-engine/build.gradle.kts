@@ -1,37 +1,14 @@
 plugins {
-    id("yummytv.kmp.library")
+    id("yummytv.jvm.library")
 }
 
-kotlin {
-    android {
-        namespace = "su.afk.yummy.tv.feature.player.desktopengine"
-        compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
-        }
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-    sourceSets {
-        commonMain.dependencies {
-            api(libs.kotlinx.coroutines.core)
-        }
-        named("desktopMain") {
-            dependencies {
-                implementation(libs.jna)
-                implementation(libs.koinCore)
-                implementation(project(":core:network:transport"))
-                implementation(project(":feature:settings:domain"))
-                implementation(project(":source:dreamerscast:parser"))
-            }
-        }
-        named("desktopTest") {
-            dependencies {
-                implementation(libs.kotlin.test)
-                implementation(libs.kotlinx.coroutines.test)
-                implementation(project(":core:network:transport"))
-                implementation(project(":source:dreamerscast:parser"))
-            }
-        }
-    }
+dependencies {
+    api(libs.kotlinx.coroutines.core)
+    implementation(libs.jna)
+    testImplementation(project(":core:network:transport"))
+    testImplementation(project(":source:dreamerscast:parser"))
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
+
+tasks.register("desktopTest") { dependsOn(tasks.test) }

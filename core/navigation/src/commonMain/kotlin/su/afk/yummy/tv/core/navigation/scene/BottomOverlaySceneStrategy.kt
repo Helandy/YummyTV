@@ -46,7 +46,7 @@ class BottomOverlaySceneStrategy<T : Any> : SceneStrategy<T> {
 
 private object BottomOverlayKey : NavMetadataKey<Boolean>
 
-private class BottomOverlayScene<T : Any>(
+internal class BottomOverlayScene<T : Any>(
     override val key: Any,
     private val entry: NavEntry<T>,
     override val previousEntries: List<NavEntry<T>>,

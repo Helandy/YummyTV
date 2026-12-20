@@ -19,7 +19,7 @@ class RatingViewModel internal constructor(
     private val ratingMutationHandler: RatingMutationHandler,
     private val userIds: Flow<Int>,
     private val loadError: UiText,
-    private val authRequired: () -> String,
+    private val authRequired: () -> UiText,
     private val analytics: DetailsAnalytics,
 ) : BaseViewModel<RatingState.State, RatingState.Event, RatingState.Effect>() {
 

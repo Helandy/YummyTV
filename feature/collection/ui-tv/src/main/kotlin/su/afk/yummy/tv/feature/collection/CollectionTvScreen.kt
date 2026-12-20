@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.collection
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -129,7 +130,7 @@ fun CollectionTvScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is CollectionState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

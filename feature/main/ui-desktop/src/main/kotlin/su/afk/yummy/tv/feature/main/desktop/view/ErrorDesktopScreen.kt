@@ -20,11 +20,11 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error_title
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
-import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
+import su.afk.yummy.tv.core.model.ErrorItem
 
 @Composable
 fun ErrorDesktopScreen(
-    error: DesktopNavKey.Error,
+    error: ErrorItem,
     onBack: () -> Unit,
     onRetry: (() -> Unit)?,
 ) {

@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.details.mobile.rating
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,7 +70,7 @@ fun RatingMobileScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is RatingState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

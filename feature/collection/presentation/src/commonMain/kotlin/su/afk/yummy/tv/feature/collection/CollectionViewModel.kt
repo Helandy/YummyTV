@@ -33,11 +33,11 @@ class CollectionViewModel internal constructor(
     private val removeCollectionVote: RemoveCollectionVoteUseCase,
     private val updateCollection: UpdateCollectionUseCase,
     private val deleteCollection: DeleteCollectionUseCase,
-    private val deleteError: () -> String,
+    private val deleteError: () -> UiText,
     private val loadError: UiText,
-    private val updateError: () -> String,
-    private val voteAuthRequired: () -> String,
-    private val voteError: () -> String,
+    private val updateError: () -> UiText,
+    private val voteAuthRequired: () -> UiText,
+    private val voteError: () -> UiText,
     private val layouts: Flow<TitleCardLayout>,
     private val analytics: CollectionAnalytics,
 ) : BaseViewModel<CollectionState.State, CollectionState.Event, CollectionState.Effect>() {
@@ -187,7 +187,7 @@ class CollectionViewModel internal constructor(
         }
     }
 
-    private fun showMutationError(message: String, updating: Boolean) {
+    private fun showMutationError(message: UiText, updating: Boolean) {
         setState {
             if (updating) copy(isUpdating = false) else copy(isDeleting = false)
         }

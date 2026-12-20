@@ -1,12 +1,14 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-    id("yummytv.compose.multiplatform")
+    id("yummytv.desktop.compose")
 }
 
-kotlin { jvmToolchain(21) }
-
 dependencies {
-    implementation(project(":feature:player:desktop-engine"))
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
+    implementation(project(":core:navigation"))
+    implementation(project(":feature:player:api"))
+    implementation(project(":feature:settings:domain"))
+    implementation(project(":feature:player:presentation"))
     implementation(project(":core:designsystem-desktop"))
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)

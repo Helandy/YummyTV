@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.collection.desktop
 
+import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,7 +64,7 @@ fun CollectionsCatalogDesktopScreen(
     val items = state.items.collectAsLazyPagingItems()
     var notice by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(effect) {
-        effect.collect { if (it is CollectionsCatalogState.Effect.ShowToast) notice = it.message }
+        effect.collect { if (it is CollectionsCatalogState.Effect.ShowToast) notice = it.message.effectText() }
     }
     BaseDesktopScreen(
         isLoading = items.loadState.refresh is LoadState.Loading && items.itemCount == 0,

@@ -27,9 +27,9 @@ class ReviewDetailsViewModel(
     private val getReviewDetails: GetReviewDetailsUseCase,
     private val voteReview: VoteReviewUseCase,
     private val deleteReview: DeleteReviewUseCase,
-    private val authRequired: () -> String,
-    private val voteError: () -> String,
-    private val deleteError: () -> String,
+    private val authRequired: () -> UiText,
+    private val voteError: () -> UiText,
+    private val deleteError: () -> UiText,
     private val pendingMutationQueue: PendingMutationQueue,
     private val userIds: Flow<Int>,
 ) : BaseViewModel<ReviewDetailsState.State, ReviewDetailsState.Event, ReviewDetailsState.Effect>() {
@@ -127,5 +127,5 @@ class ReviewDetailsViewModel(
         }
     }
 
-    private fun toast(message: String) = setEffect(ReviewDetailsState.Effect.ShowToast(message))
+    private fun toast(message: UiText) = setEffect(ReviewDetailsState.Effect.ShowToast(message))
 }

@@ -40,7 +40,6 @@ internal class RutubeExtractor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: android.content.Context,
     ): PlayerStreamResolveResult =
         extractStream(
             iframeUrl = request.iframeUrl,

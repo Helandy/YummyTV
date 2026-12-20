@@ -1,10 +1,8 @@
 package su.afk.yummy.tv.desktop.di
 
-import java.nio.file.Files
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNotSame
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toPath
 import org.koin.core.parameter.parametersOf
@@ -36,13 +34,21 @@ import su.afk.yummy.tv.feature.account.usersearch.UserSearchViewModel
 import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
 import su.afk.yummy.tv.feature.bloggers.details.BloggerDetailsViewModel
 import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListViewModel
+import su.afk.yummy.tv.feature.bloggers.navigator.BloggerDetailsDestination
+import su.afk.yummy.tv.feature.bloggers.navigator.BloggerVideoDetailsDestination
+import su.afk.yummy.tv.feature.bloggers.navigator.BloggerVideosDestination
 import su.afk.yummy.tv.feature.bloggers.video.BloggerVideoDetailsViewModel
 import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.comments.CommentsViewModel
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.details.DetailsViewModel
-import su.afk.yummy.tv.feature.details.episodes.handler.DesktopEpisodeActions
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeListHandler
+import su.afk.yummy.tv.feature.details.navigator.DetailsRelationDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
+import su.afk.yummy.tv.feature.details.navigator.DetailsScreenshotsDestination
+import su.afk.yummy.tv.feature.details.navigator.DetailsSimilarDestination
+import su.afk.yummy.tv.feature.details.navigator.DetailsSubscriptionsDestination
+import su.afk.yummy.tv.feature.details.navigator.DetailsViewingOrderDestination
 import su.afk.yummy.tv.feature.details.relation.RelationViewModel
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
@@ -61,23 +67,31 @@ import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.library.transfer.ListTransferViewModel
 import su.afk.yummy.tv.feature.main.desktop.DesktopWindowViewModel
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
-import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
+import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavigationHolder
 import su.afk.yummy.tv.feature.messages.chat.ChatViewModel
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsViewModel
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
 import su.afk.yummy.tv.feature.pages.SitePagesViewModel
 import su.afk.yummy.tv.feature.pages.navigator.SitePagesDestination
+import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackViewModel
 import su.afk.yummy.tv.feature.posts.IPostsNavigator
 import su.afk.yummy.tv.feature.posts.details.PostDetailsViewModel
 import su.afk.yummy.tv.feature.posts.list.PostsListViewModel
+import su.afk.yummy.tv.feature.posts.navigator.PostDetailsDestination
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsViewModel
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
+import su.afk.yummy.tv.feature.reviews.navigator.ReviewDetailsDestination
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
 import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
 import su.afk.yummy.tv.feature.settings.DesktopPreferencesViewModel
 import su.afk.yummy.tv.feature.watchlater.WatchLaterViewModel
 import su.afk.yummy.tv.testing.checkSharedGraph
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 
 class DesktopModulesTest {
 
@@ -98,7 +112,15 @@ class DesktopModulesTest {
             )
         }
         try {
-            app.koin.checkSharedGraph()
+            app.koin.checkSharedGraph { get<DesktopNavigationHolder>() }
+            val playerScope = CoroutineScope(Dispatchers.Default)
+            try {
+                assertNotNull(app.koin.get<PlaybackViewModel> {
+                    parametersOf(playerScope, "", { _: String -> Unit }, { _: String -> Unit })
+                })
+            } finally {
+                playerScope.cancel()
+            }
             assertNotNull(app.koin.get<YaniClientProvider>())
             assertNotNull(app.koin.get<PendingMutationFlusher>())
             val window = app.koin.get<DesktopWindowViewModel>()
@@ -138,7 +160,7 @@ class DesktopModulesTest {
             assertNotNull(app.koin.get<AccountViewModel>())
             assertNotNull(app.koin.get<AccountChooserViewModel>())
             assertNotNull(app.koin.get<GetAppReleaseHistoryUseCase>())
-            assertNotNull(app.koin.get<DesktopEpisodeActions>())
+            assertNotNull(app.koin.get<EpisodeListHandler>())
             assertNotNull(app.koin.get<DesktopEpisodeNoticeHandler>())
             assertNotNull(app.koin.get<LocalAuthRepository>())
             assertNotNull(app.koin.get<LocalAuthViewModel>())
@@ -156,26 +178,28 @@ class DesktopModulesTest {
             assertNotNull(app.koin.get<ViewingOrderViewModel.Factory>())
             assertNotNull(app.koin.get<SimilarViewModel.Factory>())
             assertNotNull(app.koin.get<RelationViewModel.Factory>())
-            assertEquals(DesktopNavKey.Relation(DetailsRelationKind.STUDIO, 7, "studio"), app.koin.get<IDetailsNavigator>().getRelationDest(DetailsRelationKind.STUDIO, 7, "studio"))
+            val holder = app.koin.get<DesktopNavigationHolder>()
+            assertEquals(23, holder.registrars.size)
+            assertEquals(DetailsRelationDestination(DetailsRelationKind.STUDIO, 7, "studio"), app.koin.get<IDetailsNavigator>().getRelationDest(DetailsRelationKind.STUDIO, 7, "studio"))
             assertNotNull(app.koin.get<DetailsSiteLinkViewModel.Factory>())
-            assertEquals(DesktopNavKey.Similar(42), app.koin.get<IDetailsNavigator>().getSimilarDest(42))
-            assertEquals(DesktopNavKey.ViewingOrder(42), app.koin.get<IDetailsNavigator>().getViewingOrderDest(42))
-            assertEquals(DesktopNavKey.Subscriptions(42), app.koin.get<IDetailsNavigator>().getSubscriptionsDest(42))
-            assertEquals(DesktopNavKey.Screenshots(42), app.koin.get<IDetailsNavigator>().getScreenshotsDest(42))
+            assertEquals(DetailsSimilarDestination(42), app.koin.get<IDetailsNavigator>().getSimilarDest(42))
+            assertEquals(DetailsViewingOrderDestination(42), app.koin.get<IDetailsNavigator>().getViewingOrderDest(42))
+            assertEquals(DetailsSubscriptionsDestination(42), app.koin.get<IDetailsNavigator>().getSubscriptionsDest(42))
+            assertEquals(DetailsScreenshotsDestination(42), app.koin.get<IDetailsNavigator>().getScreenshotsDest(42))
             assertNotNull(app.koin.get<CommentsViewModel.Factory>())
             assertNotNull(app.koin.get<ReviewsListViewModel.Factory>())
             assertNotNull(app.koin.get<ReviewDetailsViewModel.Factory>())
-            assertEquals(DesktopNavKey.ReviewDetails(77), app.koin.get<IReviewsNavigator>().details(77))
+            assertEquals(ReviewDetailsDestination(77), app.koin.get<IReviewsNavigator>().details(77))
             assertNotNull(app.koin.get<PostsListViewModel>())
             assertNotNull(app.koin.get<PostDetailsViewModel.Factory>())
-            assertEquals(DesktopNavKey.PostDetails(15), app.koin.get<IPostsNavigator>().details(15))
+            assertEquals(PostDetailsDestination(15), app.koin.get<IPostsNavigator>().details(15))
             assertNotNull(app.koin.get<BloggerVideosListViewModel.Factory>())
             assertNotNull(app.koin.get<BloggerDetailsViewModel.Factory>())
             assertNotNull(app.koin.get<BloggerVideoDetailsViewModel.Factory>())
-            assertEquals(DesktopNavKey.BloggerVideos(), app.koin.get<IBloggerVideosNavigator>().feed())
-            assertEquals(DesktopNavKey.BloggerVideos(31), app.koin.get<IBloggerVideosNavigator>().anime(31))
-            assertEquals(DesktopNavKey.BloggerDetails(8), app.koin.get<IBloggerVideosNavigator>().blogger(8))
-            assertEquals(DesktopNavKey.BloggerVideoDetails(101), app.koin.get<IBloggerVideosNavigator>().video(101))
+            assertEquals(BloggerVideosDestination(), app.koin.get<IBloggerVideosNavigator>().feed())
+            assertEquals(BloggerVideosDestination(31), app.koin.get<IBloggerVideosNavigator>().anime(31))
+            assertEquals(BloggerDetailsDestination(8), app.koin.get<IBloggerVideosNavigator>().blogger(8))
+            assertEquals(BloggerVideoDetailsDestination(101), app.koin.get<IBloggerVideosNavigator>().video(101))
         } finally {
             app.close()
             dir.toFile().deleteRecursively()

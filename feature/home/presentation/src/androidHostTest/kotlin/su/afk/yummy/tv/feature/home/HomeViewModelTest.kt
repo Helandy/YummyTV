@@ -164,14 +164,13 @@ class HomeViewModelTest : BaseUnitTest() {
         getRecentlyAiredSchedule = getRecentlyAiredSchedule,
         appClock = appClock,
         observeWatchedEpisodes = observeWatchedEpisodes,
-        textContinueWatchingRemoved = { "removed" },
-        textNextEpisodeUnavailableToast = { "res${Res.string.home_next_episode_unavailable_toast}:$it" },
-        textRecommendationAuthRequired = { "authorization required" },
-        textRecommendationError = { "failed" },
-        textRecommendationHidden = { "hidden" },
-        textRefreshError = { "res${Res.string.home_refresh_error}" },
-        textSectionMyNewEpisodes = { "new episodes" },
-        progressText = { it.toString() },
+        textContinueWatchingRemoved = { UiText.Plain("removed") },
+        textNextEpisodeUnavailableToast = { UiText.Plain("res${Res.string.home_next_episode_unavailable_toast}:$it") },
+        textRecommendationAuthRequired = { UiText.Plain("authorization required") },
+        textRecommendationError = { UiText.Plain("failed") },
+        textRecommendationHidden = { UiText.Plain("hidden") },
+        textRefreshError = { UiText.Plain("res${Res.string.home_refresh_error}") },
+        progressText = { UiText.Plain(it.toString()) },
         loadError = UiText.Plain("load error"),
         navigatePlayer = { nav.navigate(playerNavigator.getPlayerDest(it)) },
         settingsStore = settingsStore,
@@ -287,7 +286,7 @@ class HomeViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.RefreshRequested)
 
         assertFalse(vm.currentState.isRefreshing)
-        assertEquals(Effect.ShowToast("res${Res.string.home_refresh_error}"), effects.single())
+        assertEquals(Effect.ShowToast(UiText.Plain("res${Res.string.home_refresh_error}")), effects.single())
     }
 
     @Test
@@ -334,7 +333,7 @@ class HomeViewModelTest : BaseUnitTest() {
 
         assertEquals(1, vm.currentState.continueWatching.size)
         assertTrue(vm.currentState.pendingContinueWatchingRemovalIds.isEmpty())
-        assertEquals("Removal failed", (effects.last() as Effect.ShowToast).message)
+        assertEquals(UiText.Plain("Removal failed"), (effects.last() as Effect.ShowToast).message)
         verify(exactly = 1) { errorHandler.parse(any(), owner = "HomeViewModel") }
     }
 
@@ -668,7 +667,7 @@ class HomeViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.ContinueWatchingSelected(watching(episode = "13")))
 
         assertEquals(
-            Effect.ShowToast("res${Res.string.home_next_episode_unavailable_toast}:13"),
+            Effect.ShowToast(UiText.Plain("res${Res.string.home_next_episode_unavailable_toast}:13")),
             effects.single(),
         )
         verify(exactly = 1) { detailsNavigator.getDetailsDest(5) }

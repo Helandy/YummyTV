@@ -68,10 +68,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     }
 }
 
-private val Project.libs: VersionCatalog
+internal val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-private fun VersionCatalog.versionInt(name: String): Int =
+internal fun VersionCatalog.versionInt(name: String): Int =
     findVersion(name).get().requiredVersion.toInt()
 
 private fun LibraryExtension.configureJava21() {
@@ -97,7 +97,7 @@ private fun ApplicationExtension.configureJava21() {
  *
  * `-PstrictLayering=false` временно понижает нарушение до предупреждения.
  */
-private fun Project.enforceLayering() {
+internal fun Project.enforceLayering() {
     val consumer = path
     if (!consumer.startsWith(":core:")) return
     val strict = providers.gradleProperty("strictLayering").orNull != "false"

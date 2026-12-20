@@ -27,11 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
+import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.formatDiskSize
 import su.afk.yummy.tv.feature.videodownload.mobile.utils.visibleProgress
 import su.afk.yummy.tv.feature.videodownload.model.VideoDownloadGroup
@@ -46,7 +47,7 @@ import su.afk.yummy.tv.feature.videodownload.utils.isInProgress
 /** Сериал в списке скачанного: заголовок со сводкой и раскрывающийся список его серий. */
 @Composable
 internal fun VideoDownloadGroupCard(
-    group: VideoDownloadGroup,
+    group: VideoDownloadGroup<VideoDownloadItem>,
     expanded: Boolean,
     onToggle: () -> Unit,
     onDetailsClick: () -> Unit,

@@ -133,7 +133,7 @@ class HttpClientGuardTest : BaseUnitTest() {
                 reason = "Alloha: системный Android WebView UA без запуска Chromium (и запасной UA)",
             ),
             Allowed(
-                pathSuffix = "core/utils/src/main/kotlin/su/afk/yummy/tv/core/utils/network/HttpHeaderUtils.kt",
+                pathSuffix = "core/common/src/commonMain/kotlin/su/afk/yummy/tv/core/utils/network/HttpHeaderUtils.kt",
                 rule = "литерал заголовка \"User-Agent\"",
                 reason = "Единственное определение имени заголовка (HttpHeaderNames.USER_AGENT)",
             ),

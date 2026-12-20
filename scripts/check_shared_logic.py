@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
 PLATFORM = re.compile(r"^import\s+(?:java|javax|android|platform|kotlinx\.cinterop)\.", re.MULTILINE)
 PROJECT = re.compile(r'project\(\s*"(:[\w:-]+)"\s*\)')
+CROSS_SRCDIR = re.compile(r'srcDir\(\s*"\.\./(?!config/kmp-tests\b)')
 DATA_IMPORT = re.compile(r"^import su\.afk\.yummy\.tv\.data\.", re.MULTILINE)
 
 
@@ -41,7 +42,10 @@ def check_source(path):
 
 
 def check_dependencies(path):
-    for target in PROJECT.findall((ROOT / path).read_text(encoding="utf-8")):
+    content = (ROOT / path).read_text(encoding="utf-8")
+    if CROSS_SRCDIR.search(content):
+        yield "cross-module kotlin.srcDir is forbidden"
+    for target in PROJECT.findall(content):
         if not target.startswith(":feature:"):
             continue
         if path.parts[0] == "core":

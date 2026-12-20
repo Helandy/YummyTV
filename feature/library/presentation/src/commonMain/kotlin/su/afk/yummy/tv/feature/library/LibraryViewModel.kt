@@ -67,7 +67,7 @@ class LibraryViewModel internal constructor(
     private val openPlayer: (ContinueWatchingLaunch) -> Unit,
     private val getWatchHistoryPage: GetWatchHistoryPageUseCase,
     private val getMeaningfulVideoProgress: suspend () -> List<AnimeWatchProgress>,
-    private val progressText: (ContinueWatchingRemoteProgressSwitch) -> String,
+    private val progressText: (ContinueWatchingRemoteProgressSwitch) -> UiText,
     private val analytics: LibraryAnalytics,
 ) : BaseViewModel<LibraryState.State, LibraryState.Event, LibraryState.Effect>() {
 

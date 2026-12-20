@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.cvh.data.extractor
 
-import android.content.Context
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -29,7 +28,6 @@ class CvhExtractorTest : BaseUnitTest() {
     private val http = FakePlayerHttpClient()
     private val analytics: AnalyticsTracker = mockk(relaxed = true)
     private val userAgents: BrowserUserAgentProvider = mockk()
-    private val context: Context = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -41,7 +39,7 @@ class CvhExtractorTest : BaseUnitTest() {
     private suspend fun extract(
         url: String = iframeUrl(),
         forceRefresh: Boolean = false,
-    ) = extractor().extract(streamRequest(url, forceRefresh = forceRefresh), context)
+    ) = extractor().extract(streamRequest(url, forceRefresh = forceRefresh))
 
     private fun iframeUrl(
         animeId: String? = "31240",

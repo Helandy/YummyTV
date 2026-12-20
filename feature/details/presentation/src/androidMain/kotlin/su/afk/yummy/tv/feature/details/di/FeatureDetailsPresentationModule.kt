@@ -30,17 +30,17 @@ import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
 import su.afk.yummy.tv.feature.details.relation.RelationViewModelFactory
 import su.afk.yummy.tv.feature.details.relation.createAndroidRelationViewModel
 import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
-import su.afk.yummy.tv.feature.details.screenshots.createAndroidScreenshotsViewModel
+import su.afk.yummy.tv.feature.details.screenshots.createScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
 import su.afk.yummy.tv.feature.details.similar.createAndroidSimilarViewModel
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkViewModel
 import su.afk.yummy.tv.feature.details.sitelink.createAndroidDetailsSiteLinkViewModel
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
-import su.afk.yummy.tv.feature.details.subscriptions.createAndroidSubscriptionsViewModel
+import su.afk.yummy.tv.feature.details.subscriptions.createSubscriptionsViewModel
 import su.afk.yummy.tv.feature.details.trailers.TrailersViewModel
 import su.afk.yummy.tv.feature.details.trailers.createAndroidTrailersViewModel
 import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
-import su.afk.yummy.tv.feature.details.viewingorder.createAndroidViewingOrderViewModel
+import su.afk.yummy.tv.feature.details.viewingorder.createViewingOrderViewModel
 
 val featureDetailsPresentationModule = module {
     includes(featureDetailsCommonPresentationModule)
@@ -194,7 +194,7 @@ val featureDetailsPresentationModule = module {
     }
     factory {
         ScreenshotsViewModel.Factory { animeId ->
-            createAndroidScreenshotsViewModel(
+            createScreenshotsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
@@ -237,7 +237,7 @@ val featureDetailsPresentationModule = module {
     }
     factory {
         SubscriptionsViewModel.Factory { animeId ->
-            createAndroidSubscriptionsViewModel(
+            createSubscriptionsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
@@ -262,7 +262,7 @@ val featureDetailsPresentationModule = module {
     }
     factory {
         ViewingOrderViewModel.Factory { animeId ->
-            createAndroidViewingOrderViewModel(
+            createViewingOrderViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),

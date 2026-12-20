@@ -30,7 +30,7 @@ internal class NavigationManager(
         private set
 
     private var stacks: Map<RootTab, MutableList<NavKey>> by mutableStateOf(
-        RootTab.entries.associateWith { mutableStateListOf<NavKey>() }
+        roots.keys.associateWith { mutableStateListOf<NavKey>() }
     )
 
     override val backStack: MutableList<NavKey>
@@ -39,7 +39,7 @@ internal class NavigationManager(
     override fun stack(root: RootTab): MutableList<NavKey> = stacks.getValue(root)
 
     init {
-        RootTab.entries.forEach { root ->
+        roots.keys.forEach { root ->
             val stack = stacks.getValue(root)
             if (stack.isEmpty()) stack += roots.getValue(root)
         }
@@ -53,7 +53,7 @@ internal class NavigationManager(
             appBackStack.replaceWith(this.appBackStack)
         }
 
-        RootTab.entries.forEach { rootTab ->
+        roots.keys.forEach { rootTab ->
             val root = roots.getValue(rootTab)
             val currentStack = stacks.getValue(rootTab)
             val saveableStack = rootStacks.getValue(rootTab)
@@ -167,7 +167,7 @@ internal class NavigationManager(
 
     override fun resetAllRoots() {
         appBackStack.clear()
-        RootTab.entries.forEach { rootTab ->
+        roots.keys.forEach { rootTab ->
             stacks.getValue(rootTab).apply {
                 clear()
                 add(roots.getValue(rootTab))

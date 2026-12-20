@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.library.desktop
 
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 
 import su.afk.yummy.tv.core.designsystem.desktop.*
@@ -96,7 +97,7 @@ fun LibraryDesktopScreen(
         effect.collect { event ->
             val message = when (event) {
                 LibraryState.Effect.ItemRemoved -> removedMessage
-                is LibraryState.Effect.ShowToast -> event.message
+                is LibraryState.Effect.ShowToast -> event.message.effectText()
             }
             notice = ++serial to message
         }

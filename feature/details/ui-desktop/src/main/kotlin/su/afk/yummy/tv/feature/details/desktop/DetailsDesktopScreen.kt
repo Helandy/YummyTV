@@ -1,25 +1,5 @@
 package su.afk.yummy.tv.feature.details.desktop
 
-import su.afk.yummy.tv.core.model.anime.EpisodeFlags
-
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-
-import su.afk.yummy.tv.core.model.settings.VideoDownloadPreset
-import su.afk.yummy.tv.feature.details.desktop.view.EpisodeDownloadDialog
-import su.afk.yummy.tv.feature.details.resources.*
-import su.afk.yummy.tv.core.designsystem.desktop.*
-import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.core.model.anime.isWatchedProgress
-import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
-import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
-import org.jetbrains.compose.resources.StringResource
-import java.awt.datatransfer.StringSelection
-import java.awt.Toolkit
-import su.afk.yummy.tv.feature.details.desktop.view.DetailsSectionAction
-import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
-import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -44,9 +24,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -65,21 +47,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.account_login
+import su.afk.yummy.tv.core.designsystem.desktop.action_copied
+import su.afk.yummy.tv.core.designsystem.desktop.action_copy_link
+import su.afk.yummy.tv.core.designsystem.desktop.action_hints
+import su.afk.yummy.tv.core.designsystem.desktop.action_later_remove
+import su.afk.yummy.tv.core.designsystem.desktop.community_collapse
+import su.afk.yummy.tv.core.designsystem.desktop.community_refresh
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_browser
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_download
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_empty
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
@@ -87,21 +76,54 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode_dubbings
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episodes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_hint
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_removed
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_play
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later_add
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later_added
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later_add_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later_added
 import su.afk.yummy.tv.core.designsystem.desktop.details_screenshots
+import su.afk.yummy.tv.core.designsystem.desktop.download_saved
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_cancel
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_delete
+import su.afk.yummy.tv.core.designsystem.desktop.ep_all
+import su.afk.yummy.tv.core.designsystem.desktop.ep_clear
+import su.afk.yummy.tv.core.designsystem.desktop.ep_filler
+import su.afk.yummy.tv.core.designsystem.desktop.ep_mark
+import su.afk.yummy.tv.core.designsystem.desktop.ep_missing
+import su.afk.yummy.tv.core.designsystem.desktop.ep_recap
+import su.afk.yummy.tv.core.designsystem.desktop.ep_remove
+import su.afk.yummy.tv.core.designsystem.desktop.ep_seen
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
+import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
-import su.afk.yummy.tv.feature.details.desktop.utils.isDirectStream
+import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
+import su.afk.yummy.tv.core.model.anime.EpisodeFlags
+import su.afk.yummy.tv.core.model.anime.isWatchedProgress
+import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
+import su.afk.yummy.tv.core.model.settings.VideoDownloadPreset
 import su.afk.yummy.tv.feature.details.desktop.utils.episodeJumpListIndex
+import su.afk.yummy.tv.feature.details.desktop.utils.isDirectStream
 import su.afk.yummy.tv.feature.details.desktop.view.DetailsLibraryBar
+import su.afk.yummy.tv.feature.details.desktop.view.DetailsSectionAction
+import su.afk.yummy.tv.feature.details.desktop.view.DownloadedEpisodeDialog
+import su.afk.yummy.tv.feature.details.desktop.view.EpisodeDownloadDialog
 import su.afk.yummy.tv.feature.details.desktop.view.MetaBadge
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
+import su.afk.yummy.tv.feature.details.episodes.EpisodesState
+import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
+import su.afk.yummy.tv.feature.details.episodes.utils.visibleEpisodeVideos
+import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
+import su.afk.yummy.tv.feature.details.resources.details_full_description
+import su.afk.yummy.tv.feature.details.resources.details_mark_episode_watched
+import su.afk.yummy.tv.feature.details.resources.details_mobile_unmark_episode_watched
+import su.afk.yummy.tv.feature.details.resources.details_new_search
+import su.afk.yummy.tv.feature.details.resources.details_random_anime
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 import java.util.Locale
+import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -118,29 +140,28 @@ fun DetailsDesktopScreen(
     episodeFlags: Map<String, EpisodeFlags>,
     heights: suspend (String) -> List<Int>,
     deleteFile: (String) -> Unit,
-    completedEpisodes: Map<Pair<String, String>, String>,
+    playFile: (String) -> Unit,
+    completedEpisodes: Map<Pair<String, String>, EpisodesState.DownloadedEpisodeAction<String>>,
     onClearSource: () -> Unit,
     onOpenDownloads: () -> Unit,
     episodeInfo: Map<String, AnimeEpisodeInfo>,
     watchLater: Set<String>,
     onRemoveLater: suspend (String) -> Unit,
+    onWatchedThrough: suspend (AnimeVideo, List<AnimeVideo>, Boolean) -> Boolean,
     onToggleWatched: suspend (AnimeVideo, List<AnimeVideo>, AnimeWatchProgress?) -> Boolean,
     onAddWatchLater: suspend (AnimeVideo) -> Unit,
     onPlayVideo: (AnimeVideo) -> Unit,
     onDownloadVideo: (AnimeVideo, Int?) -> Unit,
 ) {
-    val handler = LocalUriHandler.current
     val listState = rememberLazyListState()
     val details = state.details
     val displayTitle = details?.title?.takeIf { it.isNotBlank() } ?: fallbackTitle
     val displayPoster = details?.poster?.big ?: details?.poster?.medium ?: details?.poster?.small ?: fallbackPoster
     val lastWatchedEpisode = details?.let { state.watchProgress.latestMeaningful(it.id)?.episode }
     val videos = (state.videosState as? VideosUiState.Content)?.videos.orEmpty()
-    var filter by remember(details?.id) { mutableStateOf(0) }
+    val filter = state.episodeFilter
     val groups = remember(videos) { videos.groupBy { it.episode.episodeGroupKey() } }
-    val sortedVideos = videos.filter {
-        filter == 0 || (state.watchProgress.bestFor(groups.getValue(it.episode.episodeGroupKey()))?.isWatchedProgress() == true) == (filter == 2)
-    }.sortedByDescending { it.episode == lastWatchedEpisode }
+    val sortedVideos = visibleEpisodeVideos(videos, state.watchProgress, filter).sortedByDescending { it.episode == lastWatchedEpisode }
     val orderedSections = state.sections.filter {
         (!state.minimalDetails || it !in setOf(DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION, DetailsSectionKind.SCREENSHOTS)) &&
             (it != DetailsSectionKind.SCREENSHOTS || state.screenshots.any { frame -> !frame.url.isNullOrBlank() })
@@ -163,11 +184,25 @@ fun DetailsDesktopScreen(
     }
     val scope = rememberCoroutineScope()
     var removal by remember { mutableStateOf<String?>(null) }
+    state.downloadedEpisode?.let { action ->
+        val dismiss = { onEvent(DetailsState.Event.DownloadedEpisodeSelected(null)) }
+        DownloadedEpisodeDialog(
+            action = action,
+            onDismiss = dismiss,
+            onPlay = { dismiss(); playFile(action.downloadId) },
+            onDelete = { dismiss(); removal = action.downloadId },
+            onDownloads = { dismiss(); onOpenDownloads() },
+            onDownload = { dismiss(); download = it },
+        )
+    }
     removal?.let { id ->
-        AlertDialog(onDismissRequest = { removal = null }, title = { Text(stringResource(Res.string.ep_remove)) },
-            confirmButton = { Button(onClick = { deleteFile(id); removal = null }, modifier = Modifier.testTag("deleteEpisodeConfirm")) {
-                Text(stringResource(Res.string.downloads_delete))
-            } }, dismissButton = { TextButton(onClick = { removal = null }) { Text(stringResource(Res.string.downloads_cancel)) } })
+        AlertDialog(
+            onDismissRequest = { removal = null }, title = { Text(stringResource(Res.string.ep_remove)) },
+            confirmButton = {
+                Button(onClick = { deleteFile(id); removal = null }, modifier = Modifier.testTag("deleteEpisodeConfirm")) {
+                    Text(stringResource(Res.string.downloads_delete))
+                }
+            }, dismissButton = { TextButton(onClick = { removal = null }) { Text(stringResource(Res.string.downloads_cancel)) } })
     }
     LaunchedEffect(showEpisodes, pendingEpisode, state.videosState, lastWatchedEpisode) {
         if (showEpisodes && !episodeJumpDone) {
@@ -176,6 +211,7 @@ fun DetailsDesktopScreen(
                     listState.scrollToItem(episodeJumpListIndex(sortedVideos.map { it.episode }, pendingEpisode, headingIndex))
                     episodeJumpDone = true
                 }
+
                 is VideosUiState.Error -> listState.scrollToItem(headingIndex) // Keep the jump pending for retry.
                 VideosUiState.NotLoaded, VideosUiState.Loading -> Unit
             }
@@ -358,8 +394,10 @@ fun DetailsDesktopScreen(
 
                                     is VideosUiState.Content -> Row {
                                         listOf(Res.string.ep_all, Res.string.ep_missing, Res.string.ep_seen).forEachIndexed { i, label ->
-                                            FilterChip(selected = filter == i, onClick = { filter = i },
-                                                label = { Text(stringResource(label)) }, modifier = Modifier.testTag("episodeFilter_$i"))
+                                            FilterChip(
+                                                selected = filter.ordinal == i, onClick = { onEvent(DetailsState.Event.EpisodeFilterSelected(EpisodeWatchFilter.entries[i])) },
+                                                label = { Text(stringResource(label)) }, modifier = Modifier.testTag("episodeFilter_$i")
+                                            )
                                         }
                                     }
                                 }
@@ -438,12 +476,18 @@ fun DetailsDesktopScreen(
                                                             try {
                                                                 notice = if (runSuspendCatching { onToggleWatched(video, group, progress) }.getOrDefault(false)) null
                                                                 else DetailsRes.string.details_episode_watched_sync_failed
-                                                            } finally { changing = false }
+                                                            } finally {
+                                                                changing = false
+                                                            }
                                                         }
                                                     },
                                                 ) {
-                                                    Text(stringResource(if (progress?.isWatchedProgress() == true)
-                                                        DetailsRes.string.details_mobile_unmark_episode_watched else DetailsRes.string.details_mark_episode_watched))
+                                                    Text(
+                                                        stringResource(
+                                                            if (progress?.isWatchedProgress() == true)
+                                                                DetailsRes.string.details_mobile_unmark_episode_watched else DetailsRes.string.details_mark_episode_watched
+                                                        )
+                                                    )
                                                 }
                                                 TextButton(
                                                     enabled = !changing && details != null && video.episode.isNotBlank(),
@@ -456,7 +500,9 @@ fun DetailsDesktopScreen(
                                                                     if (inLater) onRemoveLater(video.episode) else onAddWatchLater(video)
                                                                     if (inLater) Res.string.desktop_library_removed else Res.string.desktop_watch_later_added
                                                                 }.getOrDefault(Res.string.desktop_watch_later_add_error)
-                                                            } finally { changing = false }
+                                                            } finally {
+                                                                changing = false
+                                                            }
                                                         }
                                                     },
                                                 ) { Text(stringResource(if (inLater) Res.string.action_later_remove else Res.string.desktop_watch_later_add)) }
@@ -468,32 +514,24 @@ fun DetailsDesktopScreen(
                                                     enabled = video.episode.isNotBlank(),
                                                 ) { Text(stringResource(Res.string.desktop_episode_dubbings)) }
                                                 val seen = state.watchProgress.bestFor(groups.getValue(video.episode.episodeGroupKey()))?.isWatchedProgress() == true
-                                                val end = video.episode.toDoubleOrNull()
-                                                if (end != null) TextButton(enabled = !changing, modifier = Modifier.testTag("watchedThrough_$index"), onClick = {
+                                                TextButton(enabled = !changing, modifier = Modifier.testTag("watchedThrough_$index"), onClick = {
                                                     scope.launch {
                                                         changing = true
                                                         try {
-                                                            for (batch in groups.values) {
-                                                                val first = batch.first()
-                                                                if ((first.episode.toDoubleOrNull() ?: continue) > end) continue
-                                                                val old = state.watchProgress.bestFor(batch)
-                                                                if ((old?.isWatchedProgress() == true) != seen) continue
-                                                                if (!runSuspendCatching { onToggleWatched(first, batch, old) }.getOrDefault(false)) {
-                                                                    notice = DetailsRes.string.details_episode_watched_sync_failed
-                                                                }
+                                                            if (!runSuspendCatching { onWatchedThrough(video, videos, !seen) }.getOrDefault(false)) {
+                                                                notice = DetailsRes.string.details_episode_watched_sync_failed
                                                             }
-                                                        } finally { changing = false }
+                                                        } finally {
+                                                            changing = false
+                                                        }
                                                     }
                                                 }) { Text(stringResource(if (seen) Res.string.ep_clear else Res.string.ep_mark)) }
-                                                val savedId = completedEpisodes[video.episode.episodeGroupKey() to video.dubbing]
-                                                if (savedId != null) {
-                                                    TextButton(onClick = { removal = savedId }, modifier = Modifier.testTag("deleteEpisode_$index")) {
-                                                        Text(stringResource(Res.string.downloads_delete))
-                                                    }
-                                                    if (direct && video.iframeUrl.startsWith("http")) TextButton(
-                                                        onClick = { download = video }, modifier = Modifier.testTag("downloadAgain_$index")
-                                                    ) { Text(stringResource(Res.string.ep_again)) }
-                                                    TextButton(onClick = onOpenDownloads, modifier = Modifier.testTag("downloaded_$index")) {
+                                                val saved = completedEpisodes[video.episode.episodeGroupKey() to video.dubbing]
+                                                if (saved != null) {
+                                                    TextButton(
+                                                        onClick = { onEvent(DetailsState.Event.DownloadedEpisodeSelected(saved)) },
+                                                        modifier = Modifier.testTag("downloaded_$index"),
+                                                    ) {
                                                         Text(stringResource(Res.string.download_saved))
                                                     }
                                                 } else if (direct && video.iframeUrl.startsWith("http")) {
@@ -508,22 +546,17 @@ fun DetailsDesktopScreen(
                                                 }
                                                 FilledTonalButton(
                                                     onClick = {
-                                                        if (direct) {
-                                                            onPlayVideo(video)
-                                                        } else {
-                                                            val url = if (video.iframeUrl.startsWith("//")) "https:${video.iframeUrl}" else video.iframeUrl
-                                                            runCatching { handler.openUri(url) }
-                                                        }
+                                                        onPlayVideo(video)
                                                     },
                                                     modifier = Modifier.testTag("episode_$index"),
                                                 ) {
                                                     Icon(
-                                                        imageVector = if (direct) DesktopIcons.Player else DesktopIcons.OpenExternal,
+                                                        imageVector = DesktopIcons.Player,
                                                         contentDescription = null,
                                                         modifier = Modifier.size(16.dp),
                                                     )
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text(stringResource(if (direct) Res.string.desktop_play else Res.string.desktop_browser))
+                                                    Text(stringResource(Res.string.desktop_play))
                                                 }
                                             }
                                         }
@@ -531,6 +564,7 @@ fun DetailsDesktopScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.SCREENSHOTS -> {
                             if (state.screenshots.any { !it.url.isNullOrBlank() }) {
                                 item {
@@ -555,9 +589,11 @@ fun DetailsDesktopScreen(
                                 }
                             }
                         }
+
                         DetailsSectionKind.DESCRIPTION -> item {
                             details?.description?.takeIf { it.isNotBlank() }?.let { Text(it) }
                         }
+
                         else -> item {
                             if (details != null) DetailsSectionAction(section, details, onEvent)
                         }

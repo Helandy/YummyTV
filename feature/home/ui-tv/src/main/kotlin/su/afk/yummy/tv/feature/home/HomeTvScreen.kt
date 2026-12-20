@@ -38,6 +38,7 @@ import su.afk.yummy.tv.core.designsystem.motion.stateChangeFade
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
@@ -116,18 +117,18 @@ fun HomeTvScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is HomeState.Effect.ShowToast -> {
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
             }
 
             is HomeState.Effect.OpenUri -> context.openExternalUri(event.uri)
 
             // На ТВ откат недоступен — показываем обычное уведомление.
             is HomeState.Effect.ShowRecommendationUndo -> {
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
             }
 
             is HomeState.Effect.ShowContinueWatchingUndo -> {
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
             }
         }
     }

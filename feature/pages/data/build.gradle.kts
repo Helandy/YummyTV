@@ -5,12 +5,6 @@ plugins {
 kotlin {
     android {
         namespace = "su.afk.yummy.tv.data.pages"
-        compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
-        }
-        minSdk = libs.versions.android.minSdk.get().toInt()
         withHostTest { isIncludeAndroidResources = true }
         androidResources.enable = true
     }

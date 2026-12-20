@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.feature.reviews.di
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
+import su.afk.yummy.tv.core.model.text.UiText
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
@@ -40,9 +39,9 @@ val desktopReviewDetailsPresentationModule = module {
                 getReviewDetails = get<GetReviewDetailsUseCase>(),
                 voteReview = get<VoteReviewUseCase>(),
                 deleteReview = get<DeleteReviewUseCase>(),
-                authRequired = { runBlocking { getString(Res.string.reviews_auth_required) } },
-                voteError = { runBlocking { getString(Res.string.reviews_vote_error) } },
-                deleteError = { runBlocking { getString(Res.string.reviews_delete_error) } },
+                authRequired = { UiText.ComposeRes(Res.string.reviews_auth_required) },
+                voteError = { UiText.ComposeRes(Res.string.reviews_vote_error) },
+                deleteError = { UiText.ComposeRes(Res.string.reviews_delete_error) },
                 pendingMutationQueue = get<PendingMutationQueue>(),
                 userIds = settings.yaniUserId,
             )

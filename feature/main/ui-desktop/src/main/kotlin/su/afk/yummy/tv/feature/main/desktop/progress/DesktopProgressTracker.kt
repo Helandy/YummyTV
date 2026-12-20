@@ -5,28 +5,40 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey
+import su.afk.yummy.tv.feature.player.desktop.engine.DesktopPlaybackBridge
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackState
+import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 
-/** Serializes local saves, binding each playback to the account captured at its start. */
+/** Сериализует сохранение локального прогресса Desktop-плеера, привязывая сессию к аккаунту на старте. */
 internal class DesktopProgressTracker(
     private val engine: PlaybackEngine,
     private val currentOwner: () -> Int?,
-    private val save: suspend (Int, DesktopNavKey.Player, Long, Long) -> Unit,
-) : AutoCloseable {
+    private val save: suspend (Int, PlayerDestination, Long, Long) -> Unit,
+) : DesktopPlaybackBridge, AutoCloseable {
     private data class Session(
         val id: Long,
         val owner: Int,
-        val player: DesktopNavKey.Player,
+        val player: PlayerDestination,
         var last: PlaybackState? = null,
         var lastSaveNanos: Long = 0,
     )
-    private data class Save(val owner: Int, val player: DesktopNavKey.Player, val position: Long, val duration: Long)
+
+    private data class Save(
+        val owner: Int,
+        val player: PlayerDestination,
+        val position: Long,
+        val duration: Long,
+    )
+
+    private val mutableLink = MutableStateFlow("")
+    override val currentLink: StateFlow<String> = mutableLink.asStateFlow()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val writes = Channel<Save>(Channel.UNLIMITED)
@@ -44,15 +56,32 @@ internal class DesktopProgressTracker(
     private var session: Session? = null
     private var closed = false
 
+    override fun updateLink(url: String) {
+        mutableLink.value = url
+    }
+
+    override fun openRawUrl(url: String) {
+        open(
+            PlayerDestination(
+                iframeUrl = url,
+                animeTitle = "",
+                episode = "",
+                playerName = "",
+            ),
+        )
+    }
+
     @Synchronized
-    fun open(player: DesktopNavKey.Player) {
+    override fun open(destination: PlayerDestination, url: String, headers: Map<String, String>) {
         if (closed) return
+        if (url.isBlank()) return
+        mutableLink.value = if (destination.localFileUri.isNotBlank()) "" else destination.iframeUrl
         finish()
         val id = ++nextId
-        if (player.animeId > 0 && player.episode.isNotBlank() && player.streamUrl.isNotBlank()) {
-            currentOwner()?.let { session = Session(id, it, player) }
+        if (destination.animeId > 0 && destination.episode.isNotBlank()) {
+            currentOwner()?.let { session = Session(id, it, destination) }
         }
-        engine.open(player.streamUrl, startSeconds = player.resumeFromMs.coerceAtLeast(0) / 1000.0, sessionId = id)
+        engine.open(url, headers, startSeconds = destination.resumeFromMs.coerceAtLeast(0) / 1000.0, sessionId = id)
     }
 
     @Synchronized
@@ -72,15 +101,23 @@ internal class DesktopProgressTracker(
         }
     }
 
-    private fun valid(state: PlaybackState): Boolean = state.positionSeconds.isFinite() &&
-        state.durationSeconds.isFinite() && state.positionSeconds >= 0 &&
-        (state.durationSeconds > 0 || state.completed)
+    private fun valid(state: PlaybackState): Boolean =
+        state.positionSeconds.isFinite() &&
+            state.durationSeconds.isFinite() &&
+            state.positionSeconds >= 0 &&
+            (state.durationSeconds > 0 || state.completed)
 
     private fun enqueue(active: Session, state: PlaybackState) {
-        writes.trySend(Save(active.owner, active.player, (state.positionSeconds * 1000).toLong(), (state.durationSeconds * 1000).toLong()))
+        writes.trySend(
+            Save(
+                active.owner,
+                active.player,
+                (state.positionSeconds * 1000).toLong(),
+                (state.durationSeconds * 1000).toLong(),
+            ),
+        )
     }
 
-    /** Called under this monitor before opening another stream or closing. */
     private fun finish() {
         val active = session ?: return
         val now = engine.state.value
@@ -96,10 +133,11 @@ internal class DesktopProgressTracker(
         closed = true
         listener.cancel()
         writes.close()
-        // The graph/database stays alive until this screen has been disposed.
         runBlocking { withTimeoutOrNull(5_000) { writer.join() } }
         scope.cancel()
     }
 
-    private companion object { const val SAVE_INTERVAL_NANOS = 10_000_000_000L }
+    private companion object {
+        const val SAVE_INTERVAL_NANOS = 10_000_000_000L
+    }
 }

@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.details.mobile.similar
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,7 +61,7 @@ fun SimilarMobileScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is SimilarState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

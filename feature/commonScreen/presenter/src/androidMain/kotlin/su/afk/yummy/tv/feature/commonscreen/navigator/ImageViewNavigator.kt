@@ -9,26 +9,6 @@ import su.afk.yummy.tv.feature.commonscreen.imageView.ImageViewScreen
 import su.afk.yummy.tv.feature.commonscreen.imageView.ImageViewViewModel
 import su.afk.yummy.tv.feature.commonscreen.imageView.ImageViewViewModelFactory
 
-class ImageViewNavigator() : IImageViewNavigator {
-    override fun invoke(
-        imageUrl: String,
-        imageUrls: List<String>,
-        selectedIndex: Int?,
-        service: String?,
-        creatorName: String?,
-        postId: String?,
-        postTitle: String?,
-        thumbnailUrls: Map<String, String>,
-    ): NavKey {
-        val allUrls = imageUrls.ifEmpty { listOf(imageUrl) }
-        val index = selectedIndex ?: allUrls.indexOf(imageUrl).coerceAtLeast(0)
-        return CommonScreenDestination.ImageViewDest(
-            imageUrls = allUrls,
-            selectedIndex = index,
-        )
-    }
-}
-
 class ImageViewNavigatorRegister() : IImageViewEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {

@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.home.desktop
 
+import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.feature.home.resources.home_section_my_new_episodes
+import su.afk.yummy.tv.feature.home.resources.Res as HomeRes
 import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
@@ -66,7 +69,7 @@ import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.feature.home.HomeState
 
-internal data class HomeNotice(val serial: Long, val message: String, val undo: HomeState.Event? = null) {
+internal data class HomeNotice(val serial: Long, val message: UiText, val undo: HomeState.Event? = null) {
     fun canUndo(pendingRemovalIds: Set<Int>): Boolean = when (val action = undo) {
         null -> false
         is HomeState.Event.ContinueWatchingRemoveUndone -> action.animeId in pendingRemovalIds
@@ -109,7 +112,7 @@ fun HomeDesktopScreen(
             if (message is HomeState.Effect.OpenUri) {
                 val opened = runCatching { uriHandler.openUri(message.uri) }.isSuccess
                 if (!opened) {
-                    val notice = HomeNotice(++sequence, openLinkError)
+                    val notice = HomeNotice(++sequence, UiText.Plain(openLinkError))
                     notices.add(notice)
                     launch { delay(4_500); notices.remove(notice) }
                 }
@@ -128,8 +131,10 @@ fun HomeDesktopScreen(
         val event = item.toHomeEventOrNull() ?: return
         onEvent(event)
         if (event is HomeState.Event.AnimeSelected) {
-            onOpenAnime(event.seriesId, item.title, item.poster?.big ?: item.poster?.medium ?: item.poster?.small,
-                item.year?.toString().orEmpty(), item.rating, item.description)
+            onOpenAnime(
+                event.seriesId, item.title, item.poster?.big ?: item.poster?.medium ?: item.poster?.small,
+                item.year?.toString().orEmpty(), item.rating, item.description
+            )
         }
     }
 
@@ -168,7 +173,13 @@ fun HomeDesktopScreen(
             notices.forEach { notice ->
                 Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
                     Row(modifier = Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(notice.message, modifier = Modifier.weight(1f))
+                        Text(
+                            when (val text = notice.message) {
+                                is UiText.Plain -> text.value
+                                is UiText.ComposeRes -> stringResource(text.resource, *text.args.toTypedArray())
+                                else -> text.toString()
+                            }, modifier = Modifier.weight(1f)
+                        )
                         val undo = notice.undo
                         // Continue-watching removal is only reversible while the shared job is pending.
                         if (undo != null && notice.canUndo(state.pendingContinueWatchingRemovalIds)) {
@@ -212,8 +223,10 @@ fun HomeDesktopScreen(
                                 }
                             }
                         }
+
                         HomeBlockKind.HERO -> {
-                            items(state.feed?.heroItems.orEmpty().filterNot { it.action is HomeFeedItemAction.OpenVideo },
+                            items(
+                                state.feed?.heroItems.orEmpty().filterNot { it.action is HomeFeedItemAction.OpenVideo },
                                 key = { "hero_${it.action}" }) { item ->
                                 DesktopPosterCard(
                                     title = item.title,
@@ -227,6 +240,7 @@ fun HomeDesktopScreen(
                                 )
                             }
                         }
+
                         HomeBlockKind.CONTINUE_WATCHING -> {
                             if (state.continueWatching.isNotEmpty()) {
                                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -256,6 +270,7 @@ fun HomeDesktopScreen(
                             }
 
                         }
+
                         else -> {
                             sections.filter { it.type.name == block.name }.forEach { section ->
                                 val animeItems = section.items.filterNot { it.action is HomeFeedItemAction.OpenVideo }
@@ -266,7 +281,7 @@ fun HomeDesktopScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                         ) {
-                                            Text(text = section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                                            Text(text = if (section.type == HomeFeedSectionType.MY_NEW_EPISODES) stringResource(HomeRes.string.home_section_my_new_episodes) else section.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                                             if (section.type == HomeFeedSectionType.RECOMMENDATIONS) {
                                                 TextButton(
                                                     onClick = { onEvent(HomeState.Event.RecommendationsCatalogSelected) },

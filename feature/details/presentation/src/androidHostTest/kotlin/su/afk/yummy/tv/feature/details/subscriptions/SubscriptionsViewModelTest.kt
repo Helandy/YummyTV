@@ -51,7 +51,7 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
     private fun content(vararg options: SubscriptionOption) =
         ScreenSubscriptionBaseResult.Content(ScreenSubscriptionBase(details = null, subscriptions = options.toList()))
 
-    private fun createViewModel() = createAndroidSubscriptionsViewModel(
+    private fun createViewModel() = createSubscriptionsViewModel(
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,

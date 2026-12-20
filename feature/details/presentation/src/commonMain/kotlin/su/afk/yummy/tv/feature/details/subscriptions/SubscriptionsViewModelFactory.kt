@@ -7,7 +7,7 @@ import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.details.handler.DetailsSubscriptionHandler
 
-internal fun createAndroidSubscriptionsViewModel(
+internal fun createSubscriptionsViewModel(
     animeId: Int,
     errorHandler: ErrorHandler,
     retryStorage: RetryStorage,

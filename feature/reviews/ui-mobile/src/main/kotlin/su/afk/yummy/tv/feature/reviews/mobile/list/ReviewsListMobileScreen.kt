@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.reviews.mobile.list
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -31,7 +32,7 @@ fun ReviewsListMobileScreen(
     val context = LocalContext.current
     effect.collectAsEffect {
         if (it is ReviewsListState.Effect.ShowToast) {
-            Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, it.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

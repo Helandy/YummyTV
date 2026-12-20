@@ -118,7 +118,7 @@ class LibraryViewModelTest : BaseUnitTest() {
         remoteLibrarySyncHandler = remoteLibrarySyncHandler,
         resolveContinueWatchingLaunch = resolveContinueWatchingLaunch::invoke,
         openPlayer = { nav.navigate(playerNavigator.getPlayerDest(it)) },
-        progressText = { it.toString() },
+        progressText = { UiText.Plain(it.toString()) },
         getWatchHistoryPage = getWatchHistoryPage,
         getMeaningfulVideoProgress = getMeaningfulVideoProgress::invoke,
         analytics = analytics,

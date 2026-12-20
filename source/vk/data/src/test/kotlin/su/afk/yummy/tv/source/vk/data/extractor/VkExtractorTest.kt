@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.vk.data.extractor
 
-import android.content.Context
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -24,7 +23,6 @@ class VkExtractorTest : BaseUnitTest() {
     private val httpClient: PlayerHttpClient = mockk()
     private val analyticsTracker: AnalyticsTracker = mockk(relaxed = true)
     private val userAgents: BrowserUserAgentProvider = mockk()
-    private val context: Context = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -52,7 +50,7 @@ class VkExtractorTest : BaseUnitTest() {
     fun `not found message becomes an unavailable video`() = runTest {
         stubPages("""<div id="video_ext_msg">Видеофайл не найден.</div>""")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(
             PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.VideoNotFound),
@@ -64,7 +62,7 @@ class VkExtractorTest : BaseUnitTest() {
     fun `another vk message is passed through as is`() = runTest {
         stubPages("""<div id="video_ext_msg">Видео доступно только друзьям.</div>""")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(PlayerStreamResolveResult.Unavailable(message = "Видео доступно только друзьям."), result)
     }
@@ -76,7 +74,7 @@ class VkExtractorTest : BaseUnitTest() {
                 """"error":{"error_code":204,"error_msg":"Access denied"}}];</script>""",
         )
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(
             PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.VideoNotFound),
@@ -88,7 +86,7 @@ class VkExtractorTest : BaseUnitTest() {
     fun `page without streams and without a vk message is a failure with a reason`() = runTest {
         stubPages("<html>nothing here</html>")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertTrue(result is PlayerStreamResolveResult.Failed)
         assertTrue((result as PlayerStreamResolveResult.Failed).reason.orEmpty().startsWith("no stream URLs found"))
@@ -98,7 +96,7 @@ class VkExtractorTest : BaseUnitTest() {
     fun `page with a stream url resolves to a stream`() = runTest {
         stubPages("""{"mp4_720":"https://cdn.okcdn.ru/video.720.mp4"}""")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertTrue(result is PlayerStreamResolveResult.Stream)
         assertTrue((result as PlayerStreamResolveResult.Stream).url.endsWith("video.720.mp4"))
@@ -116,7 +114,7 @@ class VkExtractorTest : BaseUnitTest() {
             }
         }
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertTrue(result is PlayerStreamResolveResult.Stream)
         assertEquals(2, videoExtCalls)
@@ -131,7 +129,7 @@ class VkExtractorTest : BaseUnitTest() {
             PlayerHttpResponse(200, "<html></html>", emptyMap())
         }
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(PlayerStreamResolveResult.Failed("SocketTimeoutException: timeout"), result)
     }
@@ -151,7 +149,7 @@ class VkExtractorTest : BaseUnitTest() {
             emptyMap(),
         )
 
-        val result = extractor().extract(request(), context) as PlayerStreamResolveResult.Stream
+        val result = extractor().extract(request()) as PlayerStreamResolveResult.Stream
 
         assertEquals("https://vkvd1.okcdn.ru/?q=720", result.url)
         assertEquals(listOf("480p", "720p"), result.qualities?.keys?.toList())
@@ -168,7 +166,7 @@ class VkExtractorTest : BaseUnitTest() {
             )
         } returns PlayerHttpResponse(200, """{"response":{"count":0,"items":[]}}""", emptyMap())
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(
             PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.VideoNotFound),
@@ -187,7 +185,7 @@ class VkExtractorTest : BaseUnitTest() {
             )
         } throws java.net.SocketTimeoutException("api timeout")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(PlayerStreamResolveResult.Failed("SocketTimeoutException: api timeout"), result)
     }

@@ -1,9 +1,6 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-    id("yummytv.compose.multiplatform")
+    id("yummytv.desktop.compose")
 }
-
-kotlin { jvmToolchain(21) }
 
 dependencies {
     api(project(":core:model"))

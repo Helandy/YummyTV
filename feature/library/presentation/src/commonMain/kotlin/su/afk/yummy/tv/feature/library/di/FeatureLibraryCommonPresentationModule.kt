@@ -1,8 +1,7 @@
 package su.afk.yummy.tv.feature.library.di
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 import org.koin.dsl.module
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
@@ -65,13 +64,10 @@ val featureLibraryCommonPresentationModule = module {
             getWatchHistoryPage = get(),
             getMeaningfulVideoProgress = getProgress::invoke,
             progressText = { progress ->
-                runBlocking {
-                    getString(
-                        Res.string.library_remote_continue_progress_toast,
-                        progress.episode,
-                        formatWatchProgressClock(progress.positionMs),
-                    )
-                }
+                UiText.ComposeRes(
+                    Res.string.library_remote_continue_progress_toast,
+                    listOf(progress.episode, formatWatchProgressClock(progress.positionMs)),
+                )
             },
             analytics = get(),
         )

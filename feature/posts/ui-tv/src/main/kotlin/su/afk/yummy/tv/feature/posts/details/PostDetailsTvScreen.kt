@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.posts.details
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -92,7 +93,7 @@ fun PostDetailsTvScreen(
         if (it is PostDetailsState.Effect.ShowToast) {
             Toast.makeText(
                 context,
-                it.message,
+                it.message.effectText(),
                 Toast.LENGTH_LONG,
             ).show()
         }

@@ -14,10 +14,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toPath
 import org.koin.dsl.koinApplication
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
+import su.afk.yummy.tv.core.network.yani.buildDesktopYaniHttpClient
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.auth.InMemoryDesktopSecretStore
@@ -92,7 +94,10 @@ class DesktopYaniHttpClientTest {
             val client = buildDesktopYaniHttpClient(
                 settingsStore = accountStore,
                 yaniAuthPreferences = authPrefs,
-                clientSettings = clientSettings,
+                applicationTokens = clientSettings.state.map { it.applicationToken },
+                initialApplicationToken = clientSettings.state.value.applicationToken,
+                fallbackApplicationToken = { clientSettings.state.value.applicationToken },
+                fallbackLanguage = { clientSettings.state.value.language },
                 scope = scope,
                 engine = engine,
             )

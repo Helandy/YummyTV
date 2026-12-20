@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.collection.catalog
 
+import su.afk.yummy.tv.core.model.text.UiText
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -34,6 +35,6 @@ class CollectionsCatalogState {
     }
 
     sealed interface Effect : UiEffect {
-        data class ShowToast(val message: String) : Effect
+        data class ShowToast(val message: UiText) : Effect
     }
 }

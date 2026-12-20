@@ -1,6 +1,7 @@
 package su.afk.yummy.tv.feature.posts.details
 
 
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -51,7 +52,7 @@ internal fun createAndroidPostDetailsViewModel(
     showImage = { url, images, index ->
         nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = images, selectedIndex = index))
     },
-    authRequired = { strings.getString(Res.string.posts_auth_required) },
-    voteError = { strings.getString(Res.string.posts_vote_error) },
+    authRequired = { UiText.ComposeRes(Res.string.posts_auth_required) },
+    voteError = { UiText.ComposeRes(Res.string.posts_vote_error) },
     userIds = settingsStore.yaniUserId,
 )

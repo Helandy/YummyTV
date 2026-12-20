@@ -8,6 +8,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okio.Path
 import org.koin.core.module.Module
@@ -15,21 +16,28 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.analytics.api.NoOpAnalyticsTracker
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
+import su.afk.yummy.tv.core.error.api.BasicErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlag
+import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
+import su.afk.yummy.tv.core.featuretoggle.api.DefaultFeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
-import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.network.connectivity.DesktopConnectivity
+import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.network.platformClient
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.network.yani.buildDesktopYaniHttpClient
 import su.afk.yummy.tv.core.network.yani.realtime.DefaultYaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.di.RealtimeNetworkModule
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.auth.DesktopSecretStore
 import su.afk.yummy.tv.core.preferences.auth.OsKeychainSecretStore
 import su.afk.yummy.tv.core.preferences.settings.datastore.defaultDesktopSettingsPath
@@ -38,8 +46,7 @@ import su.afk.yummy.tv.core.storage.di.DesktopStorageModule
 import su.afk.yummy.tv.core.storage.di.desktopStorageModule
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.data.update.di.desktopUpdateModule
-import su.afk.yummy.tv.desktop.network.DesktopConnectivity
-import su.afk.yummy.tv.desktop.network.buildDesktopYaniHttpClient
+import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import su.afk.yummy.tv.di.feature.account.data.desktopAccountDataModule
 import su.afk.yummy.tv.di.feature.account.domain.featureAccountDomainModule
 import su.afk.yummy.tv.di.feature.bloggers.data.featureBloggersDataModule
@@ -75,66 +82,55 @@ import su.afk.yummy.tv.di.feature.videodownload.data.desktopDownloadDataModule
 import su.afk.yummy.tv.di.feature.watching.domain.featureWatchingDomainModule
 import su.afk.yummy.tv.di.feature.watchlater.data.featureWatchLaterDataModule
 import su.afk.yummy.tv.di.feature.watchlater.domain.featureWatchLaterDomainModule
+import su.afk.yummy.tv.feature.account.desktop.di.featureAccountDesktopUiModule
 import su.afk.yummy.tv.feature.account.di.featureAccountPresentationModule
+import su.afk.yummy.tv.feature.bloggers.desktop.di.featureBloggersDesktopUiModule
 import su.afk.yummy.tv.feature.bloggers.di.desktopBloggersPresentationModule
+import su.afk.yummy.tv.feature.catalog.desktop.di.featureCatalogDesktopUiModule
 import su.afk.yummy.tv.feature.catalog.di.featureCatalogPresentationModule
+import su.afk.yummy.tv.feature.collection.desktop.di.featureCollectionDesktopUiModule
 import su.afk.yummy.tv.feature.collection.di.desktopCollectionPresentationModule
-import su.afk.yummy.tv.feature.comments.di.featureCommentsCommonPresentationModule
+import su.afk.yummy.tv.feature.comments.desktop.di.featureCommentsDesktopUiModule
+import su.afk.yummy.tv.feature.comments.di.commentsPresentationModule
+import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
+import su.afk.yummy.tv.feature.community.desktop.di.featureCommunityDesktopUiModule
 import su.afk.yummy.tv.feature.community.di.featureCommunityPresentationModule
+import su.afk.yummy.tv.feature.details.desktop.di.featureDetailsDesktopUiModule
 import su.afk.yummy.tv.feature.details.di.desktopDetailsPresentationModule
 import su.afk.yummy.tv.feature.details.di.featureDetailsCommonPresentationModule
+import su.afk.yummy.tv.feature.faq.desktop.di.featureFaqDesktopUiModule
 import su.afk.yummy.tv.feature.faq.di.featureFaqPresentationModule
+import su.afk.yummy.tv.feature.glossary.desktop.di.featureGlossaryDesktopUiModule
 import su.afk.yummy.tv.feature.glossary.di.featureGlossaryPresentationModule
+import su.afk.yummy.tv.feature.home.desktop.di.featureHomeDesktopUiModule
 import su.afk.yummy.tv.feature.home.di.desktopHomePresentationModule
 import su.afk.yummy.tv.feature.home.di.featureHomeCommonPresentationModule
+import su.afk.yummy.tv.feature.library.desktop.di.featureLibraryDesktopUiModule
 import su.afk.yummy.tv.feature.library.di.desktopLibraryPresentationModule
 import su.afk.yummy.tv.feature.library.di.featureLibraryCommonPresentationModule
-import su.afk.yummy.tv.feature.main.desktop.navigation.desktopNavigationModule
+import su.afk.yummy.tv.feature.main.desktop.di.featureMainDesktopUiModule
 import su.afk.yummy.tv.feature.main.di.desktopWindowModule
+import su.afk.yummy.tv.feature.messages.desktop.di.featureMessagesDesktopUiModule
 import su.afk.yummy.tv.feature.messages.di.desktopMessagesPresentationModule
+import su.afk.yummy.tv.feature.pages.desktop.di.featurePagesDesktopUiModule
 import su.afk.yummy.tv.feature.pages.di.featurePagesPresentationModule
+import su.afk.yummy.tv.feature.player.desktop.di.featurePlayerDesktopUiModule
+import su.afk.yummy.tv.feature.posts.desktop.di.featurePostsDesktopUiModule
 import su.afk.yummy.tv.feature.posts.di.desktopPostsPresentationModule
+import su.afk.yummy.tv.feature.reviews.desktop.di.featureReviewsDesktopUiModule
 import su.afk.yummy.tv.feature.reviews.di.desktopReviewDetailsPresentationModule
 import su.afk.yummy.tv.feature.reviews.di.featureReviewsCommonPresentationModule
+import su.afk.yummy.tv.feature.schedule.desktop.di.featureScheduleDesktopUiModule
 import su.afk.yummy.tv.feature.schedule.di.featureScheduleCommonPresentationModule
 import su.afk.yummy.tv.feature.schedule.di.scheduleTimelineModule
+import su.afk.yummy.tv.feature.settings.desktop.di.featureSettingsDesktopUiModule
 import su.afk.yummy.tv.feature.settings.di.clientSettingsPresentationModule
 import su.afk.yummy.tv.feature.settings.di.desktopPreferencesPresentationModule
+import su.afk.yummy.tv.feature.update.desktop.di.featureUpdateDesktopUiModule
+import su.afk.yummy.tv.feature.videodownload.desktop.di.featureVideoDownloadDesktopUiModule
 import su.afk.yummy.tv.feature.videodownload.di.desktopDownloadPresentationModule
+import su.afk.yummy.tv.feature.watchlater.desktop.di.featureWatchLaterDesktopUiModule
 import su.afk.yummy.tv.feature.watchlater.di.featureWatchLaterPresentationModule
-
-private object NoOpAnalyticsTracker : AnalyticsTracker {
-    override fun track(eventName: String, params: Map<String, String>) = Unit
-    override fun reportError(message: String, throwable: Throwable, groupIdentifier: String?) = Unit
-    override fun log(tag: String, throwable: Throwable?, message: () -> String) = Unit
-}
-
-private class DesktopErrorHandler(
-    private val navigateToError: (ErrorItem) -> Unit,
-) : ErrorHandler {
-    override fun parse(t: Throwable, navigate: Boolean, retryKey: String?, owner: String?): ErrorItem {
-        val item = ErrorItem(
-            title = t::class.simpleName.orEmpty(),
-            message = t.message.orEmpty(),
-            retryKey = retryKey,
-        )
-        if (navigate) navigateToError(item)
-        return item
-    }
-}
-
-private class DesktopRetryStorage : RetryStorage {
-    private val actions = LinkedHashMap<String, () -> Unit>()
-    override fun put(key: String, action: () -> Unit) {
-        actions[key] = action
-    }
-
-    override fun consume(key: String): (() -> Unit)? = actions.remove(key)
-
-    override fun remove(key: String) {
-        actions.remove(key)
-    }
-}
 
 fun desktopMainArchitectureModules(
     httpClient: (() -> HttpClient)? = null,
@@ -144,7 +140,12 @@ fun desktopMainArchitectureModules(
     searchHistoryPath: Path = defaultDesktopSearchHistoryPath(),
     secretStore: DesktopSecretStore = OsKeychainSecretStore(),
     env: (String) -> String? = System::getenv,
-): List<Module> = listOf(
+    sourceModules: List<Module> = applicationModules(),
+): List<Module> = sourceModules + listOf(
+    su.afk.yummy.tv.di.feature.player.data.featurePlayerDataModule,
+    su.afk.yummy.tv.di.feature.player.domain.featurePlayerDomainModule,
+    su.afk.yummy.tv.di.feature.player.extractor.featurePlayerExtractorModule,
+    su.afk.yummy.tv.core.network.di.desktopSharedHttpClientsModule,
     featureMainDataModule,
     featureWatchingDomainModule,
     featureWatchLaterDataModule,
@@ -160,6 +161,10 @@ fun desktopMainArchitectureModules(
     desktopPreferencesModule(filePath = settingsPath, secretStore = secretStore),
     desktopStorageModule(dbFile = dbFile, includeDefaultMutationScheduler = false),
     module {
+        single {
+            val root = File(System.getProperty("user.home"), ".yummytv")
+            su.afk.yummy.tv.core.common.storage.AppDirectories(root, File(root, "cache"))
+        }
         single { platformClient() } onClose { it?.close() }
         single<AppClock> {
             object : AppClock {
@@ -167,7 +172,7 @@ fun desktopMainArchitectureModules(
             }
         }
         single<String>(named("appVersionName")) {
-            checkNotNull(DesktopErrorHandler::class.java.getResourceAsStream("/yummytv-version.txt"))
+            checkNotNull(BasicErrorHandler::class.java.getResourceAsStream("/yummytv-version.txt"))
                 .bufferedReader().use { it.readText().trim() }
         }
         single<CoroutineScope>(named("IoApplicationScope")) { CoroutineScope(SupervisorJob() + Dispatchers.IO) } onClose { it?.cancel() }
@@ -186,12 +191,7 @@ fun desktopMainArchitectureModules(
             }
         }
         single<AnalyticsTracker> { NoOpAnalyticsTracker }
-        single<FeatureToggleProvider> {
-            object : FeatureToggleProvider {
-                override fun isEnabled(flag: FeatureFlag.BooleanFlag): Boolean = flag.defaultValue
-                override fun getString(flag: FeatureFlag.StringFlag): String = flag.defaultValue
-            }
-        }
+        single<FeatureToggleProvider> { DefaultFeatureToggleProvider }
         single<FeatureToggleUpdateObserver> {
             object : FeatureToggleUpdateObserver {
                 override val currentActivationId: Long = 0L
@@ -199,23 +199,21 @@ fun desktopMainArchitectureModules(
             }
         }
         single<ErrorHandler> {
-            val nav = get<su.afk.yummy.tv.core.navigation.manager.INavigationManager>()
-            DesktopErrorHandler { error ->
-                nav.navigate(
-                    su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavKey.Error(
-                        title = error.title,
-                        message = error.message,
-                        retryKey = error.retryKey,
-                    ),
-                )
+            val nav = get<INavigationManager>()
+            BasicErrorHandler { error ->
+                nav.navigate(CommonScreenDestination.ErrorNavigatorDest(error = error))
             }
         }
-        single<RetryStorage> { DesktopRetryStorage() }
+        single<RetryStorage> { InMemoryRetryStorage() }
         single<HttpClient>(named("YaniDesktopHttpClient")) {
+            val clientSettings = get<ClientSettingsRepository>()
             httpClient?.invoke() ?: buildDesktopYaniHttpClient(
                 settingsStore = get(),
                 yaniAuthPreferences = get(),
-                clientSettings = get(),
+                applicationTokens = clientSettings.state.map { it.applicationToken },
+                initialApplicationToken = clientSettings.state.value.applicationToken,
+                fallbackApplicationToken = { clientSettings.state.value.applicationToken },
+                fallbackLanguage = { clientSettings.state.value.language },
                 scope = get(named("IoApplicationScope")),
             )
         } onClose { if (httpClient == null) it?.close() }
@@ -224,7 +222,13 @@ fun desktopMainArchitectureModules(
                 override suspend fun get(): HttpClient = get(named("YaniDesktopHttpClient"))
             }
         }
-        single { YaniMirrorFallback(settingsStore = get()) }
+        single {
+            YaniMirrorFallback(
+                staticMirrorSources = getAll<StaticMirrorYaniMirrorSource>().toSet(),
+                staticMirrorCatalogSearchSources = getAll<StaticMirrorCatalogSearchSource>().toSet(),
+                settingsStore = get(),
+            )
+        }
     },
     desktopCatalogDataModule(searchHistoryPath),
     featureCatalogDomainModule,
@@ -251,6 +255,7 @@ fun desktopMainArchitectureModules(
     featureMessagesDataModule,
     featureMessagesDomainModule,
     module {
+        single<NetworkConnectivityMonitor> { DesktopConnectivity(get(named("IoApplicationScope"))) }
         single<YaniRealtimeClient> {
             val scope = get<CoroutineScope>(named("IoApplicationScope"))
             DefaultYaniRealtimeClient(
@@ -258,7 +263,7 @@ fun desktopMainArchitectureModules(
                 config = RealtimeNetworkModule.provideYaniRealtimeConfig(),
                 authPreferences = get(),
                 settingsStore = get(),
-                connectivityMonitor = DesktopConnectivity(scope),
+                connectivityMonitor = get(),
                 scope = scope,
             )
         }
@@ -280,7 +285,7 @@ fun desktopMainArchitectureModules(
     featurePagesPresentationModule,
     featureScheduleCommonPresentationModule,
     scheduleTimelineModule,
-    featureCommentsCommonPresentationModule,
+    commentsPresentationModule(replaceDialog = true),
     featureReviewsCommonPresentationModule,
     desktopReviewDetailsPresentationModule,
     desktopPostsPresentationModule,
@@ -288,5 +293,26 @@ fun desktopMainArchitectureModules(
     desktopUpdateModule,
     releaseHistoryDomainModule,
     desktopBloggersPresentationModule,
-    desktopNavigationModule(),
+    featureMainDesktopUiModule,
+    featureAccountDesktopUiModule,
+    featureBloggersDesktopUiModule,
+    featureCatalogDesktopUiModule,
+    featureCollectionDesktopUiModule,
+    featureCommentsDesktopUiModule,
+    featureCommunityDesktopUiModule,
+    featureDetailsDesktopUiModule,
+    featureFaqDesktopUiModule,
+    featureGlossaryDesktopUiModule,
+    featureHomeDesktopUiModule,
+    featureLibraryDesktopUiModule,
+    featureMessagesDesktopUiModule,
+    featurePagesDesktopUiModule,
+    featurePlayerDesktopUiModule,
+    featurePostsDesktopUiModule,
+    featureReviewsDesktopUiModule,
+    featureScheduleDesktopUiModule,
+    featureSettingsDesktopUiModule,
+    featureUpdateDesktopUiModule,
+    featureVideoDownloadDesktopUiModule,
+    featureWatchLaterDesktopUiModule,
 )

@@ -1,8 +1,6 @@
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
 package su.afk.yummy.tv.source.zedfilm.data.extractor
 
-import android.content.Context
-import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -61,7 +59,6 @@ internal class ZedfilmExtractor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: Context,
     ): PlayerStreamResolveResult =
         withContext(Dispatchers.IO) {
             extractStatic(normalizeUrl(request.iframeUrl), request.autoQualityLabel)
@@ -131,7 +128,7 @@ internal class ZedfilmExtractor(
             ?: return linkedMapOf()
 
         val json = runCatching {
-            String(Base64.decode(encoded, Base64.DEFAULT))
+            String(java.util.Base64.getMimeDecoder().decode(encoded))
         }.getOrElse {
             analyticsTracker.logExtractorFailure(
                 "Zedfilm",

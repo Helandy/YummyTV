@@ -10,3 +10,7 @@ import su.afk.yummy.tv.core.navigation.scene.FullscreenDestination
  */
 @Serializable
 data class DetailsSiteLinkDestination(val slug: String) : NavKey, FullscreenDestination
+
+/** Экран ручного ввода ссылки сайта YummyAnime на Desktop. */
+@Serializable
+data object DetailsSiteLinkInputDestination : NavKey

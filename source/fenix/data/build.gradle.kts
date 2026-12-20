@@ -1,18 +1,15 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.jvm.library")
     alias(libs.plugins.kotlinSerialization)
-}
-
-android {
-    namespace = "su.afk.yummy.tv.source.fenix.data"
 }
 
 dependencies {
     implementation(libs.koinCore)
     implementation(project(":source:fenix:domain"))
-    implementation(project(":core:network"))
+    implementation(project(":core:common"))
+    implementation(project(":core:network:transport"))
 
-    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.ktor.client.core)
 

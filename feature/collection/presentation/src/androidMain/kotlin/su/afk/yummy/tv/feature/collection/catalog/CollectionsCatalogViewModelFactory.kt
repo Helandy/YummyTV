@@ -4,6 +4,7 @@ package su.afk.yummy.tv.feature.collection.catalog
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
 import su.afk.yummy.tv.domain.collection.repository.CollectionMutationRepository
@@ -13,6 +14,7 @@ import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.collection.resources.Res
 import su.afk.yummy.tv.feature.collection.resources.collection_create_auth_required
 import su.afk.yummy.tv.feature.collection.resources.collection_create_error
+
 internal fun createAndroidCollectionsCatalogViewModel(
     errorHandler: ErrorHandler,
     retryStorage: RetryStorage,
@@ -32,6 +34,6 @@ internal fun createAndroidCollectionsCatalogViewModel(
     mutationNotifier = mutationNotifier,
     createCollection = createCollection,
     getAccountSession = getAccountSession,
-    createAuthRequired = { stringProvider.getString(Res.string.collection_create_auth_required) },
-    createError = { stringProvider.getString(Res.string.collection_create_error) },
+    createAuthRequired = { UiText.ComposeRes(Res.string.collection_create_auth_required) },
+    createError = { UiText.ComposeRes(Res.string.collection_create_error) },
 )

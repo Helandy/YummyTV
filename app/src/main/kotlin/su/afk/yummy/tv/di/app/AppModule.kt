@@ -33,6 +33,7 @@ import su.afk.yummy.tv.android.startup.metrics.StartupAnalytics
 import su.afk.yummy.tv.android.startup.metrics.StartupMetricsTracker
 import su.afk.yummy.tv.android.widget.ContinueWatchingWidgetUpdater
 import su.afk.yummy.tv.android.widget.GlanceHomeScreenWidgetRefresher
+import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.common.widget.HomeScreenWidgetRefresher
 import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
 import su.afk.yummy.tv.core.model.settings.ImageFormatSupport
@@ -43,7 +44,8 @@ import su.afk.yummy.tv.di.feature.main.data.featureMainDataModule
 val appModule = module {
     factory { CastAnalytics(tracker = get()) }
     single { CastInitializer(context = get(), castAnalytics = get()) }
-    factory<ListenableWorker>(named(LibraryEpisodePushWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) -> LibraryEpisodePushWorker(
+    factory<ListenableWorker>(named(LibraryEpisodePushWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
+        LibraryEpisodePushWorker(
             appContext = appContext,
             params = params,
             settingsStore = get(),
@@ -53,10 +55,12 @@ val appModule = module {
             observeWatchedEpisodes = get(),
             selectLibraryEpisodePushes = get(),
             notificationService = get(),
-        ) }
+        )
+    }
     factory { NewEpisodePushNotificationService(context = get()) }
     single { NewEpisodePushScheduler(context = get(), observeAccountSession = get()) }
-    factory<ListenableWorker>(named(NewEpisodePushWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) -> NewEpisodePushWorker(
+    factory<ListenableWorker>(named(NewEpisodePushWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
+        NewEpisodePushWorker(
             appContext = appContext,
             params = params,
             accountSettingsStore = get(),
@@ -65,55 +69,69 @@ val appModule = module {
             resolveNotificationAnimeId = get(),
             notificationService = get(),
             widgetRefresher = get(),
-        ) }
+        )
+    }
     single { CoilImageCacheCleaner(context = get()) }
-    single { CoilImageLoaderInstaller(
+    single {
+        CoilImageLoaderInstaller(
             context = get(),
             okHttpClient = get(),
             interfaceModePreferences = get(),
             episodeThumbnailResolver = get(),
             kodikThumbnailCacheIO = get(),
             logRecordingSettings = get(),
-        ) }
+        )
+    }
     factory { ImageFormatAnalytics(tracker = get()) }
     single { ImageFormatProbe(context = get()) }
-    single { OnlineStatusCoordinator(
+    single {
+        OnlineStatusCoordinator(
             deviceHashProvider = get(),
             observeAccountSession = get(),
             updateOnlineStatus = get(),
             analyticsTracker = get(),
             scope = get(named("DefaultApplicationScope")),
-        ) }
+        )
+    }
     single { AndroidPendingMutationSyncScheduler(context = get()) }
     includes(featureMainDataModule)
-    single { PendingMutationOnlineFlusher(
+    single {
+        PendingMutationOnlineFlusher(
             connectivity = get(),
             scheduler = get(),
             accounts = get(),
             scope = get(named("DefaultApplicationScope")),
-        ) }
-    factory<ListenableWorker>(named(PendingMutationSyncWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) -> PendingMutationSyncWorker(
+        )
+    }
+    factory<ListenableWorker>(named(PendingMutationSyncWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
+        PendingMutationSyncWorker(
             appContext = appContext,
             params = params,
             flushRunner = get(),
-        ) }
+        )
+    }
     single { DetailsPrefetchScheduler(context = get()) }
-    factory<ListenableWorker>(named(DetailsPrefetchWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) -> DetailsPrefetchWorker(
+    factory<ListenableWorker>(named(DetailsPrefetchWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
+        DetailsPrefetchWorker(
             appContext = appContext,
             params = params,
             settingsStore = get(),
             observeContinueWatching = get(),
             observeLibraryNewEpisodeAnimeIds = get(),
             getAnimeDetails = get(),
-        ) }
-    single { SeasonalAppIconSwitcher(
+        )
+    }
+    single {
+        SeasonalAppIconSwitcher(
             context = get(),
             settingsStore = get(),
             appClock = get(),
             scope = get(named("DefaultApplicationScope")),
-        ) }
+        )
+    }
     factory { AppShortcutsPublisher(context = get(), observeContinueWatching = get()) }
-    single { AppStartupMaintenanceRunner(
+    single {
+        AppStartupMaintenanceRunner(
             context = get(),
             settingsStore = get(),
             legacyStreamingCachePruner = get(),
@@ -122,8 +140,10 @@ val appModule = module {
             imageFormatSupport = get(),
             imageFormatAnalytics = get(),
             scope = get(named("DefaultApplicationScope")),
-        ) }
-    single { AppStartupRunner(
+        )
+    }
+    single {
+        AppStartupRunner(
             context = get(),
             analyticsInitializer = get(),
             remoteConfigInitializer = get(),
@@ -136,8 +156,10 @@ val appModule = module {
             startupMaintenanceRunner = get(),
             seasonalAppIconSwitcher = get(),
             posterMirrorFallbackInitializers = getAll<PosterMirrorFallbackInitializer>().toSet(),
-        ) }
-    single { BackgroundWorkStarter(
+        )
+    }
+    single {
+        BackgroundWorkStarter(
             trustedAppClock = get(),
             homeFeedRefreshScheduler = get(),
             newEpisodePushScheduler = get(),
@@ -145,13 +167,16 @@ val appModule = module {
             pendingMutationSyncScheduler = get(),
             pendingMutationOnlineFlusher = get(),
             scope = get(named("DefaultApplicationScope")),
-        ) }
-    single { RemoteConfigInitializer(
+        )
+    }
+    single {
+        RemoteConfigInitializer(
             context = get(),
             featureToggleInitializer = get(),
             featureToggleProvider = get(),
             yaniApiConfig = get(),
-        ) }
+        )
+    }
     single { WatchedEpisodeRuleSync(settingsStore = get(), scope = get(named("DefaultApplicationScope"))) }
     factory { StartupAnalytics(tracker = get()) }
     single { StartupMetricsTracker(context = get(), analytics = get(), interfaceModePreferences = get()) }
@@ -162,4 +187,8 @@ val appModule = module {
     factory<ImageFormatSupport> { get<ImageFormatProbe>() }
     single<PendingMutationSyncScheduler> { get<AndroidPendingMutationSyncScheduler>() }
     factory<HomeScreenWidgetRefresher> { get<GlanceHomeScreenWidgetRefresher>() }
+    single {
+        val context = get<Context>()
+        AppDirectories(filesDir = context.filesDir, cacheDir = context.cacheDir)
+    }
 }

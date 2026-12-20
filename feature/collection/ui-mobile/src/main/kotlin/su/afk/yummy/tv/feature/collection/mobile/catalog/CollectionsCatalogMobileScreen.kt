@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.collection.mobile.catalog
 
+import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -82,7 +83,7 @@ fun CollectionsCatalogMobileScreen(
     effect.collectAsEffect { event ->
         when (event) {
             is CollectionsCatalogState.Effect.ShowToast ->
-                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
         }
     }
 

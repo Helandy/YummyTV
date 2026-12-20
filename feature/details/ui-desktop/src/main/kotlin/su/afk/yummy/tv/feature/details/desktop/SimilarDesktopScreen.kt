@@ -31,8 +31,22 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_ai
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_dislike
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_dismiss
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_empty
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_hide
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_like
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_restore
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_users
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
 import su.afk.yummy.tv.feature.details.similar.SimilarState
 
@@ -42,7 +56,7 @@ fun SimilarDesktopScreen(state: SimilarState.State, effect: Flow<SimilarState.Ef
     LaunchedEffect(effect) {
         effect.collect { action ->
             when (action) {
-                is SimilarState.Effect.ShowToast -> notice = action.message
+                is SimilarState.Effect.ShowToast -> notice = action.message.effectText()
             }
         }
     }
@@ -85,6 +99,7 @@ fun SimilarDesktopScreen(state: SimilarState.State, effect: Flow<SimilarState.Ef
                         Text(stringResource(Res.string.desktop_retry))
                     }
                 }
+
                 is SimilarUiState.Content -> LazyColumn(
                     modifier = Modifier.fillMaxSize().testTag("similarList"),
                     contentPadding = PaddingValues(bottom = 24.dp),

@@ -51,6 +51,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.community_report_spoiler
 import su.afk.yummy.tv.core.designsystem.desktop.community_report_title
 import su.afk.yummy.tv.core.designsystem.desktop.community_send
 import su.afk.yummy.tv.core.designsystem.desktop.community_sign_in
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.domain.comments.model.CommentReportReason
 import su.afk.yummy.tv.domain.comments.model.CommentSort
 import su.afk.yummy.tv.feature.comments.CommentsState
@@ -83,7 +84,7 @@ fun CommentsDesktopScreen(
     LaunchedEffect(effect) {
         effect.collect { item ->
             when (item) {
-                is CommentsState.Effect.ShowToast -> toastMessage = item.message
+                is CommentsState.Effect.ShowToast -> toastMessage = item.message.effectText()
             }
         }
     }
