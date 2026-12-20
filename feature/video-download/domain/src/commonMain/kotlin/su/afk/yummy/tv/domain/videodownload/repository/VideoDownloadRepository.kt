@@ -6,7 +6,7 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadRequest
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadRestartStream
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 
-interface VideoDownloadRepository {
+interface VideoDownloadRepository : DownloadNetworkPolicyRepository, EpisodeDownloadRepository {
     fun observeDownloads(): Flow<List<VideoDownloadItem>>
     fun observeStatuses(animeId: Int): Flow<Map<String, VideoDownloadItem>>
     suspend fun getDownload(id: Long): VideoDownloadItem?
@@ -14,8 +14,6 @@ interface VideoDownloadRepository {
     suspend fun pause(id: Long)
     suspend fun pauseAll()
     suspend fun resumeAll()
-    suspend fun setWifiOnly(enabled: Boolean)
-    suspend fun cancelOrDelete(id: Long)
     suspend fun restart(id: Long, stream: VideoDownloadRestartStream? = null)
     suspend fun updatePreparedStream(id: Long, stream: VideoDownloadRestartStream)
     suspend fun updateStatus(

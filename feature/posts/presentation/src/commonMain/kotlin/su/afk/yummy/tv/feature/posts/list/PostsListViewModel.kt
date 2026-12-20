@@ -34,6 +34,8 @@ class PostsListViewModel(
 
     override fun onEvent(event: PostsListState.Event) {
         when (event) {
+            PostsListState.Event.BackSelected -> back()
+
             is PostsListState.Event.PostSelected -> openPost(event.postId)
             is PostsListState.Event.CategorySelected -> if (event.uri != currentState.selectedCategory) {
                 setState { copy(selectedCategory = event.uri, posts = postsFeeds[event.uri, sort]) }

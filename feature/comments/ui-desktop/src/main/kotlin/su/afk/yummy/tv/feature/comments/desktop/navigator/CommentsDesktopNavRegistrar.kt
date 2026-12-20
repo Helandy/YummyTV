@@ -44,7 +44,6 @@ class CommentsDesktopNavRegistrar : IDesktopCommentsEntry {
                             state = state,
                             effect = vm.effect,
                             onEvent = vm::setEvent,
-                            onClose = nav::back,
                         )
                     }
                 }

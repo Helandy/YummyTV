@@ -1,12 +1,5 @@
 package su.afk.yummy.tv.feature.collection.desktop
 
-import su.afk.yummy.tv.core.model.text.effectText
-import androidx.compose.foundation.lazy.grid.*
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.LaunchedEffect
-import su.afk.yummy.tv.core.model.settings.TitleCardLayout
-import su.afk.yummy.tv.core.designsystem.desktop.DesktopPosterCard
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -28,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -37,6 +32,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopPosterCard
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_collection_comments
@@ -58,12 +54,13 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_collection_title
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_collection_views
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_empty
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
+import su.afk.yummy.tv.core.model.settings.TitleCardLayout
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
 import su.afk.yummy.tv.feature.collection.CollectionState
 
 @Composable
 fun CollectionDesktopScreen(
-    initialPosition: Pair<Int, Int>? = null,
     state: CollectionState.State,
     effect: Flow<CollectionState.Effect>,
     onEvent: (CollectionState.Event) -> Unit,
@@ -107,7 +104,7 @@ fun CollectionDesktopScreen(
         collection?.let { data ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (data.description.isNotBlank()) Text(data.description, modifier = Modifier.padding(12.dp))
-                val grid = rememberLazyGridState(initialPosition?.first ?: state.firstVisibleItemIndex, initialPosition?.second ?: state.firstVisibleItemScrollOffset)
+                val grid = rememberLazyGridState(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
                 LaunchedEffect(grid) {
                     snapshotFlow { grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset }
                         .collect { (index, offset) -> onEvent(CollectionState.Event.GridScrolled(index, offset)) }

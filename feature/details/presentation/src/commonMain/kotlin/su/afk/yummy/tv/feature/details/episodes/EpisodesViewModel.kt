@@ -7,8 +7,10 @@ import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentSet
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -19,7 +21,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.error.api.ErrorHandler
@@ -29,7 +30,6 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.anime.isWatchedProgress
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
-import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
@@ -41,7 +41,6 @@ import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeEpisodeFlagsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadStatusesUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterEpisodesUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayback
@@ -64,11 +63,10 @@ import su.afk.yummy.tv.feature.details.episodes.utils.buildEpisodeRanges
 import su.afk.yummy.tv.feature.details.episodes.utils.filterEpisodeGroups
 import su.afk.yummy.tv.feature.details.episodes.utils.isActive
 import su.afk.yummy.tv.feature.details.episodes.utils.resolveDownloadStatuses
-import su.afk.yummy.tv.feature.details.episodes.utils.uiStatusKey
 import su.afk.yummy.tv.feature.details.episodes.utils.watchStatus
 import su.afk.yummy.tv.feature.details.mapper.episodeDubbingItems
-import su.afk.yummy.tv.feature.details.mapper.toUiState
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.feature.details.utils.mostWatchedDubbing
 import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
 import su.afk.yummy.tv.feature.details.utils.withStars
@@ -95,21 +93,27 @@ class EpisodesViewModel internal constructor(
     private val downloadHandler: EpisodeDownloadHandler,
     private val watchedHandler: EpisodeWatchedHandler,
     private val watchLaterHandler: EpisodeWatchLaterHandler,
-    private val observeVideoDownloadStatuses: ObserveVideoDownloadStatusesUseCase,
+    private val observeVideoDownloadStatuses: (Int, Flow<List<AnimeVideo>>) -> Flow<Map<String, EpisodesState.EpisodeDownloadUiState>>,
     private val observeWatchLaterEpisodes: ObserveWatchLaterEpisodesUseCase,
-    private val watchLaterMessage: (Boolean) -> String,
-    private val textEpisodeWatchedSyncFailed: () -> String,
-    private val textDownloadResolvingQuality: () -> String,
-    private val textDownloadReplaceDeleteError: () -> String,
-    private val textDownloadEnqueueError: () -> String,
+    private val watchLaterMessage: suspend (Boolean) -> String,
+    private val textEpisodeWatchedSyncFailed: suspend () -> String,
+    private val textDownloadResolvingQuality: suspend () -> String,
+    private val textDownloadReplaceDeleteError: suspend () -> String,
+    private val textDownloadEnqueueError: suspend () -> String,
     private val analytics: DetailsAnalytics,
+    private val scrollTarget: String? = null,
+    private val openDubbings: (Int, String) -> Unit,
+    private val onDownloadQueued: () -> Unit = {},
 ) : BaseViewModel<EpisodesState.State, EpisodesState.Event, EpisodesState.Effect>() {
 
     fun interface Factory {
         fun create(animeId: Int, pendingEpisode: String?): EpisodesViewModel
     }
 
-    override fun createInitialState() = EpisodesState.State(animeId = animeId)
+    override fun createInitialState() = EpisodesState.State(
+        animeId = animeId,
+        scrollTarget = scrollTarget,
+    )
 
     private val anime4kDubbingState = settingsStore.anime4kDubbing(animeId).stateIn(
         scope = viewModelScope,
@@ -121,6 +125,7 @@ class EpisodesViewModel internal constructor(
     private var posterUrl = ""
     private var localWatchProgress: List<AnimeWatchProgress> = emptyList()
     private var isSignedIn = false
+    private var presetSources: List<AnimeVideo> = emptyList()
     private var pendingEpisodeHandled = false
     private var episodeFlagsJob: Job? = null
     private val episodeFlags by lazy {
@@ -151,12 +156,10 @@ class EpisodesViewModel internal constructor(
                 setState { copy(watchLaterEpisodes = episodes.toPersistentSet()) }
             }
             .launchIn(viewModelScope)
-        observeVideoDownloadStatuses(animeId)
+        observeVideoDownloadStatuses(animeId, state.map { (it.videosState as? VideosUiState.Content)?.videos.orEmpty() }.distinctUntilChanged())
             .onEach { statuses ->
+                val uiStatuses = statuses.toImmutableMap()
                 setState {
-                    val uiStatuses =
-                        statuses.values.associate { it.uiStatusKey to it.toUiState() }
-                            .toImmutableMap()
                     copy(
                         downloadStatuses = uiStatuses,
                         resolvedDownloadStatuses = resolveDownloadStatuses(
@@ -192,8 +195,40 @@ class EpisodesViewModel internal constructor(
             .launchIn(viewModelScope)
     }
 
+    private fun episodeAction(group: List<AnimeVideo>): EpisodesState.EpisodeAction? {
+        val episode = group.firstOrNull()?.episode?.takeIf { it.isNotBlank() } ?: return null
+        val state = currentState
+        return EpisodesState.EpisodeAction(
+            episode = episode,
+            videos = group.toImmutableList(),
+            isWatched = state.watchProgress.bestFor(group)?.isWatchedProgress() == true,
+            hasProgress = group.watchStatus(state.watchProgress) != EpisodeWatchStatus.None,
+            isInWatchLater = episode.episodeGroupKey() in state.watchLaterEpisodes,
+        )
+    }
+
+    private suspend fun toggleWatchLater(action: EpisodesState.EpisodeAction) {
+        watchLaterHandler.toggle(
+            animeId = animeId,
+            episode = action.episode,
+            isInWatchLater = action.isInWatchLater,
+            meta = EpisodeMeta(
+                animeTitle = animeTitle,
+                posterUrl = posterUrl,
+                screenshotUrl = episodeThumbnailIframeUrl(action.episode),
+            ),
+        )
+        // Список отложенных на этом экране не виден, поэтому подтверждаем действие тостом.
+        setEffect(
+            EpisodesState.Effect.ShowToast(
+                watchLaterMessage(action.isInWatchLater),
+            ),
+        )
+    }
+
     override fun onEvent(event: EpisodesState.Event) {
         when (event) {
+            is EpisodesState.Event.DubbingsSelected -> openDubbings(animeId, event.episode)
             EpisodesState.Event.NotificationPermissionRequested -> viewModelScope.launch {
                 appLifecycleSettingsStore.markNotificationPermissionRequested()
             }
@@ -234,20 +269,28 @@ class EpisodesViewModel internal constructor(
                 setState { copy(pendingEpisodeDubbingSelection = null) }
 
             is EpisodesState.Event.EpisodeActionsRequested -> {
-                val videos = event.videos.toImmutableList()
-                val episode = videos.firstOrNull()?.episode.orEmpty()
-                if (episode.isBlank()) return
-                setState {
-                    copy(
-                        pendingEpisodeAction = EpisodesState.EpisodeAction(
-                            episode = episode,
-                            videos = videos,
-                            isWatched = watchProgress.bestFor(videos)?.isWatchedProgress() == true,
-                            hasProgress = videos.watchStatus(watchProgress) != EpisodeWatchStatus.None,
-                            isInWatchLater = episode.episodeGroupKey() in watchLaterEpisodes,
-                        ),
-                    )
-                }
+                val action = episodeAction(event.videos) ?: return
+                setState { copy(pendingEpisodeAction = action) }
+            }
+
+            is EpisodesState.Event.PlaySelected -> {
+                analytics.eventEpisodesVideoSelected(animeId, event.video.id, animeName = animeTitle)
+                navigateToPlayer(event.video)
+            }
+
+            is EpisodesState.Event.ToggleWatched -> {
+                val action = episodeAction(event.videos) ?: return
+                viewModelScope.launch { toggleEpisodeWatched(action) }
+            }
+
+            is EpisodesState.Event.ToggleWatchedThrough -> {
+                val action = episodeAction(event.videos) ?: return
+                viewModelScope.launch { setEpisodesWatchedUpTo(action, !action.isWatched) }
+            }
+
+            is EpisodesState.Event.ToggleLater -> {
+                val action = episodeAction(event.videos) ?: return
+                viewModelScope.launch { toggleWatchLater(action) }
             }
 
             EpisodesState.Event.EpisodeWatchedToggled -> {
@@ -272,22 +315,7 @@ class EpisodesViewModel internal constructor(
                 val action = currentState.pendingEpisodeAction ?: return
                 setState { copy(pendingEpisodeAction = null) }
                 viewModelScope.launch {
-                    watchLaterHandler.toggle(
-                        animeId = animeId,
-                        episode = action.episode,
-                        isInWatchLater = action.isInWatchLater,
-                        meta = EpisodeMeta(
-                            animeTitle = animeTitle,
-                            posterUrl = posterUrl,
-                            screenshotUrl = episodeThumbnailIframeUrl(action.episode),
-                        ),
-                    )
-                    // Список отложенных на этом экране не виден, поэтому подтверждаем действие тостом.
-                    setEffect(
-                        EpisodesState.Effect.ShowToast(
-                            watchLaterMessage(action.isInWatchLater),
-                        ),
-                    )
+                    toggleWatchLater(action)
                 }
             }
 
@@ -331,6 +359,16 @@ class EpisodesViewModel internal constructor(
                 playerNavigationHandler.openDownload(action.downloadId)
             }
 
+            EpisodesState.Event.DownloadAnotherCopySelected -> {
+                val action = currentState.pendingDownloadedEpisodeAction ?: return
+                val source = action.videos.firstOrNull {
+                    currentState.downloadStatuses[downloadHandler.downloadStatusKey(it)]?.downloadId == action.downloadId
+                } ?: return
+                downloadHandler.beginNewDownload()
+                setState { copy(pendingDownloadedEpisodeAction = null) }
+                prepareEpisodeDownload(source, anotherCopy = true)
+            }
+
             EpisodesState.Event.RedownloadDubbingSelected -> {
                 val action = currentState.pendingDownloadedEpisodeAction ?: return
                 downloadHandler.beginReplacement(action.downloadId)
@@ -345,7 +383,8 @@ class EpisodesViewModel internal constructor(
                 val action = currentState.pendingDownloadedEpisodeAction ?: return
                 setState { copy(pendingDownloadedEpisodeAction = null) }
                 viewModelScope.launch {
-                    downloadHandler.delete(action.downloadId)
+                    runSuspendCatching { downloadHandler.delete(action.downloadId) }
+                        .onFailure { setEffect(EpisodesState.Effect.ShowToast(textDownloadReplaceDeleteError())) }
                 }
             }
 
@@ -489,6 +528,7 @@ class EpisodesViewModel internal constructor(
     private suspend fun loadMeta() {
         runSuspendCatching { getAnimeDetails(animeId) }.onSuccess { details ->
             animeTitle = details.title
+            setState { copy(title = details.title) }
             posterUrl = details.playerPosterUrl()
         }
     }
@@ -632,6 +672,7 @@ class EpisodesViewModel internal constructor(
      * иначе открывает выбор озвучки.
      */
     private fun startEpisodeDownload(videos: List<AnimeVideo>) {
+        presetSources = videos
         viewModelScope.launch {
             val presetVideo = downloadHandler.findPresetVideo(
                 animeId = animeId,
@@ -653,10 +694,9 @@ class EpisodesViewModel internal constructor(
 
     private fun resetDownloadPreset() {
         val selection = currentState.pendingDownloadQualitySelection ?: return
-        val episodeVideos = (currentState.videosState as? VideosUiState.Content)
-            ?.videos
-            .orEmpty()
-            .filter { it.episode == selection.episode }
+        val episodeVideos = presetSources.filter {
+            it.episode.episodeGroupKey() == selection.episode.episodeGroupKey()
+        }
         downloadHandler.clearPending()
         setState { copy(pendingDownloadQualitySelection = null) }
         viewModelScope.launch { downloadHandler.clearPreset(animeId) }
@@ -699,10 +739,11 @@ class EpisodesViewModel internal constructor(
         video: AnimeVideo,
         presetLabel: String? = null,
         fallbackVideos: List<AnimeVideo>? = null,
+        anotherCopy: Boolean = false,
     ) {
         val key = downloadHandler.downloadStatusKey(video)
         val episodeKey = video.episode.episodeGroupKey()
-        if (currentState.downloadStatuses[key]?.status?.isActive == true || key in currentState.resolvingDownloadKeys) {
+        if ((!anotherCopy && currentState.downloadStatuses[key]?.status?.isActive == true) || key in currentState.resolvingDownloadKeys) {
             return
         }
         viewModelScope.launch {
@@ -790,7 +831,7 @@ class EpisodesViewModel internal constructor(
                     }
                 }
 
-                EpisodeDownloadEnqueueResult.Success ->
+                EpisodeDownloadEnqueueResult.Success -> {
                     setState {
                         copy(
                             pendingDownloadQualitySelection = null,
@@ -801,6 +842,9 @@ class EpisodesViewModel internal constructor(
                             },
                         )
                     }
+
+                    onDownloadQueued()
+                }
 
                 EpisodeDownloadEnqueueResult.MissingCandidate -> Unit
             }

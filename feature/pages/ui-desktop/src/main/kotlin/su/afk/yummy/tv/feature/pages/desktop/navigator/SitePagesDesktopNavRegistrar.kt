@@ -17,7 +17,7 @@ class SitePagesDesktopNavRegistrar : IDesktopSitePagesEntry {
             entry<SitePagesDestination> {
                 val presenter = appViewModel<SitePagesViewModel>()
                 val state by presenter.state.collectAsState()
-                SitePagesDesktopScreen(state = state, onEvent = presenter::setEvent)
+                SitePagesDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
         }
 }

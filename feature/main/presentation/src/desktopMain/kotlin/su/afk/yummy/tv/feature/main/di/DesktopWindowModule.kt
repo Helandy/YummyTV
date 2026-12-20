@@ -7,6 +7,7 @@ import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
 import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
+import su.afk.yummy.tv.core.preferences.settings.WatchedEpisodeRuleSync
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.repository.UpdatePrefetchRepository
 import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
@@ -17,6 +18,9 @@ import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 
 fun desktopWindowModule() = module {
+    single {
+        WatchedEpisodeRuleSync(settingsStore = get(), scope = get(named("IoApplicationScope"))).apply { start() }
+    }
     factory { MainAnalytics(tracker = get()) }
     factory {
         val noOpPrefetch = object : UpdatePrefetchRepository {
@@ -45,6 +49,7 @@ fun desktopWindowModule() = module {
     factory {
         val nav = get<INavigationManager>()
         val networkConnectivityMonitor = get<NetworkConnectivityMonitor>()
+        get<WatchedEpisodeRuleSync>()
         MainViewModel(
             errorHandler = get(),
             retryStorage = get(),

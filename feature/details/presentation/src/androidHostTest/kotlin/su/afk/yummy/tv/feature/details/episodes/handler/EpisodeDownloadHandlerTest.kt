@@ -33,6 +33,7 @@ import su.afk.yummy.tv.feature.details.episodes.EpisodesState.EpisodeDownloadUiS
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_download_dubbing_unavailable
 import su.afk.yummy.tv.feature.details.resources.details_download_resolve_error
+
 class EpisodeDownloadHandlerTest : BaseUnitTest() {
 
     private val resolvePlayerStream: ResolvePlayerStreamUseCase = mockk()
@@ -235,7 +236,7 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
     fun `prepared quality is enqueued with the stream headers and a kodik thumbnail`() = runTest {
         coEvery { resolvePlayerStream(any()) } returns stream("1080p")
         val request = slot<VideoDownloadRequest>()
-        coEvery { enqueueVideoDownload(capture(request)) } returns mockk()
+        coEvery { enqueueVideoDownload(capture(request)) } returns Unit
         val handler = createHandler()
         handler.prepare(kodik)
 

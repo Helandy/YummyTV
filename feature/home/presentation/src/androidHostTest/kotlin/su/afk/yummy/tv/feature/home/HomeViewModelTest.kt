@@ -27,6 +27,7 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
+import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.model.settings.BoostyPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.CommunityPromptSnapshot
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
@@ -34,8 +35,8 @@ import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.core.model.settings.SupportPromptSnapshot
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
@@ -57,9 +58,12 @@ import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshRemoteContinueWatchingUseCase
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
+import su.afk.yummy.tv.feature.bloggers.navigator.BloggerVideosDestination
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
+import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
 import su.afk.yummy.tv.feature.home.HomeState.Effect
 import su.afk.yummy.tv.feature.home.HomeState.Event
 import su.afk.yummy.tv.feature.home.handler.HomeAnnouncementHandler
@@ -72,6 +76,7 @@ import su.afk.yummy.tv.feature.home.resources.home_next_episode_unavailable_toas
 import su.afk.yummy.tv.feature.home.resources.home_refresh_error
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.player.getPlayerDest
+import su.afk.yummy.tv.feature.posts.navigator.PostsDestination
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 import su.afk.yummy.tv.feature.schedule.IScheduleNavigator
 
@@ -149,6 +154,10 @@ class HomeViewModelTest : BaseUnitTest() {
     private fun createViewModel() = HomeViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
+        openPosts = { nav.navigate(PostsDestination) },
+        openBloggers = { nav.navigate(BloggerVideosDestination()) },
+        openSiteLink = { nav.navigate(DetailsSiteLinkInputDestination) },
+        searchSimilar = { nav.replaceRoot(RootTab.CATALOG, CatalogDestination(initialQuery = it)) },
         navigateRecommendations = { nav.navigate(HomeRecommendationsDestination) },
         navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         navigateCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },

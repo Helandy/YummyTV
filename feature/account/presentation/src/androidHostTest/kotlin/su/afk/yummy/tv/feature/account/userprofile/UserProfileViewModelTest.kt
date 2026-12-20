@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.account.userprofile
 
-import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
-import su.afk.yummy.tv.domain.account.model.UserAnimeListsHiddenException
-import su.afk.yummy.tv.domain.account.model.UserSocialCounts
-import su.afk.yummy.tv.domain.account.model.UserProfileCounts
 import androidx.navigation3.runtime.NavKey
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -16,14 +12,18 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.account.model.FriendshipStatus
 import su.afk.yummy.tv.domain.account.model.UserAnimeListItem
+import su.afk.yummy.tv.domain.account.model.UserAnimeListsHiddenException
+import su.afk.yummy.tv.domain.account.model.UserProfileCounts
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
+import su.afk.yummy.tv.domain.account.model.UserSocialCounts
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.domain.collection.repository.CollectionMutationRepository
 import su.afk.yummy.tv.feature.account.IAccountNavigator
@@ -32,11 +32,11 @@ import su.afk.yummy.tv.feature.account.userprofile.UserProfileState.ListFilter
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState.Tab
 import su.afk.yummy.tv.feature.account.userprofile.handler.FriendshipFetchResult
 import su.afk.yummy.tv.feature.account.userprofile.handler.FriendshipOwnership
-import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileContentHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileCommentsHandler
+import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileContentHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileFriendshipHandler
-import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfilePagingFetchHandler
+import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
@@ -97,6 +97,7 @@ class UserProfileViewModelTest : BaseUnitTest() {
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         back = { nav.back() },
+        openFriends = { nav.navigate(accountNavigator.getUserFriendsDest(it)) },
         openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
         openAccount = { nav.navigate(accountNavigator.getAccountDest()) },
         openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },

@@ -18,8 +18,8 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.scene.dialogWindow
 import su.afk.yummy.tv.feature.reviews.IDesktopReviewsEntry
-import su.afk.yummy.tv.feature.reviews.desktop.ReviewDetailsDesktopScreen
-import su.afk.yummy.tv.feature.reviews.desktop.ReviewsDesktopScreen
+import su.afk.yummy.tv.feature.reviews.desktop.details.ReviewDetailsDesktopScreen
+import su.afk.yummy.tv.feature.reviews.desktop.list.ReviewsListDesktopScreen
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsViewModel
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
 import su.afk.yummy.tv.feature.reviews.navigator.AnimeReviewsDestination
@@ -63,11 +63,10 @@ private fun ReviewsDialogEntry(animeId: Int?, onClose: () -> Unit) {
         title = stringResource(Res.string.community_reviews),
     ) {
         Surface(Modifier.fillMaxSize()) {
-            ReviewsDesktopScreen(
+            ReviewsListDesktopScreen(
                 state = state,
                 effect = vm.effect,
                 onEvent = vm::setEvent,
-                onClose = onClose,
             )
         }
     }

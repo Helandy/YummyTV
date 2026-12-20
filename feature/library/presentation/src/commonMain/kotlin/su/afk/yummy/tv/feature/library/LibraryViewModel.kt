@@ -1,7 +1,10 @@
 package su.afk.yummy.tv.feature.library
 
-import kotlinx.collections.immutable.plus
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlinx.collections.immutable.minus
+import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.CancellationException
@@ -10,10 +13,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.domain.library.model.RemoteLibrarySyncResult
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -31,6 +30,7 @@ import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
+import su.afk.yummy.tv.domain.library.model.RemoteLibrarySyncResult
 import su.afk.yummy.tv.domain.library.model.WatchHistoryEntry
 import su.afk.yummy.tv.domain.library.usecase.GetWatchHistoryPageUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
@@ -59,6 +59,7 @@ class LibraryViewModel internal constructor(
     private val observeContinueWatching: ObserveContinueWatchingUseCase,
     private val removeCachedContinueWatching: RemoveCachedContinueWatchingUseCase,
     private val openAccount: () -> Unit,
+    private val openTransfer: () -> Unit,
     private val openCatalog: () -> Unit,
     private val navigateDetails: (Int) -> Unit,
     private val openEpisodes: (Int, String) -> Unit,
@@ -186,6 +187,8 @@ class LibraryViewModel internal constructor(
 
     override fun onEvent(event: LibraryState.Event) {
         when (event) {
+            LibraryState.Event.ListTransferSelected -> openTransfer()
+
             is LibraryState.Event.AnimeSelected -> {
                 analytics.eventAnimeSelected(event.animeId, currentState.selectedTab, event.animeName)
                 openDetails(event.animeId)

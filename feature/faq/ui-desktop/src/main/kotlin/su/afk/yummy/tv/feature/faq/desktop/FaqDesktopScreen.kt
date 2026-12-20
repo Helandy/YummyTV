@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
@@ -31,7 +32,11 @@ import su.afk.yummy.tv.feature.faq.FaqState
 
 /** Uses the same questions, answers and external links as the mobile FAQ. */
 @Composable
-fun FaqDesktopScreen(onEvent: (FaqState.Event) -> Unit) {
+fun FaqDesktopScreen(
+    state: FaqState.State,
+    effect: Flow<FaqState.Effect>,
+    onEvent: (FaqState.Event) -> Unit,
+) {
     val uriHandler = LocalUriHandler.current
     val repositoryUrl = stringResource(Res.string.faq_repository_url)
     val questions = listOf(

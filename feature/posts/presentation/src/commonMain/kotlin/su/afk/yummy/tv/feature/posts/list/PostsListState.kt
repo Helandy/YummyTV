@@ -25,6 +25,7 @@ class PostsListState {
     ) : UiState
 
     sealed interface Event : UiEvent {
+        data object BackSelected : Event
         data class PostSelected(val postId: Int) : Event
         data class CategorySelected(val uri: String?) : Event
         data class SortSelected(val sort: PostSort) : Event

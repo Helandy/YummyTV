@@ -1,17 +1,10 @@
 package su.afk.yummy.tv.feature.player.desktop.engine
 
+import java.net.URI
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.withContext
-import su.afk.yummy.tv.domain.player.model.PlayerSourceVideo
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.domain.player.repository.PlayerSourceRepository
-import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
-import su.afk.yummy.tv.domain.player.usecase.ReleasePlayerStreamSessionsUseCase
-import su.afk.yummy.tv.feature.player.handler.StreamResolutionHandler
-import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -21,8 +14,15 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import su.afk.yummy.tv.domain.player.model.PlayerSourceVideo
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.domain.player.repository.PlayerSourceRepository
+import su.afk.yummy.tv.domain.player.usecase.ReleasePlayerStreamSessionsUseCase
+import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
+import su.afk.yummy.tv.feature.player.handler.StreamResolutionHandler
+import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.source.dreamerscast.DreamerscastResolver
-import java.net.URI
 
 /**
  * Набросок Desktop-плеера (пока отдельно от Android/TV `PlayerViewModel` и `PlayerState`).
@@ -30,7 +30,7 @@ import java.net.URI
  */
 class PlaybackViewModel internal constructor(
     private val engine: PlaybackEngine,
-    private val resolver: DreamerscastResolver,
+    private val resolver: () -> DreamerscastResolver,
     resolve: ResolvePlayerStreamUseCase,
     private val sources: PlayerSourceRepository,
     private val bridge: DesktopPlaybackBridge,
@@ -277,7 +277,7 @@ class PlaybackViewModel internal constructor(
         opening = scope.launch {
             input.update { it.copy(loading = true) }
             try {
-                val stream = if (isRelease) resolver.resolve(trimmed, current.episode.toIntOrNull() ?: 0) else trimmed
+                val stream = if (isRelease) resolver().resolve(trimmed, current.episode.toIntOrNull() ?: 0) else trimmed
                 if (stream == null) {
                     input.update { it.copy(streamFailed = true) }
                 } else {

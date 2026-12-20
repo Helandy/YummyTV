@@ -12,6 +12,7 @@ import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.library.LibraryAnalytics
 import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.library.handler.RemoteLibrarySyncHandler
+import su.afk.yummy.tv.feature.library.navigator.LibraryListTransferDestination
 import su.afk.yummy.tv.feature.library.resources.Res
 import su.afk.yummy.tv.feature.library.resources.library_remote_continue_progress_toast
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
@@ -55,6 +56,7 @@ val featureLibraryCommonPresentationModule = module {
             observeContinueWatching = get(),
             removeCachedContinueWatching = get(),
             openAccount = { nav.switchRoot(RootTab.ACCOUNT) },
+            openTransfer = { nav.navigate(LibraryListTransferDestination) },
             openCatalog = { nav.switchRoot(RootTab.CATALOG) },
             navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
             openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },

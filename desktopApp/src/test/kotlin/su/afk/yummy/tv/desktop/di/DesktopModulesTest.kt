@@ -1,5 +1,10 @@
 package su.afk.yummy.tv.desktop.di
 
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -45,7 +50,7 @@ import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.comments.CommentsViewModel
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.details.DetailsViewModel
-import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeListHandler
+import su.afk.yummy.tv.feature.details.episodes.EpisodesViewModel
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
 import su.afk.yummy.tv.feature.details.navigator.DetailsScreenshotsDestination
@@ -90,11 +95,6 @@ import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
 import su.afk.yummy.tv.feature.settings.SettingsViewModel
 import su.afk.yummy.tv.feature.watchlater.WatchLaterViewModel
 import su.afk.yummy.tv.testing.checkSharedGraph
-import java.nio.file.Files
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNotSame
 
 class DesktopModulesTest {
 
@@ -171,7 +171,7 @@ class DesktopModulesTest {
             assertNotNull(app.koin.get<AccountViewModel>())
             assertNotNull(app.koin.get<AccountChooserViewModel>())
             assertNotNull(app.koin.get<GetAppReleaseHistoryUseCase>())
-            assertNotNull(app.koin.get<EpisodeListHandler>())
+            assertNotNull(app.koin.get<EpisodesViewModel.Factory>())
             assertNotNull(app.koin.get<DesktopEpisodeNoticeHandler>())
             assertNotNull(app.koin.get<LocalAuthRepository>())
             assertNotNull(app.koin.get<LocalAuthViewModel>())

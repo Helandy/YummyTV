@@ -4,10 +4,10 @@ import kotlinx.coroutines.CoroutineScope
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
-import su.afk.yummy.tv.feature.player.handler.DesktopProgressHandler
 import su.afk.yummy.tv.feature.player.desktop.engine.DesktopPlaybackEngine
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackViewModel
+import su.afk.yummy.tv.feature.player.handler.DesktopProgressHandler
 import su.afk.yummy.tv.source.dreamerscast.DreamerscastResolver
 
 fun desktopPlaybackModule() = module {
@@ -18,6 +18,6 @@ fun desktopPlaybackModule() = module {
         DreamerscastResolver(get(), options.mirrorBaseUrl, options.mirrorHeaderName, options.mirrorToken)
     }
     factory { (scope: CoroutineScope, url: String, onChange: (String) -> Unit, openMedia: (String) -> Unit) ->
-        PlaybackViewModel(get(), get(), get(), get(), get(), get(), scope, url, onChange, openMedia)
+        PlaybackViewModel(get(), { get<DreamerscastResolver>() }, get(), get(), get(), get(), scope, url, onChange, openMedia)
     }
 }

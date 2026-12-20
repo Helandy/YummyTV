@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes.utils
 
-import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState.EpisodeGroup
@@ -20,9 +19,3 @@ fun filterEpisodeGroups(
         if (filter == EpisodeWatchFilter.Watched) watched else !watched
     }.toImmutableList()
 }
-
-fun visibleEpisodeVideos(
-    videos: List<AnimeVideo>,
-    progress: DetailsWatchProgressIndex,
-    filter: EpisodeWatchFilter,
-): List<AnimeVideo> = filterEpisodeGroups(buildEpisodeGroups(videos), progress, filter).flatMap { it.videos }

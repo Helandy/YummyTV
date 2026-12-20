@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
@@ -46,7 +47,11 @@ import su.afk.yummy.tv.feature.glossary.utils.filterByQuery
 import su.afk.yummy.tv.feature.glossary.utils.groupByCategory
 
 @Composable
-fun GlossaryDesktopScreen(state: GlossaryState.State, onEvent: (GlossaryState.Event) -> Unit) {
+fun GlossaryDesktopScreen(
+    state: GlossaryState.State,
+    effect: Flow<GlossaryState.Effect>,
+    onEvent: (GlossaryState.Event) -> Unit,
+) {
     // Resolve resources in composition so changing language recomputes the searchable texts.
     val texts = GLOSSARY_ENTRIES.map { entry ->
         GlossaryEntryText(entry.key, entry.category, stringResource(entry.term), stringResource(entry.aliases), stringResource(entry.definition))

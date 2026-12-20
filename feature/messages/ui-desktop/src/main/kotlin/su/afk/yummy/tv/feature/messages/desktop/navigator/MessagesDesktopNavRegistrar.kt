@@ -8,8 +8,8 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.messages.IDesktopMessagesEntry
 import su.afk.yummy.tv.feature.messages.chat.ChatViewModel
-import su.afk.yummy.tv.feature.messages.desktop.ChatDesktopScreen
-import su.afk.yummy.tv.feature.messages.desktop.DialogsDesktopScreen
+import su.afk.yummy.tv.feature.messages.desktop.chat.ChatDesktopScreen
+import su.afk.yummy.tv.feature.messages.desktop.dialogs.DialogsDesktopScreen
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsViewModel
 import su.afk.yummy.tv.feature.messages.navigator.ChatDestination
 import su.afk.yummy.tv.feature.messages.navigator.DialogsDestination
@@ -20,13 +20,7 @@ class MessagesDesktopNavRegistrar : IDesktopMessagesEntry {
             entry<DialogsDestination> {
                 val presenter = appViewModel<DialogsViewModel>()
                 val state by presenter.state.collectAsState()
-                DialogsDesktopScreen(
-                    state = state,
-                    onEvent = presenter::setEvent,
-                    onChat = { userId, nickname, avatarUrl ->
-                        nav.navigate(ChatDestination(userId, nickname, avatarUrl))
-                    },
-                )
+                DialogsDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<ChatDestination> { dest ->
                 val presenter = appViewModel<ChatViewModel, ChatViewModel.Factory>(

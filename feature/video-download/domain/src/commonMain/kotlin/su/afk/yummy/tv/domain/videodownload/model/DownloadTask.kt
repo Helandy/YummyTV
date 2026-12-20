@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class DownloadTask(
-    val id: String,
+    val id: Long,
     val title: String,
     val hls: Boolean,
     val status: DownloadStatus = DownloadStatus.Queued,
@@ -15,6 +15,8 @@ data class DownloadTask(
     override val animeId: Int = 0,
     override val episode: String = "",
     override val dubbing: String = "",
+    val videoId: Int? = null,
+    val playerName: String = "",
     val maxHeight: Int? = null,
 ) : DownloadQueueEntry {
     fun restoredStatus(fileExists: Boolean, hasSource: Boolean): DownloadStatus = when {

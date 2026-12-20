@@ -1,5 +1,18 @@
 package su.afk.yummy.tv.data.videodownload.desktop
 
+import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.nio.file.Files
+import java.util.UUID
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFails
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -7,31 +20,18 @@ import kotlinx.coroutines.withTimeout
 import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
 import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
-import java.io.File
-import java.nio.file.Files
-import java.net.InetAddress
-import java.net.ServerSocket
-import java.util.concurrent.CompletableFuture
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.UUID
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFails
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class DownloadDirectoriesTest {
     private class FakeQueue(private val directory: File) : DesktopDownloadRepository, AutoCloseable {
         override val tasks = MutableStateFlow<List<DownloadTask>>(emptyList())
         var closed = false
-        override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?) {
-            tasks.value += DownloadTask(id = title, title = title, hls = false, status = DownloadStatus.Running)
+        override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?, videoId: Int?, playerName: String) {
+            tasks.value += DownloadTask(id = episode.toLong(), title = title, hls = false, status = DownloadStatus.Running)
         }
-        override fun resume(id: String) = Unit
-        override fun pause(id: String) = Unit
-        override fun delete(id: String) { tasks.value = tasks.value.filterNot { it.id == id } }
-        override fun open(id: String) = File(directory, "$id.mp4").toURI().toString()
+        override fun resume(id: Long) = Unit
+        override fun pause(id: Long) = Unit
+        override fun delete(id: Long) { tasks.value = tasks.value.filterNot { it.id == id } }
+        override fun open(id: Long) = File(directory, "$id.mp4").toURI().toString()
         override fun close() { closed = true }
     }
 
@@ -49,8 +49,8 @@ class DownloadDirectoriesTest {
             selected = new
             manager.enqueue("second", "https://example.org/2", 1, "2", "")
             assertFalse(queues.getValue(old).closed)
-            assertEquals(listOf("first", "second"), manager.tasks.value.map { it.id })
-            assertEquals(File(old, "first.mp4").toURI().toString(), manager.open("first"))
+            assertEquals(listOf(1L, 2L), manager.tasks.value.map { it.id })
+            assertEquals(File(old, "1.mp4").toURI().toString(), manager.open(1L))
             manager.close()
             assertTrue(queues.values.all { it.closed })
             val restored = mutableListOf<File>()
@@ -115,13 +115,13 @@ class DownloadDirectoriesTest {
             val registry = DownloadDirectoryRegistry(File(root, "registry"))
             var selected = old
             DownloadDirectories({ selected }, registry).use { manager ->
-                assertEquals(video.toURI().toString(), manager.open(id))
+                assertEquals(video.toURI().toString(), manager.open(manager.tasks.value.single { it.title == "old" }.id))
                 selected = new
                 manager.enqueue("new", "invalid url", 0, "", "")
                 assertEquals(2, manager.tasks.value.size)
             }
             DownloadDirectories({ selected }, registry).use { restored ->
-                assertEquals(video.toURI().toString(), restored.open(id))
+                assertEquals(video.toURI().toString(), restored.open(restored.tasks.value.single { it.title == "old" }.id))
                 assertEquals(setOf("old", "new"), restored.tasks.value.map { it.title }.toSet())
             }
         } finally { root.deleteRecursively() }

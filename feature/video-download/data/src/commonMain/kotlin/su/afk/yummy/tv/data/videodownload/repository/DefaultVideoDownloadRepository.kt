@@ -61,6 +61,14 @@ class DefaultVideoDownloadRepository internal constructor(
     override suspend fun getDownload(id: Long): VideoDownloadItem? =
         store.getById(id)?.toDomain()
 
+    override suspend fun submit(request: VideoDownloadRequest) {
+        enqueue(request)
+    }
+
+    override suspend fun clearError(id: Long) {
+        updateStatus(id = id, status = VideoDownloadStatus.Failed, errorMessage = null)
+    }
+
     override suspend fun enqueue(request: VideoDownloadRequest): VideoDownloadItem =
         enqueueMutex.withLock { enqueueLocked(request) }
 

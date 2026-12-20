@@ -77,6 +77,7 @@ class UserProfileState {
     }
 
     sealed interface Event : UiEvent {
+        data class FriendsSelected(val value: Int) : Event
         data object BackSelected : Event
         data object RetryOverviewSelected : Event
         data class TabSelected(val tab: Tab) : Event

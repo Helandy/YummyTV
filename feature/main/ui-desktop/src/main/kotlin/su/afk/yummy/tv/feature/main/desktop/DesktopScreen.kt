@@ -26,6 +26,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import java.util.prefs.Preferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
@@ -40,10 +41,7 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.navigation.scene.DialogWindowSceneStrategy
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
-import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
-import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
 import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
-import su.afk.yummy.tv.feature.details.navigator.DetailsEpisodesDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
 import su.afk.yummy.tv.feature.main.MainViewModel
@@ -57,8 +55,9 @@ import su.afk.yummy.tv.feature.main.desktop.view.DesktopGuide
 import su.afk.yummy.tv.feature.main.desktop.view.Sidebar
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
+import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
+import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
 import su.afk.yummy.tv.feature.videodownload.handler.DesktopDownloadHandler
-import java.util.prefs.Preferences
 
 @Composable
 fun DesktopScreen(
@@ -191,7 +190,7 @@ fun DesktopScreen(
         ) { wide ->
             DesktopChoiceDialogHost()
             SnackbarHost(alerts, Modifier.align(Alignment.BottomCenter).zIndex(1f))
-            val isDetailsOnTop = currentDestination is DetailsDestination || currentDestination is DetailsEpisodesDestination
+            val isDetailsOnTop = currentDestination is DetailsDestination
             val homeOnTop = navManager.currentRoot == RootTab.HOME &&
                 navManager.backStack.size <= 1 &&
                 navManager.appBackStack.isEmpty()

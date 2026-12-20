@@ -17,6 +17,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
@@ -28,7 +29,6 @@ import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
-import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.SettingsSnapshot
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
@@ -185,6 +185,7 @@ class SettingsViewModelTest : BaseUnitTest() {
             if (required) nav.replace(destination) else nav.navigate(destination)
         },
         navigateBack = { nav.back() },
+        navigateHistory = { nav.navigate(UpdateDestination(version = "", apkUrl = "", changelog = "")) },
         navigateHomeBlocks = { nav.navigate(SettingsHomeBlocksDestination) },
         navigateSections = { nav.navigate(SettingsDetailsSectionsDestination) },
         navigateTabOrder = { nav.navigate(SettingsLibraryTabOrderDestination) },

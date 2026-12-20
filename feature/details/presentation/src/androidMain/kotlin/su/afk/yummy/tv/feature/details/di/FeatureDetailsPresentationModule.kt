@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.details.di
 
+import kotlinx.coroutines.flow.map
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkResolver
@@ -12,10 +13,9 @@ import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryUserRatingUseCase
-import su.afk.yummy.tv.feature.collection.ICollectionNavigator
+import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadStatusesUseCase
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
-import su.afk.yummy.tv.feature.details.collections.CollectionsViewModel
 import su.afk.yummy.tv.feature.details.deeplink.AnimeSiteLinkDeepLinkResolver
 import su.afk.yummy.tv.feature.details.deeplink.DetailsDeepLinkResolver
 import su.afk.yummy.tv.feature.details.deeplink.EpisodesDeepLinkResolver
@@ -27,11 +27,11 @@ import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsViewMode
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchLaterHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.createEpisodeDownloadHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.createEpisodeWatchedHandler
-import su.afk.yummy.tv.feature.details.full.FullDetailsViewModel
+import su.afk.yummy.tv.feature.details.episodes.utils.uiStatusKey
+import su.afk.yummy.tv.feature.details.mapper.toUiState
 import su.afk.yummy.tv.feature.details.navigator.DetailsNavigator
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
-import su.afk.yummy.tv.feature.details.navigator.DetailsTrailerPlayerDestination
 import su.afk.yummy.tv.feature.details.rating.RatingViewModel
 import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
 import su.afk.yummy.tv.feature.details.relation.RelationViewModel
@@ -51,27 +51,11 @@ import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkViewModel
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsViewModel
-import su.afk.yummy.tv.feature.details.trailers.TrailersViewModel
 import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderViewModel
 import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
 val featureDetailsPresentationModule = module {
     includes(featureDetailsCommonPresentationModule)
-    factory {
-        val nav = get<INavigationManager>()
-        val collectionNavigator = get<ICollectionNavigator>()
-        CollectionsViewModel.Factory { animeId ->
-            CollectionsViewModel(
-                animeId = animeId,
-                errorHandler = get(),
-                retryStorage = get(),
-                back = { nav.back() },
-                openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
-                getAnimeCollections = get(),
-                analytics = get(),
-            )
-        }
-    }
     factory { AnimeSiteLinkDeepLinkResolver() }
     factory { DetailsDeepLinkResolver(detailsNavigator = get()) }
     factory { EpisodesDeepLinkResolver(detailsNavigator = get()) }
@@ -87,6 +71,8 @@ val featureDetailsPresentationModule = module {
         val videoDownloadNavigator = get<IVideoDownloadNavigator>()
         val playerNavigationHandler = get<DetailsPlayerNavigationHandler>()
         val stringProvider = get<StringProvider>()
+        val statuses = get<ObserveVideoDownloadStatusesUseCase>()
+        val details = get<IDetailsNavigator>()
         EpisodesViewModel.Factory { animeId, pendingEpisode ->
             EpisodesViewModel(
                 animeId = animeId,
@@ -110,7 +96,10 @@ val featureDetailsPresentationModule = module {
                 downloadHandler = get(),
                 watchedHandler = get(),
                 watchLaterHandler = get(),
-                observeVideoDownloadStatuses = get(),
+                openDubbings = { id, episode -> nav.navigate(details.getEpisodeDubbingsDest(id, episode)) },
+                observeVideoDownloadStatuses = { id, _ ->
+                    statuses(id).map { items -> items.values.associate { it.uiStatusKey to it.toUiState() } }
+                },
                 observeWatchLaterEpisodes = get(),
                 watchLaterMessage = { removed ->
                     stringProvider.getString(if (removed) Res.string.details_episode_watch_later_removed else Res.string.details_episode_watch_later_added)
@@ -163,27 +152,6 @@ val featureDetailsPresentationModule = module {
             removeWatchedVideos = get(),
             pendingMutationQueue = get(),
         )
-    }
-    factory {
-        val nav = get<INavigationManager>()
-        val stringProvider = get<StringProvider>()
-        val detailsNavigator = get<IDetailsNavigator>()
-        FullDetailsViewModel.Factory { animeId ->
-            FullDetailsViewModel(
-                animeId = animeId,
-                errorHandler = get(),
-                retryStorage = get(),
-                back = { nav.back() },
-                getAnimeDetails = get(),
-                authRequired = { stringProvider.getString(Res.string.details_similar_auth_required) },
-                mutationError = { stringProvider.getString(Res.string.details_similar_mutation_error) },
-                analytics = get(),
-                loadError = UiText.ComposeRes(Res.string.details_load_error),
-                openGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
-                openStudio = { id, url -> nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.STUDIO, id, url)) },
-                openDirector = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, it)) },
-            )
-        }
     }
     factory { DetailsNavigator() }
     factory {
@@ -299,28 +267,6 @@ val featureDetailsPresentationModule = module {
                 analytics = get(),
                 permissionRequested = appLifecycleSettingsStore.notificationPermissionRequested,
                 markRequested = appLifecycleSettingsStore::markNotificationPermissionRequested,
-            )
-        }
-    }
-    factory {
-        val nav = get<INavigationManager>()
-        TrailersViewModel.Factory { animeId ->
-            TrailersViewModel(
-                animeId = animeId,
-                errorHandler = get(),
-                retryStorage = get(),
-                back = { nav.back() },
-                openTrailer = {
-                    nav.navigate(
-                        DetailsTrailerPlayerDestination(
-                            videoId = it.youtubeVideoId,
-                            embedUrl = it.iframeUrl,
-                            externalUrl = it.externalWatchUrl,
-                        ),
-                    )
-                },
-                getAnimeTrailers = get(),
-                analytics = get(),
             )
         }
     }

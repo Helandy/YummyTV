@@ -11,6 +11,7 @@ import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.collections.CollectionsViewModel
 import su.afk.yummy.tv.feature.details.details.DetailsViewModel
 import su.afk.yummy.tv.feature.details.details.handler.DetailsExtrasHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsLibraryHandler
@@ -19,10 +20,13 @@ import su.afk.yummy.tv.feature.details.details.handler.DetailsScreenDataHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsSubscriptionHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsVideoHandler
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
+import su.afk.yummy.tv.feature.details.full.FullDetailsViewModel
 import su.afk.yummy.tv.feature.details.mapper.toPlayerVideoSource
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
+import su.afk.yummy.tv.feature.details.navigator.DetailsTrailerPlayerDestination
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.trailers.TrailersViewModel
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 
@@ -147,6 +151,61 @@ val featureDetailsCommonPresentationModule = module {
                 analytics = get(),
                 appLifecycleSettingsStore = get(),
                 episodePushSettingsStore = get(),
+            )
+        }
+    }
+    factory {
+        val nav = get<INavigationManager>()
+        val detailsNavigator = get<IDetailsNavigator>()
+        FullDetailsViewModel.Factory { animeId ->
+            FullDetailsViewModel(
+                animeId = animeId,
+                errorHandler = get(),
+                retryStorage = get(),
+                back = { nav.back() },
+                getAnimeDetails = get(),
+                analytics = get(),
+                loadError = UiText.ComposeRes(Res.string.details_load_error),
+                openGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
+                openStudio = { id, url -> nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.STUDIO, id, url)) },
+                openDirector = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, it)) },
+            )
+        }
+    }
+    factory {
+        val nav = get<INavigationManager>()
+        val collectionNavigator = get<ICollectionNavigator>()
+        CollectionsViewModel.Factory { animeId ->
+            CollectionsViewModel(
+                animeId = animeId,
+                errorHandler = get(),
+                retryStorage = get(),
+                back = { nav.back() },
+                openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
+                getAnimeCollections = get(),
+                analytics = get(),
+            )
+        }
+    }
+    factory {
+        val nav = get<INavigationManager>()
+        TrailersViewModel.Factory { animeId ->
+            TrailersViewModel(
+                animeId = animeId,
+                errorHandler = get(),
+                retryStorage = get(),
+                back = { nav.back() },
+                openTrailer = {
+                    nav.navigate(
+                        DetailsTrailerPlayerDestination(
+                            videoId = it.youtubeVideoId,
+                            embedUrl = it.iframeUrl,
+                            externalUrl = it.externalWatchUrl,
+                        ),
+                    )
+                },
+                getAnimeTrailers = get(),
+                analytics = get(),
             )
         }
     }

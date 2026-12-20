@@ -34,6 +34,7 @@ class UserProfileViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val back: () -> Unit,
+    private val openFriends: (Int) -> Unit,
     private val openUserProfile: (Int) -> Unit,
     private val openAccount: () -> Unit,
     private val openCollection: (Int) -> Unit,
@@ -75,6 +76,8 @@ class UserProfileViewModel internal constructor(
 
     override fun onEvent(event: UserProfileState.Event) {
         when (event) {
+            is UserProfileState.Event.FriendsSelected -> openFriends(event.value)
+
             UserProfileState.Event.BackSelected -> back()
             UserProfileState.Event.RetryOverviewSelected -> {
                 analytics.eventRetryOverviewSelected(userId)

@@ -36,6 +36,10 @@ class AccountViewModel internal constructor(
     private val openProfileEdit: () -> Unit,
     private val openPasswordReset: () -> Unit,
     private val openRegistration: () -> Unit,
+    private val openGlossary: () -> Unit,
+    private val openSubscriptions: () -> Unit,
+    private val openSearch: () -> Unit,
+    private val openLocalAuth: () -> Unit,
     private val openFaq: () -> Unit,
     private val openSitepagesPages: () -> Unit,
     private val openSettings: () -> Unit,
@@ -108,6 +112,11 @@ class AccountViewModel internal constructor(
 
     override fun onEvent(event: AccountState.Event) {
         when (event) {
+            AccountState.Event.GlossarySelected -> openGlossary()
+            AccountState.Event.MySubscriptionsSelected -> openSubscriptions()
+            AccountState.Event.UserSearchSelected -> openSearch()
+            AccountState.Event.LocalAuthSelected -> openLocalAuth()
+
             AccountState.Event.BackSelected -> {
                 back()
             }

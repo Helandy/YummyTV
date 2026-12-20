@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.data.videodownload.desktop
 
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
-import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
 import java.io.File
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -17,8 +12,41 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
+import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
 
 class DownloadManagerTest {
+    @Test
+    fun legacyAndNumericIdsSurviveRewriteAndIndependentDeletion() {
+        val dir = Files.createTempDirectory("download-mixed").toFile()
+        try {
+            val uuid = UUID.randomUUID()
+            val old = File(dir, "$uuid.mp4").apply { writeText("old") }
+            File(dir, "queue.json").writeText(
+                """[{"id":"$uuid","title":"old","hls":false},{"id":"../unsafe","title":"bad","hls":false}]""",
+            )
+            val ids = DownloadManager(dir).use { queue ->
+                queue.enqueue("new", "invalid")
+                val tasks = queue.tasks.value.associate { it.title to it.id }
+                assertEquals(setOf("old", "new"), tasks.keys)
+                assertTrue(tasks.getValue("new") > 0)
+                tasks
+            }
+            DownloadManager(dir).use { queue ->
+                assertEquals(ids, queue.tasks.value.associate { it.title to it.id })
+                queue.delete(ids.getValue("new"))
+                assertEquals(old.toURI(), URI(queue.open(ids.getValue("old"))))
+                queue.delete(ids.getValue("old"))
+                assertFalse(old.exists())
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test
     fun exportCopiesOnlyKnownFilesAndNeverOverwrites() = runBlocking {
         val dir = Files.createTempDirectory("download-export").toFile()
@@ -31,12 +59,13 @@ class DownloadManagerTest {
             )
             DownloadManager(dir).use { queue ->
                 val exporter = DesktopDownloadExporter(queue)
-                assertEquals(1, exporter.export(listOf(id, id, "missing"), destination.toURI().toASCIIString()))
+                val key = queue.tasks.value.single().id
+                assertEquals(1, exporter.export(listOf(key, key, 0L), destination.toURI().toASCIIString()))
                 val output = destination.listFiles()!!.single()
                 assertEquals("video", output.readText())
                 output.writeText("keep")
-                assertEquals(0, exporter.export(listOf(id), destination.path))
-                assertEquals(1, exporter.export(listOf(id), destination.path, anotherCopy = true))
+                assertEquals(0, exporter.export(listOf(key), destination.path))
+                assertEquals(1, exporter.export(listOf(key), destination.path, anotherCopy = true))
                 assertEquals(2, destination.listFiles()!!.size)
                 assertEquals("keep", output.readText())
             }
@@ -113,11 +142,11 @@ class DownloadManagerTest {
                     }
                     assertEquals(DownloadStatus.Done, task.status)
                     assertTrue(request.get(2, TimeUnit.SECONDS).any { it.equals("Range: bytes=3-", true) })
-                    assertEquals("abcdef", File(URI(manager.open(id))).readText())
+                    assertEquals("abcdef", File(URI(manager.open(task.id))).readText())
                 }
                 DownloadManager(dir).use { restored ->
                     assertEquals(DownloadStatus.Done, restored.tasks.value.single().status)
-                    restored.delete(id)
+                    restored.delete(restored.tasks.value.single().id)
                     assertFalse(File(dir, "$id.mp4").exists())
                     assertTrue(restored.tasks.value.isEmpty())
                 }

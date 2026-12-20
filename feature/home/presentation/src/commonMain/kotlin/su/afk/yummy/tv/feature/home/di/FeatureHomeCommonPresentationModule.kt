@@ -6,12 +6,16 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
 import su.afk.yummy.tv.domain.watching.utils.formatWatchProgressClock
+import su.afk.yummy.tv.feature.bloggers.navigator.BloggerVideosDestination
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
+import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
 import su.afk.yummy.tv.feature.home.HomeAnalytics
 import su.afk.yummy.tv.feature.home.HomeViewModel
 import su.afk.yummy.tv.feature.home.handler.HomeAnnouncementHandler
@@ -30,6 +34,7 @@ import su.afk.yummy.tv.feature.home.resources.home_refresh_error
 import su.afk.yummy.tv.feature.home.resources.home_remote_continue_progress_toast
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.player.getPlayerDest
+import su.afk.yummy.tv.feature.posts.navigator.PostsDestination
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 import su.afk.yummy.tv.feature.schedule.IScheduleNavigator
 
@@ -74,6 +79,10 @@ val featureHomeCommonPresentationModule = module {
         HomeViewModel(
             errorHandler = get(),
             retryStorage = get(),
+            openPosts = { nav.navigate(PostsDestination) },
+            openBloggers = { nav.navigate(BloggerVideosDestination()) },
+            openSiteLink = { nav.navigate(DetailsSiteLinkInputDestination) },
+            searchSimilar = { nav.replaceRoot(RootTab.CATALOG, CatalogDestination(initialQuery = it)) },
             navigateRecommendations = { nav.navigate(HomeRecommendationsDestination) },
             navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
             navigateCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },

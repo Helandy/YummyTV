@@ -35,7 +35,7 @@ internal class EpisodeDownloadHandler(
     private val clearVideoDownloadError: ClearVideoDownloadErrorUseCase,
     private val downloadSettings: VideoDownloadSettingsStore,
     private val thumbnail: suspend (Int, String, String) -> String,
-    private val resolutionError: () -> String,
+    private val resolutionError: suspend () -> String,
 ) {
     private var pendingCandidate: DownloadCandidate? = null
     private var replacementDownloadId: Long? = null
@@ -237,7 +237,7 @@ internal class EpisodeDownloadHandler(
 
     fun downloadDubbingName(video: AnimeVideo): String = video.toDownloadDubbingName()
 
-    private fun prepareQualitySelection(
+    private suspend fun prepareQualitySelection(
         video: AnimeVideo,
         result: EpisodeStream.Ready,
     ): EpisodeDownloadPrepareResult {

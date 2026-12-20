@@ -1,5 +1,10 @@
 package su.afk.yummy.tv.data.videodownload.desktop
 
+import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.Properties
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -10,11 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
 import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
-import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
-import java.util.Properties
 
 /** Keeps each queue and its files in the directory where the task was created. */
 internal class DownloadDirectories(
@@ -55,12 +55,12 @@ internal class DownloadDirectories(
     }
 
     @Synchronized
-    private fun owner(id: String): DesktopDownloadRepository? =
+    private fun owner(id: Long): DesktopDownloadRepository? =
         managers.values.firstOrNull { manager -> manager.tasks.value.any { it.id == id } }
 
     @Synchronized
-    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?) {
-        if (!closed) register(selectedDirectory()).enqueue(title, url, animeId, episode, dubbing, maxHeight)
+    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?, videoId: Int?, playerName: String) {
+        if (!closed) register(selectedDirectory()).enqueue(title, url, animeId, episode, dubbing, maxHeight, videoId, playerName)
         publish()
     }
 
@@ -69,10 +69,10 @@ internal class DownloadDirectories(
         return manager.heights(link)
     }
 
-    @Synchronized override fun resume(id: String) { if (!closed) owner(id)?.resume(id); publish() }
-    @Synchronized override fun pause(id: String) { if (!closed) owner(id)?.pause(id); publish() }
-    @Synchronized override fun delete(id: String) { if (!closed) owner(id)?.delete(id); publish() }
-    @Synchronized override fun open(id: String): String? = if (closed) null else owner(id)?.open(id)
+    @Synchronized override fun resume(id: Long) { if (!closed) owner(id)?.resume(id); publish() }
+    @Synchronized override fun pause(id: Long) { if (!closed) owner(id)?.pause(id); publish() }
+    @Synchronized override fun delete(id: Long) { if (!closed) owner(id)?.delete(id); publish() }
+    @Synchronized override fun open(id: Long): String? = if (closed) null else owner(id)?.open(id)
 
     @Synchronized
     override fun close() {

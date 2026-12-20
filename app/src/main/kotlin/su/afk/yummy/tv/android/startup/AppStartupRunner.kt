@@ -11,6 +11,7 @@ import su.afk.yummy.tv.android.seasonal.SeasonalAppIconSwitcher
 import su.afk.yummy.tv.core.analytics.api.initialize.AnalyticsInitializer
 import su.afk.yummy.tv.core.featuretoggle.FeatureToggleRefreshCoordinator
 import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
+import su.afk.yummy.tv.core.preferences.settings.WatchedEpisodeRuleSync
 
 /**
  * Шаги холодного старта процесса в том порядке, в котором они должны выполниться в

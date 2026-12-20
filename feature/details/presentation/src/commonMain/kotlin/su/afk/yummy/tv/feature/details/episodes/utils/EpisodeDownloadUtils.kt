@@ -14,7 +14,7 @@ import su.afk.yummy.tv.core.model.settings.VideoDownloadPreset
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 
-internal fun AnimeVideo.toDownloadStatusKey(): String =
+fun AnimeVideo.toDownloadStatusKey(): String =
     listOf(id.toString(), iframeUrl).joinToString("|")
 
 internal fun AnimeVideo.toDownloadDubbingName(): String = dubbing.ifBlank { player }
@@ -92,7 +92,7 @@ internal fun resolveDownloadStatuses(
 internal val VideoDownloadItem.uiStatusKey: String
     get() = listOf(videoId.toString(), iframeUrl).joinToString("|")
 
-internal val EpisodesState.EpisodeDownloadUiStatus.isActive: Boolean
+val EpisodesState.EpisodeDownloadUiStatus.isActive: Boolean
     get() = this != EpisodesState.EpisodeDownloadUiStatus.Failed
 
 internal fun List<AnimeVideo>.aggregateDubbingDownloadStatus(

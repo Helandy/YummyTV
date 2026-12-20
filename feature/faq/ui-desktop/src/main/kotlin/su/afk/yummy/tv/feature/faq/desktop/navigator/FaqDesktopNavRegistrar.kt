@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.faq.desktop.navigator
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.di.appViewModel
@@ -14,7 +16,8 @@ class FaqDesktopNavRegistrar : IDesktopFaqEntry {
         with(builder) {
             entry<FaqDestination> {
                 val presenter = appViewModel<FaqViewModel>()
-                FaqDesktopScreen(onEvent = presenter::setEvent)
+                val state by presenter.state.collectAsState()
+                FaqDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
         }
 }

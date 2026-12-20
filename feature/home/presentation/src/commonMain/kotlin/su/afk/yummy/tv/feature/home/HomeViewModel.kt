@@ -61,6 +61,10 @@ import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
 class HomeViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
+    private val openPosts: () -> Unit,
+    private val openBloggers: () -> Unit,
+    private val openSiteLink: () -> Unit,
+    private val searchSimilar: (String) -> Unit,
     private val navigateRecommendations: () -> Unit,
     private val navigateDetails: (Int) -> Unit,
     private val navigateCollection: (Int) -> Unit,
@@ -177,6 +181,11 @@ class HomeViewModel internal constructor(
     /** Разбирает действия пользователя на главной: переходы, обновление, скрытие рекомендаций. */
     override fun onEvent(event: HomeState.Event) {
         when (event) {
+            HomeState.Event.PostsSelected -> openPosts()
+            HomeState.Event.BloggersSelected -> openBloggers()
+            HomeState.Event.SiteLinkSelected -> openSiteLink()
+            is HomeState.Event.SimilarSearchSelected -> searchSimilar(event.value)
+
             is HomeState.Event.AnimeSelected -> {
                 analytics.eventAnimeSelected(event.seriesId, event.animeName)
                 navigateDetails(event.seriesId)

@@ -7,8 +7,8 @@ import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.posts.IDesktopPostsEntry
-import su.afk.yummy.tv.feature.posts.desktop.PostDetailsDesktopScreen
-import su.afk.yummy.tv.feature.posts.desktop.PostsListDesktopScreen
+import su.afk.yummy.tv.feature.posts.desktop.details.PostDetailsDesktopScreen
+import su.afk.yummy.tv.feature.posts.desktop.list.PostsDesktopScreen
 import su.afk.yummy.tv.feature.posts.details.PostDetailsViewModel
 import su.afk.yummy.tv.feature.posts.list.PostsListViewModel
 import su.afk.yummy.tv.feature.posts.navigator.PostDetailsDestination
@@ -20,11 +20,7 @@ class PostsDesktopNavRegistrar : IDesktopPostsEntry {
             entry<PostsDestination> {
                 val presenter = appViewModel<PostsListViewModel>()
                 val state by presenter.state.collectAsState()
-                PostsListDesktopScreen(
-                    state = state,
-                    onEvent = presenter::setEvent,
-                    onBack = nav::back,
-                )
+                PostsDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<PostDetailsDestination> { dest ->
                 val presenter = appViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(

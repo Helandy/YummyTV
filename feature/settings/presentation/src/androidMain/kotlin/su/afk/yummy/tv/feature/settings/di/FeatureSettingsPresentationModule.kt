@@ -68,6 +68,7 @@ val featureSettingsPresentationModule = module {
                 if (required) nav.replace(destination) else nav.navigate(destination)
             },
             navigateBack = { nav.back() },
+            navigateHistory = { nav.navigate(UpdateDestination(version = "", apkUrl = "", changelog = "")) },
             navigateHomeBlocks = { nav.navigate(SettingsHomeBlocksDestination) },
             navigateSections = { nav.navigate(SettingsDetailsSectionsDestination) },
             navigateTabOrder = { nav.navigate(SettingsLibraryTabOrderDestination) },

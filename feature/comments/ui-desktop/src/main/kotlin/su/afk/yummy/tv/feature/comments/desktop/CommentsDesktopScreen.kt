@@ -51,6 +51,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.community_report_spoiler
 import su.afk.yummy.tv.core.designsystem.desktop.community_report_title
 import su.afk.yummy.tv.core.designsystem.desktop.community_send
 import su.afk.yummy.tv.core.designsystem.desktop.community_sign_in
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.domain.comments.model.CommentReportReason
 import su.afk.yummy.tv.domain.comments.model.CommentSort
@@ -64,7 +65,6 @@ fun CommentsDesktopScreen(
     state: CommentsState.State,
     effect: Flow<CommentsState.Effect>,
     onEvent: (CommentsState.Event) -> Unit,
-    onClose: () -> Unit,
 ) {
     val pagingItems = state.comments.collectAsLazyPagingItems()
     val listState = rememberLazyListState()
@@ -132,7 +132,7 @@ fun CommentsDesktopScreen(
                 Text(stringResource(Res.string.community_refresh))
             }
             TextButton(
-                onClick = onClose,
+                onClick = { onEvent(CommentsState.Event.BackSelected) },
                 modifier = Modifier.testTag("discussion_close"),
             ) {
                 Text(stringResource(Res.string.community_close))
@@ -140,7 +140,16 @@ fun CommentsDesktopScreen(
         }
 
         if (isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (isError) Text(stringResource(Res.string.community_error), color = MaterialTheme.colorScheme.error)
+        if (isError) {
+            Text(stringResource(Res.string.community_error), color = MaterialTheme.colorScheme.error)
+            TextButton(
+                onClick = {
+                    if (state.error != null) onEvent(CommentsState.Event.RetrySelected)
+                    else pagingItems.retry()
+                },
+                modifier = Modifier.testTag("commentsRetry"),
+            ) { Text(stringResource(Res.string.desktop_retry)) }
+        }
         toastMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
 
         LazyColumn(

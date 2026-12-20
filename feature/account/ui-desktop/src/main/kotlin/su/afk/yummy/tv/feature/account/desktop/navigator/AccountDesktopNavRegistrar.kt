@@ -16,17 +16,17 @@ import su.afk.yummy.tv.feature.account.account.AccountViewModel
 import su.afk.yummy.tv.feature.account.account.mapper.forAdditionalSignIn
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserViewModel
-import su.afk.yummy.tv.feature.account.desktop.AccountDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.AccountNotificationsDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.FriendsDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.LocalAuthDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.MySubscriptionsDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.PasswordResetDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.ProfileEditDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.RegistrationDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.UserProfileDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.UserProfileResolverDesktopScreen
-import su.afk.yummy.tv.feature.account.desktop.UserSearchDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.account.AccountDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.friends.FriendsDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.localauth.LocalAuthDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.mysubscriptions.MySubscriptionsDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.notifications.AccountNotificationsDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.passwordreset.PasswordResetDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.profileedit.ProfileEditDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.registration.RegistrationDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.userprofile.UserProfileDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.userprofile.UserProfileResolverDesktopScreen
+import su.afk.yummy.tv.feature.account.desktop.usersearch.UserSearchDesktopScreen
 import su.afk.yummy.tv.feature.account.friends.FriendsViewModel
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthViewModel
 import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsState
@@ -49,7 +49,6 @@ import su.afk.yummy.tv.feature.account.registration.RegistrationViewModel
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileResolverViewModel
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileViewModel
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchViewModel
-import su.afk.yummy.tv.feature.glossary.navigator.GlossaryDestination
 
 class AccountDesktopNavRegistrar : IDesktopAccountEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
@@ -77,27 +76,23 @@ class AccountDesktopNavRegistrar : IDesktopAccountEntry {
                     state = if (adding) state.forAdditionalSignIn() else state,
                     effect = current.effect,
                     onEvent = current::setEvent,
-                    onSubscriptions = { nav.navigate(MySubscriptionsDestination) },
-                    onGlossary = { nav.navigate(GlossaryDestination) },
-                    onUserSearch = { nav.navigate(UserSearchDestination) },
-                    onLocalAuth = { nav.navigate(LocalAuthDestination) },
                 )
             }
             entry<AccountNotificationsDestination> {
                 val presenter = appViewModel<NotificationsViewModel>()
                 val state by presenter.state.collectAsState()
-                AccountNotificationsDesktopScreen(state = state, onEvent = presenter::setEvent)
+                AccountNotificationsDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<MySubscriptionsDestination> {
                 val presenter = appViewModel<MySubscriptionsViewModel>()
                 LaunchedEffect(presenter) { presenter.setEvent(MySubscriptionsState.Event.ScreenShown) }
                 val state by presenter.state.collectAsState()
-                MySubscriptionsDesktopScreen(state = state, onEvent = presenter::setEvent)
+                MySubscriptionsDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<UserSearchDestination> {
                 val presenter = appViewModel<UserSearchViewModel>()
                 val state by presenter.state.collectAsState()
-                UserSearchDesktopScreen(state = state, onEvent = presenter::setEvent)
+                UserSearchDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<UserProfileDestination> { dest ->
                 val presenter = appViewModel<UserProfileViewModel, UserProfileViewModel.Factory>(
@@ -105,11 +100,7 @@ class AccountDesktopNavRegistrar : IDesktopAccountEntry {
                     creationCallback = { it.create(dest.userId) },
                 )
                 val state by presenter.state.collectAsState()
-                UserProfileDesktopScreen(
-                    state = state,
-                    onEvent = presenter::setEvent,
-                    onOpenFriends = { id -> nav.navigate(FriendsDestination(id)) },
-                )
+                UserProfileDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<UserProfileByNicknameDestination> { dest ->
                 val presenter = appViewModelWithParams<UserProfileResolverViewModel>(
@@ -117,7 +108,7 @@ class AccountDesktopNavRegistrar : IDesktopAccountEntry {
                     parameters = { parametersOf(dest.nickname) },
                 )
                 val state by presenter.state.collectAsState()
-                UserProfileResolverDesktopScreen(state = state, onEvent = presenter::setEvent)
+                UserProfileResolverDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<FriendsDestination> { dest ->
                 val presenter = appViewModel<FriendsViewModel, FriendsViewModel.Factory>(
@@ -125,12 +116,12 @@ class AccountDesktopNavRegistrar : IDesktopAccountEntry {
                     creationCallback = { it.create(dest.userId) },
                 )
                 val state by presenter.state.collectAsState()
-                FriendsDesktopScreen(state = state, onEvent = presenter::setEvent)
+                FriendsDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<PasswordResetDestination> {
                 val presenter = appViewModel<PasswordResetViewModel>()
                 val state by presenter.state.collectAsState()
-                PasswordResetDesktopScreen(state = state, onEvent = presenter::setEvent)
+                PasswordResetDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<ProfileEditDestination> {
                 val presenter = appViewModel<ProfileEditViewModel>()

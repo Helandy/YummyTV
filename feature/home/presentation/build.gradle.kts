@@ -11,6 +11,8 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":feature:bloggers:api"))
+            implementation(project(":feature:posts:api"))
             api(libs.compose.resources)
             implementation(project(":core:common"))
             implementation(project(":core:preferences:api"))

@@ -1,11 +1,5 @@
 package su.afk.yummy.tv.feature.home.desktop
 
-import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.home.resources.home_section_my_new_episodes
-import su.afk.yummy.tv.feature.home.resources.Res as HomeRes
-import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
-import su.afk.yummy.tv.domain.home.model.HomeFeedItem
-import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.VerticalScrollbar
@@ -22,82 +16,69 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPosterCard
+import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopCardSize
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_continue_watching
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_remove_continue
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_hide_recommendation
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_undo
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_details
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_open_link_failed
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_find_similar
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_title
-import su.afk.yummy.tv.core.designsystem.desktop.community_reviews
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_recommendations_all
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_home
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_hide_recommendation
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_remove_continue
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_undo
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_new_selection
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_posts
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_blogger_videos
-import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_open_link_failed
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_recommendations_all
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_title
+import su.afk.yummy.tv.core.model.settings.HomeBlockKind
+import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
+import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.feature.home.HomeState
-
-internal data class HomeNotice(val serial: Long, val message: UiText, val undo: HomeState.Event? = null) {
-    fun canUndo(pendingRemovalIds: Set<Int>): Boolean = when (val action = undo) {
-        null -> false
-        is HomeState.Event.ContinueWatchingRemoveUndone -> action.animeId in pendingRemovalIds
-        else -> true
-    }
-}
-
-internal fun HomeState.Effect.toHomeNotice(serial: Long): HomeNotice? = when (this) {
-    is HomeState.Effect.ShowToast -> HomeNotice(serial, message)
-    is HomeState.Effect.ShowRecommendationUndo -> HomeNotice(serial, message, HomeState.Event.RecommendationRestoreRequested(animeId))
-    is HomeState.Effect.ShowContinueWatchingUndo -> HomeNotice(serial, message, HomeState.Event.ContinueWatchingRemoveUndone(animeId))
-    is HomeState.Effect.OpenUri -> null
-}
+import su.afk.yummy.tv.feature.home.desktop.mapper.toHomeNotice
+import su.afk.yummy.tv.feature.home.desktop.model.HomeNotice
+import su.afk.yummy.tv.feature.home.desktop.view.HomeQuickActions
+import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
+import su.afk.yummy.tv.feature.home.resources.Res as HomeRes
+import su.afk.yummy.tv.feature.home.resources.home_section_my_new_episodes
 
 @Composable
 fun HomeDesktopScreen(
     state: HomeState.State,
     effect: Flow<HomeState.Effect>,
     onEvent: (HomeState.Event) -> Unit,
-    cardSize: Int,
-    grid: LazyGridState,
-    onOpenAnime: (animeId: Int, title: String, posterUrl: String?, year: String, rating: Double?, description: String) -> Unit,
-    onSearchSimilar: (String) -> Unit,
-    onOpenSiteLink: () -> Unit,
-    onOpenReviews: () -> Unit,
-    onOpenPosts: () -> Unit,
-    onOpenBloggers: () -> Unit,
 ) {
+    val cardSize = LocalDesktopCardSize.current
+    LaunchedEffect(Unit) { onEvent(HomeState.Event.ScreenResumed) }
+    val grid = rememberLazyGridState()
     val detailsLabel = stringResource(Res.string.desktop_details)
     val findSimilarLabel = stringResource(Res.string.desktop_find_similar)
     val removeContinueLabel = stringResource(Res.string.desktop_home_remove_continue)
@@ -130,12 +111,6 @@ fun HomeDesktopScreen(
     fun openItem(item: HomeFeedItem) {
         val event = item.toHomeEventOrNull() ?: return
         onEvent(event)
-        if (event is HomeState.Event.AnimeSelected) {
-            onOpenAnime(
-                event.seriesId, item.title, item.poster?.big ?: item.poster?.medium ?: item.poster?.small,
-                item.year?.toString().orEmpty(), item.rating, item.description
-            )
-        }
     }
 
     val hasContent = !state.feed?.heroItems.isNullOrEmpty() || sections.isNotEmpty() || state.continueWatching.isNotEmpty()
@@ -157,7 +132,7 @@ fun HomeDesktopScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onOpenSiteLink, modifier = Modifier.testTag("openSiteLink")) {
+                    OutlinedButton(onClick = { onEvent(HomeState.Event.SiteLinkSelected) }, modifier = Modifier.testTag("openSiteLink")) {
                         Text(stringResource(Res.string.desktop_site_link_title))
                     }
                     OutlinedButton(
@@ -211,17 +186,7 @@ fun HomeDesktopScreen(
                 state.blocks.forEach { block ->
                     when (block) {
                         HomeBlockKind.QUICK_ACTIONS -> item(span = { GridItemSpan(maxLineSpan) }) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = onOpenReviews, modifier = Modifier.testTag("openReviewsFeed")) {
-                                    Text(stringResource(Res.string.community_reviews))
-                                }
-                                OutlinedButton(onClick = onOpenPosts, modifier = Modifier.testTag("openPosts")) {
-                                    Text(stringResource(Res.string.desktop_posts))
-                                }
-                                OutlinedButton(onClick = onOpenBloggers, modifier = Modifier.testTag("openBloggerVideos")) {
-                                    Text(stringResource(Res.string.desktop_blogger_videos))
-                                }
-                            }
+                            HomeQuickActions(onEvent)
                         }
 
                         HomeBlockKind.HERO -> {
@@ -298,7 +263,7 @@ fun HomeDesktopScreen(
                                                 add(ContextMenuItem(detailsLabel) {
                                                     openItem(item)
                                                 })
-                                                add(ContextMenuItem(findSimilarLabel) { onSearchSimilar(item.title) })
+                                                add(ContextMenuItem(findSimilarLabel) { onEvent(HomeState.Event.SimilarSearchSelected(item.title)) })
                                                 if (section.type == HomeFeedSectionType.RECOMMENDATIONS && item.id !in state.pendingRecommendationIds) {
                                                     add(ContextMenuItem(hideRecommendationLabel) { onEvent(HomeState.Event.RecommendationHideRequested(item.id)) })
                                                 }

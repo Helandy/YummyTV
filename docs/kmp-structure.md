@@ -147,8 +147,9 @@ flowchart TD
 
 В колонке Desktop указаны контракты регистрации. Реализации находятся в `ui-desktop` фич.
 У `playersetup` собственный экран есть только на Android. В `video-download` общий
-`DownloadQueueViewModel` управляет очередью, а `VideoDownloadGroup` объединяет серии тайтла.
-В `details` обе платформы используют фильтры серий и `EpisodeWatchedHandler`.
+`DownloadQueueHandler` управляет командами очереди, а `VideoDownloadGroup` объединяет серии тайтла.
+В `details` обе платформы используют фильтры серий, `EpisodeWatchedHandler` и `EpisodeDownloadHandler`.
+[Матрица Desktop и Mobile](desktop-ui-parity.md) описывает маршруты и проверенные действия.
 Наличие общего модуля не гарантирует совпадения всех действий конкретного экрана.
 
 ---
@@ -184,8 +185,8 @@ flowchart TD
       `INavigationManager`, `YaniRealtimeClient`, `PlayerStreamRepository` и на Desktop также `DesktopNavigationHolder`. Каждая платформа регистрирует
       `DetailsPlayback`,
       хранение вкладок и поддержку канала Android TV явно.
-    - `DownloadQueueViewModel` управляет действиями очереди. Android подключает её к
-      `VideoDownloadViewModel`, Desktop использует напрямую. `FindDownloadedEpisodeUseCase`
+    - `DownloadQueueHandler` обрабатывает команды в `VideoDownloadViewModel` на Android
+      и `DownloadQueueViewModel` на Desktop. `FindDownloadedEpisodeUseCase`
       сопоставляет тайтл, серию и озвучку. Старые загрузки Desktop без идентификатора тайтла
       доступны вручную.
 

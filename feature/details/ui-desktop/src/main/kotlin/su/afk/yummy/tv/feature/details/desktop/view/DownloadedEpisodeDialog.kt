@@ -10,18 +10,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.*
-import su.afk.yummy.tv.core.model.anime.AnimeVideo
-import su.afk.yummy.tv.feature.details.desktop.utils.isDirectStream
 import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 
 @Composable
 internal fun DownloadedEpisodeDialog(
-    action: DownloadedEpisodeAction<String>,
+    action: DownloadedEpisodeAction,
     onDismiss: () -> Unit,
     onPlay: () -> Unit,
     onDelete: () -> Unit,
     onDownloads: () -> Unit,
-    onDownload: (AnimeVideo) -> Unit,
+    onDownload: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -29,12 +27,8 @@ internal fun DownloadedEpisodeDialog(
         text = {
             Column {
                 Text(listOf(action.episode, action.downloadedDubbing, action.qualityLabel).filter { it.isNotBlank() }.joinToString(" · "))
-                action.videos.firstOrNull {
-                    it.dubbing == action.downloadedDubbing && it.isDirectStream() && it.iframeUrl.startsWith("http")
-                }?.let { video ->
-                    TextButton(onClick = { onDownload(video) }, modifier = Modifier.testTag("downloadAgain")) {
-                        Text(stringResource(Res.string.ep_again))
-                    }
+                TextButton(onClick = onDownload, modifier = Modifier.testTag("downloadAgain")) {
+                    Text(stringResource(Res.string.ep_again))
                 }
                 TextButton(onClick = onDownloads, modifier = Modifier.testTag("openDownloads")) {
                     Text(stringResource(Res.string.desktop_downloads))

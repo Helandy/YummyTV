@@ -13,7 +13,7 @@
     <string name="details_download_resolve_error">Не удалось подготовить серию к скачиванию</string>
     <string name="details_download_dubbing_unavailable">Извините, указанная озвучка недоступна. Попробуйте выбрать другую озвучку.</string>
     <string name="details_download_enqueue_error">Не удалось поставить скачивание в очередь</string>
-    <string name="details_download_replace_delete_error">Новая загрузка добавлена, но предыдущую не удалось удалить</string>
+    <string name="details_download_replace_delete_error">Не удалось удалить загрузку</string>
     <string name="details_episode_watched_sync_failed">Не удалось синхронизировать отметку о просмотре с сервером</string>
     <string name="details_episode_watch_later_added">Серия добавлена в отложенный просмотр</string>
     <string name="details_episode_watch_later_badge">Отложено</string>

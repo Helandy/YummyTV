@@ -49,20 +49,12 @@ import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeEpisodeFlagsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadStatusesUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterEpisodesUseCase
-import su.afk.yummy.tv.feature.details.details.handler.playback
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_download_enqueue_error
-import su.afk.yummy.tv.feature.details.resources.details_download_replace_delete_error
-import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
-import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
-import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
-import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.animeDetails
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayerNavigationHandler
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
+import su.afk.yummy.tv.feature.details.details.handler.playback
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState.Effect
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState.Event
@@ -71,6 +63,13 @@ import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeDownloadHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeDownloadPrepareResult
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchLaterHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchedHandler
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_download_enqueue_error
+import su.afk.yummy.tv.feature.details.resources.details_download_replace_delete_error
+import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
+import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
 import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
 class EpisodesViewModelTest : BaseUnitTest() {
@@ -92,7 +91,6 @@ class EpisodesViewModelTest : BaseUnitTest() {
     private val downloadHandler: EpisodeDownloadHandler = mockk(relaxed = true)
     private val watchedHandler: EpisodeWatchedHandler = mockk()
     private val watchLaterHandler: EpisodeWatchLaterHandler = mockk()
-    private val observeVideoDownloadStatuses: ObserveVideoDownloadStatusesUseCase = mockk()
     private val observeWatchLaterEpisodes: ObserveWatchLaterEpisodesUseCase = mockk()
     private val stringProvider: StringProvider = mockk()
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
@@ -115,7 +113,6 @@ class EpisodesViewModelTest : BaseUnitTest() {
         every { stringProvider.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { accountRepository.observeSession() } returns session
         every { observeWatchLaterEpisodes(any()) } returns watchLater
-        every { observeVideoDownloadStatuses(any()) } returns flowOf(emptyMap())
         every { watchProgressRepository.observeWatchProgress(any()) } returns flowOf(emptyList())
         every { videoDownloadNavigator.getVideoDownloadDest() } returns navKey
         every {
@@ -137,6 +134,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
         retryStorage = retryStorage,
         navigateBack = { nav.back() },
         appLifecycleSettingsStore = appLifecycleSettingsStore,
+        openDubbings = { _, _ -> },
         navigateDownloads = { nav.navigate(videoDownloadNavigator.getVideoDownloadDest()) },
         getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
         observeAnimeVideos = ObserveAnimeVideosUseCase(videosRepository),
@@ -152,7 +150,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
         downloadHandler = downloadHandler,
         watchedHandler = watchedHandler,
         watchLaterHandler = watchLaterHandler,
-        observeVideoDownloadStatuses = observeVideoDownloadStatuses,
+        observeVideoDownloadStatuses = { _, _ -> flowOf(emptyMap()) },
         observeWatchLaterEpisodes = observeWatchLaterEpisodes,
         watchLaterMessage = { removed ->
             stringProvider.getString(if (removed) Res.string.details_episode_watch_later_removed else Res.string.details_episode_watch_later_added)

@@ -376,11 +376,7 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.DismissErrorSelected(5))
 
         coVerify(exactly = 1) {
-            downloadRepository.updateStatus(
-                id = 5,
-                status = VideoDownloadStatus.Failed,
-                errorMessage = null,
-            )
+            downloadRepository.clearError(5)
         }
         coVerify(exactly = 0) { downloadRepository.cancelOrDelete(any()) }
     }

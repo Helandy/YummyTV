@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.update.desktop
 
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
-
-import su.afk.yummy.tv.core.designsystem.desktop.*
-import su.afk.yummy.tv.feature.settings.model.ReleaseCheck
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,14 +15,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_changelog
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_count
@@ -38,30 +36,36 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_required
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_title
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_version
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_updates_title
+import su.afk.yummy.tv.feature.settings.ReleaseHistoryEffect
+import su.afk.yummy.tv.feature.settings.ReleaseHistoryEvent
+import su.afk.yummy.tv.feature.settings.ReleaseHistoryState
+import su.afk.yummy.tv.feature.settings.model.ReleaseCheck
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
-import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
-
-private const val OFFICIAL_RELEASES_URL = "https://github.com/Helandy/YummyTV/releases"
 
 @Composable
 fun UpdateDesktopScreen(
-    check: ReleaseCheck,
-    onCheck: () -> Unit,
-    destination: UpdateDestination,
-    status: ReleaseNotesStatus,
-    onLoad: () -> Unit,
-    onBack: () -> Unit,
+    state: ReleaseHistoryState,
+    effect: Flow<ReleaseHistoryEffect>,
+    onEvent: (ReleaseHistoryEvent) -> Unit,
 ) {
+    val (destination, status, check) = state
+    val uriHandler = LocalUriHandler.current
+    LaunchedEffect(effect, uriHandler) {
+        effect.collect { action ->
+            when (action) {
+                is ReleaseHistoryEffect.OpenUri -> uriHandler.openUri(action.url)
+            }
+        }
+    }
     val loaded = status as? ReleaseNotesStatus.Loaded
     val notes = loaded?.items.orEmpty()
     val loading = status == ReleaseNotesStatus.Loading || loaded?.loadingMore == true
     val failed = status == ReleaseNotesStatus.Error || loaded?.loadMoreFailed == true
     val more = loaded?.nextPage != null
-    val uriHandler = LocalUriHandler.current
     BaseDesktopScreen(
         topBar = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = onBack, modifier = Modifier.testTag("updateBack")) {
+                TextButton(onClick = { onEvent(ReleaseHistoryEvent.Back) }, modifier = Modifier.testTag("updateBack")) {
                     Text(stringResource(Res.string.desktop_back))
                 }
                 Text(
@@ -75,7 +79,7 @@ fun UpdateDesktopScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Button(onClick = onCheck, enabled = check != ReleaseCheck.Loading, modifier = Modifier.testTag("checkVersion")) {
+            Button(onClick = { onEvent(ReleaseHistoryEvent.Check) }, enabled = check != ReleaseCheck.Loading, modifier = Modifier.testTag("checkVersion")) {
                 Text(stringResource(DRes.string.update_check))
             }
             when (check) {
@@ -83,7 +87,7 @@ fun UpdateDesktopScreen(
                 ReleaseCheck.Idle -> Unit
                 ReleaseCheck.Failed -> Text(stringResource(DRes.string.update_failed))
                 ReleaseCheck.Current -> Text(stringResource(DRes.string.update_current))
-                is ReleaseCheck.Available -> Button(onClick = { uriHandler.openUri(check.url) }, modifier = Modifier.testTag("getUpdate")) {
+                is ReleaseCheck.Available -> Button(onClick = { onEvent(ReleaseHistoryEvent.OpenLatest) }, modifier = Modifier.testTag("getUpdate")) {
                     Text(stringResource(if (check.installer) DRes.string.update_get else DRes.string.update_page) + " · " + check.version)
                 }
             }
@@ -102,15 +106,15 @@ fun UpdateDesktopScreen(
             }
             when {
                 loading -> LinearProgressIndicator()
-                failed -> Button(onClick = onLoad, modifier = Modifier.testTag("retryHistory")) {
+                failed -> Button(onClick = { onEvent(ReleaseHistoryEvent.Load) }, modifier = Modifier.testTag("retryHistory")) {
                     Text(stringResource(Res.string.desktop_retry))
                 }
-                more -> Button(onClick = onLoad, modifier = Modifier.testTag("moreHistory")) {
+                more -> Button(onClick = { onEvent(ReleaseHistoryEvent.Load) }, modifier = Modifier.testTag("moreHistory")) {
                     Text(stringResource(Res.string.action_more))
                 }
                 notes.isEmpty() -> Text(stringResource(Res.string.desktop_update_no_notes))
             }
-            Button(onClick = { uriHandler.openUri(OFFICIAL_RELEASES_URL) }, modifier = Modifier.testTag("openOfficialReleases")) {
+            Button(onClick = { onEvent(ReleaseHistoryEvent.OpenReleases) }, modifier = Modifier.testTag("openOfficialReleases")) {
                 Text(stringResource(Res.string.desktop_update_open_releases))
             }
         }

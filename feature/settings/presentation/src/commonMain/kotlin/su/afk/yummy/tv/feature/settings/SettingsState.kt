@@ -384,6 +384,7 @@ class SettingsState {
 
         /** Пользователь переключил сохранение последнего поиска. */
         data object SaveLastSearchToggled : Event
+        data object ReleaseHistorySelected : Event
         data object CheckUpdate : Event
         data object BetaUpdatesToggled : Event
 

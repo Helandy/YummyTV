@@ -36,7 +36,6 @@ import su.afk.yummy.tv.feature.account.account.AccountState.AccountTab
 import su.afk.yummy.tv.feature.account.account.AccountState.Effect
 import su.afk.yummy.tv.feature.account.account.AccountState.Event
 import su.afk.yummy.tv.feature.account.account.handler.AccountCachedHub
-import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.account.handler.AccountHubHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLocalAuthHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLoginResult
@@ -46,7 +45,9 @@ import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthAnalytics
+import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.faq.IFaqNavigator
+import su.afk.yummy.tv.feature.glossary.navigator.GlossaryDestination
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
 import su.afk.yummy.tv.feature.settings.ISettingsNavigator
 import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
@@ -101,6 +102,10 @@ class AccountViewModelTest : BaseUnitTest() {
         openProfileEdit = { nav.navigate(accountNavigator.getProfileEditDest()) },
         openPasswordReset = { nav.navigate(accountNavigator.getPasswordResetDest()) },
         openRegistration = { nav.navigate(accountNavigator.getRegistrationDest()) },
+        openGlossary = { nav.navigate(GlossaryDestination) },
+        openSubscriptions = { nav.navigate(accountNavigator.getMySubscriptionsDest()) },
+        openSearch = { nav.navigate(accountNavigator.getUserSearchDest()) },
+        openLocalAuth = { nav.navigate(accountNavigator.getLocalAuthDest()) },
         openFaq = { nav.navigate(faqNavigator.getFaqDest()) },
         openSitepagesPages = { nav.navigate(sitePagesNavigator.pages()) },
         openSettings = { nav.navigate(settingsNavigator.getSettingsDest()) },

@@ -6,8 +6,8 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 
 /** Данные для диалога/меню действий над уже скачанной серией. */
 @Immutable
-data class DownloadedEpisodeAction<Id : Any>(
-    val downloadId: Id,
+data class DownloadedEpisodeAction(
+    val downloadId: Long,
     val episode: String,
     val downloadedDubbing: String,
     val playerName: String,

@@ -17,7 +17,7 @@ class WatchLaterDesktopNavRegistrar : IDesktopWatchLaterEntry {
             entry<WatchLaterDestination> {
                 val presenter = appViewModel<WatchLaterViewModel>()
                 val state by presenter.state.collectAsState()
-                WatchLaterDesktopScreen(state = state, onEvent = presenter::setEvent)
+                WatchLaterDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
         }
 }

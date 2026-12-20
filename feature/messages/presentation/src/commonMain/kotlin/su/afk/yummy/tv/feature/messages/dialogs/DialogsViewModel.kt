@@ -15,9 +15,9 @@ import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.utils.paging.PagedSource
 import su.afk.yummy.tv.core.utils.paging.pagingSource
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
-import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
 import su.afk.yummy.tv.domain.messages.model.DialogSummary
 import su.afk.yummy.tv.domain.messages.model.GLOBAL_CHAT_USER_ID
+import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
 import su.afk.yummy.tv.domain.messages.usecase.GetDialogsUseCase
 import su.afk.yummy.tv.domain.messages.usecase.ObserveDialogsRealtimeUseCase
 import su.afk.yummy.tv.feature.messages.utils.GLOBAL_CHAT_SUMMARY
@@ -28,7 +28,7 @@ class DialogsViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val back: () -> Unit,
-    private val openChat: (Int) -> Unit,
+    private val openChat: (Int, String, String?) -> Unit,
     private val login: () -> Unit,
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val getDialogs: GetDialogsUseCase,
@@ -80,7 +80,7 @@ class DialogsViewModel(
             }
 
             is DialogsState.Event.DialogSelected -> if (event.userId >= 0) {
-                openChat(event.userId)
+                openChat(event.userId, event.nickname, event.avatarUrl)
             }
         }
     }

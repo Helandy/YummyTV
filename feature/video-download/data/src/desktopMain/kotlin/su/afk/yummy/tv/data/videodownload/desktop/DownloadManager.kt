@@ -8,6 +8,12 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentLength
 import io.ktor.utils.io.readAvailable
+import java.io.File
+import java.io.FileOutputStream
+import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,17 +28,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.network.platformClient
+import su.afk.yummy.tv.data.videodownload.desktop.storage.mapper.DownloadIndexMapper
 import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
 import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
-import java.io.File
-import java.io.FileOutputStream
-import java.net.URI
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
-import java.util.UUID
 
 class DownloadManager(
     private val directory: File = File(System.getProperty("user.home"), "Downloads/YummyTV"),
@@ -41,8 +41,9 @@ class DownloadManager(
     private val client = platformClient()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val slots = Semaphore(2)
-    private val links = mutableMapOf<String, String>()
-    private val jobs = mutableMapOf<String, Job>()
+    private val links = mutableMapOf<Long, String>()
+    private val jobs = mutableMapOf<Long, Job>()
+    private val mapper = DownloadIndexMapper()
     private val index = File(directory, "queue.json")
     private val current = MutableStateFlow(restore())
     override val tasks = current.asStateFlow()
@@ -52,21 +53,36 @@ class DownloadManager(
         current.value.filter { it.status == DownloadStatus.Queued }.forEach { resume(it.id) }
     }
 
-    private fun partial(id: String) = File(directory, "$id.part")
-    private fun target(id: String) = File(directory, "$id.mp4")
+    private fun partial(id: Long) = File(directory, "${mapper.fileName(id)}.part")
+    private fun target(id: Long) = File(directory, "${mapper.fileName(id)}.mp4")
 
     // Восстанавливаем очередь только с безопасными идентификаторами внутренних файлов.
     private fun restore(): List<DownloadTask> {
         if (!index.isFile) return emptyList()
-        val rows = runCatching { Json.decodeFromString<List<DownloadTask>>(index.readText()) }.getOrNull() ?: return emptyList()
-        return rows.filter { runCatching { UUID.fromString(it.id).toString() == it.id }.getOrDefault(false) }
-            .distinctBy { it.id }.map { task ->
-                val source = task.source?.takeIf { valid(it) }
-                if (source != null) links[task.id] = source
-                val output = target(task.id)
-                val status = task.restoredStatus(output.isFile, source != null)
-                task.copy(status = status, bytes = if (output.isFile) output.length() else partial(task.id).length())
-            }
+        val text = index.readText()
+        val rows = try {
+            mapper.decode(text)
+        } catch (_: IllegalArgumentException) {
+            // Preserve a malformed index before a new download can replace it.
+            val backup = Files.createTempFile(directory.toPath(), "queue-invalid-", ".json")
+            Files.writeString(backup, text)
+            return emptyList()
+        }
+        return rows.map { task ->
+            val source = task.source?.takeIf { valid(it) }
+            if (source != null) links[task.id] = source
+            val output = target(task.id)
+            val status = task.restoredStatus(output.isFile, source != null)
+            task.copy(status = status, bytes = if (output.isFile) output.length() else partial(task.id).length())
+        }
+    }
+
+    private fun nextId(): Long {
+        var id: Long
+        do {
+            id = Random.nextLong(1, Long.MAX_VALUE)
+        } while (current.value.any { it.id == id } || target(id).exists() || partial(id).exists())
+        return id
     }
 
     private fun valid(link: String): Boolean = runCatching {
@@ -87,7 +103,7 @@ class DownloadManager(
         runCatching {
             directory.mkdirs()
             val temp = Files.createTempFile(directory.toPath(), "queue", ".tmp")
-            Files.writeString(temp, Json.encodeToString(current.value))
+            Files.writeString(temp, mapper.encode(current.value))
             Files.move(temp, index.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
@@ -100,11 +116,11 @@ class DownloadManager(
     }
 
     @Synchronized
-    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?) {
+    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?, videoId: Int?, playerName: String) {
         if (closed) return
         val link = url.trim()
         if (!valid(link)) {
-            update(DownloadTask(UUID.randomUUID().toString(), title, false, DownloadStatus.NeedsLink))
+            update(DownloadTask(nextId(), title, false, DownloadStatus.NeedsLink))
             return
         }
         val uri = URI(link)
@@ -113,18 +129,18 @@ class DownloadManager(
             it.status != DownloadStatus.Done && (links[it.id] == link || it.status == DownloadStatus.NeedsLink && it.title == title && it.hls == hls)
         }
         if (previous != null && jobs.containsKey(previous.id)) return
-        val id = previous?.id ?: UUID.randomUUID().toString()
+        val id = previous?.id ?: nextId()
         links[id] = link
         // Не записываем query и фрагменты с временными подписями.
         val source = link.takeIf { uri.rawQuery == null && uri.rawFragment == null }
         val row = previous ?: DownloadTask(id, title, hls)
-        val identified = if (animeId > 0) row.copy(animeId = animeId, episode = episode, dubbing = dubbing) else row
+        val identified = if (animeId > 0) row.copy(animeId = animeId, episode = episode, dubbing = dubbing, videoId = videoId, playerName = playerName) else row
         update(identified.copy(maxHeight = maxHeight, source = source, status = DownloadStatus.Queued))
         resume(id)
     }
 
     @Synchronized
-    override fun resume(id: String) {
+    override fun resume(id: Long) {
         if (closed || jobs.containsKey(id)) return
         val task = current.value.firstOrNull { it.id == id && it.status != DownloadStatus.Done } ?: return
         val link = links[id] ?: return update(task.copy(status = DownloadStatus.NeedsLink))
@@ -178,7 +194,7 @@ class DownloadManager(
     }
 
     @Synchronized
-    private fun mark(id: String, status: DownloadStatus) {
+    private fun mark(id: Long, status: DownloadStatus) {
         val row = current.value.firstOrNull { it.id == id && it.status != DownloadStatus.Done } ?: return
         update(row.copy(status = status, bytes = partial(id).length()))
     }
@@ -257,12 +273,12 @@ class DownloadManager(
     }
 
     @Synchronized
-    override fun pause(id: String) {
+    override fun pause(id: Long) {
         jobs[id]?.cancel()
     }
 
     @Synchronized
-    override fun delete(id: String) {
+    override fun delete(id: Long) {
         if (closed || jobs.containsKey(id) || current.value.none { it.id == id }) return
         if (listOf(target(id), partial(id)).any { it.exists() && !it.delete() }) return
         links.remove(id)
@@ -270,7 +286,7 @@ class DownloadManager(
         save()
     }
 
-    override fun open(id: String): String? {
+    override fun open(id: Long): String? {
         val task = tasks.value.firstOrNull { it.id == id && it.status == DownloadStatus.Done } ?: return null
         val file = target(id)
         if (file.isFile) return file.toURI().toASCIIString()

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.desktop.view
 
-import su.afk.yummy.tv.core.model.settings.VideoDownloadPreset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,64 +9,78 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.*
-import su.afk.yummy.tv.core.model.anime.AnimeVideo
+import su.afk.yummy.tv.feature.details.episodes.EpisodesState
+import su.afk.yummy.tv.feature.details.episodes.EpisodesState.Event
+import su.afk.yummy.tv.feature.details.episodes.utils.isActive
+import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
+import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
+import su.afk.yummy.tv.feature.details.resources.details_mobile_download_preset_remember
 
 @Composable
-internal fun EpisodeDownloadDialog(
-    heights: suspend (String) -> List<Int>,
-    selected: AnimeVideo,
-    preset: VideoDownloadPreset?,
-    onClear: () -> Unit,
-    choices: List<AnimeVideo>,
-    onDismiss: () -> Unit,
-    onDownload: (AnimeVideo, Int?) -> Unit,
-) {
-    var video by remember(selected, preset) {
-        mutableStateOf(choices.firstOrNull { it.dubbing == preset?.dubbing && it.player == preset.player } ?: selected)
+internal fun EpisodeDownloadDialog(state: EpisodesState.State, onEvent: (Event) -> Unit) {
+    val dubbing = state.pendingDownloadDubbingSelection
+    val source = state.pendingDownloadBalancerSelection
+    val quality = state.pendingDownloadQualitySelection
+    if (state.resolvingDownloadKeys.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(DetailsRes.string.details_download_resolving_quality)) },
+            text = { LinearProgressIndicator() },
+            confirmButton = {},
+        )
+        return
     }
-    var height by remember(video) { mutableStateOf<Int?>(null) }
+    val close = when {
+        quality != null -> Event.DownloadQualityPickerDismissed
+        source != null -> Event.DownloadBalancerPickerDismissed
+        dubbing != null -> Event.DownloadDubbingPickerDismissed
+        else -> return
+    }
+    val episode = quality?.episode ?: source?.episode ?: dubbing?.episode
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.desktop_episode) + " " + video.episode) },
+        onDismissRequest = { onEvent(close) },
+        title = { Text("${stringResource(Res.string.desktop_episode)} $episode") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (preset != null) TextButton(onClick = onClear, modifier = Modifier.testTag("clearDownloadPreset")) {
-                    Text(stringResource(Res.string.preset_clear))
+                dubbing?.options?.forEachIndexed { index, option ->
+                    TextButton(
+                        enabled = !option.resolving && option.status?.status?.isActive != true,
+                        onClick = { onEvent(Event.DownloadDubbingSelected(option.videos)) },
+                        modifier = Modifier.testTag("downloadDubbing_$index"),
+                    ) { Text(option.title) }
                 }
-                choices.forEach { option ->
-                    FilterChip(
-                        selected = video == option,
-                        onClick = { video = option },
-                        label = { Text("${option.dubbing} · ${option.player}") },
-                        modifier = Modifier.testTag("downloadVariant_${option.id}"),
-                    )
+                source?.let {
+                    var save by remember(source) { mutableStateOf(true) }
+                    Row {
+                        Checkbox(save, { save = it }, Modifier.testTag("downloadRemember"))
+                        Text(stringResource(DetailsRes.string.details_mobile_download_preset_remember))
+                    }
+                    source.options.forEach { option ->
+                        TextButton(
+                            enabled = !option.resolving && option.status?.status?.isActive != true,
+                            onClick = { onEvent(Event.DownloadBalancerSelected(option.video, save)) },
+                            modifier = Modifier.testTag("downloadVariant_${option.video.id}"),
+                        ) { Text(option.title) }
+                    }
                 }
-                if (video.iframeUrl.substringBefore('?').endsWith(".m3u8", true)) {
-                    Text(stringResource(Res.string.batch_quality))
-                    val available by produceState<List<Int>?>(null, video.iframeUrl) {
-                        value = null
-                        value = runCatching { heights(video.iframeUrl) }.getOrDefault(emptyList())
-                    }
-                    if (available == null) LinearProgressIndicator()
-                    else if (available.isNullOrEmpty()) Text(stringResource(Res.string.probe_failed))
-                    (listOf<Int?>(null) + available.orEmpty()).forEach { cap ->
-                        FilterChip(
-                            selected = height == cap,
-                            onClick = { height = cap },
-                            label = { Text(cap?.let { "${it}p" } ?: stringResource(Res.string.batch_best)) },
-                            modifier = Modifier.testTag("downloadHeight_$cap"),
-                        )
-                    }
+                quality?.presetLabel?.let { label ->
+                    Text(label)
+                    TextButton(
+                        onClick = { onEvent(Event.DownloadPresetResetSelected) },
+                        modifier = Modifier.testTag("clearDownloadPreset"),
+                    ) { Text(stringResource(Res.string.preset_clear)) }
+                }
+                quality?.options?.forEachIndexed { index, option ->
+                    Button(
+                        onClick = { onEvent(Event.DownloadQualitySelected(option)) },
+                        modifier = Modifier.testTag("downloadQuality_$index"),
+                    ) { Text(if (option.label == "Auto") stringResource(Res.string.batch_best) else option.label) }
                 }
             }
         },
-        confirmButton = {
-            Button(onClick = { onDownload(video, height) }, modifier = Modifier.testTag("downloadConfirm")) {
-                Text(stringResource(Res.string.desktop_download))
-            }
-        },
+        confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("downloadDismiss")) {
+            TextButton(onClick = { onEvent(close) }, modifier = Modifier.testTag("downloadDismiss")) {
                 Text(stringResource(Res.string.downloads_cancel))
             }
         },

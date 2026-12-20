@@ -50,10 +50,10 @@ import su.afk.yummy.tv.feature.details.episodes.dubbings.sameEpisodeDubbing
 import su.afk.yummy.tv.feature.details.episodes.dubbings.selectEpisodeDubbingLaunchVideo
 import su.afk.yummy.tv.feature.details.mapper.episodeDubbingItems
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
+import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotGallery
 import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.details.utils.animeSiteUrl
 import su.afk.yummy.tv.feature.details.utils.fullscreenUrl
-import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotGallery
 import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
 import su.afk.yummy.tv.feature.details.utils.withStars
 
@@ -252,8 +252,6 @@ class DetailsViewModel internal constructor(
 
     override fun onEvent(event: DetailsState.Event) {
         when (event) {
-            is DetailsState.Event.EpisodeFilterSelected -> setState { copy(episodeFilter = event.filter) }
-            is DetailsState.Event.DownloadedEpisodeSelected -> setState { copy(downloadedEpisode = event.action) }
             DetailsState.Event.RefreshSelected -> refresh()
             DetailsState.Event.BackSelected -> navigateBack()
             DetailsState.Event.ShareSelected -> shareAnime()

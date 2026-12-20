@@ -49,6 +49,7 @@ import su.afk.yummy.tv.feature.library.LibraryState.Event
 import su.afk.yummy.tv.feature.library.handler.RemoteLibrarySyncHandler
 import su.afk.yummy.tv.feature.library.model.LibraryRemoveTarget
 import su.afk.yummy.tv.feature.library.model.LibraryTab
+import su.afk.yummy.tv.feature.library.navigator.LibraryListTransferDestination
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.player.getPlayerDest
 
@@ -112,6 +113,7 @@ class LibraryViewModelTest : BaseUnitTest() {
         observeContinueWatching = observeContinueWatching,
         removeCachedContinueWatching = removeCachedContinueWatching,
         openAccount = { nav.switchRoot(RootTab.ACCOUNT) },
+        openTransfer = { nav.navigate(LibraryListTransferDestination) },
         openCatalog = { nav.switchRoot(RootTab.CATALOG) },
         navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
         openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },

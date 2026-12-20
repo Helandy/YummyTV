@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res
@@ -28,7 +29,11 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later_empty
 import su.afk.yummy.tv.feature.watchlater.WatchLaterState
 
 @Composable
-fun WatchLaterDesktopScreen(state: WatchLaterState.State, onEvent: (WatchLaterState.Event) -> Unit) {
+fun WatchLaterDesktopScreen(
+    state: WatchLaterState.State,
+    effect: Flow<WatchLaterState.Effect>,
+    onEvent: (WatchLaterState.Event) -> Unit,
+) {
     BaseDesktopScreen(topBar = { Text(stringResource(Res.string.desktop_watch_later), style = MaterialTheme.typography.headlineMedium) }) {
         if (state.items.isEmpty()) {
             Text(stringResource(Res.string.desktop_watch_later_empty), modifier = Modifier.testTag("watchLaterEmpty"))

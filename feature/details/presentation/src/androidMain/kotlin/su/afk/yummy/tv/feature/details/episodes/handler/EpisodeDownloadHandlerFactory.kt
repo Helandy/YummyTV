@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes.handler
 
-
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
@@ -16,6 +15,7 @@ import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_download_dubbing_unavailable
 import su.afk.yummy.tv.feature.details.resources.details_download_resolve_error
 import su.afk.yummy.tv.feature.details.resources.details_quality_auto
+
 internal fun createEpisodeDownloadHandler(
     resolvePlayerStream: ResolvePlayerStreamUseCase,
     prepareDownloadQualities: PrepareVideoDownloadQualityOptionsUseCase,

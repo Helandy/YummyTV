@@ -18,14 +18,16 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeRange
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
-import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
+import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 
 class EpisodesState {
     @Immutable
     data class State(
         /** Тайтл экрана: нужен для общего ключа превью серии. */
         val animeId: Int = 0,
+        val title: String = "",
+        val scrollTarget: String? = null,
         val videosState: VideosUiState = VideosUiState.Loading,
         val watchProgress: DetailsWatchProgressIndex = DetailsWatchProgressIndex.Empty,
         val pendingBalancerSelection: BalancerPickerState? = null,
@@ -35,7 +37,7 @@ class EpisodesState {
         val pendingDownloadDubbingSelection: EpisodeDownloadDubbingSelection? = null,
         val pendingDownloadBalancerSelection: EpisodeDownloadBalancerSelection? = null,
         val pendingDownloadQualitySelection: EpisodeDownloadQualitySelection? = null,
-        val pendingDownloadedEpisodeAction: DownloadedEpisodeAction<Long>? = null,
+        val pendingDownloadedEpisodeAction: DownloadedEpisodeAction? = null,
         /** Открытое меню действий над серией (долгое нажатие по карточке). */
         val pendingEpisodeAction: EpisodeAction? = null,
         /** Отложенные серии этого тайтла — нормализованные номера (episodeGroupKey). */
@@ -164,6 +166,12 @@ class EpisodesState {
 
     /** Пользовательские действия на экране эпизодов. */
     sealed interface Event : UiEvent {
+        data class PlaySelected(val video: AnimeVideo) : Event
+        data class ToggleWatched(val videos: List<AnimeVideo>) : Event
+        data class ToggleLater(val videos: List<AnimeVideo>) : Event
+        data class ToggleWatchedThrough(val videos: List<AnimeVideo>) : Event
+        data class DubbingsSelected(val episode: String) : Event
+
         /** Показан системный запрос разрешения на уведомления: запоминаем это. */
         data object NotificationPermissionRequested : Event
 
@@ -208,6 +216,9 @@ class EpisodesState {
 
         /** Пользователь выбрал перекачивание серии с другой озвучкой. */
         data object RedownloadDubbingSelected : Event
+
+        /** Скачать ещё одну копию, сохранив готовый файл. */
+        data object DownloadAnotherCopySelected : Event
 
         /** Пользователь удалил скачанную серию из панели действий. */
         data object DeleteDownloadedEpisodeSelected : Event

@@ -28,7 +28,6 @@ import su.afk.yummy.tv.android.startup.AppStartupMaintenanceRunner
 import su.afk.yummy.tv.android.startup.AppStartupRunner
 import su.afk.yummy.tv.android.startup.BackgroundWorkStarter
 import su.afk.yummy.tv.android.startup.RemoteConfigInitializer
-import su.afk.yummy.tv.android.startup.WatchedEpisodeRuleSync
 import su.afk.yummy.tv.android.startup.metrics.StartupAnalytics
 import su.afk.yummy.tv.android.startup.metrics.StartupMetricsTracker
 import su.afk.yummy.tv.android.widget.ContinueWatchingWidgetUpdater
@@ -37,6 +36,7 @@ import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.common.widget.HomeScreenWidgetRefresher
 import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
 import su.afk.yummy.tv.core.model.settings.ImageFormatSupport
+import su.afk.yummy.tv.core.preferences.settings.WatchedEpisodeRuleSync
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
 import su.afk.yummy.tv.di.feature.main.data.featureMainDataModule

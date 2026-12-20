@@ -7,9 +7,9 @@ import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.bloggers.IDesktopBloggerVideosEntry
-import su.afk.yummy.tv.feature.bloggers.desktop.BloggerDetailsDesktopScreen
-import su.afk.yummy.tv.feature.bloggers.desktop.BloggerVideoDetailsDesktopScreen
-import su.afk.yummy.tv.feature.bloggers.desktop.BloggerVideosListDesktopScreen
+import su.afk.yummy.tv.feature.bloggers.desktop.details.BloggerDetailsDesktopScreen
+import su.afk.yummy.tv.feature.bloggers.desktop.list.BloggerVideosListDesktopScreen
+import su.afk.yummy.tv.feature.bloggers.desktop.video.BloggerVideoDetailsDesktopScreen
 import su.afk.yummy.tv.feature.bloggers.details.BloggerDetailsViewModel
 import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListViewModel
 import su.afk.yummy.tv.feature.bloggers.navigator.BloggerDetailsDestination
@@ -26,7 +26,7 @@ class BloggerVideosDesktopNavRegistrar : IDesktopBloggerVideosEntry {
                     creationCallback = { it.create(dest.animeId) },
                 )
                 val state by presenter.state.collectAsState()
-                BloggerVideosListDesktopScreen(state = state, onEvent = presenter::setEvent)
+                BloggerVideosListDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
             entry<BloggerDetailsDestination> { dest ->
                 val presenter = appViewModel<BloggerDetailsViewModel, BloggerDetailsViewModel.Factory>(

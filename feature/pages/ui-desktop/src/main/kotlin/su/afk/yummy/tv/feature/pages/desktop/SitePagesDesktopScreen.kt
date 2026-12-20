@@ -30,27 +30,19 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.StringResource
+import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.domain.pages.model.SitePageType
 import su.afk.yummy.tv.feature.pages.SitePagesState
-
-private fun SitePageType.desktopTitle(): StringResource = when (this) {
-    SitePageType.FAQ -> Res.string.site_page_faq
-    SitePageType.ABOUT_SITE -> Res.string.site_page_about
-    SitePageType.RULES -> Res.string.site_page_rules
-    SitePageType.REVIEW_RULES -> Res.string.site_page_review_rules
-    SitePageType.COLLECTIONS_RULES -> Res.string.site_page_collections_rules
-    SitePageType.POST_RULES -> Res.string.site_page_post_rules
-    SitePageType.EDIT_RULES -> Res.string.site_page_edit_rules
-    SitePageType.PRIVACY -> Res.string.site_page_privacy
-    SitePageType.COPYRIGHT -> Res.string.site_page_copyright
-    SitePageType.WANT_TO_HELP -> Res.string.site_page_help
-}
+import su.afk.yummy.tv.feature.pages.desktop.utils.desktopTitle
 
 @Composable
-fun SitePagesDesktopScreen(state: SitePagesState.State, onEvent: (SitePagesState.Event) -> Unit) {
+fun SitePagesDesktopScreen(
+    state: SitePagesState.State,
+    effect: Flow<SitePagesState.Effect>,
+    onEvent: (SitePagesState.Event) -> Unit,
+) {
     val page = state.page
     val focus = remember { FocusRequester() }
     LaunchedEffect(focus) { focus.requestFocus() }

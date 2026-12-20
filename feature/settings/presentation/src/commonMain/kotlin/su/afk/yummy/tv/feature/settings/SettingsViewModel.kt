@@ -69,6 +69,7 @@ class SettingsViewModel internal constructor(
     private val requestChannel: () -> Unit,
     private val showUpdate: (AppRelease, Boolean) -> Unit,
     private val navigateBack: () -> Unit,
+    private val navigateHistory: () -> Unit,
     private val navigateHomeBlocks: () -> Unit,
     private val navigateSections: () -> Unit,
     private val navigateTabOrder: () -> Unit,
@@ -700,6 +701,7 @@ class SettingsViewModel internal constructor(
                 settingsStore.setSaveLastSearchEnabled(enabled)
             }
 
+            SettingsState.Event.ReleaseHistorySelected -> navigateHistory()
             SettingsState.Event.CheckUpdate -> checkForUpdates()
 
             SettingsState.Event.BetaUpdatesToggled -> viewModelScope.launch {

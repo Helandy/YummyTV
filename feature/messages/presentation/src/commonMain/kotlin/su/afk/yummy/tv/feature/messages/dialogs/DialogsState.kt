@@ -20,7 +20,7 @@ class DialogsState {
         data object LoginSelected : Event
         data object ScreenStarted : Event
         data object ScreenStopped : Event
-        data class DialogSelected(val userId: Int) : Event
+        data class DialogSelected(val userId: Int, val nickname: String = "", val avatarUrl: String? = null) : Event
     }
 
     sealed interface Effect : UiEffect

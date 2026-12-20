@@ -17,7 +17,7 @@ class GlossaryDesktopNavRegistrar : IDesktopGlossaryEntry {
             entry<GlossaryDestination> {
                 val presenter = appViewModel<GlossaryViewModel>()
                 val state by presenter.state.collectAsState()
-                GlossaryDesktopScreen(state = state, onEvent = presenter::setEvent)
+                GlossaryDesktopScreen(state, presenter.effect, presenter::setEvent)
             }
         }
 }

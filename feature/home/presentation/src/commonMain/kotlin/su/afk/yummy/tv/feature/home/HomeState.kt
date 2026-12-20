@@ -50,6 +50,10 @@ class HomeState {
 
     /** Пользовательские действия на главном экране. */
     sealed interface Event : UiEvent {
+        data class SimilarSearchSelected(val value: String) : Event
+        data object SiteLinkSelected : Event
+        data object BloggersSelected : Event
+        data object PostsSelected : Event
         /** Пользователь выбрал аниме из указанной секции главной ленты. */
         data class AnimeSelected(val seriesId: Int, val animeName: String? = null) : Event
 

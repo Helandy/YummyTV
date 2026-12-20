@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.library.desktop
 
-import su.afk.yummy.tv.core.model.text.effectText
-import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
-
-import su.afk.yummy.tv.core.designsystem.desktop.*
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -47,46 +43,48 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPosterCard
+import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopCardSize
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_asc
 import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_desc
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_library
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_cancel
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_confirm
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_removal_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_continue_question
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_favorite_question
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_list_question
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_removed
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_update_error
 import su.afk.yummy.tv.core.designsystem.desktop.library_empty
 import su.afk.yummy.tv.core.designsystem.desktop.library_failed
 import su.afk.yummy.tv.core.designsystem.desktop.library_refresh
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_cancel
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_confirm
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_list_question
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_favorite_question
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_remove_continue_question
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_removed
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_update_error
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_library_removal_error
+import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.library.LibraryState
-import su.afk.yummy.tv.feature.library.resources.Res as LibraryRes
-import su.afk.yummy.tv.feature.library.resources.library_transfer_title
 import su.afk.yummy.tv.feature.library.desktop.utils.accentColor
 import su.afk.yummy.tv.feature.library.desktop.utils.labelRes
 import su.afk.yummy.tv.feature.library.model.LibraryTab
+import su.afk.yummy.tv.feature.library.resources.Res as LibraryRes
+import su.afk.yummy.tv.feature.library.resources.library_transfer_title
 
 @Composable
 fun LibraryDesktopScreen(
     state: LibraryState.State,
     effect: Flow<LibraryState.Effect>,
     onEvent: (LibraryState.Event) -> Unit,
-    cardSize: Int,
-    onOpenAnime: (animeId: Int, title: String, posterUrl: String?, year: String) -> Unit,
-    onOpenListTransfer: () -> Unit = {},
 ) {
+    val cardSize = LocalDesktopCardSize.current
     val gridState = rememberLazyGridState()
     val historyPaging = state.watchHistory.collectAsLazyPagingItems()
 
@@ -165,7 +163,7 @@ fun LibraryDesktopScreen(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
-                        onClick = onOpenListTransfer,
+                        onClick = { onEvent(LibraryState.Event.ListTransferSelected) },
                         modifier = Modifier.testTag("libraryListTransfer"),
                     ) {
                         Text(stringResource(LibraryRes.string.library_transfer_title))
@@ -274,7 +272,6 @@ fun LibraryDesktopScreen(
                                 type = null,
                                 onClick = {
                                     onEvent(LibraryState.Event.HistoryDetailsSelected(item.animeId))
-                                    onOpenAnime(item.animeId, item.title, posterUrl, "")
                                 },
                                 modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
                             )
@@ -297,7 +294,6 @@ fun LibraryDesktopScreen(
                                     type = null,
                                     onClick = {
                                         onEvent(LibraryState.Event.ContinueWatchingDetailsSelected(item))
-                                        onOpenAnime(item.animeId, item.animeTitle, posterUrl, "")
                                     },
                                     modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
                                 )
@@ -326,7 +322,6 @@ fun LibraryDesktopScreen(
                                     type = item.kind,
                                     onClick = {
                                         onEvent(LibraryState.Event.AnimeSelected(item.animeId, item.title))
-                                        onOpenAnime(item.animeId, item.title, posterUrl, yearStr)
                                     },
                                     modifier = Modifier.testTag("libraryTitle_${item.animeId}"),
                                 )

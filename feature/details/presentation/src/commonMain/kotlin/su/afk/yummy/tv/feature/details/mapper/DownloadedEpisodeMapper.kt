@@ -1,29 +1,43 @@
 package su.afk.yummy.tv.feature.details.mapper
 
-import kotlinx.collections.immutable.toImmutableList
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
-import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
-import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
+import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
+import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
+import su.afk.yummy.tv.feature.details.episodes.EpisodesState
+import su.afk.yummy.tv.feature.details.episodes.utils.toDownloadDubbingName
+import su.afk.yummy.tv.feature.details.episodes.utils.toDownloadStatusKey
 
-fun List<DownloadTask>.completedEpisodes(
+internal fun List<DownloadTask>.episodeStatuses(
     animeId: Int,
     videos: List<AnimeVideo>,
-): Map<Pair<String, String>, DownloadedEpisodeAction<String>> {
+): Map<String, EpisodesState.EpisodeDownloadUiState> = buildMap {
     val groups = videos.groupBy { it.episode.episodeGroupKey() }
-    return filter { it.animeId == animeId && it.status == DownloadStatus.Done }.associate { task ->
-        val key = task.episode.episodeGroupKey()
-        val group = groups[key].orEmpty()
-        (key to task.dubbing) to DownloadedEpisodeAction(
-            downloadId = task.id,
-            episode = task.episode,
-            downloadedDubbing = task.dubbing,
-            playerName = "",
-            qualityLabel = task.maxHeight?.let { "${it}p" }.orEmpty(),
-            bytesDownloaded = task.bytes,
-            videos = group.toImmutableList(),
-            hasAlternativeDubbings = group.any { it.dubbing != task.dubbing },
-        )
+    for (task in this@episodeStatuses) {
+        if (task.animeId != animeId) continue
+        val status = when (task.status) {
+            DownloadStatus.Done -> EpisodesState.EpisodeDownloadUiStatus.Downloaded
+            DownloadStatus.Running -> EpisodesState.EpisodeDownloadUiStatus.Downloading
+            DownloadStatus.Paused -> EpisodesState.EpisodeDownloadUiStatus.Paused
+            DownloadStatus.Queued -> EpisodesState.EpisodeDownloadUiStatus.Queued
+            else -> EpisodesState.EpisodeDownloadUiStatus.Failed
+        }
+        val group = groups[task.episode.episodeGroupKey()].orEmpty()
+        for (video in group) {
+            if (task.videoId != null && video.id != task.videoId) continue
+            if (task.dubbing != video.dubbing) continue
+            val key = video.toDownloadStatusKey()
+            if (key in this) continue
+            put(key, EpisodesState.EpisodeDownloadUiState(
+                downloadId = task.id,
+                dubbing = video.toDownloadDubbingName(),
+                playerName = task.playerName.ifBlank { video.player },
+                qualityLabel = task.maxHeight?.let { "${it}p" }.orEmpty(),
+                bytesDownloaded = task.bytes,
+                status = status,
+                progress = task.total?.takeIf { it > 0 }?.let { task.bytes.toFloat() / it } ?: 0f,
+                errorMessage = null,
+            ))
+        }
     }
 }

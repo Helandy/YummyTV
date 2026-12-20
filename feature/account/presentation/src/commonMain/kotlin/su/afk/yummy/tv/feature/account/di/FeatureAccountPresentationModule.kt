@@ -20,8 +20,8 @@ import su.afk.yummy.tv.feature.account.friends.FriendsViewModel
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthAnalytics
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthViewModel
 import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsViewModel
-import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.navigator.AccountNavigator
+import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.notifications.NotificationsViewModel
 import su.afk.yummy.tv.feature.account.passwordreset.PasswordResetViewModel
 import su.afk.yummy.tv.feature.account.passwordreset.handler.PasswordResetHandler
@@ -41,6 +41,7 @@ import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.faq.IFaqNavigator
+import su.afk.yummy.tv.feature.glossary.navigator.GlossaryDestination
 import su.afk.yummy.tv.feature.messages.IMessagesNavigator
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
 import su.afk.yummy.tv.feature.posts.IPostsNavigator
@@ -68,6 +69,10 @@ val featureAccountPresentationModule = module {
             openProfileEdit = { nav.navigate(accountNavigator.getProfileEditDest()) },
             openPasswordReset = { nav.navigate(accountNavigator.getPasswordResetDest()) },
             openRegistration = { nav.navigate(accountNavigator.getRegistrationDest()) },
+            openGlossary = { nav.navigate(GlossaryDestination) },
+            openSubscriptions = { nav.navigate(accountNavigator.getMySubscriptionsDest()) },
+            openSearch = { nav.navigate(accountNavigator.getUserSearchDest()) },
+            openLocalAuth = { nav.navigate(accountNavigator.getLocalAuthDest()) },
             openFaq = { nav.navigate(faqNavigator.getFaqDest()) },
             openSitepagesPages = { nav.navigate(sitePagesNavigator.pages()) },
             openSettings = { nav.navigate(settingsNavigator.getSettingsDest()) },
@@ -272,6 +277,7 @@ val featureAccountPresentationModule = module {
                 errorHandler = get(),
                 retryStorage = get(),
                 back = { nav.back() },
+                openFriends = { nav.navigate(accountNavigator.getUserFriendsDest(it)) },
                 openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
                 openAccount = { nav.navigate(accountNavigator.getAccountDest()) },
                 openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },

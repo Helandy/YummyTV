@@ -57,7 +57,7 @@ class DialogsViewModelTest : BaseUnitTest() {
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         back = nav::back,
-        openChat = { nav.navigateDetail(navigator.chat(it)) },
+        openChat = { id, nickname, avatar -> nav.navigateDetail(navigator.chat(id, nickname, avatar)) },
         login = { nav.navigate(accountNavigator.getAccountDest()) },
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
         getDialogs = GetDialogsUseCase(messagesRepository),
@@ -101,10 +101,10 @@ class DialogsViewModelTest : BaseUnitTest() {
     fun `dialog selection opens the chat and negative id is ignored`() {
         val vm = createViewModel()
 
-        vm.setEvent(Event.DialogSelected(5))
+        vm.setEvent(Event.DialogSelected(5, "Viewer", "avatar"))
         vm.setEvent(Event.DialogSelected(-1))
 
-        verify(exactly = 1) { navigator.chat(5, any(), any()) }
+        verify(exactly = 1) { navigator.chat(5, "Viewer", "avatar") }
         verify(exactly = 1) { nav.navigateDetail(navKey) }
     }
 

@@ -13,21 +13,18 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_load_error
-import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
-import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.animeDetails
 import su.afk.yummy.tv.feature.details.full.FullDetailsState.Event
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
 
 class FullDetailsViewModelTest : BaseUnitTest() {
 
@@ -35,14 +32,12 @@ class FullDetailsViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
     private val repository: AnimeDetailsRepository = mockk()
-    private val stringProvider: StringProvider = mockk()
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
     private val detailsNavigator: IDetailsNavigator = mockk()
     private val navKey: NavKey = mockk()
 
     @Before
     fun setUp() {
-        every { stringProvider.getString(any()) } returns "load error"
         every { detailsNavigator.getRelationDest(any(), any(), any()) } returns navKey
         coEvery { repository.getAnimeDetails(ANIME_ID) } returns animeDetails(id = ANIME_ID, title = "Anime")
     }
@@ -53,8 +48,6 @@ class FullDetailsViewModelTest : BaseUnitTest() {
         retryStorage = retryStorage,
         back = { nav.back() },
         getAnimeDetails = GetAnimeDetailsUseCase(repository),
-        authRequired = { stringProvider.getString(Res.string.details_similar_auth_required) },
-        mutationError = { stringProvider.getString(Res.string.details_similar_mutation_error) },
         analytics = DetailsAnalytics(tracker),
         loadError = UiText.ComposeRes(Res.string.details_load_error),
         openGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },

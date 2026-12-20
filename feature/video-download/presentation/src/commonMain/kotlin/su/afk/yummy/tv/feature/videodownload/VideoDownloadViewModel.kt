@@ -34,6 +34,7 @@ import su.afk.yummy.tv.domain.videodownload.usecase.PauseVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.RestartVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ResumeAllVideoDownloadsUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
+import su.afk.yummy.tv.feature.videodownload.handler.DownloadQueueHandler
 import su.afk.yummy.tv.feature.videodownload.handler.VideoDownloadEpisodeFlagsHandler
 import su.afk.yummy.tv.feature.videodownload.mapper.toGroups
 import su.afk.yummy.tv.feature.videodownload.mapper.toWatchProgressByDownload
@@ -65,13 +66,13 @@ class VideoDownloadViewModel(
     private val navigateWatchLater: () -> Unit,
     private val episodeFlagsHandler: VideoDownloadEpisodeFlagsHandler,
 ) : BaseViewModel<VideoDownloadState.State, VideoDownloadState.Event, VideoDownloadState.Effect>() {
-    private val queue = DownloadQueueViewModel(
-        repository = DownloadQueueActions<Long>(
+    private val queue = DownloadQueueHandler(
+        repository = DownloadQueueActions(
             onPause = { pauseVideoDownload(it) },
             onResume = { restartVideoDownload(it) },
             onDelete = { cancelOrDeleteVideoDownload(it) },
         ),
-        scope = viewModelScope,
+        activeScope = viewModelScope,
         idOf = VideoDownloadItem::id,
         onPendingChanged = { item -> setState { copy(pendingDeleteItem = item) } },
     )

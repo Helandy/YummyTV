@@ -15,8 +15,6 @@ class FullDetailsViewModel internal constructor(
     override val retryStorage: RetryStorage,
     private val back: () -> Unit,
     private val getAnimeDetails: GetAnimeDetailsUseCase,
-    private val authRequired: () -> String,
-    private val mutationError: () -> String,
     private val analytics: DetailsAnalytics,
     private val loadError: UiText,
     private val openGenre: (Int) -> Unit,

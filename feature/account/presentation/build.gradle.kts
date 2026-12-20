@@ -11,6 +11,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":feature:glossary:api"))
             implementation(project(":feature:details:domain"))
             api(libs.compose.resources)
             api(libs.androidx.lifecycle.viewmodel)

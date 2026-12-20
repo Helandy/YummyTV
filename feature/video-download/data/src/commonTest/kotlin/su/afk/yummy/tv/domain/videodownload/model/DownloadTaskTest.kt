@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class DownloadTaskTest {
     @Test
     fun restoreRespectsExistingFileAndExpiredSource() {
-        val row = DownloadTask("id", "title", false, DownloadStatus.Running)
+        val row = DownloadTask(1L, "title", false, DownloadStatus.Running)
         assertEquals(DownloadStatus.Done, row.restoredStatus(true, false))
         assertEquals(DownloadStatus.Queued, row.restoredStatus(false, true))
         assertEquals(DownloadStatus.NeedsLink, row.restoredStatus(false, false))
