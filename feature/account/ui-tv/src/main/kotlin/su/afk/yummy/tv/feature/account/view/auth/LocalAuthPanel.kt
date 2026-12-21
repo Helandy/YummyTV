@@ -39,7 +39,7 @@ import su.afk.yummy.tv.feature.account.resources.account_local_auth_refresh_pin
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_refresh_pin_hint
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_success
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_transferring
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 
 @Composable

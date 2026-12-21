@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.color
 import su.afk.yummy.tv.core.designsystem.components.icon
 import su.afk.yummy.tv.core.model.settings.LibraryTabKind
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 import su.afk.yummy.tv.feature.settings.mobile.utils.label
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 import su.afk.yummy.tv.feature.settings.resources.Res

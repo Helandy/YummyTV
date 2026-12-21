@@ -13,10 +13,10 @@ import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.common.utils.detailsText
-import su.afk.yummy.tv.feature.settings.common.utils.hint
-import su.afk.yummy.tv.feature.settings.common.utils.label
-import su.afk.yummy.tv.feature.settings.common.utils.videoQualitySliderEntries
+import su.afk.yummy.tv.feature.settings.ui.android.utils.detailsText
+import su.afk.yummy.tv.feature.settings.ui.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.videoQualitySliderEntries
 import su.afk.yummy.tv.feature.settings.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_adaptive_video_quality_hint

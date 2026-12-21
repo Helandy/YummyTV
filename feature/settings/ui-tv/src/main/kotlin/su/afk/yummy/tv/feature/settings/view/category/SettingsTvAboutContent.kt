@@ -40,8 +40,8 @@ import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.view.AboutRow
 import su.afk.yummy.tv.feature.settings.view.ReleaseNotesTvDialog
 import su.afk.yummy.tv.feature.settings.view.SettingsDivider
-import su.afk.yummy.tv.feature.settings.common.utils.hint
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 @Composable
 internal fun SettingsTvAboutContent(

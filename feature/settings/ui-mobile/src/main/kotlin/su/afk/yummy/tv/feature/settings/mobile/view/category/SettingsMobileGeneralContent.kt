@@ -35,8 +35,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_player_diagnostics_ov
 import su.afk.yummy.tv.feature.settings.resources.settings_player_diagnostics_overlay_label
 import su.afk.yummy.tv.feature.settings.resources.settings_save_last_search_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_save_last_search_label
-import su.afk.yummy.tv.feature.settings.common.utils.hint
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 @Composable
 internal fun SettingsMobileGeneralContent(

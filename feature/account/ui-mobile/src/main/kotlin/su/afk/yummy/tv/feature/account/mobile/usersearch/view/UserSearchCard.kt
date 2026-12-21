@@ -25,8 +25,8 @@ import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.domain.account.model.UserSearchItem
-import su.afk.yummy.tv.feature.account.common.utils.formatProfileDate
-import su.afk.yummy.tv.feature.account.common.utils.isOnlineAt
+import su.afk.yummy.tv.feature.account.ui.android.utils.formatProfileDate
+import su.afk.yummy.tv.feature.account.ui.android.utils.isOnlineAt
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_online
 import su.afk.yummy.tv.feature.account.resources.user_search_last_online

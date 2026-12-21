@@ -23,7 +23,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.player.common.view.autoSkipProgressFill
+import su.afk.yummy.tv.feature.player.ui.android.view.autoSkipProgressFill
 
 @Composable
 internal fun TvControlButton(

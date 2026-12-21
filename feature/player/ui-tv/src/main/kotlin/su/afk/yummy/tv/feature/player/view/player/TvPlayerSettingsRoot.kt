@@ -10,11 +10,11 @@ import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
-import su.afk.yummy.tv.feature.player.common.PlayerVolumeController
-import su.afk.yummy.tv.feature.player.common.label
-import su.afk.yummy.tv.feature.player.common.utils.SUBTITLE_SYNC_OFFSET_STEP_MS
-import su.afk.yummy.tv.feature.player.common.utils.formatSubtitleSyncOffsetSeconds
-import su.afk.yummy.tv.feature.player.common.utils.label
+import su.afk.yummy.tv.feature.player.ui.android.PlayerVolumeController
+import su.afk.yummy.tv.feature.player.ui.android.label
+import su.afk.yummy.tv.feature.player.ui.android.utils.SUBTITLE_SYNC_OFFSET_STEP_MS
+import su.afk.yummy.tv.feature.player.ui.android.utils.formatSubtitleSyncOffsetSeconds
+import su.afk.yummy.tv.feature.player.ui.android.utils.label
 import su.afk.yummy.tv.feature.player.model.TvPlayerSettingsPage
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.isSelected

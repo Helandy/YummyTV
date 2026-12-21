@@ -31,8 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
-import su.afk.yummy.tv.feature.player.common.model.PlayerActiveSkip
-import su.afk.yummy.tv.feature.player.common.view.autoSkipProgressFill
+import su.afk.yummy.tv.feature.player.ui.android.model.PlayerActiveSkip
+import su.afk.yummy.tv.feature.player.ui.android.view.autoSkipProgressFill
 import su.afk.yummy.tv.feature.player.model.PlayerSkipType
 import su.afk.yummy.tv.feature.player.presentation.R
 

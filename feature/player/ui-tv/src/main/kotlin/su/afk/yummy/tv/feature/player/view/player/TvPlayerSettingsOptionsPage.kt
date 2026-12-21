@@ -25,10 +25,10 @@ import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
-import su.afk.yummy.tv.feature.player.common.PlayerSubtitleStyleOptions
-import su.afk.yummy.tv.feature.player.common.icon
-import su.afk.yummy.tv.feature.player.common.label
-import su.afk.yummy.tv.feature.player.common.utils.label
+import su.afk.yummy.tv.feature.player.ui.android.PlayerSubtitleStyleOptions
+import su.afk.yummy.tv.feature.player.ui.android.icon
+import su.afk.yummy.tv.feature.player.ui.android.label
+import su.afk.yummy.tv.feature.player.ui.android.utils.label
 import su.afk.yummy.tv.feature.player.model.TvPlayerSettingsPage
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.isSelected
@@ -36,7 +36,7 @@ import su.afk.yummy.tv.feature.player.utils.speedLabel
 import su.afk.yummy.tv.feature.player.utils.tvIcon
 import su.afk.yummy.tv.feature.player.utils.tvLabel
 import su.afk.yummy.tv.feature.player.utils.tvPlayerScaleOptions
-import su.afk.yummy.tv.feature.player.common.utils.icon as videoEnhancementIcon
+import su.afk.yummy.tv.feature.player.ui.android.utils.icon as videoEnhancementIcon
 
 /** Подменю: заголовок со стрелкой назад и список вариантов, текущий отмечен галочкой. */
 @Composable

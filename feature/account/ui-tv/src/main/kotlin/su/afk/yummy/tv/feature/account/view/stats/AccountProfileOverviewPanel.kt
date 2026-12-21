@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
-import su.afk.yummy.tv.feature.account.common.utils.hasAny
+import su.afk.yummy.tv.feature.account.ui.android.utils.hasAny
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_section_social
 import su.afk.yummy.tv.feature.account.view.common.ProfileSectionHeader

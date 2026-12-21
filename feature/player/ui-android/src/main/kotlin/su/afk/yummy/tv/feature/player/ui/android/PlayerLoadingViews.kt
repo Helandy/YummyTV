@@ -1,0 +1,29 @@
+package su.afk.yummy.tv.feature.player.ui.android
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.components.YummyPlayerLoadingIndicator
+
+@Composable
+fun PlayerBlackBackdrop(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black),
+    )
+}
+
+@Composable
+fun PlayerBufferingIndicator(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (visible) {
+        YummyPlayerLoadingIndicator(modifier = modifier, size = 44.dp)
+    }
+}

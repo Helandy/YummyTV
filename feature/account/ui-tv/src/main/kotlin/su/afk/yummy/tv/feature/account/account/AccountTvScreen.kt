@@ -45,7 +45,7 @@ import su.afk.yummy.tv.core.designsystem.permissions.rememberLocalNetworkPermiss
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
-import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
+import su.afk.yummy.tv.feature.account.ui.android.chooser.AccountRemoveConfirmDialog
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_reauthenticate_viewer

@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
-import su.afk.yummy.tv.feature.player.common.PlayerSeekController
+import su.afk.yummy.tv.feature.player.ui.android.PlayerSeekController
 import su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipSession
 import su.afk.yummy.tv.feature.player.mobile.pip.model.MobilePlayerPipCallbacks
 import su.afk.yummy.tv.feature.player.mobile.utils.MOBILE_PLAYER_PIP_SEEK_STEP_MS

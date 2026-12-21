@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.feature.player.common.PlayerSleepTimerOptions
+import su.afk.yummy.tv.feature.player.ui.android.PlayerSleepTimerOptions
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /** Страница «Автовыключение»: «Отключено» и список интервалов; активный — отмечен галочкой. */

@@ -19,9 +19,9 @@ import su.afk.yummy.tv.core.model.settings.PlayerSubtitleBackground
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleEdge
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
-import su.afk.yummy.tv.feature.player.common.PlayerSubtitleStyleOptions
-import su.afk.yummy.tv.feature.player.common.icon
-import su.afk.yummy.tv.feature.player.common.label
+import su.afk.yummy.tv.feature.player.ui.android.PlayerSubtitleStyleOptions
+import su.afk.yummy.tv.feature.player.ui.android.icon
+import su.afk.yummy.tv.feature.player.ui.android.label
 import su.afk.yummy.tv.feature.player.presentation.R
 
 /**

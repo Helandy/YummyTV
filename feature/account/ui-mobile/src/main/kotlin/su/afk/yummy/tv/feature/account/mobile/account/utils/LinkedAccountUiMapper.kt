@@ -8,7 +8,7 @@ import su.afk.yummy.tv.feature.account.resources.profile_linked_discord
 import su.afk.yummy.tv.feature.account.resources.profile_linked_shikimori
 import su.afk.yummy.tv.feature.account.resources.profile_linked_telegram
 import su.afk.yummy.tv.feature.account.resources.profile_linked_vk
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun LinkedAccountProvider.label(): String = stringResource(

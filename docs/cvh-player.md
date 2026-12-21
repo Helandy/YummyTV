@@ -43,9 +43,9 @@ iframe-URL балансера:
 | `core/model/.../settings/BrowserUserAgentProfile.kt`      | Закрытый список проверенных UA                                     |
 | `presentation/.../utils/PlayerStreamFailoverUtils.kt`     | `availableFailoverHost()`, `withFailoverHost()`                    |
 | `presentation/.../behavior/DefaultSourceBehavior.kt`      | Решение: переезд / тихий перерезолв / ошибка                       |
-| `ui-common/.../service/PlayerLoadErrorHandlingPolicy.kt`  | Быстрый фатал на `400`                                             |
-| `ui-common/.../utils/PlayerStreamingCacheKeyUtils.kt`     | Стабильный ключ онлайн-кэша для подписанных ссылок                 |
-| `ui-common/.../service/PlayerStreamingCacheKeyFactory.kt` | Подключение ключа; всё не-okcdn уходит в `CacheKeyFactory.DEFAULT` |
+| `ui-android/.../service/PlayerLoadErrorHandlingPolicy.kt`  | Быстрый фатал на `400`                                             |
+| `ui-android/.../utils/PlayerStreamingCacheKeyUtils.kt`     | Стабильный ключ онлайн-кэша для подписанных ссылок                 |
+| `ui-android/.../service/PlayerStreamingCacheKeyFactory.kt` | Подключение ключа; всё не-okcdn уходит в `CacheKeyFactory.DEFAULT` |
 | `video-download/data/.../strategy/CvhDownloadStrategy.kt` | Загрузки, `skipRefererOrigin = true`                               |
 
 ## 3. Подписанная ссылка
@@ -124,7 +124,7 @@ UA выбирает пользователь: Настройки → Плеер 
 только когда запас кончился, срабатывал переезд ниже. Буфер сбрасывался, на 1-2 с (на ТВ дольше)
 появлялся спиннер. Проверено на эмуляторе с эмуляцией отказа основного узла.
 
-`OkCdnFailoverInterceptor` (`feature/player/ui-common`) стоит первым в OkHttp-клиенте плеера и
+`OkCdnFailoverInterceptor` (`feature/player/ui-android`) стоит первым в OkHttp-клиенте плеера и
 повторяет отвергнутый запрос на резервном узле: тот же Range, та же подпись. Плеер получает
 обычный ответ, буфер не сбрасывается, спиннера нет.
 

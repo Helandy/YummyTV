@@ -42,11 +42,11 @@ import su.afk.yummy.tv.feature.account.resources.account_profile_genres_title
 import su.afk.yummy.tv.feature.account.resources.account_profile_list_duration_title
 import su.afk.yummy.tv.feature.account.resources.account_profile_ratings_title
 import su.afk.yummy.tv.feature.account.resources.account_profile_watch_time_title
-import su.afk.yummy.tv.feature.account.common.utils.genreCountSlices
+import su.afk.yummy.tv.feature.account.ui.android.utils.genreCountSlices
 import su.afk.yummy.tv.feature.account.utils.listDurationSlices
 import su.afk.yummy.tv.feature.account.utils.ratingCountSlices
 import su.afk.yummy.tv.feature.account.utils.watchStatSlices
-import su.afk.yummy.tv.feature.account.common.utils.averageRatingLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.averageRatingLabel
 
 @Composable
 internal fun ProfileStatsGrid(

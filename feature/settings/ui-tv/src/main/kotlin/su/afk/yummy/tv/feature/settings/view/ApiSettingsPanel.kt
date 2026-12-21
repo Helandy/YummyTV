@@ -32,7 +32,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_toke
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_reset
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_reset_hint
 import su.afk.yummy.tv.feature.settings.utils.restoreCategoryFocusOnLeft
-import su.afk.yummy.tv.feature.settings.common.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
 
 @Composable
 internal fun ApiSettingsPanel(

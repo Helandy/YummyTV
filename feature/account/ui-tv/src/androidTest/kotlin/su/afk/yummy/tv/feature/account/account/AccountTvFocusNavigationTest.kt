@@ -55,7 +55,7 @@ import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
 import su.afk.yummy.tv.domain.account.model.YaniAccount
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserTvScreen
-import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
+import su.afk.yummy.tv.feature.account.ui.android.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_choose_viewer

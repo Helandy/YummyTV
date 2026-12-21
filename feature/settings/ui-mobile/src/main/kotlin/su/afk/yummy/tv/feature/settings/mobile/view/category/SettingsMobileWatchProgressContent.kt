@@ -20,8 +20,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_watched_long_label
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_medium_label
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_minutes_value
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_short_label
-import su.afk.yummy.tv.feature.settings.common.utils.hint
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 @Composable
 internal fun SettingsMobileWatchProgressContent(

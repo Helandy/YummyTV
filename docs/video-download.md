@@ -42,7 +42,7 @@ VideoDownloadWorker (foreground, до 2 одновременно)
 | `presentation` | `VideoDownloadViewModel`, навигатор, резолвер диплинка `yummytv://downloads`          |
 
 `VideoDownloadPlaybackCache` (`feature:video-download:api`) отдаёт `Cache` и фабрику ключей для
-записи загрузки; `feature:player:ui-common` зависит от этого `api`-модуля.
+записи загрузки; `feature:player:ui-android` зависит от этого `api`-модуля.
 
 ## Воркер
 

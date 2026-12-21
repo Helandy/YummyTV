@@ -40,11 +40,11 @@ import su.afk.yummy.tv.feature.settings.resources.settings_tab_background
 import su.afk.yummy.tv.feature.settings.resources.settings_tab_theme
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_title
 import su.afk.yummy.tv.core.designsystem.theme.previewColor
-import su.afk.yummy.tv.feature.settings.common.utils.availableAppThemes
-import su.afk.yummy.tv.feature.settings.common.utils.color
-import su.afk.yummy.tv.feature.settings.common.utils.hint
-import su.afk.yummy.tv.feature.settings.common.utils.icon
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.availableAppThemes
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.android.utils.icon
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 /** Состояние шторок и диалогов, общее для всех категорий мобильных настроек. */
 @Stable

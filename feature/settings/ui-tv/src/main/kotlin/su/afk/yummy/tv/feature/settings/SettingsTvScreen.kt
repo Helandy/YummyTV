@@ -62,8 +62,8 @@ import su.afk.yummy.tv.feature.settings.view.TvInterfaceModeConfirmationDialog
 import su.afk.yummy.tv.feature.settings.view.TvLogRecordingConfirmationDialog
 import su.afk.yummy.tv.feature.settings.view.category.SettingsTvPickerRow
 import su.afk.yummy.tv.feature.settings.view.valueText
-import su.afk.yummy.tv.feature.settings.common.utils.color
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 @Preview(
     name = "Default",

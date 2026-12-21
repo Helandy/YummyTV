@@ -17,7 +17,7 @@ import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsViewModel
 import su.afk.yummy.tv.feature.account.navigator.AccountDestination
 import su.afk.yummy.tv.feature.account.navigator.MySubscriptionsDestination
 import su.afk.yummy.tv.feature.account.utils.LocalAccountTvActiveDestination
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
 
 class AccountNavRegistrar() : ITvAccountEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =

@@ -17,8 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.common.model.ProfileStatSlice
-import su.afk.yummy.tv.feature.account.common.utils.toCompactCountLabel
+import su.afk.yummy.tv.feature.account.ui.android.model.ProfileStatSlice
+import su.afk.yummy.tv.feature.account.ui.android.utils.toCompactCountLabel
 import su.afk.yummy.tv.feature.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
 
 private val LabelHeight = 16.dp

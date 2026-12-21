@@ -42,9 +42,9 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.feature.player.PlayerState
-import su.afk.yummy.tv.feature.player.common.PlayerResolveLogView
-import su.afk.yummy.tv.feature.player.common.rememberPlayerPlaybackUiState
-import su.afk.yummy.tv.feature.player.common.service.PlayerServiceWarmupEffect
+import su.afk.yummy.tv.feature.player.ui.android.PlayerResolveLogView
+import su.afk.yummy.tv.feature.player.ui.android.rememberPlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.ui.android.service.PlayerServiceWarmupEffect
 import su.afk.yummy.tv.feature.player.mapper.loadingTextRes
 import su.afk.yummy.tv.feature.player.mobile.model.MobileVideoTransform
 import su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipController

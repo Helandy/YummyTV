@@ -18,7 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun StatBar(label: String, valueLabel: String, fraction: Float) {

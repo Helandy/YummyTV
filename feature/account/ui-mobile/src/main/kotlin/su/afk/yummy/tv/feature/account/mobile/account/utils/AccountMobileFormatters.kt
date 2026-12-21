@@ -17,11 +17,11 @@ import java.util.Locale
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedDateTimeSeconds
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedShortDateSeconds
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedDateSeconds
-import su.afk.yummy.tv.feature.account.common.utils.fallbackProfileColors
-import su.afk.yummy.tv.feature.account.common.utils.listProfileColor
-import su.afk.yummy.tv.feature.account.common.utils.profileRatingColor
-import su.afk.yummy.tv.feature.account.common.utils.watchSlices
-import su.afk.yummy.tv.feature.account.common.model.ProfileStatSlice
+import su.afk.yummy.tv.feature.account.ui.android.utils.fallbackProfileColors
+import su.afk.yummy.tv.feature.account.ui.android.utils.listProfileColor
+import su.afk.yummy.tv.feature.account.ui.android.utils.profileRatingColor
+import su.afk.yummy.tv.feature.account.ui.android.utils.watchSlices
+import su.afk.yummy.tv.feature.account.ui.android.model.ProfileStatSlice
 
 internal fun Long.formatUserListDate(): String =
     if (this <= 0L) "" else formatLocalizedDateSeconds()

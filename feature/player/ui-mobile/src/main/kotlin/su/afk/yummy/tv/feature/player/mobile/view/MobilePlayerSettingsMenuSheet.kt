@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
-import su.afk.yummy.tv.feature.player.common.utils.icon
-import su.afk.yummy.tv.feature.player.common.utils.label
+import su.afk.yummy.tv.feature.player.ui.android.utils.icon
+import su.afk.yummy.tv.feature.player.ui.android.utils.label
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuActions
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsMenuModel
 import su.afk.yummy.tv.feature.player.mobile.model.MobilePlayerSettingsPage

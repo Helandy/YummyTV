@@ -22,8 +22,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
-import su.afk.yummy.tv.feature.account.common.utils.isOnlineAt
-import su.afk.yummy.tv.feature.account.common.utils.lastOnlineLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.isOnlineAt
+import su.afk.yummy.tv.feature.account.ui.android.utils.lastOnlineLabel
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileOnlineDot
 
 private const val TOOLTIP_DURATION_MS = 3_000L

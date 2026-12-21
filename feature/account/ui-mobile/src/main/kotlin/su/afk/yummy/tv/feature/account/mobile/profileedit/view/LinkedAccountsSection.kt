@@ -20,8 +20,8 @@ import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_linked_accounts
 import su.afk.yummy.tv.feature.account.resources.profile_linked_accounts_empty
 import su.afk.yummy.tv.feature.account.resources.profile_unlink_account
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
 @Composable

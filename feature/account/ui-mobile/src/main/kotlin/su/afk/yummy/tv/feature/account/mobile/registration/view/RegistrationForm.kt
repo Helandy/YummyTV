@@ -39,7 +39,7 @@ import su.afk.yummy.tv.feature.account.resources.account_username_placeholder
 import su.afk.yummy.tv.feature.account.resources.password_reset_email
 import su.afk.yummy.tv.feature.account.registration.RegistrationState
 import su.afk.yummy.tv.feature.account.utils.YANI_HCAPTCHA_SITE_KEY
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun RegistrationForm(

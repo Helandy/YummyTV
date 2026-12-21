@@ -50,7 +50,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_empty
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_error
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_label
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_more
-import su.afk.yummy.tv.feature.settings.common.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview

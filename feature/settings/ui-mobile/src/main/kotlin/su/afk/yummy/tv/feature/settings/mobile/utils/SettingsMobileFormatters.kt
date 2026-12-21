@@ -32,8 +32,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_se
 import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_sensor_landscape_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_system
 import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_system_hint
-import su.afk.yummy.tv.feature.settings.common.utils.hint
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 
 @Composable

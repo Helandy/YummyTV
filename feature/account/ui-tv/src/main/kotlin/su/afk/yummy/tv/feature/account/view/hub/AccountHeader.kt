@@ -57,9 +57,9 @@ import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.common.chooser.LocalOpenAccountChooser
-import su.afk.yummy.tv.feature.account.common.utils.formatProfileDate
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.chooser.LocalOpenAccountChooser
+import su.afk.yummy.tv.feature.account.ui.android.utils.formatProfileDate
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_logout
 import su.afk.yummy.tv.feature.account.resources.account_logout_confirm_message

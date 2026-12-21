@@ -38,8 +38,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.settings.common.utils.color
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 /** Пункт левого списка категорий настроек. Активирование (вправо/Enter) уводит фокус в панель справа. */
 @Composable

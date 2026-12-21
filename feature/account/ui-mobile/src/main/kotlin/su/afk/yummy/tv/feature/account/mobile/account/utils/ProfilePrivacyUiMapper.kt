@@ -8,7 +8,7 @@ import su.afk.yummy.tv.feature.account.resources.account_profile_social_friends
 import su.afk.yummy.tv.feature.account.resources.profile_privacy_authorized
 import su.afk.yummy.tv.feature.account.resources.profile_privacy_private
 import su.afk.yummy.tv.feature.account.resources.profile_privacy_public
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun ProfileListPrivacy.label() = stringResource(

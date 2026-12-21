@@ -43,8 +43,8 @@ import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.permissions.rememberLocalNetworkAccessRequest
 import su.afk.yummy.tv.core.designsystem.utils.addUrlHighlights
 import su.afk.yummy.tv.core.model.settings.TorrentSettings
-import su.afk.yummy.tv.feature.settings.common.utils.hintText
-import su.afk.yummy.tv.feature.settings.common.utils.warningText
+import su.afk.yummy.tv.feature.settings.ui.android.utils.hintText
+import su.afk.yummy.tv.feature.settings.ui.android.utils.warningText
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_check_label

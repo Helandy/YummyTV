@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
-import su.afk.yummy.tv.feature.player.common.utils.playerContentScale
+import su.afk.yummy.tv.feature.player.ui.android.utils.playerContentScale
 import su.afk.yummy.tv.feature.player.model.TvPlayerScaleOption
 import su.afk.yummy.tv.feature.player.presentation.R
 

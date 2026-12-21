@@ -27,9 +27,9 @@ import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_loading
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_refresh
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_total
-import su.afk.yummy.tv.feature.settings.common.utils.cacheStorageFolderLabel
-import su.afk.yummy.tv.feature.settings.common.utils.color
-import su.afk.yummy.tv.feature.settings.common.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.cacheStorageFolderLabel
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
 
 @Composable
 internal fun CacheStorageMobileDialog(

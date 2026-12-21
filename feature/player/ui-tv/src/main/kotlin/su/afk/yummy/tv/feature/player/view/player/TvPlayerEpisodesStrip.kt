@@ -52,7 +52,7 @@ import kotlinx.collections.immutable.ImmutableList
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.player.common.utils.thumbnailModels
+import su.afk.yummy.tv.feature.player.ui.android.utils.thumbnailModels
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeItem
 import su.afk.yummy.tv.feature.player.utils.timingLabel
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeProgress

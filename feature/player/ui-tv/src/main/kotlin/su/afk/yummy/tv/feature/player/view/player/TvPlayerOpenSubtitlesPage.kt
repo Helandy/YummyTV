@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvTextFieldEditing
 import su.afk.yummy.tv.core.designsystem.focus.tvTextFieldEditing
 import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesMediaType
-import su.afk.yummy.tv.feature.player.common.utils.OPEN_SUBTITLES_QUICK_LANGUAGES
+import su.afk.yummy.tv.feature.player.ui.android.utils.OPEN_SUBTITLES_QUICK_LANGUAGES
 import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 import su.afk.yummy.tv.feature.player.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.presentation.R

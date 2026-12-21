@@ -8,10 +8,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
-import su.afk.yummy.tv.feature.player.common.PlayerAutoHideController
-import su.afk.yummy.tv.feature.player.common.PlayerSkipUiState
-import su.afk.yummy.tv.feature.player.common.model.PlayerActiveSkip
-import su.afk.yummy.tv.feature.player.common.view.PlayerAutoSkipEffect
+import su.afk.yummy.tv.feature.player.ui.android.PlayerAutoHideController
+import su.afk.yummy.tv.feature.player.ui.android.PlayerSkipUiState
+import su.afk.yummy.tv.feature.player.ui.android.model.PlayerActiveSkip
+import su.afk.yummy.tv.feature.player.ui.android.view.PlayerAutoSkipEffect
 import kotlin.time.Duration.Companion.seconds
 
 /**

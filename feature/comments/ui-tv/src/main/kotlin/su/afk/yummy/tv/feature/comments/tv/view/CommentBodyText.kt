@@ -24,7 +24,7 @@ import su.afk.yummy.tv.feature.comments.model.CommentTextPart
 import su.afk.yummy.tv.feature.comments.resources.Res
 import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_hidden
 import su.afk.yummy.tv.feature.comments.resources.comments_spoiler_title
-import su.afk.yummy.tv.feature.comments.ui.CommentEmojiText
+import su.afk.yummy.tv.feature.comments.ui.android.CommentEmojiText
 import su.afk.yummy.tv.feature.comments.utils.parseCommentText
 
 /**

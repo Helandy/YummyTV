@@ -50,7 +50,7 @@ import su.afk.yummy.tv.feature.account.resources.account_mark_read
 import su.afk.yummy.tv.feature.account.resources.account_notification_collapse
 import su.afk.yummy.tv.feature.account.resources.account_notification_expand
 import su.afk.yummy.tv.feature.account.resources.account_open
-import su.afk.yummy.tv.feature.account.common.utils.formatDate
+import su.afk.yummy.tv.feature.account.ui.android.utils.formatDate
 
 @Composable
 internal fun AccountMobileNotificationRow(

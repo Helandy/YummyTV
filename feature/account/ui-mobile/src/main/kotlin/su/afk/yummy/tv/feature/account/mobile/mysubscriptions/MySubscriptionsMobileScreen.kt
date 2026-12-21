@@ -33,7 +33,7 @@ import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_empty
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

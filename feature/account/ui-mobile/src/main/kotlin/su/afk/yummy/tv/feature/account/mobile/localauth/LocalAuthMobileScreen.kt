@@ -37,7 +37,7 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.permissions.missingLocalNetworkPermissionNames
 import su.afk.yummy.tv.core.designsystem.permissions.rememberLocalNetworkPermissionGate
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthState
 import su.afk.yummy.tv.feature.account.mobile.account.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.mobile.localauth.utils.rememberLocalAuthQrScanner

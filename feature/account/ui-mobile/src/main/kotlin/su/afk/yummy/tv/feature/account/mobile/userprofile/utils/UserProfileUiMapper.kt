@@ -15,7 +15,7 @@ import su.afk.yummy.tv.feature.account.resources.user_profile_tab_lists
 import su.afk.yummy.tv.feature.account.resources.user_profile_tab_overview
 import su.afk.yummy.tv.feature.account.resources.user_profile_tab_posts
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun FriendshipStatus.friendshipActionLabel(): String = stringResource(

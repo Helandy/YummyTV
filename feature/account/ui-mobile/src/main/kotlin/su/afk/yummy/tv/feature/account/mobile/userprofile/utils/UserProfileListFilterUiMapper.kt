@@ -19,7 +19,7 @@ import su.afk.yummy.tv.feature.account.resources.account_profile_list_planned
 import su.afk.yummy.tv.feature.account.resources.account_profile_list_postponed
 import su.afk.yummy.tv.feature.account.resources.account_profile_list_watching
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun UserProfileState.ListFilter.toMobileListFilterUi(

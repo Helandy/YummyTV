@@ -23,8 +23,8 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.feature.account.account.AccountTvScreen
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.State.Phase
-import su.afk.yummy.tv.feature.account.common.chooser.AccountSessionHost
-import su.afk.yummy.tv.feature.account.common.chooser.AddAccountSignInScope
+import su.afk.yummy.tv.feature.account.ui.android.chooser.AccountSessionHost
+import su.afk.yummy.tv.feature.account.ui.android.chooser.AddAccountSignInScope
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 
 /** ТВ-хост выбора зрителя: откладывает старт графа при выборе на запуске и сохраняет стек при отмене. */

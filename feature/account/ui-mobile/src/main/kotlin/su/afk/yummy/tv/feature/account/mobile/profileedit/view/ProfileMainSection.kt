@@ -30,7 +30,7 @@ import su.afk.yummy.tv.feature.account.resources.profile_edit_birth_date
 import su.afk.yummy.tv.feature.account.resources.profile_edit_main
 import su.afk.yummy.tv.feature.account.resources.profile_edit_sex
 import su.afk.yummy.tv.feature.account.resources.user_search_hint
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
 @OptIn(ExperimentalMaterial3Api::class)

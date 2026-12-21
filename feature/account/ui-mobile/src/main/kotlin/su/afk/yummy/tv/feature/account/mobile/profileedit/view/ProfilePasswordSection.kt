@@ -19,7 +19,7 @@ import su.afk.yummy.tv.feature.account.resources.profile_edit_password
 import su.afk.yummy.tv.feature.account.resources.profile_new_password
 import su.afk.yummy.tv.feature.account.resources.profile_old_password
 import su.afk.yummy.tv.feature.account.resources.profile_password_validation_error
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
 @Composable

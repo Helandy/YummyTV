@@ -38,7 +38,7 @@ import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_message
 import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_title
 import su.afk.yummy.tv.feature.account.resources.account_notifications_empty
 import su.afk.yummy.tv.feature.account.resources.account_notifications_load_more
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileEmptyText
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileLoadingIndicator
 

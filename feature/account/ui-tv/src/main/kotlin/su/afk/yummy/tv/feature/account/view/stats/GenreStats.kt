@@ -5,7 +5,7 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.UserGenreStat
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_stats_genres
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun GenreStats(topGenres: List<UserGenreStat>) {

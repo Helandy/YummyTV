@@ -7,7 +7,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.mobile.model.SettingsMobilePicker
-import su.afk.yummy.tv.feature.settings.common.utils.icon
+import su.afk.yummy.tv.feature.settings.ui.android.utils.icon
 import su.afk.yummy.tv.feature.settings.mobile.utils.label
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileOptionRow
 import su.afk.yummy.tv.feature.settings.mobile.view.SettingsMobileSection
@@ -20,9 +20,9 @@ import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_size_title
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_alloha_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_title
 import su.afk.yummy.tv.feature.settings.resources.settings_tab_background
-import su.afk.yummy.tv.feature.settings.common.utils.color
-import su.afk.yummy.tv.feature.settings.common.utils.label
-import su.afk.yummy.tv.feature.settings.common.utils.toSubtitlePercentText
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.android.utils.toSubtitlePercentText
 
 @Composable
 internal fun SettingsMobileSubtitlesContent(

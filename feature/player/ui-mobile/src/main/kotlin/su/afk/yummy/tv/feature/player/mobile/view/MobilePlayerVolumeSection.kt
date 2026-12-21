@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.tabularNumerals
-import su.afk.yummy.tv.feature.player.common.PlayerVolumeController
+import su.afk.yummy.tv.feature.player.ui.android.PlayerVolumeController
 import su.afk.yummy.tv.feature.player.presentation.R
 import kotlin.math.roundToInt
 

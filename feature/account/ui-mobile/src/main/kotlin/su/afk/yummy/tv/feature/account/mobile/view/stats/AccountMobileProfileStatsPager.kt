@@ -27,8 +27,8 @@ import kotlinx.collections.immutable.toPersistentList
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.asMobileTabTransition
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
-import su.afk.yummy.tv.feature.account.common.utils.averageRatingLabel
-import su.afk.yummy.tv.feature.account.common.utils.genreAllSlices
+import su.afk.yummy.tv.feature.account.ui.android.utils.averageRatingLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.genreAllSlices
 import su.afk.yummy.tv.feature.account.mobile.account.model.AccountMobileProfileStatsChartType
 import su.afk.yummy.tv.feature.account.mobile.account.model.AccountMobileProfileStatsPageModel
 import su.afk.yummy.tv.feature.account.mobile.account.model.AccountMobileProfileStatsValueType

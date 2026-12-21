@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.BuildConfig
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.common.utils.toNextEpisodeSwitchDelayText
+import su.afk.yummy.tv.feature.settings.ui.android.utils.toNextEpisodeSwitchDelayText
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_play_next_episode_label
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_delay_label

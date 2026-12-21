@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.account.model.ProfileStatsValueType
-import su.afk.yummy.tv.feature.account.common.model.ProfileStatSlice
+import su.afk.yummy.tv.feature.account.ui.android.model.ProfileStatSlice
 import su.afk.yummy.tv.feature.account.utils.PROFILE_STATS_LEGEND_MAX_ROWS
 import su.afk.yummy.tv.feature.account.utils.valueLabel
 

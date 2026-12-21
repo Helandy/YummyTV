@@ -44,11 +44,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
-import su.afk.yummy.tv.feature.account.common.mapper.WATCH_HISTORY_GRID_COLUMNS
-import su.afk.yummy.tv.feature.account.common.mapper.toWatchHistoryGrid
-import su.afk.yummy.tv.feature.account.common.model.WatchHistoryCell
-import su.afk.yummy.tv.feature.account.common.utils.detailsLabel
-import su.afk.yummy.tv.feature.account.common.utils.weekdayLabels
+import su.afk.yummy.tv.feature.account.ui.android.mapper.WATCH_HISTORY_GRID_COLUMNS
+import su.afk.yummy.tv.feature.account.ui.android.mapper.toWatchHistoryGrid
+import su.afk.yummy.tv.feature.account.ui.android.model.WatchHistoryCell
+import su.afk.yummy.tv.feature.account.ui.android.utils.detailsLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.weekdayLabels
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_mobile_activity_title
 import su.afk.yummy.tv.feature.account.resources.account_mobile_streak_days

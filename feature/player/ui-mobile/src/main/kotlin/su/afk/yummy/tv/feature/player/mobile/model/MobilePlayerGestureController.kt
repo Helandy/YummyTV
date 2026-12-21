@@ -17,8 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
-import su.afk.yummy.tv.feature.player.common.PlayerBrightnessController
-import su.afk.yummy.tv.feature.player.common.rememberPlayerBrightnessController
+import su.afk.yummy.tv.feature.player.ui.android.PlayerBrightnessController
+import su.afk.yummy.tv.feature.player.ui.android.rememberPlayerBrightnessController
 import su.afk.yummy.tv.feature.player.mobile.utils.MOBILE_PLAYER_MIN_BRIGHTNESS
 import su.afk.yummy.tv.feature.player.mobile.utils.calculateMobileVideoTransform
 import su.afk.yummy.tv.feature.player.mobile.utils.readSystemBrightnessFraction

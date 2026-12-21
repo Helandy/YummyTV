@@ -25,7 +25,7 @@ import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_profile_percent_full
 import su.afk.yummy.tv.feature.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
 import su.afk.yummy.tv.feature.account.utils.totalLabel
-import su.afk.yummy.tv.feature.account.common.utils.positiveValueSum
+import su.afk.yummy.tv.feature.account.ui.android.utils.positiveValueSum
 import su.afk.yummy.tv.feature.account.view.common.profileTileVisual
 
 @Composable

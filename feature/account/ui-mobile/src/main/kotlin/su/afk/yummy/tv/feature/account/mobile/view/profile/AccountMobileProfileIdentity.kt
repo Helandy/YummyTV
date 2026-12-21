@@ -22,8 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
-import su.afk.yummy.tv.feature.account.common.utils.formatProfileDate
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.formatProfileDate
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 /** Имя, мета-чипы (регистрация, день рождения, пол) и «О себе» под аватаром шапки. */
 @Composable

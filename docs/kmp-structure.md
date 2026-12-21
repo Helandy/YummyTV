@@ -14,7 +14,7 @@
 
 | Платформа                                 | Точка входа                                                   | Сборка                                                    | UI-слой                                                                           |
 |-------------------------------------------|---------------------------------------------------------------|-----------------------------------------------------------|-----------------------------------------------------------------------------------|
-| **Android Mobile & TV**                   | `:app` (`YummyTvApplication`, `MobileActivity`, `TvActivity`) | `:app:assembleDebug`                                      | `:feature:*:ui-mobile`, `:feature:*:ui-tv`, `:feature:*:ui-common`                |
+| **Android Mobile & TV**                   | `:app` (`YummyTvApplication`, `MobileActivity`, `TvActivity`) | `:app:assembleDebug`                                      | `:feature:*:ui-mobile`, `:feature:*:ui-tv`, `:feature:*:ui-android`                |
 | **JVM Desktop (macOS / Linux / Windows)** | `:desktopApp` (`su.afk.yummy.tv.desktop.MainKt`)              | `:desktopApp:run`, `:desktopApp:packageDmg`               | `:feature:main:ui-desktop`, `:feature:*:ui-desktop`, `:core:designsystem-desktop` |
 | **iOS (библиотечный слой)**               | KMP-таргеты `iosArm64`, `iosSimulatorArm64`                   | `compileKotlinIosArm64`, `compileKotlinIosSimulatorArm64` | Отдельного `iosApp` пока нет                                                      |
 
@@ -111,7 +111,7 @@ flowchart TD
   Koin-модули (`commonMain` + платформенные `androidMain`/`desktopMain`).
 - `:feature:<name>:presentation` — `XxxState`, `XxxViewModel`, `.handler`, `.model`, `.mapper`,
   `.utils`, `di` (`featureXxxCommonPresentationModule` + Android `featureXxxPresentationModule`).
-- `:feature:<name>:ui-mobile` / `ui-tv` / `ui-common` — экраны Android.
+- `:feature:<name>:ui-mobile` / `ui-tv` / `ui-android` — экраны Android.
 - `:feature:<name>:ui-desktop` — экраны Desktop (`XxxDesktopScreen.kt`, `.view/*`, `.utils/*`,
   `.model/*`).
 
@@ -119,11 +119,11 @@ flowchart TD
 
 | Фича | Модули логики и контрактов | Android UI | Desktop UI и регистраторы |
 |---|---|---|---|
-| account | api, data, domain, presentation | ui-common, ui-mobile, ui-tv | IDesktopAccountEntry |
+| account | api, data, domain, presentation | ui-android, ui-mobile, ui-tv | IDesktopAccountEntry |
 | bloggers | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopBloggerVideosEntry |
 | catalog | android, api, data, domain, presentation | ui-mobile, ui-tv | IDesktopCatalogEntry |
 | collection | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopCollectionEntry |
-| comments | api, data, domain, presentation | ui-common, ui-mobile, ui-tv | IDesktopCommentsEntry |
+| comments | api, data, domain, presentation | ui-android, ui-mobile, ui-tv | IDesktopCommentsEntry |
 | commonScreen | api, presenter | — | IImageViewEntry, IErrorScreenEntry (main) |
 | community | api, presentation | ui-mobile | IDesktopCommunityEntry |
 | details | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopDetailsEntry |
@@ -134,12 +134,12 @@ flowchart TD
 | main | api, data, presentation | ui-mobile, ui-tv | DesktopScreen, DesktopNavigationHolder |
 | messages | api, data, domain, presentation | ui-mobile | IDesktopMessagesEntry |
 | pages | api, data, domain, presentation | ui-mobile | IDesktopSitePagesEntry |
-| player | api, data, desktop-engine, domain, extractor, presentation | ui-common, ui-mobile, ui-tv | IDesktopPlayerEntry |
+| player | api, data, desktop-engine, domain, extractor, presentation | ui-android, ui-mobile, ui-tv | IDesktopPlayerEntry |
 | playersetup | api, presentation | ui-mobile, ui-tv | — |
 | posts | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopPostsEntry |
 | reviews | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopReviewsEntry |
 | schedule | api, data, domain, presentation | ui-mobile, ui-tv | IDesktopScheduleEntry |
-| settings | api, data, domain, presentation | ui-common, ui-mobile, ui-tv | IDesktopSettingsEntry |
+| settings | api, data, domain, presentation | ui-android, ui-mobile, ui-tv | IDesktopSettingsEntry |
 | update | api, data, domain, presentation | ui | IUpdateEntry |
 | video-download | api, data, domain, presentation | ui-mobile | IDesktopVideoDownloadEntry |
 | watch-later | api, data, domain, presentation | ui-mobile | IDesktopWatchLaterEntry |

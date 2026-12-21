@@ -8,8 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import su.afk.yummy.tv.feature.player.common.PlayerAutoHideController
-import su.afk.yummy.tv.feature.player.common.rememberPlayerAutoHideController
+import su.afk.yummy.tv.feature.player.ui.android.PlayerAutoHideController
+import su.afk.yummy.tv.feature.player.ui.android.rememberPlayerAutoHideController
 import kotlin.time.Duration
 
 /** Видимость оверлея плеера с авто-скрытием через [PlayerAutoHideController]. */

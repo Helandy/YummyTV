@@ -25,7 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.PersistentList
-import su.afk.yummy.tv.feature.account.common.model.ProfileStatSlice
+import su.afk.yummy.tv.feature.account.ui.android.model.ProfileStatSlice
 import su.afk.yummy.tv.feature.account.mobile.account.model.AccountMobileProfileStatsValueType
 import su.afk.yummy.tv.feature.account.mobile.account.utils.valueLabel
 

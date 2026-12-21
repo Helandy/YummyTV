@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
-import su.afk.yummy.tv.feature.player.common.utils.openingRange
-import su.afk.yummy.tv.feature.player.common.view.bufferedTrackOverlay
+import su.afk.yummy.tv.feature.player.ui.android.utils.openingRange
+import su.afk.yummy.tv.feature.player.ui.android.view.bufferedTrackOverlay
 
 @Composable
 internal fun MobilePlayerProgressRow(

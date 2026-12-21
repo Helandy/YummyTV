@@ -48,8 +48,8 @@ import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.State.Phase
-import su.afk.yummy.tv.feature.account.common.chooser.AccountRemoveConfirmDialog
-import su.afk.yummy.tv.feature.account.common.chooser.AddAccountSignInScope
+import su.afk.yummy.tv.feature.account.ui.android.chooser.AccountRemoveConfirmDialog
+import su.afk.yummy.tv.feature.account.ui.android.chooser.AddAccountSignInScope
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_add_viewer
 import su.afk.yummy.tv.feature.account.resources.account_continue_as_guest

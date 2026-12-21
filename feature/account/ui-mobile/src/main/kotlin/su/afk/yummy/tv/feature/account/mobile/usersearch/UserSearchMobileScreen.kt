@@ -55,8 +55,8 @@ import su.afk.yummy.tv.feature.account.resources.user_search_hint
 import su.afk.yummy.tv.feature.account.resources.user_search_initial
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
 import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

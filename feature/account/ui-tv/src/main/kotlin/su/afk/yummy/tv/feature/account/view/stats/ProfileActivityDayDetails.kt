@@ -24,12 +24,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.common.model.WatchHistoryCell
-import su.afk.yummy.tv.feature.account.common.utils.dayTitle
-import su.afk.yummy.tv.feature.account.common.utils.durationLabel
-import su.afk.yummy.tv.feature.account.common.utils.episodesLabel
-import su.afk.yummy.tv.feature.account.common.utils.hasWatches
-import su.afk.yummy.tv.feature.account.common.utils.weekdayName
+import su.afk.yummy.tv.feature.account.ui.android.model.WatchHistoryCell
+import su.afk.yummy.tv.feature.account.ui.android.utils.dayTitle
+import su.afk.yummy.tv.feature.account.ui.android.utils.durationLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.episodesLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.hasWatches
+import su.afk.yummy.tv.feature.account.ui.android.utils.weekdayName
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_mobile_heatmap_no_watches
 /** Выбранный день календаря: дата слева, время и серии — отдельными чипами справа. */

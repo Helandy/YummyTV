@@ -18,9 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.PersistentList
-import su.afk.yummy.tv.feature.account.common.model.ProfileStatSlice
+import su.afk.yummy.tv.feature.account.ui.android.model.ProfileStatSlice
 import su.afk.yummy.tv.feature.account.mobile.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
-import su.afk.yummy.tv.feature.account.common.utils.toCompactCountLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.toCompactCountLabel
 
 private val LabelHeight = 14.dp
 private val MinBarHeight = 3.dp

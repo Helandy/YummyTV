@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.account.model.UserFriend
-import su.afk.yummy.tv.feature.account.common.utils.isOnlineAt
-import su.afk.yummy.tv.feature.account.common.utils.lastOnlineLabel
+import su.afk.yummy.tv.feature.account.ui.android.utils.isOnlineAt
+import su.afk.yummy.tv.feature.account.ui.android.utils.lastOnlineLabel
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileOnlineDot
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 import su.afk.yummy.tv.feature.account.resources.Res

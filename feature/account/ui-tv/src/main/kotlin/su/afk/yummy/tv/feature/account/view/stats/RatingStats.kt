@@ -5,7 +5,7 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.UserRatingStat
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_stats_ratings
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun RatingStats(ratingsByValue: Map<Int, UserRatingStat>) {

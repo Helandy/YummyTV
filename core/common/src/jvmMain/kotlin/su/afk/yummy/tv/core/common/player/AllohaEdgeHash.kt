@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 /**
  * The newest `edge_hash` Alloha's player WebSocket handed out, plus lightweight live session
- * diagnostics shared across `source:alloha:data`, `feature:player:ui-common`, and
+ * diagnostics shared across `source:alloha:data`, `feature:player:ui-android`, and
  * `feature:player:presentation`. One playback at a time uses it.
  */
 object AllohaEdgeHash {

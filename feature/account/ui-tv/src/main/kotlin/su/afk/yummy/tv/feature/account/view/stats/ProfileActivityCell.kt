@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
-import su.afk.yummy.tv.feature.account.common.model.WatchHistoryCell
+import su.afk.yummy.tv.feature.account.ui.android.model.WatchHistoryCell
 
 /**
  * Ячейка календаря активности. Фокус пульта выбирает день — как тап на мобилке;

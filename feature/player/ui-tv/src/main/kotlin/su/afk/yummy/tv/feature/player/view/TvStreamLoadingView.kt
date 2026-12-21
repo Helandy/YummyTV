@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import su.afk.yummy.tv.core.designsystem.components.YummyPlayerLoadingIndicator
-import su.afk.yummy.tv.feature.player.common.PlayerResolveLogView
+import su.afk.yummy.tv.feature.player.ui.android.PlayerResolveLogView
 import su.afk.yummy.tv.feature.player.model.PlayerResolveLogEntry
 import su.afk.yummy.tv.feature.player.presentation.R
 

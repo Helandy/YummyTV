@@ -54,7 +54,7 @@ import su.afk.yummy.tv.feature.account.resources.account_login_placeholder
 import su.afk.yummy.tv.feature.account.resources.account_password_placeholder
 import su.afk.yummy.tv.feature.account.resources.account_tv_register_hint
 import su.afk.yummy.tv.feature.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 import su.afk.yummy.tv.feature.account.view.common.AccountAction
 
 @Composable

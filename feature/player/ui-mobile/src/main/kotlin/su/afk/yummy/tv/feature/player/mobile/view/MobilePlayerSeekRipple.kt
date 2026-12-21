@@ -24,8 +24,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.player.common.model.StepSeekDirection
-import su.afk.yummy.tv.feature.player.common.toastIcon
+import su.afk.yummy.tv.feature.player.ui.android.model.StepSeekDirection
+import su.afk.yummy.tv.feature.player.ui.android.toastIcon
 import kotlin.time.Duration.Companion.milliseconds
 
 internal val MOBILE_PLAYER_SEEK_TOAST_DURATION = 800.milliseconds

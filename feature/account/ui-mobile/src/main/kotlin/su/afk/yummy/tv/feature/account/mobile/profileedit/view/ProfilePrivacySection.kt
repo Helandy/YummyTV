@@ -36,7 +36,7 @@ import su.afk.yummy.tv.feature.account.resources.profile_edit_show_discord
 import su.afk.yummy.tv.feature.account.resources.profile_edit_show_shikimori
 import su.afk.yummy.tv.feature.account.resources.profile_edit_show_telegram
 import su.afk.yummy.tv.feature.account.resources.profile_edit_show_vk
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 import su.afk.yummy.tv.feature.account.mobile.view.common.AccountMobileSurfacePanel
 
 @OptIn(ExperimentalMaterial3Api::class)

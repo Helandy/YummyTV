@@ -19,8 +19,8 @@ import su.afk.yummy.tv.domain.account.model.topGenres
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_stats_genres
 import su.afk.yummy.tv.feature.account.resources.account_stats_ratings
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @Composable
 internal fun AccountMobileStatsContent(

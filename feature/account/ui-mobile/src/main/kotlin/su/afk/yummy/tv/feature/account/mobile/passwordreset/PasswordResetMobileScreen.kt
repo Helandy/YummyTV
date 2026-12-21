@@ -41,7 +41,7 @@ import su.afk.yummy.tv.feature.account.resources.password_reset_send
 import su.afk.yummy.tv.feature.account.resources.password_reset_success
 import su.afk.yummy.tv.feature.account.resources.password_reset_success_description
 import su.afk.yummy.tv.feature.account.resources.password_reset_title
-import su.afk.yummy.tv.feature.account.common.utils.label
+import su.afk.yummy.tv.feature.account.ui.android.utils.label
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

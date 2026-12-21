@@ -16,7 +16,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.player.common.model.StepSeekDirection
+import su.afk.yummy.tv.feature.player.ui.android.model.StepSeekDirection
 import su.afk.yummy.tv.feature.player.mobile.model.MobileVerticalGestureZone
 import kotlin.math.sqrt
 

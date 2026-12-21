@@ -33,8 +33,8 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.feature.player.common.rememberPlayerPlaybackUiState
-import su.afk.yummy.tv.feature.player.common.service.PlayerServiceWarmupEffect
+import su.afk.yummy.tv.feature.player.ui.android.rememberPlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.ui.android.service.PlayerServiceWarmupEffect
 import kotlinx.collections.immutable.persistentListOf
 import su.afk.yummy.tv.feature.player.mapper.loadingTextRes
 import su.afk.yummy.tv.feature.player.model.PlayerControlFocusTarget

@@ -5,8 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
-import su.afk.yummy.tv.feature.player.common.PlayerEndFlowState
-import su.afk.yummy.tv.feature.player.common.utils.isVisible
+import su.afk.yummy.tv.feature.player.ui.android.PlayerEndFlowState
+import su.afk.yummy.tv.feature.player.ui.android.utils.isVisible
 import su.afk.yummy.tv.feature.player.model.PlayerControlFocusTarget
 import su.afk.yummy.tv.feature.player.model.TvPlayerFocusRequesters
 import su.afk.yummy.tv.feature.player.model.TvPlayerPanel

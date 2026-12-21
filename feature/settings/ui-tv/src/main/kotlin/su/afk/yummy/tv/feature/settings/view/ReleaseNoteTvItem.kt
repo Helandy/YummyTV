@@ -22,7 +22,7 @@ import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_beta
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_current
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_no_notes
-import su.afk.yummy.tv.feature.settings.common.utils.color
+import su.afk.yummy.tv.feature.settings.ui.android.utils.color
 
 /** Релиз в диалоге «Что нового»: версия с отметками, дата и список изменений. */
 @Composable

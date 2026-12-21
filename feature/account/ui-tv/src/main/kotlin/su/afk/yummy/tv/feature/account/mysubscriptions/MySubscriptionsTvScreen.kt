@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.designsystem.tv.TvStateContent
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_empty
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_signed_out

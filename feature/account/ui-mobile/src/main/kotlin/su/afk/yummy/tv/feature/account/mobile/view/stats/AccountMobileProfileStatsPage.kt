@@ -23,8 +23,8 @@ import su.afk.yummy.tv.feature.account.mobile.account.utils.PROFILE_STATS_BODY_H
 import su.afk.yummy.tv.feature.account.mobile.account.utils.totalLabel
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_profile_percent_full
-import su.afk.yummy.tv.feature.account.common.utils.isEmpty
-import su.afk.yummy.tv.feature.account.common.utils.positiveValueSum
+import su.afk.yummy.tv.feature.account.ui.android.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.android.utils.positiveValueSum
 
 @Composable
 internal fun AccountMobileProfileStatsPage(
