@@ -41,12 +41,14 @@ import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
 
 val corePreferencesModule = module {
-    factory { SecureYaniAuthPreferences(
+    single<YaniAuthPreferences> {
+        SecureYaniAuthPreferences(
             context = get(),
             settingsStore = get(),
             analyticsTracker = get(),
             cipherFactory = get(),
-        ) }
+        )
+    }
     factory { DefaultTokenCipherFactory() }
     factory { SharedPreferencesAppInterfaceLanguagePreferences(context = get()) }
     factory { SharedPreferencesAppInterfaceModePreferences(context = get()) }
@@ -87,7 +89,6 @@ val corePreferencesModule = module {
     single<AppInterfaceModePreferences> { get<SharedPreferencesAppInterfaceModePreferences>() }
     single<AppInterfaceLanguagePreferences> { get<SharedPreferencesAppInterfaceLanguagePreferences>() }
     single<TokenCipherFactory> { get<DefaultTokenCipherFactory>() }
-    single<YaniAuthPreferences> { get<SecureYaniAuthPreferences>() }
     single<SearchSettingsStore> { get<DataStoreSearchSettingsStore>() }
     single<SourceStarsSettingsStore> { get<DataStoreSourceStarsSettingsStore>() }
     single<EpisodePushSettingsStore> { get<DataStoreEpisodePushSettingsStore>() }

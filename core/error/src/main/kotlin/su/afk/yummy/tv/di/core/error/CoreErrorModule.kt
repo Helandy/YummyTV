@@ -9,15 +9,14 @@ import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.error.storage.RetryStorageImpl
 
 val coreErrorModule = module {
-    factory { AndroidStringProvider(context = get()) }
-    factory { ErrorHandlerImpl(
+    factory<StringProvider> { AndroidStringProvider(context = get()) }
+    factory<ErrorHandler> {
+        ErrorHandlerImpl(
             strings = get(),
             errorDestination = get(),
             navigationManager = get(),
             errorCoroutineAnalytics = get(),
-        ) }
-    factory { RetryStorageImpl() }
-    factory<StringProvider> { get<AndroidStringProvider>() }
-    factory<ErrorHandler> { get<ErrorHandlerImpl>() }
-    single<RetryStorage> { get<RetryStorageImpl>() }
+        )
+    }
+    single<RetryStorage> { RetryStorageImpl() }
 }

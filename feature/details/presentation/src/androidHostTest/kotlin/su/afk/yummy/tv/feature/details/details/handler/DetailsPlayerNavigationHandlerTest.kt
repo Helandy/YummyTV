@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 
 class DetailsPlayerNavigationHandlerTest : BaseUnitTest() {
@@ -17,7 +17,7 @@ class DetailsPlayerNavigationHandlerTest : BaseUnitTest() {
         id = 1, episode = "1", dubbing = "d", player = "p", playerId = null, iframeUrl = "u", durationSeconds = null,
     )
 
-    private fun extra(answer: Boolean): ExtraVideoRepository = mockk<ExtraVideoRepository>().also {
+    private fun extra(answer: Boolean): VideoOpenConfirmation = mockk<VideoOpenConfirmation>().also {
         coEvery { it.confirmOpen(video) } returns answer
     }
 

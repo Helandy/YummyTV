@@ -32,6 +32,8 @@ import su.afk.yummy.tv.core.storage.schedule.AnimeScheduleStorage
 import su.afk.yummy.tv.core.storage.search.SearchStorage
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
+import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
 import su.afk.yummy.tv.feature.main.mobile.navigation.MobileNavigationHolder
 import su.afk.yummy.tv.feature.main.navigation.TvNavigationHolder
@@ -94,6 +96,10 @@ class ApplicationModulesTest {
                 declare<VideoDownloadRepository>(mockk(relaxed = true), allowOverride = true)
                 declare(CoroutineScope(Dispatchers.IO), qualifier = named("IoApplicationScope"), allowOverride = true)
                 checkSharedGraph()
+                val confirmations = getAll<VideoOpenConfirmation>().toSet()
+                val sources = getAll<ExtraVideoRepository>()
+                assertEquals(sources.filterIsInstance<VideoOpenConfirmation>().toSet(), confirmations)
+                assertEquals(confirmations, getAll<VideoOpenConfirmation>().toSet())
             }
         } finally {
             app.close()

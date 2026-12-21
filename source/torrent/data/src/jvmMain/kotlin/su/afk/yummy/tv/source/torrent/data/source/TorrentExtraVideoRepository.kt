@@ -11,6 +11,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.source.torrent.data.utils.isTorrentSourceUrl
 import su.afk.yummy.tv.source.torrent.data.utils.logSummary
 import su.afk.yummy.tv.source.torrent.data.utils.parseTorrentSourceUrl
@@ -27,7 +28,7 @@ internal class TorrentExtraVideoRepository(
     private val selections: TorrentSelectionHolder,
     private val messages: TorrentMessages,
     private val analyticsTracker: AnalyticsTracker,
-) : ExtraVideoRepository {
+) : ExtraVideoRepository, VideoOpenConfirmation {
 
     override val sourceId: String = "torrent"
 

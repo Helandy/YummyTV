@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.details.details.handler
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
-import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.details.resolveDetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.mapper.toPlayerVideoSource
@@ -13,11 +13,11 @@ import su.afk.yummy.tv.feature.player.getPlayerDest
 
 internal class DetailsPlayerNavigationHandler(
     private val playerNavigator: IPlayerNavigator,
-    private val extraVideoRepositories: Set<@JvmSuppressWildcards ExtraVideoRepository> = emptySet(),
+    private val confirmations: Set<@JvmSuppressWildcards VideoOpenConfirmation> = emptySet(),
 ) {
     /** Источники-расширения могут запросить подтверждение до перехода в плеер; без них всегда `true`. */
     suspend fun confirmOpen(video: AnimeVideo): Boolean =
-        extraVideoRepositories.all { it.confirmOpen(video) }
+        confirmations.all { it.confirmOpen(video) }
 
     fun selectPlayer(
         video: AnimeVideo,

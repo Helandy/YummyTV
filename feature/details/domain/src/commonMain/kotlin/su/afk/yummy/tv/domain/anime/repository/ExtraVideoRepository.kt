@@ -37,10 +37,4 @@ interface ExtraVideoRepository {
      * `iframeUrl` должен иметь схему `source://`: прямая ссылка на файл появляется только при разрешении потока в плеере.
      */
     suspend fun videos(details: AnimeDetails): List<AnimeVideo>
-
-    /**
-     * Подтверждение перед открытием плеера (например, согласие на рекламу). Вызывается для любого видео:
-     * чужие источники возвращают `true`. `false` отменяет переход, пользователь остаётся на деталке.
-     */
-    suspend fun confirmOpen(video: AnimeVideo): Boolean = true
 }

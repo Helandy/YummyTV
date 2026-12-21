@@ -5,6 +5,7 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import su.afk.yummy.tv.source.torrent.data.repository.TorrServerCheckerImpl
 import su.afk.yummy.tv.source.torrent.data.repository.TorrServerRepositoryImpl
@@ -36,7 +37,7 @@ val sourceTorrentDataModule = module {
             messages = get(),
         )
     }
-    factory {
+    single {
         TorrentExtraVideoRepository(
             settingsStore = get(),
             picker = get(),
@@ -61,7 +62,8 @@ val sourceTorrentDataModule = module {
     single<TorrentIndexerRepository> { get<TorrentIndexerRepositoryImpl>() }
     single<TorrServerRepository> { get<TorrServerRepositoryImpl>() }
     single<TorrServerChecker> { get<TorrServerCheckerImpl>() }
-    factory<ExtraVideoRepository>(named("SourceTorrentData.bindExtraVideoRepository")) { get<TorrentExtraVideoRepository>() }
+    single<VideoOpenConfirmation>(named("SourceTorrentData.confirmOpen")) { get<TorrentExtraVideoRepository>() }
+    single<ExtraVideoRepository>(named("SourceTorrentData.bindExtraVideoRepository")) { get<TorrentExtraVideoRepository>() }
     factory<ExtraStreamRepository>(named("SourceTorrentData.bindExtraStreamRepository")) { get<TorrentExtraStreamRepository>() }
 }
 

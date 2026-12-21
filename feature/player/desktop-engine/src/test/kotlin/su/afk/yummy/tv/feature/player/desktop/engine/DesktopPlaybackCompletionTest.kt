@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -58,6 +60,23 @@ class DesktopPlaybackCompletionTest {
         engine.open("https://example.org/video", sessionId = 42)
         fake.emit(8) // MPV_EVENT_FILE_LOADED
         withTimeout(3_000) { engine.state.first { it.ready && it.durationSeconds == 100.0 } }
+    }
+
+    @Test
+    fun pollingRunsOnlyDuringPlayback() = runBlocking {
+        val fake = FakeMpv()
+        val worker = ScheduledThreadPoolExecutor(1)
+        DesktopPlaybackEngine({ fake }, headless = true, worker = worker).use { engine ->
+            assertEquals(0, worker.poolSize)
+            repeat(2) {
+                ready(engine, fake)
+                fake.emit(7, 0)
+                withTimeout(3_000) { engine.state.first { it.completed } }
+                // Проверяем очередь на том же потоке после возврата из poll().
+                assertTrue(worker.submit<Boolean> { worker.queue.isEmpty() }.get(3, TimeUnit.SECONDS))
+            }
+        }
+        assertTrue(worker.awaitTermination(3, TimeUnit.SECONDS))
     }
 
     @Test

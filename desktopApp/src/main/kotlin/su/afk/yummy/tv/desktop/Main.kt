@@ -51,6 +51,7 @@ fun main(args: Array<String>) = application {
     val state = rememberWindowState(position = position, width = bounds.width.dp, height = bounds.height.dp)
     val graph = remember {
         koinApplication {
+            allowOverride(false)
             modules(desktopMainArchitectureModules())
         }
     }

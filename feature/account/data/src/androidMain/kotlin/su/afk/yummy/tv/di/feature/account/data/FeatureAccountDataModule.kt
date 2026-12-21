@@ -9,7 +9,6 @@ import su.afk.yummy.tv.data.account.localauth.LocalAuthServer
 import su.afk.yummy.tv.data.account.localauth.NsdAdvertiser
 import su.afk.yummy.tv.data.account.localauth.NsdDeviceDiscovery
 import su.afk.yummy.tv.data.account.localauth.SessionTransferClient
-import su.afk.yummy.tv.data.account.repository.createLocalAuthRepository
 import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
 import su.afk.yummy.tv.domain.account.repository.PasskeyRepository
 
@@ -18,7 +17,6 @@ val featureAccountDataModule = module {
     factory { NsdAdvertiser(context = get()) }
     factory { NsdDeviceDiscovery(context = get()) }
     factory { SessionTransferClient(httpClient = get(named("LocalAuthHttpClient"))) }
-    factory { createLocalAuthRepository(server = get(), advertiser = get(), discovery = get(), transferClient = get()) }
     includes(featureAccountCommonDataModule)
     single<AuthTokenBackup> { AccountDataModule.provideAuthTokenBackup(context = get(), analyticsTracker = get()) }
     single<PasskeyRepository> { AccountDataModule.providePasskeyRepository(api = get(), accountRepository = get()) }

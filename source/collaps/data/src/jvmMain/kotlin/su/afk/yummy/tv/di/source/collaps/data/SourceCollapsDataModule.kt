@@ -20,10 +20,9 @@ val sourceCollapsDataModule = module {
             staticMirrorAvailabilitySources = getAll<StaticMirrorAvailabilitySource>().toSet(),
         )
     }
-    factory { CollapsRepositoryImpl(api = get(), codecSupport = get(), userAgents = get()) }
+    single<CollapsRepository> { CollapsRepositoryImpl(api = get(), codecSupport = get(), userAgents = get()) }
     factory { CollapsExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { CollapsExtraVideoRepository(findAvailability = get()) }
-    single<CollapsRepository> { get<CollapsRepositoryImpl>() }
     factory<ExtraVideoRepository>(named("SourceCollapsData.bindExtraVideoRepository")) { get<CollapsExtraVideoRepository>() }
     factory<ExtraStreamRepository>(named("SourceCollapsData.bindExtraStreamRepository")) { get<CollapsExtraStreamRepository>() }
 }

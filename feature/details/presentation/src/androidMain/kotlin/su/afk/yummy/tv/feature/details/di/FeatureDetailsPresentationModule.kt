@@ -11,7 +11,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
-import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryUserRatingUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoDownloadStatusesUseCase
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
@@ -62,7 +62,7 @@ val featureDetailsPresentationModule = module {
     factory {
         DetailsPlayerNavigationHandler(
             playerNavigator = get(),
-            extraVideoRepositories = getAll<ExtraVideoRepository>().toSet(),
+            confirmations = getAll<VideoOpenConfirmation>().toSet(),
         )
     }
     factory<DetailsPlayback> { get<DetailsPlayerNavigationHandler>().playback(get()) }

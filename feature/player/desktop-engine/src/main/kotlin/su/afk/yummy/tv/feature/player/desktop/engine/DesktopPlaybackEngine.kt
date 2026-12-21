@@ -4,6 +4,7 @@ import com.sun.jna.Pointer
 import com.sun.jna.StringArray
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
@@ -11,18 +12,25 @@ class DesktopPlaybackEngine internal constructor(
     private val load: () -> Mpv,
     private val fallback: Boolean = false,
     private val headless: Boolean = false,
+    private val worker: ScheduledThreadPoolExecutor = ScheduledThreadPoolExecutor(1),
 ) : PlaybackEngine {
     constructor() : this({ Mpv.load() }, fallback = true)
 
     private val current = MutableStateFlow(PlaybackState())
     override val state = current.asStateFlow()
-    private val worker = ScheduledThreadPoolExecutor(1)
+    private var polling: ScheduledFuture<*>? = null
     private val mpv by lazy { load() }
     private var vlc: VlcSession? = null
     private var handle: Pointer? = null
 
     init {
-        worker.scheduleWithFixedDelay({ guarded { poll() } }, 0, 200, TimeUnit.MILLISECONDS)
+        worker.removeOnCancelPolicy = true
+    }
+
+    @Synchronized
+    private fun startPolling() {
+        if (worker.isShutdown) return
+        polling = worker.scheduleWithFixedDelay({ guarded { poll() } }, 0, 200, TimeUnit.MILLISECONDS)
     }
 
     // Отдельный контекст на каждый поток исключает утечку заголовков в следующий сеанс.
@@ -39,6 +47,7 @@ class DesktopPlaybackEngine internal constructor(
             val session = VlcSession(headless)
             vlc = session
             session.open(media, headers, startSeconds)
+            startPolling()
             return@enqueue
         }
         handle = h
@@ -56,6 +65,7 @@ class DesktopPlaybackEngine internal constructor(
         option("start", startSeconds.toString())
         check(mpv.mpv_initialize(h) >= 0)
         command("loadfile", media)
+        startPolling()
     }
 
     override fun togglePause() = enqueue { vlc?.pause() ?: command("cycle", "pause") }
@@ -101,6 +111,8 @@ class DesktopPlaybackEngine internal constructor(
     }
 
     private fun release(finalState: PlaybackState? = null) {
+        polling?.cancel(false)
+        polling = null
         vlc?.close()
         vlc = null
         val old = handle
