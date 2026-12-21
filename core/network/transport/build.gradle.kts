@@ -9,7 +9,7 @@ kotlin {
         withHostTest {}
     }
     sourceSets {
-        named("androidHostTest") {
+        named("jvmTest") {
             dependencies {
                 implementation(project(":core:testing"))
                 implementation(libs.bundles.unit.test)
@@ -27,15 +27,14 @@ kotlin {
         named("jvmMain") {
             dependencies {
                 api(libs.okhttp)
+                implementation(libs.ktor.client.cio)
                 implementation(libs.okhttp.dnsoverhttps)
                 implementation(libs.bundles.ktor.client.json)
             }
         }
-        androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
         iosMain.dependencies { implementation(libs.ktor.client.darwin) }
         named("desktopMain") {
             dependencies {
-                implementation(libs.ktor.client.cio)
                 implementation(libs.koinCore)
             }
         }

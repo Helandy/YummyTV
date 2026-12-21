@@ -4,9 +4,9 @@ import org.koin.dsl.module
 import su.afk.yummy.tv.core.error.AndroidStringProvider
 import su.afk.yummy.tv.core.error.ErrorHandlerImpl
 import su.afk.yummy.tv.core.error.api.ErrorHandler
+import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
-import su.afk.yummy.tv.core.error.storage.RetryStorageImpl
 
 val coreErrorModule = module {
     factory<StringProvider> { AndroidStringProvider(context = get()) }
@@ -18,5 +18,5 @@ val coreErrorModule = module {
             errorCoroutineAnalytics = get(),
         )
     }
-    single<RetryStorage> { RetryStorageImpl() }
+    single<RetryStorage> { InMemoryRetryStorage() }
 }

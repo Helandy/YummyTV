@@ -16,10 +16,15 @@ kotlin {
             api(project(":core:storage:api"))
             implementation(libs.koinCore)
             implementation(project(":core:model"))
-            implementation(project(":core:preferences"))
+            implementation(project(":core:preferences:api"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
+        }
+        androidMain.dependencies { implementation(project(":core:preferences")) }
+        named("desktopTest") {
+            resources.srcDir("schemas")
+            dependencies { implementation(libs.kotlin.test) }
         }
         named("androidHostTest") {
             dependencies {

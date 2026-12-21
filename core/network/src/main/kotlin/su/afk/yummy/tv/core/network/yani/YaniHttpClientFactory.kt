@@ -39,8 +39,7 @@ fun buildYaniHttpClient(
                         // ContentNegotiation шлёт один `Accept: application/json`, и yani подменяет картинки на
                         // JPEG (в `mega` приходит `posters/full`). Нужные форматы добавляем по документации yani.
                         headerCache.imageAccept()?.let { request.headers.append(HttpHeaders.Accept, it) }
-                        val headers = headerCache.current()
-                        request.applyYaniHeaders(headers.applicationToken, headers.contentLanguageCode, headers.refreshToken)
+                        headerCache.applyTo(request)
                         // Подмена адреса после проверки хоста выше: заголовки нужны только API yani.
                         apiConfig.override?.let { request.url.host = it.host; request.url.port = it.port }
                     }

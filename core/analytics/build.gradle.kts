@@ -11,6 +11,7 @@ android {
 
 dependencies {
     api(project(":core:common"))
+    implementation(project(":core:model"))
     implementation(libs.koinCore)
     implementation(libs.appmetrica.analytics)
     implementation(libs.ktor.client.core)

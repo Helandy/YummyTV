@@ -15,7 +15,6 @@ dependencies {
     implementation(project(":core:preferences:api"))
     api(project(":core:common"))
     api(project(":core:network:transport"))
-    implementation(project(":core:utils"))
 
     api(libs.ktor.client.core)
     api(libs.okhttp)
@@ -34,7 +33,7 @@ dependencies {
 tasks.withType<Test>().configureEach {
     inputs.files(
         fileTree(rootDir) {
-            include("**/src/main/**/*.kt", "**/src/main/**/*.java")
+            include("**/src/main/**/*.kt", "**/src/main/**/*.java", "**/src/*Main/**/*.kt", "**/src/*Main/**/*.java")
             exclude("**/build/**")
         },
     ).withPropertyName("repositorySources").withPathSensitivity(PathSensitivity.RELATIVE)

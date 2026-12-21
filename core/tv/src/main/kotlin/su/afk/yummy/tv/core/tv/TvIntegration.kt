@@ -5,6 +5,7 @@ import android.media.tv.TvContract
 import android.os.Build
 import androidx.activity.result.ActivityResultCaller
 import androidx.activity.result.contract.ActivityResultContracts
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -16,10 +17,10 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.analytics.api.coroutine.ErrorCoroutineAnalytics
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
+import su.afk.yummy.tv.core.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.core.tv.api.TvChannelContentProvider
-import kotlin.time.Duration.Companion.seconds
 
 internal class TvIntegration(
     private val watchProgressStore: WatchProgressStorage,

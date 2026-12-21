@@ -28,7 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Opt in with an absolute YUMMY_NATIVE_CLIP path (file longer than 5s) or a live YUMMY_ANIME_ID. */
+/** Opt in with an absolute YUMMY_NATIVE_CLIP path (seekable file longer than 45s) or a live YUMMY_ANIME_ID. */
 class DesktopPlaybackIntegrationTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
@@ -59,7 +59,10 @@ class DesktopPlaybackIntegrationTest {
             val playing = withTimeout(20_000) {
                 engine.state.first { it.error != null || (it.playing && it.positionSeconds >= 1.5) }
             }
-            assertTrue(playing.ready && playing.durationSeconds > 5, playing.toString())
+            assertTrue(playing.ready && playing.durationSeconds > 45, playing.toString())
+            // New progress is persisted only after 30 seconds of playback position.
+            engine.seek(35.0)
+            withTimeout(10_000) { engine.state.first { it.playing && it.positionSeconds >= 30.0 } }
             engine.togglePause()
             val paused = withTimeout(5_000) { engine.state.first { it.ready && !it.playing } }
             (bridge as AutoCloseable).close()

@@ -40,6 +40,7 @@ import su.afk.yummy.tv.core.storage.watchprogress.di.WatchProgressStorageModule
 import java.io.File
 
 object DesktopStorageModule {
+    // Desktop добавлен со схемой 72. Новые миграции должны поддерживать этот файл.
     fun createAppDatabase(dbFile: File = defaultDesktopDatabaseFile()): AppDatabase {
         dbFile.parentFile?.mkdirs()
         return Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath)

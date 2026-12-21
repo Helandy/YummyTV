@@ -1,14 +1,14 @@
 package su.afk.yummy.tv.data.details.repository
 
-import su.afk.yummy.tv.core.model.anime.AnimeVideo
-import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
+import su.afk.yummy.tv.core.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
-import su.afk.yummy.tv.data.details.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.domain.anime.repository.AnimeWatchProgressRepository
+import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 
 internal class DefaultAnimeWatchProgressRepository(
     private val watchProgressStore: WatchProgressStorage,

@@ -23,8 +23,6 @@ kotlin {
             }
         }
         androidMain.dependencies {
-            implementation(project(":core:analytics"))
-            implementation(project(":core:utils"))
             implementation(libs.datastore.preferences)
             implementation(libs.kotlinx.coroutines.android)
         }

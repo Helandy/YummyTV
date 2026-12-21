@@ -12,7 +12,6 @@ android {
 dependencies {
     api(project(":core:common"))
     implementation(libs.koinCore)
-    implementation(project(":core:analytics"))
     implementation(project(":core:utils"))
 
     implementation(libs.varioqub.config)

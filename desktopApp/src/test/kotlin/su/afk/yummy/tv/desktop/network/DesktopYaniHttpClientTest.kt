@@ -13,7 +13,6 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toPath
@@ -101,8 +100,6 @@ class DesktopYaniHttpClientTest {
                 scope = scope,
                 engine = engine,
             )
-            // Дожидаемся начальной подписки кеша заголовков.
-            delay(50)
 
             val okResponse = client.get("https://api.yani.tv/anime")
             assertEquals(HttpStatusCode.OK, okResponse.status)
@@ -118,6 +115,14 @@ class DesktopYaniHttpClientTest {
             assertEquals(1, writes.get())
             client.get("https://api.yani.tv/profile") { header(HttpHeaders.Authorization, "Bearer explicit") }
             assertEquals("Bearer explicit", capturedAuth)
+            authPrefs.setRefreshToken("changed")
+            accountStore.setYaniContentLanguage(YaniContentLanguage.ENGLISH)
+            client.get("https://api.yani.tv/profile")
+            assertEquals("Bearer changed", capturedAuth)
+            assertEquals("en", capturedLang)
+            authPrefs.clearRefreshToken()
+            client.get("https://api.yani.tv/profile")
+            assertEquals(null, capturedAuth)
             client.get("https://example.org/anime")
             assertEquals(null, capturedApp)
             assertEquals(null, capturedAuth)

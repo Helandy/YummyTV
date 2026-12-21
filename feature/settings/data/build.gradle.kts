@@ -17,6 +17,7 @@ kotlin {
         named("desktopMain") {
             dependencies {
                 implementation(project(":core:model"))
+                implementation(project(":core:network:transport"))
                 implementation(libs.datastore.preferences.core)
                 implementation(libs.okio)
             }

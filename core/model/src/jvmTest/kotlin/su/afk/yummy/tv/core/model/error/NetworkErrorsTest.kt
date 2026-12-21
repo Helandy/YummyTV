@@ -18,6 +18,22 @@ import java.io.IOException
 
 class NetworkErrorsTest : BaseUnitTest() {
 
+    @Test
+    fun analyticsSkipsCancellationAndOfflineErrorsAndRecognizesNotFound() {
+        assertFalse(kotlin.coroutines.cancellation.CancellationException().isReportableError())
+        assertFalse(IOException("offline").isReportableError())
+        assertTrue(IllegalStateException().isReportableError())
+        assertTrue(responseError(HttpStatusCode.NotFound).isHttpNotFound())
+        assertFalse(responseError(HttpStatusCode.Forbidden).isHttpNotFound())
+    }
+
+    @Test
+    fun socketTimeoutTakesPriorityOverGeneralIoFailure() {
+        assertEquals(RequestFailure.Timeout, java.net.SocketTimeoutException().requestFailure())
+        assertEquals(RequestFailure.Offline, IOException().requestFailure())
+        assertEquals(RequestFailure.Other, IllegalArgumentException().requestFailure())
+    }
+
     private fun responseError(status: HttpStatusCode): ResponseException {
         val response = mockk<HttpResponse> { every { this@mockk.status } returns status }
         return ResponseException(response, "cached")

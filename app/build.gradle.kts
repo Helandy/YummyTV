@@ -222,6 +222,7 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(project(":core:storage"))
     implementation(project(":core:utils"))
+    implementation(project(":core:thumbnail"))
     implementation(project(":core:featuretoggle"))
     implementation(project(":core:tv"))
 

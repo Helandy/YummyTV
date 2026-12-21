@@ -5,8 +5,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
+import su.afk.yummy.tv.core.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
-import su.afk.yummy.tv.data.player.mapper.toDomain
 import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 
 internal class DefaultWatchProgressRepository(
@@ -14,13 +14,13 @@ internal class DefaultWatchProgressRepository(
 ) : WatchProgressRepository {
 
     override suspend fun get(animeId: Int, episode: String): AnimeWatchProgress? =
-        store.get(animeId, episode)?.toDomain()
+        store.get(animeId, episode)?.toAnimeWatchProgress()
 
     override fun observeAll(): Flow<List<AnimeWatchProgress>> =
-        store.observeAll().map { entries -> entries.map { it.toDomain() } }.distinctUntilChanged()
+        store.observeAll().map { entries -> entries.map { it.toAnimeWatchProgress() } }.distinctUntilChanged()
 
     override suspend fun getByAnime(animeId: Int): List<AnimeWatchProgress> =
-        store.observeByAnimeId(animeId).first().map { it.toDomain() }
+        store.observeByAnimeId(animeId).first().map { it.toAnimeWatchProgress() }
 
     override suspend fun save(
         animeId: Int,
@@ -80,5 +80,5 @@ internal class DefaultWatchProgressRepository(
         store.suppressContinueWatchingDisplay(animeId, suppressedAt)
 
     override suspend fun allMeaningfulVideoProgress(): List<AnimeWatchProgress> =
-        store.allMeaningfulVideoProgress().map { it.toDomain() }
+        store.allMeaningfulVideoProgress().map { it.toAnimeWatchProgress() }
 }

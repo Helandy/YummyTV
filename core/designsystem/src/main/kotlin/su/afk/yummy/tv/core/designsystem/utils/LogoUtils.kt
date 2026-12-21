@@ -7,8 +7,6 @@ import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.ui.graphics.vector.ImageVector
 import su.afk.yummy.tv.core.designsystem.R
 
-internal val LOGO_LABEL_PREFIXES = listOf("плеер", "player", "озвучка", "субтитры", "дубляж")
-
 private val DUBBING_LOGOS: Map<String, Int> = mapOf(
     "anistar" to R.drawable.dub_anistar,
     "animevost" to R.drawable.dub_animevost,
@@ -191,13 +189,6 @@ private val EXTERNAL_SOURCE_KEYS = setOf(
     "fenix",
     "collaps",
 )
-
-/** Нормализованный ключ названия: без служебных префиксов («Озвучка », «Плеер »), регистра и знаков. */
-internal fun String.logoKey(): String {
-    var words = lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-    while (words.size > 1 && words.first() in LOGO_LABEL_PREFIXES) words = words.drop(1)
-    return words.joinToString("").filter { it.isLetterOrDigit() }
-}
 
 /** Логотип студии озвучки по названию из yani («Озвучка AniLibria»); `null`, если картинки нет. */
 @DrawableRes

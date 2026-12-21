@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.core.network.dns
 
+import java.net.InetAddress
+import java.util.concurrent.TimeUnit
 import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -7,9 +9,8 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.dnsoverhttps.DnsOverHttps
 import su.afk.yummy.tv.core.network.NetworkTimeouts
+import su.afk.yummy.tv.core.network.yani.YANI_API_HOST
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
-import java.net.InetAddress
-import java.util.concurrent.TimeUnit
 
 /** CDN картинок TMDB: у части провайдеров его DNS-имена подменены на `127.0.0.1`, а узлы бывают медленными или упавшими. */
 private val TMDB_IMAGE_HOSTS = setOf("image.tmdb.org", "media.themoviedb.org")
@@ -18,7 +19,6 @@ private val TMDB_IMAGE_HOSTS = setOf("image.tmdb.org", "media.themoviedb.org")
 private const val YANI_DOMAIN_SUFFIX = ".yani.tv"
 
 /** API yani живёт на том же домене, но идёт через общий клиент с обычными таймаутами и без DoH: к нему правила картинок не применяем. */
-private const val YANI_API_HOST = "api.yani.tv"
 
 /**
  * Хост картинок, у которого есть запасные источники: CDN TMDB и любой поддомен `yani.tv`, кроме API. Поддомены не перечисляем

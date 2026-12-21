@@ -2,13 +2,9 @@ package su.afk.yummy.tv.data.account.di
 
 import android.content.Context
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
-import su.afk.yummy.tv.core.network.NetworkTimeouts
+import su.afk.yummy.tv.core.network.localAuthHttpClient
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
 import su.afk.yummy.tv.data.account.backup.BlockStoreAuthTokenBackup
 import su.afk.yummy.tv.data.account.localauth.LocalAuthServer
@@ -36,15 +32,7 @@ object AccountDataModule {
     ): PasskeyRepository =
         YaniPasskeyRepository(api, accountRepository, ::extractPasskeyAttestationKeyData)
 
-    /** Таймауты короткие: ТВ стоит в той же сети, долгого ожидания тут быть не должно. */
-
-    internal fun provideLocalAuthHttpClient(json: Json): HttpClient = HttpClient(CIO) {
-        install(HttpTimeout) {
-            connectTimeoutMillis = NetworkTimeouts.Lan.connectMs
-            requestTimeoutMillis = NetworkTimeouts.Lan.requestMs
-        }
-        install(ContentNegotiation) { json(json) }
-    }
+    internal fun provideLocalAuthHttpClient(json: Json): HttpClient = localAuthHttpClient(json)
 
     internal fun provideLocalAuthRepository(
         server: LocalAuthServer,
