@@ -52,7 +52,16 @@ internal class TvIntegration(
     }
 
     override fun refreshPreviewChannelStatus() {
-        scope.launch { previewChannelManager.checkBrowsable() }
+        scope.launch {
+            // Some launchers update the channel asynchronously after closing the dialog.
+            for (attempt in 0..2) {
+                if (previewChannelManager.checkBrowsable()) {
+                    refreshNewContent()
+                    break
+                }
+                if (attempt < 2) delay(1.seconds)
+            }
+        }
     }
 
     override fun bindBrowsableChannelRequests(
@@ -76,6 +85,11 @@ internal class TvIntegration(
         }
     }
 
+    private suspend fun refreshNewContent() {
+        if (!previewChannelManager.checkBrowsable()) return
+        runSuspendCatching { previewChannelManager.syncNewContent(channelContentProvider.newReleases()) }
+    }
+
     override fun start() {
         scope.launch { previewChannelManager.checkBrowsable() }
 
@@ -97,8 +111,7 @@ internal class TvIntegration(
             // Задержка, чтобы не соревноваться за сеть/CPU с загрузкой домашнего экрана при холодном
             // старте — синхронизация preview-канала не блокирует ничего и может подождать.
             delay(5.seconds)
-            runSuspendCatching { channelContentProvider.newReleases() }
-                .onSuccess(previewChannelManager::syncNewContent)
+            refreshNewContent()
         }
     }
 }

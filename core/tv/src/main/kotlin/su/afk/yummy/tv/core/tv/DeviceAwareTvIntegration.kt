@@ -19,10 +19,9 @@ import su.afk.yummy.tv.core.tv.api.ITvIntegration
  *
  * При добавлении нового метода в [ITvIntegration] не забыть продублировать guard здесь.
  */
-
 internal class DeviceAwareTvIntegration(
     private val context: Context,
-    private val real: TvIntegration,
+    private val real: Lazy<TvIntegration>,
 ) : ITvIntegration {
 
     private val emptyBrowsableRequests = MutableSharedFlow<Long>()
@@ -36,27 +35,27 @@ internal class DeviceAwareTvIntegration(
         get() = isTelevision
 
     override val browsableChannelRequest: SharedFlow<Long>
-        get() = if (isTelevision) real.browsableChannelRequest else emptyBrowsableRequests
+        get() = if (isTelevision) real.value.browsableChannelRequest else emptyBrowsableRequests
 
     override val previewChannelBrowsable: StateFlow<Boolean>
-        get() = if (isTelevision) real.previewChannelBrowsable else notBrowsable
+        get() = if (isTelevision) real.value.previewChannelBrowsable else notBrowsable
 
     override fun start() {
-        if (isTelevision) real.start()
+        if (isTelevision) real.value.start()
     }
 
     override fun requestPreviewChannelBrowsable() {
-        if (isTelevision) real.requestPreviewChannelBrowsable()
+        if (isTelevision) real.value.requestPreviewChannelBrowsable()
     }
 
     override fun refreshPreviewChannelStatus() {
-        if (isTelevision) real.refreshPreviewChannelStatus()
+        if (isTelevision) real.value.refreshPreviewChannelStatus()
     }
 
     override fun bindBrowsableChannelRequests(
         activityResultCaller: ActivityResultCaller,
         scope: CoroutineScope,
     ) {
-        if (isTelevision) real.bindBrowsableChannelRequests(activityResultCaller, scope)
+        if (isTelevision) real.value.bindBrowsableChannelRequests(activityResultCaller, scope)
     }
 }

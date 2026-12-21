@@ -12,17 +12,20 @@ import su.afk.yummy.tv.core.tv.PreviewChannelManager
 import su.afk.yummy.tv.core.tv.TvIntegration
 import su.afk.yummy.tv.core.tv.WatchNextManager
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
+import su.afk.yummy.tv.core.tv.artwork.TvArtworkStore
 
 val coreTvModule = module {
-    single { DeviceAwareTvIntegration(context = get(), real = get()) }
+    single { DeviceAwareTvIntegration(context = get(), real = lazy { get() }) }
     single { HomeFeedRefreshScheduler(context = get()) }
     factory<ListenableWorker>(named(HomeFeedRefreshWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) -> HomeFeedRefreshWorker(
             appContext = appContext,
             params = params,
             channelContentProvider = get(),
+            previewChannelManager = lazy { get() },
             widgetRefresher = get(),
         ) }
-    single { PreviewChannelManager(context = get()) }
+    single { TvArtworkStore(context = get(), okHttpClient = get()) }
+    single { PreviewChannelManager(context = get(), artworkStore = get()) }
     single { TvIntegration(
             watchProgressStore = get(),
             watchNextManager = get(),
