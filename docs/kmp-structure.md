@@ -149,7 +149,6 @@ flowchart TD
 У `playersetup` собственный экран есть только на Android. В `video-download` общий
 `DownloadQueueHandler` управляет командами очереди, а `VideoDownloadGroup` объединяет серии тайтла.
 В `details` обе платформы используют фильтры серий, `EpisodeWatchedHandler` и `EpisodeDownloadHandler`.
-[Матрица Desktop и Mobile](desktop-ui-parity.md) описывает маршруты и проверенные действия.
 Наличие общего модуля не гарантирует совпадения всех действий конкретного экрана.
 
 ---
