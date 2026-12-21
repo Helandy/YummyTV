@@ -44,9 +44,10 @@ import org.koin.mp.KoinPlatform
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSettingsDiagnostics
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_empty
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_theme_system
+import su.afk.yummy.tv.core.designsystem.desktop.interface_language
 import su.afk.yummy.tv.core.designsystem.desktop.settings_app
 import su.afk.yummy.tv.core.designsystem.desktop.settings_base
 import su.afk.yummy.tv.core.designsystem.desktop.settings_browse
@@ -62,7 +63,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.settings_quality
 import su.afk.yummy.tv.core.designsystem.desktop.settings_save
 import su.afk.yummy.tv.core.designsystem.desktop.settings_success
 import su.afk.yummy.tv.core.designsystem.desktop.settings_theme
-import su.afk.yummy.tv.core.designsystem.resources.Res as ThemeRes
 import su.afk.yummy.tv.core.designsystem.resources.palette_title
 import su.afk.yummy.tv.core.designsystem.theme.accentColor
 import su.afk.yummy.tv.core.designsystem.theme.displayNameRes
@@ -73,6 +73,7 @@ import su.afk.yummy.tv.feature.settings.ClientSettingsEffect
 import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsState
 import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.cacheSize
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.clearCaches
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.desktopLabel
@@ -85,7 +86,8 @@ import su.afk.yummy.tv.feature.settings.ui.desktop.view.DesktopPreferencesCard
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.Field
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsCard
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.WatchProgressPreferences
-import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.core.designsystem.resources.Res as ThemeRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -198,6 +200,16 @@ fun SettingsCategoryDesktopScreen(
                             selected = draft.posterSize,
                             labelOf = ::qualityLabelRes,
                             choose = { onEvent(ClientSettingsEvent.PosterSizeChanged(it)) },
+                        )
+                    }
+
+                    SettingsCard(title = stringResource(DesktopRes.string.interface_language)) {
+                        Choice(
+                            items = ClientOptions.interfaceLanguages,
+                            selected = draft.interfaceLanguage,
+                            labelOf = { if (it == "system") DesktopRes.string.desktop_theme_system else languageLabelRes(it) },
+                            choose = { onEvent(ClientSettingsEvent.InterfaceLanguageChanged(it)) },
+                            tagPrefix = "interfaceLanguage",
                         )
                         Text(
                             text = stringResource(DesktopRes.string.settings_language),

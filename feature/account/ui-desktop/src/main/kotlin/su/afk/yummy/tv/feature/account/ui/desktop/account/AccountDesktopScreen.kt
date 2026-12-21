@@ -36,7 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.*
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
 import su.afk.yummy.tv.core.designsystem.desktop.account_error
 import su.afk.yummy.tv.core.designsystem.desktop.account_guest
 import su.afk.yummy.tv.core.designsystem.desktop.account_login
@@ -46,24 +45,26 @@ import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
 import su.afk.yummy.tv.core.designsystem.desktop.account_title
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_downloads
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_glossary_title
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_passkey_help
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_subscriptions_title
 import su.afk.yummy.tv.core.designsystem.desktop.faq_title
 import su.afk.yummy.tv.core.designsystem.desktop.site_pages_title
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
-import su.afk.yummy.tv.feature.account.ui.desktop.view.AccountStatsCard
-import su.afk.yummy.tv.feature.account.ui.desktop.view.AccountSwitcher
-import su.afk.yummy.tv.feature.account.ui.desktop.view.CaptchaChallenge
-import su.afk.yummy.tv.feature.account.ui.desktop.view.PairingCode
 import su.afk.yummy.tv.feature.account.resources.*
-import su.afk.yummy.tv.feature.account.resources.Res as AccountRes
 import su.afk.yummy.tv.feature.account.resources.account_edit_profile
 import su.afk.yummy.tv.feature.account.resources.account_forgot_password
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_login_on_tv
 import su.afk.yummy.tv.feature.account.resources.account_mobile_register
 import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
 import su.afk.yummy.tv.feature.account.resources.account_user_search
+import su.afk.yummy.tv.feature.account.ui.desktop.view.AccountStatsCard
+import su.afk.yummy.tv.feature.account.ui.desktop.view.AccountSwitcher
+import su.afk.yummy.tv.feature.account.ui.desktop.view.CaptchaChallenge
+import su.afk.yummy.tv.feature.account.ui.desktop.view.PairingCode
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
+import su.afk.yummy.tv.feature.account.resources.Res as AccountRes
 
 @Composable
 fun AccountDesktopScreen(
@@ -107,6 +108,7 @@ fun AccountDesktopScreen(
                 AccountSwitcher(chooser, onChooser)
                 if (!state.isSignedIn) {
                     val pairing = state.localAuthServerState
+                    Text(stringResource(Res.string.desktop_passkey_help), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = { onEvent(AccountState.Event.StartLocalAuthServerSelected) }, modifier = Modifier.testTag("pairFromPhone")) {
                         Text(stringResource(AccountRes.string.account_local_auth_login_from_mobile))
                     }

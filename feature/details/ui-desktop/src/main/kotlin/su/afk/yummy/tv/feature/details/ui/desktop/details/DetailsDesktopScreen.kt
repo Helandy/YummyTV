@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.details.ui.desktop.details
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
+import su.afk.yummy.tv.feature.details.ui.desktop.view.EpisodeShortcuts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -55,7 +59,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopWideWindow
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.account_login
+import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
 import su.afk.yummy.tv.core.designsystem.desktop.action_copied
 import su.afk.yummy.tv.core.designsystem.desktop.action_copy_link
 import su.afk.yummy.tv.core.designsystem.desktop.action_hints
@@ -142,7 +146,7 @@ fun DetailsDesktopScreen(
                     Text(stringResource(Res.string.action_copy_link))
                 }
                 if (!state.isSignedIn) TextButton(onClick = { onEvent(DetailsState.Event.SignInSelected) }, modifier = Modifier.testTag("detailsLogin")) {
-                    Text(stringResource(Res.string.account_login))
+                    Text(stringResource(Res.string.account_sign_in))
                 }
             }
             if (state.showSectionsHint) TextButton(
@@ -158,82 +162,10 @@ fun DetailsDesktopScreen(
             }
         },
     ) {
-        Box(Modifier.fillMaxSize()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.testTag("detailsList").fillMaxSize().padding(end = 12.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                item {
-                    Surface(
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(20.dp),
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
-                        ) {
-                            AsyncImage(
-                                model = displayPoster,
-                                contentDescription = displayTitle,
-                                modifier = Modifier
-                                    .width(if (wide) 210.dp else 136.dp)
-                                    .aspectRatio(0.68f)
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .clickable(enabled = details?.poster != null) { onEvent(DetailsState.Event.PosterClicked) },
-                                contentScale = ContentScale.Crop,
-                            )
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Text(
-                                    text = displayTitle,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    details?.rating?.average?.takeIf { it > 0.0 }?.let { score ->
-                                        val bg = when {
-                                            score >= 8.0 -> YummySemanticColors.ScoreHigh
-                                            score >= 5.0 -> YummySemanticColors.ScoreMid
-                                            else -> MaterialTheme.colorScheme.surfaceVariant
-                                        }
-                                        MetaBadge(
-                                            text = "★ ${String.format(Locale.US, "%.1f", score)}",
-                                            containerColor = bg,
-                                            contentColor = YummySemanticColors.OnScoreBadge,
-                                        )
-                                    }
-                                    details?.year?.takeIf { it > 0 }?.let { MetaBadge(it.toString()) }
-                                    details?.type?.takeIf { it.isNotBlank() }?.let { MetaBadge(it) }
-                                    details?.status?.takeIf { it.isNotBlank() }?.let { MetaBadge(it) }
-                                    details?.episodes?.let { ep ->
-                                        val label = listOfNotNull(ep.aired, ep.count).joinToString(" / ")
-                                        if (label.isNotBlank()) {
-                                            MetaBadge("${stringResource(Res.string.desktop_episodes)}: $label")
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    DetailsLibraryBar(
-                        details = details,
-                        state = state,
-                        onEvent = onEvent,
-                    )
-                }
-
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val split = maxWidth >= 1120.dp
+            val sectionsState = rememberLazyListState()
+            val sections: LazyListScope.() -> Unit = {
                 orderedSections.forEach { section ->
                     when (section) {
                         DetailsSectionKind.VIDEO -> item { DetailsVideoSection(onEvent) }
@@ -264,7 +196,7 @@ fun DetailsDesktopScreen(
                         }
 
                         DetailsSectionKind.DESCRIPTION -> item {
-                            details?.description?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                            details?.description?.takeIf { it.isNotBlank() }?.let { Text(it, modifier = Modifier.widthIn(max = 740.dp)) }
                         }
 
                         else -> item {
@@ -273,10 +205,109 @@ fun DetailsDesktopScreen(
                     }
                 }
             }
-            VerticalScrollbar(
-                adapter = rememberScrollbarAdapter(listState),
-                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-            )
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Box(Modifier.weight(1f)) {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.testTag("detailsList").fillMaxSize().padding(end = 12.dp),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        item {
+                            Surface(
+                                shape = MaterialTheme.shapes.large,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                                ) {
+                                    AsyncImage(
+                                        model = displayPoster,
+                                        contentDescription = displayTitle,
+                                        modifier = Modifier
+                                            .width(if (split) 156.dp else if (wide) 210.dp else 136.dp)
+                                            .aspectRatio(0.68f)
+                                            .clip(MaterialTheme.shapes.medium)
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                                            .clickable(enabled = details?.poster != null) { onEvent(DetailsState.Event.PosterClicked) },
+                                        contentScale = ContentScale.Crop,
+                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Text(
+                                            text = displayTitle,
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        ) {
+                                            details?.rating?.average?.takeIf { it > 0.0 }?.let { score ->
+                                                val bg = when {
+                                                    score >= 8.0 -> YummySemanticColors.ScoreHigh
+                                                    score >= 5.0 -> YummySemanticColors.ScoreMid
+                                                    else -> MaterialTheme.colorScheme.surfaceVariant
+                                                }
+                                                MetaBadge(
+                                                    text = "★ ${String.format(Locale.US, "%.1f", score)}",
+                                                    containerColor = bg,
+                                                    contentColor = YummySemanticColors.OnScoreBadge,
+                                                )
+                                            }
+                                            details?.year?.takeIf { it > 0 }?.let { MetaBadge(it.toString()) }
+                                            details?.type?.takeIf { it.isNotBlank() }?.let { MetaBadge(it) }
+                                            details?.status?.takeIf { it.isNotBlank() }?.let { MetaBadge(it) }
+                                            details?.episodes?.let { ep ->
+                                                val label = listOfNotNull(ep.aired, ep.count).joinToString(" / ")
+                                                if (label.isNotBlank()) {
+                                                    MetaBadge("${stringResource(Res.string.desktop_episodes)}: $label")
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        item {
+                            DetailsLibraryBar(
+                                details = details,
+                                state = state,
+                                onEvent = onEvent,
+                            )
+                        }
+
+                        item {
+                            EpisodeShortcuts(state, onEvent)
+                        }
+                        if (!split) sections()
+                    }
+                    VerticalScrollbar(
+                        adapter = rememberScrollbarAdapter(listState),
+                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                    )
+                }
+                if (split) {
+                    Box(Modifier.weight(1f)) {
+                        LazyColumn(
+                            state = sectionsState,
+                            modifier = Modifier.fillMaxSize().padding(end = 12.dp).testTag("detailsSections"),
+                            contentPadding = PaddingValues(bottom = 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                            content = sections,
+                        )
+                        VerticalScrollbar(
+                            adapter = rememberScrollbarAdapter(sectionsState),
+                            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -25,13 +25,15 @@ import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
+import su.afk.yummy.tv.core.designsystem.desktop.rating_count
+import su.afk.yummy.tv.core.designsystem.desktop.rating_personal
 import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.details.rating.RatingState
 import su.afk.yummy.tv.feature.details.resources.details_rating_button
 import su.afk.yummy.tv.feature.details.resources.details_rating_delete
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun RatingDesktopScreen(
@@ -74,7 +76,7 @@ fun RatingDesktopScreen(
                 .sumOf { it.rating.toDouble() * it.count } / state.ratingSummary.distribution.sumOf { it.count }.coerceAtLeast(1)
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("%.2f / 10".format(average), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("${state.ratingSummary.distribution.sumOf { it.count }} ratings", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(DesktopRes.string.rating_count, state.ratingSummary.distribution.sumOf { it.count }), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     (1..10).forEach { rating ->
                         val onClick = { onEvent(RatingState.Event.RatingSelected(rating)) }
@@ -85,7 +87,7 @@ fun RatingDesktopScreen(
                         }
                     }
                 }
-                Text("Your rating: ${state.selectedUserRating ?: "—"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(DesktopRes.string.rating_personal, state.selectedUserRating?.toString() ?: "—"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (state.selectedUserRating != null) {
                     TextButton(onClick = { onEvent(RatingState.Event.RatingDeleted) }, modifier = Modifier.testTag("deleteRating")) {
                         Text(stringResource(su.afk.yummy.tv.feature.details.resources.Res.string.details_rating_delete))

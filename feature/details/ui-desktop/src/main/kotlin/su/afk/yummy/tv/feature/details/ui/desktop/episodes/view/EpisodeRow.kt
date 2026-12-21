@@ -1,5 +1,8 @@
 package su.afk.yummy.tv.feature.details.ui.desktop.episodes.view
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import su.afk.yummy.tv.core.designsystem.desktop.episode_more
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,6 +72,8 @@ internal fun EpisodeRow(
     onDubbings: () -> Unit,
 ) {
 
+    val progress = state.watchProgress.bestFor(group)
+    val inLater = video.episode.episodeGroupKey() in state.watchLaterEpisodes
     val status = state.downloadStatuses[video.toDownloadStatusKey()]
     val direct = video.isDirectStream() && video.iframeUrl.startsWith("http")
     val sources = group.filter { it.isDirectStream() && it.iframeUrl.startsWith("http") }
@@ -89,7 +94,7 @@ internal fun EpisodeRow(
         ),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -101,113 +106,124 @@ internal fun EpisodeRow(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            Column(Modifier.weight(1f)) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = "${stringResource(Res.string.desktop_episode)} ${video.episode}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Text(
-                        text = listOf(video.dubbing, video.player).filter { it.isNotBlank() }.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    val key = video.episode.episodeGroupKey()
-                    state.episodeFlags[key]?.let { flags ->
-                        if (flags.filler) Text(stringResource(Res.string.ep_filler))
-                        if (flags.recap) Text(stringResource(Res.string.ep_recap))
-                    }
-
-                    val progress = state.watchProgress.bestFor(group)
-                    val inLater = key in state.watchLaterEpisodes
-                    var expanded by remember(video.id) { mutableStateOf(false) }
-                    state.episodeInfo[video.episode]?.let { info ->
-                        info.title?.let { Text(it) }
-                        info.description?.takeIf { it.isNotBlank() }?.let { description ->
-                            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("episodeDescription_$index")) {
-                                Text(stringResource(if (expanded) Res.string.community_collapse else DetailsRes.string.details_full_description))
-                            }
-                            if (expanded) Text(description)
-                        }
-                    }
-                    TextButton(
-                        enabled = video.episode.isNotBlank(),
-                        modifier = Modifier.testTag("episodeWatched_$index"),
-                        onClick = {
-                            onEvent(EpisodesState.Event.ToggleWatched(group))
-                        },
-                    ) {
-                        Text(
-                            stringResource(
-                                if (progress?.isWatchedProgress() == true)
-                                    DetailsRes.string.details_mobile_unmark_episode_watched else DetailsRes.string.details_mark_episode_watched
-                            )
-                        )
-                    }
-                    TextButton(
-                        enabled = video.episode.isNotBlank(),
-                        modifier = Modifier.testTag("watchLater_$index"),
-                        onClick = {
-                            onEvent(EpisodesState.Event.ToggleLater(group))
-                        },
-                    ) { Text(stringResource(if (inLater) Res.string.action_later_remove else Res.string.desktop_watch_later_add)) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "${stringResource(Res.string.desktop_episode)} ${video.episode}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = listOf(video.dubbing, video.player).filter { it.isNotBlank() }.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val key = video.episode.episodeGroupKey()
+                state.episodeFlags[key]?.let { flags ->
+                    if (flags.filler) Text(stringResource(Res.string.ep_filler))
+                    if (flags.recap) Text(stringResource(Res.string.ep_recap))
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { onDubbings() },
-                        modifier = Modifier.testTag("episodeDubbings_$index"),
-                        enabled = video.episode.isNotBlank(),
-                    ) { Text(stringResource(Res.string.desktop_episode_dubbings)) }
-                    val seen = state.watchProgress.bestFor(group)?.isWatchedProgress() == true
-                    TextButton(modifier = Modifier.testTag("watchedThrough_$index"), onClick = {
-                        onEvent(EpisodesState.Event.ToggleWatchedThrough(group))
-                    }) { Text(stringResource(if (seen) Res.string.ep_clear else Res.string.ep_mark)) }
 
-                    state.downloadErrors[video.episode.episodeGroupKey()]?.let { error ->
-                        TextButton(
-                            onClick = { onEvent(EpisodesState.Event.DownloadErrorDismissed(video.episode)) },
-                            modifier = Modifier.testTag("downloadError_$index"),
-                        ) { Text(error, color = MaterialTheme.colorScheme.error) }
-                    }
-                    if (status?.status == EpisodesState.EpisodeDownloadUiStatus.Downloaded) {
-                        TextButton(
-                            onClick = { onEvent(EpisodesState.Event.DownloadedEpisodeSelected(sources, status)) },
-                            modifier = Modifier.testTag("downloaded_$index"),
-                        ) {
-                            Text(stringResource(Res.string.download_saved))
+
+                var expanded by remember(video.id) { mutableStateOf(false) }
+                state.episodeInfo[video.episode]?.let { info ->
+                    info.title?.let { Text(it) }
+                    info.description?.takeIf { it.isNotBlank() }?.let { description ->
+                        TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("episodeDescription_$index")) {
+                            Text(stringResource(if (expanded) Res.string.community_collapse else DetailsRes.string.details_full_description))
                         }
-                    } else if (status != null && status.status != EpisodesState.EpisodeDownloadUiStatus.Failed) {
-                        TextButton(
-                            onClick = { onEvent(EpisodesState.Event.OpenDownloadsScreenSelected) },
-                            modifier = Modifier.testTag("downloadQueue_$index"),
-                        ) { Text(stringResource(Res.string.desktop_downloads)) }
-                    } else if (direct) {
-                        OutlinedButton(
-                            onClick = { onEvent(EpisodesState.Event.EpisodeDownloadSelected(sources)) },
-                            modifier = Modifier.testTag("download_$index"),
-                        ) {
-                            Icon(DesktopIcons.Downloads, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(Res.string.desktop_download))
-                        }
+                        if (expanded) Text(description)
                     }
-                    FilledTonalButton(
-                        onClick = {
-                            onEvent(EpisodesState.Event.PlaySelected(video))
-                        },
-                        modifier = Modifier.testTag("episode_$index"),
+                }
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(0.73f),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+            ) {
+                Box {
+                    var menuOpen by remember(video.id) { mutableStateOf(false) }
+                    TextButton(
+                        onClick = { menuOpen = true },
+                        modifier = Modifier.testTag("episodeMenu_$index"),
+                    ) { Text(stringResource(Res.string.episode_more)) }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        TextButton(
+                            enabled = video.episode.isNotBlank(),
+                            modifier = Modifier.testTag("episodeWatched_$index"),
+                            onClick = {
+                                menuOpen = false
+                                onEvent(EpisodesState.Event.ToggleWatched(group))
+                            },
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (progress?.isWatchedProgress() == true)
+                                        DetailsRes.string.details_mobile_unmark_episode_watched else DetailsRes.string.details_mark_episode_watched
+                                )
+                            )
+                        }
+                        TextButton(
+                            enabled = video.episode.isNotBlank(),
+                            modifier = Modifier.testTag("watchLater_$index"),
+                            onClick = {
+                                menuOpen = false
+                                onEvent(EpisodesState.Event.ToggleLater(group))
+                            },
+                        ) { Text(stringResource(if (inLater) Res.string.action_later_remove else Res.string.desktop_watch_later_add)) }
+                        val seen = progress?.isWatchedProgress() == true
+                        TextButton(modifier = Modifier.testTag("watchedThrough_$index"), onClick = {
+                                menuOpen = false
+                                onEvent(EpisodesState.Event.ToggleWatchedThrough(group))
+                        }) { Text(stringResource(if (seen) Res.string.ep_clear else Res.string.ep_mark)) }
+                    }
+                }
+                OutlinedButton(
+                    onClick = { onDubbings() },
+                    modifier = Modifier.testTag("episodeDubbings_$index"),
+                    enabled = video.episode.isNotBlank(),
+                ) { Text(stringResource(Res.string.desktop_episode_dubbings)) }
+                state.downloadErrors[video.episode.episodeGroupKey()]?.let { error ->
+                    TextButton(
+                        onClick = { onEvent(EpisodesState.Event.DownloadErrorDismissed(video.episode)) },
+                        modifier = Modifier.testTag("downloadError_$index"),
+                    ) { Text(error, color = MaterialTheme.colorScheme.error) }
+                }
+                if (status?.status == EpisodesState.EpisodeDownloadUiStatus.Downloaded) {
+                    TextButton(
+                        onClick = { onEvent(EpisodesState.Event.DownloadedEpisodeSelected(sources, status)) },
+                        modifier = Modifier.testTag("downloaded_$index"),
                     ) {
-                        Icon(
-                            imageVector = DesktopIcons.Player,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.desktop_play))
+                        Text(stringResource(Res.string.download_saved))
                     }
+                } else if (status != null && status.status != EpisodesState.EpisodeDownloadUiStatus.Failed) {
+                    TextButton(
+                        onClick = { onEvent(EpisodesState.Event.OpenDownloadsScreenSelected) },
+                        modifier = Modifier.testTag("downloadQueue_$index"),
+                    ) { Text(stringResource(Res.string.desktop_downloads)) }
+                } else if (direct) {
+                    OutlinedButton(
+                        onClick = { onEvent(EpisodesState.Event.EpisodeDownloadSelected(sources)) },
+                        modifier = Modifier.testTag("download_$index"),
+                    ) {
+                        Icon(DesktopIcons.Downloads, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(Res.string.desktop_download))
+                    }
+                }
+                FilledTonalButton(
+                    onClick = {
+                        onEvent(EpisodesState.Event.PlaySelected(video))
+                    },
+                    modifier = Modifier.testTag("episode_$index"),
+                ) {
+                    Icon(
+                        imageVector = DesktopIcons.Player,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(Res.string.desktop_play))
                 }
             }
         }

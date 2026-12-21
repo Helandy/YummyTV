@@ -111,7 +111,7 @@ fun EpisodesDesktopScreen(
                     onClick = { onEvent(EpisodesState.Event.BackSelected) },
                     modifier = Modifier.testTag("episodesBack"),
                 ) { Text(stringResource(Res.string.desktop_back)) }
-                Text(state.title, style = MaterialTheme.typography.titleLarge)
+                Text(state.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             notice?.let { Text(it) }
         },
@@ -121,7 +121,7 @@ fun EpisodesDesktopScreen(
                 state = listState,
                 modifier = Modifier.testTag("episodesList").fillMaxSize().padding(end = 12.dp),
                 contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

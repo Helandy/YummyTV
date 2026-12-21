@@ -32,7 +32,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.model.text.effectText
-import su.afk.yummy.tv.core.utils.formatting.htmlToParagraphs
+import su.afk.yummy.tv.core.designsystem.desktop.utils.toDesktopArticle
 import su.afk.yummy.tv.domain.posts.model.PostVote
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState
 import su.afk.yummy.tv.feature.posts.resources.Res
@@ -98,7 +98,7 @@ fun PostDetailsDesktopScreen(
                         }
                     }
                 }
-                item { Text(post.contentHtml.htmlToParagraphs(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("postBody")) }
+                item { Text(remember(post.contentHtml) { post.contentHtml.toDesktopArticle() }, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("postBody")) }
                 if (post.relatedAnime.isNotEmpty()) item {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(Res.string.posts_related_anime), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

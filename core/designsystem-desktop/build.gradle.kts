@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.jsoup)
+    testImplementation(libs.kotlin.test)
     api(project(":core:model"))
     api(project(":core:designsystem-theme"))
     api(libs.compose.resources)

@@ -14,6 +14,7 @@ data class ClientOptions(
     val mirrorHeaderName: String = "",
     val mirrorToken: String = "",
     val applicationToken: String = "",
+    val interfaceLanguage: String = "system",
 ) {
     fun backgroundStyle(): BackgroundStyle = when (theme) {
         "themeLight" -> BackgroundStyle.LIGHT
@@ -24,6 +25,7 @@ data class ClientOptions(
 
     fun validate() {
         require(theme in themes && cardSize in 116..280 && posterSize in qualities && language in languages)
+        require(interfaceLanguage in interfaceLanguages)
         require(palette in palettes)
         require(mirrorToken.none { it.isISOControl() } && applicationToken.none { it.isISOControl() })
         require(mirrorHeaderName.isEmpty() || mirrorHeaderName.matches(Regex("[A-Za-z0-9_-]+")))
@@ -35,6 +37,7 @@ data class ClientOptions(
         val palettes = AppTheme.entries.filter { it != AppTheme.DYNAMIC }
         val qualities = listOf("small", "medium", "big")
         val languages = listOf("ru", "en", "uk")
+        val interfaceLanguages = listOf("system") + languages
     }
 
     override fun toString(): String =

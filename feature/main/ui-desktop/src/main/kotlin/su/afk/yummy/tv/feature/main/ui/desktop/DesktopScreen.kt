@@ -89,7 +89,7 @@ fun DesktopScreen(
     val log = remember(koin) { koin.get<DesktopSectionLog>() }
 
     val prefs = remember { Preferences.userRoot().node("su/afk/yummy/desktop") }
-    var sidebarExpandedPref by remember { mutableStateOf(prefs.getBoolean("expanded", true)) }
+    var sidebarExpandedPref by remember { mutableStateOf(prefs.get("expanded", null)?.toBooleanStrictOrNull()) }
 
     val clientSettingsState by clientSettingsVm.state.collectAsState()
     val options = clientSettingsState.draft
@@ -163,7 +163,7 @@ fun DesktopScreen(
                     }
                 },
             navigation = { wide ->
-                val expanded = wide && sidebarExpandedPref
+                val expanded = sidebarExpandedPref ?: wide
                 Sidebar(
                     themeOverride = mainState.seasonalThemeOverride,
                     seasonal = seasonal,

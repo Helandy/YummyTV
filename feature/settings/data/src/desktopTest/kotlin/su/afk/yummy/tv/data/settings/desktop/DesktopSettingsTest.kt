@@ -21,6 +21,7 @@ class DesktopSettingsTest {
                 copy(
                     theme = "themeLight",
                     cardSize = 176,
+                    interfaceLanguage = "uk",
                     mirrorBaseUrl = "https://mirror.example.org",
                     mirrorHeaderName = "X-Mirror",
                     mirrorToken = "private-mirror",
@@ -31,6 +32,9 @@ class DesktopSettingsTest {
             assertFailsWith<IllegalArgumentException> { settings.update { copy(mirrorBaseUrl = "https://example.org?token=secret") } }
 
             val saved = createDesktopSettings(path, secretStore) { null }.state.value
+            assertEquals("uk", saved.interfaceLanguage)
+            assertEquals("ru", saved.language)
+            assertFailsWith<IllegalArgumentException> { settings.update { copy(interfaceLanguage = "invalid") } }
             assertEquals(176, saved.cardSize)
             assertEquals("themeLight", saved.theme)
             assertEquals("https://mirror.example.org", saved.mirrorBaseUrl)

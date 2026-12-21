@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.feature.library.ui.desktop
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
@@ -108,6 +107,7 @@ fun LibraryDesktopScreen(
     }
 
     val selectedTab = state.selectedTab
+    val needsLogin = !state.isSignedIn && selectedTab != LibraryTab.HISTORY && selectedTab != LibraryTab.CONTINUE_WATCHING
     var pendingRemoval by remember(selectedTab) { mutableStateOf<PendingLibraryRemoval?>(null) }
     val listItems = state.tabItems[selectedTab].orEmpty()
     val isLoading = when (selectedTab) {
@@ -137,13 +137,13 @@ fun LibraryDesktopScreen(
         retryTag = "libraryRefresh",
         emptyContent = {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                if (!state.isSignedIn) TextButton(onClick = { onEvent(LibraryState.Event.SignInSelected) }, modifier = Modifier.testTag("libraryLogin")) {
+                if (needsLogin) TextButton(onClick = { onEvent(LibraryState.Event.SignInSelected) }, modifier = Modifier.testTag("libraryLogin")) {
                     Text(stringResource(Res.string.library_login))
                 }
                 TextButton(onClick = { onEvent(LibraryState.Event.OpenCatalogSelected) }, modifier = Modifier.testTag("libraryCatalog")) {
                     Text(stringResource(Res.string.desktop_catalog))
                 }
-                Text(
+                if (!needsLogin) Text(
                     text = stringResource(Res.string.library_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -190,8 +190,8 @@ fun LibraryDesktopScreen(
                     TextButton(onClick = { onEvent(LibraryState.Event.RetrySelected) }) { Text(stringResource(Res.string.library_refresh)) }
                 }
             }
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 state.tabs.forEach { tab ->
@@ -212,8 +212,8 @@ fun LibraryDesktopScreen(
                 }
             }
             if (selectedTab != LibraryTab.HISTORY && selectedTab != LibraryTab.CONTINUE_WATCHING) {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(LibrarySort.ADDED_DATE, LibrarySort.TITLE, LibrarySort.RATING).forEach { sortOption ->

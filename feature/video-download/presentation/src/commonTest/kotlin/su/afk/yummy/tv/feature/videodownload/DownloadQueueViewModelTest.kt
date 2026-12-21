@@ -19,7 +19,7 @@ class DownloadQueueViewModelTest {
     fun bulkCommandsOnlyReachEligibleTasks() = runTest {
         val paused = mutableListOf<Long>()
         val resumed = mutableListOf<Long>()
-        val rows = listOf(DownloadStatus.Queued, DownloadStatus.Running, DownloadStatus.Paused, DownloadStatus.Done)
+        val rows = listOf(DownloadStatus.Queued, DownloadStatus.Running, DownloadStatus.Paused, DownloadStatus.Done, DownloadStatus.Failed)
             .mapIndexed { index, status -> DownloadTask(index.toLong(), "Test", false, status) }
         val model = DownloadQueueViewModel(
             repository = DownloadQueueActions({ paused += it }, { resumed += it }, {}),
@@ -37,6 +37,9 @@ class DownloadQueueViewModelTest {
         runCurrent()
         assertEquals(listOf(0L, 1L), paused)
         assertEquals(listOf(2L), resumed)
+        model.onEvent(DownloadQueueEvent.ResumeClicked(4L))
+        runCurrent()
+        assertEquals(listOf(2L, 4L), resumed)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

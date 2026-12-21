@@ -31,6 +31,7 @@ class ClientSettingsViewModel(private val settings: ClientSettingsRepository) : 
             is ClientSettingsEvent.PaletteChanged -> edit { copy(palette = event.palette) }
             is ClientSettingsEvent.CardSizeChanged -> edit { copy(cardSize = event.cardSize) }
             is ClientSettingsEvent.PosterSizeChanged -> edit { copy(posterSize = event.posterSize) }
+            is ClientSettingsEvent.InterfaceLanguageChanged -> edit { copy(interfaceLanguage = event.language) }
             is ClientSettingsEvent.LanguageChanged -> edit { copy(language = event.language) }
             is ClientSettingsEvent.DownloadFolderChanged -> edit { copy(downloadFolder = event.path) }
             is ClientSettingsEvent.MirrorBaseUrlChanged -> edit { copy(mirrorBaseUrl = event.value.trim()) }

@@ -36,7 +36,7 @@ def check_source(path):
             if path.parts[4] == "main" and feature not in {"player", "playersetup"}:
                 if DESKTOP_BUSINESS_IMPORT.search(text):
                     yield "move network and domain operations out of desktop UI"
-            expected = f"su.afk.yummy.tv.feature.{feature}.desktop"
+            expected = f"su.afk.yummy.tv.feature.{feature}.ui.desktop"
             if not (package[1] == expected or package[1].startswith(expected + ".")):
                 yield f"expected desktop package under {expected}"
 

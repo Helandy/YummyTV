@@ -14,6 +14,8 @@ import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import su.afk.yummy.tv.domain.home.model.ContinueWatchingSource
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
+import su.afk.yummy.tv.domain.videodownload.model.DownloadedEpisode
+import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
 
 class ResolveNextEpisodeLaunchUseCaseTest : BaseUnitTest() {
 
@@ -88,11 +90,31 @@ class ResolveNextEpisodeLaunchUseCaseTest : BaseUnitTest() {
             loadContinueWatchingVideos = loadVideos,
             migrateContinueWatchingProgress = mockk(),
             resolveNextEpisodeLaunch = createUseCase(),
-            findDownloadedEpisode = mockk(),
+            findDownloadedEpisode = mockk { coEvery { this@mockk(any(), any(), any()) } returns null },
         )(nextEpisodeEntry(episode = "3"), refreshProgressOnLaunch = false)
 
         assertEquals(32, launch?.video?.id)
         coVerify(exactly = 0) { loadVideos(any(), any()) }
+    }
+
+    @Test
+    fun `next episode resolves local file and cached download`() = runTest {
+        coEvery { fetchAnimeVideos(ANIME_ID) } returns listOf(ep2Watched, ep3Zedfilm)
+        val find = mockk<FindDownloadedEpisodeUseCase>()
+        val downloaded = DownloadedEpisode(ANIME_ID, "03", "LostFilm", id = 19L)
+        coEvery { find(ANIME_ID, "03", "LostFilm") } returnsMany listOf(
+            downloaded.copy(localUri = "file:///episode.mp4"),
+            downloaded,
+        )
+        val resolve = ResolveContinueWatchingLaunchUseCase(
+            loadContinueWatchingVideos = mockk(),
+            migrateContinueWatchingProgress = mockk(),
+            resolveNextEpisodeLaunch = createUseCase(),
+            findDownloadedEpisode = find,
+        )
+        val entry = nextEpisodeEntry(episode = "3")
+        assertEquals("file:///episode.mp4", resolve(entry, refreshProgressOnLaunch = false)?.video?.iframeUrl)
+        assertEquals(19L, resolve(entry, refreshProgressOnLaunch = false)?.downloadId)
     }
 
     private fun createUseCase() = ResolveNextEpisodeLaunchUseCase(

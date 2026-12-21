@@ -29,7 +29,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.model.text.effectText
-import su.afk.yummy.tv.core.utils.formatting.htmlToParagraphs
+import su.afk.yummy.tv.core.designsystem.desktop.utils.toDesktopArticle
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState
 import su.afk.yummy.tv.feature.reviews.resources.Res
@@ -129,7 +129,7 @@ fun ReviewDetailsDesktopScreen(
                     }
                 }
                 item {
-                    val readableText = remember(review.html) { review.html.htmlToParagraphs() }
+                    val readableText = remember(review.html) { review.html.toDesktopArticle() }
                     Text(readableText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("reviewBody"))
                 }
                 item {

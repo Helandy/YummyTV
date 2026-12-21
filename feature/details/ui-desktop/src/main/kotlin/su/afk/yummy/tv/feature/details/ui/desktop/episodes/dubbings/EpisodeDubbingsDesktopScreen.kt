@@ -29,7 +29,9 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_empty
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode_dubbings
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_play
+import su.afk.yummy.tv.core.designsystem.desktop.dubbing_source
+import su.afk.yummy.tv.core.designsystem.desktop.dubbing_stats
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
 
 @Composable
@@ -63,7 +65,7 @@ fun EpisodeDubbingsDesktopScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(dubbing.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                        Text("${dubbing.views} views · ${dubbing.episodeCount} episodes · ${dubbing.supportedBalancers}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(Res.string.dubbing_stats, dubbing.views, dubbing.episodeCount, dubbing.supportedBalancers), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = { onEvent(EpisodeDubbingsState.Event.DubbingStarToggled(dubbing.name)) }, modifier = Modifier.testTag("starDubbing_${dubbing.name}")) {
                         Text(if (dubbing.isStarred) "★" else "☆")
@@ -79,17 +81,21 @@ fun EpisodeDubbingsDesktopScreen(
     state.pendingBalancerSelection?.let { picker ->
         AlertDialog(
             onDismissRequest = { onEvent(EpisodeDubbingsState.Event.BalancerPickerDismissed) },
-            title = { Text("Choose player · ${picker.episodeNumber}") },
+            title = { Text(stringResource(Res.string.dubbing_source, picker.episodeNumber)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     picker.options.forEach { option ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { onEvent(EpisodeDubbingsState.Event.BalancerStarToggled(option.playerName)) }) {
+                            TextButton(modifier = Modifier.testTag("starSource_${option.playerName}"), onClick = { onEvent(EpisodeDubbingsState.Event.BalancerStarToggled(option.playerName)) }) {
                                 Text(if (option.isStarred) "★" else "☆")
                             }
                             Text("${option.playerName} · ${option.episodeCount}", modifier = Modifier.weight(1f))
-                            Button(onClick = { onEvent(EpisodeDubbingsState.Event.BalancerConfirmed(option.video)) }, enabled = option.isSupported) {
-                                Text(stringResource(Res.string.desktop_retry))
+                            Button(
+                                onClick = { onEvent(EpisodeDubbingsState.Event.BalancerConfirmed(option.video)) },
+                                enabled = option.isSupported,
+                                modifier = Modifier.testTag("selectSource_${option.playerName}"),
+                            ) {
+                                Text(stringResource(Res.string.desktop_play))
                             }
                         }
                     }

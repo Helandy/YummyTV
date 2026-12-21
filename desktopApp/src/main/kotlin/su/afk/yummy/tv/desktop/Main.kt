@@ -1,28 +1,30 @@
 package su.afk.yummy.tv.desktop
 
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.*
-import su.afk.yummy.tv.core.designsystem.desktop.*
-import java.awt.SystemTray
-import java.awt.TrayIcon
-import java.awt.image.BufferedImage
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import org.jetbrains.compose.resources.stringResource
-import org.koin.dsl.koinApplication
-import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
-import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
-import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
-import kotlinx.coroutines.flow.receiveAsFlow
 import java.awt.Dimension
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
+import java.awt.SystemTray
+import java.awt.TrayIcon
+import java.awt.image.BufferedImage
+import java.util.Locale
 import java.util.prefs.Preferences
+import kotlinx.coroutines.flow.receiveAsFlow
+import org.jetbrains.compose.resources.stringResource
+import org.koin.dsl.koinApplication
+import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
+import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
+import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
+import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
 
 fun main(args: Array<String>) = application {
     var visible by remember { mutableStateOf(true) }
@@ -53,6 +55,9 @@ fun main(args: Array<String>) = application {
         koinApplication {
             allowOverride(false)
             modules(desktopMainArchitectureModules())
+        }.also { app ->
+            val language = app.koin.get<ClientSettingsRepository>().state.value.interfaceLanguage
+            if (language != "system") Locale.setDefault(Locale.forLanguageTag(language))
         }
     }
     DisposableEffect(Unit) {

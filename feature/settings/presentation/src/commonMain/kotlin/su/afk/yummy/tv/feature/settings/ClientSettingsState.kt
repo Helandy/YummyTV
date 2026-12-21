@@ -12,6 +12,7 @@ sealed interface ClientSettingsEvent {
     data class PaletteChanged(val palette: AppTheme) : ClientSettingsEvent
     data class CardSizeChanged(val cardSize: Int) : ClientSettingsEvent
     data class PosterSizeChanged(val posterSize: String) : ClientSettingsEvent
+    data class InterfaceLanguageChanged(val language: String) : ClientSettingsEvent
     data class LanguageChanged(val language: String) : ClientSettingsEvent
     data class DownloadFolderChanged(val path: String) : ClientSettingsEvent
     data class MirrorBaseUrlChanged(val value: String) : ClientSettingsEvent

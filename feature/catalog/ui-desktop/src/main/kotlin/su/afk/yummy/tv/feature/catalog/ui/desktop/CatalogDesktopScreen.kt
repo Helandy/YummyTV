@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.catalog.ui.desktop
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.VerticalScrollbar
@@ -154,8 +155,8 @@ fun CatalogDesktopScreen(
                     )
                 }
             }
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (state.filters.activeCount > 0) {

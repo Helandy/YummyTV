@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.account_stats
+import su.afk.yummy.tv.core.designsystem.desktop.stats_hours
 import su.afk.yummy.tv.domain.account.model.UserStats
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -47,8 +47,8 @@ internal fun AccountStatsCard(
                 ) {
                     stats.lists.forEach { entry ->
                         val hours = entry.seconds / 3600L
-                        val label = if (hours > 0) "${entry.title} · ${hours}h" else entry.title
-                        AssistChip(onClick = {}, label = { Text(label) })
+                        val label = if (hours > 0) "${entry.title} · ${stringResource(Res.string.stats_hours, hours)}" else entry.title
+                        Text(label, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -58,7 +58,7 @@ internal fun AccountStatsCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     stats.genres.take(8).forEach { genre ->
-                        AssistChip(onClick = {}, label = { Text("${genre.title} (${genre.count})") })
+                        Text("${genre.title} (${genre.count})", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }

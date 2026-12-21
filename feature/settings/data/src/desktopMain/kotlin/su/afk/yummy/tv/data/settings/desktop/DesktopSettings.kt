@@ -22,6 +22,7 @@ import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import java.net.URI
 import java.nio.file.Path as NioPath
 
+private val KEY_INTERFACE_LANGUAGE = stringPreferencesKey("desktop_interface_language")
 private val KEY_DESKTOP_THEME = stringPreferencesKey("desktop_theme")
 private val KEY_DESKTOP_CARD_SIZE = intPreferencesKey("desktop_card_size")
 private val KEY_DESKTOP_POSTER_SIZE = stringPreferencesKey("desktop_poster_size")
@@ -79,6 +80,8 @@ fun createDesktopSettings(
         cardSize = (stored[KEY_DESKTOP_CARD_SIZE] ?: initial.cardSize).coerceIn(116, 280),
         posterSize = stored[KEY_DESKTOP_POSTER_SIZE]?.takeIf { it in ClientOptions.qualities } ?: initial.posterSize,
         language = storedLanguage,
+        interfaceLanguage = stored[KEY_INTERFACE_LANGUAGE]?.takeIf { it in ClientOptions.interfaceLanguages }
+            ?: initial.interfaceLanguage,
         downloadFolder = stored[KEY_DESKTOP_DOWNLOAD_FOLDER] ?: initial.downloadFolder,
         mirrorBaseUrl = mirror,
         mirrorHeaderName = header,
@@ -107,6 +110,7 @@ fun createDesktopSettings(
         runBlocking {
             dataStore.edit { prefs ->
                 if (preferences == null) prefs[KEY_DESKTOP_THEME] = next.theme
+                prefs[KEY_INTERFACE_LANGUAGE] = next.interfaceLanguage
                 prefs[KEY_DESKTOP_CARD_SIZE] = next.cardSize
                 prefs[KEY_DESKTOP_POSTER_SIZE] = next.posterSize
                 prefs[KEY_DESKTOP_DOWNLOAD_FOLDER] = next.downloadFolder

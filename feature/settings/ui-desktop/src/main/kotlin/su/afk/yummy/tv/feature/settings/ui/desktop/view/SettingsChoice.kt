@@ -19,6 +19,7 @@ internal fun Choice(
     selected: String,
     labelOf: (String) -> StringResource,
     choose: (String) -> Unit,
+    tagPrefix: String = "settings",
 ) {
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -29,7 +30,7 @@ internal fun Choice(
                 selected = selected == option,
                 onClick = { choose(option) },
                 label = { Text(stringResource(labelOf(option))) },
-                modifier = Modifier.testTag("settings_$option"),
+                modifier = Modifier.testTag("${tagPrefix}_$option"),
             )
         }
     }
