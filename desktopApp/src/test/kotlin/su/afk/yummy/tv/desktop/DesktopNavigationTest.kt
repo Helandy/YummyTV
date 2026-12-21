@@ -49,7 +49,7 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadRequest
 import su.afk.yummy.tv.domain.videodownload.repository.EpisodeDownloadRepository
 import su.afk.yummy.tv.feature.details.navigator.DetailsEpisodesDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
-import su.afk.yummy.tv.feature.main.desktop.DesktopScreen
+import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
 
 class DesktopNavigationTest {
     @get:Rule

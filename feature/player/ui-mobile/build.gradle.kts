@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.player.mobile"
+    namespace = "su.afk.yummy.tv.feature.player.ui.mobile"
 
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -21,7 +21,7 @@ dependencies {
     implementation(project(":feature:player:api"))
     implementation(project(":feature:player:domain"))
     implementation(project(":feature:player:presentation"))
-    implementation(project(":feature:player:ui-android"))
+    implementation(project(":feature:player:ui-common-android"))
 
     implementation(libs.bundles.compose.screen)
     implementation(libs.bundles.navigation.serialization)

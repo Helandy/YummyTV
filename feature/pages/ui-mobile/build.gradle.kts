@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.pages.mobile"
+    namespace = "su.afk.yummy.tv.feature.pages.ui.mobile"
 
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

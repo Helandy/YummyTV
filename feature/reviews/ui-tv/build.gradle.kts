@@ -2,7 +2,7 @@ plugins {
     id("yummytv.android.library.compose")
 }
 
-android { namespace = "su.afk.yummy.tv.feature.reviews.tv" }
+android { namespace = "su.afk.yummy.tv.feature.reviews.ui.tv" }
 
 dependencies {
     implementation(libs.koinCore)

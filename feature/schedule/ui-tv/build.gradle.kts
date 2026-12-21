@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.schedule"
+    namespace = "su.afk.yummy.tv.feature.schedule.ui.tv"
 }
 
 dependencies {

@@ -7,7 +7,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    namespace = "su.afk.yummy.tv.feature.details"
+    namespace = "su.afk.yummy.tv.feature.details.ui.tv"
 }
 
 dependencies {

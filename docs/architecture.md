@@ -43,7 +43,7 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 | `ui-desktop`   | Compose Multiplatform JVM | Экраны Desktop                                                                 | Общие presentation и контракты фич              |
 | `ui-tv`        | Android library + Compose | ТВ-экраны, `view`, регистратор навигации                                       | `presentation`, `core:designsystem`             |
 | `ui-mobile`    | Android library + Compose | Экраны телефона, то же самое                                                   | `presentation`, `core:designsystem`             |
-| `ui-android`   | Android library + Compose | Общий код Mobile и TV в `account`, `comments`, `player`, `settings`            | `presentation`                                  |
+| `ui-common-android`   | Android library + Compose | Общий код Mobile и TV в `account`, `comments`, `player`, `settings`, `update`            | `presentation`                                  |
 
 Не у каждой фичи есть все модули. У `faq`, `pages`, `watch-later`, `messages`
 только мобильный UI, у `watching` только `domain`, у `search` есть `android` (поисковый провайдер).
@@ -58,7 +58,7 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
   Пример: `details:presentation` зависит от `feature:account:domain`, `library:domain`,
   `player:domain` и от `api` других фич.
 - `ui-tv` и `ui-mobile` одной фичи друг от друга не зависят.
-- Код Desktop остаётся в отдельных модулях. Desktop не зависит от `ui-android`.
+- Код Desktop остаётся в отдельных модулях. Desktop не зависит от `ui-common-android`.
 
 ### Что лежит в `core:model`
 

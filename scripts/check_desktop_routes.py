@@ -28,7 +28,7 @@ def main() -> None:
         desktop.update(desktop_keys)
 
     shared = registrations(FEATURE / "commonScreen/presenter/src/androidMain")
-    shared.update(registrations(FEATURE / "update/ui/src/main"))
+    shared.update(registrations(FEATURE / "update/ui-common-android/src/main"))
     if not mobile or not shared or not desktop:
         raise SystemExit("No entries found for a source set. Check the source paths and Navigation DSL.")
     print(f"Mobile: {len(mobile)}, shared Android: {len(shared)}, Desktop: {len(desktop)}")

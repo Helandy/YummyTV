@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.comments.tv"
+    namespace = "su.afk.yummy.tv.feature.comments.ui.tv"
 }
 
 dependencies {
-    implementation(project(":feature:comments:ui-android"))
+    implementation(project(":feature:comments:ui-common-android"))
     implementation(libs.koinCore)
     implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))

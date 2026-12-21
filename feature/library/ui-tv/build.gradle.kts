@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.library"
+    namespace = "su.afk.yummy.tv.feature.library.ui.tv"
 }
 
 dependencies {

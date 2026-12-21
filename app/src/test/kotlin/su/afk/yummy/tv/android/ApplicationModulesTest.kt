@@ -35,8 +35,8 @@ import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
-import su.afk.yummy.tv.feature.main.mobile.navigation.MobileNavigationHolder
-import su.afk.yummy.tv.feature.main.navigation.TvNavigationHolder
+import su.afk.yummy.tv.feature.main.ui.mobile.navigation.MobileNavigationHolder
+import su.afk.yummy.tv.feature.main.ui.tv.navigation.TvNavigationHolder
 import su.afk.yummy.tv.testing.checkSharedGraph
 
 class ApplicationModulesTest {

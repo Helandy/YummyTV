@@ -17,7 +17,7 @@ import org.koin.dsl.koinApplication
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
 import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
-import su.afk.yummy.tv.feature.main.desktop.DesktopScreen
+import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
 import kotlinx.coroutines.flow.receiveAsFlow
 import java.awt.Dimension
 import java.awt.GraphicsEnvironment

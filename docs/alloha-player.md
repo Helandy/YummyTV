@@ -88,7 +88,7 @@ Accepts-Controls (AllohaEdgeHash.current) и считает номер сегм�
 | `AllohaStreamFactory`                                  | `Stream` из открытой сессии: озвучка по умолчанию, её качество                                             |
 | `AllohaSourceUnavailableException`                     | Открылось, но источника для этой озвучки/серии нет                                                         |
 | `core/common/.../AllohaEdgeHash`                       | Глобальное состояние одного воспроизведения: живой `edge_hash`, номер сегмента, байты                      |
-| `feature/player/ui-android/.../PlayerDataSourceFactory` | Подмена `Accepts-Controls` на каждом запросе, счётчик байтов                                               |
+| `feature/player/ui-common-android/.../PlayerDataSourceFactory` | Подмена `Accepts-Controls` на каждом запросе, счётчик байтов                                               |
 
 В presentation: `AllohaSourceBehavior` (восстановление, сохранённые дорожки),
 `PlayerAllohaRecoveryHandler`, `PlayerAllohaTrackPreferenceHandler`, `PlayerAllohaAudioUtils`

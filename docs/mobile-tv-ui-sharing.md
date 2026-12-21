@@ -20,10 +20,17 @@
 
 ## Пространства имён
 
-| Модуль      | `namespace` (пример `reviews`)           | Пакет Kotlin-файлов (пример)                  |
-|-------------|------------------------------------------|-----------------------------------------------|
-| `ui-mobile` | `su.afk.yummy.tv.feature.reviews.mobile` | `su.afk.yummy.tv.feature.reviews.mobile.view` |
-| `ui-tv`     | `su.afk.yummy.tv.feature.reviews.tv`     | `su.afk.yummy.tv.feature.reviews.view`        |
+Корень пакета каждой фичи — `su.afk.yummy.tv.feature.<фича>`. В Android-модулях `namespace` совпадает с корнем пакета UI.
+
+| Модуль | Пакет UI на примере `account` |
+|---|---|
+| `ui-mobile` | `su.afk.yummy.tv.feature.account.ui.mobile` |
+| `ui-tv` | `su.afk.yummy.tv.feature.account.ui.tv` |
+| `ui-common-android` | `su.afk.yummy.tv.feature.account.ui.common.android` |
+| `ui-desktop` | `su.afk.yummy.tv.feature.account.ui.desktop` |
+
+Внутри пакета UI находятся экраны и подпакеты `view`, `di`, `navigator` и другие по необходимости.
+Общие для Mobile и TV компоненты размещаются в `ui-common-android`, если такой модуль есть у фичи.
 
 Пакеты Kotlin-файлов `ui-mobile` и `ui-tv` в `feature/*` не пересекаются. Парные компоненты
 называются с префиксом платформы: `ReviewMobileCard` и `ReviewTvCard`.

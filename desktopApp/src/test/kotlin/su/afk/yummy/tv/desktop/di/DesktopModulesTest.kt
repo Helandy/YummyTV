@@ -75,7 +75,7 @@ import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.library.transfer.ListTransferViewModel
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
-import su.afk.yummy.tv.feature.main.desktop.navigation.DesktopNavigationHolder
+import su.afk.yummy.tv.feature.main.ui.desktop.navigation.DesktopNavigationHolder
 import su.afk.yummy.tv.feature.messages.chat.ChatViewModel
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsViewModel
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator

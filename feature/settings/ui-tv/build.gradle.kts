@@ -5,7 +5,7 @@ plugins {
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
 
 android {
-    namespace = "su.afk.yummy.tv.feature.settings"
+    namespace = "su.afk.yummy.tv.feature.settings.ui.tv"
     defaultConfig {
         buildConfigField("boolean", "HAS_MOVY", (findProject(":source:movy:data") != null).toString())
         buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
@@ -26,7 +26,7 @@ dependencies {
     implementation(project(":core:utils"))
     implementation(project(":feature:settings:api"))
     implementation(project(":feature:settings:presentation"))
-    implementation(project(":feature:settings:ui-android"))
+    implementation(project(":feature:settings:ui-common-android"))
 
     implementation(libs.bundles.compose.core)
     implementation(libs.bundles.navigation.serialization)

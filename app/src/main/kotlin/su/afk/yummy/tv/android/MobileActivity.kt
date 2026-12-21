@@ -20,10 +20,10 @@ import su.afk.yummy.tv.android.shortcuts.AppShortcutsPublisher
 import su.afk.yummy.tv.android.widget.ContinueWatchingWidgetUpdater
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
-import su.afk.yummy.tv.feature.account.mobile.chooser.MobileAccountChooserHost
+import su.afk.yummy.tv.feature.account.ui.mobile.chooser.MobileAccountChooserHost
 import su.afk.yummy.tv.feature.catalog.android.SystemSearchIntentHandler
-import su.afk.yummy.tv.feature.main.mobile.MobileMainGraph
-import su.afk.yummy.tv.feature.main.mobile.navigation.MobileKeyboardShortcuts
+import su.afk.yummy.tv.feature.main.ui.mobile.MobileMainGraph
+import su.afk.yummy.tv.feature.main.ui.mobile.navigation.MobileKeyboardShortcuts
 
 class MobileActivity : ComponentActivity() {
 
