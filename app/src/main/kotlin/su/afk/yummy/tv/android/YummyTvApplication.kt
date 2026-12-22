@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.tracing.trace
 import androidx.work.Configuration
+import org.koin.core.Koin
 import su.afk.yummy.tv.android.startup.AppStartupRunner
 import su.afk.yummy.tv.android.startup.metrics.StartupMetricsTracker
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
@@ -14,13 +15,15 @@ class YummyTvApplication :
     Application(),
     Configuration.Provider {
 
+    private lateinit var koin: Koin
+
     private val workerFactory = AppWorkerFactory()
 
-    val appLogCollector: AppLogCollector by lazy { org.koin.core.context.GlobalContext.get().get() }
+    val appLogCollector: AppLogCollector by lazy { koin.get() }
 
-    val startupMetricsTracker: StartupMetricsTracker by lazy { org.koin.core.context.GlobalContext.get().get() }
+    val startupMetricsTracker: StartupMetricsTracker by lazy { koin.get() }
 
-    val appStartupRunner: AppStartupRunner by lazy { org.koin.core.context.GlobalContext.get().get() }
+    val appStartupRunner: AppStartupRunner by lazy { koin.get() }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -30,11 +33,11 @@ class YummyTvApplication :
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(base))
         trace("App.koin") {
-            org.koin.core.context.startKoin {
+            koin = org.koin.core.context.startKoin {
                 allowOverride(false)
                 modules(org.koin.dsl.module { single<Context> { this@YummyTvApplication } })
                 modules(applicationModules())
-            }
+            }.koin
         }
     }
 

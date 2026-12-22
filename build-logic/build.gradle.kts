@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.kotlin.gradle.plugin)
     implementation(libs.compose.compiler.gradle.plugin)
     implementation(libs.ksp.gradle.plugin)
+    implementation(libs.koin.compiler.gradle.plugin)
     implementation(libs.stability.analyzer.gradle.plugin)
     implementation(libs.baselineprofile.gradle.plugin)
 }

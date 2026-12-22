@@ -409,6 +409,7 @@ val koinModules = buildList {
     add("su.afk.yummy.tv.feature.library.di.featureLibraryPresentationModule")
     add("su.afk.yummy.tv.feature.library.ui.mobile.di.featureLibraryUiMobileModule")
     add("su.afk.yummy.tv.feature.library.ui.tv.di.featureLibraryUiTvModule")
+    add("su.afk.yummy.tv.di.feature.main.data.featureMainDataModule")
     add("su.afk.yummy.tv.feature.main.di.featureMainPresentationModule")
     add("su.afk.yummy.tv.feature.main.ui.mobile.di.featureMainUiMobileModule")
     add("su.afk.yummy.tv.feature.main.ui.tv.di.featureMainUiTvModule")

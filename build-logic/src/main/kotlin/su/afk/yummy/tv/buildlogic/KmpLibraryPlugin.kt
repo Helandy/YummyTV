@@ -34,6 +34,7 @@ class MultiplatformComposePlugin : Plugin<Project> {
 class JvmLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
+        pluginManager.apply("io.insert-koin.compiler.plugin")
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(21)
         }
@@ -46,6 +47,7 @@ class DesktopComposeLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
         pluginManager.apply("yummytv.compose.multiplatform")
+        pluginManager.apply("io.insert-koin.compiler.plugin")
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(21)
         }
@@ -57,6 +59,7 @@ class DesktopComposeLibraryPlugin : Plugin<Project> {
 class KmpDomainPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.multiplatform")
+        pluginManager.apply("io.insert-koin.compiler.plugin")
         extensions.configure<KotlinMultiplatformExtension> {
             jvmToolchain(21)
             jvm()
@@ -71,6 +74,7 @@ class KmpDomainPlugin : Plugin<Project> {
 private fun Project.configureAndroidDesktopKmp(includeIos: Boolean) {
     pluginManager.apply("org.jetbrains.kotlin.multiplatform")
     pluginManager.apply("com.android.kotlin.multiplatform.library")
+    pluginManager.apply("io.insert-koin.compiler.plugin")
     extensions.configure<KotlinMultiplatformExtension> {
         jvmToolchain(21)
         applyDefaultHierarchyTemplate {

@@ -39,7 +39,6 @@ import su.afk.yummy.tv.core.model.settings.ImageFormatSupport
 import su.afk.yummy.tv.core.preferences.settings.WatchedEpisodeRuleSync
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
-import su.afk.yummy.tv.di.feature.main.data.featureMainDataModule
 
 val appModule = module {
     factory { CastAnalytics(tracker = get()) }
@@ -94,7 +93,6 @@ val appModule = module {
         )
     }
     single { AndroidPendingMutationSyncScheduler(context = get()) }
-    includes(featureMainDataModule)
     single {
         PendingMutationOnlineFlusher(
             connectivity = get(),
