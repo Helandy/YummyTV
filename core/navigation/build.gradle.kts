@@ -13,7 +13,6 @@ kotlin {
             api(project(":core:model"))
             implementation(libs.koinCore)
             implementation(libs.desktopFoundation)
-            implementation(libs.desktopMaterial)
             api(libs.jetbrains.navigation3.ui)
             implementation(libs.androidx.navigation3.viewmodel)
         }
