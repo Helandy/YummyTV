@@ -19,6 +19,7 @@ import su.afk.yummy.tv.data.videodownload.cache.VideoDownloadCacheProvider
 import su.afk.yummy.tv.data.videodownload.engine.DownloadIntegrityVerifier
 import su.afk.yummy.tv.data.videodownload.engine.VideoDownloadExecutor
 import su.afk.yummy.tv.data.videodownload.notification.VideoDownloadNotificationService
+import su.afk.yummy.tv.data.videodownload.repository.DUBBING_UNAVAILABLE_MESSAGE
 import su.afk.yummy.tv.data.videodownload.strategy.DownloadPlayerStrategy
 import su.afk.yummy.tv.data.videodownload.strategy.DownloadPlayerStrategyResolver
 import su.afk.yummy.tv.data.videodownload.worker.utils.StreamKind
@@ -376,7 +377,14 @@ class VideoDownloadWorker internal constructor(
             status = VideoDownloadStatus.Failed,
             errorMessage = failedDetails,
         )
-        analytics.reportFailed(item, failedDetails, throwable)
+        if (
+            throwable?.message == DUBBING_UNAVAILABLE_MESSAGE ||
+            message.contains(DUBBING_UNAVAILABLE_MESSAGE)
+        ) {
+            analytics.reportExpectedFailure(item, VideoDownloadAnalytics.REASON_DUBBING_UNAVAILABLE)
+        } else {
+            analytics.reportFailed(item, failedDetails, throwable)
+        }
         return Result.failure()
     }
 
