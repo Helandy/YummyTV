@@ -11,6 +11,8 @@ S3-бакета или CDN.
 ## Как устроено
 
 - **Модуль `:external:s3mirror`** — чистый Kotlin поверх общего `OkHttpClient` из `:core:network`.
+- При недоступности Yani главная загружает публичную ленту из `catalog/feed.json`.
+  Краулер обновляет её вместе с расписанием. Личная история просмотров в зеркало не попадает.
 - Подключается в [settings.gradle.kts](../settings.gradle.kts) через `externalEnabled("s3mirror")`
   (можно выключить свойством `yummytv.external.s3mirror=false` в `gradle.properties`).
 - Поддерживает несколько базовых URL через запятую (например, сначала CDN/Cloudflare R2, затем

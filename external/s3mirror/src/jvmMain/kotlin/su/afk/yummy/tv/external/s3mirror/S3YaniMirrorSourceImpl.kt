@@ -34,6 +34,7 @@ class S3YaniMirrorSourceImpl(
 
         fun toRelativeCatalogPath(mirrorPath: String): String? {
             val clean = mirrorPath.substringBefore('?').trimEnd('/')
+            if (clean == "/yani/feed") return "feed.json"
             if (clean == "/yani/anime/genres") return "anime/genres.json"
             if (clean == "/yani/anime/schedule") return "anime/schedule.json"
 

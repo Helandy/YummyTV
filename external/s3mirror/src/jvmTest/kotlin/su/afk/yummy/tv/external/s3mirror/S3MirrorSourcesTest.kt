@@ -29,6 +29,13 @@ import java.nio.file.Files
 class S3MirrorSourcesTest : BaseUnitTest() {
 
     @Test
+    fun `only public home feed is mapped to the catalog`() {
+        val source = S3YaniMirrorSourceImpl(mockk())
+        assertEquals("catalog/feed.json", source.resolveRelativePath("/yani/feed"))
+        assertNull(source.resolveRelativePath("/yani/video/last-watches"))
+    }
+
+    @Test
     fun `runtime config prefers remote varioqub base url over built-in`() {
         val remoteProvider = fakeToggleProvider("https://cdn.example.org/yummytv/, https://s3.twcstorage.ru/bucket")
         val cfg = S3MirrorRuntimeConfig("https://fallback.example.org", remoteProvider)

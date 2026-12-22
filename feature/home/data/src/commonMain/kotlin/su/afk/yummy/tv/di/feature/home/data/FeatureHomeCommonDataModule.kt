@@ -15,7 +15,7 @@ import su.afk.yummy.tv.domain.home.repository.RemoteContinueWatchingRepository
 internal fun featureHomeCommonDataModule(title: Scope.() -> (HomeFeedSectionType) -> String): Module = module {
     single {
         val clientProvider = get<YaniClientProvider>()
-        YaniHomeApi(clientProvider::get)
+        YaniHomeApi(clientProvider::get, get())
     }
     single<HomeFeedRepository> {
         YaniHomeFeedRepository(
