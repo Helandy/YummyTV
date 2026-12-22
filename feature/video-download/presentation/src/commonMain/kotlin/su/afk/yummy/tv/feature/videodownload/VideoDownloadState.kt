@@ -30,6 +30,7 @@ class VideoDownloadState {
         /** Ключи раскрытых сериалов ([VideoDownloadGroup.key]). */
         val expandedGroupKeys: PersistentSet<String> = persistentSetOf(),
         val pendingDeleteItem: VideoDownloadItem? = null,
+        val pendingDeleteGroup: VideoDownloadGroup<VideoDownloadItem>? = null,
         val pendingReExportItem: VideoDownloadItem? = null,
         val exportDestination: VideoExportDestination? = null,
         val pendingBulkExportCount: Int = 0,
@@ -73,6 +74,9 @@ class VideoDownloadState {
         data class DeleteSelected(val id: Long) : Event
         data object DeleteConfirmed : Event
         data object DeleteDismissed : Event
+        data class DeleteGroupSelected(val groupKey: String) : Event
+        data object DeleteGroupConfirmed : Event
+        data object DeleteGroupDismissed : Event
         data class PauseSelected(val id: Long) : Event
         data object PauseAllSelected : Event
         data object ResumeAllSelected : Event

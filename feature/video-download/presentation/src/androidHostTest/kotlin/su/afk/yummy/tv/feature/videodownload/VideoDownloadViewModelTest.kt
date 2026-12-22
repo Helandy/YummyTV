@@ -118,6 +118,9 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
 
     private fun item(
         id: Long,
+        animeId: Int = 5,
+        animeTitle: String = "Anime",
+        episode: String = id.toString(),
         status: VideoDownloadStatus = VideoDownloadStatus.Downloaded,
         exportStatus: VideoExportStatus = VideoExportStatus.Idle,
         exportDirectoryUri: String? = null,
@@ -125,10 +128,10 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
         bytes: Long = 100L,
     ) = VideoDownloadItem(
         id = id,
-        animeId = 5,
-        animeTitle = "Anime",
+        animeId = animeId,
+        animeTitle = animeTitle,
         posterUrl = "",
-        episode = "1",
+        episode = episode,
         videoId = 1,
         playerName = "Kodik",
         playerId = null,
@@ -222,6 +225,69 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
 
         assertNull(vm.currentState.pendingDeleteItem)
         coVerify(exactly = 0) { downloadRepository.cancelOrDelete(any()) }
+    }
+
+    @Test
+    fun `delete group removes only downloaded episodes of that group`() {
+        items.value = listOf(
+            item(1, animeId = 5, animeTitle = "Anime A", status = VideoDownloadStatus.Downloaded),
+            item(2, animeId = 5, animeTitle = "Anime A", status = VideoDownloadStatus.Downloaded),
+            item(3, animeId = 5, animeTitle = "Anime A", status = VideoDownloadStatus.Downloading),
+            item(4, animeId = 5, animeTitle = "Anime A", status = VideoDownloadStatus.Paused),
+            item(5, animeId = 5, animeTitle = "Anime A", status = VideoDownloadStatus.Failed),
+            item(6, animeId = 9, animeTitle = "Anime B", status = VideoDownloadStatus.Downloaded),
+        )
+        val vm = createViewModel()
+
+        vm.setEvent(Event.DeleteGroupSelected("anime:5"))
+        assertEquals("anime:5", vm.currentState.pendingDeleteGroup?.key)
+
+        vm.setEvent(Event.DeleteGroupConfirmed)
+
+        assertNull(vm.currentState.pendingDeleteGroup)
+        coVerify(exactly = 1) { downloadRepository.cancelOrDelete(1) }
+        coVerify(exactly = 1) { downloadRepository.cancelOrDelete(2) }
+        coVerify(exactly = 0) { downloadRepository.cancelOrDelete(3) }
+        coVerify(exactly = 0) { downloadRepository.cancelOrDelete(4) }
+        coVerify(exactly = 0) { downloadRepository.cancelOrDelete(5) }
+        coVerify(exactly = 0) { downloadRepository.cancelOrDelete(6) }
+    }
+
+    @Test
+    fun `delete group is ignored when group has no downloaded episodes`() {
+        items.value = listOf(
+            item(1, animeId = 5, status = VideoDownloadStatus.Downloading),
+            item(2, animeId = 5, status = VideoDownloadStatus.Paused),
+        )
+        val vm = createViewModel()
+
+        vm.setEvent(Event.DeleteGroupSelected("anime:5"))
+
+        assertNull(vm.currentState.pendingDeleteGroup)
+    }
+
+    @Test
+    fun `dismissed group delete does nothing`() {
+        items.value = listOf(item(1, animeId = 5, status = VideoDownloadStatus.Downloaded))
+        val vm = createViewModel()
+        vm.setEvent(Event.DeleteGroupSelected("anime:5"))
+
+        vm.setEvent(Event.DeleteGroupDismissed)
+
+        assertNull(vm.currentState.pendingDeleteGroup)
+        coVerify(exactly = 0) { downloadRepository.cancelOrDelete(any()) }
+    }
+
+    @Test
+    fun `pending delete group clears when no downloaded episodes remain`() {
+        items.value = listOf(item(1, animeId = 5, status = VideoDownloadStatus.Downloaded))
+        val vm = createViewModel()
+        vm.setEvent(Event.DeleteGroupSelected("anime:5"))
+        assertEquals("anime:5", vm.currentState.pendingDeleteGroup?.key)
+
+        items.value = listOf(item(1, animeId = 5, status = VideoDownloadStatus.Paused))
+
+        assertNull(vm.currentState.pendingDeleteGroup)
     }
 
     @Test

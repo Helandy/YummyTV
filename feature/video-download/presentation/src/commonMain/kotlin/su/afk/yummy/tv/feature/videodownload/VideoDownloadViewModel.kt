@@ -99,11 +99,18 @@ class VideoDownloadViewModel(
                     animeIds.value = groups.filter { it.animeId > 0 }.mapTo(HashSet()) { it.animeId }
                     // Раскрытость живёт по ключу: исчезнувшие сериалы из набора выкидываем.
                     val liveKeys = groups.mapTo(HashSet()) { it.key }
+                    val updatedPendingDeleteGroup = pendingDeleteGroup?.let { pending ->
+                        groups.firstOrNull { group ->
+                            group.key == pending.key &&
+                                group.episodes.any { it.status == VideoDownloadStatus.Downloaded }
+                        }
+                    }
                     copy(
                         items = items.toImmutableList(),
                         groups = groups,
                         watchProgress = watchProgress,
                         expandedGroupKeys = expandedGroupKeys.filter { it in liveKeys }.toPersistentSet(),
+                        pendingDeleteGroup = updatedPendingDeleteGroup,
                     )
                 }
             }
@@ -149,6 +156,29 @@ class VideoDownloadViewModel(
             is VideoDownloadState.Event.DeleteSelected -> queue.requestDelete(currentState.items, event.id)
             VideoDownloadState.Event.DeleteConfirmed -> queue.confirmDelete(currentState.items)
             VideoDownloadState.Event.DeleteDismissed -> queue.dismissDelete()
+            is VideoDownloadState.Event.DeleteGroupSelected -> {
+                val group = currentState.groups.firstOrNull { it.key == event.groupKey } ?: return
+                if (group.episodes.none { it.status == VideoDownloadStatus.Downloaded }) return
+                setState { copy(pendingDeleteGroup = group) }
+            }
+
+            VideoDownloadState.Event.DeleteGroupConfirmed -> {
+                val groupKey = currentState.pendingDeleteGroup?.key ?: return
+                setState { copy(pendingDeleteGroup = null) }
+                val ids = currentState.groups
+                    .firstOrNull { it.key == groupKey }
+                    ?.episodes
+                    ?.filter { it.status == VideoDownloadStatus.Downloaded }
+                    ?.map { it.id }
+                    .orEmpty()
+                if (ids.isEmpty()) return
+                viewModelScope.launch {
+                    ids.forEach { id -> cancelOrDeleteVideoDownload(id) }
+                }
+            }
+
+            VideoDownloadState.Event.DeleteGroupDismissed ->
+                setState { copy(pendingDeleteGroup = null) }
             is VideoDownloadState.Event.PauseSelected -> queue.pause(event.id)
 
             VideoDownloadState.Event.PauseAllSelected -> {

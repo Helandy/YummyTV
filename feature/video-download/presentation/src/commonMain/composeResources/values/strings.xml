@@ -41,9 +41,13 @@
     <string name="video_download_group_summary">%1$s · %2$s</string>
     <string name="video_download_group_expand">Show episodes</string>
     <string name="video_download_group_collapse">Hide episodes</string>
+    <string name="video_download_group_actions">Title actions</string>
+    <string name="video_download_group_delete_downloaded">Delete downloaded (%1$d)</string>
+    <string name="video_download_group_delete_confirm_title">Delete downloaded episodes?</string>
+    <string name="video_download_group_delete_confirm_message">“%1$s” (%2$s, %3$s) will be removed from this device.</string>
     <plurals name="video_download_group_episodes">
-        <item quantity="one">%d episode</item>
-        <item quantity="other">%d episodes</item>
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
     </plurals>
     <string name="video_download_watch_later">Watch later</string>
     <string name="video_download_episode_flag_filler">Filler</string>

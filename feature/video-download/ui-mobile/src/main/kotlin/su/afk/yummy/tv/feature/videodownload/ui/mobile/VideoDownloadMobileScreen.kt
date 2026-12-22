@@ -43,11 +43,13 @@ import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
+import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
 import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.formatDiskSize
 import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.isEligibleForExport
 import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadDeleteConfirmationDialog
 import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadGroupCard
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadGroupDeleteConfirmationDialog
 import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadMobileCard
 import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoExportAllConfirmationDialog
 import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoExportReExportConfirmationDialog
@@ -191,6 +193,9 @@ fun VideoDownloadMobileScreen(
                             expanded = group.key in state.expandedGroupKeys,
                             onToggle = { onEvent(VideoDownloadState.Event.GroupToggled(group.key)) },
                             onDetailsClick = { onEvent(VideoDownloadState.Event.DetailsSelected(group.animeId)) },
+                            onDeleteDownloadedClick = {
+                                onEvent(VideoDownloadState.Event.DeleteGroupSelected(group.key))
+                            },
                         ) {
                             group.episodes.forEach { item ->
                                 key(item.id) {
@@ -241,6 +246,19 @@ fun VideoDownloadMobileScreen(
             onConfirm = { onEvent(VideoDownloadState.Event.DeleteConfirmed) },
             onDismiss = { onEvent(VideoDownloadState.Event.DeleteDismissed) },
         )
+    }
+
+    state.pendingDeleteGroup?.let { group ->
+        val downloaded = group.episodes.filter { it.status == VideoDownloadStatus.Downloaded }
+        if (downloaded.isNotEmpty()) {
+            VideoDownloadGroupDeleteConfirmationDialog(
+                title = group.title,
+                episodeCount = downloaded.size,
+                occupiedBytes = downloaded.sumOf { it.bytesDownloaded.coerceAtLeast(0L) },
+                onConfirm = { onEvent(VideoDownloadState.Event.DeleteGroupConfirmed) },
+                onDismiss = { onEvent(VideoDownloadState.Event.DeleteGroupDismissed) },
+            )
+        }
     }
 
     state.pendingReExportItem?.let { item ->

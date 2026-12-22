@@ -24,9 +24,14 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
 import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
 import su.afk.yummy.tv.feature.videodownload.mapper.toGroups
+import su.afk.yummy.tv.feature.videodownload.model.VideoDownloadGroup
+import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem as DownloadItem
 import su.afk.yummy.tv.feature.videodownload.resources.Res
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_delete_confirm_title
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_empty
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_actions
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_delete_confirm_title
+import su.afk.yummy.tv.feature.videodownload.resources.video_download_group_delete_downloaded
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_mobile_title
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_pause_all
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_resume_all
@@ -38,12 +43,16 @@ class VideoDownloadMobileScreenTest {
 
     private val events = mutableListOf<VideoDownloadState.Event>()
 
-    private fun item(status: VideoDownloadStatus) = VideoDownloadItem(
-        id = 8L,
+    private fun item(
+        status: VideoDownloadStatus,
+        id: Long = 8L,
+        episode: String = "3",
+    ) = VideoDownloadItem(
+        id = id,
         animeId = 44,
         animeTitle = "Скачанное аниме",
         posterUrl = "",
-        episode = "3",
+        episode = episode,
         videoId = 1,
         playerName = "Kodik",
         playerId = 1,
@@ -79,6 +88,7 @@ class VideoDownloadMobileScreenTest {
         vararg items: VideoDownloadItem,
         expanded: Boolean = true,
         pendingDeleteItem: VideoDownloadItem? = null,
+        pendingDeleteGroup: VideoDownloadGroup<DownloadItem>? = null,
     ): VideoDownloadState.State {
         val groups = items.toList().toGroups()
         return VideoDownloadState.State(
@@ -86,6 +96,7 @@ class VideoDownloadMobileScreenTest {
             groups = groups,
             expandedGroupKeys = if (expanded) groups.map { it.key }.toPersistentSet() else persistentSetOf(),
             pendingDeleteItem = pendingDeleteItem,
+            pendingDeleteGroup = pendingDeleteGroup,
         )
     }
 
@@ -185,5 +196,63 @@ class VideoDownloadMobileScreenTest {
         composeRule.onNodeWithContentDescription(string(DesignSystemR.string.common_dismiss_error)).performClick()
 
         assertTrue(VideoDownloadState.Event.DismissErrorSelected(8L) in events)
+    }
+
+    @Test
+    fun groupMenuWithDownloadedShowsDeleteItemAndSendsEvent() {
+        setScreen(
+            stateOf(
+                item(VideoDownloadStatus.Downloaded, id = 1L, episode = "1"),
+                item(VideoDownloadStatus.Downloading, id = 2L, episode = "2"),
+                expanded = false,
+            ),
+        )
+
+        composeRule.onNodeWithContentDescription(string(Res.string.video_download_group_actions)).performClick()
+        composeRule.onNodeWithText(string(Res.string.video_download_group_delete_downloaded, 1))
+            .assertIsDisplayed()
+            .performClick()
+
+        assertTrue(VideoDownloadState.Event.DeleteGroupSelected("anime:44") in events)
+    }
+
+    @Test
+    fun groupMenuWithoutDownloadedHidesDeleteItem() {
+        setScreen(
+            stateOf(
+                item(VideoDownloadStatus.Downloading, id = 1L, episode = "1"),
+                item(VideoDownloadStatus.Paused, id = 2L, episode = "2"),
+                expanded = false,
+            ),
+        )
+
+        composeRule.onNodeWithContentDescription(string(Res.string.video_download_group_actions)).performClick()
+        composeRule.onNodeWithText(string(Res.string.video_download_group_delete_downloaded, 0))
+            .assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.video_download_group_delete_downloaded, 2))
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun groupDeleteDialogConfirmSendsDeleteGroupConfirmed() {
+        val downloaded = item(VideoDownloadStatus.Downloaded)
+        val group = listOf(downloaded).toGroups().first()
+        setScreen(stateOf(downloaded, pendingDeleteGroup = group))
+
+        composeRule.onNodeWithText(string(Res.string.video_download_group_delete_confirm_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(DesignSystemR.string.common_delete)).performClick()
+
+        assertTrue(VideoDownloadState.Event.DeleteGroupConfirmed in events)
+    }
+
+    @Test
+    fun groupDeleteDialogCancelSendsDeleteGroupDismissed() {
+        val downloaded = item(VideoDownloadStatus.Downloaded)
+        val group = listOf(downloaded).toGroups().first()
+        setScreen(stateOf(downloaded, pendingDeleteGroup = group))
+
+        composeRule.onNodeWithText(string(DesignSystemR.string.common_cancel)).performClick()
+
+        assertTrue(VideoDownloadState.Event.DeleteGroupDismissed in events)
     }
 }
