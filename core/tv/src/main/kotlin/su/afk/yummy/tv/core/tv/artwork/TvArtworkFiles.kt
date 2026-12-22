@@ -4,7 +4,7 @@ import java.io.File
 import java.security.MessageDigest
 
 internal const val TV_ARTWORK_DIR = "tv_channel_artwork"
-internal const val MAX_CACHE_BYTES = 20L * 1024 * 1024
+internal const val MAX_CACHE_BYTES = 10L * 1024 * 1024
 internal const val MAX_ARTWORK_BYTES = 8 * 1024 * 1024
 internal const val FRESH_MILLIS = 7L * 24 * 60 * 60 * 1000
 
