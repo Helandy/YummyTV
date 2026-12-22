@@ -76,10 +76,36 @@ class CollapsRepositoryImplTest {
     }
 
     @Test
-    fun `prefers DASH VP9 1080p when supported and passes subtitles and user agent`() = runTest {
+    fun `prefers HLS when available and passes subtitles and user agent`() = runTest {
         val client = HttpClient(MockEngine { request ->
             when (request.url.toString()) {
                 "https://api.luxembd.ws/embed/imdb/tt1" -> respond(seriesHtml, HttpStatusCode.OK)
+                "https://cdn/master.m3u8" -> respond(sampleM3u8, HttpStatusCode.OK)
+                else -> respond("not found", HttpStatusCode.NotFound)
+            }
+        })
+        val repo = CollapsRepositoryImpl(
+            api = CollapsApi(client),
+            codecSupport = fakeCodecs(vp9 = true, av1 = false),
+            userAgents = fakeUserAgents(),
+        )
+
+        val res = repo.resolveStreams(CollapsTarget("imdb", "tt1", 1, "1", "KANSAI"))
+        assertTrue(res is CollapsStreamsResult.Success)
+        val streams = (res as CollapsStreamsResult.Success).streams
+        assertEquals(listOf("720p"), streams.qualities.keys.toList())
+        assertTrue(streams.url.startsWith(COLLAPS_HLS_DATA_URI_PREFIX))
+        assertEquals(1, streams.subtitles.size)
+        assertEquals("https://kinokrad.my", streams.headers["Origin"])
+        assertEquals("test-collaps-ua", streams.headers["User-Agent"])
+    }
+
+    @Test
+    fun `uses DASH VP9 1080p when HLS is absent and passes subtitles and user agent`() = runTest {
+        val dashOnlyHtml = seriesHtml.replace(""","hls":"https://cdn/master.m3u8"""", "")
+        val client = HttpClient(MockEngine { request ->
+            when (request.url.toString()) {
+                "https://api.luxembd.ws/embed/imdb/tt1" -> respond(dashOnlyHtml, HttpStatusCode.OK)
                 "https://cdn/vp9.mpd" -> respond(sampleMpd, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/dash+xml"))
                 else -> respond("not found", HttpStatusCode.NotFound)
             }

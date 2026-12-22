@@ -69,7 +69,7 @@ internal class CollapsRepositoryImpl(
         userAgent: String,
     ): LinkedHashMap<String, String> {
         // 1. DASH VP9 (до 1080p)
-        if (!episode.dash.isNullOrBlank() && codecSupport.supportsVp9()) {
+        if (episode.hls == null && !episode.dash.isNullOrBlank() && codecSupport.supportsVp9()) {
             runCatching {
                 val mpd = api.getManifest(episode.dash, userAgent)
                 CollapsManifestUtils.buildDashQualities(mpd, audioIndex)
@@ -77,7 +77,7 @@ internal class CollapsRepositoryImpl(
         }
 
         // 2. DASH AV1 (до 1080p) — только при аппаратном декодере AV1
-        if (!episode.dasha.isNullOrBlank() && codecSupport.supportsAv1()) {
+        if (episode.hls == null && !episode.dasha.isNullOrBlank() && codecSupport.supportsAv1()) {
             runCatching {
                 val mpd = api.getManifest(episode.dasha, userAgent)
                 CollapsManifestUtils.buildDashQualities(mpd, audioIndex)

@@ -43,9 +43,7 @@ internal class CollapsApi(
     /** Манифест DASH (`.mpd`) или HLS (`master.m3u8`). */
     suspend fun getManifest(url: String, userAgent: String): String {
         val response = client.get(url) {
-            header(HttpHeaders.UserAgent, userAgent)
-            header("Origin", DEFAULT_ORIGIN)
-            header("Accept", "*/*")
+            streamHeaders(userAgent).forEach { (name, value) -> header(name, value) }
         }
         if (!response.status.isSuccess()) throw IOException("Collaps manifest: HTTP ${response.status.value}")
         return response.bodyAsText()
@@ -63,6 +61,9 @@ internal class CollapsApi(
             HttpHeaderNames.USER_AGENT to userAgent,
             "Origin" to DEFAULT_ORIGIN,
             "Accept" to "*/*",
+            "Sec-Fetch-Dest" to "empty",
+            "Sec-Fetch-Mode" to "cors",
+            "Sec-Fetch-Site" to "cross-site",
         )
     }
 }

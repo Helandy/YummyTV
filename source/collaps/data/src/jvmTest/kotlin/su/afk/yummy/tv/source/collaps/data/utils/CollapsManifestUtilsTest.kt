@@ -67,6 +67,32 @@ class CollapsManifestUtilsTest {
         assertFalse(decoded720.contains("https://cdn/v2.m3u8"))
     }
 
+    @Test
+    fun `selects DASH audio track by position when video occupies id 0`() {
+        val mpd = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <MPD type="static">
+              <BaseURL>https://cdn.example/path/</BaseURL>
+              <Period id="0">
+                <AdaptationSet id="0" contentType="video">
+                  <Representation mimeType="video/webm" codecs="av01" height="720" id="0" width="1280"></Representation>
+                </AdaptationSet>
+                <AdaptationSet id="1" lang="ru0" contentType="audio">
+                  <Representation mimeType="audio/webm" codecs="opus" id="1"></Representation>
+                </AdaptationSet>
+                <AdaptationSet id="2" lang="ru1" contentType="audio">
+                  <Representation mimeType="audio/webm" codecs="opus" id="2"></Representation>
+                </AdaptationSet>
+              </Period>
+            </MPD>
+        """.trimIndent()
+
+        val qualities = CollapsManifestUtils.buildDashQualities(mpd, audioIndex = 1)
+        val decoded720 = decodeDataUri(qualities.getValue("720p"), COLLAPS_DASH_DATA_URI_PREFIX)
+        assertTrue(decoded720.contains("""lang="ru1""""))
+        assertFalse(decoded720.contains("""lang="ru0""""))
+    }
+
     private fun decodeDataUri(uri: String, prefix: String): String {
         assertTrue(uri.startsWith(prefix))
         return String(Base64.Default.decode(uri.removePrefix(prefix)), Charsets.UTF_8)

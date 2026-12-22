@@ -18,7 +18,6 @@ internal object CollapsManifestUtils {
     private val adaptationSetRegex = Regex("""<AdaptationSet\b[^>]*>[\s\S]*?</AdaptationSet>""")
     private val representationRegex = Regex("""<Representation\b[^>]*?(?:/>|>[\s\S]*?</Representation>)""")
     private val heightAttrRegex = Regex("""\bheight="(\d+)"""")
-    private val idAttrRegex = Regex("""\bid="([^"]+)"""")
     private val resolutionRegex = Regex("""RESOLUTION=\d+x(\d+)""")
     private val groupIdRegex = Regex("""GROUP-ID="([^"]+)"""")
     private val audioGroupRefRegex = Regex("""AUDIO="([^"]+)"""")
@@ -35,8 +34,7 @@ internal object CollapsManifestUtils {
         val videoSets = matches.filter { isVideoAdaptationSet(it.value) }
         if (videoSets.isEmpty()) return LinkedHashMap()
 
-        val selectedAudio = audioSets.firstOrNull { idAttrRegex.find(it.value)?.groupValues?.get(1) == audioIndex.toString() }
-            ?: audioSets.getOrNull(audioIndex)
+        val selectedAudio = audioSets.getOrNull(audioIndex)
             ?: audioSets.firstOrNull()
 
         val videoSet = videoSets.first()
