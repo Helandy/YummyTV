@@ -20,8 +20,6 @@ jobs:
                         packages: ':desktopApp:packageExe :desktopApp:packageMsi'
                     -   os: macos-latest
                         packages: ':desktopApp:packageDmg'
-                    -   os: macos-15-intel
-                        packages: ':desktopApp:packageDmg'
         runs-on: ${{ matrix.os }}
         defaults:
             run:
