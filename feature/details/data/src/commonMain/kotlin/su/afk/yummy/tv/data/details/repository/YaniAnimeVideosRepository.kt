@@ -28,7 +28,6 @@ import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
 import su.afk.yummy.tv.data.details.mapper.ExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.mapper.toExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideos as toStoredAnimeVideos
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideosCache
 import su.afk.yummy.tv.data.details.utils.InFlightRequests
 import su.afk.yummy.tv.data.details.utils.withUserStateFrom
@@ -36,8 +35,10 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.anime.utils.dropDuplicateExtras
+import su.afk.yummy.tv.domain.anime.utils.dropDuplicatesInBase
 import su.afk.yummy.tv.domain.anime.utils.mergeExtraDubbings
 import su.afk.yummy.tv.domain.anime.utils.retainBaseDubbings
+import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideos as toStoredAnimeVideos
 
 private const val ANIME_VIDEOS_TTL_MS = 5 * 60 * 1000L
 private const val EXTRA_VIDEOS_TTL_MS = 5 * 60 * 1000L
@@ -155,7 +156,8 @@ internal class YaniAnimeVideosRepository(
             fetched.sortedByDescending { (repository, _) -> repository.priority }
                 .map { (repository, videos) ->
                     val merged = mergeExtraDubbings(base, videos)
-                    if (repository.requiresMatchingDubbing) retainBaseDubbings(base, merged) else merged
+                    val matched = if (repository.requiresMatchingDubbing) retainBaseDubbings(base, merged) else merged
+                    if (repository.dropDuplicatesInBase) dropDuplicatesInBase(base, matched) else matched
                 },
         )
         return if (extras.isEmpty()) base else base + extras

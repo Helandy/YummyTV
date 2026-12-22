@@ -5,8 +5,11 @@ plugins {
 dependencies {
     implementation(libs.koinCore)
     implementation(project(":core:common"))
+    implementation(project(":core:model"))
+    implementation(project(":feature:details:domain"))
     implementation(project(":feature:player:domain"))
     implementation(project(":feature:player:extractor"))
+    implementation(project(":source:availability:domain"))
 
     implementation(libs.kotlinx.coroutines.core)
     compileOnly(libs.org.json)

@@ -4,7 +4,7 @@ import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeVideoSkips
 
-private val TYPE_PREFIXES = listOf("озвучка", "субтитры", "дубляж", "dub", "sub")
+private val TYPE_PREFIXES = listOf("озвучка", "субтитры", "дубляж", "многоголосый", "двухголосый", "одноголосый", "dub", "sub")
 private val LANGUAGE_TAG = Regex("""^\s*[(\[][^)\]]{1,12}[)\]]\s*""")
 private val QUALITY_TAG = Regex("""(?:\s+в)?\s*\[?(?<![\p{L}\d])4[kк](?![\p{L}\d])\]?""", RegexOption.IGNORE_CASE)
 private val SUBTITLES_SUFFIX = Regex("""[.\s]*subtitles?$""", RegexOption.IGNORE_CASE)
@@ -204,6 +204,23 @@ fun mergeExtraDubbings(base: List<AnimeVideo>, extras: List<AnimeVideo>): List<A
 fun retainBaseDubbings(base: List<AnimeVideo>, merged: List<AnimeVideo>): List<AnimeVideo> {
     val names = base.map { it.dubbing.trim() }.toSet()
     return merged.filter { it.dubbing.trim() in names }
+}
+
+/**
+ * Убирает из [extras] видео, для которых в [base] уже есть запись с тем же плеером, озвучкой и серией.
+ * Префикс «Плеер » в имени плеера отбрасывается, чтобы «Плеер CVH» из Yani и «CVH» из S3 совпадали.
+ */
+fun dropDuplicatesInBase(base: List<AnimeVideo>, extras: List<AnimeVideo>): List<AnimeVideo> {
+    if (extras.isEmpty() || base.isEmpty()) return extras
+    val taken = base.mapTo(HashSet()) { it.baseDuplicateKey() }
+    return extras.filter { it.baseDuplicateKey() !in taken }
+}
+
+private fun AnimeVideo.baseDuplicateKey(): Triple<String, String, String> {
+    val parsed = dubbing.trim().parseDubbing()
+    val dubbingKey = parsed.exactKey().ifEmpty { dubbing.trim().lowercase() }
+    val playerKey = player.trim().lowercase().removePrefix("плеер ").trim()
+    return Triple("${parsed.kind}|$dubbingKey", playerKey, episode.episodeGroupKey())
 }
 
 /**

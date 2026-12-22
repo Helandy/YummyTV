@@ -230,6 +230,22 @@ class DubbingMatchUtilsTest {
         assertEquals(listOf(-1, -2), dropDuplicateExtras(listOf(one, listOf(video(-3, "QTV", "Moon", "source://b/1", episode = "1")))).map { it.id })
     }
 
+    @Test
+    fun `drop duplicates in base gives Yani CVH priority over extra CVH`() {
+        val base = listOf(
+            video(1, "Озвучка AniLibria", "Плеер CVH", "//ru.yummyani.me/iframeCVH.html?1", episode = "1"),
+            video(2, "Озвучка AniLibria", "Плеер Kodik", "//kodik.info/1", episode = "2"),
+        )
+        val extras = listOf(
+            video(-1, "Многоголосый AniLibria", "CVH", "source://cvh/?anime_id=1&episode=1", episode = "1"),
+            video(-2, "Многоголосый AniLibria", "CVH", "source://cvh/?anime_id=1&episode=2", episode = "2"),
+            video(-3, "Дубляж Студийная Банда", "CVH", "source://cvh/?anime_id=1&episode=1", episode = "1"),
+        )
+        val merged = mergeExtraDubbings(base, extras)
+        val kept = dropDuplicatesInBase(base, merged)
+        assertEquals(listOf(-2, -3), kept.map { it.id })
+    }
+
     private fun video(id: Int, dubbing: String, player: String, url: String, episode: String = "1") = AnimeVideo(
         id = id,
         episode = episode,

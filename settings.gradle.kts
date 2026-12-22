@@ -339,7 +339,7 @@ if (sourceEnabled("alloha")) {
     include(":source:alloha:data")
 }
 
-if (sourceEnabled("cvh")) {
+if (sourceEnabled("cvh") && sourceEnabled("availability")) {
     include(":source:cvh:data")
 }
 
