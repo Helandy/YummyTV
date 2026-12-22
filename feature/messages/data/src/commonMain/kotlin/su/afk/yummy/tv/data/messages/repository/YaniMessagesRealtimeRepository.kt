@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
-import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketConnectionState
+import su.afk.yummy.tv.data.messages.mapper.toMessageRealtimeConnectionState
 import su.afk.yummy.tv.data.messages.mapper.toMessageRealtimeEvent
 import su.afk.yummy.tv.domain.messages.model.ChatMessage
 import su.afk.yummy.tv.domain.messages.model.GLOBAL_CHAT_USER_ID
@@ -25,11 +25,11 @@ class YaniMessagesRealtimeRepository(
 
     override val connectionState: StateFlow<MessageRealtimeConnectionState> =
         realtimeClient.connectionState
-            .map(::mapConnectionState)
+            .map { it.toMessageRealtimeConnectionState() }
             .stateIn(
                 scope = scope,
                 started = SharingStarted.Eagerly,
-                initialValue = mapConnectionState(realtimeClient.connectionState.value),
+                initialValue = realtimeClient.connectionState.value.toMessageRealtimeConnectionState(),
             )
 
     override fun observeDialogEvents(userId: Int): Flow<MessageRealtimeEvent> {
@@ -74,12 +74,5 @@ class YaniMessagesRealtimeRepository(
             toUserId <= 0
         } else {
             toUserId > 0 && (fromUserId == userId || toUserId == userId)
-        }
-
-    private fun mapConnectionState(state: YaniSocketConnectionState): MessageRealtimeConnectionState =
-        if (state == YaniSocketConnectionState.CONNECTED) {
-            MessageRealtimeConnectionState.CONNECTED
-        } else {
-            MessageRealtimeConnectionState.DISCONNECTED
         }
 }

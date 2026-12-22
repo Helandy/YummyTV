@@ -240,15 +240,6 @@ class ProfileEditViewModel(
             }
     }
 
-    private fun PasskeyClientError.toPasskeyMessageType(): ProfileEditState.MessageType = when (this) {
-        PasskeyClientError.ALREADY_REGISTERED -> ProfileEditState.MessageType.PASSKEY_ALREADY_REGISTERED
-        PasskeyClientError.ORIGIN_NOT_VERIFIED -> ProfileEditState.MessageType.PASSKEY_ORIGIN_NOT_VERIFIED
-        PasskeyClientError.UNAVAILABLE -> ProfileEditState.MessageType.PASSKEY_UNAVAILABLE
-        PasskeyClientError.NO_CREDENTIALS,
-        PasskeyClientError.FAILED,
-            -> ProfileEditState.MessageType.PASSKEY_CREATE_FAILED
-    }
-
     /** Первичная загрузка: применяем профиль целиком. */
     private fun applyProfile(profile: EditableProfile) {
         applyForm(profile)
@@ -298,4 +289,14 @@ class ProfileEditViewModel(
         setState { copy(linkedAccounts = profile.linkedAccounts.toImmutableSet()) }
     }
 
+    private companion object {
+        fun PasskeyClientError.toPasskeyMessageType(): ProfileEditState.MessageType = when (this) {
+            PasskeyClientError.ALREADY_REGISTERED -> ProfileEditState.MessageType.PASSKEY_ALREADY_REGISTERED
+            PasskeyClientError.ORIGIN_NOT_VERIFIED -> ProfileEditState.MessageType.PASSKEY_ORIGIN_NOT_VERIFIED
+            PasskeyClientError.UNAVAILABLE -> ProfileEditState.MessageType.PASSKEY_UNAVAILABLE
+            PasskeyClientError.NO_CREDENTIALS,
+            PasskeyClientError.FAILED,
+                -> ProfileEditState.MessageType.PASSKEY_CREATE_FAILED
+        }
+    }
 }

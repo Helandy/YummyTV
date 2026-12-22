@@ -81,7 +81,9 @@ import su.afk.yummy.tv.data.account.dto.video.YaniDeleteVideosBodyDto
 import su.afk.yummy.tv.data.account.dto.video.YaniPostVideoBodyDto
 import su.afk.yummy.tv.data.account.dto.video.YaniPostVideoItemDto
 import su.afk.yummy.tv.data.account.dto.video.YaniPutVideoBodyDto
+import su.afk.yummy.tv.data.account.dto.video.YaniVideoSubscribeResponseDto
 import su.afk.yummy.tv.data.account.dto.video.YaniVideoSubscriptionsResponseDto
+import su.afk.yummy.tv.data.account.mapper.toSubscribeSuccess
 import su.afk.yummy.tv.data.account.repository.YaniMembershipRepository
 import su.afk.yummy.tv.domain.account.model.LinkedAccountProvider
 
@@ -490,11 +492,13 @@ class YaniAccountApi(
 
     suspend fun setSubscribed(videoId: Int): Boolean =
         clientProvider().put("$YANI_BASE_URL/video/$videoId/subscribe")
-            .body<YaniBooleanResponseDto>().response
+            .body<YaniVideoSubscribeResponseDto>()
+            .toSubscribeSuccess(expectedSubscribed = true)
 
     suspend fun removeSubscribed(videoId: Int): Boolean =
         clientProvider().delete("$YANI_BASE_URL/video/$videoId/subscribe")
-            .body<YaniBooleanResponseDto>().response
+            .body<YaniVideoSubscribeResponseDto>()
+            .toSubscribeSuccess(expectedSubscribed = false)
 
     suspend fun getSubscriptions(userId: Int) =
         clientProvider().get("$YANI_BASE_URL/users/$userId/lists/subs")
@@ -561,15 +565,15 @@ class YaniAccountApi(
             .body<YaniBooleanResponseDto>()
             .response
 
-    private suspend fun HttpResponse.toYaniError(): YaniErrorResponseDto =
-        runSuspendCatching {
-            YaniApiJson.decodeFromString<YaniErrorResponseDto>(bodyAsText())
-        }.getOrElse {
-            YaniErrorResponseDto(error = status.description.ifBlank { "Could not sign in" })
-        }
-
     private companion object {
         const val TAG = "YaniAccountApi"
         const val YANI_AUTHORIZATION_PREFIX = "Bearer "
+
+        suspend fun HttpResponse.toYaniError(): YaniErrorResponseDto =
+            runSuspendCatching {
+                YaniApiJson.decodeFromString<YaniErrorResponseDto>(bodyAsText())
+            }.getOrElse {
+                YaniErrorResponseDto(error = status.description.ifBlank { "Could not sign in" })
+            }
     }
 }

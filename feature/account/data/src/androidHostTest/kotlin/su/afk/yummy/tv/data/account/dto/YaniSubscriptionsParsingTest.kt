@@ -2,10 +2,14 @@ package su.afk.yummy.tv.data.account.dto
 
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import su.afk.yummy.tv.data.account.dto.video.YaniVideoSubscribeResponseDto
 import su.afk.yummy.tv.data.account.dto.video.YaniVideoSubscriptionsResponseDto
+import su.afk.yummy.tv.data.account.mapper.toSubscribeSuccess
 
 /**
  * Регресс: yani отдаёт `sub.dubbing` то строкой, то `null`. Поле объявлено non-null с дефолтом,
@@ -43,6 +47,38 @@ class YaniSubscriptionsParsingTest : BaseUnitTest() {
         assertEquals("", withNulls.animeUrl)
         assertEquals("", withNulls.sub?.player)
         assertEquals(3, response.response.size)
+    }
+
+    @Test
+    fun `subscribe response parses object and legacy boolean shapes`() {
+        val subscribedObject = YaniApiJson.decodeFromString<YaniVideoSubscribeResponseDto>(
+            """{"response":{"subscribed":true}}""",
+        )
+        assertTrue(subscribedObject.toSubscribeSuccess(expectedSubscribed = true))
+        assertFalse(subscribedObject.toSubscribeSuccess(expectedSubscribed = false))
+
+        val unsubscribedObject = YaniApiJson.decodeFromString<YaniVideoSubscribeResponseDto>(
+            """{"response":{"subscribed":false}}""",
+        )
+        assertTrue(unsubscribedObject.toSubscribeSuccess(expectedSubscribed = false))
+        assertFalse(unsubscribedObject.toSubscribeSuccess(expectedSubscribed = true))
+
+        val legacyTrue = YaniApiJson.decodeFromString<YaniVideoSubscribeResponseDto>(
+            """{"response":true}""",
+        )
+        assertTrue(legacyTrue.toSubscribeSuccess(expectedSubscribed = true))
+        assertTrue(legacyTrue.toSubscribeSuccess(expectedSubscribed = false))
+
+        val legacyFalse = YaniApiJson.decodeFromString<YaniVideoSubscribeResponseDto>(
+            """{"response":false}""",
+        )
+        assertFalse(legacyFalse.toSubscribeSuccess(expectedSubscribed = true))
+        assertFalse(legacyFalse.toSubscribeSuccess(expectedSubscribed = false))
+
+        val unexpected = YaniApiJson.decodeFromString<YaniVideoSubscribeResponseDto>(
+            """{"response":{}}""",
+        )
+        assertFalse(unexpected.toSubscribeSuccess(expectedSubscribed = true))
     }
 
     private companion object {

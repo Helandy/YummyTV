@@ -523,15 +523,6 @@ class AccountViewModel internal constructor(
         }
     }
 
-    private fun PasskeyClientError.toAccountUiError(): AccountUiError = when (this) {
-        PasskeyClientError.NO_CREDENTIALS -> AccountUiError.PASSKEY_NO_CREDENTIALS
-        PasskeyClientError.ORIGIN_NOT_VERIFIED -> AccountUiError.PASSKEY_ORIGIN_NOT_VERIFIED
-        PasskeyClientError.UNAVAILABLE -> AccountUiError.PASSKEY_UNAVAILABLE
-        PasskeyClientError.ALREADY_REGISTERED,
-        PasskeyClientError.FAILED,
-            -> AccountUiError.PASSKEY_SIGN_IN_FAILED
-    }
-
     private fun recoverMissingProfileIfNeeded() {
         if (!sessionHandler.beginMissingProfileRecoveryIfNeeded(currentState)) return
         viewModelScope.launch {
@@ -618,6 +609,17 @@ class AccountViewModel internal constructor(
                     hubError
                 },
             )
+        }
+    }
+
+    private companion object {
+        fun PasskeyClientError.toAccountUiError(): AccountUiError = when (this) {
+            PasskeyClientError.NO_CREDENTIALS -> AccountUiError.PASSKEY_NO_CREDENTIALS
+            PasskeyClientError.ORIGIN_NOT_VERIFIED -> AccountUiError.PASSKEY_ORIGIN_NOT_VERIFIED
+            PasskeyClientError.UNAVAILABLE -> AccountUiError.PASSKEY_UNAVAILABLE
+            PasskeyClientError.ALREADY_REGISTERED,
+            PasskeyClientError.FAILED,
+                -> AccountUiError.PASSKEY_SIGN_IN_FAILED
         }
     }
 }

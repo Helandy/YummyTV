@@ -7,14 +7,12 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
-import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchHit
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchQuery
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchGenresDto
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchGenresResponseDto
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchItemDto
-import su.afk.yummy.tv.data.catalog.dto.YaniSearchPosterDto
-import su.afk.yummy.tv.data.catalog.dto.YaniSearchRatingDto
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchResponseDto
+import su.afk.yummy.tv.data.catalog.mapper.toSearchItemDto
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 
 /** Каталог yani; при недоступности yani читает собственную копию на сервере YummyTV ([YaniMirrorFallback]). */
@@ -74,26 +72,9 @@ class YaniSearchApi(
         mirror = {
             fallback.mirrorCatalogSearch(
                 query = mirrorQuery,
-                mapHits = { hits -> hits.map(::toSearchItemDto) },
+                mapHits = { hits -> hits.map { it.toSearchItemDto() } },
             )
         },
-    )
-
-    private fun toSearchItemDto(hit: StaticMirrorCatalogSearchHit): YaniSearchItemDto = YaniSearchItemDto(
-        animeId = hit.animeId,
-        title = hit.title,
-        description = "",
-        poster = hit.posterId?.let { id ->
-            YaniSearchPosterDto(
-                small = "//static.yani.tv/posters/small/$id.jpg",
-                medium = "//static.yani.tv/posters/medium/$id.jpg",
-                big = "//static.yani.tv/posters/big/$id.jpg",
-                fullsize = "//static.yani.tv/posters/fullsize/$id.jpg",
-                mega = "//static.yani.tv/posters/mega/$id.jpg",
-            )
-        },
-        rating = hit.rating?.let { YaniSearchRatingDto(average = it) },
-        year = hit.year,
     )
 
 }
