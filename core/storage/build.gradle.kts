@@ -19,9 +19,9 @@ kotlin {
             implementation(project(":core:preferences:api"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.room.runtime)
-            implementation(libs.sqlite.bundled)
         }
         androidMain.dependencies { implementation(project(":core:preferences")) }
+        desktopMain.dependencies { implementation(libs.sqlite.bundled) }
         named("desktopTest") {
             resources.srcDir("schemas")
             dependencies { implementation(libs.kotlin.test) }
