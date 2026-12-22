@@ -39,14 +39,13 @@ jobs:
             -   name: Install Android SDK platform
                 run: |
                     # версия берётся из каталога, чтобы CI не разъезжался с compileSdk
-                    compile_sdk=$(grep -m1 '^android-compileSdk' gradle/libs.versions.toml | cut -d'"' -f2)
-                    # начиная с API 36 платформы публикуются с минорной версией: android-37 нет, есть android-37.0
-                    case "$compile_sdk" in
-                      *.*) platform_version="$compile_sdk" ;;
-                      *)   platform_version="$compile_sdk.0" ;;
-                    esac
+                    compile_sdk=$(awk -F'"' '/^android-compileSdk =/ {print $2; exit}' gradle/libs.versions.toml)
+                    minor=$(awk -F'"' '/^android-compileSdkMinor =/ {print $2; exit}' gradle/libs.versions.toml)
+                    platform_version="${compile_sdk}.${minor:-0}"
+                    build_tools_version="${compile_sdk}.0.0"
+                    echo "compileSdk=$compile_sdk minor=${minor:-0} -> platforms;android-$platform_version, build-tools;$build_tools_version"
                     (yes || true) | sdkmanager --licenses >/dev/null
-                    sdkmanager --install "platforms;android-$platform_version" "build-tools;$platform_version.0"
+                    sdkmanager --install "platforms;android-$platform_version" "build-tools;$build_tools_version"
 
             -   name: Run unit tests
                 run: ./gradlew testDebugUnitTest testAndroidHostTest --stacktrace
