@@ -2,6 +2,7 @@ package su.afk.yummy.tv.feature.player.ui.common.android
 
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
@@ -16,9 +17,11 @@ import su.afk.yummy.tv.core.utils.network.userAgentOrNull
 
 class PlayerDataSourceFactory(
     okHttpClient: OkHttpClient,
+    private val signals: PlayerQualitySignals,
 ) {
     private val playerClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
+            .addInterceptor(DashCdnFailoverInterceptor { signals.dashRoutes.value })
             .addInterceptor(OkCdnFailoverInterceptor())
             .addInterceptor { chain ->
                 // Alloha's tokens rotate during playback and differ between playlists (playlist_hash / pnc)
@@ -46,10 +49,24 @@ class PlayerDataSourceFactory(
             .build()
     }
 
+    private val dashClient by lazy { playerClient.newBuilder().connectionPool(ConnectionPool()).build() }
+
+    private var currentRoutes: DashCdnRoutes? = null
+
+    @Synchronized
+    private fun streamClient(): OkHttpClient {
+        val routes = signals.dashRoutes.value
+        if (currentRoutes !== routes) {
+            if (currentRoutes != null) dashClient.connectionPool.evictAll()
+            currentRoutes = routes
+        }
+        return if (routes == null) playerClient else dashClient
+    }
+
     fun create(headers: Map<String, String>): DataSource.Factory = okHttpFactory(headers)
 
     private fun okHttpFactory(headers: Map<String, String>): DataSource.Factory =
-        OkHttpDataSource.Factory(playerClient).apply {
+        OkHttpDataSource.Factory(streamClient()).apply {
             headers.userAgentOrNull()?.let(::setUserAgent)
             val requestHeaders =
                 headers.filterKeys { !it.equals(HttpHeaderNames.USER_AGENT, ignoreCase = true) }

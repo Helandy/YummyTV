@@ -315,6 +315,7 @@ internal fun TvExoPlayerView(
     )
 
     PlayerQualityAdaptationEffect(
+        streamUrl = streamUrl,
         player = player,
         enabled = playback.adaptiveQuality,
         qualities = playback.qualityLabels,

@@ -22,12 +22,13 @@ import su.afk.yummy.tv.feature.player.PlayerState
 fun PlayerStallWatchdogEffect(
     player: Player,
     recoveryKey: String? = null,
+    refreshBeforeDowngrade: Boolean = false,
     onEvent: (PlayerState.Event) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
     val scope = rememberCoroutineScope()
 
-    DisposableEffect(player, recoveryKey) {
+    DisposableEffect(player, recoveryKey, refreshBeforeDowngrade) {
         var watchdog: Job? = null
 
         fun update() {
@@ -39,8 +40,8 @@ fun PlayerStallWatchdogEffect(
             }
             if (watchdog?.isActive == true) return
             watchdog = scope.launch {
-                delay(STALL_TIMEOUT_MS)
-                currentOnEvent(PlayerState.Event.PlaybackStalled)
+                delay(if (refreshBeforeDowngrade) CDN_RECOVERY_TIMEOUT_MS else STALL_TIMEOUT_MS)
+                currentOnEvent(PlayerState.Event.PlaybackStalled(hasCdnMirrors = refreshBeforeDowngrade))
             }
         }
 
@@ -60,3 +61,5 @@ fun PlayerStallWatchdogEffect(
 
 /** Как у Alloha (RECOVERY_HINT_DELAY_MS): переждать обычную подгрузку, но не полторы минуты. */
 private const val STALL_TIMEOUT_MS = 15_000L
+
+private const val CDN_RECOVERY_TIMEOUT_MS = 8_000L

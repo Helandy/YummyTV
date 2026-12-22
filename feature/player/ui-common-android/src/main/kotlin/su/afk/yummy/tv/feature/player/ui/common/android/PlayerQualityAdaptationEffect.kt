@@ -3,6 +3,7 @@ package su.afk.yummy.tv.feature.player.ui.common.android
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -27,6 +28,7 @@ import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
 @Composable
 fun PlayerQualityAdaptationEffect(
     player: Player,
+    streamUrl: String,
     enabled: Boolean,
     qualities: List<String>,
     activeQuality: String?,
@@ -36,9 +38,16 @@ fun PlayerQualityAdaptationEffect(
 ) {
     val adaptive = enabled && qualities.size >= 2
     // После понижения даём новой ступени свою попытку. На нижней остаётся штатное восстановление.
-    PlayerStallWatchdogEffect(player, recoveryKey = activeQuality.takeIf { adaptive }, onEvent = onEvent)
-    if (!adaptive) return
     val signals = rememberPlayerQualitySignals()
+    val routes by signals.dashRoutes.collectAsState()
+    val hasMirrors = routes != null
+    PlayerStallWatchdogEffect(
+        player = player,
+        recoveryKey = if (hasMirrors) streamUrl else activeQuality.takeIf { adaptive },
+        refreshBeforeDowngrade = hasMirrors,
+        onEvent = onEvent,
+    )
+    if (!adaptive) return
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentQuality by rememberUpdatedState(activeQuality)
     val currentQualities by rememberUpdatedState(qualities)
@@ -131,12 +140,14 @@ fun PlayerQualityAdaptationEffect(
         }
     }
 
-    LaunchedEffect(player, policy) {
+    LaunchedEffect(player, policy, hasMirrors) {
         while (true) {
             // На паузе и ошибке качество не оцениваем: спим до возобновления, а не тикаем каждые 5 с.
             player.awaitPlaybackActive()
             delay(if (player.playbackState == Player.STATE_BUFFERING) BUFFERING_INTERVAL_MS else EVALUATE_INTERVAL_MS)
             if (!player.playWhenReady) continue
+            // Пока нет кадров, сначала восстанавливаем CDN и манифест на текущем качестве.
+            if (hasMirrors && player.playbackState == Player.STATE_BUFFERING) continue
             policy.syncBuffering(player.playbackState == Player.STATE_BUFFERING, nowMs())
             val bufferedAheadMs = (player.bufferedPosition - player.currentPosition).coerceAtLeast(0L)
             val decision = policy.evaluate(currentQuality, currentQualities, bufferedAheadMs, nowMs())

@@ -54,6 +54,28 @@ class CollapsRepositoryImplTest {
     """.trimIndent()
 
     @Test
+    fun repeatedPlaybackRequestsFreshEmbed() = runTest {
+        var requests = 0
+        val client = HttpClient(MockEngine { request ->
+            if (request.url.encodedPath.startsWith("/embed/")) {
+                requests++
+                respond(seriesHtml, HttpStatusCode.OK)
+            } else {
+                respond(sampleMpd, HttpStatusCode.OK)
+            }
+        })
+        val repo = CollapsRepositoryImpl(
+            api = CollapsApi(client),
+            codecSupport = fakeCodecs(vp9 = true, av1 = false),
+            userAgents = fakeUserAgents(),
+        )
+        repeat(2) {
+            assertTrue(repo.resolveStreams(CollapsTarget("imdb", "tt1", 1, "1", "KANSAI")) is CollapsStreamsResult.Success)
+        }
+        assertEquals(2, requests)
+    }
+
+    @Test
     fun `prefers DASH VP9 1080p when supported and passes subtitles and user agent`() = runTest {
         val client = HttpClient(MockEngine { request ->
             when (request.url.toString()) {

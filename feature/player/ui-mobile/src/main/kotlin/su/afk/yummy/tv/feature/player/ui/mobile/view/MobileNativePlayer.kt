@@ -399,6 +399,7 @@ internal fun MobileNativePlayer(
     )
 
     PlayerQualityAdaptationEffect(
+        streamUrl = streamUrl,
         player = player,
         enabled = ui.adaptiveQuality,
         qualities = ui.qualityLabels,

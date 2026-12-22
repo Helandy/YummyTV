@@ -339,7 +339,7 @@ class PlayerState {
         data object PlaybackReady : Event
 
         /** Плеер слишком долго буферизуется при запрошенном воспроизведении. */
-        data object PlaybackStalled : Event
+        data class PlaybackStalled(val hasCdnMirrors: Boolean) : Event
 
         /** Пользователь завершил одноразовое обучение жестам мобильного плеера. */
         data object MobileGestureTutorialDismissed : Event

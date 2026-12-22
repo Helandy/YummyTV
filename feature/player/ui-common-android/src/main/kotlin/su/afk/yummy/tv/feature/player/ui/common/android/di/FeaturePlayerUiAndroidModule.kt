@@ -18,7 +18,7 @@ import su.afk.yummy.tv.feature.player.ui.common.android.service.PlayerStreamingC
 
 val featurePlayerUiAndroidModule = module {
     single { PlayerBrightnessController(settingsStore = get(), scope = get(named("DefaultApplicationScope"))) }
-    single { PlayerDataSourceFactory(okHttpClient = get(named("StreamingOkHttp"))) }
+    single { PlayerDataSourceFactory(okHttpClient = get(named("StreamingOkHttp")), signals = get()) }
     single { PlayerQualitySignals() }
     single { PlayerVolumeController(settingsStore = get(), scope = get(named("DefaultApplicationScope"))) }
     factory { LocalVideoDeepLinkResolver(context = get(), playerNavigator = get()) }

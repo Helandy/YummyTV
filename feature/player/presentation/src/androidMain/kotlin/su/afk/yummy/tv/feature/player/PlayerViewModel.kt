@@ -494,9 +494,19 @@ class PlayerViewModel internal constructor(
                 changePlayerHint.cancel()
             }
 
-            PlayerState.Event.PlaybackStalled -> {
+            is PlayerState.Event.PlaybackStalled -> {
                 if (!changeServer(null, currentState.playbackPositionMs)) {
-                    activeSourceBehavior()?.onPlaybackStalled()
+                    val handled = activeSourceBehavior()?.onPlaybackStalled() == true
+                    if (!handled && event.hasCdnMirrors) {
+                        changePlayerHint.cancel()
+                        setState {
+                            copy(
+                                playerError = strings.get(R.string.player_stream_error),
+                                isPlaybackRecovering = false,
+                                showChangePlayerHint = false,
+                            )
+                        }
+                    }
                 }
             }
 

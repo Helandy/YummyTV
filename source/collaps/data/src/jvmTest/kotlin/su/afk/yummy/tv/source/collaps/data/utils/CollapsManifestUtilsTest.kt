@@ -15,7 +15,7 @@ class CollapsManifestUtilsTest {
         val mpd = """
             <?xml version="1.0" encoding="UTF-8"?>
             <MPD type="static">
-              <BaseURL>https://cdnr.interkh.com/path/</BaseURL>
+              <BaseURL>https://cdn.example/path/</BaseURL>
               <Period id="0">
                 <AdaptationSet id="0" lang="ru0" contentType="audio">
                   <Representation mimeType="audio/webm" codecs="opus" id="0"></Representation>
@@ -36,7 +36,7 @@ class CollapsManifestUtilsTest {
         assertEquals(listOf("486p", "720p", "1080p"), qualities.keys.toList())
 
         val decoded1080 = decodeDataUri(qualities.getValue("1080p"), COLLAPS_DASH_DATA_URI_PREFIX)
-        assertTrue(decoded1080.contains("<BaseURL>https://cdnr.interkh.com/path/</BaseURL>"))
+        assertTrue(decoded1080.contains("<BaseURL>https://cdn.example/path/</BaseURL>"))
         assertTrue(decoded1080.contains("""lang="ru1""""))
         assertFalse(decoded1080.contains("""lang="ru0""""))
         assertTrue(decoded1080.contains("""height="1080""""))
