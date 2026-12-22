@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
@@ -20,14 +19,11 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.math.roundToInt
 
 /** Called sequentially from the TV integration's IO scope, never from the launcher process. */
-@Singleton
-class TvArtworkStore @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class TvArtworkStore(
+    private val context: Context,
     okHttpClient: OkHttpClient,
 ) {
     private val client = okHttpClient.newBuilder().callTimeout(12, TimeUnit.SECONDS).build()

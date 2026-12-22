@@ -1,10 +1,9 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.comments.mobile"
+    namespace = "su.afk.yummy.tv.feature.comments.ui.mobile"
 
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -12,6 +11,10 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlinx.collections.immutable)
+    implementation(project(":feature:comments:ui-common-android"))
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
     implementation(project(":core:utils"))

@@ -1,15 +1,21 @@
 plugins {
-    id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.library")
+    id("yummytv.compose.multiplatform")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.core.navigation"
-}
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.core.navigation"
+    }
 
-dependencies {
-    implementation(libs.bundles.compose.core)
-
-    implementation(libs.jetbrains.navigation3.ui)
-    implementation(libs.androidx.navigation3.viewmodel)
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core:model"))
+            implementation(libs.koinCore)
+            implementation(libs.desktopFoundation)
+            implementation(libs.desktopMaterial)
+            api(libs.jetbrains.navigation3.ui)
+            implementation(libs.androidx.navigation3.viewmodel)
+        }
+    }
 }

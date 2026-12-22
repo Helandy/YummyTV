@@ -3,32 +3,24 @@ package su.afk.yummy.tv.android
 import android.app.Application
 import android.content.Context
 import android.os.SystemClock
-import androidx.hilt.work.HiltWorkerFactory
 import androidx.tracing.trace
 import androidx.work.Configuration
-import dagger.hilt.android.HiltAndroidApp
 import su.afk.yummy.tv.android.startup.AppStartupRunner
 import su.afk.yummy.tv.android.startup.metrics.StartupMetricsTracker
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.utils.logging.AppLogCollector
-import javax.inject.Inject
 
-@HiltAndroidApp
 class YummyTvApplication :
     Application(),
     Configuration.Provider {
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    private val workerFactory = AppWorkerFactory()
 
-    @Inject
-    lateinit var appLogCollector: AppLogCollector
+    val appLogCollector: AppLogCollector by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var startupMetricsTracker: StartupMetricsTracker
+    val startupMetricsTracker: StartupMetricsTracker by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    @Inject
-    lateinit var appStartupRunner: AppStartupRunner
+    val appStartupRunner: AppStartupRunner by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -37,12 +29,18 @@ class YummyTvApplication :
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(base))
+        trace("App.koin") {
+            org.koin.core.context.startKoin {
+                allowOverride(false)
+                modules(org.koin.dsl.module { single<Context> { this@YummyTvApplication } })
+                modules(applicationModules())
+            }
+        }
     }
 
     override fun onCreate() {
-        // Hilt инжектит поля в super.onCreate(), поэтому начало замеряем до него
         val onCreateStartedAt = SystemClock.uptimeMillis()
-        trace("App.hiltInject") { super.onCreate() }
+        super.onCreate()
         // Файловый дамп logcat для передачи разработчику (Настройки → О приложении)
         appLogCollector.start()
         startupMetricsTracker.start(this, onCreateStartedAt)

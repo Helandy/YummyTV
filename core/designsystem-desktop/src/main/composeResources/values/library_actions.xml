@@ -1,0 +1,11 @@
+<resources>
+    <string name="desktop_library_remove">Убрать</string>
+    <string name="desktop_library_cancel">Отмена</string>
+    <string name="desktop_library_confirm">Подтвердить</string>
+    <string name="desktop_library_remove_list_question">Убрать «%1$s» из выбранного списка?</string>
+    <string name="desktop_library_remove_favorite_question">Убрать «%1$s» из избранного?</string>
+    <string name="desktop_library_remove_continue_question">Убрать «%1$s» из «Продолжить просмотр»? Сохранённый прогресс и история не удаляются.</string>
+    <string name="desktop_library_removed">Запись убрана</string>
+    <string name="desktop_library_update_error">Не удалось обновить библиотеку</string>
+    <string name="desktop_library_removal_error">Не удалось завершить удаление. Обновите библиотеку и проверьте состояние.</string>
+</resources>

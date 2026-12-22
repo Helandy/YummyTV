@@ -1,0 +1,38 @@
+package su.afk.yummy.tv.di.feature.account.data
+
+import io.ktor.client.HttpClient
+import kotlinx.serialization.json.Json
+import org.koin.core.module.Module
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+import org.koin.dsl.onClose
+import su.afk.yummy.tv.core.network.localAuthHttpClient
+import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
+import su.afk.yummy.tv.data.account.localauth.DesktopLocalAuthRepository
+import su.afk.yummy.tv.data.account.repository.YaniPasskeyRepository
+import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
+import su.afk.yummy.tv.domain.account.repository.PasskeyRepository
+
+private object NoOpAuthTokenBackup : AuthTokenBackup {
+    override suspend fun save(token: String) = Unit
+    override suspend fun restore(): String? = null
+    override suspend fun clear() = Unit
+}
+
+fun desktopAccountDataModule(): Module = module {
+    single<AuthTokenBackup> { NoOpAuthTokenBackup }
+    single<HttpClient>(named("DesktopLocalAuthHttpClient")) {
+        localAuthHttpClient(Json { ignoreUnknownKeys = true })
+    } onClose { it?.close() }
+    single<LocalAuthRepository> {
+        DesktopLocalAuthRepository(accountRepository = get(), httpClient = get(named("DesktopLocalAuthHttpClient")))
+    }
+    includes(featureAccountCommonDataModule)
+    single<PasskeyRepository> {
+        YaniPasskeyRepository(
+            api = get(),
+            accountRepository = get(),
+            extractKey = { error("Passkey attestation is not supported on desktop") },
+        )
+    }
+}

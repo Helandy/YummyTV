@@ -1,10 +1,9 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.messages.mobile"
+    namespace = "su.afk.yummy.tv.feature.messages.ui.mobile"
 
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -12,6 +11,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:utils"))
     implementation(project(":core:navigation"))
@@ -27,6 +28,7 @@ dependencies {
     implementation(libs.coil.compose)
 
     debugImplementation(libs.compose.uiTest.manifest)
+    androidTestImplementation(libs.kotlinx.collections.immutable)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.testExt.junit)
     androidTestImplementation(libs.compose.uiTest.junit4)

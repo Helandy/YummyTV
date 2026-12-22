@@ -12,7 +12,6 @@ import coil3.gif.AnimatedImageDecoder
 import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
-import dagger.hilt.android.qualifiers.ApplicationContext
 import okhttp3.OkHttpClient
 import su.afk.yummy.tv.core.network.okHttpKtorClient
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
@@ -23,8 +22,6 @@ import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailKeyer
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Собирает и устанавливает singleton Coil [ImageLoader]: размер дискового кэша фиксирован
@@ -33,9 +30,9 @@ import javax.inject.Singleton
  * Превью серий читаются/пишутся не в этот кэш, а в собственный маленький [DiskCache] через
  * [KodikThumbnailCacheIO] (см. su.afk.yummy.tv.core.utils.kodik.di.KodikNetworkModule).
  */
-@Singleton
-class CoilImageLoaderInstaller @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class CoilImageLoaderInstaller(
+    private val context: Context,
     private val okHttpClient: OkHttpClient,
     private val interfaceModePreferences: AppInterfaceModePreferences,
     private val episodeThumbnailResolver: EpisodeThumbnailResolver,

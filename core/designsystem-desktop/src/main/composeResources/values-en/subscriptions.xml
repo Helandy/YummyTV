@@ -1,0 +1,11 @@
+<resources>
+    <string name="desktop_subscriptions_title">My subscriptions</string>
+    <string name="desktop_subscriptions_empty">You have no subscriptions yet</string>
+    <string name="desktop_subscriptions_signed_out">Sign in to see your subscriptions</string>
+    <string name="desktop_subscriptions_error">Could not load subscriptions</string>
+    <string name="desktop_subscriptions_player">Player: %1$s</string>
+    <string name="desktop_subscriptions_player_unknown">Player unknown</string>
+    <string name="desktop_title_subscriptions_empty">No dubbings found</string>
+    <string name="desktop_title_subscriptions_change_error">Could not change the subscription or refresh its state. Reload and try again.</string>
+    <string name="desktop_title_subscriptions_episodes">Episodes: %1$s</string>
+</resources>

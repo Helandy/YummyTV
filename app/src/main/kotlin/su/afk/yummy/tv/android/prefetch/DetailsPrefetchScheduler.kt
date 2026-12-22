@@ -6,15 +6,12 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Ставит периодическую подгрузку карточек ([DetailsPrefetchWorker]): безлимитная сеть и не низкий заряд. */
-@Singleton
-class DetailsPrefetchScheduler @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class DetailsPrefetchScheduler(
+    private val context: Context,
 ) {
     fun schedule() {
         val request = PeriodicWorkRequestBuilder<DetailsPrefetchWorker>(INTERVAL_HOURS, TimeUnit.HOURS)

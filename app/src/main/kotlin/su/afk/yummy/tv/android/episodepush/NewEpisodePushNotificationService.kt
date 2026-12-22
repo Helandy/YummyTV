@@ -9,20 +9,18 @@ import android.net.Uri
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.R
 import su.afk.yummy.tv.android.episodepush.utils.EXTRA_EPISODE_PUSH_NOTIFICATION_ID
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
 import su.afk.yummy.tv.domain.home.model.LibraryEpisodePush
-import javax.inject.Inject
 
 /**
  * Пуш о новой серии. Основной тап и кнопка «Смотреть» ведут в `yummytv://continue/{id}` — сразу
  * плеер (без записи «продолжить» резолвер сам откроет детали), «Подробнее» — в детали тайтла.
  * Без id тайтла пуш просто открывает главную и кнопок не имеет.
  */
-class NewEpisodePushNotificationService @Inject constructor(
-    @ApplicationContext private val context: Context,
+class NewEpisodePushNotificationService(
+    private val context: Context,
 ) {
 
     fun showNewEpisode(notification: ProfileNotification, animeId: Int?) {

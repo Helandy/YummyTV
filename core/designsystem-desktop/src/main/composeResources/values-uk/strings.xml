@@ -1,0 +1,13 @@
+<resources>
+    <string name="desktop_update_title">Доступне оновлення</string>
+    <string name="desktop_update_version">Версія: %1$s</string>
+    <string name="desktop_update_prerelease">Попередня версія</string>
+    <string name="desktop_update_count">Оновлень з вашої версії: %1$d</string>
+    <string name="desktop_update_changelog">Список змін</string>
+    <string name="desktop_update_no_notes">Опис випуску відсутній.</string>
+    <string name="desktop_update_open_releases">Відкрити офіційні релізи</string>
+    <string name="desktop_update_required">Це оновлення позначене обов’язковим у вихідному застосунку. Встановіть Desktop-версію зі сторінки офіційних релізів.</string>
+    <string name="desktop_updates_title">Оновлення та релізи</string>
+    <string name="desktop_cancel">Скасувати</string>
+    <string name="desktop_more">Завантажити ще</string>
+</resources>

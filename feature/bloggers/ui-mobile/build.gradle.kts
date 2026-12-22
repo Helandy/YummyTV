@@ -1,10 +1,9 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.bloggers.mobile"
+    namespace = "su.afk.yummy.tv.feature.bloggers.ui.mobile"
 
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -12,6 +11,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":feature:bloggers:api"))
     implementation(project(":feature:bloggers:presentation"))
     implementation(project(":core:designsystem"))
@@ -24,6 +25,7 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
 
     debugImplementation(libs.compose.uiTest.manifest)
+    androidTestImplementation(libs.kotlinx.collections.immutable)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.testExt.junit)
     androidTestImplementation(libs.compose.uiTest.junit4)

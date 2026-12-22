@@ -1,0 +1,8 @@
+<resources>
+    <string name="desktop_back">Back</string>
+    <string name="desktop_error">Couldn't load data. Check your connection.</string>
+    <string name="desktop_open_link_failed">Couldn't open the link in your browser.</string>
+    <string name="desktop_error_title">Couldn't complete the action</string>
+    <string name="desktop_retry">Retry</string>
+    <string name="community_reviews">Community reviews</string>
+</resources>

@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.deeplink.api
 
 import android.content.Intent
 import android.net.Uri
+import su.afk.yummy.tv.core.deeplink.model.AppLink
 
 /**
  * Внешнее обращение к приложению: разобранный [Intent] и его [Uri].
@@ -18,9 +19,5 @@ data class DeepLinkReference(
      * другой схемы. Избавляет резолверы от дублирования проверки схемы.
      */
     val appLinkHost: String?
-        get() = if (uri.scheme == APP_SCHEME) uri.host else null
-
-    private companion object {
-        const val APP_SCHEME = "yummytv"
-    }
+        get() = AppLink(uri.scheme, uri.host).appLinkHost
 }

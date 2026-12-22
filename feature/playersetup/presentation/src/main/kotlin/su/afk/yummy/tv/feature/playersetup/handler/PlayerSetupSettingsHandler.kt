@@ -8,10 +8,9 @@ import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.feature.playersetup.PlayerSetupState
-import javax.inject.Inject
 
 /** Читает и записывает настройки плеера, которые предлагаются на первичной настройке. */
-internal class PlayerSetupSettingsHandler @Inject constructor(
+internal class PlayerSetupSettingsHandler(
     private val store: PlayerSettingsStore,
     private val accountStore: YaniAccountSettingsStore,
 ) {
@@ -63,7 +62,6 @@ internal class PlayerSetupSettingsHandler @Inject constructor(
 
     suspend fun setSuggestNextEpisodeOnWatched(enabled: Boolean) =
         store.setSuggestNextEpisodeOnWatched(enabled)
-
 
     suspend fun setPictureInPictureEnabled(enabled: Boolean) = store.setPictureInPictureEnabled(enabled)
 

@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.lifecycle.LifecycleOwner
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -14,10 +13,7 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
-import su.afk.yummy.tv.core.utils.coroutines.di.DefaultApplicationScope
 import su.afk.yummy.tv.core.utils.system.ProcessLifecycleCoordinator
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Подменяет иконку приложения в лаунчере на праздничную: в манифесте три `activity-alias`
@@ -27,12 +23,12 @@ import javax.inject.Singleton
  * Применяет смену только когда приложение уходит в фон: отключение алиаса, через который запущена
  * текущая задача, закрывает её, и пользователь вылетал бы на домашний экран сразу после старта.
  */
-@Singleton
-class SeasonalAppIconSwitcher @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class SeasonalAppIconSwitcher(
+    private val context: Context,
     private val settingsStore: SettingsStore,
     private val appClock: AppClock,
-    @DefaultApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) : ProcessLifecycleCoordinator() {
 
     @Volatile

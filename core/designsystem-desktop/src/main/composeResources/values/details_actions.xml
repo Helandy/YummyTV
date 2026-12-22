@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_episode_dubbings">Выбрать озвучку</string>
+    <string name="desktop_full_description">Описание</string>
+    <string name="desktop_full_metadata">Информация</string>
+    <string name="desktop_full_year">Год</string>
+    <string name="desktop_full_type">Тип</string>
+    <string name="desktop_full_status">Статус</string>
+    <string name="desktop_full_age">Возрастное ограничение</string>
+    <string name="desktop_full_views">Просмотры</string>
+    <string name="desktop_full_episodes">Эпизоды</string>
+    <string name="desktop_full_rating">Рейтинг</string>
+    <string name="desktop_full_titles">Другие названия</string>
+    <string name="desktop_full_creators">Создатели</string>
+    <string name="desktop_full_studios">Студии</string>
+    <string name="desktop_full_relations_hint">Нажмите на жанр, студию или создателя, чтобы открыть связанные тайтлы.</string>
+    <string name="desktop_aux_rating_votes">голосов</string>
+    <string name="desktop_aux_your_rating">Ваша оценка</string>
+    <string name="desktop_aux_not_rated">Нет оценки</string>
+    <string name="desktop_aux_views">Просмотров</string>
+    <string name="desktop_aux_episode">Серия</string>
+</resources>

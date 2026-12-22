@@ -1,26 +1,42 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.library")
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.data.home"
-}
-
-dependencies {
-    implementation(project(":core:analytics"))
-    implementation(project(":core:common"))
-    implementation(project(":core:error:api"))
-    implementation(project(":core:network"))
-    implementation(project(":core:preferences"))
-    implementation(project(":core:storage"))
-    implementation(project(":core:tv:api"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:home:domain"))
-
-    implementation(libs.kotlinx.serialization.json)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test.network)
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.data.home"
+        withHostTest { isIncludeAndroidResources = true }
+        androidResources.enable = true
+    }
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":feature:home:domain"))
+            implementation(project(":core:common"))
+            implementation(project(":core:network:transport"))
+            implementation(project(":core:preferences"))
+            implementation(project(":core:storage:api"))
+            implementation(libs.ktor.client.core)
+            implementation(project(":core:preferences:api"))
+            implementation(project(":core:model"))
+            implementation(libs.kotlinx.serialization.json)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        androidMain.dependencies {
+            implementation(project(":core:network"))
+            implementation(project(":core:error:api"))
+            implementation(project(":core:tv:api"))
+            implementation(project(":core:storage"))
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test.network)
+            }
+        }
+    }
 }

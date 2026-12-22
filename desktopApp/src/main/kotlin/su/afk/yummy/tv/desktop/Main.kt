@@ -1,0 +1,120 @@
+package su.afk.yummy.tv.desktop
+
+import androidx.compose.runtime.*
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import java.awt.Dimension
+import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
+import java.awt.SystemTray
+import java.awt.TrayIcon
+import java.awt.image.BufferedImage
+import java.util.Locale
+import java.util.prefs.Preferences
+import kotlinx.coroutines.flow.receiveAsFlow
+import org.jetbrains.compose.resources.stringResource
+import org.koin.dsl.koinApplication
+import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
+import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
+import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
+import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
+
+fun main(args: Array<String>) = application {
+    var visible by remember { mutableStateOf(true) }
+    val requests = remember { kotlinx.coroutines.channels.Channel<String>(16) }
+    val links = remember { requests.receiveAsFlow() }
+    DisposableEffect(Unit) {
+        args.forEach { requests.trySend(it) }
+        val desktop = if (java.awt.Desktop.isDesktopSupported()) java.awt.Desktop.getDesktop() else null
+        if (desktop?.isSupported(java.awt.Desktop.Action.APP_OPEN_URI) == true) {
+            desktop.setOpenURIHandler {
+                visible = true
+                requests.trySend(it.uri.toString())
+            }
+        }
+        onDispose { requests.close() }
+    }
+    val prefs = remember { Preferences.userRoot().node("su/afk/yummy/desktop") }
+    val bounds = remember {
+        Rectangle(prefs.getInt("x", 0), prefs.getInt("y", 0), prefs.getInt("w", 1160), prefs.getInt("h", 780))
+    }
+    val position = remember {
+        val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
+        if (prefs.get("x", null) != null && screens.any { it.defaultConfiguration.bounds.contains(bounds.x, bounds.y) })
+            WindowPosition(bounds.x.dp, bounds.y.dp) else WindowPosition.PlatformDefault
+    }
+    val state = rememberWindowState(position = position, width = bounds.width.dp, height = bounds.height.dp)
+    val graph = remember {
+        koinApplication {
+            allowOverride(false)
+            modules(desktopMainArchitectureModules())
+        }.also { app ->
+            val language = app.koin.get<ClientSettingsRepository>().state.value.interfaceLanguage
+            if (language != "system") Locale.setDefault(Locale.forLanguageTag(language))
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            graph.close()
+        }
+    }
+    var tray by remember { mutableStateOf<TrayIcon?>(null) }
+    val show = stringResource(Res.string.tray_show)
+    val quit = stringResource(Res.string.tray_exit)
+    val mode = stringResource(Res.string.tray_mode)
+    DisposableEffect(Unit) {
+        if (SystemTray.isSupported()) runCatching {
+            val icon = BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
+            icon.createGraphics().apply {
+                color = java.awt.Color(114, 71, 218)
+                fillRoundRect(0, 0, 32, 32, 10, 10)
+                color = java.awt.Color.WHITE
+                fillPolygon(intArrayOf(10, 10, 25), intArrayOf(6, 26, 16), 3)
+                dispose()
+            }
+            val popup = java.awt.PopupMenu().apply {
+                add(java.awt.MenuItem(show).apply { addActionListener { visible = true } })
+                add(java.awt.CheckboxMenuItem(mode, prefs.getBoolean("stayInTray", false)).apply {
+                    addItemListener { prefs.putBoolean("stayInTray", this.state) }
+                })
+                add(java.awt.MenuItem(quit).apply { addActionListener { exitApplication() } })
+            }
+            val item = TrayIcon(icon, "YummyTV", popup).apply {
+                isImageAutoSize = true
+                addActionListener { visible = true }
+            }
+            SystemTray.getSystemTray().add(item)
+            tray = item
+        }
+        onDispose { tray?.let { SystemTray.getSystemTray().remove(it) } }
+    }
+    Window(visible = visible, onCloseRequest = {
+        if (tray != null && prefs.getBoolean("stayInTray", false)) visible = false else exitApplication()
+    }, title = stringResource(Res.string.desktop_brand), state = state) {
+        DisposableEffect(window) {
+            window.minimumSize = Dimension(540, 460)
+            val listener = object : java.awt.event.WindowAdapter() {
+                override fun windowClosing(event: java.awt.event.WindowEvent) {
+                    if (state.placement != WindowPlacement.Floating) return
+                    val rect = event.window.bounds
+                    prefs.putInt("x", rect.x)
+                    prefs.putInt("y", rect.y)
+                    prefs.putInt("w", rect.width)
+                    prefs.putInt("h", rect.height)
+                }
+            }
+            window.addWindowListener(listener)
+            onDispose { window.removeWindowListener(listener) }
+        }
+        DesktopScreen(koin = graph.koin, links = links, notifyEpisode = { message ->
+            tray?.displayMessage("YummyTV", message, TrayIcon.MessageType.INFO)
+        })
+    }
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="desktop_update_title">Update available</string>
+    <string name="desktop_update_version">Version: %1$s</string>
+    <string name="desktop_update_prerelease">Pre-release</string>
+    <string name="desktop_update_count">Updates since your version: %1$d</string>
+    <string name="desktop_update_changelog">Release notes</string>
+    <string name="desktop_update_no_notes">No release notes were provided.</string>
+    <string name="desktop_update_open_releases">Open official releases</string>
+    <string name="desktop_update_required">This update is required by the source app. Install the desktop release from the official releases page.</string>
+    <string name="desktop_updates_title">Updates and releases</string>
+    <string name="desktop_cancel">Cancel</string>
+    <string name="desktop_more">Load more</string>
+</resources>

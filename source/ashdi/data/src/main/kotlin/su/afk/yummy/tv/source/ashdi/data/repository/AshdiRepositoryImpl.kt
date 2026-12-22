@@ -10,11 +10,8 @@ import su.afk.yummy.tv.source.ashdi.data.utils.isAshdiVodUrl
 import su.afk.yummy.tv.source.ashdi.domain.model.AshdiStreams
 import su.afk.yummy.tv.source.ashdi.domain.model.AshdiStreamsResult
 import su.afk.yummy.tv.source.ashdi.domain.repository.AshdiRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class AshdiRepositoryImpl @Inject constructor(
+internal class AshdiRepositoryImpl(
     private val api: AshdiApi,
 ) : AshdiRepository {
 

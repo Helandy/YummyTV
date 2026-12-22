@@ -1,21 +1,18 @@
 package su.afk.yummy.tv.core.utils.logging
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.BufferedWriter
 import java.io.File
 import java.io.FileWriter
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Ротируемое файловое хранилище логов приложения: `current.log` и предыдущий `previous.log`.
  * Лежит в `cacheDir/logs`, поэтому не попадает в бэкап; [clear] стирает всё при выключении записи. Запись потокобезопасна: в неё пишут и
  * читатель logcat, и обработчик необработанных исключений.
  */
-@Singleton
-class AppLogFileStore @Inject constructor(
-    @ApplicationContext context: Context,
+
+class AppLogFileStore(
+    context: Context,
 ) {
     val directory: File = File(context.cacheDir, LOGS_DIR)
 

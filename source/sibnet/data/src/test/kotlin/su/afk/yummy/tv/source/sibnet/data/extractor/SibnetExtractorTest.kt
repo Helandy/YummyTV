@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.sibnet.data.extractor
 
-import android.content.Context
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -23,7 +22,6 @@ class SibnetExtractorTest : BaseUnitTest() {
     private val httpClient: PlayerHttpClient = mockk()
     private val analyticsTracker: AnalyticsTracker = mockk(relaxed = true)
     private val userAgents: BrowserUserAgentProvider = mockk()
-    private val context: Context = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -43,7 +41,7 @@ class SibnetExtractorTest : BaseUnitTest() {
     fun `403 means access is forbidden for this network`() = runTest {
         stubPage(403, "<html><body><h1>403 Forbidden</h1>Request forbidden by administrative rules.</body></html>")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(
             PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.AccessForbidden),
@@ -55,7 +53,7 @@ class SibnetExtractorTest : BaseUnitTest() {
     fun `other http errors stay a failure with the status in the reason`() = runTest {
         stubPage(500, "oops")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(PlayerStreamResolveResult.Failed("IllegalStateException: HTTP 500"), result)
     }
@@ -64,7 +62,7 @@ class SibnetExtractorTest : BaseUnitTest() {
     fun `page without a source is a failure`() = runTest {
         stubPage(200, "<html>no player here</html>")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertEquals(PlayerStreamResolveResult.Failed("MP4 source was not found"), result)
     }
@@ -73,7 +71,7 @@ class SibnetExtractorTest : BaseUnitTest() {
     fun `page with a player source resolves to a stream`() = runTest {
         stubPage(200, """<script>player.src([{src: "/v/abc/1.mp4", type: "video/mp4"}]);</script>""")
 
-        val result = extractor().extract(request(), context)
+        val result = extractor().extract(request())
 
         assertTrue(result is PlayerStreamResolveResult.Stream)
         assertTrue((result as PlayerStreamResolveResult.Stream).url.endsWith("/v/abc/1.mp4"))
@@ -83,7 +81,7 @@ class SibnetExtractorTest : BaseUnitTest() {
     fun `source tag is used when there is no player src call`() = runTest {
         stubPage(200, """<video><source src="//cdn.sibnet.ru/v/2.mp4" type="video/mp4"></video>""")
 
-        val result = extractor().extract(request(), context) as PlayerStreamResolveResult.Stream
+        val result = extractor().extract(request()) as PlayerStreamResolveResult.Stream
 
         assertEquals("https://cdn.sibnet.ru/v/2.mp4", result.url)
     }
@@ -92,7 +90,7 @@ class SibnetExtractorTest : BaseUnitTest() {
     fun `relative source is resolved against the player url`() = runTest {
         stubPage(200, """<script>player.src([{src: "/v/abc/1.mp4"}]);</script>""")
 
-        val result = extractor().extract(request(), context) as PlayerStreamResolveResult.Stream
+        val result = extractor().extract(request()) as PlayerStreamResolveResult.Stream
 
         assertEquals("https://video.sibnet.ru/v/abc/1.mp4", result.url)
     }
@@ -101,7 +99,7 @@ class SibnetExtractorTest : BaseUnitTest() {
     fun `stream headers carry referer origin and user agent`() = runTest {
         stubPage(200, """<script>player.src([{src: "/v/abc/1.mp4"}]);</script>""")
 
-        val result = extractor().extract(request(), context) as PlayerStreamResolveResult.Stream
+        val result = extractor().extract(request()) as PlayerStreamResolveResult.Stream
 
         assertEquals(
             mapOf(

@@ -7,7 +7,6 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.tvprovider.media.tv.Channel
 import androidx.tvprovider.media.tv.TvContractCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -20,8 +19,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import su.afk.yummy.tv.core.tv.api.TvChannelContent
 import su.afk.yummy.tv.core.tv.artwork.TvArtworkStore
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private const val PREFS_NAME = "tv_provider_prefs"
 private const val KEY_CHANNEL_ID = "preview_channel_id"
@@ -33,9 +30,8 @@ private const val PROGRAM_COLUMN_WEIGHT = "weight"
 
 private const val MAX_PROGRAMS = 20
 
-@Singleton
-class PreviewChannelManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class PreviewChannelManager(
+    private val context: Context,
     private val artworkStore: TvArtworkStore,
 ) {
     private val resolver = context.contentResolver

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.zedfilm.data.extractor
 
-import android.content.Context
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -17,7 +16,6 @@ import su.afk.yummy.tv.feature.player.extractor.testing.FakePlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponseBytes
 import su.afk.yummy.tv.feature.player.extractor.testing.streamRequest
-import su.afk.yummy.tv.feature.player.extractor.testing.stubAndroidBase64
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
@@ -29,18 +27,16 @@ class ZedfilmExtractorTest : BaseUnitTest() {
     private val http = FakePlayerHttpClient()
     private val analytics: AnalyticsTracker = mockk(relaxed = true)
     private val userAgents: BrowserUserAgentProvider = mockk()
-    private val context: Context = mockk(relaxed = true)
 
     @Before
     fun setUp() {
-        stubAndroidBase64()
         every { userAgents.userAgent } returns "test-agent"
     }
 
     private fun extractor() = ZedfilmExtractor(http, analytics, userAgents)
 
     private suspend fun extract(autoLabel: String = "auto") =
-        extractor().extract(streamRequest(PLAYER_URL, autoLabel), context)
+        extractor().extract(streamRequest(PLAYER_URL, autoLabel))
 
     private fun stubHtml(html: String) {
         http.get("zedfilm.ru", httpResponse(200, html))
@@ -237,7 +233,7 @@ class ZedfilmExtractorTest : BaseUnitTest() {
         }
 
         val result = ZedfilmExtractor(throwing, analytics, userAgents)
-            .extract(streamRequest(PLAYER_URL), context)
+            .extract(streamRequest(PLAYER_URL))
 
         assertEquals(PlayerStreamResolveResult.Failed("Zedfilm: no stream found"), result)
     }

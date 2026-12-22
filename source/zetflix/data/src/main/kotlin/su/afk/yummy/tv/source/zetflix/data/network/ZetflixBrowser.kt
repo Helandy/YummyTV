@@ -8,7 +8,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -24,10 +23,9 @@ import su.afk.yummy.tv.source.zetflix.data.utils.mirrorOrigin
 import su.afk.yummy.tv.source.zetflix.data.utils.publicHttps
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreams
 import java.io.ByteArrayInputStream
-import javax.inject.Inject
 
-internal class ZetflixBrowser @Inject constructor(
-    @ApplicationContext private val context: Context,
+internal class ZetflixBrowser(
+    private val context: Context,
     private val okHttpClient: OkHttpClient,
 ) {
     private val session = Mutex()

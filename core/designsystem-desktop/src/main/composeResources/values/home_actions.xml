@@ -1,0 +1,8 @@
+<resources>
+    <string name="desktop_home_remove_continue">Убрать из продолжения просмотра</string>
+    <string name="desktop_home_hide_recommendation">Скрыть рекомендацию</string>
+    <string name="desktop_home_undo">Отменить</string>
+    <string name="desktop_posts">Публикации</string>
+    <string name="desktop_blogger_videos">Видео блогеров</string>
+    <string name="desktop_community">Сообщество</string>
+</resources>

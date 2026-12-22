@@ -10,13 +10,9 @@ import okhttp3.OkHttpClient
 import su.afk.yummy.tv.core.model.settings.ImageFormatSupport
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
 import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class YaniHttpClientProvider @Inject constructor(
+class YaniHttpClientProvider(
     private val settingsStore: YaniAccountSettingsStore,
     private val yaniAuthPreferences: YaniAuthPreferences,
     private val okHttpClient: OkHttpClient,
@@ -24,14 +20,14 @@ class YaniHttpClientProvider @Inject constructor(
     private val logRecordingSettings: AppLogRecordingSettings,
     private val imageFormatSupport: ImageFormatSupport,
     private val contactTracker: YaniContactTracker,
-    @IoApplicationScope private val scope: CoroutineScope,
-) {
+    private val scope: CoroutineScope,
+) : YaniClientProvider {
     private val mutex = Mutex()
 
     @Volatile
     private var client: HttpClient? = null
 
-    suspend fun get(): HttpClient {
+    override suspend fun get(): HttpClient {
         client?.let { return it }
         return mutex.withLock {
             client?.let { return it }

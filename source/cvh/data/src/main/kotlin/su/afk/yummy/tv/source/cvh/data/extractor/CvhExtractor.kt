@@ -26,7 +26,6 @@ import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.network.streamHeaders
 import java.net.URLDecoder
-import javax.inject.Inject
 
 // CVH (CdnVideoHub) iframe URL format:
 //   //ru.yummyani.me/iframeCVH.html?dubbing_code=AnilibriaTV&anime_id=31240&episode=1
@@ -34,7 +33,7 @@ import javax.inject.Inject
 // Flow: playlist API → find vkId by episode+voice → video API → hlsUrl
 //
 // See `docs/cvh-player.md`: signed-link anatomy, measured node failures and why HLS is skipped.
-internal class CvhExtractor @Inject constructor(
+internal class CvhExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,
@@ -53,7 +52,6 @@ internal class CvhExtractor @Inject constructor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: android.content.Context,
     ): PlayerStreamResolveResult =
         extractQualities(
             iframeUrl = request.iframeUrl,

@@ -20,11 +20,8 @@ import su.afk.yummy.tv.source.fenix.data.utils.signedFenixMaster
 import su.afk.yummy.tv.source.fenix.domain.model.FenixStreams
 import su.afk.yummy.tv.source.fenix.domain.model.FenixStreamsResult
 import su.afk.yummy.tv.source.fenix.domain.repository.FenixRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class FenixRepositoryImpl @Inject constructor(
+internal class FenixRepositoryImpl(
     private val api: FenixApi,
 ) : FenixRepository {
 

@@ -1,10 +1,9 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.player.mobile"
+    namespace = "su.afk.yummy.tv.feature.player.ui.mobile"
 
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -12,6 +11,9 @@ android {
 }
 
 dependencies {
+    api(libs.kotlinx.collections.immutable)
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
     implementation(project(":core:navigation"))
@@ -19,7 +21,7 @@ dependencies {
     implementation(project(":feature:player:api"))
     implementation(project(":feature:player:domain"))
     implementation(project(":feature:player:presentation"))
-    implementation(project(":feature:player:ui-common"))
+    implementation(project(":feature:player:ui-common-android"))
 
     implementation(libs.bundles.compose.screen)
     implementation(libs.bundles.navigation.serialization)

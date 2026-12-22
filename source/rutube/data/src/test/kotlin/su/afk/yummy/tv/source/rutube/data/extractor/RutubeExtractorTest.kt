@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.source.rutube.data.extractor
 
-import android.content.Context
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -12,17 +11,16 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.feature.player.extractor.testing.FakePlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.streamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 
 class RutubeExtractorTest : BaseUnitTest() {
 
     private val http = FakePlayerHttpClient()
     private val analytics: AnalyticsTracker = mockk(relaxed = true)
     private val userAgents: BrowserUserAgentProvider = mockk()
-    private val context: Context = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -34,7 +32,7 @@ class RutubeExtractorTest : BaseUnitTest() {
     private suspend fun extract(
         url: String = EMBED_URL,
         autoLabel: String = "auto",
-    ) = extractor().extract(streamRequest(url, autoLabel), context)
+    ) = extractor().extract(streamRequest(url, autoLabel))
 
     /** [m3u8] и [default] подставляются в JSON как есть: `"null"` в кавычках, `null` без кавычек. */
     private fun stubOptions(m3u8: String? = "\"$MASTER_URL\"", default: String? = null) {

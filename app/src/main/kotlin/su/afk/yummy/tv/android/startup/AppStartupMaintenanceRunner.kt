@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.android.startup
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.BuildConfig
@@ -11,26 +10,23 @@ import su.afk.yummy.tv.core.model.settings.ImageFormatSupport
 import su.afk.yummy.tv.core.network.yani.YaniContactTracker
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
-import su.afk.yummy.tv.core.utils.coroutines.di.DefaultApplicationScope
 import su.afk.yummy.tv.data.videodownload.cache.LegacyStreamingCachePruner
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Разовые фоновые задачи холодного старта, не блокирующие onCreate: языковые настройки,
  * чистка APK после самообновления и устаревших/legacy-кэшей.
  */
-@Singleton
-class AppStartupMaintenanceRunner @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class AppStartupMaintenanceRunner(
+    private val context: Context,
     private val settingsStore: SettingsStore,
     private val legacyStreamingCachePruner: LegacyStreamingCachePruner,
     private val storageCleanupStore: StorageCleanup,
     private val yaniContactTracker: YaniContactTracker,
     private val imageFormatSupport: ImageFormatSupport,
     private val imageFormatAnalytics: ImageFormatAnalytics,
-    @DefaultApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
 
     // Нужно знать, у кого есть AVIF: от этого зависят качество постеров и доля трафика с нашего хоста.

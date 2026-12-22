@@ -41,7 +41,6 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
         addComposeBom()
         dependencies.add("implementation", libs.findLibrary("compose-uiToolingPreview").get())
         dependencies.add("debugImplementation", libs.findLibrary("compose-uiTooling").get())
-        dependencies.add("api", libs.findLibrary("kotlinx-collections-immutable").get())
         Unit
     }
 }
@@ -68,31 +67,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     }
 }
 
-class AndroidHiltConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) {
-        with(target) {
-            val kotlinMetadataJvmVersion =
-                libs.findVersion("kotlin-metadata-jvm").get().requiredVersion
-            configurations.configureEach {
-                resolutionStrategy.eachDependency {
-                    if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") {
-                        useVersion(kotlinMetadataJvmVersion)
-                        because("Hilt pulls an older kotlin-metadata-jvm that cannot read the metadata of the current Kotlin.")
-                    }
-                }
-            }
-            pluginManager.apply("com.google.dagger.hilt.android")
-            pluginManager.apply("com.google.devtools.ksp")
-            dependencies.add("implementation", libs.findLibrary("hilt-android").get())
-            dependencies.add("ksp", libs.findLibrary("hilt-compiler").get())
-        }
-    }
-}
-
-private val Project.libs: VersionCatalog
+internal val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-private fun VersionCatalog.versionInt(name: String): Int =
+internal fun VersionCatalog.versionInt(name: String): Int =
     findVersion(name).get().requiredVersion.toInt()
 
 private fun LibraryExtension.configureJava21() {
@@ -118,7 +96,7 @@ private fun ApplicationExtension.configureJava21() {
  *
  * `-PstrictLayering=false` временно понижает нарушение до предупреждения.
  */
-private fun Project.enforceLayering() {
+internal fun Project.enforceLayering() {
     val consumer = path
     if (!consumer.startsWith(":core:")) return
     val strict = providers.gradleProperty("strictLayering").orNull != "false"

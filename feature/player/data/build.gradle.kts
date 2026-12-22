@@ -1,29 +1,34 @@
 plugins {
-    id("yummytv.android.library")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.jvm")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.data.player"
-}
-
-dependencies {
-    implementation(project(":core:analytics"))
-    implementation(project(":core:model"))
-    implementation(project(":core:network"))
-    implementation(project(":core:storage"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:details:domain"))
-    implementation(project(":feature:player:domain"))
-    implementation(project(":feature:player:extractor"))
-
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.okhttp)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(testFixtures(project(":feature:player:extractor")))
-    testImplementation(libs.ktor.client.mock)
-    testImplementation(libs.ktor.client.encoding)
-    testImplementation(libs.org.json)
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.player.data"
+        withHostTest {}
+    }
+    sourceSets {
+        named("jvmMain") {
+            dependencies {
+                implementation(libs.koinCore)
+                implementation(project(":core:common"))
+                implementation(project(":core:model"))
+                implementation(project(":core:storage"))
+                implementation(project(":feature:details:domain"))
+                implementation(project(":feature:player:domain"))
+                implementation(project(":feature:player:extractor"))
+                implementation(libs.kotlinx.coroutines.core)
+            }
+        }
+        named("jvmTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test)
+                implementation(project.dependencies.testFixtures(project(":feature:player:extractor")))
+                implementation(libs.ktor.client.mock)
+                implementation(libs.ktor.client.encoding)
+                implementation(libs.org.json)
+            }
+        }
+    }
 }

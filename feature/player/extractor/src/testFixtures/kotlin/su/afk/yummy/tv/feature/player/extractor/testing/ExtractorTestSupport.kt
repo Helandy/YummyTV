@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.player.extractor.testing
 
-import io.mockk.every
-import io.mockk.mockkStatic
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import java.nio.charset.Charset
@@ -39,24 +37,6 @@ fun streamRequest(
     autoQualityLabel = autoQualityLabel,
     forceRefresh = forceRefresh,
 )
-
-/**
- * `android.util.Base64` в JVM-тестах не работает (заглушка бросает «not mocked»), а экстракторы
- * глотают исключение и уходят в «не удалось декодировать». Подменяем на `java.util.Base64`.
- * Снимается `BaseUnitTest.unmockkAll()`.
- */
-fun stubAndroidBase64() {
-    mockkStatic(android.util.Base64::class)
-    every { android.util.Base64.decode(any<String>(), any()) } answers {
-        java.util.Base64.getMimeDecoder().decode(firstArg<String>())
-    }
-    every { android.util.Base64.decode(any<ByteArray>(), any()) } answers {
-        java.util.Base64.getMimeDecoder().decode(firstArg<ByteArray>())
-    }
-    every { android.util.Base64.encodeToString(any<ByteArray>(), any()) } answers {
-        java.util.Base64.getEncoder().encodeToString(firstArg<ByteArray>())
-    }
-}
 
 /**
  * Маршрутизирующий HTTP-клиент: ответ выбирается по методу и подстроке URL, все вызовы пишутся в

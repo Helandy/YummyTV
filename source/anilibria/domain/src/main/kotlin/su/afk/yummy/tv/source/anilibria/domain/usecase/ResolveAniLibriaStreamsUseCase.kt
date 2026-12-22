@@ -4,10 +4,9 @@ import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaStreams
 import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaStreamsResult
 import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaTarget
 import su.afk.yummy.tv.source.anilibria.domain.repository.AniLibriaRepository
-import javax.inject.Inject
 
 /** Превращает адрес серии в HLS-потоки по качествам (480/720/1080); серия без единой ссылки считается ненайденной. */
-class ResolveAniLibriaStreamsUseCase @Inject constructor(
+class ResolveAniLibriaStreamsUseCase(
     private val repository: AniLibriaRepository,
 ) {
     suspend operator fun invoke(target: AniLibriaTarget): AniLibriaStreamsResult {

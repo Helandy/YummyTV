@@ -6,20 +6,17 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Собирает дамп логов в один файл и отдаёт его для передачи: Share-ссылкой или копией в память. */
-@Singleton
-class AppLogExporter @Inject constructor(
-    @ApplicationContext private val context: Context,
+
+class AppLogExporter(
+    private val context: Context,
     private val store: AppLogFileStore,
 ) {
     /** Склеивает файлы ротации в один `.txt`; прошлые экспорты удаляются. */

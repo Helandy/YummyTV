@@ -7,6 +7,9 @@
 
 - [architecture.md](architecture.md) — карта модулей, слои фичи, правила зависимостей, как экран
   попадает в навигацию. Точка входа в остальные доки.
+- [kmp-structure.md](kmp-structure.md) — структура KMP: таргеты, source sets, матрица 25 фич Android
+  vs
+  Desktop, граф Koin, единые настройки `core:preferences`, Keychain и сеть.
 - [navigation.md](navigation.md) — Navigation3: два уровня back stack, сцены, как добавить экран,
   диплинки.
 - [deeplinks.md](deeplinks.md) — таблица всех диплинков: схема `yummytv://`, ссылки сайта, поиск,
@@ -53,7 +56,8 @@
   User-Agent, Cast.
 - [player-buffering.md](player-buffering.md) — буфер `DefaultLoadControl`, различия Kodik, CVH и
   Alloha, диагностика остановок.
-- [task/all-players-synthetic-master.md](task/all-players-synthetic-master.md) — выбор качества и восстановление при зависании.
+- [task/all-players-synthetic-master.md](task/all-players-synthetic-master.md) — выбор качества и
+  восстановление при зависании.
 - [video-download.md](video-download.md) — офлайн-загрузки: воркер, стратегии, ключи кэша, экспорт.
 - [offline.md](offline.md) — поведение без сети и при нестабильной связи: что работает, что нет, как
   проверять.

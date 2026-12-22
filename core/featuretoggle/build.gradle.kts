@@ -1,6 +1,5 @@
 plugins {
     id("yummytv.android.library")
-    id("yummytv.android.hilt")
 }
 
 android {
@@ -11,7 +10,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:analytics"))
+    api(project(":core:common"))
+    implementation(libs.koinCore)
     implementation(project(":core:utils"))
 
     implementation(libs.varioqub.config)

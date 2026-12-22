@@ -8,19 +8,18 @@ import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.common.player.isSibnetPlayerUrl
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
+import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.feature.player.extractor.common.hasKnownUrlScheme
 import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
 import su.afk.yummy.tv.feature.player.extractor.common.normalizeUrlScheme
 import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
-import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
 import java.net.URL
-import javax.inject.Inject
-import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
-internal class SibnetExtractor @Inject constructor(
+internal class SibnetExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,
@@ -30,7 +29,6 @@ internal class SibnetExtractor @Inject constructor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: android.content.Context,
     ): PlayerStreamResolveResult = withContext(Dispatchers.IO) {
         val playerUrl = normalizeUrl(request.iframeUrl)
         try {

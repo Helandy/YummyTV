@@ -1,0 +1,67 @@
+package su.afk.yummy.tv.feature.home.launch
+
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.error.api.ErrorHandler
+import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
+import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.currentUserId
+import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
+import su.afk.yummy.tv.domain.home.model.hasPlayableTarget
+import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
+import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
+
+/**
+ * Открывает плеер по записи «продолжить просмотр» тайтла из ярлыка или виджета — так же, как
+ * карточка на главной. Нет записи, цели для запуска или запуск не разрешился — детали тайтла.
+ * Тост о переключении на серверный прогресс здесь не показываем: экран сразу заменяется плеером.
+ */
+class ContinueWatchingLaunchViewModel internal constructor(
+    private val animeId: Int,
+    private val explicit: Boolean,
+    override val errorHandler: ErrorHandler,
+    override val retryStorage: RetryStorage,
+    private val isCurrent: () -> Boolean,
+    private val replaceWithLaunch: (ContinueWatchingLaunch?) -> Unit,
+    private val observeContinueWatching: ObserveContinueWatchingUseCase,
+    private val resolveContinueWatchingLaunch: suspend (HomeContinueWatchingItem, Boolean) -> ContinueWatchingLaunch?,
+    private val resolveRequestedPlayback: suspend () -> ContinueWatchingLaunch?,
+    private val settingsStore: YaniAccountSettingsStore,
+) : BaseViewModel<ContinueWatchingLaunchState.State, ContinueWatchingLaunchState.Event, ContinueWatchingLaunchState.Effect>() {
+
+    override fun createInitialState() = ContinueWatchingLaunchState.State
+
+    init {
+        viewModelScope.launch { launch() }
+    }
+
+    override fun onEvent(event: ContinueWatchingLaunchState.Event) = Unit
+
+    private suspend fun launch() {
+        val target = runSuspendCatching {
+            if (explicit) {
+                resolveRequestedPlayback()
+            } else {
+                val entry = observeContinueWatching().first()
+                    .firstOrNull { it.animeId == animeId }
+                    ?.takeIf { it.hasPlayableTarget() }
+                    ?: return@runSuspendCatching null
+                resolveContinueWatchingLaunch(
+                    entry,
+                    settingsStore.currentUserId() > 0,
+                )
+            }
+        }.getOrNull()
+        // Пока шёл запуск, пользователь мог уйти назад или открыть другой ярлык: заменяем только
+        // свой экран, иначе плеер встал бы поверх чужого ключа.
+        if (!isCurrent()) return
+        replaceWithLaunch(target)
+    }
+}
+
+fun interface ContinueWatchingLaunchViewModelFactory {
+    fun create(destination: ContinueWatchingLaunchDestination): ContinueWatchingLaunchViewModel
+}

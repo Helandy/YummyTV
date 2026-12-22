@@ -2,10 +2,7 @@ package su.afk.yummy.tv.core.utils.system
 
 import android.content.Context
 import android.provider.Settings
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.MessageDigest
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Отдаёт стабильный псевдонимный идентификатор устройства вместо сырого ANDROID_ID: хешируем
@@ -13,9 +10,9 @@ import javax.inject.Singleton
  * можно было бы сопоставить с другими приложениями того же вендора (ANDROID_ID один на
  * устройство, а не на приложение).
  */
-@Singleton
-class DeviceHashProvider @Inject constructor(
-    @ApplicationContext private val context: Context,
+
+class DeviceHashProvider(
+    private val context: Context,
 ) {
     fun get(): String? {
         val androidId = Settings.Secure.getString(

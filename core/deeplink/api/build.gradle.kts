@@ -7,5 +7,6 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
     api(libs.jetbrains.navigation3.ui)
 }

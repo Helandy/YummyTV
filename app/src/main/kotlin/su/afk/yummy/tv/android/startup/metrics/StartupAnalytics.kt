@@ -4,9 +4,8 @@ import su.afk.yummy.tv.android.startup.metrics.model.StartupMetrics
 import su.afk.yummy.tv.android.startup.metrics.utils.toStartupDurationBucket
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
-import javax.inject.Inject
 
-class StartupAnalytics @Inject constructor(
+class StartupAnalytics(
     private val tracker: AnalyticsTracker,
 ) {
     /**

@@ -3,7 +3,7 @@
 
     <application>
         <activity
-            android:name="su.afk.yummy.tv.feature.player.mobile.activity.PlayerActivity"
+            android:name="su.afk.yummy.tv.feature.player.ui.mobile.activity.PlayerActivity"
             android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="false"
             android:launchMode="singleTask"
@@ -11,7 +11,7 @@
             android:supportsPictureInPicture="true" />
 
         <receiver
-            android:name="su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipActionReceiver"
+            android:name="su.afk.yummy.tv.feature.player.ui.mobile.pip.MobilePlayerPipActionReceiver"
             android:exported="false" />
 
     </application>

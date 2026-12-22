@@ -1,29 +1,21 @@
 plugins {
-    id("yummytv.android.library")
-    id("yummytv.android.hilt")
-}
-
-android {
-    namespace = "su.afk.yummy.tv.feature.player.extractor"
-
-    // Общие помощники тестов балансеров (FakePlayerHttpClient и др.) для модулей source/<балансер>/data.
-    testFixtures {
-        enable = true
-    }
+    id("yummytv.jvm.library")
+    `java-test-fixtures`
 }
 
 dependencies {
+    implementation(libs.koinCore)
     api(project(":feature:player:domain"))
 
-    implementation(project(":core:analytics"))
     implementation(project(":core:common"))
-    implementation(project(":core:network"))
-    implementation(project(":core:utils"))
+    implementation(project(":core:network:transport"))
 
-    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.ktor.client.core)
+    compileOnly(libs.org.json)
 
     testImplementation(project(":core:testing"))
+    testImplementation(libs.bundles.unit.test)
     testImplementation(libs.ktor.client.mock)
     testImplementation(libs.ktor.client.encoding)
     testImplementation(libs.org.json)

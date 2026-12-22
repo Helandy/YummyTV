@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YummyTV · hCaptcha</title><h1>Проверка YummyTV</h1>
+<p>Пройдите проверку, скопируйте одноразовый ответ и вставьте его в приложение.</p>
+<div class="h-captcha" data-sitekey="b1847961-208e-4a90-9671-1e6bba9e0b36" data-callback="ready" data-expired-callback="expired" data-error-callback="expired"></div>
+<textarea readonly id="answer" aria-label="Ответ"></textarea><button disabled id="copy">Скопировать</button>
+<script>
+const field=document.getElementById("answer"),button=document.getElementById("copy");
+function ready(value){field.value=value;button.disabled=!value}
+function expired(){ready("")}
+button.onclick=async()=>{field.select();await navigator.clipboard.writeText(field.value)};
+</script><script async defer src="https://js.hcaptcha.com/1/api.js"></script></html>

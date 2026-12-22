@@ -49,12 +49,12 @@ jobs:
                     sdkmanager --install "platforms;android-$platform_version" "build-tools;$platform_version.0"
 
             -   name: Run unit tests
-                run: ./gradlew testDebugUnitTest --stacktrace
+                run: ./gradlew testDebugUnitTest testAndroidHostTest --stacktrace
 
             -   name: Upload test reports
                 if: failure()
                 uses: actions/upload-artifact@v4
                 with:
                     name: unit-test-reports
-                    path: '**/build/reports/tests/testDebugUnitTest'
+                    path: '**/build/reports/tests/test*'
                     retention-days: 7

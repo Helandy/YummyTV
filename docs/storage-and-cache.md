@@ -2,7 +2,8 @@
 
 Что где лежит на устройстве, как читаются данные (offline-first, TTL) и что очищается при выходе,
 обновлении и старте. Прогресс просмотра — [watch-progress.md](watch-progress.md), токены —
-[network-and-auth.md](network-and-auth.md), кэши плеера — [player-buffering.md](player-buffering.md),
+[network-and-auth.md](network-and-auth.md), кэши
+плеера — [player-buffering.md](player-buffering.md),
 загрузки — [video-download.md](video-download.md), картинки —
 [image-loading-and-memory.md](image-loading-and-memory.md).
 
@@ -35,7 +36,8 @@
 уведомления, статистика), комментарии, документы, загрузки, дорожки Alloha, «Позже», очередь
 мутаций.
 
-Миграции описаны в `core/storage/.../db/migrations/` и перечислены в `ALL_MIGRATIONS`. `StorageCleanup.purgeStaleCaches` (`StorageCleanupStore`) удаляет кэши старше
+Миграции описаны в `core/storage/.../db/migrations/` и перечислены в `ALL_MIGRATIONS`.
+`StorageCleanup.purgeStaleCaches` (`StorageCleanupStore`) удаляет кэши старше
 7 суток (`CACHE_RETENTION_MS`) вместе с «осиротевшими» дочерними строками.
 
 ### Слои доступа
@@ -145,28 +147,33 @@ PendingMutationSyncWorker (WorkManager, NetworkType.CONNECTED) → PendingMutati
 
 Когда очередь дожимается:
 
-- сразу при появлении сети: `PendingMutationOnlineFlusher` на старте приложения и при каждом возврате
-  `isOnline` ставит отдельную уникальную работу `pending_mutation_flush_on_online` (`KEEP`), которая не
+- сразу при появлении сети: `PendingMutationOnlineFlusher` на старте приложения и при каждом
+  возврате
+  `isOnline` ставит отдельную уникальную работу `pending_mutation_flush_on_online` (`KEEP`), которая
+  не
   ждёт backoff уже ушедшего в retry прогона;
 - перед синхронизацией библиотеки (`SyncRemoteLibraryUseCase`): иначе невыгруженное удаление
   (`remove_list`) вернулось бы с сервера подтяжкой и тайтл «воскрес» бы локально;
 - перед выходом из аккаунта (`YaniAccountRepository.logout`, до 5 секунд): очередь чистится вместе с
-  данными пользователя, а с токеном другого аккаунта слать нечем. Выход без сети теряет невыгруженное.
+  данными пользователя, а с токеном другого аккаунта слать нечем. Выход без сети теряет
+  невыгруженное.
 
 `PendingMutationFlusher` (`core/model/.../mutation`) — интерфейс для этих вызовов, реализация
-`PendingMutationFlushRunner` в `:app`; один `Mutex` разводит прогоны воркера и выхода из аккаунта.
+`PendingMutationFlushRunner` в `:feature:main:data`; один `Mutex` разводит прогоны воркера и выхода
+из аккаунта.
 
 Типы (`PendingMutationTypes`, строки, чтобы БД переживала переименование enum'ов): `mark_watched`,
 `remove_watched`, `set_list`, `remove_list`, `set_favorite`, `set_rating`, `delete_rating`,
 `vote_review`.
 
-- Логика прогона (`PendingMutationFlushRunner`) и воркер живут в `:app`, а не в `core`: им нужны
-  use case'ы сразу нескольких фич. Воркер — тонкая обёртка над раннером.
+- Общий раннер вызывает операции нескольких фич. В `:app` остаётся воркер WorkManager,
+  Desktop запускает тот же раннер через свой планировщик.
 - `schedule()` ещё взводит периодическую страховку (`PeriodicWork`, раз в 6 часов): мутация,
   поставленная в очередь, пока процесс убит, всё равно уйдёт.
 - Типы объявлены в `PendingMutationTypes`, payload'ы (`encode`/`decode`) — в
   `PendingMutationPayloads.kt`, применяются в `PendingMutationFlushRunner.apply`. `mark_watched`
-хранит `videoId|time|duration|секунды`; записи старого формата из трёх полей читаются. Ветка `else -> Unit`
+  хранит `videoId|time|duration|секунды`; записи старого формата из трёх полей читаются. Ветка
+  `else -> Unit`
   для неизвестного типа завершается без ошибки, и запись удаляется как успешная.
 
 ## Настройки (DataStore)
@@ -177,7 +184,8 @@ PendingMutationSyncWorker (WorkManager, NetworkType.CONNECTED) → PendingMutati
 `SearchSettingsStore`, `EpisodePushSettingsStore`, `VideoExportSettingsStore`,
 `AppLifecycleSettingsStore`, общий `SettingsStore`.
 
-- Реализации (`DataStore*SettingsStore`) объявлены `internal` в `core:preferences`, наружу видны интерфейсы.
+- Реализации (`DataStore*SettingsStore`) объявлены `internal` в `core:preferences`, наружу видны
+  интерфейсы.
 - Значения, нужные синхронно (порог «просмотрено», UA, снапшот размера кэша), зеркалятся в процесс
   на старте (`WatchedEpisodeRuleSync`, `DataStoreBrowserUserAgentProvider`) или читаются блокирующе
   с таймаутом там, где API платформы синхронное (`PlayerExoPlayerFactory`,

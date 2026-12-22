@@ -5,9 +5,8 @@ import android.content.Intent
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.feature.catalog.ICatalogNavigator
-import javax.inject.Inject
 
-class SystemSearchIntentHandler @Inject constructor(
+class SystemSearchIntentHandler(
     private val nav: INavigationManager,
     private val searchNavigator: ICatalogNavigator,
 ) {

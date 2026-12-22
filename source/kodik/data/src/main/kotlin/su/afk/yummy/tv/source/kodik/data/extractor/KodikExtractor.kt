@@ -1,7 +1,6 @@
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
 package su.afk.yummy.tv.source.kodik.data.extractor
 
-import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -27,8 +26,6 @@ import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.feature.player.extractor.network.streamHeaders
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
 internal sealed interface KodikResult {
     data class Stream(
@@ -46,8 +43,7 @@ internal sealed interface KodikResult {
     data class Failed(val reason: String) : KodikResult
 }
 
-@Singleton
-internal class KodikExtractor @Inject constructor(
+internal class KodikExtractor(
     private val httpClient: PlayerHttpClient,
     private val analyticsTracker: AnalyticsTracker,
     private val userAgents: BrowserUserAgentProvider,
@@ -84,7 +80,6 @@ internal class KodikExtractor @Inject constructor(
 
     override suspend fun extract(
         request: PlayerStreamRequest,
-        context: android.content.Context,
     ): PlayerStreamResolveResult =
         when (val result = extractStream(request.iframeUrl, request.onStatus)) {
             is KodikResult.Stream -> result.toStream()
@@ -257,7 +252,7 @@ internal class KodikExtractor @Inject constructor(
         return Regex("""atob\("([A-Za-z0-9+/=]+)"\)""").findAll(playerScript)
             .mapNotNull { m ->
                 try {
-                    val decoded = String(Base64.decode(m.groupValues[1], Base64.DEFAULT))
+                    val decoded = String(java.util.Base64.getMimeDecoder().decode(m.groupValues[1]))
                     decoded.takeIf { it.startsWith("/") && !decoded.startsWith("//") && decoded.length <= 10 }
                 } catch (_: Exception) {
                     null
@@ -346,7 +341,7 @@ internal class KodikExtractor @Inject constructor(
             }
         }.joinToString("")
         val padded = rotated + "=".repeat((4 - rotated.length % 4) % 4)
-        String(Base64.decode(padded, Base64.DEFAULT))
+        String(java.util.Base64.getMimeDecoder().decode(padded))
     } catch (_: Exception) {
         null
     }
