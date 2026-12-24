@@ -1,30 +1,32 @@
 plugins {
-    id("yummytv.android.library.compose")
+    id("yummytv.kmp.compose.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.pages.ui.mobile"
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.pages.ui.mobile"
+    }
 
-    defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":core:koin-compose"))
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:navigation"))
+            implementation(project(":feature:pages:api"))
+            implementation(project(":feature:pages:domain"))
+            implementation(project(":feature:pages:presentation"))
+            implementation(libs.desktopFoundation)
+            implementation(libs.desktopMaterial)
+            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.resources)
+            implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.kotlinx.serialization.json)
+        }
     }
 }
 
-dependencies {
-    implementation(libs.koinCore)
-    implementation(project(":core:koin-compose"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:navigation"))
-    implementation(project(":feature:pages:api"))
-    implementation(project(":feature:pages:domain"))
-    implementation(project(":feature:pages:presentation"))
-    implementation(libs.bundles.compose.screen)
-    implementation(libs.bundles.navigation.serialization)
-    implementation(libs.androidx.material.icons.extended)
-
-    debugImplementation(libs.compose.uiTest.manifest)
-    androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.testExt.junit)
-    androidTestImplementation(libs.compose.uiTest.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "su.afk.yummy.tv.feature.pages.ui.mobile.resources"
 }

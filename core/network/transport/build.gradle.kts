@@ -32,7 +32,10 @@ kotlin {
                 implementation(libs.bundles.ktor.client.json)
             }
         }
-        iosMain.dependencies { implementation(libs.ktor.client.darwin) }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+            implementation(libs.koinCore)
+        }
         named("desktopMain") {
             dependencies {
                 implementation(libs.koinCore)

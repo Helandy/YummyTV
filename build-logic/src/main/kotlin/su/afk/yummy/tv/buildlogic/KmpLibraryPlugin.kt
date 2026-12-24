@@ -30,6 +30,19 @@ class MultiplatformComposePlugin : Plugin<Project> {
     }
 }
 
+/** KMP Compose-библиотека для Android, Desktop JVM и iOS (включая ресурсы). */
+class KmpComposeLibraryPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("yummytv.kmp.library")
+        pluginManager.apply("yummytv.compose.multiplatform")
+        extensions.configure<KotlinMultiplatformExtension> {
+            extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
+                androidResources.enable = true
+            }
+        }
+    }
+}
+
 /** Чистая JVM-библиотека (Kotlin/JVM 21 без Android Gradle Plugin) для Android и Desktop. */
 class JvmLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {

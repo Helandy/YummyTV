@@ -22,6 +22,7 @@ kotlin {
         }
         androidMain.dependencies { implementation(project(":core:preferences")) }
         desktopMain.dependencies { implementation(libs.sqlite.bundled) }
+        iosMain.dependencies { implementation(libs.sqlite.bundled) }
         named("desktopTest") {
             resources.srcDir("schemas")
             dependencies { implementation(libs.kotlin.test) }

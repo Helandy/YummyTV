@@ -52,6 +52,7 @@ include(":core:deeplink")
 include(":core:deeplink:api")
 include(":core:model")
 include(":core:common")
+include(":core:platform-actions")
 include(":core:paging")
 include(":core:testing")
 include(":core:error")
@@ -381,6 +382,7 @@ if (externalEnabled("opensubtitles")) {
 }
 
 include(":desktopApp")
+include(":iosShared")
 include(":core:network:transport", ":source:dreamerscast:parser")
 
 include(":core:koin-compose")

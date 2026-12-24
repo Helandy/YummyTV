@@ -24,6 +24,7 @@ jetbrains-navigation3 = "1.2.0"
 
 # Compose
 composeMultiplatform = "1.13.0"
+composeIcons = "1.7.3"
 androidx-compose-runtime = "1.13.1"
 androidx-composeBom = "2026.12.00"
 material3 = "1.5.0"
@@ -91,6 +92,8 @@ koinCore = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 desktopComposePlugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "composeMultiplatform" }
 desktopMaterial = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMultiplatform" }
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
+compose-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "composeIcons" }
+compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "composeIcons" }
 multiplatformRuntime = { module = "androidx.compose.runtime:runtime", version.ref = "androidx-compose-runtime" }
 desktopFoundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 desktopUiTest = { module = "org.jetbrains.compose.ui:ui-test-junit4-desktop", version.ref = "composeMultiplatform" }
