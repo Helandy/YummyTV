@@ -3,8 +3,11 @@ package su.afk.yummy.tv.feature.main.ui.mobile.view
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -13,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.GlobalToastOverlay
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileBottomBarUpFocusRequester
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileNavigationLayout
@@ -44,6 +48,7 @@ internal actual fun <T> MobileMainScaffold(
     val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0.dp),
         bottomBar = {
             if (layout == MobileNavigationLayout.BottomBar) {
                 MobileMainNavigationBar(
@@ -58,10 +63,16 @@ internal actual fun <T> MobileMainScaffold(
         },
     ) { innerPadding ->
         CompositionLocalProvider(LocalMobileNavigationLayout provides layout) {
+            val barInsets = if (layout == MobileNavigationLayout.BottomBar) {
+                WindowInsets.navigationBars.add(WindowInsets(bottom = MobileBottomBarDefaults.BarHeight))
+            } else {
+                WindowInsets(0.dp)
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .padding(bottom = innerPadding.calculateBottomPadding())
+                    .consumeWindowInsets(barInsets)
                     .background(MaterialTheme.colorScheme.background),
             ) {
                 content()

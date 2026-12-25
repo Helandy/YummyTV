@@ -6,6 +6,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.koinCore)
             implementation(libs.kotlinx.serialization.json)
             api(project(":core:model"))
             implementation(project(":core:common"))

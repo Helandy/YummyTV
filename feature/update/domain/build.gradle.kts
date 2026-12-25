@@ -5,6 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.koinCore)
             api(project(":core:common"))
             api(libs.kotlinx.coroutines.core)
         }

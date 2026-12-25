@@ -1,0 +1,40 @@
+package su.afk.yummy.tv.ios.di
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import org.koin.dsl.koinApplication
+import su.afk.yummy.tv.feature.account.account.AccountViewModel
+import su.afk.yummy.tv.feature.catalog.CatalogViewModel
+import su.afk.yummy.tv.feature.home.HomeViewModel
+import su.afk.yummy.tv.feature.library.LibraryViewModel
+import su.afk.yummy.tv.feature.main.MainViewModel
+import su.afk.yummy.tv.feature.main.ui.mobile.MobileMainGraph
+import su.afk.yummy.tv.feature.main.ui.mobile.navigation.MobileNavigationHolder
+import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
+import su.afk.yummy.tv.feature.settings.SettingsViewModel
+
+class IosModulesTest {
+    @Test
+    fun koinGraphResolvesMobileMainGraphAndRootViewModels() {
+        val app = koinApplication {
+            allowOverride(false)
+            modules(iosMainArchitectureModules())
+        }
+        try {
+            val koin = app.koin
+            assertNotNull(koin.get<MobileMainGraph>())
+            val holder = koin.get<MobileNavigationHolder>()
+            assertEquals(24, holder.registrars.size)
+            assertNotNull(koin.get<MainViewModel>())
+            assertNotNull(koin.get<HomeViewModel>())
+            assertNotNull(koin.get<CatalogViewModel>())
+            assertNotNull(koin.get<LibraryViewModel>())
+            assertNotNull(koin.get<ScheduleViewModel>())
+            assertNotNull(koin.get<AccountViewModel>())
+            assertNotNull(koin.get<SettingsViewModel>())
+        } finally {
+            app.close()
+        }
+    }
+}

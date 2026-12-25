@@ -3,6 +3,28 @@ plugins {
     id("yummytv.compose.multiplatform")
 }
 
+val appVersionName = providers.gradleProperty("yummytv.versionName").get()
+
+val generateIosBuildInfo by tasks.registering {
+    val version = appVersionName
+    val outputDir = layout.buildDirectory.dir("generated/iosBuildInfo/kotlin")
+    inputs.property("version", version)
+    outputs.dir(outputDir)
+    doLast {
+        val file = outputDir.get().file("su/afk/yummy/tv/ios/IosBuildInfo.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            package su.afk.yummy.tv.ios
+
+            internal object IosBuildInfo {
+                const val VERSION_NAME: String = "$version"
+            }
+            """.trimIndent() + "\n",
+        )
+    }
+}
+
 kotlin {
     jvmToolchain(21)
 
@@ -17,26 +39,149 @@ kotlin {
     }
 
     sourceSets {
-        commonMain.dependencies {
-            implementation(project(":core:common"))
-            implementation(project(":core:model"))
-            implementation(project(":core:mvi"))
-            implementation(project(":core:error:api"))
-            implementation(project(":core:navigation"))
-            implementation(project(":core:network:transport"))
-            implementation(project(":core:preferences:api"))
-            implementation(project(":core:preferences"))
-            implementation(project(":core:storage:api"))
-            implementation(project(":core:storage"))
-            implementation(project(":core:designsystem-theme"))
-            implementation(project(":core:designsystem"))
-            implementation(project(":core:koin-compose"))
-            implementation(project(":feature:schedule:domain"))
-            implementation(project(":feature:schedule:presentation"))
-            implementation(project(":feature:schedule:ui-mobile"))
-            implementation(libs.koinCore)
-            implementation(libs.desktopFoundation)
-            implementation(libs.desktopMaterial)
+        commonMain {
+            kotlin.srcDir(generateIosBuildInfo)
+            dependencies {
+                implementation(project(":core:common"))
+                implementation(project(":core:model"))
+                implementation(project(":core:mvi"))
+                implementation(project(":core:error:api"))
+                implementation(project(":core:navigation"))
+                implementation(project(":core:network:transport"))
+                implementation(project(":core:preferences:api"))
+                implementation(project(":core:preferences"))
+                implementation(project(":core:storage:api"))
+                implementation(project(":core:storage"))
+                implementation(project(":core:designsystem-theme"))
+                implementation(project(":core:designsystem"))
+                implementation(project(":core:koin-compose"))
+
+                // Feature APIs
+                implementation(project(":feature:account:api"))
+                implementation(project(":feature:bloggers:api"))
+                implementation(project(":feature:catalog:api"))
+                implementation(project(":feature:collection:api"))
+                implementation(project(":feature:comments:api"))
+                implementation(project(":feature:commonScreen:api"))
+                implementation(project(":feature:community:api"))
+                implementation(project(":feature:details:api"))
+                implementation(project(":feature:faq:api"))
+                implementation(project(":feature:glossary:api"))
+                implementation(project(":feature:home:api"))
+                implementation(project(":feature:library:api"))
+                implementation(project(":feature:main:api"))
+                implementation(project(":feature:messages:api"))
+                implementation(project(":feature:pages:api"))
+                implementation(project(":feature:player:api"))
+                implementation(project(":feature:playersetup:api"))
+                implementation(project(":feature:posts:api"))
+                implementation(project(":feature:reviews:api"))
+                implementation(project(":feature:schedule:api"))
+                implementation(project(":feature:settings:api"))
+                implementation(project(":feature:update:api"))
+                implementation(project(":feature:video-download:api"))
+                implementation(project(":feature:watch-later:api"))
+
+                // Feature Domains
+                implementation(project(":feature:account:domain"))
+                implementation(project(":feature:bloggers:domain"))
+                implementation(project(":feature:catalog:domain"))
+                implementation(project(":feature:collection:domain"))
+                implementation(project(":feature:comments:domain"))
+                implementation(project(":feature:details:domain"))
+                implementation(project(":feature:home:domain"))
+                implementation(project(":feature:library:domain"))
+                implementation(project(":feature:messages:domain"))
+                implementation(project(":feature:pages:domain"))
+                implementation(project(":feature:player:domain"))
+                implementation(project(":feature:posts:domain"))
+                implementation(project(":feature:reviews:domain"))
+                implementation(project(":feature:schedule:domain"))
+                implementation(project(":feature:settings:domain"))
+                implementation(project(":feature:update:domain"))
+                implementation(project(":feature:video-download:domain"))
+                implementation(project(":feature:watch-later:domain"))
+                implementation(project(":feature:watching:domain"))
+
+                // Feature Data (KMP)
+                implementation(project(":feature:account:data"))
+                implementation(project(":feature:bloggers:data"))
+                implementation(project(":feature:catalog:data"))
+                implementation(project(":feature:collection:data"))
+                implementation(project(":feature:comments:data"))
+                implementation(project(":feature:details:data"))
+                implementation(project(":feature:home:data"))
+                implementation(project(":feature:library:data"))
+                implementation(project(":feature:main:data"))
+                implementation(project(":feature:messages:data"))
+                implementation(project(":feature:pages:data"))
+                implementation(project(":feature:posts:data"))
+                implementation(project(":feature:reviews:data"))
+                implementation(project(":feature:schedule:data"))
+                implementation(project(":feature:settings:data"))
+                implementation(project(":feature:update:data"))
+                implementation(project(":feature:video-download:data"))
+                implementation(project(":feature:watch-later:data"))
+
+                // Feature Presentations (KMP)
+                implementation(project(":feature:account:presentation"))
+                implementation(project(":feature:bloggers:presentation"))
+                implementation(project(":feature:catalog:presentation"))
+                implementation(project(":feature:collection:presentation"))
+                implementation(project(":feature:comments:presentation"))
+                implementation(project(":feature:community:presentation"))
+                implementation(project(":feature:details:presentation"))
+                implementation(project(":feature:faq:presentation"))
+                implementation(project(":feature:glossary:presentation"))
+                implementation(project(":feature:home:presentation"))
+                implementation(project(":feature:library:presentation"))
+                implementation(project(":feature:main:presentation"))
+                implementation(project(":feature:messages:presentation"))
+                implementation(project(":feature:pages:presentation"))
+                implementation(project(":feature:playersetup:presentation"))
+                implementation(project(":feature:posts:presentation"))
+                implementation(project(":feature:reviews:presentation"))
+                implementation(project(":feature:schedule:presentation"))
+                implementation(project(":feature:settings:presentation"))
+                implementation(project(":feature:video-download:presentation"))
+                implementation(project(":feature:watch-later:presentation"))
+
+                // All 22 Feature UI-Mobile Modules
+                implementation(project(":feature:account:ui-mobile"))
+                implementation(project(":feature:bloggers:ui-mobile"))
+                implementation(project(":feature:catalog:ui-mobile"))
+                implementation(project(":feature:collection:ui-mobile"))
+                implementation(project(":feature:comments:ui-mobile"))
+                implementation(project(":feature:community:ui-mobile"))
+                implementation(project(":feature:details:ui-mobile"))
+                implementation(project(":feature:faq:ui-mobile"))
+                implementation(project(":feature:glossary:ui-mobile"))
+                implementation(project(":feature:home:ui-mobile"))
+                implementation(project(":feature:library:ui-mobile"))
+                implementation(project(":feature:main:ui-mobile"))
+                implementation(project(":feature:messages:ui-mobile"))
+                implementation(project(":feature:pages:ui-mobile"))
+                implementation(project(":feature:player:ui-mobile"))
+                implementation(project(":feature:playersetup:ui-mobile"))
+                implementation(project(":feature:posts:ui-mobile"))
+                implementation(project(":feature:reviews:ui-mobile"))
+                implementation(project(":feature:schedule:ui-mobile"))
+                implementation(project(":feature:settings:ui-mobile"))
+                implementation(project(":feature:video-download:ui-mobile"))
+                implementation(project(":feature:watch-later:ui-mobile"))
+
+                implementation(libs.koinCore)
+                implementation(libs.desktopFoundation)
+                implementation(libs.desktopMaterial)
+                implementation(libs.compose.resources)
+                implementation(libs.jetbrains.navigation3.ui)
+                implementation(libs.coil.compose)
+                implementation(libs.ktor.client.core)
+                implementation(libs.ktor.client.darwin)
+            }
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }
