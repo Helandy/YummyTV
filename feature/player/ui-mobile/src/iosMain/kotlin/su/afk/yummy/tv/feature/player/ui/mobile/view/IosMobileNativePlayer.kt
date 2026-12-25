@@ -395,8 +395,11 @@ internal fun IosMobileNativePlayer(
             modifier = Modifier.fillMaxSize(),
         )
 
+        val activeExternalSubtitleUri = state.activeExternalSubtitle?.localFileUri
+            ?: state.selectedAllohaSubtitleIndex?.let { state.allohaSubtitles.getOrNull(it)?.url }
+
         IosExternalSubtitleOverlay(
-            subtitleUri = state.activeExternalSubtitle?.localFileUri,
+            subtitleUri = activeExternalSubtitleUri,
             positionMs = progress.currentPosition,
             syncOffsetMs = state.subtitleSyncOffsetMs,
             style = state.subtitleStyle,
@@ -749,8 +752,17 @@ internal fun IosMobileNativePlayer(
         } else {
             engine.selectedAudioIndex ?: 0
         }
-        val subtitleNames = engine.subtitleTracks.map { it.label }
-        val selectedSubtitle = engine.selectedSubtitleIndex ?: -1
+        val allohaSubs = state.allohaSubtitles
+        val subtitleNames = if (allohaSubs.isNotEmpty()) {
+            allohaSubs.map { it.label }
+        } else {
+            engine.subtitleTracks.map { it.label }
+        }
+        val selectedSubtitle = if (allohaSubs.isNotEmpty()) {
+            state.selectedAllohaSubtitleIndex ?: -1
+        } else {
+            engine.selectedSubtitleIndex ?: -1
+        }
 
         val menuModel = MobilePlayerSettingsMenuModel(
             servers = state.servers?.streams?.keys?.toList().orEmpty(),
@@ -816,7 +828,11 @@ internal fun IosMobileNativePlayer(
                 }
             },
             onSubtitleTrackSelected = { index ->
-                engine.selectSubtitleTrack(index.takeIf { it >= 0 })
+                if (allohaSubs.isNotEmpty()) {
+                    onEvent(PlayerState.Event.AllohaSubtitleSelected(index.takeIf { it >= 0 }, engine.positionMs))
+                } else {
+                    engine.selectSubtitleTrack(index.takeIf { it >= 0 })
+                }
             },
             onSubtitleStyleChange = { onEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
             onSubtitleSyncOffsetChange = { onEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it)) },

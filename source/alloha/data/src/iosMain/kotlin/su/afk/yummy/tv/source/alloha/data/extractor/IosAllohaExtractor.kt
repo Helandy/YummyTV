@@ -3,16 +3,20 @@ package su.afk.yummy.tv.source.alloha.data.extractor
 
 import io.ktor.http.Url
 import io.ktor.http.encodeURLParameter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
+import platform.Foundation.NSLock
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
@@ -44,14 +48,34 @@ internal class IosAllohaExtractor(
 
     private val apiKeyCacheMutex = Mutex()
     private val apiKeyCache = mutableMapOf<String, String>()
+    private val sessionLock = NSLock()
+    private var activeSocket: IosAllohaPlaybackSocket? = null
+    private var activeReporter: IosAllohaViewReporter? = null
 
     override val reportsOwnProgress: Boolean = true
 
     override fun supports(url: String): Boolean = url.isAllohaPlayerUrl()
 
     override fun releaseSession(): Boolean {
+        sessionLock.lock()
+        val socket: IosAllohaPlaybackSocket?
+        val reporter: IosAllohaViewReporter?
+        try {
+            socket = activeSocket
+            reporter = activeReporter
+            activeSocket = null
+            activeReporter = null
+        } finally {
+            sessionLock.unlock()
+        }
+        if (socket == null && reporter == null) {
+            AllohaEdgeHash.resetDiagnostics()
+            return false
+        }
+        socket?.close()
+        reporter?.close()
         AllohaEdgeHash.resetDiagnostics()
-        return false
+        return true
     }
 
     override suspend fun extract(
@@ -72,16 +96,92 @@ internal class IosAllohaExtractor(
             )
         }
         request.onStatus(PlayerStreamResolveStatus.RequestingStream)
-        val profile = environment.clientProfile
-        val token = opened.socketTicket?.playlistTokens?.firstOrNull() ?: profile.fingerprint
-        val finalHeaders = opened.headers + mapOf(
-            AllohaEdgeHash.HEADER to token,
-            AllohaEdgeHash.REQUEST_MARKER to "1",
+        val identified = opened.copy(
+            headers = opened.headers + (AllohaEdgeHash.REQUEST_MARKER to "1"),
         )
         return buildAllohaStream(
-            opened = opened.copy(headers = finalHeaders),
+            opened = withSocket(
+                opened = identified,
+                iframeUrl = iframeUrl,
+                preferredQualityLabel = request.autoQualityLabel,
+                positionMs = request.positionMs,
+                durationMs = request.durationMs,
+            ),
             preferredQualityLabel = request.autoQualityLabel,
         )
+    }
+
+    private suspend fun withSocket(
+        opened: AllohaOpenedSession,
+        iframeUrl: String,
+        preferredQualityLabel: String?,
+        positionMs: () -> Long,
+        durationMs: () -> Long,
+    ): AllohaOpenedSession {
+        releaseSession()
+        val profile = environment.clientProfile
+        AllohaEdgeHash.authKeyPresent = opened.authKeyPresent
+        AllohaEdgeHash.mirrorPicked = opened.mirrorPicked
+        AllohaEdgeHash.fingerprintFallback = profile.fingerprint
+        val ticket = opened.socketTicket
+        if (ticket == null) {
+            val fallback = profile.fingerprint
+            return opened.copy(headers = opened.headers + (AllohaEdgeHash.HEADER to fallback))
+        }
+        AllohaEdgeHash.manifestTokens = ticket.playlistTokens
+        val track = opened.sources.audioTracks.let { tracks -> tracks.firstOrNull { it.isDefault } ?: tracks.first() }
+        val selectedEntry = preferredQualityLabel?.let { label ->
+            track.qualities[label]?.let { url -> label to url }
+        } ?: track.qualities.entries.maxByOrNull {
+            it.key.filter(Char::isDigit).toIntOrNull() ?: 0
+        }?.toPair()
+        val resolution = selectedEntry?.first?.filter(Char::isDigit).orEmpty().ifEmpty { "1080" }
+        val manifestUrl = selectedEntry?.second.orEmpty()
+        val origin = opened.headers["origin"] ?: iframeUrl
+
+        val socket = IosAllohaPlaybackSocket(
+            userAgent = environment.userAgent,
+            origin = origin,
+            analytics = analyticsTracker,
+            positionMs = positionMs,
+        )
+        val reporter = opened.viewTicket?.let { view ->
+            IosAllohaViewReporter(
+                httpClient = httpClient,
+                ticket = view,
+                iframeUrl = iframeUrl,
+                origin = origin,
+                userAgent = environment.userAgent,
+                profile = profile,
+                stream = IosAllohaPlayedStream(
+                    manifestUrl = manifestUrl,
+                    audioLabel = track.label,
+                    qualityHeight = resolution.toIntOrNull() ?: 0,
+                ),
+                positionMs = positionMs,
+                durationMs = durationMs,
+                analytics = analyticsTracker,
+            ).also { it.start() }
+        }
+        sessionLock.lock()
+        try {
+            activeSocket = socket
+            activeReporter = reporter
+        } finally {
+            sessionLock.unlock()
+        }
+        AllohaEdgeHash.onTrackChanged = { newResolution, newAudioId ->
+            socket.updateTrack(newResolution, newAudioId)
+        }
+        val hash = try {
+            socket.open(ticket, resolution = resolution, audioId = track.id)
+        } catch (cancelled: CancellationException) {
+            releaseSession()
+            throw cancelled
+        }
+        analyticsTracker.log(LOG_TAG) { "ios ws first edge_hash=${hash != null}" }
+        val token = hash ?: ticket.playlistTokens.firstOrNull() ?: profile.fingerprint
+        return opened.copy(headers = opened.headers + (AllohaEdgeHash.HEADER to token))
     }
 
     private suspend fun openWithRetry(
@@ -134,16 +234,34 @@ internal class IosAllohaExtractor(
             userAgent = userAgent,
         )
         val socketTicket = parseSocketTicket(bnsi)
-        val sources = parseSources(bnsi, analyticsTracker) { mirrors -> mirrors.first() }
+        val probeToken = socketTicket?.playlistTokens?.firstOrNull() ?: fingerprint
+        val probeHeaders = headers + (AllohaEdgeHash.HEADER to probeToken)
+        val picker = AllohaMirrorPicker { url -> isMirrorReachable(url, probeHeaders) }
+        var pickedMirrorSummary: String? = null
+        val sources = parseSources(bnsi, analyticsTracker) { mirrors ->
+            picker.pick(mirrors).also { picked ->
+                val pickedIdx = mirrors.indexOf(picked).coerceAtLeast(0)
+                pickedMirrorSummary = "${pickedIdx + 1}/${mirrors.size}"
+                analyticsTracker.log(LOG_TAG) { "ios mirrors=${mirrors.size} picked=$pickedMirrorSummary" }
+            }
+        }
         return AllohaOpenedSession(
             sources = sources,
             headers = headers,
             socketTicket = socketTicket,
             viewTicket = pageParams?.toViewTicket(activeId),
             authKeyPresent = authHeader.isNotEmpty(),
-            mirrorPicked = "1/1",
+            mirrorPicked = pickedMirrorSummary,
         )
     }
+
+    private fun isMirrorReachable(url: String, headers: Map<String, String>): Boolean = runCatching {
+        runBlocking {
+            withTimeoutOrNull(MIRROR_PROBE_TIMEOUT_MS) {
+                httpClient.getText(url = url, headers = headers).isSuccess
+            } == true
+        }
+    }.getOrDefault(false)
 
     private suspend fun fetchPage(iframeUrl: String, userAgent: String): String {
         val response = httpClient.getText(
@@ -285,6 +403,7 @@ internal class IosAllohaExtractor(
         const val LOG_TAG = PersistedLogTags.ALLOHA_EXTRACTOR
         const val MAX_ATTEMPTS = 2
         const val RETRY_DELAY_MS = 500L
+        const val MIRROR_PROBE_TIMEOUT_MS = 4_000L
         const val MAX_REASON_LENGTH = 80
         const val HTTP_NOT_FOUND = 404
         const val PAGE_REFERER = "https://ru.yummyani.me/"

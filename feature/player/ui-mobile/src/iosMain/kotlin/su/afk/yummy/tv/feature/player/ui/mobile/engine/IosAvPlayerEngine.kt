@@ -6,11 +6,17 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
+import kotlinx.cinterop.usePinned
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.setActive
+import platform.AVFoundation.AVAssetResourceLoader
+import platform.AVFoundation.AVAssetResourceLoaderDelegateProtocol
+import platform.AVFoundation.AVAssetResourceLoadingRequest
 import platform.AVFoundation.AVMediaCharacteristicAudible
 import platform.AVFoundation.AVMediaCharacteristicLegible
 import platform.AVFoundation.AVMediaSelectionOption
@@ -24,6 +30,7 @@ import platform.AVFoundation.AVPlayerItemStatusReadyToPlay
 import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
 import platform.AVFoundation.AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate
 import platform.AVFoundation.AVURLAsset
+import platform.AVFoundation.CMTimeRangeValue
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
 import platform.AVFoundation.asset
 import platform.AVFoundation.currentItem
@@ -36,22 +43,27 @@ import platform.AVFoundation.play
 import platform.AVFoundation.rate
 import platform.AVFoundation.removeTimeObserver
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
+import platform.AVFoundation.resourceLoader
 import platform.AVFoundation.seekToTime
 import platform.AVFoundation.selectMediaOption
 import platform.AVFoundation.selectedMediaOptionInMediaSelectionGroup
 import platform.AVFoundation.timeControlStatus
 import platform.AVFoundation.volume
-import platform.AVFoundation.CMTimeRangeValue
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
+import platform.Foundation.NSData
 import platform.Foundation.NSError
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
 import platform.Foundation.NSValue
+import platform.Foundation.create
 import platform.UIKit.UIApplication
+import platform.darwin.NSObject
 import platform.darwin.NSObjectProtocol
+import platform.darwin.dispatch_get_main_queue
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerTrackOption
+import kotlin.io.encoding.Base64
 
 /**
  * Обёртка над нативным `AVPlayer` для iOS: загрузка HLS/MP4 с кастомными HTTP-заголовками,
@@ -100,6 +112,7 @@ internal class IosAvPlayerEngine(
     private var timeObserverToken: Any? = null
     private var endObserver: NSObjectProtocol? = null
     private var failedToEndObserver: NSObjectProtocol? = null
+    private var inlineHlsDelegate: InlineHlsResourceLoaderDelegate? = null
 
     init {
         configureAudioSession()
@@ -145,20 +158,19 @@ internal class IosAvPlayerEngine(
         selectedSubtitleIndex = null
 
         clearItemObservers()
-
-        val nsUrl = NSURL.URLWithString(url)
-        if (nsUrl == null) {
-            isBuffering = false
-            onError("Invalid stream URL")
-            return
-        }
+        inlineHlsDelegate = null
 
         val options: Map<Any?, Any?>? = if (headers.isNotEmpty()) {
             mapOf("AVURLAssetHTTPHeaderFieldsKey" to headers)
         } else {
             null
         }
-        val asset = AVURLAsset(uRL = nsUrl, options = options)
+        val asset = createAsset(url, options)
+        if (asset == null) {
+            isBuffering = false
+            onError("Invalid stream URL")
+            return
+        }
         val item = AVPlayerItem(asset = asset)
         installItemObservers(item)
         avPlayer.replaceCurrentItemWithPlayerItem(item)
@@ -342,9 +354,25 @@ internal class IosAvPlayerEngine(
         selectedSubtitleIndex = index
     }
 
+    private fun createAsset(url: String, options: Map<Any?, Any?>?): AVURLAsset? {
+        if (url.startsWith(INLINE_HLS_DATA_PREFIX, ignoreCase = true)) {
+            val encoded = url.substring(INLINE_HLS_DATA_PREFIX.length)
+            val bytes = runCatching { Base64.Default.decode(encoded) }.getOrNull() ?: return null
+            val inlineUrl = NSURL.URLWithString(INLINE_HLS_CUSTOM_URL) ?: return null
+            val delegate = InlineHlsResourceLoaderDelegate(bytes)
+            inlineHlsDelegate = delegate
+            return AVURLAsset(uRL = inlineUrl, options = options).apply {
+                resourceLoader.setDelegate(delegate, queue = dispatch_get_main_queue())
+            }
+        }
+        val nsUrl = NSURL.URLWithString(url) ?: return null
+        return AVURLAsset(uRL = nsUrl, options = options)
+    }
+
     fun release() {
         UIApplication.sharedApplication.idleTimerDisabled = false
         clearItemObservers()
+        inlineHlsDelegate = null
         timeObserverToken?.let { avPlayer.removeTimeObserver(it) }
         timeObserverToken = null
         avPlayer.pause()
@@ -353,5 +381,30 @@ internal class IosAvPlayerEngine(
 
     private companion object {
         const val TIME_OBSERVER_INTERVAL_SEC = 0.25
+        const val INLINE_HLS_DATA_PREFIX = "data:application/x-mpegURL;base64,"
+        const val INLINE_HLS_CUSTOM_URL = "yummy-inline://master.m3u8"
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private class InlineHlsResourceLoaderDelegate(
+    private val playlistBytes: ByteArray,
+) : NSObject(),
+    AVAssetResourceLoaderDelegateProtocol {
+    override fun resourceLoader(
+        resourceLoader: AVAssetResourceLoader,
+        shouldWaitForLoadingOfRequestedResource: AVAssetResourceLoadingRequest,
+    ): Boolean {
+        val data = playlistBytes.usePinned { pinned ->
+            NSData.create(bytes = pinned.addressOf(0), length = playlistBytes.size.toULong())
+        }
+        shouldWaitForLoadingOfRequestedResource.contentInformationRequest?.apply {
+            contentType = "application/vnd.apple.mpegurl"
+            contentLength = playlistBytes.size.toLong()
+            byteRangeAccessSupported = true
+        }
+        shouldWaitForLoadingOfRequestedResource.dataRequest?.respondWithData(data)
+        shouldWaitForLoadingOfRequestedResource.finishLoading()
+        return true
     }
 }

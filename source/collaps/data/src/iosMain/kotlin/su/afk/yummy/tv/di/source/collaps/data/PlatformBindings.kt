@@ -1,14 +1,14 @@
 package su.afk.yummy.tv.di.source.collaps.data
 
 import org.koin.core.module.Module
-import su.afk.yummy.tv.source.collaps.data.source.DesktopCollapsMessages
 import su.afk.yummy.tv.source.collaps.data.source.CollapsMessages
-import su.afk.yummy.tv.source.collaps.data.utils.DesktopCollapsCodecSupport
+import su.afk.yummy.tv.source.collaps.data.source.DesktopCollapsMessages
 import su.afk.yummy.tv.source.collaps.data.utils.CollapsCodecSupport
+import su.afk.yummy.tv.source.collaps.data.utils.IosCollapsCodecSupport
 
 internal actual fun Module.platformBindings() {
     factory { DesktopCollapsMessages() }
-    factory { DesktopCollapsCodecSupport() }
-    single<CollapsCodecSupport> { get<DesktopCollapsCodecSupport>() }
+    factory { IosCollapsCodecSupport() }
+    single<CollapsCodecSupport> { get<IosCollapsCodecSupport>() }
     factory<CollapsMessages> { get<DesktopCollapsMessages>() }
 }
