@@ -200,3 +200,19 @@ kotlin {
         }
     }
 }
+
+val repoRootDir = layout.projectDirectory.dir("..").asFile
+
+tasks.register<Exec>("assembleIosDebugIpa") {
+    group = "build"
+    description = "Builds unsigned Debug YummyTV IPA for iOS devices (iosArm64)."
+    workingDir = repoRootDir
+    commandLine("bash", "scripts/build-ios-ipa.sh", "debug")
+}
+
+tasks.register<Exec>("assembleIosReleaseIpa") {
+    group = "build"
+    description = "Builds unsigned Release YummyTV IPA for iOS devices (iosArm64)."
+    workingDir = repoRootDir
+    commandLine("bash", "scripts/build-ios-ipa.sh", "release")
+}

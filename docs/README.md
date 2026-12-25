@@ -82,6 +82,8 @@
 ## Сборка, выпуск и окружение
 
 - [release-and-ci.md](release-and-ci.md) — типы сборки, CI, выпуск на GitHub, самообновление.
+- [ios-build.md](ios-build.md) — сборка iOS-версии (`iosApp` + `iosShared`), выпуск unsigned `.ipa`, запуск на iPhone и симуляторе.
+- [ios-install.md](ios-install.md) — инструкция по установке `YummyTV-*.ipa` на iPhone/iPad (SideStore, Sideloadly, AltStore, TrollStore).
 - [beta-updates.md](beta-updates.md) — бета-канал: нумерация версий, публикация, выбор релиза.
 - [varioqub-config.md](varioqub-config.md) — все ключи удалённого конфига Varioqub и когда они
   применяются.
