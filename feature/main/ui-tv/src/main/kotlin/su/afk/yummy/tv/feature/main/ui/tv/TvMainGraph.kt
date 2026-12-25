@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.designsystem.components.rememberGlobalToastState
@@ -21,6 +20,7 @@ import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalDecorationsEnable
 import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalThemeOverride
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
 import su.afk.yummy.tv.core.navigation.manager.BackStackHost
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -95,6 +95,9 @@ class TvMainGraph(
                         toastMessage = toast.message,
                         showSeasonalOverlay = currentDestination !is PlayerDestination,
                     ) {
+                        val popTransitionSpec = remember(state.navTransitionStyle) {
+                            tvNavPopTransitionSpec(state.navTransitionStyle)
+                        }
                         AppNavHost(
                             navManager = navManager,
                             backStackHost = backStackHost,
@@ -103,12 +106,9 @@ class TvMainGraph(
                             transitionSpec = remember(state.navTransitionStyle) {
                                 tvNavTransitionSpec(state.navTransitionStyle)
                             },
-                            popTransitionSpec = remember(state.navTransitionStyle) {
-                                tvNavPopTransitionSpec(state.navTransitionStyle)
-                            },
-                            predictivePopTransitionSpec = {
-                                val popSpec = tvNavPopTransitionSpec(state.navTransitionStyle)
-                                popSpec()
+                            popTransitionSpec = popTransitionSpec,
+                            predictivePopTransitionSpec = remember(popTransitionSpec) {
+                                { popTransitionSpec() }
                             },
                         )
                     }
