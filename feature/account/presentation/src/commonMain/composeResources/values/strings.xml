@@ -56,14 +56,14 @@
     <string name="account_mobile_about_expand">Show more</string>
     <string name="account_mobile_about_collapse">Show less</string>
     <plurals name="account_mobile_streak_days">
-        <item quantity="one">%d day in a row</item>
-        <item quantity="other">%d days in a row</item>
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
     </plurals>
     <string name="account_mobile_heatmap_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="account_mobile_heatmap_duration_minutes">%1$d min</string>
     <plurals name="account_mobile_heatmap_episodes">
-        <item quantity="one">%d episode</item>
-        <item quantity="other">%d episodes</item>
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
     </plurals>
     <string name="account_profile_list_watching">Watching</string>
     <string name="account_profile_list_planned">Planned</string>
@@ -268,8 +268,8 @@
     <string name="account_local_auth_refresh_pin">Get a new code</string>
     <string name="account_local_auth_refresh_pin_hint">Get a new code and enter it on your phone again.</string>
     <plurals name="account_local_auth_attempts_left">
-        <item quantity="one">%d attempt left</item>
-        <item quantity="other">%d attempts left</item>
+        <item quantity="one">%1$d attempt left</item>
+        <item quantity="other">%1$d attempts left</item>
     </plurals>
     <string name="account_tv_error_local_auth_invalid_pin">Wrong code.</string>
             <string name="account_tv_error_local_auth_sign_in_failed">The code is correct, but signing in failed.</string>

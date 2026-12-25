@@ -55,18 +55,18 @@
     <string name="account_mobile_about_expand">Показать полностью</string>
     <string name="account_mobile_about_collapse">Свернуть</string>
     <plurals name="account_mobile_streak_days">
-        <item quantity="one">%d день подряд</item>
-        <item quantity="few">%d дня подряд</item>
-        <item quantity="many">%d дней подряд</item>
-        <item quantity="other">%d дня подряд</item>
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
     </plurals>
     <string name="account_mobile_heatmap_duration_hours_minutes">%1$d ч %2$d мин</string>
     <string name="account_mobile_heatmap_duration_minutes">%1$d мин</string>
     <plurals name="account_mobile_heatmap_episodes">
-        <item quantity="one">%d серия</item>
-        <item quantity="few">%d серии</item>
-        <item quantity="many">%d серий</item>
-        <item quantity="other">%d серии</item>
+        <item quantity="one">%1$d серия</item>
+        <item quantity="few">%1$d серии</item>
+        <item quantity="many">%1$d серий</item>
+        <item quantity="other">%1$d серии</item>
     </plurals>
     <string name="account_profile_list_watching">Смотрю</string>
     <string name="account_profile_list_planned">В планах</string>
@@ -271,10 +271,10 @@
     <string name="account_local_auth_refresh_pin">Обновить код</string>
     <string name="account_local_auth_refresh_pin_hint">Получите новый код и введите его на телефоне заново.</string>
     <plurals name="account_local_auth_attempts_left">
-        <item quantity="one">Осталась %d попытка</item>
-        <item quantity="few">Осталось %d попытки</item>
-        <item quantity="many">Осталось %d попыток</item>
-        <item quantity="other">Осталось %d попыток</item>
+        <item quantity="one">Осталась %1$d попытка</item>
+        <item quantity="few">Осталось %1$d попытки</item>
+        <item quantity="many">Осталось %1$d попыток</item>
+        <item quantity="other">Осталось %1$d попыток</item>
     </plurals>
     <string name="account_tv_error_local_auth_invalid_pin">Неверный код.</string>
             <string name="account_tv_error_local_auth_sign_in_failed">Код верный, но войти не удалось.</string>

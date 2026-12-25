@@ -34,7 +34,7 @@
     <string name="comments_sort_new">New</string>
     <string name="comments_sort_old">Old</string>
     <string name="comments_sort_best">Best</string>
-    <string name="comments_total">%s total</string>
+    <string name="comments_total">%1$s total</string>
     <string name="comments_sort_new_first">Newest first</string>
     <string name="comments_sort_old_first">Oldest first</string>
     <string name="comments_sort_best_first">Best first</string>

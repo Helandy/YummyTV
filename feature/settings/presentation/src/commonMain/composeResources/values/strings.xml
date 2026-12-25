@@ -154,7 +154,7 @@
     <string name="settings_auto_play_next_episode_label">Autoplay next episode</string>
     <string name="settings_next_episode_switch_delay_label">Next episode switch delay</string>
     <string name="settings_next_episode_switch_delay_instant">Instant</string>
-    <string name="settings_next_episode_switch_delay_seconds">%d sec</string>
+    <string name="settings_next_episode_switch_delay_seconds">%1$d sec</string>
     <string name="settings_controls_auto_hide_label">Hide player controls after</string>
     <string name="settings_picture_in_picture_label">Floating video (PiP)</string>
     <string name="settings_picture_in_picture_enabled">When you leave the app, the video keeps playing in a small window on top of other apps</string>
@@ -260,7 +260,7 @@
     <string name="settings_watched_short_label">Episodes up to 10 min</string>
     <string name="settings_watched_medium_label">Episodes up to 1 hour</string>
     <string name="settings_watched_long_label">Episodes over 1 hour</string>
-    <string name="settings_watched_minutes_value">Count as watched %d min before the end</string>
+    <string name="settings_watched_minutes_value">Count as watched %1$d min before the end</string>
     <string name="settings_release_notes_label">What\'s new</string>
     <string name="settings_release_notes_hint">Changes in previous versions</string>
         <string name="settings_release_notes_error">Couldn\'t load the release history</string>

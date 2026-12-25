@@ -154,7 +154,7 @@
     <string name="settings_auto_play_next_episode_label">Автовоспроизведение следующей серии</string>
     <string name="settings_next_episode_switch_delay_label">Задержка перед переключением серии</string>
     <string name="settings_next_episode_switch_delay_instant">Мгновенно</string>
-    <string name="settings_next_episode_switch_delay_seconds">%d сек</string>
+    <string name="settings_next_episode_switch_delay_seconds">%1$d сек</string>
     <string name="settings_controls_auto_hide_label">Скрывать управление плеером через</string>
     <string name="settings_picture_in_picture_label">Плавающее видео (PiP)</string>
     <string name="settings_picture_in_picture_enabled">Когда вы сворачиваете приложение, видео не останавливается, а продолжает идти в небольшом окошке поверх других приложений</string>
@@ -257,7 +257,7 @@
     <string name="settings_watched_short_label">Серии до 10 мин</string>
     <string name="settings_watched_medium_label">Серии до часа</string>
     <string name="settings_watched_long_label">Серии дольше часа</string>
-    <string name="settings_watched_minutes_value">Засчитывать за %d мин до конца</string>
+    <string name="settings_watched_minutes_value">Засчитывать за %1$d мин до конца</string>
     <string name="settings_release_notes_label">Что нового</string>
     <string name="settings_release_notes_hint">Изменения в прошлых версиях</string>
         <string name="settings_release_notes_error">Не удалось загрузить историю релизов</string>

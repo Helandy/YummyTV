@@ -34,7 +34,7 @@
     <string name="comments_sort_new">Новые</string>
     <string name="comments_sort_old">Старые</string>
     <string name="comments_sort_best">Лучшие</string>
-    <string name="comments_total">%s всего</string>
+    <string name="comments_total">%1$s всего</string>
     <string name="comments_sort_new_first">Сначала новые</string>
     <string name="comments_sort_old_first">Сначала старые</string>
     <string name="comments_sort_best_first">Сначала популярные</string>
