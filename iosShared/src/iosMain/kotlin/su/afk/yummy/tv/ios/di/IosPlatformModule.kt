@@ -58,8 +58,6 @@ import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
@@ -130,17 +128,6 @@ internal fun iosPlatformModule(): Module = module {
     single<ImageCacheCleaner> {
         object : ImageCacheCleaner {
             override suspend fun clear() = Unit
-        }
-    }
-
-    single<AppInterfaceModePreferences> {
-        object : AppInterfaceModePreferences {
-            private var mode: AppInterfaceMode = AppInterfaceMode.MOBILE
-            override val selectedMode: AppInterfaceMode get() = mode
-            override fun select(mode: AppInterfaceMode) {
-                this.mode = mode
-            }
-            override fun consumePlayerSetupPending(): Boolean = false
         }
     }
 

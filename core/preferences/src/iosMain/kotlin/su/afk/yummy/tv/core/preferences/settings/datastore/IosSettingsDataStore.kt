@@ -15,6 +15,7 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSLocale
+import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.currentLocale
 import platform.Foundation.languageCode
@@ -24,6 +25,8 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.auth.IosKeychainSecretStore
 import su.afk.yummy.tv.core.preferences.auth.IosYaniAuthPreferences
+import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.IosAppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
@@ -79,9 +82,11 @@ fun defaultIosSettingsPath(): Path {
 fun iosPreferencesModule(
     filePath: Path = defaultIosSettingsPath(),
     secretStore: IosKeychainSecretStore = IosKeychainSecretStore(),
+    userDefaults: NSUserDefaults = NSUserDefaults.standardUserDefaults,
 ): Module = module {
     single<DataStore<Preferences>> { createIosPreferencesDataStore(filePath) }
     single<IosKeychainSecretStore> { secretStore }
+    single<AppInterfaceModePreferences> { IosAppInterfaceModePreferences(userDefaults) }
     single { createIosSettingsDataStore(get()) }
     single<YaniAuthPreferences> { IosYaniAuthPreferences(get()) }
     single {
