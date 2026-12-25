@@ -150,6 +150,11 @@ class HttpClientGuardTest : BaseUnitTest() {
                 reason = "Alloha: отпечаток браузера Desktop с версией Chrome и платформой ОС",
             ),
             Allowed(
+                pathSuffix = "source/alloha/data/src/iosMain/kotlin/su/afk/yummy/tv/source/alloha/data/extractor/IosAllohaPlatformEnvironment.kt",
+                rule = "браузерный UA (Mozilla/5.0)",
+                reason = "Alloha: отпечаток браузера iOS с версией Chrome",
+            ),
+            Allowed(
                 pathSuffix = "core/common/src/commonMain/kotlin/su/afk/yummy/tv/core/utils/network/HttpHeaderUtils.kt",
                 rule = "литерал заголовка \"User-Agent\"",
                 reason = "Единственное определение имени заголовка (HttpHeaderNames.USER_AGENT)",

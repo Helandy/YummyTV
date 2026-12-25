@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.ios.di
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.darwin.Darwin
-import io.ktor.client.plugins.DefaultRequest
-import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.plugins.api.createClientPlugin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -16,8 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString as composeGetString
@@ -44,19 +37,12 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.core.network.yani.YANI_API_HOST
-import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
-import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
-import su.afk.yummy.tv.core.network.yani.applyYaniHeaders
-import su.afk.yummy.tv.core.network.yani.configureYaniApi
 import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketConnectionState
 import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketFrame
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
-import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
-import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
@@ -141,42 +127,6 @@ internal fun iosPlatformModule(): Module = module {
         }
     }
 
-    single<HttpClient>(named("YaniIosHttpClient")) {
-        val settingsStore = get<YaniAccountSettingsStore>()
-        val authPrefs = get<YaniAuthPreferences>()
-        val headerPlugin = createClientPlugin("YaniIosHeaders") {
-            onRequest { request, _ ->
-                if (request.url.host == YANI_API_HOST) {
-                    val token = runCatching { settingsStore.yaniApplicationToken.first() }.getOrDefault("")
-                    val lang = runCatching { settingsStore.yaniContentLanguage.first().apiCode }.getOrDefault("ru")
-                    val refresh = runCatching { authPrefs.refreshToken.first() }.getOrDefault("")
-                    request.applyYaniHeaders(
-                        applicationToken = token,
-                        language = lang,
-                        refreshToken = refresh,
-                    )
-                }
-            }
-        }
-        HttpClient(Darwin) {
-            configureYaniApi()
-            install(HttpTimeout) {
-                connectTimeoutMillis = 10_000
-                requestTimeoutMillis = 30_000
-            }
-            install(DefaultRequest) {
-                url(YANI_BASE_URL)
-            }
-            install(headerPlugin)
-        }
-    } onClose { it?.close() }
-
-    single<YaniClientProvider> {
-        object : YaniClientProvider {
-            override suspend fun get(): HttpClient = get(named("YaniIosHttpClient"))
-        }
-    }
-
     single {
         YaniMirrorFallback(
             staticMirrorSources = getAll<StaticMirrorYaniMirrorSource>().toSet(),
@@ -200,15 +150,6 @@ internal fun iosPlatformModule(): Module = module {
             override fun candidateUrls(thumbnail: EpisodeThumbnail): Flow<String> = emptyFlow()
         }
     }
-
-    single<HttpClient>(named("PlayerResolveClient")) {
-        HttpClient(Darwin) {
-            install(HttpTimeout) {
-                connectTimeoutMillis = 10_000
-                requestTimeoutMillis = 30_000
-            }
-        }
-    } onClose { it?.close() }
 
     single<AvailabilityRepository> {
         object : AvailabilityRepository {

@@ -2,18 +2,29 @@ package su.afk.yummy.tv.core.network.di
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
+import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.first
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import su.afk.yummy.tv.core.network.connectivity.IosConnectivity
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
+import su.afk.yummy.tv.core.network.yani.YANI_API_HOST
+import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
+import su.afk.yummy.tv.core.network.yani.YaniClientProvider
+import su.afk.yummy.tv.core.network.yani.applyYaniHeaders
+import su.afk.yummy.tv.core.network.yani.configureYaniApi
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 
 /**
- * Базовый Ktor Darwin HTTP-клиент и мониторинг сети для iOS.
+ * Базовые Ktor Darwin HTTP-клиенты и мониторинг сети для iOS.
  */
 fun iosNetworkClientsModule(): Module = module {
     single<NetworkConnectivityMonitor> { IosConnectivity() }
@@ -25,6 +36,51 @@ fun iosNetworkClientsModule(): Module = module {
             }
             install(ContentNegotiation) {
                 json(YaniApiJson)
+            }
+        }
+    } onClose { it?.close() }
+
+    single<HttpClient>(named("YaniIosHttpClient")) {
+        val settingsStore = get<YaniAccountSettingsStore>()
+        val authPrefs = get<YaniAuthPreferences>()
+        val headerPlugin = createClientPlugin("YaniIosHeaders") {
+            onRequest { request, _ ->
+                if (request.url.host == YANI_API_HOST) {
+                    val token = runCatching { settingsStore.yaniApplicationToken.first() }.getOrDefault("")
+                    val lang = runCatching { settingsStore.yaniContentLanguage.first().apiCode }.getOrDefault("ru")
+                    val refresh = runCatching { authPrefs.refreshToken.first() }.getOrDefault("")
+                    request.applyYaniHeaders(
+                        applicationToken = token,
+                        language = lang,
+                        refreshToken = refresh,
+                    )
+                }
+            }
+        }
+        HttpClient(Darwin) {
+            configureYaniApi()
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 30_000
+            }
+            install(DefaultRequest) {
+                url(YANI_BASE_URL)
+            }
+            install(headerPlugin)
+        }
+    } onClose { it?.close() }
+
+    single<YaniClientProvider> {
+        object : YaniClientProvider {
+            override suspend fun get(): HttpClient = get(named("YaniIosHttpClient"))
+        }
+    }
+
+    single<HttpClient>(named("PlayerResolveClient")) {
+        HttpClient(Darwin) {
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 30_000
             }
         }
     } onClose { it?.close() }
