@@ -175,7 +175,7 @@ kotlin {
                 implementation(project(":feature:video-download:ui-mobile"))
                 implementation(project(":feature:watch-later:ui-mobile"))
 
-                // Stream extractors (KMP)
+                // Stream extractors & alternative sources (KMP)
                 implementation(project(":source:availability:domain"))
                 findProject(":source:availability:data")?.let { implementation(it) }
                 findProject(":external:s3mirror")?.let { implementation(it) }
@@ -188,6 +188,42 @@ kotlin {
                 implementation(project(":source:rutube:data"))
                 implementation(project(":source:aksor:data"))
                 implementation(project(":source:zedfilm:data"))
+                findProject(":source:ashdi:domain")?.let { implementation(it) }
+                findProject(":source:ashdi:data")?.let { implementation(it) }
+                findProject(":source:fenix:domain")?.let { implementation(it) }
+                findProject(":source:fenix:data")?.let { implementation(it) }
+                findProject(":source:moon:domain")?.let { implementation(it) }
+                findProject(":source:moon:data")?.let { implementation(it) }
+                findProject(":source:ailiberty:domain")?.let { implementation(it) }
+                findProject(":source:ailiberty:data")?.let { implementation(it) }
+                findProject(":source:amedia:domain")?.let { implementation(it) }
+                findProject(":source:amedia:data")?.let { implementation(it) }
+                findProject(":source:aniboom:domain")?.let { implementation(it) }
+                findProject(":source:aniboom:data")?.let { implementation(it) }
+                findProject(":source:anidub:domain")?.let { implementation(it) }
+                findProject(":source:anidub:data")?.let { implementation(it) }
+                findProject(":source:anilibria:domain")?.let { implementation(it) }
+                findProject(":source:anilibria:data")?.let { implementation(it) }
+                findProject(":source:anime4k:domain")?.let { implementation(it) }
+                findProject(":source:anime4k:data")?.let { implementation(it) }
+                findProject(":source:animebesst:domain")?.let { implementation(it) }
+                findProject(":source:animebesst:data")?.let { implementation(it) }
+                findProject(":source:animeon:domain")?.let { implementation(it) }
+                findProject(":source:animeon:data")?.let { implementation(it) }
+                findProject(":source:animevost:domain")?.let { implementation(it) }
+                findProject(":source:animevost:data")?.let { implementation(it) }
+                findProject(":source:anistar:domain")?.let { implementation(it) }
+                findProject(":source:anistar:data")?.let { implementation(it) }
+                findProject(":source:collaps:domain")?.let { implementation(it) }
+                findProject(":source:collaps:data")?.let { implementation(it) }
+                findProject(":source:dreamerscast:domain")?.let { implementation(it) }
+                findProject(":source:dreamerscast:data")?.let { implementation(it) }
+                findProject(":source:mikai:data")?.let { implementation(it) }
+                findProject(":source:movy:data")?.let { implementation(it) }
+                findProject(":source:sameband:domain")?.let { implementation(it) }
+                findProject(":source:sameband:data")?.let { implementation(it) }
+                findProject(":source:studiomir:domain")?.let { implementation(it) }
+                findProject(":source:studiomir:data")?.let { implementation(it) }
 
                 implementation(libs.koinCore)
                 implementation(libs.desktopFoundation)

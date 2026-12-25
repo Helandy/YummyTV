@@ -1,5 +1,5 @@
 plugins {
-    id("yummytv.kmp.jvm")
+    id("yummytv.kmp.library")
     alias(libs.plugins.kotlinSerialization)
 }
 
@@ -10,11 +10,12 @@ kotlin {
         androidResources.enable = true
     }
     sourceSets {
-        named("jvmMain") {
+        commonMain {
             dependencies {
                 implementation(libs.koinCore)
                 implementation(project(":source:anilibria:domain"))
                 implementation(project(":source:availability:domain"))
+                implementation(project(":core:common"))
                 implementation(project(":core:model"))
                 implementation(project(":core:network:transport"))
                 implementation(project(":feature:details:domain"))

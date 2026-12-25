@@ -1,6 +1,8 @@
 package su.afk.yummy.tv.source.movy.data
 
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -13,7 +15,7 @@ import su.afk.yummy.tv.source.availability.domain.model.SourceEpisode
 import su.afk.yummy.tv.source.availability.domain.model.SourceVariant
 
 class MovyTest {
-    private val response = JSONObject(
+    private val response = Json.parseToJsonElement(
         """
         {"mediaSources":{"sources":[
           {"quality":"1080p - SUB","server":"A","url":"https://test/a.m3u8"},
@@ -22,7 +24,7 @@ class MovyTest {
           {"quality":"1080p - DUB","server":"A","url":"https://test/d.m3u8"}
         ],"subtitles":[{"type":"vtt","lang":"English","url":"https://test/sub.vtt"}]}}
         """.trimIndent(),
-    )
+    ).jsonObject
 
     @Test
     fun serversAndLanguages() {
@@ -39,9 +41,10 @@ class MovyTest {
 
     @Test
     fun missingTracks() {
-        response.getJSONObject("mediaSources").remove("subtitles")
-        assertEquals(PlayerStreamResolveResult.Unavailable(), response.toMovyStream(false))
-        assertEquals(PlayerStreamResolveResult.Unavailable(), JSONObject().toMovyStream(true))
+        val mediaWithoutSubs = JsonObject(response["mediaSources"]!!.jsonObject.filterKeys { it != "subtitles" })
+        val withoutSubs = JsonObject(response + ("mediaSources" to mediaWithoutSubs))
+        assertEquals(PlayerStreamResolveResult.Unavailable(), withoutSubs.toMovyStream(false))
+        assertEquals(PlayerStreamResolveResult.Unavailable(), JsonObject(emptyMap()).toMovyStream(true))
     }
 
     @Test

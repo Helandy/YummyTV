@@ -1,5 +1,5 @@
 plugins {
-    id("yummytv.kmp.jvm")
+    id("yummytv.kmp.library")
     alias(libs.plugins.kotlinSerialization)
 }
 
@@ -10,7 +10,7 @@ kotlin {
         androidResources.enable = true
     }
     sourceSets {
-        named("jvmMain") {
+        commonMain {
             dependencies {
                 implementation(libs.koinCore)
                 implementation(project(":source:anime4k:domain"))
@@ -20,6 +20,7 @@ kotlin {
                 implementation(project(":feature:details:domain"))
                 implementation(project(":feature:player:domain"))
                 implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.ktor.client.core)
             }
         }
         named("jvmTest") {

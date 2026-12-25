@@ -17,6 +17,8 @@ import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferenc
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
+import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
 import su.afk.yummy.tv.feature.account.account.AccountViewModel
 import su.afk.yummy.tv.feature.catalog.CatalogViewModel
@@ -70,6 +72,8 @@ class IosModulesTest {
             assertEquals(1, koin.getAll<StaticMirrorTmdbMetadataSource>().size)
             assertEquals(1, koin.getAll<EpisodeFlagsSource>().size)
             assertEquals(1, koin.getAll<PosterMirrorFallbackInitializer>().size)
+            assertEquals(16, koin.getAll<ExtraVideoRepository>().size)
+            assertEquals(16, koin.getAll<ExtraStreamRepository>().size)
         } finally {
             app.close()
             defaults.removePersistentDomainForName(suiteName)
