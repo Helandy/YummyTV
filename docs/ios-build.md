@@ -40,7 +40,7 @@
 > Задача `:iosShared:embedAndSignAppleFrameworkForXcode` вызывается самим Xcode внутри Build Phase (ей нужны переменные окружения Xcode `CONFIGURATION`, `SDK_NAME`, `ARCHS`), поэтому из терминала для сборки `.ipa` используются `assembleIosDebugIpa` / `assembleIosReleaseIpa`.
 
 Что делает сборка:
-1. Читает версию из `CFBundleShortVersionString` в `iosApp/iosApp/Info.plist`.
+1. Читает `yummytv.versionName` и `yummytv.versionCode` из `gradle.properties` и прописывает их в `Info.plist` внутри собранного `.app`.
 2. Собирает `Debug` или `Release` `YummyTV.app` под `generic/platform=iOS` (`iosArm64`) без подписи (`CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""`).
 3. Упаковывает `Payload/YummyTV.app` в архив `build/outputs/ipa/YummyTV-<version>-<debug|release>-unsigned.ipa`.
 4. Печатает размер файла и `SHA-256`.
@@ -49,9 +49,7 @@
 
 ### Поднятие версии перед релизом
 
-Перед сборкой новой версии обнови в [iosApp/iosApp/Info.plist](../iosApp/iosApp/Info.plist):
-- `CFBundleShortVersionString` — видимая версия (например, `2.0.1`);
-- `CFBundleVersion` — числовой код сборки (например, `201`).
+Достаточно обновить `yummytv.versionName` и `yummytv.versionCode` в [gradle.properties](../gradle.properties) — скрипт сборки автоматически подставит их в `CFBundleShortVersionString` / `CFBundleVersion` итогового `.ipa`.
 
 ## Запуск на реальном iPhone через Xcode
 
