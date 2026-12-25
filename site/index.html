@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111011">
-  <meta name="description" content="YummyTV — неофициальный клиент YummyAnime для Android TV и Android. Скачать актуальный APK из официального GitHub Releases.">
+  <meta name="description" content="YummyTV — неофициальный клиент YummyAnime для Android, Android TV и iOS. Актуальные сборки из официального GitHub Releases.">
   <meta property="og:title" content="YummyTV — своё аниме, свой экран">
-  <meta property="og:description" content="Неофициальный клиент YummyAnime для Android TV и Android.">
+  <meta property="og:description" content="Неофициальный клиент YummyAnime для Android, Android TV и iOS.">
   <meta property="og:image" content="https://helandy.github.io/YummyTV/cover.png">
   <title>YummyTV — своё аниме, свой экран</title>
   <link rel="icon" href="assets/brand/app-icon.png">
@@ -15,7 +15,7 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <a class="skip-link" href="#main" data-i18n="skip">Перейти к содержимому</a>
   <header class="header">
     <div class="header-inner wrap">
       <a class="brand" href="#top" aria-label="YummyTV — наверх">
@@ -23,80 +23,203 @@
         <span>Yummy<span class="brand-accent">TV</span></span>
       </a>
       <nav class="nav" aria-label="Основная навигация">
-        <a href="#features">Возможности</a><a href="#screenshots">Интерфейс</a><a href="#install">Установка</a><a href="#support">Помощь</a>
+        <a href="#screenshots" data-i18n="nav.interface">Интерфейс</a><a href="#features" data-i18n="nav.features">Возможности</a><a href="#install" data-i18n="nav.install">Установка</a><a href="#support" data-i18n="nav.support">Помощь</a>
       </nav>
-      <a class="header-download" data-download href="https://github.com/Helandy/YummyTV/releases/latest">Скачать <span aria-hidden="true">↗</span></a>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Выбор языка">
+          <button class="lang-btn is-active" type="button" data-lang-btn="ru" aria-pressed="true">RU</button>
+          <button class="lang-btn" type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="header-download" href="#install"><span class="header-download-label" data-i18n="header.download">Скачать</span> <span class="header-download-arrow" aria-hidden="true">↘</span></a>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <section class="hero wrap" id="top">
       <div class="hero-copy">
-        <p class="overline"><span class="live-dot"></span> НЕОФИЦИАЛЬНЫЙ КЛИЕНТ YUMMYANIME</p>
-        <h1>Своё аниме.<br><span>Свой экран.</span></h1>
-        <p class="hero-description">Большие истории заслуживают большого экрана. Смотри любимые тайтлы на телевизоре или телефоне — с интерфейсом, созданным для тебя.</p>
+        <p class="overline"><span class="live-dot"></span> <span data-i18n="hero.overline">НЕОФИЦИАЛЬНЫЙ КЛИЕНТ YUMMYANIME</span></p>
+        <h1><span data-i18n="hero.title1">Своё аниме.</span><br><span class="hero-accent" data-i18n="hero.title2">Свой экран.</span></h1>
+        <p class="hero-description" data-i18n="hero.desc">Большие истории заслуживают большого экрана. Смотри любимые тайтлы на Android, Android TV или iPhone — с интерфейсом, созданным для тебя.</p>
         <div class="hero-actions">
-          <a class="button button-primary" data-download href="https://github.com/Helandy/YummyTV/releases/latest">
+          <a class="button button-primary" href="#install">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
-            <span>Скачать для Android</span>
+            <span data-i18n="hero.cta">Скачать приложение</span>
           </a>
-          <a class="button button-ghost" href="#screenshots">Посмотреть приложение <span aria-hidden="true">↗</span></a>
+          <a class="button button-ghost" href="#screenshots"><span data-i18n="hero.explore">Посмотреть приложение</span> <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="download-meta"><span class="status-indicator"></span><span data-release-status aria-live="polite">Проверяем последнюю версию…</span><span class="meta-divider"></span><span>Android TV · Android</span></div>
+        <div class="download-meta"><span class="status-indicator"></span><span data-release-status aria-live="polite">Проверяем последнюю версию…</span><span class="meta-divider"></span><span>Android · Android TV · iOS</span></div>
         <noscript><p class="small-note">Без JavaScript кнопка откроет страницу последнего официального релиза.</p></noscript>
       </div>
       <div class="hero-art" aria-label="Интерфейс приложения на телевизоре">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="tv-shell"><div class="tv-top"><span></span><span></span><span></span><span class="tv-caption">YUMMYTV / ГЛАВНАЯ</span></div><img src="screenshots/tv/home.webp" width="1920" height="1080" alt="Главный экран YummyTV на телевизоре"></div>
-        <div class="float-label float-one"><span class="float-icon">▶</span><span><strong>Продолжить просмотр</strong><small>Всё на своём месте</small></span></div>
-        <div class="float-label float-two"><span class="pulse-mark">✦</span><span>Истории ждут</span></div>
-        <div class="hero-caption">ПРИЛОЖЕНИЕ ДЛЯ БОЛЬШИХ И МАЛЕНЬКИХ ЭКРАНОВ</div>
+        <div class="tv-shell">
+          <div class="tv-top"><span></span><span></span><span></span><span class="tv-caption" data-i18n="hero.tvCaption">YUMMYTV / ГЛАВНАЯ</span></div>
+          <button class="hero-tv-trigger" type="button" data-open-lightbox="tv" data-open-index="0" aria-label="Открыть скриншот главного экрана YummyTV на весь экран">
+            <img src="screenshots/tv/home.webp" width="1920" height="1080" alt="Главный экран YummyTV на телевизоре">
+            <span class="zoom-pill" aria-hidden="true">⤢</span>
+          </button>
+        </div>
+        <div class="float-label float-one"><span class="float-icon">▶</span><span><strong data-i18n="hero.float1Title">Продолжить просмотр</strong><small data-i18n="hero.float1Sub">Всё на своём месте</small></span></div>
+        <div class="float-label float-two"><span class="pulse-mark">✦</span><span data-i18n="hero.float2">Истории ждут</span></div>
+        <div class="hero-caption" data-i18n="hero.caption">ПРИЛОЖЕНИЕ ДЛЯ БОЛЬШИХ И МАЛЕНЬКИХ ЭКРАНОВ</div>
       </div>
     </section>
 
-    <div class="ticker" aria-hidden="true"><div class="wrap ticker-inner"><span>СМОТРИ ПО-СВОЕМУ</span><span>✦</span><span>ANDROID TV</span><span>✦</span><span>НА БОЛЬШОМ ЭКРАНЕ</span><span>✦</span><span>ANDROID</span><span>✦</span><span>СМОТРИ ПО-СВОЕМУ</span></div></div>
-
-    <section class="section features wrap" id="features">
-      <div class="section-heading"><div><p class="overline muted">ВОЗМОЖНОСТИ</p><h2>Всё, что нужно<br><em>для хорошей истории.</em></h2></div><p>Меньше лишних действий — больше времени на то, что действительно интересно.</p></div>
-      <div class="features-grid">
-        <article class="feature-card"><div class="feature-icon">⌘</div><h3>Создано для TV и мобилок</h3><p>Удобная навигация с пульта/тача, крупные элементы и интерфейс для большого и маленького экрана.</p></article>
-        <article class="feature-card"><div class="feature-icon">⌕</div><h3>Каталог под рукой</h3><p>Поиск, подборки и фильтры помогают быстрее найти историю на вечер.</p></article>
-        <article class="feature-card"><div class="feature-icon">▷</div><h3>Продолжай смотреть</h3><p>Возвращайся к просмотру и выбирай нужную серию без долгих поисков.</p></article>
-        <article class="feature-card"><div class="feature-icon">◈</div><h3>Твой плеер</h3><p>Настраивай качество, озвучку и другие параметры под себя.</p></article>
-      </div>
-    </section>
+    <div class="ticker" aria-hidden="true"><div class="wrap ticker-inner"><span>ANDROID</span><span>✦</span><span>ANDROID TV</span><span>✦</span><span>IOS</span><span>✦</span><span>ANIME4K</span><span>✦</span><span data-i18n="ticker.offline">ОФЛАЙН</span><span>✦</span><span data-i18n="ticker.watch">СМОТРИ ПО-СВОЕМУ</span></div></div>
 
     <section class="section showcase" id="screenshots"><div class="wrap">
-      <div class="section-heading"><div><p class="overline muted">ИНТЕРФЕЙС</p><h2>Один мир.<br><em>Разные экраны.</em></h2></div><p>От большого экрана в гостиной до телефона, который всегда рядом.</p></div>
-      <div class="showcase-grid">
-        <article class="showcase-card showcase-tv"><div class="showcase-top"><span class="chip">ANDROID TV</span><span class="small-arrow">↗</span></div><h3>Устройся удобнее.</h3><p>Интерфейс для телевизора и управления пультом.</p><div class="showcase-screen"><img src="screenshots/tv/details.webp" width="1920" height="1080" loading="lazy" alt="Страница тайтла YummyTV на телевизоре"></div></article>
-        <article class="showcase-card showcase-mobile"><div class="showcase-top"><span class="chip">ANDROID</span><span class="small-arrow">↗</span></div><h3>Истории всегда рядом.</h3><p>Знакомый каталог в мобильном интерфейсе.</p><div class="phone-frame"><img src="screenshots/mobile/home.webp" width="1080" height="2364" loading="lazy" alt="Главная страница YummyTV на телефоне"></div></article>
+      <div class="section-heading showcase-heading">
+        <div>
+          <p class="overline muted" data-i18n="showcase.overline">ИНТЕРФЕЙС</p>
+          <h2><span data-i18n="showcase.title1">Один мир.</span><br><em data-i18n="showcase.title2">Разные экраны.</em></h2>
+        </div>
+        <div class="platform-tabs" role="tablist" aria-label="Выбор платформы">
+          <button class="platform-tab is-active" type="button" role="tab" id="tab-mobile" aria-selected="true" aria-controls="panel-mobile" data-platform-tab="mobile">Android</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-tv" aria-selected="false" aria-controls="panel-tv" data-platform-tab="tv">Android TV</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-ios" aria-selected="false" aria-controls="panel-ios" data-platform-tab="ios">iOS</button>
+        </div>
+      </div>
+
+      <div class="showcase-slider" data-showcase-stage data-platform="mobile">
+        <div class="slider-row">
+          <button class="slider-arrow" type="button" data-stage-prev aria-label="Предыдущий экран">‹</button>
+
+          <div class="stage-viewport" data-stage-viewport>
+            <div class="tv-slide" data-tv-stage hidden>
+              <button class="stage-img-trigger" type="button" data-stage-zoom aria-label="Открыть скриншот на весь экран">
+                <img data-tv-img src="screenshots/tv/home.webp" width="1920" height="1080" alt="Главная — Android TV">
+              </button>
+            </div>
+
+            <div class="mobile-stage-deck" data-mobile-stage>
+              <button class="phone-peek phone-peek-prev" type="button" data-stage-prev aria-label="Предыдущий экран">
+                <img data-peek-prev-img src="screenshots/mobile/profile.webp" width="1080" height="2364" loading="lazy" decoding="async" alt="">
+              </button>
+              <div class="phone-slide" data-phone-frame>
+                <button class="stage-img-trigger" type="button" data-stage-zoom aria-label="Открыть скриншот на весь экран">
+                  <img data-mobile-img src="screenshots/mobile/home.webp" width="1080" height="2364" alt="Главная — Android">
+                </button>
+              </div>
+              <button class="phone-peek phone-peek-next" type="button" data-stage-next aria-label="Следующий экран">
+                <img data-peek-next-img src="screenshots/mobile/details.webp" width="1080" height="2364" loading="lazy" decoding="async" alt="">
+              </button>
+            </div>
+          </div>
+
+          <button class="slider-arrow" type="button" data-stage-next aria-label="Следующий экран">›</button>
+        </div>
+
+        <p class="slider-caption">
+          <strong data-stage-title>Главная</strong>
+          <span class="caption-sep" aria-hidden="true">·</span>
+          <span data-stage-desc>Аниме сезона, «Продолжить просмотр» и новые серии из твоих списков.</span>
+        </p>
+
+        <div class="slider-footer">
+          <button class="slider-arrow-sm" type="button" data-stage-prev aria-label="Предыдущий экран">‹</button>
+
+          <div class="slider-dots" id="panel-tv" role="tabpanel" aria-labelledby="tab-tv" data-platform-panel="tv" hidden>
+            <button class="slider-dot is-active" type="button" aria-current="true" aria-label="Главная" title="Главная" data-src="screenshots/tv/home.webp" data-width="1920" data-height="1080" data-title="Главная" data-desc="Подборки, новинки сезона и быстрый возврат к просмотру прямо с главного экрана."></button>
+            <button class="slider-dot" type="button" aria-label="Страница тайтла" title="Страница тайтла" data-src="screenshots/tv/details.webp" data-width="1920" data-height="1080" data-title="Страница тайтла" data-desc="Описание, рейтинги, жанры, статус выхода и быстрый запуск серии."></button>
+            <button class="slider-dot" type="button" aria-label="Серии" title="Серии" data-src="screenshots/tv/episodes.webp" data-width="1920" data-height="1080" data-title="Серии" data-desc="Удобный выбор серии и озвучки с отображением прогресса просмотра."></button>
+            <button class="slider-dot" type="button" aria-label="Плеер" title="Плеер" data-src="screenshots/tv/player.webp" data-width="1920" data-height="1080" data-title="Плеер" data-desc="Встроенный плеер с управлением с пульта, выбором качества и озвучки."></button>
+            <button class="slider-dot" type="button" aria-label="Каталог" title="Каталог" data-src="screenshots/tv/catalog.webp" data-width="1920" data-height="1080" data-title="Каталог" data-desc="Поиск и фильтры по жанрам, годам и статусам, адаптированные под D-pad."></button>
+            <button class="slider-dot" type="button" aria-label="Библиотека" title="Библиотека" data-src="screenshots/tv/library.webp" data-width="1920" data-height="1080" data-title="Библиотека" data-desc="Списки «Смотрю», «В планах», «Просмотрено» и история в одном месте."></button>
+            <button class="slider-dot" type="button" aria-label="Коллекции" title="Коллекции" data-src="screenshots/tv/collections.webp" data-width="1920" data-height="1080" data-title="Коллекции" data-desc="Тематические подборки и списки от сообщества на большом экране."></button>
+            <button class="slider-dot" type="button" aria-label="Расписание" title="Расписание" data-src="screenshots/tv/schedule.webp" data-width="1920" data-height="1080" data-title="Расписание" data-desc="Календарь выхода новых серий онгоингов по дням недели."></button>
+            <button class="slider-dot" type="button" aria-label="Порядок просмотра" title="Порядок просмотра" data-src="screenshots/tv/viewing-order.webp" data-width="1920" data-height="1080" data-title="Порядок просмотра" data-desc="Все сезоны, фильмы и OVA франшизы в правильной хронологии."></button>
+          </div>
+
+          <div class="slider-dots" id="panel-mobile" role="tabpanel" aria-labelledby="tab-mobile" data-platform-panel="mobile">
+            <button class="slider-dot is-active" type="button" aria-current="true" aria-label="Главная" title="Главная" data-src="screenshots/mobile/home.webp" data-width="1080" data-height="2364" data-title="Главная" data-desc="Аниме сезона, «Продолжить просмотр» и новые серии из твоих списков."></button>
+            <button class="slider-dot" type="button" aria-label="Страница тайтла" title="Страница тайтла" data-src="screenshots/mobile/details.webp" data-width="1080" data-height="2364" data-title="Страница тайтла" data-desc="Постер, рейтинги, быстрые действия со списками и переход к просмотру."></button>
+            <button class="slider-dot" type="button" aria-label="Информация о тайтле" title="Информация о тайтле" data-src="screenshots/mobile/title-info.webp" data-width="1080" data-height="2364" data-title="Информация о тайтле" data-desc="Подробные сведения о релизе, студии, тегах и связанных частях."></button>
+            <button class="slider-dot" type="button" aria-label="Озвучки" title="Озвучки" data-src="screenshots/mobile/voices.webp" data-width="1080" data-height="2364" data-title="Озвучки" data-desc="Выбор студии озвучки, субтитров и конкретной серии в пару нажатий."></button>
+            <button class="slider-dot" type="button" aria-label="Плеер" title="Плеер" data-orientation="landscape" data-src="screenshots/mobile/player.webp" data-width="2364" data-height="1080" data-title="Плеер" data-desc="Полноэкранный плеер с жестами, быстрой перемоткой и Picture-in-Picture."></button>
+            <button class="slider-dot" type="button" aria-label="Настройки плеера" title="Настройки плеера" data-src="screenshots/mobile/player-settings.webp" data-width="1080" data-height="2364" data-title="Настройки плеера" data-desc="Гибкая настройка качества, скорости, пропуска опенингов и жестов."></button>
+            <button class="slider-dot" type="button" aria-label="Каталог" title="Каталог" data-src="screenshots/mobile/catalog.webp" data-width="1080" data-height="2364" data-title="Каталог" data-desc="Быстрый поиск по всей базе с фильтрами и сортировкой."></button>
+            <button class="slider-dot" type="button" aria-label="Сообщество" title="Сообщество" data-src="screenshots/mobile/community.webp" data-width="1080" data-height="2364" data-title="Сообщество" data-desc="Комментарии, отзывы, новости и обсуждения прямо в приложении."></button>
+            <button class="slider-dot" type="button" aria-label="Загрузки" title="Загрузки" data-src="screenshots/mobile/downloads.webp" data-width="1080" data-height="2364" data-title="Загрузки" data-desc="Скачивание серий на устройство для просмотра без интернета."></button>
+            <button class="slider-dot" type="button" aria-label="Профиль" title="Профиль" data-src="screenshots/mobile/profile.webp" data-width="1080" data-height="2364" data-title="Профиль" data-desc="Статистика, списки, друзья и синхронизация с аккаунтом YummyAnime."></button>
+          </div>
+
+          <div class="slider-dots" id="panel-ios" role="tabpanel" aria-labelledby="tab-ios" data-platform-panel="ios" hidden>
+            <button class="slider-dot is-active" type="button" aria-current="true" aria-label="Главная" title="Главная" data-src="screenshots/mobile/home.webp" data-width="1080" data-height="2364" data-title="Главная" data-desc="Аниме сезона, «Продолжить просмотр» и новые серии из твоих списков."></button>
+            <button class="slider-dot" type="button" aria-label="Страница тайтла" title="Страница тайтла" data-src="screenshots/mobile/details.webp" data-width="1080" data-height="2364" data-title="Страница тайтла" data-desc="Постер, рейтинги, быстрые действия со списками и переход к просмотру."></button>
+            <button class="slider-dot" type="button" aria-label="Информация о тайтле" title="Информация о тайтле" data-src="screenshots/mobile/title-info.webp" data-width="1080" data-height="2364" data-title="Информация о тайтле" data-desc="Подробные сведения о релизе, студии, тегах и связанных частях."></button>
+            <button class="slider-dot" type="button" aria-label="Озвучки" title="Озвучки" data-src="screenshots/mobile/voices.webp" data-width="1080" data-height="2364" data-title="Озвучки" data-desc="Выбор студии озвучки, субтитров и конкретной серии в пару нажатий."></button>
+            <button class="slider-dot" type="button" aria-label="Плеер" title="Плеер" data-orientation="landscape" data-src="screenshots/mobile/player.webp" data-width="2364" data-height="1080" data-title="Плеер" data-desc="Полноэкранный плеер с жестами, быстрой перемоткой и Picture-in-Picture."></button>
+            <button class="slider-dot" type="button" aria-label="Настройки плеера" title="Настройки плеера" data-src="screenshots/mobile/player-settings.webp" data-width="1080" data-height="2364" data-title="Настройки плеера" data-desc="Гибкая настройка качества, скорости, пропуска опенингов и жестов."></button>
+            <button class="slider-dot" type="button" aria-label="Каталог" title="Каталог" data-src="screenshots/mobile/catalog.webp" data-width="1080" data-height="2364" data-title="Каталог" data-desc="Быстрый поиск по всей базе с фильтрами и сортировкой."></button>
+            <button class="slider-dot" type="button" aria-label="Сообщество" title="Сообщество" data-src="screenshots/mobile/community.webp" data-width="1080" data-height="2364" data-title="Сообщество" data-desc="Комментарии, отзывы, новости и обсуждения прямо в приложении."></button>
+            <button class="slider-dot" type="button" aria-label="Загрузки" title="Загрузки" data-src="screenshots/mobile/downloads.webp" data-width="1080" data-height="2364" data-title="Загрузки" data-desc="Скачивание серий на устройство для просмотра без интернета."></button>
+            <button class="slider-dot" type="button" aria-label="Профиль" title="Профиль" data-src="screenshots/mobile/profile.webp" data-width="1080" data-height="2364" data-title="Профиль" data-desc="Статистика, списки, друзья и синхронизация с аккаунтом YummyAnime."></button>
+          </div>
+
+          <button class="slider-arrow-sm" type="button" data-stage-next aria-label="Следующий экран">›</button>
+        </div>
       </div>
     </div></section>
 
-    <section class="section install wrap" id="install">
-      <div class="section-heading"><div><p class="overline muted">УСТАНОВКА</p><h2>Несколько шагов —<br><em>и можно смотреть.</em></h2></div><p>Установи приложение на Android или передай файл на телевизор.</p></div>
-      <div class="steps"><article><span>01</span><h3>Скачай APK</h3><p>Кнопка ведёт на файл актуального релиза в официальном GitHub проекта.</p></article><article><span>02</span><h3>Передай на устройство</h3><p>Например, через LocalSend, USB-накопитель или браузер телевизора.</p></article><article><span>03</span><h3>Открой и установи</h3><p>При необходимости разреши Android установку из выбранного источника.</p></article></div>
-      <div class="download-panel"><div><p class="overline">ВСЁ ГОТОВО?</p><h2>Начни свою<br><em>следующую историю.</em></h2><p>Один APK для Android TV и Android.</p></div><div class="download-panel-action"><a class="button button-dark" data-download href="https://github.com/Helandy/YummyTV/releases/latest">Скачать APK <span aria-hidden="true">↘</span></a><span data-release-status>Проверяем последнюю версию…</span><a class="official-link" href="https://github.com/Helandy/YummyTV/releases/latest" target="_blank" rel="noopener noreferrer">Проверить релиз на GitHub ↗</a></div></div>
+    <section class="section features wrap" id="features">
+      <div class="section-heading"><div><p class="overline muted" data-i18n="features.overline">ВОЗМОЖНОСТИ</p><h2><span data-i18n="features.title1">Всё, что нужно</span><br><em data-i18n="features.title2">для хорошей истории.</em></h2></div><p data-i18n="features.subtitle">Меньше лишних действий — больше времени на то, что действительно интересно.</p></div>
+      <div class="features-grid">
+        <article class="feature-card"><div class="feature-icon">⌘</div><h3 data-i18n="f1.title">Android, Android TV и iOS</h3><p data-i18n="f1.desc">Отдельный интерфейс под пульт, D-pad и сенсорные экраны Android и iPhone, плюс каналы Android TV Home и Watch Next.</p></article>
+        <article class="feature-card"><div class="feature-icon">▷</div><h3 data-i18n="f2.title">Плеер и 25+ балансеров</h3><p data-i18n="f2.desc">Встроенный Media3 / ExoPlayer: выбор озвучки и качества вплоть до 4K, жесты, Picture-in-Picture и автопропуск опенингов.</p></article>
+        <article class="feature-card"><div class="feature-icon">✦</div><h3 data-i18n="f3.title">Anime4K и субтитры</h3><p data-i18n="f3.desc">Шейдеры Anime4K для чёткой картинки, внешние субтитры из OpenSubtitles и пометки «Филлер / Рекап» из Tenrai.</p></article>
+        <article class="feature-card"><div class="feature-icon">↓</div><h3 data-i18n="f4.title">Офлайн и экспорт в MP4</h3><p data-i18n="f4.desc">Скачивай серии на телефон для просмотра без сети, управляй очередью в менеджере загрузок и открывай локальные файлы.</p></article>
+        <article class="feature-card"><div class="feature-icon">◈</div><h3 data-i18n="f5.title">Библиотека и подписки</h3><p data-i18n="f5.desc">Синхронизация с аккаунтом YummyAnime, списки просмотра, таймер до следующей серии и подписки на нужные озвучки.</p></article>
+        <article class="feature-card"><div class="feature-icon">⌕</div><h3 data-i18n="f6.title">Умный каталог и хронология</h3><p data-i18n="f6.desc">Фильтры по жанрам, годам, студиям и режиссёрам, порядок просмотра франшиз, топы и расписание онгоингов.</p></article>
+        <article class="feature-card"><div class="feature-icon">◎</div><h3 data-i18n="f7.title">Сообщество внутри</h3><p data-i18n="f7.desc">Комментарии со скрытием спойлеров, отзывы, новости, видео блогеров, профили друзей и личные сообщения.</p></article>
+        <article class="feature-card"><div class="feature-icon">◐</div><h3 data-i18n="f8.title">Настройка под себя</h3><p data-i18n="f8.desc">Тёмная и светлая темы, размер карточек, качество постеров, масштаб видео и встроенные обновления с GitHub.</p></article>
+      </div>
     </section>
 
-    <section class="section support wrap" id="support"><div class="section-heading"><div><p class="overline muted">ПОДДЕРЖКА</p><h2>Что-то пошло<br><em>не по сценарию?</em></h2></div><p>Расскажи о проблеме — это помогает делать YummyTV лучше.</p></div>
-      <div class="support-grid"><div class="support-copy"><span class="support-symbol">✳</span><h3>Нашёл ошибку?</h3><p>Опиши, что произошло, и добавь шаги для повторения. Сообщение попадёт в публичные GitHub Issues проекта.</p><p class="privacy-note">Не указывай пароли, токены, личные переписки и другие конфиденциальные данные.</p><a href="https://github.com/Helandy/YummyTV/issues" target="_blank" rel="noopener noreferrer">Посмотреть открытые обращения ↗</a></div>
-      <div class="report-card"><div class="report-head"><div><p class="overline muted">СВЯЗЬ С ПРОЕКТОМ</p><h3>Сообщить об ошибке</h3></div><span class="report-indicator" aria-hidden="true"></span></div>
-        <p id="report-availability" class="form-message" aria-live="polite">Обращения принимаются напрямую в GitHub Issues проекта.</p>
+    <section class="section install wrap" id="install">
+      <div class="section-heading"><div><p class="overline muted" data-i18n="install.overline">УСТАНОВКА</p><h2><span data-i18n="install.title1">Несколько шагов —</span><br><em data-i18n="install.title2">и можно смотреть.</em></h2></div><p data-i18n="install.subtitle">Установи APK на Android и Android TV или подпиши сборку для iOS.</p></div>
+      <div class="steps"><article><span>01</span><h3 data-i18n="step1.title">Скачай сборку</h3><p data-i18n="step1.desc">APK для Android и Android TV или IPA для iOS — все файлы лежат в официальном GitHub Releases.</p></article><article><span>02</span><h3 data-i18n="step2.title">Передай на устройство</h3><p data-i18n="step2.desc">На телевизор — через LocalSend, USB или браузер; на iPhone — через AltStore, SideStore или Sideloadly.</p></article><article><span>03</span><h3 data-i18n="step3.title">Открой и установи</h3><p data-i18n="step3.desc">Разреши установку из выбранного источника на Android или доверь сертификат в настройках iOS.</p></article></div>
+      <div class="download-panel"><div><p class="overline" data-i18n="dl.overline">ВСЁ ГОТОВО?</p><h2><span data-i18n="dl.title1">Начни свою</span><br><em data-i18n="dl.title2">следующую историю.</em></h2><p data-i18n="dl.sub">Один APK для Android и Android TV · также доступно для iOS (IPA на GitHub Releases).</p></div><div class="download-panel-action"><a class="button button-dark" data-download href="https://github.com/Helandy/YummyTV/releases/latest"><span data-i18n="dl.cta">Скачать для Android</span> <span aria-hidden="true">↘</span></a><a class="button button-ios" data-download-ios href="https://github.com/Helandy/YummyTV/releases/latest"><span data-i18n="dl.ctaIos">Скачать для iOS</span> <span aria-hidden="true">↘</span></a><span data-release-status>Проверяем последнюю версию…</span><a class="official-link" href="https://github.com/Helandy/YummyTV/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="dl.verify">Проверить релиз на GitHub ↗</a></div></div>
+    </section>
+
+    <section class="section support wrap" id="support"><div class="section-heading"><div><p class="overline muted" data-i18n="support.overline">ПОДДЕРЖКА</p><h2><span data-i18n="support.title1">Что-то пошло</span><br><em data-i18n="support.title2">не по сценарию?</em></h2></div><p data-i18n="support.subtitle">Расскажи о проблеме — это помогает делать YummyTV лучше.</p></div>
+      <div class="support-grid"><div class="support-copy"><span class="support-symbol">✳</span><h3 data-i18n="support.foundTitle">Нашёл ошибку?</h3><p data-i18n="support.foundDesc">Опиши, что произошло, и добавь шаги для повторения. Сообщение попадёт в публичные GitHub Issues проекта.</p><p class="privacy-note" data-i18n="support.privacy">Не указывай пароли, токены, личные переписки и другие конфиденциальные данные.</p><a href="https://github.com/Helandy/YummyTV/issues" target="_blank" rel="noopener noreferrer" data-i18n="support.openIssues">Посмотреть открытые обращения ↗</a></div>
+      <div class="report-card"><div class="report-head"><div><p class="overline muted" data-i18n="report.overline">СВЯЗЬ С ПРОЕКТОМ</p><h3 data-i18n="report.title">Сообщить об ошибке</h3></div><span class="report-indicator" aria-hidden="true"></span></div>
+        <p id="report-availability" class="form-message" aria-live="polite" data-i18n="report.unavailable">Обращения принимаются напрямую в GitHub Issues проекта.</p>
         <form id="report-form" hidden>
-          <label>Кратко о проблеме<input name="title" required minlength="8" maxlength="120" placeholder="Например: не открывается каталог"></label>
-          <div class="form-row"><label>Устройство<select name="platform" required><option value="">Выбери устройство</option><option>Android TV / приставка</option><option>Android / телефон</option><option>Другое</option></select></label><label>Версия приложения<input name="version" maxlength="40" placeholder="Например, 1.33"></label></div>
-          <label>Что произошло?<textarea name="description" required minlength="20" maxlength="4000" rows="5" placeholder="Опиши проблему и шаги, чтобы её повторить"></textarea></label>
+          <label><span data-i18n="report.fieldTitle">Кратко о проблеме</span><input name="title" required minlength="8" maxlength="120" placeholder="Например: не открывается каталог" data-i18n-placeholder="report.phTitle"></label>
+          <div class="form-row"><label><span data-i18n="report.fieldDevice">Устройство</span><select name="platform" required><option value="" data-i18n="report.optDefault">Выбери устройство</option><option data-i18n="report.optTv">Android TV / приставка</option><option data-i18n="report.optMobile">Android / телефон</option><option data-i18n="report.optIos">iOS / iPhone</option><option data-i18n="report.optOther">Другое</option></select></label><label><span data-i18n="report.fieldVersion">Версия приложения</span><input name="version" maxlength="40" placeholder="Например, 1.33" data-i18n-placeholder="report.phVersion"></label></div>
+          <label><span data-i18n="report.fieldDesc">Что произошло?</span><textarea name="description" required minlength="20" maxlength="4000" rows="5" placeholder="Опиши проблему и шаги, чтобы её повторить" data-i18n-placeholder="report.phDesc"></textarea></label>
           <label class="honeypot" aria-hidden="true">Не заполняйте<input name="website" tabindex="-1" autocomplete="off"></label>
-          <p class="form-note">Отправляя форму, ты публикуешь текст в открытом доступе на GitHub.</p>
-          <button class="button button-primary submit-button" type="submit">Отправить сообщение <span aria-hidden="true">↗</span></button>
+          <p class="form-note" data-i18n="report.note">Отправляя форму, ты публикуешь текст в открытом доступе на GitHub.</p>
+          <button class="button button-primary submit-button" type="submit"><span data-i18n="report.submit">Отправить сообщение</span> <span aria-hidden="true">↗</span></button>
           <p id="report-result" class="form-message" role="status" aria-live="polite"></p>
         </form>
-        <a class="report-fallback" href="https://github.com/Helandy/YummyTV/issues/new/choose" target="_blank" rel="noopener noreferrer">Или создать обращение на GitHub ↗</a>
+        <a class="report-fallback" href="https://github.com/Helandy/YummyTV/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="report.fallback">Или создать обращение на GitHub ↗</a>
       </div></div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="#top"><img src="assets/brand/app-icon.png" width="36" height="36" alt=""><span>Yummy<span class="brand-accent">TV</span></span></a><p>Неофициальный клиент YummyAnime.<br>Приложение не хранит и не распространяет контент.</p></div><div class="footer-links"><a href="https://github.com/Helandy/YummyTV">GitHub ↗</a><a href="https://github.com/Helandy/YummyTV/releases/latest">Релизы ↗</a><a href="https://t.me/etozhesandy_dev">Сообщество ↗</a></div><span class="footer-end">СДЕЛАНО ДЛЯ ТВОИХ ИСТОРИЙ ✦</span></div></footer>
+  <footer class="footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="#top"><img src="assets/brand/app-icon.png" width="36" height="36" alt=""><span>Yummy<span class="brand-accent">TV</span></span></a><p><span data-i18n="footer.line1">Неофициальный клиент YummyAnime.</span><br><span data-i18n="footer.line2">Приложение не хранит и не распространяет контент.</span></p></div><div class="footer-links"><a href="https://github.com/Helandy/YummyTV">GitHub ↗</a><a href="https://github.com/Helandy/YummyTV/releases/latest" data-i18n="footer.releases">Релизы ↗</a><a href="https://t.me/etozhesandy_dev" data-i18n="footer.community">Сообщество ↗</a></div><span class="footer-end" data-i18n="footer.end">СДЕЛАНО ДЛЯ ТВОИХ ИСТОРИЙ ✦</span></div></footer>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Просмотр скриншота">
+    <div class="lightbox-inner">
+      <div class="lightbox-head">
+        <div class="lightbox-meta">
+          <span class="chip" data-lightbox-chip>ANDROID</span>
+          <strong data-lightbox-title>Главная</strong>
+          <span class="lightbox-counter" data-lightbox-counter>01 / 10</span>
+        </div>
+        <button class="stage-btn lightbox-close" type="button" data-lightbox-close aria-label="Закрыть просмотр">✕</button>
+      </div>
+      <div class="lightbox-body" data-lightbox-body>
+        <button class="stage-btn lightbox-nav lightbox-prev" type="button" data-lightbox-prev aria-label="Предыдущий экран">←</button>
+        <figure class="lightbox-figure">
+          <img data-lightbox-img src="screenshots/mobile/home.webp" width="1080" height="2364" alt="">
+          <figcaption data-lightbox-desc></figcaption>
+        </figure>
+        <button class="stage-btn lightbox-nav lightbox-next" type="button" data-lightbox-next aria-label="Следующий экран">→</button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
