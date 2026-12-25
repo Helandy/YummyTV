@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.ios.di
 
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
@@ -8,12 +10,9 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString as composeGetString
@@ -23,6 +22,7 @@ import org.koin.dsl.module
 import org.koin.dsl.onClose
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
 import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
@@ -44,11 +44,10 @@ import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
-import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
-import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketConnectionState
-import su.afk.yummy.tv.core.network.yani.realtime.YaniSocketFrame
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
+import su.afk.yummy.tv.core.platformactions.IosPlatformActions
+import su.afk.yummy.tv.core.platformactions.PlatformActions
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
@@ -65,7 +64,9 @@ import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.ios.IosBuildInfo
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 
-internal fun iosPlatformModule(): Module = module {
+internal fun iosPlatformModule(
+    userDefaults: NSUserDefaults = NSUserDefaults.standardUserDefaults,
+): Module = module {
     single<String>(named("appVersionName")) { IosBuildInfo.VERSION_NAME }
     single<CoroutineScope>(named("IoApplicationScope")) {
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -114,18 +115,34 @@ internal fun iosPlatformModule(): Module = module {
         }
     }
 
+    single<DiskCache>(named("IosThumbnailDiskCache")) { createIosThumbnailDiskCache() }
+
     single<ImageCacheCleaner> {
+        val thumbnailDiskCache = get<DiskCache>(named("IosThumbnailDiskCache"))
         object : ImageCacheCleaner {
-            override suspend fun clear() = Unit
+            override suspend fun clear() = withContext(Dispatchers.IO) {
+                val loader = SingletonImageLoader.get(PlatformContext.INSTANCE)
+                loader.memoryCache?.clear()
+                loader.diskCache?.clear()
+                thumbnailDiskCache.clear()
+            }
         }
     }
 
     single<AppInterfaceLanguagePreferences> {
         object : AppInterfaceLanguagePreferences {
-            private var language: AppInterfaceLanguage = AppInterfaceLanguage.SYSTEM
-            override val selectedLanguage: AppInterfaceLanguage get() = language
+            private val prefKey = "yummytv.interface_language"
+            override val selectedLanguage: AppInterfaceLanguage
+                get() = AppInterfaceLanguage.fromPreferenceValue(userDefaults.stringForKey(prefKey))
+
             override fun select(language: AppInterfaceLanguage) {
-                this.language = language
+                userDefaults.setObject(language.name, forKey = prefKey)
+                val tag = language.languageTag
+                if (tag != null) {
+                    NSUserDefaults.standardUserDefaults.setObject(listOf(tag), forKey = "AppleLanguages")
+                } else {
+                    NSUserDefaults.standardUserDefaults.removeObjectForKey("AppleLanguages")
+                }
             }
         }
     }
@@ -136,16 +153,6 @@ internal fun iosPlatformModule(): Module = module {
             staticMirrorCatalogSearchSources = getAll<StaticMirrorCatalogSearchSource>().toSet(),
             settingsStore = get(),
         )
-    }
-
-    single<YaniRealtimeClient> {
-        object : YaniRealtimeClient {
-            override val connectionState: StateFlow<YaniSocketConnectionState> =
-                MutableStateFlow(YaniSocketConnectionState.DISCONNECTED)
-            override val reconnected: SharedFlow<Unit> = MutableSharedFlow()
-            override fun events(): Flow<YaniSocketFrame> = emptyFlow()
-            override fun globalChatEvents(): Flow<YaniSocketFrame> = emptyFlow()
-        }
     }
 
     single {
@@ -159,17 +166,18 @@ internal fun iosPlatformModule(): Module = module {
 
     single {
         KodikThumbnailCacheIO(
-            diskCache = createIosThumbnailDiskCache(),
+            diskCache = get(named("IosThumbnailDiskCache")),
             httpClient = get(named("ImageHttpClient")),
         )
     }
 
     factory { FindSourceAvailabilityUseCase(repository = get()) }
 
+    single<PlatformActions> { IosPlatformActions() }
     single<IImageViewNavigator> { ImageViewNavigator() }
-    factory<IErrorScreenEntry> { IosErrorScreenEntry() }
+    factory<IErrorScreenEntry> { IosErrorScreenEntry(retryStorage = get()) }
     factory<IImageViewEntry> { IosImageViewEntry() }
-    factory<IUpdateEntry> { IosUpdateEntry() }
+    factory<IUpdateEntry> { IosUpdateEntry(platformActions = get()) }
 
     // AVPlayer не использует SimpleCache — очистка кэша плеера на iOS no-op.
     single<PlayerPlaybackCacheRepository> { IosNoOpPlayerPlaybackCacheRepository }

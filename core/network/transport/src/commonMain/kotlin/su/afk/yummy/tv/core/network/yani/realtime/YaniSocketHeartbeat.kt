@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 internal class YaniSocketHeartbeat(
     private val scope: CoroutineScope,
 ) {
-    private val lock = Any()
+    private val lock = RealtimeLock()
     private var pingJob: Job? = null
     private var pongJob: Job? = null
 
@@ -33,18 +33,18 @@ internal class YaniSocketHeartbeat(
                 schedulePongWatchdog(pongTimeoutMs, onTimeout)
             }
         }
-        synchronized(lock) { pingJob = job }
+        lock.withLock { pingJob = job }
     }
 
     fun onPongReceived() {
-        synchronized(lock) {
+        lock.withLock {
             pongJob?.cancel()
             pongJob = null
         }
     }
 
     fun stop() {
-        synchronized(lock) {
+        lock.withLock {
             pingJob?.cancel()
             pingJob = null
             pongJob?.cancel()
@@ -53,8 +53,8 @@ internal class YaniSocketHeartbeat(
     }
 
     private fun schedulePongWatchdog(pongTimeoutMs: Long, onTimeout: () -> Unit) {
-        synchronized(lock) {
-            if (pongJob?.isActive == true) return
+        lock.withLock {
+            if (pongJob?.isActive == true) return@withLock
             pongJob = scope.launch {
                 delay(pongTimeoutMs)
                 onTimeout()

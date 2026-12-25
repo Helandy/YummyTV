@@ -18,7 +18,7 @@ fun iosMainArchitectureModules(
     iosStorageModule(),
     iosNetworkClientsModule(),
     coreNavigationModule,
-    iosPlatformModule(),
+    iosPlatformModule(userDefaults = userDefaults),
 ) + iosFeatureDataAndDomainModules() +
     iosFeaturePresentationModules() +
     iosFeatureUiModules()

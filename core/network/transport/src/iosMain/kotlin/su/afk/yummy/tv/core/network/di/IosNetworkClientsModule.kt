@@ -7,6 +7,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -20,6 +21,9 @@ import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.applyYaniHeaders
 import su.afk.yummy.tv.core.network.yani.configureYaniApi
+import su.afk.yummy.tv.core.network.yani.realtime.IosYaniRealtimeClient
+import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
+import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeConfig
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
@@ -114,4 +118,14 @@ fun iosNetworkClientsModule(): Module = module {
             }
         }
     } onClose { it?.close() }
+
+    single<YaniRealtimeClient> {
+        IosYaniRealtimeClient(
+            config = YaniRealtimeConfig(),
+            authPreferences = get(),
+            settingsStore = get(),
+            connectivityMonitor = get(),
+            scope = get<CoroutineScope>(named("IoApplicationScope")),
+        )
+    }
 }

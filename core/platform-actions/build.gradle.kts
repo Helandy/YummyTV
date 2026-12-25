@@ -10,6 +10,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.koinCore)
+            implementation(libs.kotlinx.coroutines.core)
         }
     }
 }

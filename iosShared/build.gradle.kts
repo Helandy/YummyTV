@@ -55,6 +55,7 @@ kotlin {
                 implementation(project(":core:designsystem-theme"))
                 implementation(project(":core:designsystem"))
                 implementation(project(":core:koin-compose"))
+                implementation(project(":core:platform-actions"))
                 implementation(project(":core:thumbnail"))
 
                 // Feature APIs
