@@ -106,6 +106,10 @@ class TvMainGraph(
                             popTransitionSpec = remember(state.navTransitionStyle) {
                                 tvNavPopTransitionSpec(state.navTransitionStyle)
                             },
+                            predictivePopTransitionSpec = {
+                                val popSpec = tvNavPopTransitionSpec(state.navTransitionStyle)
+                                popSpec()
+                            },
                         )
                     }
                 }

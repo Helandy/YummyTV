@@ -21,7 +21,9 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
+import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
+import androidx.navigationevent.NavigationEvent
 import su.afk.yummy.tv.core.navigation.manager.BackStackHost
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.registrar.NavRegistrar
@@ -37,6 +39,9 @@ fun AppNavHost(
         defaultTransitionSpec(),
     popTransitionSpec: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform =
         defaultPopTransitionSpec(),
+    predictivePopTransitionSpec: AnimatedContentTransitionScope<Scene<NavKey>>.(
+        @NavigationEvent.SwipeEdge Int
+    ) -> ContentTransform = defaultPredictivePopTransitionSpec(),
     extraSceneStrategies: List<SceneStrategy<NavKey>> = emptyList(),
 ) {
     var savedCurrentRoot by rememberSaveable { mutableStateOf(navManager.currentRoot) }
@@ -116,6 +121,7 @@ fun AppNavHost(
         sceneStrategies = listOf(BottomOverlaySceneStrategy<NavKey>()) + extraSceneStrategies,
         transitionSpec = transitionSpec,
         popTransitionSpec = popTransitionSpec,
+        predictivePopTransitionSpec = predictivePopTransitionSpec,
         onBack = { navManager.back() },
         modifier = modifier,
     )

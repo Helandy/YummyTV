@@ -39,6 +39,7 @@ import su.afk.yummy.tv.feature.main.api.MainGraph
 import su.afk.yummy.tv.feature.main.ui.mobile.model.mobileMenuItems
 import su.afk.yummy.tv.feature.main.ui.mobile.navigation.MobileNavigationHolder
 import su.afk.yummy.tv.feature.main.ui.mobile.navigation.mobileNavPopTransitionSpec
+import su.afk.yummy.tv.feature.main.ui.mobile.navigation.mobileNavPredictivePopTransitionSpec
 import su.afk.yummy.tv.feature.main.ui.mobile.navigation.mobileNavTransitionSpec
 import su.afk.yummy.tv.feature.main.ui.mobile.navigation.rememberMobileListDetailSceneStrategy
 import su.afk.yummy.tv.feature.main.ui.mobile.utils.mobileMainTourSteps
@@ -147,6 +148,9 @@ class MobileMainGraph internal constructor(
                             },
                             popTransitionSpec = remember(state.navTransitionStyle) {
                                 mobileNavPopTransitionSpec(state.navTransitionStyle)
+                            },
+                            predictivePopTransitionSpec = remember(state.navTransitionStyle) {
+                                mobileNavPredictivePopTransitionSpec(state.navTransitionStyle)
                             },
                         )
                     }
