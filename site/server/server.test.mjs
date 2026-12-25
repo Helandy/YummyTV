@@ -98,3 +98,15 @@ test('forwarded IPs are ignored unless a trusted proxy is configured', async () 
     });
   }
 });
+test('honeypot and invalid requests do not exhaust the global daily budget', async () => {
+  let calls = 0;
+  await withServer({ ...config, trustProxy: true }, async (base) => {
+    for (let n = 1; n <= 35; n++) {
+      const response = await post(base, { ...report, website: 'bot' }, { 'x-real-ip': `198.51.100.${n}` });
+      assert.equal(response.status, 202);
+    }
+    const valid = await post(base, report, { 'x-real-ip': '203.0.113.10' });
+    assert.equal(valid.status, 201);
+    assert.equal(calls, 1);
+  }, async () => { calls++; return { ok: true, json: async () => ({ html_url: 'https://github.com/Helandy/YummyTV/issues/124' }) }; });
+});

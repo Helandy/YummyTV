@@ -45,16 +45,22 @@ export function validateReport(body) {
 export function createHandler(config, { fetchImpl = fetch, now = Date.now } = {}) {
   const ips = new Map();
   let global = [];
-  function allowed(ip) {
+  function allowedIp(ip) {
     const time = now();
-    global = global.filter((timestamp) => time - timestamp < DAY);
     for (const [key, entries] of ips) {
       const recent = entries.filter((timestamp) => time - timestamp < HOUR);
       if (recent.length) ips.set(key, recent); else ips.delete(key);
     }
     const previous = ips.get(ip) || [];
-    if (previous.length >= 3 || global.length >= 30 || (!ips.has(ip) && ips.size >= 10000)) return false;
-    previous.push(time); ips.set(ip, previous); global.push(time);
+    if (previous.length >= 3 || (!ips.has(ip) && ips.size >= 10000)) return false;
+    previous.push(time); ips.set(ip, previous);
+    return true;
+  }
+  function consumeGlobal() {
+    const time = now();
+    global = global.filter((timestamp) => time - timestamp < DAY);
+    if (global.length >= 30) return false;
+    global.push(time);
     return true;
   }
   function respond(req, res, status, value) {
@@ -82,19 +88,25 @@ export function createHandler(config, { fetchImpl = fetch, now = Date.now } = {}
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] || '')) return respond(req, res, 415, { error: 'invalid_type' });
     const forwarded = config.trustProxy && typeof req.headers['x-real-ip'] === 'string' ? req.headers['x-real-ip'] : '';
     const ip = isIP(forwarded) ? forwarded : (req.socket.remoteAddress || 'unknown');
-    if (!allowed(ip)) return respond(req, res, 429, { error: 'rate_limit' });
+    if (!allowedIp(ip)) return respond(req, res, 429, { error: 'rate_limit' });
     if (Number(req.headers['content-length'] || 0) > MAX_BODY) { req.resume(); return respond(req, res, 413, { error: 'too_large' }); }
     let size = 0;
     const chunks = [];
     try {
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > MAX_BODY) return respond(req, res, 413, { error: 'too_large' });
+        if (size > MAX_BODY) {
+          res.setHeader('Connection', 'close');
+          respond(req, res, 413, { error: 'too_large' });
+          req.destroy();
+          return;
+        }
         chunks.push(chunk);
       }
       const report = validateReport(JSON.parse(Buffer.concat(chunks).toString('utf8')));
       if (!report) return respond(req, res, 400, { error: 'invalid_report' });
       if (report.website) return respond(req, res, 202, { ok: true });
+      if (!consumeGlobal()) return respond(req, res, 429, { error: 'rate_limit' });
       const payload = {
         title: `[Сайт] ${report.title}`,
         body: `### Устройство\n${report.platform}\n\n### Версия приложения\n${report.version || 'Не указана'}\n\n### Описание и шаги воспроизведения\n${report.description}\n\n---\nСообщение отправлено через форму сайта.`,

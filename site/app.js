@@ -2,21 +2,26 @@
   'use strict';
   const RELEASE_PAGE = 'https://github.com/Helandy/YummyTV/releases/latest';
   const API_RELEASE = 'https://api.github.com/repos/Helandy/YummyTV/releases/latest';
-  const MAX_MANIFEST_AGE = 26 * 60 * 60 * 1000;
+  const CLOCK_SKEW_MS = 15 * 60 * 1000;
+  const TAG_PATTERN = /^v?\d+(?:\.\d+){1,3}(?:[-.][A-Za-z0-9]+)*$/;
+  const APK_PATTERN = /^YummyTV-\d+(?:\.\d+){1,3}(?:[-.][A-Za-z0-9]+)*-release\.apk$/;
   const $all = (selector) => Array.from(document.querySelectorAll(selector));
 
   // Do not trust arbitrary URLs from JSON. Build the asset URL only from a validated
-  // stable release tag and its exactly matching official APK filename.
+  // stable release tag and its matching official release APK filename.
   function officialAsset(data) {
     if (!data || data.draft === true || data.prerelease === true) return null;
     const tag = data.tag_name;
-    if (typeof tag !== 'string' || !/^v?\d+(?:\.\d+){1,3}(?:[-.][A-Za-z0-9]+)*$/.test(tag)) return null;
-    const name = `YummyTV-${tag.replace(/^v/, '')}-release.apk`;
-    const asset = Array.isArray(data.assets) ? data.assets.find((entry) => entry && entry.name === name && entry.state === 'uploaded') : null;
+    if (typeof tag !== 'string' || !TAG_PATTERN.test(tag)) return null;
+    const exactName = `YummyTV-${tag.replace(/^v/, '')}-release.apk`;
+    const candidates = Array.isArray(data.assets)
+      ? data.assets.filter((entry) => entry && entry.state === 'uploaded' && typeof entry.name === 'string' && APK_PATTERN.test(entry.name))
+      : [];
+    const asset = candidates.find((entry) => entry.name === exactName) || (candidates.length === 1 ? candidates[0] : null);
     if (!asset) return null;
-    const expected = `https://github.com/Helandy/YummyTV/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
+    const expected = `https://github.com/Helandy/YummyTV/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(asset.name)}`;
     if (asset.browser_download_url !== expected) return null;
-    return { tag, name, href: expected };
+    return { tag, name: asset.name, href: expected };
   }
 
   async function json(url, timeout = 8000) {
@@ -37,12 +42,13 @@
   }
 
   async function loadRelease() {
-    // GitHub Pages generates this file on every release and on a schedule. A Docker
-    // checkout has no generated manifest, so the browser uses the official API.
+    // GitHub Pages generates release.json on every release and push to main.
+    // A Docker or local checkout has no generated manifest, so the browser uses the official API.
     try {
       const manifest = await json('release.json');
-      const age = Date.now() - Date.parse(manifest.generated_at);
-      const asset = age >= 0 && age <= MAX_MANIFEST_AGE ? officialAsset(manifest.release) : null;
+      const generatedAt = Date.parse(manifest && manifest.generated_at);
+      const validTime = Number.isFinite(generatedAt) && (Date.now() - generatedAt) >= -CLOCK_SKEW_MS;
+      const asset = validTime ? officialAsset(manifest.release) : null;
       if (asset) return setDownload(asset);
     } catch (_) { /* use official API */ }
     try {
@@ -53,8 +59,9 @@
 
   function reportApiBase() {
     const configured = window.YUMMY_SITE_CONFIG && window.YUMMY_SITE_CONFIG.reportsApi;
+    if (typeof configured !== 'string' || !configured.trim()) return null;
     try {
-      const url = new URL(configured || 'api/', document.baseURI);
+      const url = new URL(configured.trim(), document.baseURI);
       const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
       if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) return null;
       if (url.username || url.password || url.search || url.hash || !url.pathname.endsWith('/api/')) return null;
@@ -70,7 +77,10 @@
     const result = document.getElementById('report-result');
     const form = document.getElementById('report-form');
     const indicator = document.querySelector('.report-indicator');
-    if (!api) { setMessage(availability, 'Форма пока недоступна. Можно создать обращение на GitHub.'); return; }
+    if (!api) {
+      setMessage(availability, 'Обращения принимаются напрямую в GitHub Issues проекта.');
+      return;
+    }
     try {
       const status = await json(new URL('status', api));
       if (!status.enabled) throw new Error('disabled');
