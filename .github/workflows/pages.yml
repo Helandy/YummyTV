@@ -1,38 +1,66 @@
 name: Deploy Pages
 
 on:
-    push:
-        branches:
-            - main
-        paths:
-            - site/**
-            - .github/workflows/pages.yml
-    workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feature/yummytv-website
+      - feature/yummytv-website-v3
+    paths:
+      - site/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+  release:
+    types: [published, edited]
+  schedule:
+    - cron: "17 * * * *"
 
 permissions:
-    contents: read
-    pages: write
-    id-token: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-    group: pages
-    cancel-in-progress: true
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-    deploy:
-        runs-on: ubuntu-latest
-        environment:
-            name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}
-        steps:
-            -   name: Checkout
-                uses: actions/checkout@v5
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v5
+        with:
+          # A release event points at a tag. Use the default branch for release
+          # and scheduled builds; manual runs and pushes use the selected branch.
+          ref: ${{ (github.event_name == 'release' || github.event_name == 'schedule') && github.event.repository.default_branch || github.ref }}
 
-            -   name: Upload site
-                uses: actions/upload-pages-artifact@v3
-                with:
-                    path: site
+      - name: Prepare latest APK metadata
+        run: node site/scripts/release.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-            -   name: Deploy
-                id: deployment
-                uses: actions/deploy-pages@v4
+      - name: Prepare public files
+        run: |
+          mkdir -p public
+          cp site/index.html site/styles.css site/app.js site/site-config.js site/release.json site/cover.png public/
+          cp -R site/assets site/screenshots public/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for artifact availability
+        run: sleep 15
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

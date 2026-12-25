@@ -1,0 +1,8 @@
+# Replace the domain and run Caddy separately. Ports 80/443 and DNS must reach this host.
+yummytv.example.org {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080 {
+        # Never pass a client-supplied IP header. Caddy must be the internet-facing edge.
+        header_up X-Real-IP {remote_host}
+    }
+}
