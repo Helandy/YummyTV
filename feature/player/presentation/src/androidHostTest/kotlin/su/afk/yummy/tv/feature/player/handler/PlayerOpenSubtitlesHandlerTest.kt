@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.anime.AnimeSubtitleTarget
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
@@ -34,7 +35,7 @@ class PlayerOpenSubtitlesHandlerTest {
     private val episodeMetadataRepo: AnimeEpisodeMetadataRepository = mockk()
     private val detailsRepo: AnimeDetailsRepository = mockk()
     private val settingsStore: PlayerSettingsStore = mockk(relaxed = true)
-    private val strings: StringProvider = mockk { every { get(any<Int>()) } returns "error" }
+    private val strings: StringProvider = mockk { every { getString(any<StringResource>()) } returns "error" }
 
     private fun createHandler() = PlayerOpenSubtitlesHandler(
         searchOpenSubtitles = searchUseCase,

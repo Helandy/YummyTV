@@ -1,5 +1,5 @@
 plugins {
-    id("yummytv.kmp.jvm")
+    id("yummytv.kmp.library")
 }
 
 kotlin {
@@ -8,13 +8,16 @@ kotlin {
         withHostTest {}
     }
     sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":core:common"))
+            implementation(project(":feature:player:domain"))
+            implementation(project(":feature:player:extractor"))
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.ktor.client.core)
+        }
         named("jvmMain") {
             dependencies {
-                implementation(libs.koinCore)
-                implementation(project(":core:common"))
-                implementation(project(":feature:player:domain"))
-                implementation(project(":feature:player:extractor"))
-                implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.okhttp)
                 compileOnly(libs.org.json)
             }
@@ -28,7 +31,7 @@ kotlin {
             dependencies {
                 implementation(project(":core:testing"))
                 implementation(libs.bundles.unit.test)
-                implementation(project.dependencies.testFixtures(project(":feature:player:extractor")))
+                implementation(project(":feature:player:extractor-testing"))
                 implementation(libs.org.json)
             }
         }

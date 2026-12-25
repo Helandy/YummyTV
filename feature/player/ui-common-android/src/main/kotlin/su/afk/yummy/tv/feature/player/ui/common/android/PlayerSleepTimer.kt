@@ -15,11 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.media3.common.Player
 import kotlinx.coroutines.delay
 
-/** Варианты автовыключения в минутах; 0 — таймер отключён. */
-object PlayerSleepTimerOptions {
-    val minutes: List<Int> = listOf(10, 15, 20, 30, 45, 60)
-}
-
 /**
  * Таймер автовыключения: по истечении ставит [Player] на паузу. Живёт на время экрана плеера
  * (переживает поворот), в настройках не сохраняется.

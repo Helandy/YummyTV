@@ -15,7 +15,12 @@ import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.error.api.StringProvider
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_download_corrupted
+import su.afk.yummy.tv.feature.player.resources.player_local_file_access_denied
+import su.afk.yummy.tv.feature.player.resources.player_toast_decoder_may_struggle
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -78,8 +83,8 @@ class PlayerViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { strings.get(any<Int>()) } returns "stream error"
-        every { strings.get(any<Int>(), *anyVararg()) } returns "fallback toast"
+        every { strings.getString(any<StringResource>()) } returns "stream error"
+        every { strings.getString(any<StringResource>(), *anyVararg()) } returns "fallback toast"
         coEvery { finalEpisodeActionHandler.resolve(any()) } returns finalAction
         coEvery { artworkHandler.resolve(any()) } returns null
         coEvery { sourceStreamHandler.loadSourceGraph(any(), any(), any(), any(), any(), any()) } returns
@@ -364,7 +369,7 @@ class PlayerViewModelTest : BaseUnitTest() {
 
     @Test
     fun `playback error of a downloaded episode says the download is damaged`() {
-        every { strings.get(R.string.player_download_corrupted) } returns "damaged"
+        every { strings.getString(Res.string.player_download_corrupted) } returns "damaged"
         every { offlineSources.downloaded(any(), any(), any(), any()) } answers { firstArg<PlayerState.State>().copy(isOfflinePlayback = true) }
         coEvery { offlineSources.findDownloaded(7L) } returns mockk(relaxed = true)
         coEvery { offlineSources.findSiblings(any()) } returns emptyList()
@@ -392,7 +397,7 @@ class PlayerViewModelTest : BaseUnitTest() {
 
     @Test
     fun `playback error of a local file with SecurityException says access was denied`() {
-        every { strings.get(R.string.player_local_file_access_denied) } returns "no access"
+        every { strings.getString(Res.string.player_local_file_access_denied) } returns "no access"
         every { offlineSources.localFile(any(), "content://video", "Anime") } answers {
             firstArg<PlayerState.State>().copy(isLocalFile = true, isOfflinePlayback = true)
         }
@@ -808,7 +813,7 @@ class PlayerViewModelTest : BaseUnitTest() {
 
     @Test
     fun `decoder struggle warning is shown only once per player screen`() = runTest {
-        every { strings.get(R.string.player_toast_decoder_may_struggle) } returns "weak decoder"
+        every { strings.getString(Res.string.player_toast_decoder_may_struggle) } returns "weak decoder"
         val vm = createViewModel()
         val effects = collectEmissions(vm.effect)
 

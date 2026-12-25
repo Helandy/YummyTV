@@ -18,14 +18,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource as composeStringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyPlayerLoadingIndicator
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerResolveLogView
 import su.afk.yummy.tv.feature.player.model.PlayerResolveLogEntry
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_loading_stream
 
 @Composable
 internal fun TvStreamLoadingView(
-    @StringRes messageRes: Int = R.string.player_loading_stream,
+    messageRes: StringResource = Res.string.player_loading_stream,
     resolveLog: List<PlayerResolveLogEntry> = emptyList(),
     onChangePlayer: (() -> Unit)? = null,
     onChangeDubbing: (() -> Unit)? = null,
@@ -44,7 +48,7 @@ internal fun TvStreamLoadingView(
                 YummyPlayerLoadingIndicator(size = 24.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = stringResource(messageRes),
+                    text = composeStringResource(messageRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White,
                 )

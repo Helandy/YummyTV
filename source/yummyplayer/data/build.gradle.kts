@@ -13,6 +13,6 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.bundles.unit.test)
-    testImplementation(testFixtures(project(":feature:player:extractor")))
+    testImplementation(project(":feature:player:extractor-testing"))
     testImplementation(libs.org.json)
 }

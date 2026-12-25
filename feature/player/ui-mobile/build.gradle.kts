@@ -18,6 +18,8 @@ kotlin {
             implementation(project(":core:navigation"))
             implementation(project(":feature:player:api"))
             implementation(project(":feature:player:domain"))
+            implementation(project(":feature:player:presentation"))
+            implementation(project(":feature:player:ui-common"))
 
             implementation(libs.desktopFoundation)
             implementation(libs.desktopMaterial)
@@ -27,12 +29,12 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.jetbrains.navigation3.ui)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.coil.compose)
         }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.compose.uiToolingPreview)
             implementation(project(":core:utils"))
-            implementation(project(":feature:player:presentation"))
             implementation(project(":feature:player:ui-common-android"))
             implementation(libs.bundles.compose.screen)
             implementation(libs.bundles.navigation.serialization)

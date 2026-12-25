@@ -123,7 +123,7 @@ private val EPISODES_STRIP_HEIGHT = 128.dp
 
 @OptIn(UnstableApi::class)
 @Composable
-internal fun MobileNativePlayer(
+internal fun MobileNativePlayerAndroid(
     state: PlayerState.State,
     ui: PlayerPlaybackUiState,
     streamUrl: String,

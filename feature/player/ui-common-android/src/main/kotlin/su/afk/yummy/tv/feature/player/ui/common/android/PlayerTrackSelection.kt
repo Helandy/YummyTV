@@ -15,7 +15,6 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.disambiguated
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.readableTrackLabel
 
 /** Одна выбираемая дорожка (озвучка или субтитр) в панели выбора. Индекс — позиция в списке опций. */
-data class PlayerTrackOption(val index: Int, val label: String)
 
 /** Синтетический индекс опции "Выключено" для субтитров — всегда первый элемент [PlayerTrackSelectionState.textOptions]. */
 const val PLAYER_TEXT_TRACK_OFF_INDEX = 0

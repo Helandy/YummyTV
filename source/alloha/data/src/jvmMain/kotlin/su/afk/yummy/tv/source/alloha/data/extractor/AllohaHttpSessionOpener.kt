@@ -15,20 +15,6 @@ import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/** What one HTTP round trip to the player produced: parsed sources plus the headers the CDN expects. */
-internal data class AllohaOpenedSession(
-    val sources: AllohaParsedSources,
-    val headers: Map<String, String>,
-    /** Where to open the player's WebSocket; null when `bnsi` did not offer one. */
-    val socketTicket: AllohaSocketTicket? = null,
-    /** What the page's HTTP view reports need; null when the page did not carry it. */
-    val viewTicket: AllohaViewTicket? = null,
-    /** Whether `Authorizations` key was extracted from `app.js` for this session. */
-    val authKeyPresent: Boolean = false,
-    /** Selected mirror position out of offered mirrors, e.g. `1/2`, `2/2`, `1/1`. */
-    val mirrorPicked: String? = null,
-)
-
 /**
  * Opens an Alloha session with plain HTTP, no browser: fetch the player page, read its per-load
  * seed, sign the `bnsi` request with the `Borth` header and read the dubbing/quality ladder from
@@ -81,7 +67,8 @@ internal class AllohaHttpSessionOpener(
                     analytics.log(LOG_TAG) { "mirrors=${mirrors.map { it.hostOf() }} picked=${picked.hostOf()} ($pickedMirrorSummary)" }
                 }
             }
-        } catch (error: JSONException) {
+        } catch (error: Exception) {
+            if (error is AllohaSourceUnavailableException) throw error
             throw IOException("Alloha: bnsi is not valid json", error)
         }
         return AllohaOpenedSession(

@@ -13,7 +13,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.error.api.StringProvider
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_no_connection
+import su.afk.yummy.tv.feature.player.resources.player_stream_error
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
@@ -48,8 +52,8 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { strings.get(any<Int>()) } answers { "res${firstArg<Int>()}" }
-        every { strings.get(any<Int>(), *anyVararg()) } answers { "res${firstArg<Int>()}" }
+        every { strings.getString(any<StringResource>()) } answers { "res:${firstArg<StringResource>().key}" }
+        every { strings.getString(any<StringResource>(), *anyVararg()) } answers { "res:${firstArg<StringResource>().key}" }
         every { settingsStore.preferredVideoQuality } returns preferredQuality
         every { settingsStore.adaptiveVideoQualityEnabled } returns adaptiveQuality
         coEvery { getWatchProgress(ANIME_ID, "3") } returns null
@@ -191,7 +195,7 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
         val result = createHandler().resolve(state(KODIK_URL), null)
 
         assertEquals(
-            PlayerStreamResult.PlayerError("res${R.string.player_stream_error}", PlayerStreamResult.REASON_FAILED, "http 500"),
+            PlayerStreamResult.PlayerError("res:${Res.string.player_stream_error.key}", PlayerStreamResult.REASON_FAILED, "http 500"),
             result,
         )
     }
@@ -204,7 +208,7 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
         val result = createHandler().resolve(state(KODIK_URL), null)
 
         assertEquals(
-            PlayerStreamResult.PlayerError("res${R.string.player_no_connection}", PlayerStreamResult.REASON_FAILED, "timeout"),
+            PlayerStreamResult.PlayerError("res:${Res.string.player_no_connection.key}", PlayerStreamResult.REASON_FAILED, "timeout"),
             result,
         )
     }
@@ -276,7 +280,7 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
 
         val message = createHandler().playbackErrorMessage("Source error", "4003")
 
-        assertEquals(strings.get(R.string.player_no_connection), message)
+        assertEquals(strings.getString(Res.string.player_no_connection), message)
     }
 
     private fun createHandler() = PlayerStreamHandler(

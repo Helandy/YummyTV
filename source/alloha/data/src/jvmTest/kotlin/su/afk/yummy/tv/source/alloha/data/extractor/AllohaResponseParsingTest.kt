@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.source.alloha.data.extractor
 
 import io.mockk.mockk
-import org.json.JSONException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -36,7 +35,7 @@ class AllohaResponseParsingTest : BaseUnitTest() {
 
     @Test
     fun `malformed response is a json error`() {
-        assertThrows(JSONException::class.java) { parse("<html>") }
+        assertThrows(IllegalArgumentException::class.java) { parse("<html>") }
     }
 
     @Test

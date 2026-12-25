@@ -17,12 +17,6 @@ val YummyFontFamily = FontFamily(
 
 private const val TABULAR_NUMERALS = "tnum"
 
-/** Equal-width digits so clocks, ratings and counters do not jitter as values change. */
-fun TextStyle.tabularNumerals(): TextStyle = copy(fontFeatureSettings = TABULAR_NUMERALS)
-
-/** For short ALL-CAPS labels: capitals need extra tracking to stay readable. */
-fun TextStyle.overline(): TextStyle = copy(letterSpacing = 0.8.sp)
-
 private fun yummy(
     size: Int,
     lineHeight: Int,

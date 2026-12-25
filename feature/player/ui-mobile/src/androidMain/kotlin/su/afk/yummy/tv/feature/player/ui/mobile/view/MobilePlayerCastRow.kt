@@ -36,7 +36,7 @@ import su.afk.yummy.tv.feature.player.presentation.R
  * открывать системный выбор устройства, а ripple рисуется отдельно (alpha скрыл бы и его).
  */
 @Composable
-internal fun MobilePlayerCastRow() {
+internal actual fun MobilePlayerCastRow() {
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier

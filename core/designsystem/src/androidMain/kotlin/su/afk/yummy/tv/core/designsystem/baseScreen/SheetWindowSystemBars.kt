@@ -20,7 +20,7 @@ import androidx.core.view.WindowInsetsControllerCompat
  * Вызывать первой строкой контента шторки - и только на экранах, которые сами прячут системные бары.
  */
 @Composable
-fun HideSheetWindowSystemBars() {
+actual fun HideSheetWindowSystemBars() {
     val view = LocalView.current
     val window = (view.parent as? DialogWindowProvider)?.window
 

@@ -1,5 +1,7 @@
 plugins {
-    id("yummytv.kmp.jvm")
+    id("yummytv.kmp.library")
+    id("yummytv.compose.multiplatform")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 kotlin {
@@ -9,20 +11,30 @@ kotlin {
         androidResources.enable = true
     }
     sourceSets {
-        named("jvmMain") {
-            dependencies {
-                api(project(":feature:player:api"))
-                implementation(project(":feature:player:domain"))
-                implementation(project(":core:common"))
-                implementation(libs.kotlinx.coroutines.core)
-            }
+        commonMain.dependencies {
+            api(libs.compose.resources)
+            api(project(":feature:player:api"))
+            implementation(project(":feature:player:domain"))
+            implementation(project(":core:common"))
+            implementation(project(":core:error:api"))
+            implementation(project(":core:model"))
+            api(project(":core:mvi"))
+            implementation(project(":core:navigation"))
+            implementation(project(":core:network:transport"))
+            api(project(":core:preferences"))
+            implementation(project(":feature:account:domain"))
+            implementation(project(":feature:details:api"))
+            implementation(project(":feature:details:domain"))
+            implementation(project(":feature:library:domain"))
+            implementation(project(":feature:video-download:domain"))
+            implementation(libs.koinCore)
+            implementation(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.collections.immutable)
+            implementation(libs.multiplatformRuntime)
         }
         named("desktopMain") {
             dependencies {
-                implementation(project(":core:navigation"))
                 api(project(":feature:player:desktop-engine"))
-                implementation(libs.koinCore)
-                implementation(project(":core:network:transport"))
                 implementation(project(":feature:settings:domain"))
                 implementation(project(":source:dreamerscast:parser"))
             }
@@ -34,24 +46,12 @@ kotlin {
         }
         named("androidMain") {
             dependencies {
-                implementation(libs.koinCore)
-                api(project(":core:preferences"))
                 implementation(project(":core:analytics"))
                 implementation(project(":core:deeplink:api"))
-                implementation(project(":core:error:api"))
-                implementation(project(":core:model"))
                 implementation(project(":core:network"))
-                api(project(":core:mvi"))
-                implementation(project(":core:navigation"))
                 implementation(project(":core:utils"))
-                implementation(project(":feature:account:domain"))
-                implementation(project(":feature:details:api"))
-                implementation(project(":feature:details:domain"))
-                implementation(project(":feature:library:domain"))
-                implementation(project(":feature:video-download:domain"))
                 implementation(libs.androidx.core.ktx)
                 implementation(libs.kotlinx.coroutines.android)
-                api(libs.kotlinx.collections.immutable)
             }
         }
         named("androidHostTest") {
@@ -61,4 +61,9 @@ kotlin {
             }
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "su.afk.yummy.tv.feature.player.resources"
 }

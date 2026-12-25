@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":feature:player:api"))
     implementation(project(":feature:player:domain"))
     implementation(project(":feature:player:presentation"))
+    api(project(":feature:player:ui-common"))
     implementation(project(":feature:video-download:api"))
     implementation(libs.bundles.media3.player)
     implementation(libs.media3.cast)

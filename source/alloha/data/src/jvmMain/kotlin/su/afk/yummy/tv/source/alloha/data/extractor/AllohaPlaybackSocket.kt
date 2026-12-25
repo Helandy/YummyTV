@@ -29,14 +29,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-/** What `bnsi` hands out to open the player's WebSocket: its address, session key, token window and playlist hashes. */
-internal data class AllohaSocketTicket(
-    val url: String,
-    val key: String,
-    val windowSeconds: Int = 0,
-    val playlistTokens: List<String> = emptyList(),
-)
-
 /**
  * The player page keeps a WebSocket open while a video plays: it reports `playback_start`,
  * then `resumed`/`paused`/`seeked` as the player changes and `playing` every 30 s while it moves

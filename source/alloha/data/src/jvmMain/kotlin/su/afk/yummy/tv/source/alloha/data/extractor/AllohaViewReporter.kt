@@ -19,14 +19,6 @@ import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import java.io.IOException
 import java.util.UUID
 
-/** What the player page carries for its HTTP reports: the page's own token, the embedding domain, file id and loadId. */
-internal data class AllohaViewTicket(
-    val token: String,
-    val domain: String,
-    val fileId: String,
-    val loadId: String? = null,
-)
-
 /** What the stream being played looks like; the reports describe it the way the site's player does. */
 internal data class AllohaPlayedStream(
     val manifestUrl: String,

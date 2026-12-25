@@ -1,25 +1,30 @@
 plugins {
-    id("yummytv.jvm.library")
-    `java-test-fixtures`
+    id("yummytv.kmp.domain")
 }
 
-dependencies {
-    implementation(libs.koinCore)
-    api(project(":feature:player:domain"))
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            api(project(":feature:player:domain"))
 
-    implementation(project(":core:common"))
-    implementation(project(":core:network:transport"))
+            implementation(project(":core:common"))
+            implementation(project(":core:network:transport"))
 
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.ktor.client.core)
-    compileOnly(libs.org.json)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test)
-    testImplementation(libs.ktor.client.mock)
-    testImplementation(libs.ktor.client.encoding)
-    testImplementation(libs.org.json)
-
-    testFixturesApi(project(":feature:player:domain"))
-    testFixturesApi(libs.mockk)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.ktor.client.core)
+            api(libs.kotlinx.serialization.json)
+        }
+        jvmMain.dependencies {
+            compileOnly(libs.org.json)
+        }
+        jvmTest.dependencies {
+            implementation(project(":core:testing"))
+            implementation(project(":feature:player:extractor-testing"))
+            implementation(libs.bundles.unit.test)
+            implementation(libs.ktor.client.mock)
+            implementation(libs.ktor.client.encoding)
+            implementation(libs.org.json)
+        }
+    }
 }
