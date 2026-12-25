@@ -20,6 +20,7 @@ import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.applyYaniHeaders
 import su.afk.yummy.tv.core.network.yani.configureYaniApi
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 
@@ -37,6 +38,35 @@ fun iosNetworkClientsModule(): Module = module {
             install(ContentNegotiation) {
                 json(YaniApiJson)
             }
+        }
+    } onClose { it?.close() }
+
+    single<HttpClient>(named("UnauthenticatedJsonClient")) {
+        HttpClient(Darwin) {
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 30_000
+            }
+            install(ContentNegotiation) {
+                json(YaniApiJson)
+            }
+        }
+    } onClose { it?.close() }
+
+    single<HttpClient>(named("ImageHttpClient")) {
+        val mirrorAuthPlugin = createClientPlugin("StaticMirrorAuthIos") {
+            onRequest { request, _ ->
+                val headerName = StaticMirrorAuthConfig.headerName
+                val token = StaticMirrorAuthConfig.token
+                if (!headerName.isNullOrBlank() && !token.isNullOrBlank() &&
+                    StaticMirrorAuthConfig.isMirrorHost(request.url.host)
+                ) {
+                    request.headers.append(headerName, token)
+                }
+            }
+        }
+        HttpClient(Darwin) {
+            install(mirrorAuthPlugin)
         }
     } onClose { it?.close() }
 

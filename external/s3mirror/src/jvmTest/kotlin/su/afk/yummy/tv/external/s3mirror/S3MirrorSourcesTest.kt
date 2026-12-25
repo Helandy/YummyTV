@@ -156,7 +156,7 @@ class S3MirrorSourcesTest : BaseUnitTest() {
         val client = FakeS3MirrorHttpClient(
             bytes = mapOf("catalog/search-index.json" to rawIndex.toByteArray(Charsets.UTF_8)),
         )
-        val search = S3CatalogSearchSourceImpl(client, cacheDir = null)
+        val search = S3CatalogSearchSourceImpl(client, cacheDirPath = null)
         val hits = search.search(StaticMirrorCatalogSearchQuery(q = "frieren", language = "en"))
         assertEquals(1, hits?.size)
         assertEquals("Frieren", hits?.first()?.title)
@@ -175,7 +175,7 @@ class S3MirrorSourcesTest : BaseUnitTest() {
                 "availability/05/105.json" to """{"malId":105,"sources":[]}""",
             ),
         )
-        val source = S3AvailabilitySourceImpl(client, cacheDir = null)
+        val source = S3AvailabilitySourceImpl(client, cacheDirPath = null)
         val ongoingEntry = Json.parseToJsonElement(source.fetchAvailabilityJson(10)!!).jsonObject
         assertEquals(10, ongoingEntry["malId"]?.jsonPrimitive?.int)
         assertEquals("""{"malId":105,"sources":[]}""", source.fetchAvailabilityJson(105))
@@ -200,19 +200,19 @@ class S3MirrorSourcesTest : BaseUnitTest() {
             }
 
             // Первый запуск: скачивает с сети и сохраняет на диск.
-            val firstInstance = S3CatalogSearchSourceImpl(client, cacheDir = cacheDir, refreshTtlMs = 60_000L, nowMs = { now })
+            val firstInstance = S3CatalogSearchSourceImpl(client, cacheDirPath = cacheDir.absolutePath, refreshTtlMs = 60_000L, nowMs = { now })
             assertEquals(1, firstInstance.search(StaticMirrorCatalogSearchQuery())?.size)
             assertEquals(1, networkCalls)
 
             // Холодный старт нового экземпляра в пределах TTL: читает с диска без сетевого запроса.
             now += 30_000L
-            val secondInstance = S3CatalogSearchSourceImpl(client, cacheDir = cacheDir, refreshTtlMs = 60_000L, nowMs = { now })
+            val secondInstance = S3CatalogSearchSourceImpl(client, cacheDirPath = cacheDir.absolutePath, refreshTtlMs = 60_000L, nowMs = { now })
             assertEquals(1, secondInstance.search(StaticMirrorCatalogSearchQuery())?.size)
             assertEquals(1, networkCalls)
 
             // Откат системных часов назад: запись с checkedAt из будущего считается протухшей -> идёт в сеть.
             now = 5_000L
-            val thirdInstance = S3CatalogSearchSourceImpl(client, cacheDir = cacheDir, refreshTtlMs = 60_000L, nowMs = { now })
+            val thirdInstance = S3CatalogSearchSourceImpl(client, cacheDirPath = cacheDir.absolutePath, refreshTtlMs = 60_000L, nowMs = { now })
             assertEquals(1, thirdInstance.search(StaticMirrorCatalogSearchQuery())?.size)
             assertEquals(2, networkCalls)
         } finally {

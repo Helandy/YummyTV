@@ -82,7 +82,7 @@ object S3MirrorModule {
         httpClient: S3MirrorHttpClient,
     ): StaticMirrorCatalogSearchSource = S3CatalogSearchSourceImpl(
         httpClient = httpClient,
-        cacheDir = File(directories.filesDir, "s3mirror"),
+        cacheDirPath = File(directories.filesDir, "s3mirror").absolutePath,
     )
 
     fun provideS3AvailabilitySource(
@@ -90,6 +90,6 @@ object S3MirrorModule {
         httpClient: S3MirrorHttpClient,
     ): StaticMirrorAvailabilitySource = S3AvailabilitySourceImpl(
         httpClient = httpClient,
-        cacheDir = File(directories.filesDir, "s3mirror"),
+        cacheDirPath = File(directories.filesDir, "s3mirror").absolutePath,
     )
 }

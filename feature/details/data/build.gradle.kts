@@ -17,6 +17,7 @@ kotlin {
             implementation(project(":core:storage:api"))
             implementation(project(":core:common"))
             implementation(project(":core:model"))
+            implementation(project(":core:thumbnail"))
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
@@ -28,7 +29,6 @@ kotlin {
             implementation(project(":core:network"))
             implementation(project(":core:preferences"))
             implementation(project(":core:storage"))
-            implementation(project(":core:thumbnail"))
         }
         named("androidHostTest") {
             dependencies {

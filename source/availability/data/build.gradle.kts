@@ -1,21 +1,26 @@
 plugins {
-    id("yummytv.jvm.library")
+    id("yummytv.kmp.domain")
     alias(libs.plugins.kotlinSerialization)
 }
 
-dependencies {
-    implementation(project(":core:common"))
-    implementation(libs.koinCore)
-    implementation(project(":source:availability:domain"))
-    implementation(project(":core:model"))
-    implementation(project(":core:network:transport"))
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":core:common"))
+            implementation(libs.koinCore)
+            implementation(project(":source:availability:domain"))
+            implementation(project(":core:model"))
+            implementation(project(":core:network:transport"))
 
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.ktor.client.core)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test.network)
-    testImplementation(libs.ktor.client.contentNegotiation)
-    testImplementation(libs.ktor.serialization.kotlinxJson)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.ktor.client.core)
+        }
+        jvmTest.dependencies {
+            implementation(project(":core:testing"))
+            implementation(libs.bundles.unit.test.network)
+            implementation(libs.ktor.client.contentNegotiation)
+            implementation(libs.ktor.serialization.kotlinxJson)
+        }
+    }
 }

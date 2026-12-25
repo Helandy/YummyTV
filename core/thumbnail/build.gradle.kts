@@ -1,5 +1,5 @@
 plugins {
-    id("yummytv.kmp.jvm")
+    id("yummytv.kmp.library")
 }
 
 kotlin {
@@ -8,13 +8,11 @@ kotlin {
         withHostTest {}
     }
     sourceSets {
-        named("jvmMain") {
-            dependencies {
-                api(project(":core:model"))
-                api(project(":core:common"))
-                api(libs.coil.core)
-                api(libs.ktor.client.core)
-            }
+        commonMain.dependencies {
+            api(project(":core:model"))
+            api(project(":core:common"))
+            api(libs.coil.core)
+            api(libs.ktor.client.core)
         }
         named("jvmTest") {
             dependencies {

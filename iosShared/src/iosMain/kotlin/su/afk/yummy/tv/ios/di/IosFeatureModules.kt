@@ -2,6 +2,8 @@ package su.afk.yummy.tv.ios.di
 
 import org.koin.core.module.Module
 import su.afk.yummy.tv.data.update.di.iosUpdateModule
+import su.afk.yummy.tv.di.external.s3mirror.externalS3mirrorModule
+import su.afk.yummy.tv.di.external.tenrai.externalTenraiModule
 import su.afk.yummy.tv.di.feature.account.data.iosAccountDataModule
 import su.afk.yummy.tv.di.feature.account.domain.featureAccountDomainModule
 import su.afk.yummy.tv.di.feature.bloggers.data.featureBloggersDataModule
@@ -13,6 +15,7 @@ import su.afk.yummy.tv.di.feature.collection.domain.featureCollectionDomainModul
 import su.afk.yummy.tv.di.feature.comments.data.featureCommentsDataModule
 import su.afk.yummy.tv.di.feature.comments.domain.featureCommentsDomainModule
 import su.afk.yummy.tv.di.feature.details.data.featureDetailsCommonDataModule
+import su.afk.yummy.tv.di.feature.details.data.featureDetailsThumbnailDataModule
 import su.afk.yummy.tv.di.feature.details.domain.featureDetailsDomainModule
 import su.afk.yummy.tv.di.feature.home.data.iosHomeDataModule
 import su.afk.yummy.tv.di.feature.home.domain.featureHomeDomainModule
@@ -30,6 +33,7 @@ import su.afk.yummy.tv.di.feature.player.presentation.featurePlayerPresentationM
 import su.afk.yummy.tv.di.feature.playersetup.presentation.featurePlayersetupPresentationModule
 import su.afk.yummy.tv.di.source.aksor.data.sourceAksorDataModule
 import su.afk.yummy.tv.di.source.alloha.data.sourceAllohaDataModule
+import su.afk.yummy.tv.di.source.availability.data.sourceAvailabilityDataModule
 import su.afk.yummy.tv.di.source.cvh.data.sourceCvhDataModule
 import su.afk.yummy.tv.di.source.kodik.data.sourceKodikDataModule
 import su.afk.yummy.tv.di.source.rutube.data.sourceRutubeDataModule
@@ -71,6 +75,9 @@ import su.afk.yummy.tv.feature.videodownload.di.iosVideoDownloadPresentationModu
 import su.afk.yummy.tv.feature.watchlater.di.featureWatchLaterPresentationModule
 
 internal fun iosFeatureDataAndDomainModules(): List<Module> = listOf(
+    externalS3mirrorModule,
+    externalTenraiModule,
+    sourceAvailabilityDataModule,
     featurePlayerDomainModule,
     featurePlayerExtractorModule,
     featurePlayerDataModule,
@@ -96,6 +103,7 @@ internal fun iosFeatureDataAndDomainModules(): List<Module> = listOf(
     iosLibraryDataModule,
     featureLibraryDomainModule,
     featureDetailsCommonDataModule,
+    featureDetailsThumbnailDataModule,
     featureDetailsDomainModule,
     iosAccountDataModule(),
     featureAccountDomainModule,

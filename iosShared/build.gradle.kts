@@ -55,6 +55,7 @@ kotlin {
                 implementation(project(":core:designsystem-theme"))
                 implementation(project(":core:designsystem"))
                 implementation(project(":core:koin-compose"))
+                implementation(project(":core:thumbnail"))
 
                 // Feature APIs
                 implementation(project(":feature:account:api"))
@@ -176,6 +177,9 @@ kotlin {
 
                 // Stream extractors (KMP)
                 implementation(project(":source:availability:domain"))
+                findProject(":source:availability:data")?.let { implementation(it) }
+                findProject(":external:s3mirror")?.let { implementation(it) }
+                findProject(":external:tenrai")?.let { implementation(it) }
                 implementation(project(":source:kodik:data"))
                 implementation(project(":source:alloha:data"))
                 implementation(project(":source:cvh:data"))
@@ -191,6 +195,8 @@ kotlin {
                 implementation(libs.compose.resources)
                 implementation(libs.jetbrains.navigation3.ui)
                 implementation(libs.coil.compose)
+                implementation(libs.coil.network.ktor3)
+                implementation(libs.okio)
                 implementation(libs.ktor.client.core)
                 implementation(libs.ktor.client.darwin)
             }

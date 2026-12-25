@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.ios.di
 
+import coil3.disk.DiskCache
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -12,12 +14,16 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
+import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString as composeGetString
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.onClose
+import platform.Foundation.NSCachesDirectory
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSUserDomainMask
 import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.NoOpAnalyticsTracker
@@ -45,8 +51,8 @@ import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
-import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
-import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
+import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
+import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
 import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
 import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
@@ -57,9 +63,6 @@ import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigator
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.ios.IosBuildInfo
-import su.afk.yummy.tv.source.availability.domain.model.AvailabilityAnswer
-import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
-import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 
 internal fun iosPlatformModule(): Module = module {
@@ -145,18 +148,22 @@ internal fun iosPlatformModule(): Module = module {
         }
     }
 
-    single<EpisodeThumbnailResolver> {
-        object : EpisodeThumbnailResolver {
-            override fun candidateUrls(thumbnail: EpisodeThumbnail): Flow<String> = emptyFlow()
-        }
+    single {
+        ResolveKodikThumbnailUrlUseCase(
+            httpClient = get(),
+            scope = get(named("IoApplicationScope")),
+            userAgents = get(),
+            clock = get(),
+        )
     }
 
-    single<AvailabilityRepository> {
-        object : AvailabilityRepository {
-            override suspend fun find(lookup: AvailabilityLookup): AvailabilityAnswer =
-                AvailabilityAnswer(sources = emptyList(), failedSourceIds = emptySet())
-        }
+    single {
+        KodikThumbnailCacheIO(
+            diskCache = createIosThumbnailDiskCache(),
+            httpClient = get(named("ImageHttpClient")),
+        )
     }
+
     factory { FindSourceAvailabilityUseCase(repository = get()) }
 
     single<IImageViewNavigator> { ImageViewNavigator() }
@@ -171,4 +178,19 @@ internal fun iosPlatformModule(): Module = module {
 private object IosNoOpPlayerPlaybackCacheRepository : PlayerPlaybackCacheRepository {
     override suspend fun purge(): PlayerCachePurgeResult =
         PlayerCachePurgeResult(entries = 0, bytes = 0L)
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun createIosThumbnailDiskCache(): DiskCache {
+    val cacheRoot = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSCachesDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = true,
+        error = null,
+    )?.path ?: "/tmp"
+    return DiskCache.Builder()
+        .directory("$cacheRoot/kodik_thumbnails".toPath())
+        .maxSizeBytes(15L * 1024L * 1024L)
+        .build()
 }

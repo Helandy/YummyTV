@@ -1,7 +1,7 @@
 import su.afk.yummy.tv.buildlogic.buildConfigProperty
 
 plugins {
-    id("yummytv.kmp.jvm")
+    id("yummytv.kmp.library")
     alias(libs.plugins.kotlinSerialization)
 }
 
@@ -39,15 +39,13 @@ val generateS3MirrorBuildConfig = tasks.register("generateS3MirrorBuildConfig") 
 }
 
 kotlin {
-    sourceSets.named("jvmMain") {
-        kotlin.srcDir(generateS3MirrorBuildConfig)
-    }
     android {
         namespace = "su.afk.yummy.tv.external.s3mirror"
         withHostTest {}
     }
     sourceSets {
-        named("jvmMain") {
+        commonMain {
+            kotlin.srcDir(generateS3MirrorBuildConfig)
             dependencies {
                 implementation(libs.koinCore)
                 implementation(project(":core:common"))
@@ -55,6 +53,8 @@ kotlin {
                 implementation(project(":core:network:transport"))
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.kotlinx.serialization.json)
+                implementation(libs.ktor.client.core)
+                implementation(libs.okio)
             }
         }
         named("jvmTest") {

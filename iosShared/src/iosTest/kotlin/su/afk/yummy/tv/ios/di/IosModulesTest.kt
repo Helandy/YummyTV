@@ -7,8 +7,17 @@ import kotlin.test.assertNotNull
 import org.koin.dsl.koinApplication
 import platform.Foundation.NSUUID
 import platform.Foundation.NSUserDefaults
+import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
+import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
+import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
+import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
 import su.afk.yummy.tv.feature.account.account.AccountViewModel
 import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.home.HomeViewModel
@@ -52,6 +61,15 @@ class IosModulesTest {
             assertNotNull(koin.get<PlayerStreamRepository>())
             assertNotNull(koin.get<AllohaTrackPreferenceRepository>())
             assertNotNull(koin.get<WatchProgressRepository>())
+            assertNotNull(koin.get<AvailabilityRepository>())
+            assertNotNull(koin.get<EpisodeThumbnailResolver>())
+            assertNotNull(koin.get<KodikThumbnailCacheIO>())
+            assertEquals(1, koin.getAll<StaticMirrorAvailabilitySource>().size)
+            assertEquals(1, koin.getAll<StaticMirrorYaniMirrorSource>().size)
+            assertEquals(1, koin.getAll<StaticMirrorCatalogSearchSource>().size)
+            assertEquals(1, koin.getAll<StaticMirrorTmdbMetadataSource>().size)
+            assertEquals(1, koin.getAll<EpisodeFlagsSource>().size)
+            assertEquals(1, koin.getAll<PosterMirrorFallbackInitializer>().size)
         } finally {
             app.close()
             defaults.removePersistentDomainForName(suiteName)
