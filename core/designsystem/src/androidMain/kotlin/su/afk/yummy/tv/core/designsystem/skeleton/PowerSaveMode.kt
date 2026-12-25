@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * композабл: флаг читают скелетоны в элементах списков.
  */
 @Composable
-fun rememberPowerSaveMode(): State<Boolean> {
+actual fun rememberPowerSaveMode(): State<Boolean> {
     val context = LocalContext.current
     val flow = remember(context) { PowerSaveModeSource.observe(context) }
     return flow.collectAsState()

@@ -1,35 +1,31 @@
 plugins {
-    id("yummytv.android.library.compose")
+    id("yummytv.kmp.compose.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.posts.ui.mobile"
-
-    defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.posts.ui.mobile"
     }
-}
 
-dependencies {
-    implementation(libs.koinCore)
-    implementation(project(":core:koin-compose"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:navigation"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:posts:api"))
-    implementation(project(":feature:posts:domain"))
-    implementation(project(":feature:posts:presentation"))
-    implementation(libs.bundles.compose.screen)
-    implementation(libs.compose.material3.adaptive.navigation3)
-    implementation(libs.bundles.navigation.serialization)
-    implementation(libs.androidx.paging.compose)
-    implementation(libs.androidx.material.icons.extended)
-    implementation(libs.coil.compose)
-
-    debugImplementation(libs.compose.uiTest.manifest)
-    androidTestImplementation(libs.kotlinx.collections.immutable)
-    androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.testExt.junit)
-    androidTestImplementation(libs.compose.uiTest.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":core:koin-compose"))
+            implementation(project(":core:common"))
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:navigation"))
+            implementation(project(":feature:posts:api"))
+            implementation(project(":feature:posts:domain"))
+            implementation(project(":feature:posts:presentation"))
+            implementation(libs.desktopFoundation)
+            implementation(libs.desktopMaterial)
+            implementation(libs.compose.material.icons.core)
+            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.resources)
+            implementation(libs.coil.compose)
+            implementation(libs.androidx.paging.compose)
+            implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.kotlinx.serialization.json)
+        }
+    }
 }

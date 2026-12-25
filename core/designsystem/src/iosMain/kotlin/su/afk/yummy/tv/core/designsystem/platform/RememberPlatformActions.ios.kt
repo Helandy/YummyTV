@@ -15,3 +15,15 @@ actual fun rememberPlatformShareText(): (text: String, title: String?) -> Unit {
     val actions = remember { IosPlatformActions() }
     return remember(actions) { { text, title -> actions.shareText(text, title) } }
 }
+
+@Composable
+actual fun rememberPlatformShowToast(): (String) -> Unit {
+    val actions = remember { IosPlatformActions() }
+    return remember(actions) { { message -> actions.showToast(message) } }
+}
+
+@Composable
+actual fun rememberPlatformCopyToClipboard(): (text: String, label: String?) -> Unit {
+    val actions = remember { IosPlatformActions() }
+    return remember(actions) { { text, label -> actions.copyToClipboard(text, label) } }
+}

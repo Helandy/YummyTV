@@ -8,7 +8,7 @@ private const val NEW_YEAR_FROM_DAY = 15
 private const val NEW_YEAR_TO_DAY = 20
 
 /** Праздничная тема для момента [nowMillis]: Хэллоуин 20.10–02.11, Новый год 15.12–20.01. */
-fun seasonalThemeAt(nowMillis: Long): SeasonalTheme {
+actual fun seasonalThemeAt(nowMillis: Long): SeasonalTheme {
     val calendar = Calendar.getInstance().apply { timeInMillis = nowMillis }
     val month = calendar.get(Calendar.MONTH)
     val day = calendar.get(Calendar.DAY_OF_MONTH)
@@ -26,7 +26,7 @@ fun seasonalThemeAt(nowMillis: Long): SeasonalTheme {
  * к декабрьскому периоду прошлого года). Пустая строка вне праздников. По нему приложение помнит,
  * о каком оформлении пользователю уже сообщили.
  */
-fun seasonalAnnouncementKey(nowMillis: Long): String {
+actual fun seasonalAnnouncementKey(nowMillis: Long): String {
     val theme = seasonalThemeAt(nowMillis)
     if (theme == SeasonalTheme.NONE) return ""
     val calendar = Calendar.getInstance().apply { timeInMillis = nowMillis }

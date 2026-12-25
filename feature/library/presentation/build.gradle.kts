@@ -14,6 +14,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.compose.resources)
             implementation(project(":core:error:api"))
+            implementation(project(":core:designsystem"))
             implementation(project(":core:model"))
             api(project(":core:mvi"))
             implementation(project(":feature:account:domain"))
@@ -43,7 +44,6 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(project(":core:analytics"))
-            implementation(project(":core:designsystem"))
             implementation(project(":core:utils"))
             implementation(libs.androidx.activity)
             implementation(libs.androidx.paging.runtime)

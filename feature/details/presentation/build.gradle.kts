@@ -22,6 +22,7 @@ kotlin {
             implementation(project(":feature:account:domain"))
             api(project(":feature:details:domain"))
             implementation(project(":core:common"))
+            implementation(project(":core:designsystem"))
             implementation(project(":core:error:api"))
             implementation(project(":core:model"))
             api(project(":core:mvi"))
@@ -51,7 +52,6 @@ kotlin {
         androidMain.dependencies {
             implementation(project(":core:deeplink:api"))
             implementation(project(":core:analytics"))
-            implementation(project(":core:designsystem"))
             implementation(project(":core:utils"))
             implementation(libs.bundles.compose.presentation)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))

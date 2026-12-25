@@ -32,8 +32,24 @@ fun NotificationPermissionGateHost(
     state: NotificationPermissionGateState,
     permissionWasRequested: Boolean,
     onPermissionRequested: () -> Unit,
-    @StringRes explanationRes: Int = R.string.notification_permission_explanation,
+    @StringRes explanationRes: Int,
 ) {
+    NotificationPermissionGateHost(
+        state = state,
+        permissionWasRequested = permissionWasRequested,
+        onPermissionRequested = onPermissionRequested,
+        explanation = stringResource(explanationRes),
+    )
+}
+
+@Composable
+actual fun NotificationPermissionGateHost(
+    state: NotificationPermissionGateState,
+    permissionWasRequested: Boolean,
+    onPermissionRequested: () -> Unit,
+    explanation: String?,
+) {
+    val resolvedExplanation = explanation ?: stringResource(R.string.notification_permission_explanation)
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -72,7 +88,7 @@ fun NotificationPermissionGateHost(
             dismissText = stringResource(R.string.notification_permission_decline),
             onDismiss = state::showReminder,
             content = {
-                Text(stringResource(explanationRes))
+                Text(resolvedExplanation)
             },
         )
 

@@ -18,3 +18,17 @@ actual fun rememberPlatformShareText(): (text: String, title: String?) -> Unit {
     val actions = remember(context) { AndroidPlatformActions(context) }
     return remember(actions) { { text, title -> actions.shareText(text, title) } }
 }
+
+@Composable
+actual fun rememberPlatformShowToast(): (String) -> Unit {
+    val context = LocalContext.current.applicationContext
+    val actions = remember(context) { AndroidPlatformActions(context) }
+    return remember(actions) { { message -> actions.showToast(message) } }
+}
+
+@Composable
+actual fun rememberPlatformCopyToClipboard(): (text: String, label: String?) -> Unit {
+    val context = LocalContext.current.applicationContext
+    val actions = remember(context) { AndroidPlatformActions(context) }
+    return remember(actions) { { text, label -> actions.copyToClipboard(text, label) } }
+}

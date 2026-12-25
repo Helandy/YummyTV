@@ -1,42 +1,68 @@
 plugins {
-    id("yummytv.android.library.compose")
+    id("yummytv.kmp.compose.library")
 }
 
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
+val hasMovyModule = findProject(":source:movy:data") != null
 
-android {
-    namespace = "su.afk.yummy.tv.feature.settings.ui.mobile"
-    defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("boolean", "HAS_MOVY", (findProject(":source:movy:data") != null).toString())
-        buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
-    }
-    buildFeatures {
-        buildConfig = true
+val generateSettingsBuildInfo by tasks.registering {
+    val version = appVersionName
+    val hasMovy = hasMovyModule
+    val outputDir = layout.buildDirectory.dir("generated/settingsBuildInfo/kotlin")
+    inputs.property("version", version)
+    inputs.property("hasMovy", hasMovy)
+    outputs.dir(outputDir)
+    doLast {
+        val file = outputDir.get().file("su/afk/yummy/tv/feature/settings/ui/mobile/SettingsBuildInfo.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            package su.afk.yummy.tv.feature.settings.ui.mobile
+
+            internal object SettingsBuildInfo {
+                const val HAS_MOVY: Boolean = $hasMovy
+                const val VERSION_NAME: String = "$version"
+            }
+            """.trimIndent() + "\n",
+        )
     }
 }
 
-dependencies {
-    implementation(libs.koinCore)
-    implementation(project(":core:koin-compose"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:model"))
-    implementation(project(":core:navigation"))
-    implementation(project(":core:preferences"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:settings:api"))
-    implementation(project(":feature:settings:presentation"))
-    implementation(project(":feature:settings:ui-common-android"))
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.settings.ui.mobile"
+    }
 
-    implementation(libs.bundles.compose.screen)
-    implementation(libs.bundles.navigation.serialization)
+    sourceSets {
+        commonMain {
+            kotlin.srcDir(generateSettingsBuildInfo)
+            dependencies {
+                implementation(libs.koinCore)
+                implementation(project(":core:koin-compose"))
+                implementation(project(":core:common"))
+                implementation(project(":core:designsystem"))
+                implementation(project(":core:model"))
+                implementation(project(":core:navigation"))
+                implementation(project(":core:preferences"))
+                implementation(project(":feature:settings:api"))
+                implementation(project(":feature:settings:presentation"))
+                implementation(project(":feature:settings:ui-common-android"))
 
-    implementation(libs.androidx.material.icons.extended)
-
-    debugImplementation(libs.compose.uiTest.manifest)
-    androidTestImplementation(libs.kotlinx.collections.immutable)
-    androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.testExt.junit)
-    androidTestImplementation(libs.compose.uiTest.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
+                implementation(libs.kotlinx.collections.immutable)
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.desktopFoundation)
+                implementation(libs.desktopMaterial)
+                implementation(libs.compose.material.icons.core)
+                implementation(libs.compose.material.icons.extended)
+                implementation(libs.compose.resources)
+                implementation(libs.jetbrains.navigation3.ui)
+                implementation(libs.androidx.lifecycle.runtimeCompose)
+            }
+        }
+        androidMain.dependencies {
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
+            implementation(project(":core:utils"))
+            implementation(libs.androidx.core.ktx)
+        }
+    }
 }

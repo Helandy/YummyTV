@@ -25,15 +25,18 @@ kotlin {
             implementation(project(":feature:account:api"))
             implementation(project(":feature:details:api"))
             implementation(project(":feature:reviews:api"))
+            implementation(libs.desktopFoundation)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        jvmMain.dependencies {
+            implementation(libs.jsoup)
+        }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.bundles.compose.presentation)
-            implementation(libs.jsoup)
             implementation(project(":core:utils"))
         }
         named("androidHostTest") {

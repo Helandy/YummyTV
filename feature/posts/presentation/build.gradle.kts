@@ -31,10 +31,12 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        jvmMain.dependencies {
+            implementation(libs.jsoup)
+        }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.bundles.compose.presentation)
-            implementation(libs.jsoup)
         }
         named("androidHostTest") {
             dependencies {

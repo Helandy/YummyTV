@@ -1,20 +1,26 @@
 plugins {
-    id("yummytv.android.library.compose")
+    id("yummytv.kmp.compose.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.account.ui.common.android"
-}
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.account.ui.common.android"
+    }
 
-dependencies {
-    implementation(libs.koinCore)
-    implementation(project(":core:koin-compose"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:model"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:account:domain"))
-    implementation(project(":feature:account:presentation"))
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":core:koin-compose"))
+            implementation(project(":core:common"))
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:model"))
+            implementation(project(":feature:account:domain"))
+            implementation(project(":feature:account:presentation"))
 
-    implementation(libs.bundles.compose.core)
-    api(libs.kotlinx.collections.immutable)
+            implementation(libs.desktopFoundation)
+            implementation(libs.desktopMaterial)
+            implementation(libs.compose.resources)
+            api(libs.kotlinx.collections.immutable)
+        }
+    }
 }

@@ -15,7 +15,7 @@ import androidx.compose.ui.platform.LocalContext
  * экран к этому моменту обычно пересоздаётся. Энергосбережение отслеживается на лету.
  */
 @Composable
-fun rememberAnimationsEnabled(): Boolean {
+actual fun rememberAnimationsEnabled(): Boolean {
     val contentResolver = LocalContext.current.contentResolver
     val durationScaleEnabled = remember(contentResolver) {
         Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
