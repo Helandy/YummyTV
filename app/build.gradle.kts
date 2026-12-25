@@ -30,6 +30,18 @@ android {
         buildConfigField("String", "VARIOQUB_CLIENT_ID", buildConfigSecret("yummytv.varioqubClientId"))
     }
 
+    signingConfigs {
+        val keystoreFilePath = providers.environmentVariable("YUMMYTV_KEYSTORE_FILE").orNull
+        if (!keystoreFilePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(keystoreFilePath)
+                storePassword = providers.environmentVariable("YUMMYTV_KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("YUMMYTV_KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("YUMMYTV_KEY_PASSWORD").orNull
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -41,6 +53,7 @@ android {
         release {
             isDebuggable = false
             resValue("string", "search_suggest_authority", "$baseApplicationId.search")
+            signingConfig = signingConfigs.findByName("release")
 
             isMinifyEnabled = true
             isShrinkResources = true

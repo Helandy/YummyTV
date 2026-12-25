@@ -1,0 +1,337 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - gradle.properties
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_release: ${{ steps.check.outputs.should_release }}
+      version: ${{ steps.check.outputs.version }}
+      version_code: ${{ steps.check.outputs.version_code }}
+      is_prerelease: ${{ steps.check.outputs.is_prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - name: Check version bump and extract changelog
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          read_prop() {
+            local file_content="$1"
+            local key="$2"
+            printf '%s\n' "$file_content" | grep -E "^${key}=" | tail -n 1 | cut -d= -f2- | tr -d '[:space:]'
+          }
+
+          current_props=$(cat gradle.properties)
+          version=$(read_prop "$current_props" "yummytv\.versionName")
+          version_code=$(read_prop "$current_props" "yummytv\.versionCode")
+
+          if [[ -z "$version" || -z "$version_code" ]]; then
+            echo "ERROR: yummytv.versionName or yummytv.versionCode is empty in gradle.properties" >&2
+            exit 1
+          fi
+
+          if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+){1,3}(-beta)?$ ]]; then
+            echo "ERROR: Invalid yummytv.versionName format: '$version'" >&2
+            exit 1
+          fi
+
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            before="${{ github.event.before }}"
+            if [[ "$before" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${before}:gradle.properties" 2>/dev/null; then
+              old_props=$(git show "${before}:gradle.properties")
+              old_version=$(read_prop "$old_props" "yummytv\.versionName")
+              old_version_code=$(read_prop "$old_props" "yummytv\.versionCode")
+
+              if [[ "$version" == "$old_version" ]]; then
+                echo "yummytv.versionName did not change ($version); skipping release build."
+                echo "should_release=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+
+              if [[ -n "$old_version_code" ]] && (( version_code <= old_version_code )); then
+                echo "ERROR: yummytv.versionCode must increase ($old_version_code -> $version_code)" >&2
+                exit 1
+              fi
+            fi
+
+            if git ls-remote --exit-code --tags origin "refs/tags/v${version}" >/dev/null 2>&1; then
+              echo "ERROR: Tag v${version} already exists on origin." >&2
+              exit 1
+            fi
+          fi
+
+          python3 scripts/extract_changelog.py "$version" CHANGELOG.md > release-notes.md
+
+          is_prerelease="false"
+          if [[ "$version" == *-beta ]] || [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            is_prerelease="true"
+          fi
+
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${version_code}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${is_prerelease}" >> "$GITHUB_OUTPUT"
+          echo "Prepared release v${version} (versionCode=${version_code}, prerelease=${is_prerelease})"
+
+      - name: Upload release notes
+        if: steps.check.outputs.should_release == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          retention-days: 7
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Verify signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=()
+          [[ -z "$KEYSTORE_B64" ]] && missing+=(ANDROID_KEYSTORE_BASE64)
+          [[ -z "$KEYSTORE_PASS" ]] && missing+=(ANDROID_KEYSTORE_PASSWORD)
+          [[ -z "$KEY_ALIAS" ]] && missing+=(ANDROID_KEY_ALIAS)
+          [[ -z "$KEY_PASS" ]] && missing+=(ANDROID_KEY_PASSWORD)
+          if (( ${#missing[@]} > 0 )); then
+            echo "ERROR: Missing required GitHub Actions secrets: ${missing[*]}" >&2
+            echo "Add them in Settings -> Secrets and variables -> Actions." >&2
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK platform
+        id: android_sdk
+        run: |
+          compile_sdk=$(awk -F'"' '/^android-compileSdk =/ {print $2; exit}' gradle/libs.versions.toml)
+          minor=$(awk -F'"' '/^android-compileSdkMinor =/ {print $2; exit}' gradle/libs.versions.toml)
+          platform_version="${compile_sdk}.${minor:-0}"
+          build_tools_version="${compile_sdk}.0.0"
+          echo "build_tools_version=${build_tools_version}" >> "$GITHUB_OUTPUT"
+          (yes || true) | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platforms;android-${platform_version}" "build-tools;${build_tools_version}"
+
+      - name: Prepare keystore and local.properties
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          LOCAL_PROPS: ${{ secrets.RELEASE_LOCAL_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          if [[ -n "$LOCAL_PROPS" ]]; then
+            printf '%s\n' "$LOCAL_PROPS" > local.properties
+          fi
+
+      - name: Build signed release APK
+        env:
+          YUMMYTV_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          YUMMYTV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          YUMMYTV_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          YUMMYTV_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Verify APK signature
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          BUILD_TOOLS: ${{ steps.android_sdk.outputs.build_tools_version }}
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/release/YummyTV-${VERSION}-release.apk"
+          if [[ ! -f "$apk" ]]; then
+            echo "ERROR: Signed release APK not found at $apk" >&2
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/${BUILD_TOOLS}/apksigner" verify --verbose "$apk"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: app/build/outputs/apk/release/YummyTV-${{ needs.prepare.outputs.version }}-release.apk
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload R8 mapping artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-mapping-${{ needs.prepare.outputs.version }}-${{ needs.prepare.outputs.version_code }}
+          path: app/mappings/${{ needs.prepare.outputs.version }}-${{ needs.prepare.outputs.version_code }}/release/mapping.txt
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Clean up secrets from runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" local.properties
+
+  build-ios:
+    name: Build iOS unsigned IPA
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build unsigned Release IPA
+        run: bash scripts/build-ios-ipa.sh release
+
+      - name: Verify IPA exists
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          ipa="build/outputs/ipa/YummyTV-${VERSION}-release-unsigned.ipa"
+          if [[ ! -f "$ipa" ]]; then
+            echo "ERROR: IPA not found at $ipa" >&2
+            exit 1
+          fi
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: build/outputs/ipa/YummyTV-${{ needs.prepare.outputs.version }}-release-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error
+
+  create-release:
+    name: Create Draft GitHub Release
+    needs:
+      - prepare
+      - build-android
+      - build-ios
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: artifacts
+
+      - name: Create or replace Draft release
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          IS_PRERELEASE: ${{ needs.prepare.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          tag="v${VERSION}"
+          apk="artifacts/YummyTV-${VERSION}-release.apk"
+          ipa="artifacts/YummyTV-${VERSION}-release-unsigned.ipa"
+          notes="artifacts/release-notes.md"
+
+          existing_info=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" | python3 -c '
+          import json, sys
+          target = sys.argv[1]
+          for r in json.load(sys.stdin):
+              if r.get("tag_name") == target:
+                  print(f"{r[\"id\"]} {str(r.get(\"draft\", False)).lower()}")
+                  break
+          ' "$tag")
+
+          if [[ -n "$existing_info" ]]; then
+            rel_id="${existing_info%% *}"
+            rel_draft="${existing_info##* }"
+            if [[ "$rel_draft" != "true" ]]; then
+              echo "ERROR: Published release ${tag} already exists; refusing to overwrite." >&2
+              exit 1
+            fi
+            echo "Replacing existing draft release ${tag} (id=${rel_id})..."
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/${rel_id}"
+          fi
+
+          args=(
+            release create "$tag"
+            "$apk" "$ipa"
+            --repo "$GITHUB_REPOSITORY"
+            --draft
+            --target "$GITHUB_SHA"
+            --title "$VERSION"
+            --notes-file "$notes"
+          )
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+
+          release_url=$(gh "${args[@]}")
+          echo "url=${release_url}" >> "$GITHUB_OUTPUT"
+          echo "Created draft release: ${release_url}"
+
+      - name: Write job summary
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_URL: ${{ steps.publish.outputs.url }}
+        run: |
+          {
+            echo "## Draft Release v${VERSION}"
+            echo ""
+            echo "Draft created: ${RELEASE_URL}"
+            echo ""
+            echo "| Asset | Size | SHA-256 |"
+            echo "|---|---|---|"
+            for f in "artifacts/YummyTV-${VERSION}-release.apk" "artifacts/YummyTV-${VERSION}-release-unsigned.ipa"; do
+              name=$(basename "$f")
+              size=$(du -h "$f" | cut -f1)
+              sha=$(sha256sum "$f" | awk '{print $1}')
+              echo "| \`${name}\` | ${size} | \`${sha}\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

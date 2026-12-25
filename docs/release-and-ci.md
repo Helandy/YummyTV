@@ -31,7 +31,7 @@ S3, см. [s3mirror.md](s3mirror.md)).
 | Тип                                       | Суффикс id      | R8 / shrink             | Подпись                                | Для чего                                               |
 |-------------------------------------------|-----------------|-------------------------|----------------------------------------|--------------------------------------------------------|
 | `debug`                                   | `.debug`        | нет                     | debug                                  | —                                                      |
-| `release`                                 | —               | да                      | `signingConfig` в репозитории не задан | —                                                      |
+| `release`                                 | —               | да                      | через `YUMMYTV_KEYSTORE_*` (без них — без подписи) | —                                                      |
 | `releaseDebug`                            | `.releasedebug` | да                      | debug                                  | Проверить результат минификации без релизного keystore |
 | `benchmarkRelease` / `nonMinifiedRelease` | —               | см. baseline-profile.md | debug                                  | Генерация профиля и бенчмарки                          |
 
@@ -45,10 +45,11 @@ release-вариант.
 
 ## CI (GitHub Actions)
 
-| Workflow            | Когда                                     | Что делает                                                   |
-|---------------------|-------------------------------------------|--------------------------------------------------------------|
-| `android-build.yml` | `pull_request`, push в `main`/`master`    | Lint, unit-тесты, `assembleDebug`, `assembleRelease`, сводка |
-| `unit-tests.yml`    | push в любую ветку, кроме `main`/`master` | `testDebugUnitTest`, при падении выгружает отчёты на 7 дней  |
+| Workflow            | Когда                                                    | Что делает                                                                |
+|---------------------|----------------------------------------------------------|---------------------------------------------------------------------------|
+| `android-build.yml` | `pull_request`, push в `main`/`master`                   | Lint, unit-тесты, `assembleDebug`, `assembleRelease`, сводка              |
+| `unit-tests.yml`    | push в любую ветку, кроме `main`/`master`                | `testDebugUnitTest`, при падении выгружает отчёты на 7 дней               |
+| `release.yml`       | push в `main` с изменением `gradle.properties`, вручную  | Проверка `CHANGELOG.md`, сборка signed Android APK + iOS IPA, Draft-релиз |
 
 Особенности `android-build.yml`:
 
@@ -74,11 +75,24 @@ release-вариант.
 - Версия: `yummytv.versionName` и `yummytv.versionCode` в `gradle.properties`; правила нумерации и
   тегов — [beta-updates.md](beta-updates.md) (тег всегда `v<версия>`, бета определяется флагом
   pre-release на GitHub).
-- Коммит версии называется `[RELEASE] <версия>` (например, `[RELEASE] 1.25`); тег `RELEASE`
+- Чейнчлог: корневой `CHANGELOG.md` — перед повышением версии добавляется секция `## <версия>`.
+  Скрипт `scripts/extract_changelog.py` извлекает её в описание релиза (если секция отсутствует или
+  пуста, `release.yml` падает на шаге `prepare`).
+- Коммит версии называется `[RELEASE] <версия>` (например, `[RELEASE] 2.2`); тег `RELEASE`
   разрешён хуком `commit-msg`.
+- Автосборка (`.github/workflows/release.yml`): при push в `main` с изменённым
+  `yummytv.versionName` (или при ручном запуске `workflow_dispatch`) собираются подписанный
+  `YummyTV-<версия>-release.apk` и `YummyTV-<версия>-release-unsigned.ipa`, после чего создаётся
+  **Draft-релиз** с тегом `v<версия>` и текстом из `CHANGELOG.md`. R8 `mapping.txt` выгружается
+  отдельным артефактом workflow на 90 дней (в публичный релиз не попадает).
+- Подпись Android release в `app/build.gradle.kts` включается, только если задана переменная
+  окружения `YUMMYTV_KEYSTORE_FILE` (плюс `YUMMYTV_KEYSTORE_PASSWORD`, `YUMMYTV_KEY_ALIAS`,
+  `YUMMYTV_KEY_PASSWORD`). В GitHub Actions (Settings → Secrets and variables → Actions) для
+  `release.yml` требуются секреты `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` и опционально `RELEASE_LOCAL_PROPERTIES` (строки
+  `yummytv.*` из `local.properties` для AppMetrica, Varioqub и S3-зеркала).
 - Дистрибуция — GitHub Releases `Helandy/YummyTV` (`UpdateConfig.GITHUB_OWNER`/`GITHUB_REPO`).
-- Конфигурации подписи для типа `release` в проекте нет: ни `signingConfig`, ни keystore, ни
-  скрипта подписи.
+  После проверки черновика выберите **Pre-release** или **Latest** и нажмите **Publish**.
 - `GitHubReleaseMapper`: из релиза берётся первый asset, оканчивающийся на `.apk`, иначе первый
   asset; релиз без asset'ов и черновик в обновления не попадают.
 

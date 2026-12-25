@@ -2,8 +2,6 @@ name: KMP
 on:
     pull_request:
     workflow_dispatch:
-    push:
-        tags: [ 'v*', 'b*' ]
 
 permissions:
     contents: read
@@ -78,21 +76,3 @@ jobs:
                     name: desktop-${{ matrix.os }}
                     path: installers/
                     if-no-files-found: error
-    draft:
-        if: github.event_name == 'push' && github.ref_type == 'tag'
-        needs: desktop
-        runs-on: ubuntu-latest
-        permissions:
-            contents: write
-        steps:
-            -   uses: actions/download-artifact@v4
-                with:
-                    pattern: desktop-*
-                    merge-multiple: true
-                    path: installers
-            -   name: Create unsigned Desktop draft
-                env:
-                    GH_TOKEN: ${{ github.token }}
-                run: |
-                    gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-                      --title "YummyTV $GITHUB_REF_NAME" --notes "Unsigned desktop preview. Requires a separate installation of libmpv or VLC 3."
