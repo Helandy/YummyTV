@@ -46,7 +46,9 @@
 - [player-architecture.md](player-architecture.md) — ViewModel, поведения источников, сервис
   медиа-сессии, подключение UI, различия ТВ и мобилки.
 - [other-extractors.md](other-extractors.md) — как iframe-URL превращается в поток: общая схема и
-  Kodik, VK, Rutube, Sibnet, Aksor, Zedfilm.
+  Kodik, VK, Rutube, Sibnet, Aksor, Zedfilm, YummyPlayer.
+- [yummyplayer.md](yummyplayer.md) — YummyPlayer (`yummyplayer.me`): `yp-token`, MPEG-DASH,
+  BMP-обёртка, AES-128-CTR, loopback-прокси и фильтрация озвучки.
 - [alloha-player.md](alloha-player.md) — Alloha: сессия по HTTP (Borth + bnsi), loopback-прокси,
   ротация, лестница отказа. Открывать при любой правке `source/alloha/data`.
 - [alloha-session-investigation.md](alloha-session-investigation.md) — Alloha: журнал расследования

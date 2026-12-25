@@ -364,6 +364,10 @@ if (sourceEnabled("zedfilm")) {
     include(":source:zedfilm:data")
 }
 
+if (sourceEnabled("yummyplayer")) {
+    include(":source:yummyplayer:data")
+}
+
 // Внешние сервисы не-видео (external/*): yummytv.external.<имя> в gradle.properties. Нет каталога или false — модуль не подключается.
 fun externalEnabled(name: String): Boolean =
     providers.gradleProperty("yummytv.external.$name").orNull != "false" &&

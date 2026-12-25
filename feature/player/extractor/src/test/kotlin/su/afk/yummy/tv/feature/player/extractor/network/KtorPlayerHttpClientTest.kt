@@ -110,6 +110,23 @@ class KtorPlayerHttpClientTest : BaseUnitTest() {
     }
 
     @Test
+    fun `getBytes returns raw bytes and status without UTF-8 decoding`() = runTest {
+        val raw = byteArrayOf(0x42, 0x4D, 0x00, 0xFF.toByte(), 0xFE.toByte())
+        val engine = MockEngine { request ->
+            requests += request
+            respond(content = raw, status = HttpStatusCode.OK)
+        }
+        val client = KtorPlayerHttpClient(HttpClient(engine) { install(HttpTimeout) })
+
+        val response = client.getBytes("https://cdn/seg.bmp", mapOf("User-Agent" to "ua"))
+
+        assertEquals(HttpMethod.Get, requests.single().method)
+        assertEquals("ua", requests.single().headers["User-Agent"])
+        assertTrue(response.isSuccess)
+        org.junit.Assert.assertArrayEquals(raw, response.bodyBytes)
+    }
+
+    @Test
     fun `error status is returned and not thrown`() = runTest {
         val engine = MockEngine { respondError(HttpStatusCode.Forbidden, "denied") }
         val client = KtorPlayerHttpClient(HttpClient(engine) { install(HttpTimeout) })

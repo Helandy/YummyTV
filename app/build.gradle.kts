@@ -205,6 +205,8 @@ dependencies {
     findProject(":source:aksor:data")?.let { implementation(it) }
     // Необязательный экстрактор балансера «Zedfilm»: нет каталога source/zedfilm, нет и зависимости.
     findProject(":source:zedfilm:data")?.let { implementation(it) }
+    // Необязательный экстрактор балансера «YummyPlayer»: нет каталога source/yummyplayer, нет и зависимости.
+    findProject(":source:yummyplayer:data")?.let { implementation(it) }
     // Необязательный источник «Tenrai» (пометки филлер/рекап): нет каталога external/tenrai, нет и зависимости.
     findProject(":external:tenrai")?.let { implementation(it) }
     // Необязательный модуль «S3/CDN-зеркало»: нет каталога external/s3mirror, нет и зависимости.
@@ -510,6 +512,7 @@ val koinModules = buildList {
     if (findProject(":source:torrent:data") != null) add("su.afk.yummy.tv.di.source.torrent.data.sourceTorrentDataModule")
     if (findProject(":source:torrent:domain") != null) add("su.afk.yummy.tv.di.source.torrent.domain.sourceTorrentDomainModule")
     if (findProject(":source:vk:data") != null) add("su.afk.yummy.tv.di.source.vk.data.sourceVkDataModule")
+    if (findProject(":source:yummyplayer:data") != null) add("su.afk.yummy.tv.di.source.yummyplayer.data.sourceYummyplayerDataModule")
     if (findProject(":source:zedfilm:data") != null) add("su.afk.yummy.tv.di.source.zedfilm.data.sourceZedfilmDataModule")
     if (findProject(":source:zetflix:data") != null) add("su.afk.yummy.tv.di.source.zetflix.data.sourceZetflixDataModule")
     if (findProject(":source:zetflix:domain") != null) add("su.afk.yummy.tv.di.source.zetflix.domain.sourceZetflixDomainModule")

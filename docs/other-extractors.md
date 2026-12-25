@@ -44,7 +44,8 @@ DefaultPlayerStreamRepository.resolve(request)
 | VK       | `vk.com`, `vkvideo`, `video_ext.php`, `iframevk` |
 | Rutube   | `rutube.ru`                                      |
 | Sibnet   | `sibnet.ru`                                      |
-| Zedfilm  | `zedfilm.ru`, `hlamer.ru`                        |
+| Zedfilm     | `zedfilm.ru`, `hlamer.ru`                        |
+| YummyPlayer | `yummyplayer.me/player/`                         |
 
 Экстракторы лежат в `Set<PlayerStreamExtractor>`, `DefaultPlayerStreamRepository` берёт первый,
 у которого `supports(url)` истинно.
@@ -164,6 +165,13 @@ HLS. Нет Auto-качества: у каждого качества свой �
 
 Хосты: `zedfilm.ru` и `hlamer.ru`, референс `https://yani.tv/`.
 
+## YummyPlayer
+
+Подробно описан отдельно в [yummyplayer.md](yummyplayer.md). Коротко: `yummyplayer.me/player/{animeId}/{episode}`
+(`test.yummyplayer.me`), `yp-token` со страницы плеера → `/api/media/{id}/episodes/{ep}` → единый
+MPEG-DASH `.mpd` с BMP-обёрткой и AES-128-CTR на `/enc/...`, отдаваемый в Media3/mpv через
+локальный IPv4 loopback-прокси (`YummyPlayerLoopbackProxy`, освобождается в `releaseSession()`).
+
 ## Сводка
 
 | Балансер | Формат                         | Заголовки потока (из кода)                                  | Особый исход                               |
@@ -175,7 +183,8 @@ HLS. Нет Auto-качества: у каждого качества свой �
 | Rutube   | HLS                            | `Referer`, `Origin: https://rutube.ru`, `User-Agent`        | Мастер не загрузился → одно качество       |
 | Sibnet   | mp4                            | `Referer`, `Origin: https://video.sibnet.ru`, `User-Agent`  | 403 → `Unavailable(AccessForbidden)`       |
 | Aksor    | mp4 по качествам `q360…q4k`    | `Referer`, `User-Agent`                                     | Запасной разбор страницы                   |
-| Zedfilm  | DASH `.mpd` / mp4 / m3u8       | `Referer`, `Origin: https://hlamer.ru`, `User-Agent`        | Нет потока на странице → `Failed`          |
+| Zedfilm     | DASH `.mpd` / mp4 / m3u8       | `Referer`, `Origin: https://hlamer.ru`, `User-Agent`        | Нет потока на странице → `Failed`          |
+| YummyPlayer | DASH `.mpd` через loopback-прокси | без заголовков (локальный `127.0.0.1`)                      | BMP + AES-128-CTR, `releaseSession()`      |
 
 ## Где регистрируются балансеры
 
@@ -187,7 +196,7 @@ HLS. Нет Auto-качества: у каждого качества свой �
 - Опциональность: `yummytv.source.<имя>=false` в `gradle.properties` (или удалить каталог `source/<имя>`) —
   модуль не подключается, ссылка этого балансера даёт `PlayerStreamResolveResult.Unsupported`. Мастер-выключатель
   `yummytv.source.enabled=false` выключает и экстракторы. Имена: `kodik`, `alloha`, `cvh`, `vk`, `rutube`,
-  `sibnet`, `aksor`, `zedfilm`.
+  `sibnet`, `aksor`, `zedfilm`, `yummyplayer`.
 - Ошибки пишутся через `analyticsTracker.logExtractorFailure(source, url, step, throwable)`.
 - Карта качеств — `LinkedHashMap`; общие помощники `orderQualityMap` и `withAutoQualityLabel` в
   `feature/player/extractor/.../common/QualityMap.kt`.

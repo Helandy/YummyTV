@@ -29,6 +29,9 @@ fun String.isZedfilmPlayerUrl(): Boolean =
     contains("zedfilm.ru", ignoreCase = true) ||
         contains("hlamer.ru", ignoreCase = true)
 
+fun String.isYummyPlayerUrl(): Boolean =
+    contains("yummyplayer.me/player/", ignoreCase = true)
+
 /** Схема источников, подключаемых отдельными модулями (`source://<id>/…`): ссылка на файл появляется только при разрешении. */
 fun String.isExtraSourceUrl(): Boolean =
     startsWith("source://", ignoreCase = true)
@@ -42,7 +45,8 @@ fun String.isSupportedPlayerUrl(): Boolean =
         isVkPlayerUrl() ||
         isRutubePlayerUrl() ||
         isSibnetPlayerUrl() ||
-        isZedfilmPlayerUrl()
+        isZedfilmPlayerUrl() ||
+        isYummyPlayerUrl()
 
 fun String.playerDisplayOrderPriority(): Int =
     when {

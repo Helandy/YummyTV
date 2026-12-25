@@ -21,6 +21,22 @@ interface PlayerHttpClient {
         followRedirects: Boolean = true,
     ): PlayerHttpResponse
 
+    /**
+     * Загружает бинарный ответ без декодирования тела в UTF-8 `String`
+     * (избегает лишних аллокаций при потоковой загрузке медиа-сегментов).
+     */
+    suspend fun getBytes(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+    ): PlayerBinaryResponse {
+        val response = getText(url = url, headers = headers)
+        return PlayerBinaryResponse(
+            statusCode = response.statusCode,
+            bodyBytes = response.bodyBytes,
+            headers = response.headers,
+        )
+    }
+
     suspend fun postText(
         url: String,
         body: String,
@@ -31,6 +47,19 @@ interface PlayerHttpClient {
         url: String,
         headers: Map<String, String> = emptyMap(),
     ): PlayerHttpResponse
+}
+
+class PlayerBinaryResponse(
+    val statusCode: Int,
+    val bodyBytes: ByteArray,
+    val headers: Map<String, List<String>> = emptyMap(),
+) {
+    val isSuccess: Boolean = statusCode in HTTP_OK_START..HTTP_OK_END
+
+    private companion object {
+        const val HTTP_OK_START = 200
+        const val HTTP_OK_END = 299
+    }
 }
 
 data class PlayerHttpResponse(
@@ -64,6 +93,26 @@ internal class KtorPlayerHttpClient(
         headers: Map<String, String>,
         followRedirects: Boolean,
     ): PlayerHttpResponse = execute(url = url, method = HttpMethod.Get, headers = headers)
+
+    override suspend fun getBytes(
+        url: String,
+        headers: Map<String, String>,
+    ): PlayerBinaryResponse {
+        val response: HttpResponse = httpClient.request(url) {
+            method = HttpMethod.Get
+            expectSuccess = false
+            headers.forEach { (key, value) -> header(key, value) }
+            timeout {
+                connectTimeoutMillis = NetworkTimeouts.ResolveGet.connectMs
+                requestTimeoutMillis = NetworkTimeouts.ResolveGet.requestMs
+            }
+        }
+        return PlayerBinaryResponse(
+            statusCode = response.status.value,
+            bodyBytes = response.bodyAsBytes(),
+            headers = response.headers.toMap(),
+        )
+    }
 
     override suspend fun postText(
         url: String,

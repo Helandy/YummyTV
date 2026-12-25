@@ -2,7 +2,7 @@
 
 Общая картина плеера: кто что делает от нажатия «Смотреть» до кадра на экране. Источники подробно
 описаны отдельно: [other-extractors.md](other-extractors.md), [alloha-player.md](alloha-player.md),
-[cvh-player.md](cvh-player.md); буфер и остановки — [player-buffering.md](player-buffering.md).
+[cvh-player.md](cvh-player.md), [yummyplayer.md](yummyplayer.md); буфер и остановки — [player-buffering.md](player-buffering.md).
 
 ## Слои
 
@@ -19,7 +19,7 @@ feature/player/
 ```
 
 Экстракторы балансеров лежат в необязательных модулях `source/<балансер>/data` (kodik, alloha, cvh, vk,
-rutube, sibnet, aksor, zedfilm) и подключаются через `Set<PlayerStreamExtractor>`; см.
+rutube, sibnet, aksor, zedfilm, yummyplayer) и подключаются через `Set<PlayerStreamExtractor>`; см.
 [other-extractors.md](other-extractors.md).
 
 Принцип: ExoPlayer живёт не в Activity и не в ViewModel, а в **сервисе**
