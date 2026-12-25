@@ -12,14 +12,14 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 /** KMP-библиотека с целями Android, Desktop JVM и iOS и общим слоем `jvmMain`. */
 class KmpLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
-        configureAndroidDesktopKmp(includeIos = true)
+        configureKmpLibrary(includeDesktop = true, includeIos = true)
     }
 }
 
 /** KMP-библиотека только для Android и Desktop JVM (без целей iOS) с общим слоем `jvmMain`. */
 class KmpJvmLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
-        configureAndroidDesktopKmp(includeIos = false)
+        configureKmpLibrary(includeDesktop = true, includeIos = false)
     }
 }
 
@@ -34,6 +34,19 @@ class MultiplatformComposePlugin : Plugin<Project> {
 class KmpComposeLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("yummytv.kmp.library")
+        pluginManager.apply("yummytv.compose.multiplatform")
+        extensions.configure<KotlinMultiplatformExtension> {
+            extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
+                androidResources.enable = true
+            }
+        }
+    }
+}
+
+/** KMP Compose-библиотека только для мобильных платформ (Android + iOS, без Desktop JVM). */
+class KmpMobileComposeLibraryPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        configureKmpLibrary(includeDesktop = false, includeIos = true)
         pluginManager.apply("yummytv.compose.multiplatform")
         extensions.configure<KotlinMultiplatformExtension> {
             extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
@@ -84,19 +97,26 @@ class KmpDomainPlugin : Plugin<Project> {
 }
 
 @OptIn(ExperimentalKotlinGradlePluginApi::class)
-private fun Project.configureAndroidDesktopKmp(includeIos: Boolean) {
+private fun Project.configureKmpLibrary(
+    includeDesktop: Boolean,
+    includeIos: Boolean,
+) {
     pluginManager.apply("org.jetbrains.kotlin.multiplatform")
     pluginManager.apply("com.android.kotlin.multiplatform.library")
     pluginManager.apply("io.insert-koin.compiler.plugin")
     extensions.configure<KotlinMultiplatformExtension> {
         jvmToolchain(21)
-        applyDefaultHierarchyTemplate {
-            common {
-                group("jvm") {
-                    withJvm()
-                    withCompilations { it.target.platformType == KotlinPlatformType.androidJvm }
+        if (includeDesktop) {
+            applyDefaultHierarchyTemplate {
+                common {
+                    group("jvm") {
+                        withJvm()
+                        withCompilations { it.target.platformType == KotlinPlatformType.androidJvm }
+                    }
                 }
             }
+        } else {
+            applyDefaultHierarchyTemplate()
         }
         extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
             compileSdk {
@@ -106,7 +126,9 @@ private fun Project.configureAndroidDesktopKmp(includeIos: Boolean) {
             }
             minSdk = libs.versionInt("android-minSdk")
         }
-        jvm("desktop")
+        if (includeDesktop) {
+            jvm("desktop")
+        }
         if (includeIos) {
             iosArm64()
             iosSimulatorArm64()

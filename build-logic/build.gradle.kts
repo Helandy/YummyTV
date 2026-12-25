@@ -35,6 +35,10 @@ gradlePlugin {
             id = "yummytv.kmp.compose.library"
             implementationClass = "su.afk.yummy.tv.buildlogic.KmpComposeLibraryPlugin"
         }
+        register("kmpMobileCompose") {
+            id = "yummytv.kmp.mobile.compose"
+            implementationClass = "su.afk.yummy.tv.buildlogic.KmpMobileComposeLibraryPlugin"
+        }
         register("kmpJvm") {
             id = "yummytv.kmp.jvm"
             implementationClass = "su.afk.yummy.tv.buildlogic.KmpJvmLibraryPlugin"

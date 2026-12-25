@@ -1,5 +1,5 @@
 plugins {
-    id("yummytv.kmp.compose.library")
+    id("yummytv.kmp.mobile.compose")
 }
 
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
