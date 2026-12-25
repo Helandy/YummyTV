@@ -181,6 +181,7 @@ kotlin {
                 findProject(":source:availability:data")?.let { implementation(it) }
                 findProject(":external:s3mirror")?.let { implementation(it) }
                 findProject(":external:tenrai")?.let { implementation(it) }
+                findProject(":external:opensubtitles")?.let { implementation(it) }
                 implementation(project(":source:kodik:data"))
                 implementation(project(":source:alloha:data"))
                 implementation(project(":source:cvh:data"))

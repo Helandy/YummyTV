@@ -43,7 +43,7 @@ internal object OpenSubtitlesLanguageUtils {
     private val iso2ToIso1: Map<String, String> = buildMap {
         iso1ToIso2.forEach { (iso1, aliases) ->
             if (iso1 != "ua" && iso1 != "jp") {
-                aliases.forEach { alias -> putIfAbsent(alias, iso1) }
+                aliases.forEach { alias -> if (alias !in this) put(alias, iso1) }
             }
         }
     }

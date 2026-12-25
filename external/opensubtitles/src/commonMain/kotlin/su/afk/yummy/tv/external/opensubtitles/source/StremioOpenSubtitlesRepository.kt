@@ -4,10 +4,18 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.encodeURLParameter
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.SYSTEM
 import su.afk.yummy.tv.domain.player.model.opensubtitles.ExternalSubtitleTrack
 import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesCandidateTitle
 import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesItem
@@ -20,26 +28,16 @@ import su.afk.yummy.tv.external.opensubtitles.dto.StremioSubtitlesResponseDto
 import su.afk.yummy.tv.external.opensubtitles.mapper.toCandidate
 import su.afk.yummy.tv.external.opensubtitles.mapper.toDomain
 import su.afk.yummy.tv.external.opensubtitles.utils.OpenSubtitlesLanguageUtils
-import java.io.File
-import java.net.URLEncoder
 
 internal class StremioOpenSubtitlesRepository(
-    private val cacheDir: File,
+    private val cacheDirPath: String,
     private val httpClient: HttpClient,
 ) : OpenSubtitlesRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
-
-    /** Кэш всех дорожек эпизода/фильма: смена фильтра языка работает мгновенно без повторного запроса. */
-    private val subtitlesCache = object : LinkedHashMap<String, List<OpenSubtitlesItem>>(
-        SUBTITLES_CACHE_MAX_ENTRIES,
-        0.75f,
-        true,
-    ) {
-        override fun removeEldestEntry(
-            eldest: MutableMap.MutableEntry<String, List<OpenSubtitlesItem>>,
-        ): Boolean = size > SUBTITLES_CACHE_MAX_ENTRIES
-    }
+    private val fs: FileSystem = FileSystem.SYSTEM
+    private val cacheMutex = Mutex()
+    private val subtitlesCache = LinkedHashMap<String, List<OpenSubtitlesItem>>()
 
     override suspend fun search(query: OpenSubtitlesSearchQuery): OpenSubtitlesSearchResult =
         withContext(Dispatchers.IO) {
@@ -110,30 +108,30 @@ internal class StremioOpenSubtitlesRepository(
 
     override suspend fun downloadToCache(item: OpenSubtitlesItem): ExternalSubtitleTrack =
         withContext(Dispatchers.IO) {
-            val dir = cacheDir.apply { mkdirs() }
+            val dir = cacheDirPath.toPath()
+            fs.createDirectories(dir)
             val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { item.url.hashCode().toString() }
-            val target = File(dir, "os_$safeId.srt")
+            val target = dir / "os_$safeId.srt"
 
-            if (!target.exists() || target.length() == 0L) {
+            val existingSize = fs.metadataOrNull(target)?.size ?: 0L
+            if (!fs.exists(target) || existingSize == 0L) {
                 val response = httpClient.get(item.url)
                 check(response.status.isSuccess()) { "OpenSubtitles download HTTP ${response.status.value}" }
                 val bytes = response.bodyAsBytes()
                 check(bytes.isNotEmpty()) { "Empty subtitle file" }
-                val tmp = File(dir, "${target.name}.tmp")
-                tmp.writeBytes(bytes)
-                if (!tmp.renameTo(target)) {
-                    target.writeBytes(bytes)
-                    tmp.delete()
+                val tmp = dir / "${target.name}.tmp"
+                fs.write(tmp) { write(bytes) }
+                runCatching { fs.atomicMove(tmp, target) }.onFailure {
+                    fs.write(target) { write(bytes) }
+                    runCatching { fs.delete(tmp) }
                 }
                 trimCache(dir)
-            } else {
-                target.setLastModified(System.currentTimeMillis())
             }
 
             ExternalSubtitleTrack(
                 id = item.id,
                 label = item.label,
-                localFileUri = target.toURI().toString(),
+                localFileUri = "file://$target",
                 language = item.languageCode.takeIf { it.isNotBlank() },
                 format = "srt",
             )
@@ -147,7 +145,7 @@ internal class StremioOpenSubtitlesRepository(
             OpenSubtitlesMediaType.SERIES -> "series"
             OpenSubtitlesMediaType.MOVIE -> "movie"
         }
-        val encoded = URLEncoder.encode(title, Charsets.UTF_8.name()).replace("+", "%20")
+        val encoded = title.encodeURLParameter(spaceToPlus = false)
         val url = "$CINEMETA_BASE_URL/catalog/$typeSegment/top/search=$encoded.json"
         val response = httpClient.get(url)
         if (!response.status.isSuccess()) return emptyList()
@@ -165,7 +163,7 @@ internal class StremioOpenSubtitlesRepository(
         episode: Int,
     ): List<OpenSubtitlesItem> {
         val cacheKey = "${mediaType.name}|$imdbId|$season|$episode"
-        synchronized(subtitlesCache) {
+        cacheMutex.withLock {
             subtitlesCache[cacheKey]?.let { return it }
         }
         val url = when (mediaType) {
@@ -181,18 +179,24 @@ internal class StremioOpenSubtitlesRepository(
         val items = parsed.subtitles
             .mapNotNull { it.toDomain() }
             .distinctBy { it.id }
-        synchronized(subtitlesCache) {
+        cacheMutex.withLock {
+            if (subtitlesCache.size >= SUBTITLES_CACHE_MAX_ENTRIES) {
+                val eldestKey = subtitlesCache.keys.firstOrNull()
+                if (eldestKey != null) subtitlesCache.remove(eldestKey)
+            }
             subtitlesCache[cacheKey] = items
         }
         return items
     }
 
-    private fun trimCache(dir: File) {
-        val files = dir.listFiles { file -> file.isFile && file.name.endsWith(".srt") } ?: return
+    private fun trimCache(dir: Path) {
+        val files = runCatching {
+            fs.list(dir).filter { it.name.endsWith(".srt") }
+        }.getOrDefault(emptyList())
         if (files.size <= MAX_CACHED_SUBTITLE_FILES) return
-        files.sortedBy { it.lastModified() }
+        files.sortedBy { fs.metadataOrNull(it)?.lastModifiedAtMillis ?: 0L }
             .take(files.size - MAX_CACHED_SUBTITLE_FILES)
-            .forEach { it.delete() }
+            .forEach { runCatching { fs.delete(it) } }
     }
 
     private fun String?.normalizeImdbId(): String? {

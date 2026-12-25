@@ -23,6 +23,7 @@ import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
+import su.afk.yummy.tv.domain.player.repository.OpenSubtitlesRepository
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
 import su.afk.yummy.tv.feature.collection.navigator.CollectionDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
@@ -88,6 +89,7 @@ class IosModulesTest {
             assertEquals(1, koin.getAll<PosterMirrorFallbackInitializer>().size)
             assertEquals(17, koin.getAll<ExtraVideoRepository>().size)
             assertEquals(17, koin.getAll<ExtraStreamRepository>().size)
+            assertEquals(1, koin.getAll<OpenSubtitlesRepository>().size)
             assertIs<IosYaniRealtimeClient>(koin.get<YaniRealtimeClient>())
             assertNotNull(koin.get<UpdateRepository>())
             val langPrefs = koin.get<AppInterfaceLanguagePreferences>()

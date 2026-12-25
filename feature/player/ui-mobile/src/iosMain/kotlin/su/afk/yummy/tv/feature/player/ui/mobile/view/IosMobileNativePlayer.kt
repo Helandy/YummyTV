@@ -116,6 +116,7 @@ internal fun IosMobileNativePlayer(
     var settingsMenuPage by remember { mutableStateOf(MobilePlayerSettingsPage.Root) }
     var orientationSheetOpen by remember { mutableStateOf(false) }
     var wantsPlay by remember { mutableStateOf(!tutorialBlocksPlayback) }
+    var pipHandle by remember { mutableStateOf<IosPipHandle?>(null) }
     var locked by rememberSaveable { mutableStateOf(false) }
     var unlockTouchToken by remember { mutableIntStateOf(0) }
     var unlockVisible by remember { mutableStateOf(false) }
@@ -390,6 +391,15 @@ internal fun IosMobileNativePlayer(
             avPlayer = engine.avPlayer,
             resizeMode = state.resizeMode,
             videoTransform = videoTransform,
+            onPipHandleReady = { pipHandle = it },
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        IosExternalSubtitleOverlay(
+            subtitleUri = state.activeExternalSubtitle?.localFileUri,
+            positionMs = progress.currentPosition,
+            syncOffsetMs = state.subtitleSyncOffsetMs,
+            style = state.subtitleStyle,
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -760,7 +770,7 @@ internal fun IosMobileNativePlayer(
             subtitleStyle = state.subtitleStyle,
             subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
             activeExternalSubtitleId = state.activeExternalSubtitle?.id,
-            openSubtitlesAvailable = false,
+            openSubtitlesAvailable = state.openSubtitlesAvailable,
             openSubtitles = state.openSubtitles,
             resizeMode = state.resizeMode,
             autoBrightness = false,
@@ -771,8 +781,8 @@ internal fun IosMobileNativePlayer(
             videoEnhancementMode = state.videoEnhancementMode,
             sleepTimerMinutes = sleepTimerMinutes,
             showDetails = state.animeId > 0,
-            showPictureInPicture = false,
-            showCast = false,
+            showPictureInPicture = pipHandle != null,
+            showCast = true,
         )
         val menuActions = MobilePlayerSettingsMenuActions(
             onServerSelected = { server ->
@@ -810,15 +820,17 @@ internal fun IosMobileNativePlayer(
             },
             onSubtitleStyleChange = { onEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
             onSubtitleSyncOffsetChange = { onEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it)) },
-            onOpenSubtitlesOpened = {},
-            onOpenSubtitlesLanguageChange = {},
-            onOpenSubtitlesQueryChange = {},
-            onOpenSubtitlesSeasonChange = {},
-            onOpenSubtitlesEpisodeChange = {},
-            onOpenSubtitlesMediaTypeChange = {},
-            onOpenSubtitlesCandidateSelected = {},
-            onOpenSubtitlesSearchSubmit = {},
-            onOpenSubtitlesTrackSelected = {},
+            onOpenSubtitlesOpened = { onEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
+            onOpenSubtitlesLanguageChange = { onEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
+            onOpenSubtitlesQueryChange = { onEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
+            onOpenSubtitlesSeasonChange = { onEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
+            onOpenSubtitlesEpisodeChange = { onEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
+            onOpenSubtitlesMediaTypeChange = { onEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
+            onOpenSubtitlesCandidateSelected = { onEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
+            onOpenSubtitlesSearchSubmit = { onEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
+            onOpenSubtitlesTrackSelected = { item ->
+                onEvent(PlayerState.Event.OpenSubtitlesTrackSelected(item, engine.positionMs))
+            },
             onResizeModeSelected = { onEvent(PlayerState.Event.ResizeModeSelected(it)) },
             onAutoBrightnessChange = {},
             onVolumeChange = { percent -> engine.setPlayerVolume(percent / 100f) },
@@ -836,7 +848,10 @@ internal fun IosMobileNativePlayer(
                 settingsMenuOpen = false
                 onEvent(PlayerState.Event.OpenDetails)
             },
-            onPictureInPicture = {},
+            onPictureInPicture = {
+                settingsMenuOpen = false
+                pipHandle?.start()
+            },
         )
         MobilePlayerSettingsMenuSheet(
             model = menuModel,

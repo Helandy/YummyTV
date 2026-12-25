@@ -59,7 +59,7 @@ class StremioOpenSubtitlesRepositoryTest {
                 else -> respond("not found", status = HttpStatusCode.NotFound)
             }
         }
-        val repo = StremioOpenSubtitlesRepository(tempFolder.root.resolve("opensubtitles"), HttpClient(engine))
+        val repo = StremioOpenSubtitlesRepository(tempFolder.root.resolve("opensubtitles").absolutePath, HttpClient(engine))
 
         val ruResult = repo.search(
             OpenSubtitlesSearchQuery(
@@ -101,7 +101,7 @@ class StremioOpenSubtitlesRepositoryTest {
                 headers = headersOf(HttpHeaders.ContentType, "text/plain"),
             )
         }
-        val repo = StremioOpenSubtitlesRepository(tempFolder.root.resolve("opensubtitles"), HttpClient(engine))
+        val repo = StremioOpenSubtitlesRepository(tempFolder.root.resolve("opensubtitles").absolutePath, HttpClient(engine))
 
         val track = repo.downloadToCache(
             OpenSubtitlesItem(

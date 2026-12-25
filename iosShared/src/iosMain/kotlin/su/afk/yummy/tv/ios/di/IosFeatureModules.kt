@@ -2,6 +2,7 @@ package su.afk.yummy.tv.ios.di
 
 import org.koin.core.module.Module
 import su.afk.yummy.tv.data.update.di.iosUpdateModule
+import su.afk.yummy.tv.di.external.opensubtitles.externalOpensubtitlesModule
 import su.afk.yummy.tv.di.external.s3mirror.externalS3mirrorModule
 import su.afk.yummy.tv.di.external.tenrai.externalTenraiModule
 import su.afk.yummy.tv.di.feature.account.data.iosAccountDataModule
@@ -113,6 +114,7 @@ import su.afk.yummy.tv.feature.watchlater.di.featureWatchLaterPresentationModule
 internal fun iosFeatureDataAndDomainModules(): List<Module> = listOf(
     externalS3mirrorModule,
     externalTenraiModule,
+    externalOpensubtitlesModule,
     sourceAvailabilityDataModule,
     featurePlayerDomainModule,
     featurePlayerExtractorModule,
