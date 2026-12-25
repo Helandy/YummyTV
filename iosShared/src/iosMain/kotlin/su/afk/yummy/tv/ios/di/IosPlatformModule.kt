@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.getString as composeGetString
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -65,23 +65,18 @@ import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
 import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
-import su.afk.yummy.tv.domain.player.model.PlayerSourceData
-import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
-import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
 import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
-import su.afk.yummy.tv.domain.player.repository.PlayerSourceRepository
-import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
-import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigator
-import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.ios.IosBuildInfo
+import su.afk.yummy.tv.source.availability.domain.model.AvailabilityAnswer
+import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
+import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
+import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 
 internal fun iosPlatformModule(): Module = module {
     single<String>(named("appVersionName")) { IosBuildInfo.VERSION_NAME }
@@ -100,7 +95,10 @@ internal fun iosPlatformModule(): Module = module {
 
     single<StringProvider> {
         object : StringProvider {
-            override fun getString(resource: StringResource): String = runBlocking { getString(resource) }
+            override fun getString(resource: StringResource): String =
+                runBlocking { composeGetString(resource) }
+            override fun getString(resource: StringResource, vararg args: Any): String =
+                runBlocking { composeGetString(resource, *args) }
             override fun get(resId: Int): String = ""
             override fun get(resId: Int, vararg args: Any): String = ""
         }
@@ -216,78 +214,33 @@ internal fun iosPlatformModule(): Module = module {
         }
     }
 
-    single<IPlayerNavigator> { IosPlayerNavigator() }
+    single<HttpClient>(named("PlayerResolveClient")) {
+        HttpClient(Darwin) {
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 30_000
+            }
+        }
+    } onClose { it?.close() }
+
+    single<AvailabilityRepository> {
+        object : AvailabilityRepository {
+            override suspend fun find(lookup: AvailabilityLookup): AvailabilityAnswer =
+                AvailabilityAnswer(sources = emptyList(), failedSourceIds = emptySet())
+        }
+    }
+    factory { FindSourceAvailabilityUseCase(repository = get()) }
+
     single<IImageViewNavigator> { ImageViewNavigator() }
     factory<IErrorScreenEntry> { IosErrorScreenEntry() }
     factory<IImageViewEntry> { IosImageViewEntry() }
     factory<IUpdateEntry> { IosUpdateEntry() }
 
-    // Временные заглушки player-репозиториев до переноса :feature:player:data на KMP iOS.
-    single<WatchProgressRepository> { IosNoOpWatchProgressRepository }
-    single<PlayerStreamRepository> { IosNoOpPlayerStreamRepository }
+    // AVPlayer не использует SimpleCache — очистка кэша плеера на iOS no-op.
     single<PlayerPlaybackCacheRepository> { IosNoOpPlayerPlaybackCacheRepository }
-    single<PlayerSourceRepository> { IosNoOpPlayerSourceRepository }
-    single<AllohaTrackPreferenceRepository> { IosNoOpAllohaTrackPreferenceRepository }
-}
-
-private object IosNoOpWatchProgressRepository : WatchProgressRepository {
-    override suspend fun get(animeId: Int, episode: String): AnimeWatchProgress? = null
-    override fun observeAll(): Flow<List<AnimeWatchProgress>> = MutableStateFlow(emptyList())
-    override suspend fun getByAnime(animeId: Int): List<AnimeWatchProgress> = emptyList()
-    override suspend fun save(
-        animeId: Int,
-        episode: String,
-        videoId: Int,
-        episodeUrl: String,
-        positionMs: Long,
-        durationMs: Long,
-        updatedAt: Long,
-        animeTitle: String,
-        posterUrl: String,
-        playerName: String,
-        dubbing: String,
-        screenshotUrl: String,
-    ) = Unit
-
-    override suspend fun saveContinueTarget(
-        animeId: Int,
-        episode: String,
-        videoId: Int,
-        episodeUrl: String,
-        updatedAt: Long,
-        animeTitle: String,
-        posterUrl: String,
-        playerName: String,
-        dubbing: String,
-        screenshotUrl: String,
-    ) = Unit
-
-    override suspend fun delete(animeId: Int, episode: String) = Unit
-    override suspend fun suppressContinueWatchingDisplay(animeId: Int, suppressedAt: Long) = Unit
-    override suspend fun allMeaningfulVideoProgress(): List<AnimeWatchProgress> = emptyList()
-}
-
-private object IosNoOpPlayerStreamRepository : PlayerStreamRepository {
-    override suspend fun resolve(request: PlayerStreamRequest): PlayerStreamResolveResult =
-        error("Player stream resolution is not yet wired on iOS")
-    override fun invalidateResolveCache(iframeUrl: String) = Unit
-    override fun releaseStreamSessions() = Unit
 }
 
 private object IosNoOpPlayerPlaybackCacheRepository : PlayerPlaybackCacheRepository {
     override suspend fun purge(): PlayerCachePurgeResult =
         PlayerCachePurgeResult(entries = 0, bytes = 0L)
-}
-
-private object IosNoOpPlayerSourceRepository : PlayerSourceRepository {
-    override suspend fun getSources(
-        animeId: Int,
-        forceRefreshVideos: Boolean,
-        extraSourceIds: Set<String>?,
-    ): PlayerSourceData = PlayerSourceData(videos = emptyList())
-}
-
-private object IosNoOpAllohaTrackPreferenceRepository : AllohaTrackPreferenceRepository {
-    override suspend fun get(animeId: Int, dubbing: String, player: String): AllohaTrackPreference? = null
-    override suspend fun save(preference: AllohaTrackPreference) = Unit
 }

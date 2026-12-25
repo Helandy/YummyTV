@@ -23,8 +23,19 @@ import su.afk.yummy.tv.di.feature.messages.data.featureMessagesDataModule
 import su.afk.yummy.tv.di.feature.messages.domain.featureMessagesDomainModule
 import su.afk.yummy.tv.di.feature.pages.data.featurePagesDataModule
 import su.afk.yummy.tv.di.feature.pages.domain.featurePagesDomainModule
+import su.afk.yummy.tv.di.feature.player.data.featurePlayerDataModule
 import su.afk.yummy.tv.di.feature.player.domain.featurePlayerDomainModule
+import su.afk.yummy.tv.di.feature.player.extractor.featurePlayerExtractorModule
+import su.afk.yummy.tv.di.feature.player.presentation.featurePlayerPresentationModule
 import su.afk.yummy.tv.di.feature.playersetup.presentation.featurePlayersetupPresentationModule
+import su.afk.yummy.tv.di.source.aksor.data.sourceAksorDataModule
+import su.afk.yummy.tv.di.source.alloha.data.sourceAllohaDataModule
+import su.afk.yummy.tv.di.source.cvh.data.sourceCvhDataModule
+import su.afk.yummy.tv.di.source.kodik.data.sourceKodikDataModule
+import su.afk.yummy.tv.di.source.rutube.data.sourceRutubeDataModule
+import su.afk.yummy.tv.di.source.sibnet.data.sourceSibnetDataModule
+import su.afk.yummy.tv.di.source.vk.data.sourceVkDataModule
+import su.afk.yummy.tv.di.source.zedfilm.data.sourceZedfilmDataModule
 import su.afk.yummy.tv.di.feature.posts.data.featurePostsDataModule
 import su.afk.yummy.tv.di.feature.posts.domain.featurePostsDomainModule
 import su.afk.yummy.tv.di.feature.reviews.data.featureReviewsDataModule
@@ -61,6 +72,16 @@ import su.afk.yummy.tv.feature.watchlater.di.featureWatchLaterPresentationModule
 
 internal fun iosFeatureDataAndDomainModules(): List<Module> = listOf(
     featurePlayerDomainModule,
+    featurePlayerExtractorModule,
+    featurePlayerDataModule,
+    sourceKodikDataModule,
+    sourceAllohaDataModule,
+    sourceCvhDataModule,
+    sourceSibnetDataModule,
+    sourceVkDataModule,
+    sourceRutubeDataModule,
+    sourceAksorDataModule,
+    sourceZedfilmDataModule,
     featureMainDataModule,
     featureWatchingDomainModule,
     featureWatchLaterDataModule,
@@ -113,6 +134,7 @@ internal fun iosFeaturePresentationModules(): List<Module> = listOf(
     iosLibraryPresentationModule,
     iosMessagesPresentationModule,
     featurePagesPresentationModule,
+    featurePlayerPresentationModule,
     featurePlayersetupPresentationModule,
     featurePostsPresentationModule,
     featureReviewsPresentationModule,

@@ -9,8 +9,12 @@ import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.home.HomeViewModel
 import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.main.MainViewModel
+import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
+import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
+import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 import su.afk.yummy.tv.feature.main.ui.mobile.MobileMainGraph
 import su.afk.yummy.tv.feature.main.ui.mobile.navigation.MobileNavigationHolder
+import su.afk.yummy.tv.feature.player.PlayerViewModel
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
 import su.afk.yummy.tv.feature.settings.SettingsViewModel
 
@@ -33,6 +37,10 @@ class IosModulesTest {
             assertNotNull(koin.get<ScheduleViewModel>())
             assertNotNull(koin.get<AccountViewModel>())
             assertNotNull(koin.get<SettingsViewModel>())
+            assertNotNull(koin.get<PlayerViewModel.Factory>())
+            assertNotNull(koin.get<PlayerStreamRepository>())
+            assertNotNull(koin.get<AllohaTrackPreferenceRepository>())
+            assertNotNull(koin.get<WatchProgressRepository>())
         } finally {
             app.close()
         }

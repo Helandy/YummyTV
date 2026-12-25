@@ -24,57 +24,8 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewEntry
-import su.afk.yummy.tv.feature.player.IPlayerNavigator
-import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
-
-internal class IosPlayerNavigator : IPlayerNavigator {
-    override fun getPlayerDest(
-        iframeUrl: String,
-        animeTitle: String,
-        episode: String,
-        playerName: String,
-        dubbing: String,
-        selectedVideoId: Int,
-        selectedPlayerId: Int?,
-        selectedScreenshotUrl: String,
-        animeId: Int,
-        posterUrl: String,
-        resumeFromMs: Long,
-    ): NavKey = PlayerDestination(
-        iframeUrl = iframeUrl,
-        animeTitle = animeTitle,
-        episode = episode,
-        playerName = playerName,
-        dubbing = dubbing,
-        animeId = animeId,
-        posterUrl = posterUrl,
-        selectedVideoId = selectedVideoId,
-        selectedPlayerId = selectedPlayerId,
-        selectedScreenshotUrl = selectedScreenshotUrl,
-        resumeFromMs = resumeFromMs,
-    )
-
-    override fun getDownloadedPlayerDest(downloadId: Long, resumeFromMs: Long): NavKey =
-        PlayerDestination(
-            iframeUrl = "",
-            animeTitle = "",
-            episode = "",
-            playerName = "",
-            downloadId = downloadId,
-            resumeFromMs = resumeFromMs,
-        )
-
-    override fun getLocalFilePlayerDest(uri: String, title: String): NavKey =
-        PlayerDestination(
-            iframeUrl = "",
-            animeTitle = title,
-            episode = "",
-            playerName = "",
-            localFileUri = uri,
-        )
-}
 
 internal class IosErrorScreenEntry : IErrorScreenEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =

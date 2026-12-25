@@ -15,6 +15,8 @@ import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.account.di.AccountStorageModule
+import su.afk.yummy.tv.core.storage.allohatrack.AllohaTrackPreferenceStorage
+import su.afk.yummy.tv.core.storage.allohatrack.di.AllohaTrackPreferenceStorageModule
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.anime.di.AnimeStorageModule
 import su.afk.yummy.tv.core.storage.collection.CollectionStorage
@@ -82,6 +84,8 @@ fun iosStorageModule(
     single<AnimeStorage> { AnimeStorageModule.provideAnimeStorage(get()) }
     single { WatchProgressStorageModule.provideWatchProgressStore(get(), get()) }
     single<WatchProgressStorage> { WatchProgressStorageModule.provideWatchProgressStorage(get()) }
+    single { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStore(get()) }
+    single<AllohaTrackPreferenceStorage> { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(get()) }
     single { DocumentStorageModule.provideDocumentCacheStore(get()) }
     single<DocumentCacheStorage> { DocumentStorageModule.provideDocumentCacheStorage(get()) }
     factory {

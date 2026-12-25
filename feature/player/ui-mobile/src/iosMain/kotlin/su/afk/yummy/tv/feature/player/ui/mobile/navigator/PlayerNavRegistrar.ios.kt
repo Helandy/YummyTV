@@ -1,42 +1,27 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.navigator
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
-import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.feature.player.PlayerViewModel
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
+import su.afk.yummy.tv.feature.player.ui.mobile.PlayerMobileScreen
 
 @Composable
 internal actual fun PlayerDestinationEntry(
     dest: PlayerDestination,
     nav: INavigationManager,
 ) {
-    BaseScreen(
-        isScroll = false,
-        contentModifier = Modifier.navigationBarsPadding(),
-        customTopBar = {
-            MobileTopBar(
-                title = dest.animeTitle.ifBlank { "Player" },
-                onBack = { nav.back() },
-            )
-        },
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = dest.animeTitle.ifBlank { "Player" },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    val viewModel = appViewModel<PlayerViewModel, PlayerViewModel.Factory> { factory ->
+        factory.create(dest)
     }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    PlayerMobileScreen(
+        dest = dest,
+        state = state,
+        effect = viewModel.effect,
+        onEvent = viewModel::setEvent,
+    )
 }

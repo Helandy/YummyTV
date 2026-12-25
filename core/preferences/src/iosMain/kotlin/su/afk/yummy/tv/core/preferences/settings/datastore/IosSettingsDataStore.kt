@@ -34,6 +34,7 @@ import su.afk.yummy.tv.core.preferences.settings.SourceStarsSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoExportSettingsStore
+import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
 
 private val iosDataStores = mutableMapOf<String, DataStore<Preferences>>()
@@ -125,4 +126,10 @@ fun iosPreferencesModule(
     single<SearchSettingsStore> { get<DataStoreSearchSettingsStore>() }
     single<SourceStarsSettingsStore> { get<DataStoreSourceStarsSettingsStore>() }
     single<EpisodePushSettingsStore> { get<DataStoreEpisodePushSettingsStore>() }
+    single<AppLogRecordingSettings> {
+        DataStoreAppLogRecordingSettings(
+            settingsStore = get(),
+            scope = get(named("IoApplicationScope")),
+        )
+    }
 }
