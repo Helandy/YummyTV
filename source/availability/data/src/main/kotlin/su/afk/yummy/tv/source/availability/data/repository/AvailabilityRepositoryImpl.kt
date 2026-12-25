@@ -10,16 +10,14 @@ import su.afk.yummy.tv.source.availability.domain.model.AvailabilityAnswer
 import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Каждый балансер спрашивает наличие отдельно, а S3-снапшот содержит данные по всем источникам сразу, поэтому запросы
  * по одному тайтлу сливаются: первый читает статическое зеркало, остальные ждут его под замком и берут готовый ответ.
  * Если модуль `:external:s3mirror` отключён или URL не задан, возвращается пустой ответ без ошибок.
  */
-@Singleton
-internal class AvailabilityRepositoryImpl @Inject constructor(
+
+internal class AvailabilityRepositoryImpl(
     private val staticMirrorSources: Set<@JvmSuppressWildcards StaticMirrorAvailabilitySource>,
 ) : AvailabilityRepository {
 

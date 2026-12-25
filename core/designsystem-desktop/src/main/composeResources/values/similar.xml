@@ -1,0 +1,11 @@
+<resources>
+    <string name="desktop_similar_title">Похожее</string>
+    <string name="desktop_similar_users">Пользователи</string>
+    <string name="desktop_similar_ai">Нейросеть</string>
+    <string name="desktop_similar_empty">Похожих тайтлов нет</string>
+    <string name="desktop_similar_hide">Не рекомендовать этот тайтл</string>
+    <string name="desktop_similar_restore">Вернуть тайтл в рекомендации</string>
+    <string name="desktop_similar_like">Нравится</string>
+    <string name="desktop_similar_dislike">Не нравится</string>
+    <string name="desktop_similar_dismiss">Закрыть</string>
+</resources>

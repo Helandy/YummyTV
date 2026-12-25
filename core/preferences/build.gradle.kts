@@ -1,25 +1,40 @@
 plugins {
-    id("yummytv.android.library")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.core.preferences"
-
-    buildFeatures {
-        buildConfig = true
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.core.preferences"
+        withHostTest {}
     }
-}
 
-dependencies {
-    api(project(":core:preferences:api"))
-    api(project(":core:model"))
-    implementation(project(":core:analytics"))
-    implementation(project(":core:utils"))
-
-    implementation(libs.datastore.preferences)
-    implementation(libs.kotlinx.coroutines.android)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            api(project(":core:preferences:api"))
+            api(project(":core:model"))
+            implementation(project(":core:common"))
+            implementation(libs.datastore.preferences.core)
+            implementation(libs.okio)
+        }
+        named("desktopMain") {
+            dependencies {
+                implementation(libs.jnaPlatform)
+            }
+        }
+        androidMain.dependencies {
+            implementation(libs.datastore.preferences)
+            implementation(libs.kotlinx.coroutines.android)
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test)
+            }
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
 }

@@ -1,17 +1,18 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.library")
     alias(libs.plugins.kotlinSerialization)
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.player.api"
-}
-
-dependencies {
-    implementation(project(":core:navigation"))
-    implementation(project(":core:model"))
-    implementation(project(":core:utils"))
-    implementation(libs.javax.inject)
-
-    api(libs.bundles.navigation.serialization)
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.player.api"
+    }
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":core:navigation"))
+            implementation(project(":core:model"))
+            implementation(project(":core:common"))
+            api(libs.bundles.navigation.serialization)
+        }
+    }
 }

@@ -1,16 +1,32 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.library")
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
-android { namespace = "su.afk.yummy.tv.data.messages" }
-
-dependencies {
-    implementation(project(":core:network"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:messages:domain"))
-    implementation(libs.kotlinx.serialization.json)
-
-    testImplementation(project(":core:testing"))
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.data.messages"
+        withHostTest { isIncludeAndroidResources = true }
+        androidResources.enable = true
+    }
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":feature:messages:domain"))
+            implementation(project(":core:common"))
+            implementation(libs.ktor.client.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.koinCore)
+            implementation(project(":core:network:transport"))
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test)
+            }
+        }
+    }
 }

@@ -1,0 +1,8 @@
+<resources>
+    <string name="desktop_back">Назад</string>
+    <string name="desktop_error">Не вдалося завантажити дані. Перевірте з’єднання.</string>
+    <string name="desktop_open_link_failed">Не вдалося відкрити посилання у браузері.</string>
+    <string name="desktop_error_title">Не вдалося виконати дію</string>
+    <string name="desktop_retry">Повторити</string>
+    <string name="community_reviews">Відгуки спільноти</string>
+</resources>

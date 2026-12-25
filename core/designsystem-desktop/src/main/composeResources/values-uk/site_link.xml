@@ -1,0 +1,8 @@
+<resources>
+    <string name="desktop_site_link_title">Відкрити посилання сайту</string>
+    <string name="desktop_site_link_label">Посилання на тайтл</string>
+    <string name="desktop_site_link_hint">Введіть посилання на сторінку тайтлу на YummyAnime</string>
+    <string name="desktop_site_link_invalid">Некоректне посилання на тайтл</string>
+    <string name="desktop_site_link_open">Відкрити</string>
+    <string name="desktop_site_link_error">Не вдалося знайти тайтл за посиланням</string>
+</resources>

@@ -2,16 +2,12 @@ package su.afk.yummy.tv.core.utils.logging
 
 import android.content.Context
 import android.os.Build
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
 import su.afk.yummy.tv.core.utils.logging.utils.buildLogSessionHeader
 import su.afk.yummy.tv.core.utils.logging.utils.isLineOfProcess
-import javax.inject.Inject
-import javax.inject.Singleton
 import android.os.Process as AndroidProcess
 
 /**
@@ -22,10 +18,10 @@ import android.os.Process as AndroidProcess
  * Работает только пока запись включена в настройках ([AppLogRecordingSettings]): включение
  * запускает чтение logcat, выключение останавливает его и стирает файлы.
  */
-@Singleton
-class AppLogCollector @Inject constructor(
-    @ApplicationContext private val context: Context,
-    @param:IoApplicationScope private val scope: CoroutineScope,
+
+class AppLogCollector(
+    private val context: Context,
+    private val scope: CoroutineScope,
     private val store: AppLogFileStore,
     private val recordingSettings: AppLogRecordingSettings,
 ) {

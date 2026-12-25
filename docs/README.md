@@ -7,6 +7,9 @@
 
 - [architecture.md](architecture.md) — карта модулей, слои фичи, правила зависимостей, как экран
   попадает в навигацию. Точка входа в остальные доки.
+- [kmp-structure.md](kmp-structure.md) — структура KMP: таргеты, source sets, матрица 25 фич Android
+  vs
+  Desktop, граф Koin, единые настройки `core:preferences`, Keychain и сеть.
 - [navigation.md](navigation.md) — Navigation3: два уровня back stack, сцены, как добавить экран,
   диплинки.
 - [deeplinks.md](deeplinks.md) — таблица всех диплинков: схема `yummytv://`, ссылки сайта, поиск,
@@ -43,7 +46,9 @@
 - [player-architecture.md](player-architecture.md) — ViewModel, поведения источников, сервис
   медиа-сессии, подключение UI, различия ТВ и мобилки.
 - [other-extractors.md](other-extractors.md) — как iframe-URL превращается в поток: общая схема и
-  Kodik, VK, Rutube, Sibnet, Aksor, Zedfilm.
+  Kodik, VK, Rutube, Sibnet, Aksor, Zedfilm, YummyPlayer.
+- [yummyplayer.md](yummyplayer.md) — YummyPlayer (`yummyplayer.me`): `yp-token`, MPEG-DASH,
+  BMP-обёртка, AES-128-CTR, loopback-прокси и фильтрация озвучки.
 - [alloha-player.md](alloha-player.md) — Alloha: сессия по HTTP (Borth + bnsi), loopback-прокси,
   ротация, лестница отказа. Открывать при любой правке `source/alloha/data`.
 - [alloha-session-investigation.md](alloha-session-investigation.md) — Alloha: журнал расследования
@@ -53,7 +58,8 @@
   User-Agent, Cast.
 - [player-buffering.md](player-buffering.md) — буфер `DefaultLoadControl`, различия Kodik, CVH и
   Alloha, диагностика остановок.
-- [task/all-players-synthetic-master.md](task/all-players-synthetic-master.md) — выбор качества и восстановление при зависании.
+- [task/all-players-synthetic-master.md](task/all-players-synthetic-master.md) — выбор качества и
+  восстановление при зависании.
 - [video-download.md](video-download.md) — офлайн-загрузки: воркер, стратегии, ключи кэша, экспорт.
 - [offline.md](offline.md) — поведение без сети и при нестабильной связи: что работает, что нет, как
   проверять.
@@ -76,6 +82,8 @@
 ## Сборка, выпуск и окружение
 
 - [release-and-ci.md](release-and-ci.md) — типы сборки, CI, выпуск на GitHub, самообновление.
+- [ios-build.md](ios-build.md) — сборка iOS-версии (`iosApp` + `iosShared`), выпуск unsigned `.ipa`, запуск на iPhone и симуляторе.
+- [ios-install.md](ios-install.md) — инструкция по установке `YummyTV-*.ipa` на iPhone/iPad (SideStore, Sideloadly, AltStore, TrollStore).
 - [beta-updates.md](beta-updates.md) — бета-канал: нумерация версий, публикация, выбор релиза.
 - [varioqub-config.md](varioqub-config.md) — все ключи удалённого конфига Varioqub и когда они
   применяются.

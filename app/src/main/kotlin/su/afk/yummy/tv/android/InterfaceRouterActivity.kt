@@ -5,13 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import dagger.hilt.android.AndroidEntryPoint
 import su.afk.yummy.tv.android.view.InterfaceModeDialog
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
-import javax.inject.Inject
 
 /**
  * Единая точка входа для обычного launcher, Android TV launcher и диплинков.
@@ -19,11 +17,10 @@ import javax.inject.Inject
  * При первом запуске предлагает выбрать интерфейс. После выбора всегда направляет исходный
  * Intent в [MobileActivity] или [TvActivity], не полагаясь на тип устройства из Configuration.
  */
-@AndroidEntryPoint
+
 class InterfaceRouterActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var interfaceModePreferences: AppInterfaceModePreferences
+    val interfaceModePreferences: AppInterfaceModePreferences by lazy { org.koin.core.context.GlobalContext.get().get() }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(newBase))

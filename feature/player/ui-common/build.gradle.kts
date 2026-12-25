@@ -1,34 +1,30 @@
 plugins {
-    id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.compose.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.player.common"
-}
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.player.ui.common"
+    }
 
-dependencies {
-    implementation(project(":core:analytics"))
-    implementation(project(":core:deeplink:api"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:model"))
-    implementation(project(":core:network"))
-    implementation(project(":core:preferences"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:player:api"))
-    implementation(project(":feature:player:domain"))
-    implementation(project(":feature:player:presentation"))
-    implementation(project(":feature:video-download:api"))
-    implementation(libs.bundles.media3.player)
-    implementation(libs.media3.cast)
-    implementation(libs.media3.effect)
-    implementation(libs.androidx.media3.datasource.okhttp)
-    implementation(libs.okhttp)
-    implementation(libs.bundles.compose.screen)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.material.icons.core)
-    implementation(libs.androidx.material.icons.extended)
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.collections.immutable)
+            implementation(project(":core:common"))
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:model"))
+            implementation(project(":core:preferences"))
+            implementation(project(":feature:player:api"))
+            implementation(project(":feature:player:domain"))
+            implementation(project(":feature:player:presentation"))
 
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test)
+            implementation(libs.desktopFoundation)
+            implementation(libs.desktopMaterial)
+            implementation(libs.compose.material.icons.core)
+            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.resources)
+            implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.coil.compose)
+        }
+    }
 }

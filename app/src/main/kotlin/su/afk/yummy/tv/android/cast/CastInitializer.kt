@@ -5,10 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.cast.Cast
 import androidx.media3.cast.CastParams
 import androidx.media3.common.util.UnstableApi
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.core.utils.cast.CastSupport
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Инициализирует media3-cast при старте процесса, если устройство проходит гейт [CastSupport].
@@ -21,9 +18,9 @@ import javax.inject.Singleton
  * системный picker независимо от этого дефолта, receiverApplicationId по-прежнему берётся из
  * манифеста.
  */
-@Singleton
-class CastInitializer @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class CastInitializer(
+    private val context: Context,
     private val castAnalytics: CastAnalytics,
 ) {
     @OptIn(UnstableApi::class)

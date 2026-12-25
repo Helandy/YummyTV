@@ -1,0 +1,11 @@
+<resources>
+    <string name="desktop_subscriptions_title">Мої підписки</string>
+    <string name="desktop_subscriptions_empty">Підписок поки немає</string>
+    <string name="desktop_subscriptions_signed_out">Увійдіть, щоб побачити підписки</string>
+    <string name="desktop_subscriptions_error">Не вдалося завантажити підписки</string>
+    <string name="desktop_subscriptions_player">Плеєр: %1$s</string>
+    <string name="desktop_subscriptions_player_unknown">Плеєр невідомий</string>
+    <string name="desktop_title_subscriptions_empty">Озвучення не знайдено</string>
+    <string name="desktop_title_subscriptions_change_error">Не вдалося змінити підписку або оновити її стан. Повторіть завантаження.</string>
+    <string name="desktop_title_subscriptions_episodes">Серій: %1$s</string>
+</resources>

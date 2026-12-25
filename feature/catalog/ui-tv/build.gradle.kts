@@ -1,13 +1,14 @@
 plugins {
     id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
 }
 
 android {
-    namespace = "su.afk.yummy.tv.feature.catalog"
+    namespace = "su.afk.yummy.tv.feature.catalog.ui.tv"
 }
 
 dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
     implementation(project(":feature:details:api"))

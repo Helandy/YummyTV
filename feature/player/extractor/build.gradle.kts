@@ -1,33 +1,30 @@
 plugins {
-    id("yummytv.android.library")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.domain")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.player.extractor"
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            api(project(":feature:player:domain"))
 
-    // Общие помощники тестов балансеров (FakePlayerHttpClient и др.) для модулей source/<балансер>/data.
-    testFixtures {
-        enable = true
+            implementation(project(":core:common"))
+            implementation(project(":core:network:transport"))
+
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.ktor.client.core)
+            api(libs.kotlinx.serialization.json)
+        }
+        jvmMain.dependencies {
+            compileOnly(libs.org.json)
+        }
+        jvmTest.dependencies {
+            implementation(project(":core:testing"))
+            implementation(project(":feature:player:extractor-testing"))
+            implementation(libs.bundles.unit.test)
+            implementation(libs.ktor.client.mock)
+            implementation(libs.ktor.client.encoding)
+            implementation(libs.org.json)
+        }
     }
-}
-
-dependencies {
-    api(project(":feature:player:domain"))
-
-    implementation(project(":core:analytics"))
-    implementation(project(":core:common"))
-    implementation(project(":core:network"))
-    implementation(project(":core:utils"))
-
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.ktor.client.core)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.ktor.client.mock)
-    testImplementation(libs.ktor.client.encoding)
-    testImplementation(libs.org.json)
-
-    testFixturesApi(project(":feature:player:domain"))
-    testFixturesApi(libs.mockk)
 }

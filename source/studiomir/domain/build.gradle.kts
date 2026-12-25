@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.koinCompiler)
 }
 
 java {
@@ -9,8 +10,8 @@ java {
 }
 
 dependencies {
+    implementation(libs.koinCore)
     api(libs.kotlinx.coroutines.core)
-    implementation(libs.javax.inject)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.bundles.unit.test)

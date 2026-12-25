@@ -1,22 +1,36 @@
 plugins {
-    id("yummytv.android.library")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.watchlater.presentation"
-}
-
-dependencies {
-    implementation(project(":feature:watch-later:api"))
-    implementation(project(":core:error:api"))
-    api(project(":core:mvi"))
-    implementation(project(":core:navigation"))
-    implementation(project(":feature:details:api"))
-    implementation(project(":feature:watch-later:domain"))
-
-    implementation(libs.androidx.lifecycle.viewmodelCompose)
-    implementation(libs.kotlinx.coroutines.android)
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test)
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.watchlater.presentation"
+        withHostTest { isIncludeAndroidResources = true }
+        androidResources.enable = true
+    }
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core:mvi"))
+            api(libs.kotlinx.collections.immutable)
+            api(project(":feature:watch-later:domain"))
+            implementation(libs.koinCore)
+            implementation(project(":core:navigation"))
+            implementation(project(":feature:watch-later:api"))
+            implementation(project(":feature:details:api"))
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        androidMain.dependencies {
+            implementation(libs.bundles.compose.presentation)
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test)
+            }
+        }
+    }
 }

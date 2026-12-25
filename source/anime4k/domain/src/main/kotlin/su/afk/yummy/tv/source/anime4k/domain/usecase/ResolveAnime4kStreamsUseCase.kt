@@ -5,13 +5,12 @@ import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kApiException
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kStreamsResult
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kTarget
 import su.afk.yummy.tv.source.anime4k.domain.repository.Anime4kRepository
-import javax.inject.Inject
 
 /**
  * Открывает 4K-озвучку: запрашивает у сервера ссылки на файлы выбранной серии и озвучки. Ошибки сервера и сети
  * превращаются в варианты [Anime4kStreamsResult], наружу уходит только отмена.
  */
-class ResolveAnime4kStreamsUseCase @Inject constructor(
+class ResolveAnime4kStreamsUseCase(
     private val repository: Anime4kRepository,
 ) {
     suspend operator fun invoke(target: Anime4kTarget): Anime4kStreamsResult =

@@ -1,0 +1,8 @@
+<resources>
+    <string name="desktop_home_remove_continue">Remove from continue watching</string>
+    <string name="desktop_home_hide_recommendation">Hide recommendation</string>
+    <string name="desktop_home_undo">Undo</string>
+    <string name="desktop_posts">Posts</string>
+    <string name="desktop_blogger_videos">Blogger videos</string>
+    <string name="desktop_community">Community</string>
+</resources>

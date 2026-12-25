@@ -9,7 +9,6 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -20,7 +19,6 @@ import su.afk.yummy.tv.android.continuewatching.loadSoftwarePoster
 import su.afk.yummy.tv.android.continuewatching.surfacePosterUrl
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
-import javax.inject.Inject
 import kotlin.math.min
 
 /**
@@ -32,8 +30,8 @@ import kotlin.math.min
  * [InterfaceRouterActivity], как и всё внешнее: тайтл — `yummytv://continue/{id}` (сразу плеер),
  * поиск — `ACTION_SEARCH` (его разбирает SystemSearchIntentHandler), загрузки — `yummytv://downloads`.
  */
-class AppShortcutsPublisher @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class AppShortcutsPublisher(
+    private val context: Context,
     private val observeContinueWatching: ObserveContinueWatchingUseCase,
 ) {
 

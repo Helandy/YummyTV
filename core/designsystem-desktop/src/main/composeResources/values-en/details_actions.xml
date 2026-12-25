@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_episode_dubbings">Choose dub</string>
+    <string name="desktop_full_description">Description</string>
+    <string name="desktop_full_metadata">Information</string>
+    <string name="desktop_full_year">Year</string>
+    <string name="desktop_full_type">Type</string>
+    <string name="desktop_full_status">Status</string>
+    <string name="desktop_full_age">Age rating</string>
+    <string name="desktop_full_views">Views</string>
+    <string name="desktop_full_episodes">Episodes</string>
+    <string name="desktop_full_rating">Rating</string>
+    <string name="desktop_full_titles">Alternative titles</string>
+    <string name="desktop_full_creators">Creators</string>
+    <string name="desktop_full_studios">Studios</string>
+    <string name="desktop_full_relations_hint">Select a genre, studio, or creator to browse related titles.</string>
+    <string name="desktop_aux_rating_votes">votes</string>
+    <string name="desktop_aux_your_rating">Your rating</string>
+    <string name="desktop_aux_not_rated">Not rated</string>
+    <string name="desktop_aux_views">Views</string>
+    <string name="desktop_aux_episode">Episode</string>
+</resources>

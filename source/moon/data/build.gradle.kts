@@ -1,17 +1,14 @@
 plugins {
-    id("yummytv.android.library")
-    id("yummytv.android.hilt")
-}
-
-android {
-    namespace = "su.afk.yummy.tv.source.moon.data"
+    id("yummytv.jvm.library")
 }
 
 dependencies {
+    implementation(libs.koinCore)
     implementation(project(":source:moon:domain"))
-    implementation(project(":core:network"))
+    implementation(project(":core:common"))
+    implementation(project(":core:network:transport"))
 
-    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.ktor.client.core)
 
     testImplementation(project(":core:testing"))

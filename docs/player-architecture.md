@@ -2,7 +2,7 @@
 
 Общая картина плеера: кто что делает от нажатия «Смотреть» до кадра на экране. Источники подробно
 описаны отдельно: [other-extractors.md](other-extractors.md), [alloha-player.md](alloha-player.md),
-[cvh-player.md](cvh-player.md); буфер и остановки — [player-buffering.md](player-buffering.md).
+[cvh-player.md](cvh-player.md), [yummyplayer.md](yummyplayer.md); буфер и остановки — [player-buffering.md](player-buffering.md).
 
 ## Слои
 
@@ -13,19 +13,19 @@ feature/player/
   data             DefaultPlayerStreamRepository, мост `source://` (ExtraSourceExtractor)
   extractor        контракт PlayerStreamExtractor, PlayerHttpClient и общие помощники экстракторов
   presentation     PlayerViewModel, PlayerState, handler/, behavior/, delegate/
-  ui-common        сервис медиа-сессии, Compose-эффекты, общие для ТВ и мобилки
+  ui-common-android        сервис медиа-сессии, Compose-эффекты, общие для ТВ и мобилки
   ui-tv            PlayerTvScreen, ТВ-контролы
   ui-mobile        PlayerMobileScreen, PiP, Cast-кнопка
 ```
 
 Экстракторы балансеров лежат в необязательных модулях `source/<балансер>/data` (kodik, alloha, cvh, vk,
-rutube, sibnet, aksor, zedfilm) и подключаются через `Set<PlayerStreamExtractor>`; см.
+rutube, sibnet, aksor, zedfilm, yummyplayer) и подключаются через `Set<PlayerStreamExtractor>`; см.
 [other-extractors.md](other-extractors.md).
 
 Принцип: ExoPlayer живёт не в Activity и не в ViewModel, а в **сервисе**
 (`PlayerMediaSessionService`). UI подключается к нему через `MediaController`. ViewModel про
 ExoPlayer ничего не знает: она ведёт состояние (`PlayerState`) и решает, какой поток играть, а
-Compose-эффекты в `ui-common` переносят это состояние в плеер и события плеера обратно в состояние.
+Compose-эффекты в `ui-common-android` переносят это состояние в плеер и события плеера обратно в состояние.
 
 ## Поток данных
 
@@ -34,7 +34,7 @@ PlayerDestination ──► PlayerViewModel ──► PlayerState (url, headers,
                           ▲  │
          PlayerState.Event│  │ state
                           │  ▼
-          Compose-эффекты (ui-common)      PlayerMediaItemEffect ─► MediaItem + PlaybackConfig
+          Compose-эффекты (ui-common-android)      PlayerMediaItemEffect ─► MediaItem + PlaybackConfig
           PlayerListenerEffect                                         │
           PlayerLifecycleEffect                                        ▼
                           ▲                              MediaController ──IPC── PlayerMediaSessionService
@@ -188,7 +188,7 @@ PlayerDestination ──► PlayerViewModel ──► PlayerState (url, headers,
 завершение сервиса в этом окне система расценивает как `startForegroundService()` без
 `startForeground()`.
 
-## Compose-эффекты (`ui-common`)
+## Compose-эффекты (`ui-common-android`)
 
 | Эффект / класс                | Что делает                                                                     |
 |-------------------------------|--------------------------------------------------------------------------------|

@@ -1,0 +1,52 @@
+plugins {
+    id("yummytv.desktop.compose")
+}
+
+dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:error:api"))
+    implementation(project(":core:koin-compose"))
+    implementation(project(":core:model"))
+    implementation(project(":core:navigation"))
+    implementation(project(":core:preferences:api"))
+    implementation(project(":core:storage"))
+    implementation(project(":core:designsystem-desktop"))
+
+    implementation(project(":feature:main:presentation"))
+    implementation(project(":feature:settings:presentation"))
+    implementation(project(":feature:details:presentation"))
+    implementation(project(":feature:video-download:presentation"))
+    implementation(project(":feature:player:presentation"))
+
+    implementation(project(":feature:account:api"))
+    implementation(project(":feature:bloggers:api"))
+    implementation(project(":feature:catalog:api"))
+    implementation(project(":feature:collection:api"))
+    implementation(project(":feature:comments:api"))
+    implementation(project(":feature:commonScreen:api"))
+    implementation(project(":feature:community:api"))
+    implementation(project(":feature:details:api"))
+    implementation(project(":feature:faq:api"))
+    implementation(project(":feature:glossary:api"))
+    implementation(project(":feature:home:api"))
+    implementation(project(":feature:library:api"))
+    implementation(project(":feature:messages:api"))
+    implementation(project(":feature:pages:api"))
+    implementation(project(":feature:player:api"))
+    implementation(project(":feature:posts:api"))
+    implementation(project(":feature:reviews:api"))
+    implementation(project(":feature:schedule:api"))
+    implementation(project(":feature:settings:api"))
+    implementation(project(":feature:update:api"))
+    implementation(project(":feature:video-download:api"))
+    implementation(project(":feature:watch-later:api"))
+
+    implementation(libs.koinCore)
+    implementation(libs.ktor.client.core)
+    implementation(libs.coil.compose)
+    implementation(libs.desktopFoundation)
+    implementation(libs.desktopMaterial)
+
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.ktor.client.cio)
+}

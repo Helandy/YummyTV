@@ -1,0 +1,11 @@
+<resources>
+    <string name="desktop_similar_title">Схожі тайтли</string>
+    <string name="desktop_similar_users">Користувачі</string>
+    <string name="desktop_similar_ai">Нейромережа</string>
+    <string name="desktop_similar_empty">Схожих тайтлів немає</string>
+    <string name="desktop_similar_hide">Не рекомендувати цей тайтл</string>
+    <string name="desktop_similar_restore">Повернути тайтл до рекомендацій</string>
+    <string name="desktop_similar_like">Подобається</string>
+    <string name="desktop_similar_dislike">Не подобається</string>
+    <string name="desktop_similar_dismiss">Закрити</string>
+</resources>

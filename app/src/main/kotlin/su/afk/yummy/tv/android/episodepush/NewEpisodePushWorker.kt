@@ -2,11 +2,8 @@ package su.afk.yummy.tv.android.episodepush
 
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
@@ -30,10 +27,10 @@ import su.afk.yummy.tv.domain.home.usecase.SelectLibraryEpisodePushesUseCase
  * Сервер сам решает, что считать новой серией по подписке ([ProfileNotification.isNewEpisode]),
  * поэтому воркеру не нужно ничего диффать самостоятельно.
  */
-@HiltWorker
-class NewEpisodePushWorker @AssistedInject constructor(
-    @Assisted appContext: Context,
-    @Assisted params: WorkerParameters,
+
+class NewEpisodePushWorker(
+    appContext: Context,
+    params: WorkerParameters,
     private val accountSettingsStore: YaniAccountSettingsStore,
     private val episodePushSettingsStore: EpisodePushSettingsStore,
     private val getProfileNotifications: GetProfileNotificationsUseCase,

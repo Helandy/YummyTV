@@ -1,0 +1,11 @@
+<resources>
+    <string name="stats_hours">%1$d ч</string>
+    <string name="rating_count">Оценок — %1$d</string>
+    <string name="rating_personal">Моя оценка — %1$s</string>
+    <string name="dubbing_stats">Просмотры — %1$d · Серии — %2$d · %3$s</string>
+    <string name="dubbing_source">Выбор источника · %1$s</string>
+    <string name="episode_more">Ещё</string>
+    <string name="captcha_open_failed">Не удалось открыть страницу проверки. Попробуйте вход с телефона.</string>
+    <string name="desktop_passkey_help">Для входа с ключом доступа войдите на телефоне и подключите компьютер.</string>
+    <string name="interface_language">Язык интерфейса (после перезапуска)</string>
+</resources>

@@ -1,27 +1,37 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.jvm")
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.source.amedia.data"
-}
-
-dependencies {
-    implementation(project(":source:amedia:domain"))
-    implementation(project(":source:availability:domain"))
-    implementation(project(":core:model"))
-    implementation(project(":core:network"))
-    implementation(project(":feature:details:domain"))
-    implementation(project(":feature:player:domain"))
-
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.ktor.client.core)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test.network)
-    testImplementation(libs.ktor.client.contentNegotiation)
-    testImplementation(libs.ktor.serialization.kotlinxJson)
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.source.amedia.data"
+        withHostTest {}
+        androidResources.enable = true
+    }
+    sourceSets {
+        named("jvmMain") {
+            dependencies {
+                implementation(libs.koinCore)
+                implementation(project(":core:common"))
+                implementation(project(":source:amedia:domain"))
+                implementation(project(":source:availability:domain"))
+                implementation(project(":core:model"))
+                implementation(project(":core:network:transport"))
+                implementation(project(":feature:details:domain"))
+                implementation(project(":feature:player:domain"))
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.ktor.client.core)
+            }
+        }
+        named("jvmTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test.network)
+                implementation(libs.ktor.client.contentNegotiation)
+                implementation(libs.ktor.serialization.kotlinxJson)
+            }
+        }
+    }
 }

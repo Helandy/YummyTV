@@ -9,11 +9,8 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * [scheduleFlush] enqueues an immediate one-shot attempt (`NetworkType.CONNECTED` constraint means
@@ -24,9 +21,9 @@ import javax.inject.Singleton
  * run right after it instead of waiting for the periodic job. Runs never overlap — see
  * `PendingMutationSyncWorker`.
  */
-@Singleton
-class AndroidPendingMutationSyncScheduler @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class AndroidPendingMutationSyncScheduler(
+    private val context: Context,
 ) : PendingMutationSyncScheduler {
 
     fun schedule() {

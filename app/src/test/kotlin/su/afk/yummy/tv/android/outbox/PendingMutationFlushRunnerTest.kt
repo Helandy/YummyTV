@@ -18,6 +18,7 @@ import su.afk.yummy.tv.core.storage.outbox.PendingMutationEntry
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationOutbox
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationTypes
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import su.afk.yummy.tv.data.main.outbox.PendingMutationFlushRunner
 import su.afk.yummy.tv.domain.account.usecase.DeleteAnimeRatingUseCase
 import su.afk.yummy.tv.domain.account.usecase.RemoveAnimeListUseCase
 import su.afk.yummy.tv.domain.account.usecase.RemoveWatchedVideosUseCase
@@ -130,6 +131,18 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
         assertTrue(runner().flush())
 
         coVerify { outbox.remove(1) }
+    }
+
+    @Test
+    fun `false от сервера сохраняет прогресс в очереди`() = runTest {
+        val payload = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1400, times = listOf(1, 2))
+        coEvery { outbox.pending() } returns listOf(
+            PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, payload.encode(), ownerId = 42),
+        )
+        coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns false
+        assertFalse(runner().flush())
+        coVerify(exactly = 0) { outbox.remove(any()) }
+        coVerify(exactly = 0) { outbox.recordAttemptFailure(any()) }
     }
 
     @Test

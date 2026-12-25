@@ -1,0 +1,15 @@
+plugins {
+    id("yummytv.desktop.compose")
+}
+
+dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:koin-compose"))
+    implementation(project(":core:navigation"))
+    implementation(project(":feature:glossary:api"))
+    implementation(project(":core:common"))
+    implementation(project(":feature:glossary:presentation"))
+    implementation(project(":core:designsystem-desktop"))
+    implementation(libs.desktopFoundation)
+    implementation(libs.desktopMaterial)
+}

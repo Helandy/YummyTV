@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_episode_dubbings">Вибрати озвучення</string>
+    <string name="desktop_full_description">Опис</string>
+    <string name="desktop_full_metadata">Інформація</string>
+    <string name="desktop_full_year">Рік</string>
+    <string name="desktop_full_type">Тип</string>
+    <string name="desktop_full_status">Статус</string>
+    <string name="desktop_full_age">Вікове обмеження</string>
+    <string name="desktop_full_views">Перегляди</string>
+    <string name="desktop_full_episodes">Епізоди</string>
+    <string name="desktop_full_rating">Рейтинг</string>
+    <string name="desktop_full_titles">Інші назви</string>
+    <string name="desktop_full_creators">Творці</string>
+    <string name="desktop_full_studios">Студії</string>
+    <string name="desktop_full_relations_hint">Натисніть жанр, студію або творця, щоб переглянути пов’язані тайтли.</string>
+    <string name="desktop_aux_rating_votes">голосів</string>
+    <string name="desktop_aux_your_rating">Ваша оцінка</string>
+    <string name="desktop_aux_not_rated">Немає оцінки</string>
+    <string name="desktop_aux_views">Переглядів</string>
+    <string name="desktop_aux_episode">Серія</string>
+</resources>

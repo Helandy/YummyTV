@@ -40,10 +40,6 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -71,8 +67,7 @@ class ContinueWatchingWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val entryPoint = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
-        val observeContinueWatching = entryPoint.observeContinueWatchingUseCase()
+        val observeContinueWatching = org.koin.core.context.GlobalContext.get().get<ObserveContinueWatchingUseCase>()
         val initialCards = runSuspendCatching {
             loadCards(context, observeContinueWatching().first())
         }.getOrDefault(emptyList())
@@ -103,12 +98,6 @@ class ContinueWatchingWidget : GlanceAppWidget() {
             subtitle = item.widgetSubtitle(context),
             poster = item.surfacePosterUrl()?.let { loadSoftwarePoster(context, it, POSTER_WIDTH_PX) },
         )
-    }
-
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface WidgetEntryPoint {
-        fun observeContinueWatchingUseCase(): ObserveContinueWatchingUseCase
     }
 
     companion object {

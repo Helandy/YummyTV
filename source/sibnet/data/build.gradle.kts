@@ -1,22 +1,22 @@
 plugins {
-    id("yummytv.android.library")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.domain")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.source.sibnet.data"
-}
-
-dependencies {
-    implementation(project(":core:analytics"))
-    implementation(project(":core:common"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:player:domain"))
-    implementation(project(":feature:player:extractor"))
-
-    implementation(libs.kotlinx.coroutines.android)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(testFixtures(project(":feature:player:extractor")))
-    testImplementation(libs.org.json)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":core:common"))
+            implementation(project(":feature:player:domain"))
+            implementation(project(":feature:player:extractor"))
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.ktor.client.core)
+        }
+        jvmTest.dependencies {
+            implementation(project(":core:testing"))
+            implementation(libs.bundles.unit.test)
+            implementation(project(":feature:player:extractor-testing"))
+            implementation(libs.org.json)
+        }
+    }
 }

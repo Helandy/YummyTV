@@ -1,0 +1,17 @@
+<resources>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_dark">Тёмное</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="theme_light">Светлое</string>
+    <string name="palette_title">Палитра YummyTV</string>
+    <string name="palette_warm_amber">Янтарь</string>
+    <string name="palette_sakura">Сакура</string>
+    <string name="palette_mint">Мята</string>
+    <string name="palette_ocean">Океан</string>
+    <string name="palette_graphite">Графит</string>
+    <string name="palette_lavender">Лаванда</string>
+    <string name="palette_ruby">Рубин</string>
+    <string name="palette_forest">Лес</string>
+    <string name="palette_sunset">Закат</string>
+    <string name="palette_gold">Золото</string>
+</resources>

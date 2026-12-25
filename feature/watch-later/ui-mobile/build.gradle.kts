@@ -1,33 +1,39 @@
 plugins {
-    id("yummytv.android.library.compose")
-    id("yummytv.android.hilt")
+    id("yummytv.kmp.compose.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.watchlater.mobile"
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.watchlater.ui.mobile"
+    }
 
-    defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":core:koin-compose"))
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:navigation"))
+            implementation(project(":feature:watch-later:api"))
+            implementation(project(":feature:watch-later:presentation"))
+            implementation(project(":feature:watch-later:domain"))
+            implementation(libs.desktopFoundation)
+            implementation(libs.desktopMaterial)
+            implementation(libs.compose.material.icons.core)
+            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.resources)
+            implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.coil.compose)
+        }
+        androidMain.dependencies {
+            implementation(project(":core:utils"))
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
+            implementation(libs.compose.uiToolingPreview)
+        }
     }
 }
 
-dependencies {
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:navigation"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:watch-later:api"))
-    implementation(project(":feature:watch-later:presentation"))
-    implementation(project(":feature:watch-later:domain"))
-
-    implementation(libs.bundles.compose.screen)
-    implementation(libs.bundles.navigation.serialization)
-    implementation(libs.androidx.material.icons.core)
-    implementation(libs.androidx.material.icons.extended)
-    implementation(libs.coil.compose)
-
-    debugImplementation(libs.compose.uiTest.manifest)
-    androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.testExt.junit)
-    androidTestImplementation(libs.compose.uiTest.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "su.afk.yummy.tv.feature.watchlater.ui.mobile.resources"
 }

@@ -1,0 +1,16 @@
+package su.afk.yummy.tv.domain.comments.usecase
+
+import su.afk.yummy.tv.domain.comments.model.CommentDraft
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
+import su.afk.yummy.tv.domain.comments.repository.CommentsRepository
+
+/** Добавляет комментарий или ответ к выбранной сущности. */
+class AddCommentUseCase(
+    private val repository: CommentsRepository,
+) {
+    suspend operator fun invoke(
+        targetType: CommentTargetType,
+        targetId: Int,
+        draft: CommentDraft,
+    ) = repository.addComment(targetType, targetId, draft)
+}

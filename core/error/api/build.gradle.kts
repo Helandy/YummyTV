@@ -1,12 +1,15 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.core.error.api"
-}
-
-dependencies {
-    api(project(":core:model"))
-    api(libs.jetbrains.navigation3.ui)
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.core.error.api"
+        withHostTest {}
+    }
+    sourceSets {
+        commonTest.dependencies { implementation(libs.kotlin.test) }
+        commonMain.dependencies { api(project(":core:model")) }
+        androidMain.dependencies { api(libs.jetbrains.navigation3.ui) }
+    }
 }

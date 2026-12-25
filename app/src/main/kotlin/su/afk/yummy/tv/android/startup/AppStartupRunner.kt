@@ -3,7 +3,6 @@ package su.afk.yummy.tv.android.startup
 import android.content.Context
 import android.os.StrictMode
 import androidx.tracing.trace
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.BuildConfig
 import su.afk.yummy.tv.android.cast.CastInitializer
 import su.afk.yummy.tv.android.image.CoilImageLoaderInstaller
@@ -12,17 +11,16 @@ import su.afk.yummy.tv.android.seasonal.SeasonalAppIconSwitcher
 import su.afk.yummy.tv.core.analytics.api.initialize.AnalyticsInitializer
 import su.afk.yummy.tv.core.featuretoggle.FeatureToggleRefreshCoordinator
 import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
-import javax.inject.Inject
-import javax.inject.Singleton
+import su.afk.yummy.tv.core.preferences.settings.WatchedEpisodeRuleSync
 
 /**
  * Шаги холодного старта процесса в том порядке, в котором они должны выполниться в
  * Application.onCreate. Секции `App.*` видны в Perfetto и в TraceSectionMetric бенчмарка старта
  * (StartupBenchmark в :baselineprofile) — имена секций менять вместе с ним.
  */
-@Singleton
-class AppStartupRunner @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+
+class AppStartupRunner(
+    private val context: Context,
     private val analyticsInitializer: AnalyticsInitializer,
     private val remoteConfigInitializer: RemoteConfigInitializer,
     private val castInitializer: CastInitializer,

@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.core.analytics.appmetrica
 
-import javax.inject.Inject
-import javax.inject.Singleton
-
 /**
  * Признак того, что AppMetrica активирована в этом процессе.
  *
@@ -10,8 +7,8 @@ import javax.inject.Singleton
  * бросает `ValidationException`. При пустом ключе активации нет, поэтому все обращения
  * к SDK проходят через этот флаг.
  */
-@Singleton
-internal class AppMetricaActivationState @Inject constructor() {
+
+internal class AppMetricaActivationState() {
 
     @Volatile
     var isActivated: Boolean = false

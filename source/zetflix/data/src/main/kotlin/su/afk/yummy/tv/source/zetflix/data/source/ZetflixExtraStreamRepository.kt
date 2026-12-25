@@ -7,10 +7,9 @@ import su.afk.yummy.tv.source.zetflix.data.utils.parseZetflixSourceUrl
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreams
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreamsResult
 import su.afk.yummy.tv.source.zetflix.domain.usecase.ResolveZetflixStreamsUseCase
-import javax.inject.Inject
 
 /** Превращает `source://zetflix/...` в HLS/MP4-поток с выбором качества. */
-internal class ZetflixExtraStreamRepository @Inject constructor(
+internal class ZetflixExtraStreamRepository(
     private val resolveStreams: ResolveZetflixStreamsUseCase,
     private val messages: ZetflixMessages,
 ) : ExtraStreamRepository {

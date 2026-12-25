@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="empty_screen">Nothing here yet</string>
+    <string name="notification_permission_explanation">To see download progress, allow notifications.</string>
+    <string name="notification_permission_explanation_episode_push">To get notified about new episodes, allow notifications.</string>
+    <string name="notification_permission_decline">Cancel</string>
+    <string name="notification_permission_enable">Enable</string>
+    <string name="notification_permission_settings_reminder">You can enable notifications in Settings later.</string>
+    <string name="notification_permission_changed_mind">I changed my mind, enable them now</string>
+    <string name="notification_permission_ok">OK</string>
+    <string name="error_title_fallback">Error</string>
+    <string name="copy">Copy</string>
+    <string name="details">Details</string>
+    <string name="hide_details">Hide details</string>
+    <string name="error_http_code">HTTP: %1$s</string>
+    <string name="error_method">Method: %1$s</string>
+    <string name="error_url">URL: %1$s</string>
+    <string name="error_request_id">Request ID: %1$s</string>
+    <string name="error_body">Body:\n%1$s</string>
+    <string name="offline_banner_message">Offline — showing saved data</string>
+    <string name="yani_mirror_banner_message">Yani is unavailable — showing the backup copy</string>
+    <string name="error_msg_no_connection">Check your internet connection and try again.</string>
+    <string name="error_msg_timeout">The server is taking too long to respond. Please try again.</string>
+    <string name="error_msg_generic">Something went wrong. Please try again.</string>
+    <string name="error_msg_http">Server error (%1$d, %2$s). Please try again later.</string>
+    <string name="common_back">Back</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_sign_in">Sign in</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_done">Done</string>
+    <string name="core_list_status_watching">Watching</string>
+    <string name="core_season_winter">Winter</string>
+    <string name="core_season_spring">Spring</string>
+    <string name="core_season_summer">Summer</string>
+    <string name="core_season_fall">Fall</string>
+    <string name="core_year_season">%1$s · %2$s</string>
+    <string name="core_list_status_planned">Planned</string>
+    <string name="core_list_status_completed">Completed</string>
+    <string name="core_list_status_postponed">Postponed</string>
+    <string name="core_list_status_dropped">Dropped</string>
+    <plurals name="core_release_in_days">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <plurals name="core_release_in_hours">
+        <item quantity="one">In %1$d hour</item>
+        <item quantity="other">In %1$d hours</item>
+    </plurals>
+    <plurals name="core_release_in_minutes">
+        <item quantity="one">In %1$d minute</item>
+        <item quantity="other">In %1$d minutes</item>
+    </plurals>
+    <string name="core_release_status_ongoing">Ongoing</string>
+    <string name="core_release_status_released">Released</string>
+    <string name="core_release_status_announcement">Announced</string>
+    <string name="core_title_card_favorite">Favorite</string>
+    <string name="core_title_card_viewer_mark">You:</string>
+    <string name="seasonal_prompt_title">Seasonal decorations</string>
+    <string name="seasonal_prompt_halloween">The app is decorated for Halloween: cobwebs, pumpkins and ghosts. Don\'t need it? Turn it off — you can bring it back in Settings → Appearance → Seasonal decorations.</string>
+    <string name="seasonal_prompt_new_year">The app is decorated for New Year: a garland, snow and wreaths. Don\'t need it? Turn it off — you can bring it back in Settings → Appearance → Seasonal decorations.</string>
+    <string name="seasonal_prompt_disable">Turn off</string>
+    <string name="seasonal_prompt_keep">Keep</string>
+    <string name="source_star_add">Add to favorites</string>
+    <string name="source_star_remove">Remove from favorites</string>
+
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_done">Got it</string>
+    <string name="onboarding_step_counter">%1$d / %2$d</string>
+    <string name="common_dismiss_error">Dismiss error</string>
+    <string name="common_expand_error">Show full error</string>
+    <string name="common_collapse_error">Collapse error</string>
+</resources>

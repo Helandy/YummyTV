@@ -7,14 +7,10 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class HomeFeedRefreshScheduler @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class HomeFeedRefreshScheduler(
+    private val context: Context,
 ) {
 
     fun schedule() {

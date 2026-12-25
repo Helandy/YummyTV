@@ -1,0 +1,208 @@
+package su.afk.yummy.tv.data.videodownload.engine
+
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.exoplayer.dash.offline.DashDownloader
+import androidx.media3.exoplayer.hls.offline.HlsDownloader
+import androidx.media3.exoplayer.offline.Downloader
+import androidx.media3.exoplayer.offline.ProgressiveDownloader
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.data.videodownload.cache.VideoDownloadCacheProvider
+import su.afk.yummy.tv.data.videodownload.cache.downloadCacheKeyFactoryFor
+import su.afk.yummy.tv.data.videodownload.strategy.DownloadPlayerStrategy
+import su.afk.yummy.tv.data.videodownload.worker.RateLimitedDataSource
+import su.afk.yummy.tv.data.videodownload.worker.logDownloadDebug
+import su.afk.yummy.tv.data.videodownload.worker.logDownloadInfo
+import su.afk.yummy.tv.data.videodownload.worker.safeDownloadUrlForLog
+import su.afk.yummy.tv.data.videodownload.worker.utils.StreamKind
+import su.afk.yummy.tv.data.videodownload.worker.utils.safeHeaderNames
+import su.afk.yummy.tv.data.videodownload.worker.utils.streamKind
+import su.afk.yummy.tv.data.videodownload.worker.utils.throttleLabel
+import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
+import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
+import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToInt
+
+/**
+ * Одна попытка скачать поток серии в кэш загрузок: собирает upstream, держит живую сессию
+ * балансера и пишет прогресс в хранилище. Ретраи и перерезолв потока решает воркер.
+ */
+@OptIn(UnstableApi::class)
+
+internal class VideoDownloadExecutor(
+    private val repository: VideoDownloadRepository,
+    private val cacheProvider: VideoDownloadCacheProvider,
+    private val analyticsTracker: AnalyticsTracker,
+    private val userAgents: BrowserUserAgentProvider,
+    // Один клиент на все загрузки: общий пул соединений вместо нового клиента на каждую попытку
+    private val okHttpClient: OkHttpClient,
+) {
+    /**
+     * Качает [item] до конца или бросает исключение. Отмена корутины прерывает блокирующий
+     * [Downloader.download]: зовёт [Downloader.cancel] и прерывает поток загрузки.
+     */
+    suspend fun download(
+        id: Long,
+        item: VideoDownloadItem,
+        strategy: DownloadPlayerStrategy,
+        retriedAfterForbidden: Boolean,
+        onProgressPercent: (Int) -> Unit,
+    ) = coroutineScope {
+        val streamKind = item.streamUrl.streamKind()
+        analyticsTracker.logDownloadInfo {
+            "Starting download id=$id animeId=${item.animeId} videoId=${item.videoId} " +
+                "player=${item.playerName} quality=${item.qualityLabel} " +
+                "kind=$streamKind throttle=${streamKind.throttleLabel()} " +
+                "rateLimit=${strategy.downloadBytesPerSecond?.let { "${it / (1024 * 1024)}MB/s" } ?: "off"} " +
+                "retryUsed=$retriedAfterForbidden " +
+                "url=${item.streamUrl.safeDownloadUrlForLog()}"
+        }
+        var cancellationWatcher: Job? = null
+        // Колбэк загрузчика исполняется на блокирующем потоке и не должен ждать БД: снимки прогресса
+        // уходят в conflated-канал, а пишет их отдельная корутина — важен только последний.
+        val progressUpdates = Channel<ProgressSnapshot>(Channel.CONFLATED)
+        var progressWriter: Job? = null
+        try {
+            val downloadHeaders = strategy.decorateHeaders(item.headers, item.iframeUrl, userAgents.userAgent)
+            val httpUpstream = okHttpUpstreamFactory(okHttpClient, downloadHeaders)
+            val throttledUpstream = strategy.downloadBytesPerSecond
+                ?.let { RateLimitedDataSource.Factory(httpUpstream, it) }
+                ?: httpUpstream
+            val downloadUrl = item.streamUrl
+            val cacheDataSource = CacheDataSource.Factory()
+                .setCache(cacheProvider.cache)
+                .setUpstreamDataSourceFactory(throttledUpstream)
+                .apply {
+                    downloadCacheKeyFactoryFor(
+                        scheme = item.cacheKeyScheme,
+                        downloadCacheKey = item.cacheKey,
+                        manifestUri = downloadUrl,
+                        legacyRotating = strategy.usesRotatingSegmentUrls(streamKind),
+                    )?.let(::setCacheKeyFactory)
+                }
+            val mediaItem = MediaItem.Builder()
+                .setUri(downloadUrl)
+                .setCustomCacheKey(item.cacheKey)
+                .build()
+            val savedItem = repository.getDownload(id) ?: item
+            var progressFloor = savedItem.progress.coerceIn(0f, 1f)
+            var bytesFloor = savedItem.bytesDownloaded
+            var totalSnapshot = savedItem.totalBytes
+            var lastProgress = -1
+            var lastLoggedProgress = -1
+            val downloader = createDownloader(mediaItem, cacheDataSource)
+            analyticsTracker.logDownloadDebug {
+                "Prepared downloader id=$id kind=$streamKind cacheKeyHash=${item.cacheKey.hashCode()} " +
+                    "headers=${downloadHeaders.safeHeaderNames()} retryUsed=$retriedAfterForbidden " +
+                    "player=${strategy.playerLabel}"
+            }
+            progressWriter = launch {
+                for (snapshot in progressUpdates) {
+                    repository.updateStatus(
+                        id = id,
+                        status = VideoDownloadStatus.Downloading,
+                        progress = snapshot.progress,
+                        bytesDownloaded = snapshot.bytesDownloaded,
+                        totalBytes = snapshot.totalBytes,
+                        errorMessage = null,
+                    )
+                }
+            }
+            val finished = AtomicBoolean(false)
+            // Media3 требует cancel() и прерывание потока: сам download() блокирующий и отмену корутины
+            // не видит. runInterruptible прерывает поток, а этот сторож зовёт cancel().
+            cancellationWatcher = launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    awaitCancellation()
+                } finally {
+                    if (!finished.get()) downloader.cancel()
+                }
+            }
+            runInterruptible(Dispatchers.IO) {
+                downloader.download { contentLength, bytesDownloaded, percentDownloaded ->
+                    val total = contentLength.takeIf { it > 0L }
+                    val reportedProgress = if (percentDownloaded >= 0f) {
+                        (percentDownloaded / 100f).coerceIn(0f, 1f)
+                    } else if (total != null) {
+                        (bytesDownloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+                    if (reportedProgress > progressFloor) {
+                        progressFloor = reportedProgress
+                    }
+                    if (bytesDownloaded > bytesFloor) {
+                        bytesFloor = bytesDownloaded
+                    }
+                    if (total != null) {
+                        totalSnapshot = total
+                    }
+                    val progress = progressFloor
+                    val storedBytesDownloaded = bytesFloor
+                    val storedTotalBytes = totalSnapshot
+                    val progressPercent = (progress * 100).roundToInt()
+                    if (progressPercent != lastProgress) {
+                        lastProgress = progressPercent
+                        onProgressPercent(progressPercent)
+                        progressUpdates.trySend(
+                            ProgressSnapshot(progress, storedBytesDownloaded, storedTotalBytes),
+                        )
+                    }
+                    if (progressPercent / PROGRESS_LOG_STEP > lastLoggedProgress / PROGRESS_LOG_STEP) {
+                        lastLoggedProgress = progressPercent
+                        analyticsTracker.logDownloadDebug {
+                            "Progress id=$id progress=$progressPercent% " +
+                                "bytes=$storedBytesDownloaded total=${storedTotalBytes ?: "unknown"} " +
+                                "retryUsed=$retriedAfterForbidden"
+                        }
+                    }
+                }
+                finished.set(true)
+            }
+        } finally {
+            // Дописать последний снимок до того, как воркер выставит итоговый статус
+            progressUpdates.close()
+            withContext(NonCancellable) { progressWriter?.join() }
+            cancellationWatcher?.cancel()
+        }
+    }
+
+    private fun createDownloader(
+        mediaItem: MediaItem,
+        cacheDataSourceFactory: CacheDataSource.Factory,
+    ): Downloader = when (mediaItem.localConfiguration?.uri?.toString().orEmpty().streamKind()) {
+        StreamKind.Hls ->
+            HlsDownloader.Factory(cacheDataSourceFactory).create(mediaItem)
+
+        StreamKind.Dash ->
+            DashDownloader.Factory(cacheDataSourceFactory).create(mediaItem)
+
+        StreamKind.Progressive -> ProgressiveDownloader(mediaItem, cacheDataSourceFactory)
+    }
+
+    private companion object {
+        const val PROGRESS_LOG_STEP = 10
+    }
+}
+
+private data class ProgressSnapshot(
+    val progress: Float,
+    val bytesDownloaded: Long,
+    val totalBytes: Long?,
+)

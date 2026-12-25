@@ -1,8 +1,12 @@
-plugins { alias(libs.plugins.kotlin.jvm) }
+plugins {
+    id("yummytv.kmp.domain")
+}
 
-java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
-
-dependencies {
-    implementation(libs.javax.inject)
-    implementation(libs.kotlinx.coroutines.core)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+    }
 }

@@ -4,13 +4,12 @@ import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyStreamsResult
 import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyTarget
 import su.afk.yummy.tv.source.ailiberty.domain.repository.AiLibertyRepository
-import javax.inject.Inject
 
 /**
  * Превращает адрес серии в HLS-потоки AiLiberty: подписанные ссылки живут недолго, поэтому страница релиза читается в момент
  * воспроизведения. Отсутствие релиза или серии — [AiLibertyStreamsResult.NotFound], сбой сети — [AiLibertyStreamsResult.Failed].
  */
-class ResolveAiLibertyStreamsUseCase @Inject constructor(
+class ResolveAiLibertyStreamsUseCase(
     private val repository: AiLibertyRepository,
 ) {
     suspend operator fun invoke(target: AiLibertyTarget): AiLibertyStreamsResult =

@@ -1,13 +1,29 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    id("yummytv.kmp.library")
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.domain.pages"
+        withHostTest { isIncludeAndroidResources = true }
+        androidResources.enable = true
     }
-}
-
-dependencies {
-    implementation(libs.javax.inject)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        androidMain.dependencies {
+            implementation(project(":core:common"))
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test)
+            }
+        }
+    }
 }

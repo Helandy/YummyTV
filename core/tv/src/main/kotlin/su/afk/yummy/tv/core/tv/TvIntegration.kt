@@ -5,6 +5,7 @@ import android.media.tv.TvContract
 import android.os.Build
 import androidx.activity.result.ActivityResultCaller
 import androidx.activity.result.contract.ActivityResultContracts
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -16,23 +17,19 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.analytics.api.coroutine.ErrorCoroutineAnalytics
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
+import su.afk.yummy.tv.core.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.core.tv.api.TvChannelContentProvider
-import su.afk.yummy.tv.core.utils.coroutines.di.IoApplicationScope
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.time.Duration.Companion.seconds
 
-@Singleton
-internal class TvIntegration @Inject constructor(
+internal class TvIntegration(
     private val watchProgressStore: WatchProgressStorage,
     private val watchNextManager: WatchNextManager,
     private val previewChannelManager: PreviewChannelManager,
     private val channelContentProvider: TvChannelContentProvider,
     private val settingsStore: AppLifecycleSettingsStore,
     private val errorCoroutineAnalytics: ErrorCoroutineAnalytics,
-    @IoApplicationScope private val ioApplicationScope: CoroutineScope,
+    private val ioApplicationScope: CoroutineScope,
 ) : ITvIntegration {
 
     private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
@@ -55,7 +52,16 @@ internal class TvIntegration @Inject constructor(
     }
 
     override fun refreshPreviewChannelStatus() {
-        scope.launch { previewChannelManager.checkBrowsable() }
+        scope.launch {
+            // Some launchers update the channel asynchronously after closing the dialog.
+            for (attempt in 0..2) {
+                if (previewChannelManager.checkBrowsable()) {
+                    refreshNewContent()
+                    break
+                }
+                if (attempt < 2) delay(1.seconds)
+            }
+        }
     }
 
     override fun bindBrowsableChannelRequests(
@@ -79,6 +85,11 @@ internal class TvIntegration @Inject constructor(
         }
     }
 
+    private suspend fun refreshNewContent() {
+        if (!previewChannelManager.checkBrowsable()) return
+        runSuspendCatching { previewChannelManager.syncNewContent(channelContentProvider.newReleases()) }
+    }
+
     override fun start() {
         scope.launch { previewChannelManager.checkBrowsable() }
 
@@ -100,8 +111,7 @@ internal class TvIntegration @Inject constructor(
             // Задержка, чтобы не соревноваться за сеть/CPU с загрузкой домашнего экрана при холодном
             // старте — синхронизация preview-канала не блокирует ничего и может подождать.
             delay(5.seconds)
-            runSuspendCatching { channelContentProvider.newReleases() }
-                .onSuccess(previewChannelManager::syncNewContent)
+            refreshNewContent()
         }
     }
 }

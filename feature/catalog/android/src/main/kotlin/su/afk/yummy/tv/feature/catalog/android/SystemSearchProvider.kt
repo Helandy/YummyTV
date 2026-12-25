@@ -8,10 +8,6 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import android.provider.BaseColumns
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import su.afk.yummy.tv.core.model.anime.defaultUrl
@@ -103,19 +99,10 @@ class SystemSearchProvider : ContentProvider() {
     private fun emptyCursor(): Cursor = MatrixCursor(SUGGESTION_COLUMNS)
 
     private fun searchUseCase(context: Context): SearchUseCase =
-        EntryPointAccessors.fromApplication(
-            context,
-            SystemSearchProviderEntryPoint::class.java,
-        ).searchUseCase()
+        org.koin.core.context.GlobalContext.get().get<SearchUseCase>()
 
     private fun appContext(): Context =
         checkNotNull(context?.applicationContext) { "ContentProvider is not attached." }
-
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface SystemSearchProviderEntryPoint {
-        fun searchUseCase(): SearchUseCase
-    }
 
     private companion object {
         const val SEARCH_LIMIT = 10

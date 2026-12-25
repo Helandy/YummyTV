@@ -5,9 +5,8 @@ import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkReference
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkResolver
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import javax.inject.Inject
 
-internal class DeepLinkHandlerImpl @Inject constructor(
+internal class DeepLinkHandlerImpl(
     private val resolvers: Set<@JvmSuppressWildcards DeepLinkResolver>,
     private val navManager: INavigationManager,
 ) : DeepLinkHandler {

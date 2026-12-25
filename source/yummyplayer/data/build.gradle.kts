@@ -1,0 +1,18 @@
+plugins {
+    id("yummytv.jvm.library")
+}
+
+dependencies {
+    implementation(libs.koinCore)
+    implementation(project(":core:common"))
+    implementation(project(":feature:player:domain"))
+    implementation(project(":feature:player:extractor"))
+
+    implementation(libs.kotlinx.coroutines.core)
+    compileOnly(libs.org.json)
+
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.bundles.unit.test)
+    testImplementation(project(":feature:player:extractor-testing"))
+    testImplementation(libs.org.json)
+}

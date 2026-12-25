@@ -1,0 +1,98 @@
+name: KMP
+on:
+    pull_request:
+    workflow_dispatch:
+    push:
+        tags: [ 'v*', 'b*' ]
+
+permissions:
+    contents: read
+
+jobs:
+    desktop:
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    -   os: ubuntu-latest
+                        packages: ':desktopApp:packageDeb :desktopApp:packageRpm'
+                    -   os: windows-latest
+                        packages: ':desktopApp:packageExe :desktopApp:packageMsi'
+                    -   os: macos-latest
+                        packages: ':desktopApp:packageDmg'
+        runs-on: ${{ matrix.os }}
+        defaults:
+            run:
+                shell: bash
+        steps:
+            -   uses: actions/checkout@v5
+            -   uses: actions/setup-java@v5
+                with:
+                    distribution: temurin
+                    java-version: 21
+            -   uses: gradle/actions/setup-gradle@v5
+            -   uses: android-actions/setup-android@v4
+            -   name: Install Android platform
+                run: |
+                    sdk=$(awk -F'"' '/^android-compileSdk =/ {print $2}' gradle/libs.versions.toml)
+                    minor=$(awk -F'"' '/^android-compileSdkMinor =/ {print $2}' gradle/libs.versions.toml)
+                    sdkmanager "platforms;android-$sdk.$minor"
+            -   name: Check KMP boundaries
+                if: runner.os == 'Linux'
+                run: python3 scripts/check_shared_logic.py
+            -   name: Check shared and desktop code
+                run: ./gradlew :core:model:jvmTest desktopTest :desktopApp:test :desktopApp:classes
+            -   name: Android host tests and Android app
+                if: runner.os == 'Linux'
+                run: ./gradlew testAndroidHostTest :app:assembleDebug testDebugUnitTest
+            -   name: iOS library targets
+                if: matrix.os == 'macos-latest'
+                run: ./gradlew compileKotlinIosArm64 compileKotlinIosSimulatorArm64
+            -   name: Install RPM tools
+                if: runner.os == 'Linux' && github.event_name != 'pull_request'
+                run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
+            -   name: Build unsigned installers
+                if: github.event_name != 'pull_request'
+                run: ./gradlew ${{ matrix.packages }}
+            -   name: Collect packages and checksums
+                if: github.event_name != 'pull_request'
+                run: |
+                    python3 - <<'PY'
+                    import hashlib, os, pathlib, shutil
+                    dest = pathlib.Path('installers')
+                    dest.mkdir()
+                    for f in pathlib.Path('desktopApp/build/compose/binaries/main').glob('*/*'):
+                        if f.suffix not in ('.dmg', '.deb', '.rpm', '.exe', '.msi') or not f.is_file():
+                            continue
+                        out = dest / f"{f.stem}-{os.environ['RUNNER_ARCH']}-unsigned{f.suffix}"
+                        shutil.copyfile(f, out)
+                        with out.open('rb') as data:
+                            digest = hashlib.sha256()
+                            for chunk in iter(lambda: data.read(1048576), b''):
+                                digest.update(chunk)
+                        out.with_name(out.name + '.sha256').write_text(f'{digest.hexdigest()}  {out.name}\n')
+                    PY
+            -   uses: actions/upload-artifact@v4
+                if: github.event_name != 'pull_request'
+                with:
+                    name: desktop-${{ matrix.os }}
+                    path: installers/
+                    if-no-files-found: error
+    draft:
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        needs: desktop
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            -   uses: actions/download-artifact@v4
+                with:
+                    pattern: desktop-*
+                    merge-multiple: true
+                    path: installers
+            -   name: Create unsigned Desktop draft
+                env:
+                    GH_TOKEN: ${{ github.token }}
+                run: |
+                    gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+                      --title "YummyTV $GITHUB_REF_NAME" --notes "Unsigned desktop preview. Requires a separate installation of libmpv or VLC 3."

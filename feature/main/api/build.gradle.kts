@@ -1,11 +1,15 @@
 plugins {
-    id("yummytv.android.library.compose")
+    id("yummytv.kmp.compose.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.feature.main.api"
-}
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.feature.main.api"
+    }
 
-dependencies {
-    implementation(libs.compose.runtime)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.multiplatformRuntime)
+        }
+    }
 }

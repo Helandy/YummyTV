@@ -1,0 +1,131 @@
+package su.afk.yummy.tv.desktop.di
+
+import io.ktor.client.HttpClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import org.koin.core.module.Module
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+import org.koin.dsl.onClose
+import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.analytics.api.NoOpAnalyticsTracker
+import su.afk.yummy.tv.core.common.coroutines.AppClock
+import su.afk.yummy.tv.core.error.api.BasicErrorHandler
+import su.afk.yummy.tv.core.error.api.ErrorHandler
+import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
+import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.featuretoggle.api.DefaultFeatureToggleProvider
+import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
+import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
+import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.network.connectivity.DesktopConnectivity
+import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
+import su.afk.yummy.tv.core.network.di.desktopSharedHttpClientsModule
+import su.afk.yummy.tv.core.network.platformClient
+import su.afk.yummy.tv.core.network.yani.YaniClientProvider
+import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.network.yani.buildDesktopYaniHttpClient
+import su.afk.yummy.tv.core.network.yani.realtime.DefaultYaniRealtimeClient
+import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
+import su.afk.yummy.tv.core.network.yani.realtime.di.RealtimeNetworkModule
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
+import su.afk.yummy.tv.core.preferences.settings.datastore.desktopPreferencesModule
+import su.afk.yummy.tv.core.storage.di.desktopStorageModule
+import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
+import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
+import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
+
+internal fun desktopPlatformModules(config: DesktopAppConfig): List<Module> = listOf(
+    desktopSharedHttpClientsModule,
+    desktopPreferencesModule(filePath = config.settingsPath, secretStore = config.secretStore),
+    desktopStorageModule(dbFile = config.dbFile, includeDefaultMutationScheduler = false),
+    module {
+        single { config.appDirectories }
+        single { platformClient() } onClose { it?.close() }
+        single<AppClock> {
+            object : AppClock {
+                override fun nowMillis(): Long = System.currentTimeMillis()
+            }
+        }
+        single<String>(named("appVersionName")) {
+            checkNotNull(BasicErrorHandler::class.java.getResourceAsStream("/yummytv-version.txt"))
+                .bufferedReader().use { it.readText().trim() }
+        }
+        single<CoroutineScope>(named("IoApplicationScope")) {
+            CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        } onClose { it?.cancel() }
+        single<PendingMutationSyncScheduler> {
+            val scope: CoroutineScope = get(named("IoApplicationScope"))
+            object : PendingMutationSyncScheduler {
+                override fun scheduleFlush() {
+                    scope.launch {
+                        try {
+                            get<PendingMutationFlusher>().flush()
+                        } catch (_: Throwable) {
+                            // Повторим при следующем триггере/синхронизации.
+                        }
+                    }
+                }
+            }
+        }
+        single<AnalyticsTracker> { NoOpAnalyticsTracker }
+        single<FeatureToggleProvider> { DefaultFeatureToggleProvider }
+        single<FeatureToggleUpdateObserver> {
+            object : FeatureToggleUpdateObserver {
+                override val currentActivationId: Long = 0L
+                override val updates: Flow<Long> = emptyFlow()
+            }
+        }
+        single<ErrorHandler> {
+            val nav = get<INavigationManager>()
+            BasicErrorHandler { error ->
+                nav.navigate(CommonScreenDestination.ErrorNavigatorDest(error = error))
+            }
+        }
+        single<RetryStorage> { InMemoryRetryStorage() }
+        single<HttpClient>(named("YaniDesktopHttpClient")) {
+            val clientSettings = get<ClientSettingsRepository>()
+            config.httpClient?.invoke() ?: buildDesktopYaniHttpClient(
+                settingsStore = get(),
+                yaniAuthPreferences = get(),
+                applicationTokens = clientSettings.state.map { it.applicationToken },
+                initialApplicationToken = clientSettings.state.value.applicationToken,
+                fallbackApplicationToken = { clientSettings.state.value.applicationToken },
+                fallbackLanguage = { clientSettings.state.value.language },
+                scope = get(named("IoApplicationScope")),
+            )
+        } onClose { if (config.httpClient == null) it?.close() }
+        single<YaniClientProvider> {
+            object : YaniClientProvider {
+                override suspend fun get(): HttpClient = get(named("YaniDesktopHttpClient"))
+            }
+        }
+        single {
+            YaniMirrorFallback(
+                staticMirrorSources = getAll<StaticMirrorYaniMirrorSource>().toSet(),
+                staticMirrorCatalogSearchSources = getAll<StaticMirrorCatalogSearchSource>().toSet(),
+                settingsStore = get(),
+            )
+        }
+        single<NetworkConnectivityMonitor> { DesktopConnectivity(get(named("IoApplicationScope"))) }
+        single<YaniRealtimeClient> {
+            val scope = get<CoroutineScope>(named("IoApplicationScope"))
+            DefaultYaniRealtimeClient(
+                webSocketFactory = RealtimeNetworkModule.desktopSocketFactory(),
+                config = RealtimeNetworkModule.provideYaniRealtimeConfig(),
+                authPreferences = get(),
+                settingsStore = get(),
+                connectivityMonitor = get(),
+                scope = scope,
+            )
+        }
+    },
+)

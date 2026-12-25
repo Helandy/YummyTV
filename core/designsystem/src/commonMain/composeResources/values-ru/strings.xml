@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="empty_screen">Пока ничего нет</string>
+    <string name="notification_permission_explanation">Чтобы видеть прогресс загрузки, нужно разрешить отображение уведомлений.</string>
+    <string name="notification_permission_explanation_episode_push">Чтобы присылать уведомления о новых сериях, нужно разрешить их отображение.</string>
+    <string name="notification_permission_decline">Отмена</string>
+    <string name="notification_permission_enable">Включить</string>
+    <string name="notification_permission_settings_reminder">Ну если что, вы можете включить уведомления в настройках позже.</string>
+    <string name="notification_permission_changed_mind">Я передумал, давай сейчас включим</string>
+    <string name="notification_permission_ok">Ок</string>
+    <string name="error_title_fallback">Ошибка</string>
+    <string name="copy">Скопировать</string>
+    <string name="details">Детали</string>
+    <string name="hide_details">Скрыть детали</string>
+    <string name="error_http_code">HTTP: %1$s</string>
+    <string name="error_method">Метод: %1$s</string>
+    <string name="error_url">URL: %1$s</string>
+    <string name="error_request_id">Request ID: %1$s</string>
+    <string name="error_body">Тело:\n%1$s</string>
+    <string name="offline_banner_message">Нет сети — показаны сохранённые данные</string>
+    <string name="yani_mirror_banner_message">Yani недоступен — данные из резервной копии</string>
+    <string name="error_msg_no_connection">Проверь интернет и попробуй снова.</string>
+    <string name="error_msg_timeout">Похоже, сервер тормозит. Попробуй ещё раз.</string>
+    <string name="error_msg_generic">Что-то пошло не так. Попробуй ещё раз.</string>
+    <string name="error_msg_http">Ошибка сервера (%1$d, %2$s). Повторите попытку позже.</string>
+    <string name="common_back">Назад</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_loading">Загрузка…</string>
+    <string name="common_close">Закрыть</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_sign_in">Войти</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_done">Готово</string>
+    <string name="core_list_status_watching">Смотрю</string>
+    <string name="core_season_winter">Зима</string>
+    <string name="core_season_spring">Весна</string>
+    <string name="core_season_summer">Лето</string>
+    <string name="core_season_fall">Осень</string>
+    <string name="core_year_season">%1$s · %2$s</string>
+    <string name="core_list_status_planned">В планах</string>
+    <string name="core_list_status_completed">Просмотрено</string>
+    <string name="core_list_status_postponed">Отложено</string>
+    <string name="core_list_status_dropped">Брошено</string>
+    <plurals name="core_release_in_days">
+        <item quantity="one">До выхода %1$d день</item>
+        <item quantity="few">До выхода %1$d дня</item>
+        <item quantity="many">До выхода %1$d дней</item>
+        <item quantity="other">До выхода %1$d дня</item>
+    </plurals>
+    <plurals name="core_release_in_hours">
+        <item quantity="one">До выхода %1$d час</item>
+        <item quantity="few">До выхода %1$d часа</item>
+        <item quantity="many">До выхода %1$d часов</item>
+        <item quantity="other">До выхода %1$d часа</item>
+    </plurals>
+    <plurals name="core_release_in_minutes">
+        <item quantity="one">До выхода %1$d минута</item>
+        <item quantity="few">До выхода %1$d минуты</item>
+        <item quantity="many">До выхода %1$d минут</item>
+        <item quantity="other">До выхода %1$d минуты</item>
+    </plurals>
+    <string name="core_release_status_ongoing">Онгоинг</string>
+    <string name="core_release_status_released">Вышел</string>
+    <string name="core_release_status_announcement">Анонс</string>
+    <string name="core_title_card_favorite">В любимых</string>
+    <string name="core_title_card_viewer_mark">У вас:</string>
+    <string name="seasonal_prompt_title">Праздничное оформление</string>
+    <string name="seasonal_prompt_halloween">Приложение украшено к Хэллоуину: паутина, тыквы, привидения. Если оформление не нужно, отключите его — включить обратно можно в Настройки → Внешний вид → «Праздничное оформление».</string>
+    <string name="seasonal_prompt_new_year">Приложение украшено к Новому году: гирлянда, снег и венки. Если оформление не нужно, отключите его — включить обратно можно в Настройки → Внешний вид → «Праздничное оформление».</string>
+    <string name="seasonal_prompt_disable">Отключить</string>
+    <string name="seasonal_prompt_keep">Оставить</string>
+    <string name="source_star_add">Добавить в избранное</string>
+    <string name="source_star_remove">Убрать из избранного</string>
+
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_done">Понятно</string>
+    <string name="onboarding_step_counter">%1$d / %2$d</string>
+    <string name="common_dismiss_error">Скрыть ошибку</string>
+    <string name="common_expand_error">Показать ошибку полностью</string>
+    <string name="common_collapse_error">Свернуть ошибку</string>
+</resources>

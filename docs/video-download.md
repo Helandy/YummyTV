@@ -42,11 +42,11 @@ VideoDownloadWorker (foreground, до 2 одновременно)
 | `presentation` | `VideoDownloadViewModel`, навигатор, резолвер диплинка `yummytv://downloads`          |
 
 `VideoDownloadPlaybackCache` (`feature:video-download:api`) отдаёт `Cache` и фабрику ключей для
-записи загрузки; `feature:player:ui-common` зависит от этого `api`-модуля.
+записи загрузки; `feature:player:ui-common-android` зависит от этого `api`-модуля.
 
 ## Воркер
 
-`VideoDownloadWorker` — `@HiltWorker` `CoroutineWorker`.
+`VideoDownloadWorker` — `CoroutineWorker`, создаваемый через `AppWorkerFactory`.
 
 - Уникальная работа по id записи. Ограничение `NetworkType.CONNECTED`: без сети воркер сжёг бы все
   ретраи на transient-ошибках и ушёл в `Failed`. Если включена настройка «Скачивать только по Wi-Fi»

@@ -1,0 +1,5 @@
+<resources>
+    <string name="desktop_viewing_order">Порядок перегляду</string>
+    <string name="desktop_viewing_order_empty">Порядок перегляду не знайдено</string>
+    <string name="desktop_viewing_order_current">Поточний тайтл</string>
+</resources>

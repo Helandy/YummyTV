@@ -1,31 +1,48 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.library")
+    alias(libs.plugins.ksp)
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.core.storage"
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.core.storage"
+        withHostTest {}
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core:common"))
+            api(project(":core:storage:api"))
+            implementation(libs.koinCore)
+            implementation(project(":core:model"))
+            implementation(project(":core:preferences:api"))
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.room.runtime)
+        }
+        androidMain.dependencies { implementation(project(":core:preferences")) }
+        desktopMain.dependencies { implementation(libs.sqlite.bundled) }
+        iosMain.dependencies { implementation(libs.sqlite.bundled) }
+        named("desktopTest") {
+            resources.srcDir("schemas")
+            dependencies { implementation(libs.kotlin.test) }
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test)
+            }
+        }
+    }
 }
 
-// Схемы Room коммитятся в репозиторий: без них нельзя проверить миграцию относительно прошлой версии.
-// `ksp {}` как типобезопасный аксессор тут недоступен (плагин применяет convention plugin), поэтому
-// аргумент задаётся через расширение по имени.
-extensions.getByName("ksp").withGroovyBuilder {
-    "arg"("room.schemaLocation", "$projectDir/schemas")
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
-    implementation(project(":core:model"))
-    // UserScopedCache скоупит ключи по текущему пользователю и языку контента
-    implementation(project(":core:preferences"))
-    implementation(project(":core:utils"))
-
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.bundles.room)
-
-    add("ksp", libs.room.compiler)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.kotlinx.coroutines.test)
+    add("kspAndroid", libs.room.compiler)
+    add("kspDesktop", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
+    add("kspIosSimulatorArm64", libs.room.compiler)
 }

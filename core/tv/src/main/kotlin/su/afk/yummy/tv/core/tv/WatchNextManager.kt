@@ -3,14 +3,11 @@ package su.afk.yummy.tv.core.tv
 import android.content.ContentValues
 import android.content.Context
 import androidx.tvprovider.media.tv.TvContractCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.core.utils.episode.resolveArtworkUrl
 import su.afk.yummy.tv.core.utils.network.isLikelyImageUrl
-import javax.inject.Inject
-import javax.inject.Singleton
 
 // TvContractCompat.WatchNextProgramColumns / ProgramColumns are @RestrictTo — raw column names.
 private const val COLUMN_WATCH_NEXT_TYPE = "watch_next_type"
@@ -23,9 +20,8 @@ private const val COLUMN_INTERNAL_PROVIDER_ID = "internal_provider_id"
 private const val COLUMN_POSTER_ART_URI = "poster_art_uri"
 private const val COLUMN_INTENT_URI = "intent_uri"
 
-@Singleton
-internal class WatchNextManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class WatchNextManager(
+    private val context: Context,
     private val thumbnailResolver: EpisodeThumbnailResolver,
 ) {
     private val resolver = context.contentResolver

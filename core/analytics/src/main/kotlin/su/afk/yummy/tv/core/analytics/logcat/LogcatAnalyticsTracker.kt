@@ -2,9 +2,8 @@ package su.afk.yummy.tv.core.analytics.logcat
 
 import android.util.Log
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
-import javax.inject.Inject
 
-internal class LogcatAnalyticsTracker @Inject constructor() : AnalyticsTracker {
+internal class LogcatAnalyticsTracker() : AnalyticsTracker {
 
     override fun track(eventName: String, params: Map<String, String>) {
         val eventName = eventName.trim()

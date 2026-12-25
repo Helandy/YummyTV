@@ -7,14 +7,13 @@ import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import su.afk.yummy.tv.source.zetflix.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixTarget
-import javax.inject.Inject
 
 /**
  * Добавляет балансер «Zetflix» с его озвучками (`variants` из статического `availability`).
  * Ключ ответа имеет формат `<kind>:<externalId>:<season>` (например `kp:749374:1` или `kp:370:0`).
  * Ссылки на потоки здесь не хранятся: свежий HLS/MP4 поток извлекается при открытии плеера.
  */
-internal class ZetflixExtraVideoRepository @Inject constructor(
+internal class ZetflixExtraVideoRepository(
     private val findAvailability: FindSourceAvailabilityUseCase,
 ) : ExtraVideoRepository {
 

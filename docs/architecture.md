@@ -4,7 +4,13 @@
 навигацию. Это точка входа в остальные доки. Правила структуры файлов внутри модулей (пакеты
 `.domain.model`, `.view`, `.handler` и т. п.) лежат в `AGENTS.md` и здесь не повторяются.
 
-## Одно приложение, два интерфейса
+## Приложения и интерфейсы
+
+Android собирается в `:app`, Desktop запускается командой `./gradlew :desktopApp:run`.
+Общие модели, операции, репозитории и ViewModel живут в модулях фич. Распределение по
+платформам описано в [структуре KMP](kmp-structure.md).
+
+### Android
 
 В одном APK собраны оба интерфейса: телефонный и ТВ. KDoc `InterfaceRouterActivity`: при первом
 запуске предлагается выбрать интерфейс, после выбора исходный Intent всегда направляется в
@@ -22,7 +28,7 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 - Модули `ui-mobile` и `ui-tv` каждой фичи компилируются в один APK; детали — в
   [mobile-tv-ui-sharing.md](mobile-tv-ui-sharing.md).
 - ViewModel, `State` и handler'ы лежат в `presentation` и используются обоими интерфейсами.
-- DI — Hilt (`yummytv.android.hilt`, KSP).
+- DI — Koin, модули подключаются через список в app/build.gradle.kts.
 
 ## Слои фичи
 
@@ -30,70 +36,75 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 
 | Модуль         | Тип                       | Что внутри                                                                     | Может зависеть от                               |
 |----------------|---------------------------|--------------------------------------------------------------------------------|-------------------------------------------------|
-| `api`          | Android library           | `NavKey`-destination'ы, контракты `I*Navigator`, `ITv*Entry` / `IMobile*Entry` | `core:navigation`                               |
-| `domain`       | чистый JVM (`kotlin.jvm`) | `.model`, `.repository` (интерфейсы), `.usecase`                               | `core:model`, coroutines, `javax.inject`        |
-| `data`         | Android library           | Ktor/Room/DataStore, DTO, мапперы, реализации репозиториев                     | `core:*`, свой `domain`                         |
-| `presentation` | Android library + Compose | ViewModel, `State/Event/Effect`, `handler`, UI-модели, мапперы                 | свой `domain`, `core:mvi`, чужие `api`/`domain` |
+| `api`          | KMP или Android library   | `NavKey`-destination'ы, контракты `I*Navigator`, `ITv*Entry` / `IMobile*Entry` | `core:navigation`                               |
+| `domain`       | KMP или JVM               | `.model`, `.repository` (интерфейсы), `.usecase`                               | `core:model`, coroutines, Koin                  |
+| `data`         | KMP или Android library   | Ktor/Room/DataStore, DTO, мапперы, реализации репозиториев                     | `core:*`, свой `domain`                         |
+| `presentation` | KMP или Android library   | ViewModel, `State/Event/Effect`, `handler`, UI-модели, мапперы                 | свой `domain`, `core:mvi`, чужие `api`/`domain` |
+| `ui-desktop`   | Compose Multiplatform JVM | Экраны Desktop                                                                 | Общие presentation и контракты фич              |
 | `ui-tv`        | Android library + Compose | ТВ-экраны, `view`, регистратор навигации                                       | `presentation`, `core:designsystem`             |
 | `ui-mobile`    | Android library + Compose | Экраны телефона, то же самое                                                   | `presentation`, `core:designsystem`             |
-| `ui-common`    | Android library + Compose | Общее для `ui-tv` и `ui-mobile` (есть у `player`)                              | `presentation`                                  |
+| `ui-common-android`   | Android library + Compose | Общий код Mobile и TV в `account`, `comments`, `player`, `settings`, `update`            | `presentation`                                  |
 
-Не у каждой фичи есть все модули. У `faq`, `pages`, `video-download`, `watch-later`, `messages`
+Не у каждой фичи есть все модули. У `faq`, `pages`, `watch-later`, `messages`
 только мобильный UI, у `watching` только `domain`, у `search` есть `android` (поисковый провайдер).
 
 Что видно из `build.gradle.kts` модулей:
 
-- `domain` — `kotlin.jvm` без Android; зависит от `core:model`, coroutines и `javax.inject`.
+- Модули `domain` используют Kotlin без Android SDK. Плагин `yummytv.kmp.domain` подключает JVM и
+  обе цели iOS.
 - Ни один `data` не зависит от `presentation` или UI, ни одна `presentation` не зависит от `data`.
-- Зависимости между фичами: на `api` (116 ссылок) и на `domain` (45 ссылок). Ссылки на чужие
-  `ui-mobile` / `ui-tv` есть только у `feature:main:ui-mobile` и `feature:main:ui-tv` (сборка графов).
+- Между фичами используйте контракты `api` и `domain`. Модули `main:ui-*` собирают экраны
+  своих платформ. Реализации `data` подключаются при сборке графа приложения.
   Пример: `details:presentation` зависит от `feature:account:domain`, `library:domain`,
   `player:domain` и от `api` других фич.
 - `ui-tv` и `ui-mobile` одной фичи друг от друга не зависят.
+- Код Desktop остаётся в отдельных модулях. Desktop не зависит от `ui-common-android`.
 
 ### Что лежит в `core:model`
 
 Общие модели предметной области (аниме, сезоны, настройки, `BrowserUserAgentProfile`,
 `PlayerBufferProfile` и т. п.). Это чистый JVM-модуль (`kotlin.jvm` + serialization): shared kernel,
-на который ссылаются `domain`-модули фич (например, `feature:details:domain`: `api(project(":core:model"))`).
+на который ссылаются `domain`-модули фич (например, `feature:details:domain`:
+`api(project(":core:model"))`).
 
 ## Core-модули
 
-| Модуль                   | Тип               | Назначение                                                                    |
-|--------------------------|-------------------|-------------------------------------------------------------------------------|
-| `core:model`             | JVM               | Shared kernel: общие модели и enum'ы                                          |
-| `core:common`            | JVM               | Чистые утилиты без Android (`anime`, `episode`, `coroutines`, `player`)       |
+| Модуль                   | Тип               | Назначение                                                                                                         |
+|--------------------------|-------------------|--------------------------------------------------------------------------------------------------------------------|
+| `core:model`             | JVM               | Shared kernel: общие модели и enum'ы                                                                               |
+| `core:common`            | JVM               | Чистые утилиты без Android (`anime`, `episode`, `coroutines`, `player`)                                            |
 | `core:utils`             | Android           | Утилиты: `BrowserUserAgentProvider`, превью Kodik, файловые логи (`logging/`), `CastSupport`, `lazyKey`, пагинация |
-| `core:network`           | Android           | HTTP-клиент yani (`buildYaniHttpClient`), `YaniApiJson`, `YANI_BASE_URL`      |
-| `core:preferences`       | Android           | DataStore и защищённые настройки (токен, режим интерфейса, UA)                |
-| `core:storage`           | Android           | Локальное хранилище (прогресс просмотра, «Позже», кэши)                       |
-| `core:featuretoggle`     | Android           | Feature toggles (Varioqub), `FeatureToggleVersionSupportChecker`              |
-| `core:analytics`         | Android           | `AnalyticsTracker`, `PersistedLogTags`, AppMetrica                            |
-| `core:error` / `:api`    | Android           | Единая модель ошибок и её контракт                                            |
-| `core:mvi`               | Android           | База ViewModel и контракты `State/Event/Effect`, без Compose                  |
-| `core:designsystem`      | Android + Compose | Тема, компоненты, `CompositionLocal`'ы, фокус ТВ (`focus/`)                   |
-| `core:navigation`        | Android + Compose | `NavigationManager`, `NavRegistrar`, `RootTab`, scene-стратегии, `AppNavHost` |
-| `core:deeplink` / `:api` | Android           | Разбор и маршрутизация диплинков                                              |
-| `core:tv`                | Android           | Интеграции Android TV: Watch Next, preview-каналы, воркеры обновления ленты   |
-| `core:testing`           | JVM               | `BaseUnitTest` и утилиты тестов                                               |
+| `core:network`           | Android           | HTTP-клиент yani (`buildYaniHttpClient`), `YaniApiJson`, `YANI_BASE_URL`                                           |
+| `core:preferences`       | Android           | DataStore и защищённые настройки (токен, режим интерфейса, UA)                                                     |
+| `core:storage`           | Android           | Локальное хранилище (прогресс просмотра, «Позже», кэши)                                                            |
+| `core:featuretoggle`     | Android           | Feature toggles (Varioqub), `FeatureToggleVersionSupportChecker`                                                   |
+| `core:analytics`         | Android           | `AnalyticsTracker`, `PersistedLogTags`, AppMetrica                                                                 |
+| `core:error` / `:api`    | Android           | Единая модель ошибок и её контракт                                                                                 |
+| `core:mvi`               | Android           | База ViewModel и контракты `State/Event/Effect`, без Compose                                                       |
+| `core:designsystem`      | Android + Compose | Тема, компоненты, `CompositionLocal`'ы, фокус ТВ (`focus/`)                                                        |
+| `core:navigation`        | Android + Compose | `NavigationManager`, `NavRegistrar`, `RootTab`, scene-стратегии, `AppNavHost`                                      |
+| `core:deeplink` / `:api` | Android           | Разбор и маршрутизация диплинков                                                                                   |
+| `core:tv`                | Android           | Интеграции Android TV: Watch Next, preview-каналы, воркеры обновления ленты                                        |
+| `core:testing`           | JVM               | `BaseUnitTest` и утилиты тестов                                                                                    |
 
 Правило слоёв проверяет конвенционный плагин: модуль `:core:*` не может иметь зависимость на
 `:feature:*`, сборка падает с «Нарушение слоёв». Временно понизить до предупреждения можно
 `-PstrictLayering=false`. Если core нужен контракт из фичи, порт объявляется в `core`, а реализация
 живёт в фиче (как `NavRegistrar`).
 
-`core:mvi` — Android library без Compose; зависимости: `core:error:api`, `lifecycle-viewmodel`, `coroutines-android`.
+`core:mvi` содержит общие MVI-контракты и базовые ViewModel для KMP.
 
 ## Конвенционные плагины
 
-`build-logic` (`ConventionPlugins.kt`):
+`build-logic` (`ConventionPlugins.kt`, `KmpLibraryPlugin.kt`)
 
 | Плагин id                                                                       | Для чего                                                             |
 |---------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| `yummytv.kmp.domain`                                                            | Kotlin/JVM 21, iosArm64 и iosSimulatorArm64                          |
+| `yummytv.kmp.library`                                                           | Android KMP, Desktop JVM 21 и обе цели iOS                           |
 | `yummytv.android.library`                                                       | Android library: compileSdk/minSdk из каталога, Java 21, desugaring  |
 | `yummytv.android.library.compose`                                               | + Compose compiler, BOM, `kotlinx.collections.immutable` (как `api`) |
 | `yummytv.android.application`                                                   | Приложение: Compose, BOM, Java 21                                    |
-| `yummytv.android.hilt`                                                          | Hilt + KSP                                                           |
 | `yummytv.android.application.baselineprofile` / `yummytv.baselineprofile.tasks` | Baseline profile, см. [baseline-profile.md](baseline-profile.md)     |
 
 Версии Compose задаёт только BOM. Отчёты стабильности Compose включаются
@@ -105,9 +116,9 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 
 1. Экран объявляется как `@Serializable data object/class XxxDestination : NavKey` в `api` фичи.
 2. Регистратор в `ui-tv` / `ui-mobile` реализует `ITvXxxEntry` / `IMobileXxxEntry`
-   (наследники `NavRegistrar`) и вызывает `entry<XxxDestination> { … }`, внутри `hiltViewModel()` и
+   (наследники `NavRegistrar`) и вызывает `entry<XxxDestination> { … }`, внутри `appViewModel()` и
    экран.
-3. Hilt-модуль биндит регистратор (`@Binds ... : ITvXxxEntry`).
+3. Модуль Koin регистрирует точку входа (`factory<ITvXxxEntry> { get<XxxNavRegistrar>() }`).
 4. `TvNavigationHolder` / `MobileNavigationHolder` в `feature:main` явно собирают регистраторы всех
    фич.
 5. Между фичами переходят через `I*Navigator` из `api` и `INavigationManager`, а не по ссылкам на
@@ -123,3 +134,6 @@ InterfaceRouterActivity (трамплин, диалог выбора при пе
 | Вход, подписки, восстановление сессии | [local-auth-session-transfer.md](local-auth-session-transfer.md), [subscriptions.md](subscriptions.md), [block-store-session-restore.md](block-store-session-restore.md) |
 | Релизы и бета                         | [beta-updates.md](beta-updates.md)                                                                                                                                       |
 | Unit-тесты                            | [unit.md](unit.md)                                                                                                                                                       |
+
+Платформы и границы переноса фич описаны в [структуре KMP](kmp-structure.md). Для KMP тесты общего
+кода находятся в commonTest, Android-тесты на JVM в androidHostTest.

@@ -1,25 +1,41 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.library")
     alias(libs.plugins.kotlinSerialization)
-    id("yummytv.android.hilt")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.data.library"
-}
-
-dependencies {
-    implementation(project(":core:common"))
-    implementation(project(":core:network"))
-    implementation(project(":core:preferences"))
-    implementation(project(":core:storage"))
-    implementation(project(":core:utils"))
-    implementation(project(":feature:account:domain"))
-    implementation(project(":feature:library:domain"))
-
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.kotlinx.serialization.json)
-
-    testImplementation(project(":core:testing"))
-    testImplementation(libs.bundles.unit.test)
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.data.library"
+        withHostTest {}
+    }
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(project(":feature:account:domain"))
+            api(project(":feature:library:domain"))
+            implementation(project(":core:common"))
+            implementation(project(":core:storage:api"))
+            implementation(project(":core:preferences:api"))
+            implementation(project(":core:network:transport"))
+            implementation(libs.kotlinx.serialization.json)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
+        }
+        androidMain.dependencies {
+            implementation(project(":core:network"))
+            implementation(project(":core:preferences"))
+            implementation(project(":core:storage"))
+            implementation(project(":core:utils"))
+            implementation(libs.androidx.core.ktx)
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(project(":core:testing"))
+                implementation(libs.bundles.unit.test)
+            }
+        }
+    }
 }

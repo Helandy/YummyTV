@@ -12,7 +12,7 @@
 |--------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------|
 | TTID               | Первый кадр главной Activity (`MobileActivity`/`TvActivity`), обычно лоадер             | Первый `onDraw` корневой view                       |
 | TTFD               | Главная отрисована целиком: лента и «продолжить просмотр» загружены или показана ошибка | `ReportDrawnWhen` на главной → `reportFullyDrawn()` |
-| `app_on_create_ms` | Длительность `Application.onCreate`, включая инжект Hilt                                | `YummyTvApplication.onCreate()`                     |
+| `app_on_create_ms` | Длительность `Application.onCreate`, без запуска Koin в attachBaseContext                                | `YummyTvApplication.onCreate()`                     |
 
 Цепочка старта: `InterfaceRouterActivity` (трамплин) → `MobileActivity`/`TvActivity` → главная.
 Время трамплина входит в TTID.
@@ -65,8 +65,7 @@
 | `feature/home/presentation/.../utils/HomeStateUtils.kt` | `isFirstScreenSettled()`: когда главная «готова»                         |
 | `HomeMobileScreen.kt`, `HomeTvScreen.kt`                | `ReportDrawnWhen { state.isFirstScreenSettled() }`                       |
 
-Трекер ставится в `YummyTvApplication.onCreate()` сразу после `super.onCreate()` (там Hilt инжектит
-поля), время начала берётся до него.
+Трекер ставится в `YummyTvApplication.onCreate()` сразу после `super.onCreate()`, время начала берётся до него.
 
 Если меняется то, что считается загруженной главной, правится только `isFirstScreenSettled()`. Если
 главным станет другой экран, `ReportDrawnWhen` нужно перенести туда, иначе `fully_drawn` всегда
