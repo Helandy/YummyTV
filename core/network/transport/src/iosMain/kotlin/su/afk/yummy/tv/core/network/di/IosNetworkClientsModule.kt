@@ -119,6 +119,18 @@ fun iosNetworkClientsModule(): Module = module {
         }
     } onClose { it?.close() }
 
+    single<HttpClient>(named("TorrentHttpClient")) {
+        HttpClient(Darwin) {
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 30_000
+            }
+            install(ContentNegotiation) {
+                json(YaniApiJson)
+            }
+        }
+    } onClose { it?.close() }
+
     single<YaniRealtimeClient> {
         IosYaniRealtimeClient(
             config = YaniRealtimeConfig(),

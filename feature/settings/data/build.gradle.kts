@@ -22,6 +22,11 @@ kotlin {
                 implementation(libs.okio)
             }
         }
+        iosMain.dependencies {
+            implementation(project(":core:model"))
+            implementation(project(":core:network:transport"))
+            implementation(libs.ktor.client.core)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
