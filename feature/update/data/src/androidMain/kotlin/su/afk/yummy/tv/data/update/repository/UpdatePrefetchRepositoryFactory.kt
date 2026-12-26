@@ -35,6 +35,7 @@ internal fun createUpdatePrefetchRepository(
         work.enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, request).result.get()
     },
     cancel = { WorkManager.getInstance(context).cancelUniqueWork(WORK).result.get() },
+    isFailed = cache::isFailed,
 )
 
 private const val WORK = "prefetch-app-update"

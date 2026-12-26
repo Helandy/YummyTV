@@ -20,6 +20,7 @@ internal class WorkUpdatePrefetchRepository(
     private val allowed: () -> Boolean,
     private val enqueue: (AppRelease) -> Unit,
     private val cancel: () -> Unit,
+    private val isFailed: (String, String) -> Boolean = { _, _ -> false },
 ) : UpdatePrefetchRepository {
     private val lock = Mutex()
 
@@ -51,7 +52,7 @@ internal class WorkUpdatePrefetchRepository(
                 if (exists(downloaded.path)) return@withLock false
                 state.update(url, UpdateDownloadState.Idle)
             }
-            if (!automatic || !allowed()) return@withLock false
+            if (!automatic || !allowed() || isFailed(url, release.version)) return@withLock false
             enqueue(release)
             true
         }

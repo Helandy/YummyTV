@@ -29,7 +29,10 @@ class UpdatePrefetchWorker internal constructor(
         when {
             result is UpdateDownloadState.Downloaded -> Result.success()
             runAttemptCount < 3 -> Result.retry()
-            else -> Result.failure()
+            else -> {
+                cache.markFailed(url, version)
+                Result.failure()
+            }
         }
     }
 }

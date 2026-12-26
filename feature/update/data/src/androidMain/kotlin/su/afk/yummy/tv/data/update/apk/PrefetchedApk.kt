@@ -1,12 +1,17 @@
 package su.afk.yummy.tv.data.update.apk
 
 import android.content.Context
+import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.data.update.utils.matchesReleaseVersion
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import java.io.File
 import java.security.MessageDigest
 
+private const val TAG = "PrefetchedApk"
+
 internal class PrefetchedApk(
     private val context: Context,
+    private val analyticsTracker: AnalyticsTracker,
 ) {
     private val metadata by lazy { context.getSharedPreferences("prefetched_update", Context.MODE_PRIVATE) }
     private val file get() = File(context.cacheDir, "update/prefetched.apk")
@@ -46,17 +51,33 @@ internal class PrefetchedApk(
     @Synchronized
     fun save(source: File, target: String, name: String): File {
         try {
-            check(url == target && version == name)
+            check(url == target && version == name) { "Prefetch target changed before save" }
             val info = context.packageManager.getPackageArchiveInfo(source.path, 0)
-            check(info != null && info.packageName == context.packageName && info.versionName == name)
+            if (info == null || info.packageName != context.packageName || !matchesReleaseVersion(info.versionName, name)) {
+                analyticsTracker.log(TAG) {
+                    "Отклонён скачанный APK: package=${info?.packageName} (ожидался ${context.packageName}), " +
+                        "versionName=${info?.versionName} (ожидалась $name)"
+                }
+                error("Downloaded APK does not match expected package or version")
+            }
             val digest = source.sha256()
-            check(source.renameTo(file))
-            check(metadata.edit().putString("sha256", digest).commit())
+            check(source.renameTo(file)) { "Failed to move prefetched APK" }
+            check(metadata.edit().putString("sha256", digest).putBoolean("failed", false).commit())
             return file
         } finally {
             source.delete()
         }
     }
+
+    @Synchronized
+    fun markFailed(target: String, name: String) {
+        if (url != target || version != name) return
+        metadata.edit().putBoolean("failed", true).commit()
+    }
+
+    @Synchronized
+    fun isFailed(target: String, name: String): Boolean =
+        url == target && version == name && metadata.getBoolean("failed", false)
 
     @Synchronized
     fun restore(target: String, name: String): File? {

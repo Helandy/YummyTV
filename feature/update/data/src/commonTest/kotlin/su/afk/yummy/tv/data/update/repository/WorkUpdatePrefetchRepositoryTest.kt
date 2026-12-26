@@ -38,4 +38,27 @@ class WorkUpdatePrefetchRepositoryTest {
         assertEquals(listOf("1", "cancel", "2"), actions)
         assertEquals(UpdateDownloadState.Idle, state.current(release.apkUrl))
     }
+
+    @Test
+    fun doesNotDeferAfterPrefetchFailure() = runTest {
+        val state = UpdateDownloadStateHolder()
+        val release = AppRelease("2.1-beta", "", "https://example.test/v2.1.apk", isPrerelease = true)
+        var selected: AppRelease? = null
+        val enqueued = mutableListOf<String>()
+        val repository = WorkUpdatePrefetchRepository(
+            state = state,
+            currentUrl = { selected?.apkUrl },
+            cached = { selected },
+            restore = { _, _ -> null },
+            selectRelease = { next -> (selected != next).also { selected = next } },
+            exists = { false },
+            allowed = { true },
+            enqueue = { enqueued.add(it.version) },
+            cancel = {},
+            isFailed = { url, version -> url == release.apkUrl && version == release.version },
+        )
+
+        assertFalse(repository.prepare(release, automatic = true))
+        assertEquals(emptyList(), enqueued)
+    }
 }

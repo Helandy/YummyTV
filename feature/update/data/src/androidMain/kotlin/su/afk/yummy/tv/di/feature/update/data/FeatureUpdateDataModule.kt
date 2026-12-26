@@ -35,7 +35,7 @@ val featureUpdateDataModule = module {
         )
     }
     factory { ApkInstallerImpl(context = get()) }
-    single { PrefetchedApk(context = get()) }
+    single { PrefetchedApk(context = get(), analyticsTracker = get()) }
     factory { GitHubReleaseParser() }
     single { GitHubReleaseSource(client = get(named("UnauthenticatedJsonClient")), parser = get<GitHubReleaseParser>(), json = get()) }
     factory { UpdateDownloadNotificationService(context = get()) }
