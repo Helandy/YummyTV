@@ -10,4 +10,17 @@
     <string name="desktop_updates_title">Updates and releases</string>
     <string name="desktop_cancel">Cancel</string>
     <string name="desktop_more">Load more</string>
+    <string name="desktop_libvlc">Install VLC 3 to play video.</string>
+    <string name="desktop_exit_full">Exit fullscreen</string>
+    <string name="desktop_seek_back">-10s</string>
+    <string name="desktop_seek_forward">+10s</string>
+    <string name="desktop_shortcuts">Space · Pause       ← / → · 10 sec       F / F11 · Fullscreen       Esc · Back</string>
+    <string name="desktop_prev_episode">Previous episode</string>
+    <string name="desktop_next_episode">Next episode</string>
+    <string name="desktop_auto_next">Auto-next</string>
+    <string name="desktop_quality">Quality</string>
+    <string name="desktop_dubbing">Dubbing</string>
+    <string name="desktop_opensubtitles_search">Search OpenSubtitles</string>
+    <string name="desktop_opensubtitles_empty">No subtitles found</string>
+    <string name="desktop_opensubtitles_error">Subtitle search failed</string>
 </resources>

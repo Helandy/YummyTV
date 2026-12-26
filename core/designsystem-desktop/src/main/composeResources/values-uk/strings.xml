@@ -10,4 +10,17 @@
     <string name="desktop_updates_title">Оновлення та релізи</string>
     <string name="desktop_cancel">Скасувати</string>
     <string name="desktop_more">Завантажити ще</string>
+    <string name="desktop_libvlc">Для перегляду встановіть VLC 3.</string>
+    <string name="desktop_exit_full">Звичайний екран</string>
+    <string name="desktop_seek_back">−10 с</string>
+    <string name="desktop_seek_forward">+10 с</string>
+    <string name="desktop_shortcuts">Пробіл · Пауза       ← / → · 10 сек       F / F11 · На весь екран       Esc · Вихід</string>
+    <string name="desktop_prev_episode">Попередня серія</string>
+    <string name="desktop_next_episode">Наступна серія</string>
+    <string name="desktop_auto_next">Автоперехід</string>
+    <string name="desktop_quality">Якість</string>
+    <string name="desktop_dubbing">Озвучка</string>
+    <string name="desktop_opensubtitles_search">Знайти в OpenSubtitles</string>
+    <string name="desktop_opensubtitles_empty">Субтитри не знайдено</string>
+    <string name="desktop_opensubtitles_error">Помилка пошуку субтитрів</string>
 </resources>

@@ -18,6 +18,18 @@ fun desktopPlaybackModule() = module {
         DreamerscastResolver(get(), options.mirrorBaseUrl, options.mirrorHeaderName, options.mirrorToken)
     }
     factory { (scope: CoroutineScope, url: String, onChange: (String) -> Unit, openMedia: (String) -> Unit) ->
-        PlaybackViewModel(get(), { get<DreamerscastResolver>() }, get(), get(), get(), get(), scope, url, onChange, openMedia)
+        PlaybackViewModel(
+            engine = get(),
+            resolver = { get<DreamerscastResolver>() },
+            resolve = get(),
+            sources = get(),
+            bridge = get(),
+            release = get(),
+            scope = scope,
+            initialUrl = url,
+            onUrlChange = onChange,
+            openMedia = openMedia,
+            openSubtitles = getOrNull(),
+        )
     }
 }

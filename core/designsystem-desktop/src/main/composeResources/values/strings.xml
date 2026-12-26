@@ -29,6 +29,14 @@
     <string name="desktop_exit_full">Обычный экран</string>
     <string name="desktop_seek_back">−10 с</string>
     <string name="desktop_seek_forward">+10 с</string>
+    <string name="desktop_prev_episode">Предыдущая серия</string>
+    <string name="desktop_next_episode">Следующая серия</string>
+    <string name="desktop_auto_next">Автопереход</string>
+    <string name="desktop_quality">Качество</string>
+    <string name="desktop_dubbing">Озвучка</string>
+    <string name="desktop_opensubtitles_search">Найти в OpenSubtitles</string>
+    <string name="desktop_opensubtitles_empty">Субтитры не найдены</string>
+    <string name="desktop_opensubtitles_error">Ошибка поиска субтитров</string>
     <string name="desktop_next">Далее</string>
     <string name="desktop_prev">Ранее</string>
     <string name="desktop_volume">Громкость</string>

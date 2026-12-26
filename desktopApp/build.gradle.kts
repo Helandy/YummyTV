@@ -170,6 +170,7 @@ compose.desktop {
             }
             macOS {
                 bundleID = "su.afk.yummy.desktop"
+                iconFile.set(project.file("src/main/resources/icon.icns"))
                 infoPlist {
                     extraKeysRawXml = """
                         <key>CFBundleURLTypes</key>
@@ -181,7 +182,13 @@ compose.desktop {
                     """.trimIndent()
                 }
             }
-            windows { upgradeUuid = "76334c22-a62c-4c65-9854-47b6bf0301f7" }
+            windows {
+                upgradeUuid = "76334c22-a62c-4c65-9854-47b6bf0301f7"
+                iconFile.set(project.file("src/main/resources/icon.ico"))
+            }
+            linux {
+                iconFile.set(project.file("src/main/resources/icon.png"))
+            }
         }
     }
 }

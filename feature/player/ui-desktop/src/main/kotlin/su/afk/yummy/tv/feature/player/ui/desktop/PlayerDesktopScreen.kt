@@ -85,6 +85,7 @@ fun PlayerDesktopScreen(
     val localFileTitle = stringResource(Res.string.desktop_local_file)
     val subtitleTitle = stringResource(Res.string.desktop_subtitle)
     var overlayVisible by remember { mutableStateOf(true) }
+    var overlayMenuOpen by remember { mutableStateOf(false) }
     var lastInteractionTick by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(effect) {
@@ -105,8 +106,8 @@ fun PlayerDesktopScreen(
         }
     }
 
-    LaunchedEffect(lastInteractionTick, state.playback.playing, state.playback.ready) {
-        if (state.playback.ready && state.playback.playing) {
+    LaunchedEffect(lastInteractionTick, overlayMenuOpen, state.playback.playing, state.playback.ready) {
+        if (state.playback.ready && state.playback.playing && !overlayMenuOpen) {
             overlayVisible = true
             delay(OVERLAY_AUTO_HIDE_MS)
             overlayVisible = false
@@ -140,6 +141,7 @@ fun PlayerDesktopScreen(
                 state = state,
                 visible = overlayVisible,
                 onEvent = onEvent,
+                onMenuOpenChanged = { overlayMenuOpen = it },
             )
         }
         return

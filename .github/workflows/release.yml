@@ -312,12 +312,103 @@ jobs:
         if: always()
         run: rm -f local.properties
 
+  build-desktop:
+    name: Build Desktop installers (${{ matrix.os }})
+    needs:
+      - prepare
+      - unit-tests
+    if: needs.prepare.outputs.should_release == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            os_tag: linux
+            packages: ':desktopApp:packageDeb :desktopApp:packageRpm'
+          - os: windows-latest
+            os_tag: windows
+            packages: ':desktopApp:packageExe :desktopApp:packageMsi'
+          - os: macos-latest
+            os_tag: macos
+            packages: ':desktopApp:packageDmg'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android platform
+        run: |
+          sdk=$(awk -F'"' '/^android-compileSdk =/ {print $2}' gradle/libs.versions.toml)
+          minor=$(awk -F'"' '/^android-compileSdkMinor =/ {print $2}' gradle/libs.versions.toml)
+          sdkmanager "platforms;android-$sdk.$minor"
+
+      - name: Install RPM tools and libVLC runtime
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot libvlc5 vlc-plugin-base
+
+      - name: Bundle libVLC runtime
+        run: python3 scripts/fetch_desktop_vlc.py
+
+      - name: Build Desktop installers
+        run: ./gradlew --no-daemon ${{ matrix.packages }}
+
+      - name: Collect Desktop installers
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          OS_TAG: ${{ matrix.os_tag }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, shutil
+          dest = pathlib.Path('desktop-artifacts')
+          dest.mkdir(exist_ok=True)
+          version = os.environ['VERSION']
+          os_tag = os.environ['OS_TAG']
+          arch = os.environ.get('RUNNER_ARCH', 'unknown').lower()
+          found = 0
+          for f in pathlib.Path('desktopApp/build/compose/binaries/main').glob('*/*'):
+              if f.suffix not in ('.dmg', '.deb', '.rpm', '.exe', '.msi') or not f.is_file():
+                  continue
+              out = dest / f"YummyTV-{version}-{os_tag}-{arch}-unsigned{f.suffix}"
+              shutil.copyfile(f, out)
+              found += 1
+              print(f"Collected {out}")
+          if found == 0:
+              raise SystemExit("ERROR: No desktop installers found")
+          PY
+
+      - name: Upload Desktop installers artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-desktop-${{ matrix.os }}
+          path: desktop-artifacts/
+          retention-days: 7
+          if-no-files-found: error
+
   create-release:
     name: Create Draft GitHub Release
     needs:
       - prepare
       - build-android
       - build-ios
+      - build-desktop
     if: needs.prepare.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -344,6 +435,13 @@ jobs:
           ipa="artifacts/YummyTV-${VERSION}-release-unsigned.ipa"
           notes="artifacts/release-notes.md"
 
+          assets=("$apk" "$ipa")
+          shopt -s nullglob
+          for f in artifacts/*.dmg artifacts/*.exe artifacts/*.msi artifacts/*.deb artifacts/*.rpm; do
+            assets+=("$f")
+          done
+          shopt -u nullglob
+
           existing_info=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" | python3 -c '
           import json, sys
           target = sys.argv[1]
@@ -366,7 +464,7 @@ jobs:
 
           args=(
             release create "$tag"
-            "$apk" "$ipa"
+            "${assets[@]}"
             --repo "$GITHUB_REPOSITORY"
             --draft
             --target "$GITHUB_SHA"
@@ -393,10 +491,12 @@ jobs:
             echo ""
             echo "| Asset | Size | SHA-256 |"
             echo "|---|---|---|"
-            for f in "artifacts/YummyTV-${VERSION}-release.apk" "artifacts/YummyTV-${VERSION}-release-unsigned.ipa"; do
+            shopt -s nullglob
+            for f in "artifacts/YummyTV-${VERSION}-release.apk" "artifacts/YummyTV-${VERSION}-release-unsigned.ipa" artifacts/*.dmg artifacts/*.exe artifacts/*.msi artifacts/*.deb artifacts/*.rpm; do
               name=$(basename "$f")
               size=$(du -h "$f" | cut -f1)
               sha=$(sha256sum "$f" | awk '{print $1}')
               echo "| \`${name}\` | ${size} | \`${sha}\` |"
             done
+            shopt -u nullglob
           } >> "$GITHUB_STEP_SUMMARY"
