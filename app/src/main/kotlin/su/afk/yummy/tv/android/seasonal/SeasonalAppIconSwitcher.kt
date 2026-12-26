@@ -29,6 +29,16 @@ class SeasonalAppIconSwitcher(
     private val settingsStore: SettingsStore,
     private val appClock: AppClock,
     private val scope: CoroutineScope,
+    private val getComponentState: (String) -> Int = { aliasName ->
+        context.packageManager.getComponentEnabledSetting(ComponentName(context, aliasName))
+    },
+    private val setComponentState: (String, Int) -> Unit = { aliasName, state ->
+        context.packageManager.setComponentEnabledSetting(
+            ComponentName(context, aliasName),
+            state,
+            PackageManager.DONT_KILL_APP,
+        )
+    },
 ) : ProcessLifecycleCoordinator() {
 
     @Volatile
@@ -56,37 +66,40 @@ class SeasonalAppIconSwitcher(
         desiredTheme?.let(::apply)
     }
 
-    private fun apply(theme: SeasonalTheme) {
-        val packageManager = context.packageManager
-        ALIASES.forEach { (aliasTheme, aliasName) ->
-            val component = ComponentName(context, aliasName)
+    internal fun apply(theme: SeasonalTheme) {
+        // Сначала включаем целевой алиас, и только потом отключаем остальные: иначе в момент
+        // переключения у приложения не остаётся ни одной активной точки входа для лаунчера.
+        val (toEnable, toDisable) = ALIASES.partition { (aliasTheme, _) -> aliasTheme == theme }
+        (toEnable + toDisable).forEach { (aliasTheme, aliasName) ->
             val wanted = aliasTheme == theme
             // Манифестное состояние алиаса учитывается через DEFAULT, поэтому сверяем с ним.
-            val current = packageManager.getComponentEnabledSetting(component)
+            val current = getComponentState(aliasName)
             val isEnabled = when (current) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
                 PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> aliasTheme == SeasonalTheme.NONE
                 else -> false
             }
             if (isEnabled == wanted) return@forEach
-            packageManager.setComponentEnabledSetting(
-                component,
+            setComponentState(
+                aliasName,
                 if (wanted) {
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                 } else {
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED
                 },
-                PackageManager.DONT_KILL_APP,
             )
         }
     }
 
-    private companion object {
+    internal companion object {
         const val PACKAGE = "su.afk.yummy.tv.android.launcher"
+        const val DEFAULT_ALIAS = "$PACKAGE.DefaultLauncherAlias"
+        const val HALLOWEEN_ALIAS = "$PACKAGE.HalloweenLauncherAlias"
+        const val NEW_YEAR_ALIAS = "$PACKAGE.NewYearLauncherAlias"
         val ALIASES = listOf(
-            SeasonalTheme.NONE to "$PACKAGE.DefaultLauncherAlias",
-            SeasonalTheme.HALLOWEEN to "$PACKAGE.HalloweenLauncherAlias",
-            SeasonalTheme.NEW_YEAR to "$PACKAGE.NewYearLauncherAlias",
+            SeasonalTheme.NONE to DEFAULT_ALIAS,
+            SeasonalTheme.HALLOWEEN to HALLOWEEN_ALIAS,
+            SeasonalTheme.NEW_YEAR to NEW_YEAR_ALIAS,
         )
     }
 }
