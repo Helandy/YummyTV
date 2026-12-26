@@ -104,9 +104,55 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  unit-tests:
+    name: Run unit tests
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK platform
+        run: |
+          compile_sdk=$(awk -F'"' '/^android-compileSdk =/ {print $2; exit}' gradle/libs.versions.toml)
+          minor=$(awk -F'"' '/^android-compileSdkMinor =/ {print $2; exit}' gradle/libs.versions.toml)
+          platform_version="${compile_sdk}.${minor:-0}"
+          build_tools_version="${compile_sdk}.0.0"
+          (yes || true) | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platforms;android-${platform_version}" "build-tools;${build_tools_version}"
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest testAndroidHostTest --stacktrace
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-unit-test-reports
+          path: '**/build/reports/tests/test*'
+          retention-days: 7
+
   build-android:
     name: Build Android APK
-    needs: prepare
+    needs:
+      - prepare
+      - unit-tests
     if: needs.prepare.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -211,7 +257,9 @@ jobs:
 
   build-ios:
     name: Build iOS unsigned IPA
-    needs: prepare
+    needs:
+      - prepare
+      - unit-tests
     if: needs.prepare.outputs.should_release == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
