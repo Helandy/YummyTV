@@ -1,34 +1,59 @@
 package su.afk.yummy.tv.di.feature.account.data
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
+import io.ktor.client.HttpClient
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
+import su.afk.yummy.tv.data.account.backup.IosAuthTokenBackup
+import su.afk.yummy.tv.data.account.localauth.IosBonjourAdvertiser
+import su.afk.yummy.tv.data.account.localauth.IosBonjourDiscovery
+import su.afk.yummy.tv.data.account.localauth.IosLocalAuthServer
+import su.afk.yummy.tv.data.account.localauth.IosPairingSession
+import su.afk.yummy.tv.data.account.localauth.IosSessionTransferClient
+import su.afk.yummy.tv.data.account.repository.NsdLocalAuthRepository
+import su.afk.yummy.tv.data.account.repository.PairingEndpoint
 import su.afk.yummy.tv.data.account.repository.YaniPasskeyRepository
-import su.afk.yummy.tv.domain.account.model.DiscoveredDevice
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
 import su.afk.yummy.tv.domain.account.repository.PasskeyRepository
 
-private object IosNoOpAuthTokenBackup : AuthTokenBackup {
-    override suspend fun save(token: String) = Unit
-    override suspend fun restore(): String? = null
-    override suspend fun clear() = Unit
-}
-
-private object IosUnsupportedLocalAuthRepository : LocalAuthRepository {
-    override fun startServer(): Flow<LocalAuthServerState> = emptyFlow()
-    override suspend fun stopServer() = Unit
-    override fun discoverDevices(): Flow<List<DiscoveredDevice>> = emptyFlow()
-    override suspend fun transferSession(device: DiscoveredDevice, pin: String, refreshToken: String) {
-        error("Local network auth transfer is not supported on iOS yet")
-    }
-}
-
 fun iosAccountDataModule(): Module = module {
-    single<AuthTokenBackup> { IosNoOpAuthTokenBackup }
-    single<LocalAuthRepository> { IosUnsupportedLocalAuthRepository }
+    single<AuthTokenBackup> { IosAuthTokenBackup() }
+    single<LocalAuthRepository> {
+        val server = IosLocalAuthServer(
+            json = YaniApiJson,
+            accountRepository = get(),
+        )
+        val advertiser = IosBonjourAdvertiser()
+        val discovery = IosBonjourDiscovery()
+        val transferClient = IosSessionTransferClient(
+            httpClient = get<HttpClient>(named("UnauthenticatedJsonClient")),
+        )
+        NsdLocalAuthRepository(
+            start = { onState ->
+                val session = IosPairingSession()
+                val handle = server.start(session, onState)
+                PairingEndpoint(
+                    port = handle.port,
+                    stop = handle::stop,
+                    pairing = { name ->
+                        session.serviceName = name
+                        LocalAuthServerState.Pairing(
+                            pin = session.pin,
+                            port = handle.port,
+                            serviceName = name,
+                            attemptsLeft = session.attemptsLeft,
+                        )
+                    },
+                )
+            },
+            advertise = advertiser::advertise,
+            discover = discovery::discover,
+            transfer = transferClient::transfer,
+        )
+    }
     includes(featureAccountCommonDataModule)
     single<PasskeyRepository> {
         YaniPasskeyRepository(

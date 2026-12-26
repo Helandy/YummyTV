@@ -38,6 +38,13 @@ kotlin {
                 implementation(libs.jmdns)
             }
         }
+        iosMain.dependencies {
+            implementation(libs.ktor.server.core)
+            implementation(libs.ktor.server.cio)
+            implementation(libs.ktor.server.contentNegotiation)
+            implementation(libs.ktor.client.contentNegotiation)
+            implementation(libs.ktor.serialization.kotlinxJson)
+        }
         androidMain.dependencies {
             implementation(project(":core:analytics"))
             implementation(project(":core:network"))
