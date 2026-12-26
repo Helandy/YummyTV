@@ -26,9 +26,7 @@ internal object VlcLibraryLocator {
         try {
             if (installation != null) {
                 NativeLibrary.addSearchPath("vlc", installation.libDir.absolutePath)
-                if (Platform.isMac()) {
-                    installation.coreLib?.let { System.load(it.absolutePath) }
-                }
+                installation.coreLib?.let { System.load(it.absolutePath) }
                 installation.pluginsDir?.let { setPluginsPath(it.absolutePath) }
             }
             return Native.load("vlc", Vlc::class.java, mapOf(Library.OPTION_STRING_ENCODING to "UTF-8"))
@@ -90,7 +88,9 @@ internal object VlcLibraryLocator {
             else -> {
                 val libDir = File(root, "lib").takeIf(isDir) ?: root
                 val hasSo = isFile(File(libDir, "libvlc.so")) || isFile(File(libDir, "libvlc.so.5"))
-                if (hasSo) VlcInstallation(libDir = libDir, pluginsDir = plugins, coreLib = null) else null
+                val coreLib = File(libDir, "libvlccore.so.9").takeIf(isFile)
+                    ?: File(libDir, "libvlccore.so").takeIf(isFile)
+                if (hasSo) VlcInstallation(libDir = libDir, pluginsDir = plugins, coreLib = coreLib) else null
             }
         }
     }
