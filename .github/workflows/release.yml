@@ -140,6 +140,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -225,6 +227,17 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+
+      - name: Prepare local.properties
+        env:
+          LOCAL_PROPS: ${{ secrets.RELEASE_LOCAL_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$LOCAL_PROPS" ]]; then
+            printf '%s\n' "$LOCAL_PROPS" > local.properties
+          fi
 
       - name: Build unsigned Release IPA
         run: bash scripts/build-ios-ipa.sh release
@@ -246,6 +259,10 @@ jobs:
           path: build/outputs/ipa/YummyTV-${{ needs.prepare.outputs.version }}-release-unsigned.ipa
           retention-days: 7
           if-no-files-found: error
+
+      - name: Clean up secrets from runner
+        if: always()
+        run: rm -f local.properties
 
   create-release:
     name: Create Draft GitHub Release
