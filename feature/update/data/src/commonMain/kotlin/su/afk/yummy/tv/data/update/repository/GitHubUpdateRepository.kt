@@ -2,6 +2,7 @@ package su.afk.yummy.tv.data.update.repository
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlag
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.data.update.dto.GitHubReleaseDto
@@ -13,6 +14,7 @@ import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
 import su.afk.yummy.tv.domain.update.model.ReleasesUnavailableException
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
+import su.afk.yummy.tv.domain.update.utils.PRERELEASE_VERSION_SUFFIX
 import su.afk.yummy.tv.domain.update.utils.compareVersions
 import su.afk.yummy.tv.domain.update.utils.isVersionNewer
 
@@ -21,9 +23,9 @@ internal class GitHubUpdateRepository(
     private val featureToggleProvider: FeatureToggleProvider,
 ) : UpdateRepository {
 
-    // Общий бюджет на GitHub оставляет время для резервного обновления из флагов.
-    override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? =
-        withTimeoutOrNull(GITHUB_TIMEOUT_MS) {
+    // Общий бюджет на GitHub оставляет время для обновления из флагов.
+    override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? {
+        val github = withTimeoutOrNull(GITHUB_TIMEOUT_MS) {
             var missingApkTag: String? = null
             if (!includePrerelease) {
                 val stable = githubOrNull { source.latest() }?.takeUnless { it.prerelease || it.draft }
@@ -40,7 +42,10 @@ internal class GitHubUpdateRepository(
                 }
             }
             githubOrNull { latestFromList(currentVersion, includePrerelease, missingApkTag) }
-        } ?: fallbackRelease(currentVersion)
+        }
+        val fromFlags = fallbackRelease(currentVersion, includePrerelease)
+        return pickNewer(github, fromFlags)
+    }
 
     // Проверяем вложения по убыванию версии до первого доступного APK.
     private suspend fun latestFromList(
@@ -88,16 +93,53 @@ internal class GitHubUpdateRepository(
             null
         }
 
-    private fun fallbackRelease(currentVersion: String): AppRelease? {
-        val url = featureToggleProvider.getString(FeatureFlags.updateFallbackApkUrl).trim()
-        val version = featureToggleProvider.getString(FeatureFlags.updateFallbackVersion).trim()
-        if (!url.startsWith("https://", ignoreCase = true) || version.isBlank()) return null
+    private fun fallbackRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? {
+        val stable = readFlagRelease(
+            urlFlag = FeatureFlags.updateFallbackApkUrl,
+            versionFlag = FeatureFlags.updateFallbackVersion,
+            changelogFlag = FeatureFlags.updateFallbackChangelog,
+            currentVersion = currentVersion,
+            isPrerelease = false,
+        )
+        val beta = if (includePrerelease) {
+            readFlagRelease(
+                urlFlag = FeatureFlags.updateFallbackBetaApkUrl,
+                versionFlag = FeatureFlags.updateFallbackBetaVersion,
+                changelogFlag = FeatureFlags.updateFallbackBetaChangelog,
+                currentVersion = currentVersion,
+                isPrerelease = true,
+            )
+        } else {
+            null
+        }
+        return pickNewer(stable, beta)
+    }
+
+    private fun readFlagRelease(
+        urlFlag: FeatureFlag.StringFlag,
+        versionFlag: FeatureFlag.StringFlag,
+        changelogFlag: FeatureFlag.StringFlag,
+        currentVersion: String,
+        isPrerelease: Boolean,
+    ): AppRelease? {
+        val url = featureToggleProvider.getString(urlFlag).trim()
+        val rawVersion = featureToggleProvider.getString(versionFlag).trim()
+        if (!url.startsWith("https://", ignoreCase = true) || rawVersion.isBlank()) return null
+        val version = if (isPrerelease && '-' !in rawVersion) rawVersion + PRERELEASE_VERSION_SUFFIX else rawVersion
         return AppRelease(
             version = version,
-            changelog = featureToggleProvider.getString(FeatureFlags.updateFallbackChangelog).trim(),
+            changelog = featureToggleProvider.getString(changelogFlag).trim(),
             apkUrl = url,
+            isPrerelease = isPrerelease,
             updatesCount = if (isVersionNewer(currentVersion, version)) 1 else 0,
         )
+    }
+
+    private fun pickNewer(primary: AppRelease?, candidate: AppRelease?): AppRelease? = when {
+        primary == null -> candidate
+        candidate == null -> primary
+        compareVersions(candidate.version, primary.version) > 0 -> candidate
+        else -> primary
     }
 
     private companion object {

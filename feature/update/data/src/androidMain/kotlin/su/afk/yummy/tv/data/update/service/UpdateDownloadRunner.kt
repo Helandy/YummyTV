@@ -12,6 +12,7 @@ import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.data.update.R
 import su.afk.yummy.tv.data.update.apk.PrefetchedApk
+import su.afk.yummy.tv.data.update.utils.matchesReleaseVersion
 import su.afk.yummy.tv.domain.update.model.UpdateDownloadState
 import su.afk.yummy.tv.domain.update.repository.ApkDownloadRepository
 
@@ -45,7 +46,7 @@ internal class UpdateDownloadRunner(
                 throw e
             } catch (e: Exception) {
                 // Основная ссылка не скачалась — резервная прямая ссылка; состояние остаётся под ключом [url].
-                val fallback = fallbackUrl(url) ?: throw e
+                val fallback = fallbackUrl(url, prefetchVersion) ?: throw e
                 stateHolder.update(url, UpdateDownloadState.Downloading(progress = 0f))
                 download(fallback, url, onPercent)
             }
@@ -77,9 +78,21 @@ internal class UpdateDownloadRunner(
         }.let(::File)
     }
 
-    private fun fallbackUrl(primary: String): String? =
-        featureToggleProvider.getString(FeatureFlags.updateFallbackApkUrl).trim()
+    private fun fallbackUrl(primary: String, targetVersion: String?): String? {
+        if (targetVersion != null) {
+            val betaVersion = featureToggleProvider.getString(FeatureFlags.updateFallbackBetaVersion).trim()
+            if (betaVersion.isNotEmpty() && matchesReleaseVersion(betaVersion, targetVersion)) {
+                return featureToggleProvider.getString(FeatureFlags.updateFallbackBetaApkUrl).trim()
+                    .takeIf { it.startsWith("https://", ignoreCase = true) && it != primary }
+            }
+            val stableVersion = featureToggleProvider.getString(FeatureFlags.updateFallbackVersion).trim()
+            if (stableVersion.isNotEmpty() && !matchesReleaseVersion(stableVersion, targetVersion)) {
+                return null
+            }
+        }
+        return featureToggleProvider.getString(FeatureFlags.updateFallbackApkUrl).trim()
             .takeIf { it.startsWith("https://", ignoreCase = true) && it != primary }
+    }
 
     private companion object {
         const val PERCENT_MAX = 100

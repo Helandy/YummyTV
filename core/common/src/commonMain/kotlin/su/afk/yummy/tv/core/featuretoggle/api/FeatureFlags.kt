@@ -68,6 +68,24 @@ object FeatureFlags {
         defaultValue = "",
     )
 
+    /** Прямая ссылка на бета-APK (https) для бета-канала (при недоступности GitHub или более новой версии). */
+    val updateFallbackBetaApkUrl = FeatureFlag.StringFlag(
+        key = "update_fallback_beta_apk_url",
+        defaultValue = "",
+    )
+
+    /** Версия бета-APK из Varioqub (можно указывать без `-beta`, например `2.1`). */
+    val updateFallbackBetaVersion = FeatureFlag.StringFlag(
+        key = "update_fallback_beta_version",
+        defaultValue = "",
+    )
+
+    /** Описание изменений бета-APK из Varioqub. */
+    val updateFallbackBetaChangelog = FeatureFlag.StringFlag(
+        key = "update_fallback_beta_changelog",
+        defaultValue = "",
+    )
+
     /**
      * Переопределение базового URL статического S3/CDN-зеркала (`yummytv.s3MirrorBaseUrl`, `https://…` или `http://…`;
      * допускается несколько URL через запятую). Пустое или некорректное значение = остаётся встроенное из сборки.

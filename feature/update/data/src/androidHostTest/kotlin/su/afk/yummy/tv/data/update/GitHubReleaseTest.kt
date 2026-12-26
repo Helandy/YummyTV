@@ -123,6 +123,35 @@ class GitHubReleaseTest {
     }
 
     @Test
+    fun betaFallbackFlagsApplyOnlyForBetaChannelAndBeatOlderGithubRelease() = runBlocking {
+        every { flags.getString(FeatureFlags.updateFallbackBetaVersion) } returns "2.1"
+        every { flags.getString(FeatureFlags.updateFallbackBetaApkUrl) } returns "https://example.com/beta-2.1.apk"
+        every { flags.getString(FeatureFlags.updateFallbackBetaChangelog) } returns "Beta notes"
+        val repository = repository { if (it == "/latest" || it == "") stable else assets }
+
+        val stableChannel = repository.latestRelease("1.30", includePrerelease = false)
+        assertEquals("1.33", stableChannel?.version)
+        assertEquals(false, stableChannel?.isPrerelease)
+
+        val betaChannel = repository.latestRelease("2.0", includePrerelease = true)
+        assertEquals("2.1-beta", betaChannel?.version)
+        assertEquals("https://example.com/beta-2.1.apk", betaChannel?.apkUrl)
+        assertEquals("Beta notes", betaChannel?.changelog)
+        assertEquals(true, betaChannel?.isPrerelease)
+    }
+
+    @Test
+    fun stableGithubReleaseBeatsSameVersionVarioqubBeta() = runBlocking {
+        every { flags.getString(FeatureFlags.updateFallbackBetaVersion) } returns "1.33"
+        every { flags.getString(FeatureFlags.updateFallbackBetaApkUrl) } returns "https://example.com/beta-1.33.apk"
+        val repository = repository { if (it == "") stable else assets }
+
+        val release = repository.latestRelease("1.30", includePrerelease = true)
+        assertEquals("1.33", release?.version)
+        assertEquals(false, release?.isPrerelease)
+    }
+
+    @Test
     fun legacyBetaTagAndParagraphs() {
         val html = beta.replace("v1.32", "b1.25.2.3").replace(Regex("<ul>.*</ul>"), "<p>A &amp; B</p><p>C</p>")
         val notes = requireNotNull(parser.latest(html).toReleaseNotes())
