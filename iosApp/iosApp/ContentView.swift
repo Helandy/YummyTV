@@ -4,7 +4,17 @@ import YummyKit
 
 /// Контейнер поверх ComposeUIViewController, применяющий политику ориентации и системных баров плеера.
 final class PlayerHostViewController: UIViewController {
-    private let composeVC = MainViewControllerKt.MainViewController()
+    private let composeVC: UIViewController
+
+    init(bridges: IosPlatformBridges) {
+        self.composeVC = MainViewControllerKt.MainViewController(bridges: bridges)
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -61,16 +71,20 @@ final class PlayerHostViewController: UIViewController {
 }
 
 struct ComposeView: UIViewControllerRepresentable {
+    let bridges: IosPlatformBridges
+
     func makeUIViewController(context: Context) -> UIViewController {
-        PlayerHostViewController()
+        PlayerHostViewController(bridges: bridges)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
 struct ContentView: View {
+    let bridges: IosPlatformBridges
+
     var body: some View {
-        ComposeView()
+        ComposeView(bridges: bridges)
             .ignoresSafeArea()
     }
 }

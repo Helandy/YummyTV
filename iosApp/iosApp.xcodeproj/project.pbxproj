@@ -10,6 +10,12 @@
 		A10000010000000000000001 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* iOSApp.swift */; };
 		A10000020000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* ContentView.swift */; };
 		A10000030000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* Assets.xcassets */; };
+		A10000040000000000000001 /* AppMetricaBridgeImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000060000000000000001 /* AppMetricaBridgeImpl.swift */; };
+		A10000050000000000000001 /* VarioqubBridgeImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000070000000000000001 /* VarioqubBridgeImpl.swift */; };
+		A10000060000000000000001 /* AppMetricaCore in Frameworks */ = {isa = PBXBuildFile; productRef = B20000010000000000000001 /* AppMetricaCore */; };
+		A10000070000000000000001 /* AppMetricaCrashes in Frameworks */ = {isa = PBXBuildFile; productRef = B20000020000000000000001 /* AppMetricaCrashes */; };
+		A10000080000000000000001 /* Varioqub in Frameworks */ = {isa = PBXBuildFile; productRef = B20000030000000000000001 /* Varioqub */; };
+		A10000090000000000000001 /* VarioqubAppMetricaAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = B20000040000000000000001 /* VarioqubAppMetricaAdapter */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -18,6 +24,8 @@
 		A20000030000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000040000000000000001 /* YummyTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YummyTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000050000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A20000060000000000000001 /* AppMetricaBridgeImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics/AppMetricaBridgeImpl.swift; sourceTree = "<group>"; };
+		A20000070000000000000001 /* VarioqubBridgeImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureToggle/VarioqubBridgeImpl.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -25,6 +33,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000060000000000000001 /* AppMetricaCore in Frameworks */,
+				A10000070000000000000001 /* AppMetricaCrashes in Frameworks */,
+				A10000080000000000000001 /* Varioqub in Frameworks */,
+				A10000090000000000000001 /* VarioqubAppMetricaAdapter in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -44,6 +56,8 @@
 			children = (
 				A20000010000000000000001 /* iOSApp.swift */,
 				A20000020000000000000001 /* ContentView.swift */,
+				A20000060000000000000001 /* AppMetricaBridgeImpl.swift */,
+				A20000070000000000000001 /* VarioqubBridgeImpl.swift */,
 				A20000030000000000000001 /* Info.plist */,
 				A20000050000000000000001 /* Assets.xcassets */,
 			);
@@ -75,6 +89,12 @@
 			dependencies = (
 			);
 			name = iosApp;
+			packageProductDependencies = (
+				B20000010000000000000001 /* AppMetricaCore */,
+				B20000020000000000000001 /* AppMetricaCrashes */,
+				B20000030000000000000001 /* Varioqub */,
+				B20000040000000000000001 /* VarioqubAppMetricaAdapter */,
+			);
 			productName = YummyTV;
 			productReference = A20000040000000000000001 /* YummyTV.app */;
 			productType = "com.apple.product-type.application";
@@ -99,6 +119,11 @@
 				Base,
 			);
 			mainGroup = A40000010000000000000001;
+			packageReferences = (
+				B10000010000000000000001 /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */,
+				B10000020000000000000001 /* XCRemoteSwiftPackageReference "varioqub-sdk-ios" */,
+				B10000030000000000000001 /* XCRemoteSwiftPackageReference "varioqub-sdk-appmetrica-adapter-ios" */,
+			);
 			productRefGroup = A40000030000000000000001 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -148,6 +173,8 @@
 			files = (
 				A10000010000000000000001 /* iOSApp.swift in Sources */,
 				A10000020000000000000001 /* ContentView.swift in Sources */,
+				A10000040000000000000001 /* AppMetricaBridgeImpl.swift in Sources */,
+				A10000050000000000000001 /* VarioqubBridgeImpl.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -242,6 +269,56 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B10000010000000000000001 /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/appmetrica/appmetrica-sdk-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.0.0;
+			};
+		};
+		B10000020000000000000001 /* XCRemoteSwiftPackageReference "varioqub-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/appmetrica/varioqub-sdk-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		B10000030000000000000001 /* XCRemoteSwiftPackageReference "varioqub-sdk-appmetrica-adapter-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/appmetrica/varioqub-sdk-appmetrica-adapter-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B20000010000000000000001 /* AppMetricaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B10000010000000000000001 /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */;
+			productName = AppMetricaCore;
+		};
+		B20000020000000000000001 /* AppMetricaCrashes */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B10000010000000000000001 /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */;
+			productName = AppMetricaCrashes;
+		};
+		B20000030000000000000001 /* Varioqub */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B10000020000000000000001 /* XCRemoteSwiftPackageReference "varioqub-sdk-ios" */;
+			productName = Varioqub;
+		};
+		B20000040000000000000001 /* VarioqubAppMetricaAdapter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B10000030000000000000001 /* XCRemoteSwiftPackageReference "varioqub-sdk-appmetrica-adapter-ios" */;
+			productName = VarioqubAppMetricaAdapter;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A90000010000000000000001 /* Project object */;
 }

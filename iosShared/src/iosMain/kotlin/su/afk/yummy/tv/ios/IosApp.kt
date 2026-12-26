@@ -31,7 +31,9 @@ import kotlinx.coroutines.flow.collectLatest
 import org.koin.core.Koin
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
+import su.afk.yummy.tv.core.analytics.ios.IosAnalyticsInitializer
 import su.afk.yummy.tv.core.di.LocalAppKoin
+import su.afk.yummy.tv.core.featuretoggle.ios.IosFeatureToggleInitializer
 import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.platformactions.IosToastBus
@@ -43,17 +45,24 @@ import su.afk.yummy.tv.feature.main.ui.mobile.MobileMainGraph
 import su.afk.yummy.tv.ios.di.iosMainArchitectureModules
 
 @Composable
-fun IosApp() {
-    val koinApp = remember {
+fun IosApp(
+    bridges: IosPlatformBridges = IosPlatformBridges.NoOp,
+) {
+    val koinApp = remember(bridges) {
         koinApplication {
             allowOverride(false)
-            modules(iosMainArchitectureModules())
+            modules(iosMainArchitectureModules(bridges = bridges))
         }.also { app ->
             initIosServices(app.koin)
         }
     }
-    DisposableEffect(Unit) {
+    DisposableEffect(koinApp) {
+        val featureToggleInitializer = koinApp.koin.get<IosFeatureToggleInitializer>()
+        IosLifecycleBridge.setOnForegroundRefresh {
+            featureToggleInitializer.refresh()
+        }
         onDispose {
+            IosLifecycleBridge.setOnForegroundRefresh(null)
             koinApp.close()
         }
     }
@@ -112,6 +121,8 @@ fun IosApp() {
 private const val TOAST_DURATION_MS = 2_500L
 
 private fun initIosServices(koin: Koin) {
+    koin.get<IosAnalyticsInitializer>().initialize(IosBuildInfo.APPMETRICA_API_KEY)
+    koin.get<IosFeatureToggleInitializer>().initialize(IosBuildInfo.VARIOQUB_CLIENT_ID)
     koin.getAll<PosterMirrorFallbackInitializer>().forEach { it.register() }
     val imageHttpClient = koin.get<HttpClient>(named("ImageHttpClient"))
     val thumbnailResolver = koin.get<EpisodeThumbnailResolver>()

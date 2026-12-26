@@ -6,8 +6,10 @@ import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.IosPlayerWindowBridge
 
 /** Точка входа для Xcode/SwiftUI (`UIViewControllerRepresentable`). */
-fun MainViewController(): UIViewController = ComposeUIViewController {
-    IosApp()
+fun MainViewController(
+    bridges: IosPlatformBridges = IosPlatformBridges.NoOp,
+): UIViewController = ComposeUIViewController {
+    IosApp(bridges = bridges)
 }
 
 /**

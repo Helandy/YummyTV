@@ -1,21 +1,29 @@
 plugins {
-    id("yummytv.android.library")
+    id("yummytv.kmp.library")
 }
 
-android {
-    namespace = "su.afk.yummy.tv.core.featuretoggle"
-    buildFeatures {
-        buildConfig = true
+kotlin {
+    android {
+        namespace = "su.afk.yummy.tv.core.featuretoggle"
+        withHostTest {}
     }
-}
 
-dependencies {
-    api(project(":core:common"))
-    implementation(libs.koinCore)
-    implementation(project(":core:utils"))
-
-    implementation(libs.varioqub.config)
-    implementation(libs.varioqub.appmetrica.adapter)
-    implementation(libs.androidx.lifecycle.process)
-    implementation(libs.kotlinx.coroutines.android)
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":core:common"))
+            implementation(libs.koinCore)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        androidMain.dependencies {
+            implementation(project(":core:utils"))
+            implementation(libs.varioqub.config)
+            implementation(libs.varioqub.appmetrica.adapter)
+            implementation(libs.androidx.lifecycle.process)
+            implementation(libs.kotlinx.coroutines.android)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
 }

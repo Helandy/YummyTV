@@ -5,6 +5,7 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import su.afk.yummy.tv.BuildConfig
 import su.afk.yummy.tv.android.cast.CastAnalytics
 import su.afk.yummy.tv.android.cast.CastInitializer
 import su.afk.yummy.tv.android.di.AppVersionModule
@@ -181,6 +182,7 @@ val appModule = module {
     factory { ContinueWatchingWidgetUpdater(context = get(), observeContinueWatching = get()) }
     factory { GlanceHomeScreenWidgetRefresher(context = get()) }
     factory<String>(named("appVersionName")) { AppVersionModule.provideVersionName(context = get()) }
+    single<Boolean>(named("isDebug")) { BuildConfig.DEBUG }
     factory<ImageCacheCleaner> { get<CoilImageCacheCleaner>() }
     factory<ImageFormatSupport> { get<ImageFormatProbe>() }
     single<PendingMutationSyncScheduler> { get<AndroidPendingMutationSyncScheduler>() }

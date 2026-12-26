@@ -1,14 +1,22 @@
+import su.afk.yummy.tv.buildlogic.buildConfigSecret
+
 plugins {
     alias(libs.plugins.multiplatform)
     id("yummytv.compose.multiplatform")
 }
 
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
+val appMetricaApiKeyLiteral = buildConfigSecret("yummytv.appmetricaApiKey").replace("$", "\\$")
+val varioqubClientIdLiteral = buildConfigSecret("yummytv.varioqubClientId").replace("$", "\\$")
 
 val generateIosBuildInfo by tasks.registering {
     val version = appVersionName
+    val appMetricaApiKey = appMetricaApiKeyLiteral
+    val varioqubClientId = varioqubClientIdLiteral
     val outputDir = layout.buildDirectory.dir("generated/iosBuildInfo/kotlin")
     inputs.property("version", version)
+    inputs.property("appMetricaApiKey", appMetricaApiKey)
+    inputs.property("varioqubClientId", varioqubClientId)
     outputs.dir(outputDir)
     doLast {
         val file = outputDir.get().file("su/afk/yummy/tv/ios/IosBuildInfo.kt").asFile
@@ -19,6 +27,8 @@ val generateIosBuildInfo by tasks.registering {
 
             internal object IosBuildInfo {
                 const val VERSION_NAME: String = "$version"
+                const val APPMETRICA_API_KEY: String = $appMetricaApiKey
+                const val VARIOQUB_CLIENT_ID: String = $varioqubClientId
             }
             """.trimIndent() + "\n",
         )
@@ -35,6 +45,8 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "YummyKit"
             isStatic = true
+            export(project(":core:analytics"))
+            export(project(":core:featuretoggle"))
         }
     }
 
@@ -43,6 +55,8 @@ kotlin {
             kotlin.srcDir(generateIosBuildInfo)
             dependencies {
                 implementation(project(":core:common"))
+                api(project(":core:analytics"))
+                api(project(":core:featuretoggle"))
                 implementation(project(":core:model"))
                 implementation(project(":core:mvi"))
                 implementation(project(":core:error:api"))
@@ -226,6 +240,8 @@ kotlin {
                 findProject(":source:sameband:data")?.let { implementation(it) }
                 findProject(":source:studiomir:domain")?.let { implementation(it) }
                 findProject(":source:studiomir:data")?.let { implementation(it) }
+                findProject(":source:torrent:domain")?.let { implementation(it) }
+                findProject(":source:torrent:data")?.let { implementation(it) }
 
                 implementation(libs.koinCore)
                 implementation(libs.desktopFoundation)

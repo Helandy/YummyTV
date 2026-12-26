@@ -9,8 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okio.Path.Companion.toPath
@@ -24,10 +22,7 @@ import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
-import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
-import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
-import su.afk.yummy.tv.core.analytics.api.NoOpAnalyticsTracker
-import su.afk.yummy.tv.core.analytics.logcat.NoOpAnalyticsDeviceIdProvider
+import su.afk.yummy.tv.core.analytics.api.DiagnosticLogSink
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import su.afk.yummy.tv.core.error.api.BasicErrorHandler
@@ -35,10 +30,6 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
-import su.afk.yummy.tv.core.featuretoggle.api.DefaultFeatureToggleProvider
-import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
-import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
-import su.afk.yummy.tv.core.featuretoggle.api.VersionSupportChecker
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
@@ -92,18 +83,9 @@ internal fun iosPlatformModule(
         }
     }
 
-    single<AnalyticsTracker> { NoOpAnalyticsTracker }
-    single<AnalyticsDeviceIdProvider> { NoOpAnalyticsDeviceIdProvider() }
-    single<FeatureToggleProvider> { DefaultFeatureToggleProvider }
-    single<FeatureToggleUpdateObserver> {
-        object : FeatureToggleUpdateObserver {
-            override val currentActivationId: Long = 0L
-            override val updates: Flow<Long> = emptyFlow()
-        }
-    }
-    single<VersionSupportChecker> {
-        object : VersionSupportChecker {
-            override fun isCurrentVersionSupported(): Boolean = true
+    single<DiagnosticLogSink> {
+        object : DiagnosticLogSink {
+            override fun write(tag: String, throwable: Throwable?, message: String) = Unit
         }
     }
 
