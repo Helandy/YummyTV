@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_update_title">Updates</string>
+    <string name="ios_update_version_title">Version %1$s</string>
+    <string name="ios_update_default_changelog">A new version of YummyTV for iOS is available. Open the GitHub release to download the IPA.</string>
+    <string name="ios_update_download_ipa">Download IPA</string>
+    <string name="ios_update_open_github">Open release on GitHub</string>
+    <string name="ios_update_history_title">Release history</string>
+    <string name="ios_update_history_empty">No releases found</string>
+    <string name="ios_update_history_load_error">Failed to load release history</string>
+    <string name="ios_update_history_load_more">Load more</string>
+    <string name="ios_update_prerelease_badge">Beta</string>
+    <string name="ios_error_title_fallback">Error</string>
+    <string name="ios_error_msg_generic">Something went wrong. Please try again.</string>
+    <string name="ios_common_retry">Retry</string>
+    <string name="ios_common_back">Back</string>
+</resources>

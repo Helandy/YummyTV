@@ -40,6 +40,8 @@ import su.afk.yummy.tv.core.storage.schedule.AnimeScheduleStorage
 import su.afk.yummy.tv.core.storage.schedule.di.ScheduleStorageModule
 import su.afk.yummy.tv.core.storage.search.SearchStorage
 import su.afk.yummy.tv.core.storage.search.di.SearchStorageModule
+import su.afk.yummy.tv.core.storage.videodownload.VideoDownloadStorage
+import su.afk.yummy.tv.core.storage.videodownload.di.VideoDownloadStorageModule
 import su.afk.yummy.tv.core.storage.watchlater.WatchLaterStorage
 import su.afk.yummy.tv.core.storage.watchlater.di.WatchLaterStorageModule
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
@@ -104,6 +106,8 @@ fun iosStorageModule(
     single<CollectionStorage> { CollectionStorageModule.provideCollectionStorage(get()) }
     single { WatchLaterStorageModule.provideWatchLaterStore(get(), get()) }
     single<WatchLaterStorage> { WatchLaterStorageModule.provideWatchLaterStorage(get()) }
+    single { VideoDownloadStorageModule.provideVideoDownloadStore(get()) }
+    single<VideoDownloadStorage> { VideoDownloadStorageModule.provideVideoDownloadStorage(get()) }
     if (includeDefaultMutationScheduler) {
         single<PendingMutationSyncScheduler> {
             object : PendingMutationSyncScheduler {

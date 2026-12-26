@@ -16,13 +16,14 @@
 |-------------------------------------------|---------------------------------------------------------------|-----------------------------------------------------------|-----------------------------------------------------------------------------------|
 | **Android Mobile & TV**                   | `:app` (`YummyTvApplication`, `MobileActivity`, `TvActivity`) | `:app:assembleDebug`                                      | `:feature:*:ui-mobile`, `:feature:*:ui-tv`, `:feature:*:ui-common-android`                |
 | **JVM Desktop (macOS / Linux / Windows)** | `:desktopApp` (`su.afk.yummy.tv.desktop.MainKt`)              | `:desktopApp:run`, `:desktopApp:packageDmg`               | `:feature:main:ui-desktop`, `:feature:*:ui-desktop`, `:core:designsystem-desktop` |
-| **iOS (библиотечный слой)**               | KMP-таргеты `iosArm64`, `iosSimulatorArm64`                   | `compileKotlinIosArm64`, `compileKotlinIosSimulatorArm64` | Отдельного `iosApp` пока нет                                                      |
+| **iOS (`iosApp` + `:iosShared`)**         | `:iosShared` (`MainViewController`, `IosApp`) + SwiftUI `iosApp` | `:iosShared:assembleIosReleaseIpa`, `:iosShared:iosSimulatorArm64Test` | Все 22 `:feature:*:ui-mobile` (Compose Multiplatform), нативный `AVPlayer`        |
 
 ### Конвенционные плагины
 
 | Плагин | Платформы и назначение |
 |---|---|
 | `yummytv.kmp.library` | Android, Desktop JVM, iosArm64 и iosSimulatorArm64. Библиотеки фич и core. |
+| `yummytv.kmp.mobile.compose` | Android и iOS (`iosArm64`, `iosSimulatorArm64`) с Compose Multiplatform. Все 22 `:feature:*:ui-mobile`. |
 | `yummytv.kmp.jvm` | Android и Desktop с общим `jvmMain`. Сетевые источники и плеер с JVM-зависимостями. |
 | `yummytv.kmp.domain` | Единый JVM-таргет для Android и Desktop и два таргета iOS. Контракты и сценарии предметной области. |
 | `yummytv.desktop.compose` | JVM и Compose Desktop. Экраны и регистрация маршрутов в `src/main`. |
@@ -38,7 +39,7 @@
   WorkManager, системные службы, Navigation3-регистрации.
 - `desktopMain` / `desktopTest` — Desktop-реализации (OS Keychain, DataStore в `~/.yummytv`, Room
   `BundledSQLiteDriver`, libmpv/VLC).
-- `iosMain` — минимальные адаптеры для компиляции iOS-таргетов.
+- `iosMain` — iOS-реализации (Keychain + iCloud Keychain backup, `NSUserDefaults`, Room `BundledSQLiteDriver`, Ktor Darwin, `AVPlayer` + PiP/AirPlay/субтитры, `WKWebView` для трейлеров, Bonjour + QR-сканер, `IosPendingMutationSyncScheduler`, `IosStorageInspector`, `IosDiagnosticLogStore`, мосты AppMetrica/Varioqub). См. [ios-build.md](ios-build.md).
 
 ```mermaid
 flowchart TD

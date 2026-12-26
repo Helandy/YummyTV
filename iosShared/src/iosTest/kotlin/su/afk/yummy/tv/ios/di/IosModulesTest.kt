@@ -5,11 +5,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.runBlocking
+import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
 import platform.Foundation.NSUUID
 import platform.Foundation.NSUserDefaults
 import su.afk.yummy.tv.core.analytics.api.AnalyticsDeviceIdProvider
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
+import su.afk.yummy.tv.core.analytics.api.DiagnosticLogExporter
+import su.afk.yummy.tv.core.analytics.api.DiagnosticLogSink
 import su.afk.yummy.tv.core.analytics.ios.IosAnalyticsInitializer
 import su.afk.yummy.tv.core.analytics.ios.IosAppMetricaBridge
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureFlags
@@ -29,8 +32,11 @@ import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
+import su.afk.yummy.tv.core.utils.system.StorageInspector
+import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
@@ -103,6 +109,11 @@ class IosModulesTest {
             assertEquals(18, koin.getAll<ExtraStreamRepository>().size)
             assertEquals(1, koin.getAll<OpenSubtitlesRepository>().size)
             assertIs<IosYaniRealtimeClient>(koin.get<YaniRealtimeClient>())
+            assertIs<IosPendingMutationSyncScheduler>(koin.get<PendingMutationSyncScheduler>())
+            assertNotNull(koin.get<StorageInspector>())
+            assertNotNull(koin.get<DiagnosticLogSink>())
+            assertNotNull(koin.get<DiagnosticLogExporter>())
+            assertEquals(false, koin.get<Boolean>(named("isDebugBuild")))
             assertNotNull(koin.get<UpdateRepository>())
             val langPrefs = koin.get<AppInterfaceLanguagePreferences>()
             assertEquals(AppInterfaceLanguage.SYSTEM, langPrefs.selectedLanguage)

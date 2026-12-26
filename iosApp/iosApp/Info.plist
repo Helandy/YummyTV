@@ -27,6 +27,14 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Камера используется для сканирования QR-кода при локальной передаче аккаунта между устройствами.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Доступ к локальной сети нужен для поиска устройств YummyTV (передача аккаунта) и подключения к локальному TorrServer.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_yummytv_auth._tcp</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleURLTypes</key>

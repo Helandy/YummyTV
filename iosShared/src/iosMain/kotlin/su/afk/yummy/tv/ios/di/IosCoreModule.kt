@@ -27,10 +27,10 @@ fun iosMainArchitectureModules(
         isDebug = bridges.isDebug,
     ),
     iosPreferencesModule(userDefaults = userDefaults),
-    iosStorageModule(),
+    iosStorageModule(includeDefaultMutationScheduler = false),
     iosNetworkClientsModule(),
     coreNavigationModule,
-    iosPlatformModule(userDefaults = userDefaults),
+    iosPlatformModule(userDefaults = userDefaults, isDebug = bridges.isDebug),
 ) + iosFeatureDataAndDomainModules() +
     iosFeaturePresentationModules() +
     iosFeatureUiModules()

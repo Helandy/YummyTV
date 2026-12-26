@@ -16,12 +16,14 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString as composeGetString
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
+import su.afk.yummy.tv.core.analytics.api.DiagnosticLogExporter
 import su.afk.yummy.tv.core.analytics.api.DiagnosticLogSink
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
@@ -30,7 +32,6 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
-import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -44,6 +45,7 @@ import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
+import su.afk.yummy.tv.core.utils.system.StorageInspector
 import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
 import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
@@ -53,12 +55,17 @@ import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigator
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.ios.IosBuildInfo
+import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
+import su.afk.yummy.tv.ios.system.IosDiagnosticLogStore
+import su.afk.yummy.tv.ios.system.IosStorageInspector
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 
 internal fun iosPlatformModule(
     userDefaults: NSUserDefaults = NSUserDefaults.standardUserDefaults,
+    isDebug: Boolean = false,
 ): Module = module {
     single<String>(named("appVersionName")) { IosBuildInfo.VERSION_NAME }
+    single<Boolean>(named("isDebugBuild")) { isDebug }
     single<CoroutineScope>(named("IoApplicationScope")) {
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
     } onClose { it?.cancel() }
@@ -83,11 +90,17 @@ internal fun iosPlatformModule(
         }
     }
 
-    single<DiagnosticLogSink> {
-        object : DiagnosticLogSink {
-            override fun write(tag: String, throwable: Throwable?, message: String) = Unit
-        }
-    }
+    single { IosDiagnosticLogStore() }
+    single<DiagnosticLogSink> { get<IosDiagnosticLogStore>() }
+    single<DiagnosticLogExporter> { get<IosDiagnosticLogStore>() }
+    single<StorageInspector> { IosStorageInspector() }
+    single {
+        IosPendingMutationSyncScheduler(
+            scope = get(named("IoApplicationScope")),
+            flusherProvider = { get<PendingMutationFlusher>() },
+            connectivityMonitor = get(),
+        )
+    } bind PendingMutationSyncScheduler::class
 
     single<RetryStorage> { InMemoryRetryStorage() }
     single<ErrorHandler> {

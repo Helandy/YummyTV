@@ -43,6 +43,7 @@ import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.feature.main.ui.mobile.MobileMainGraph
 import su.afk.yummy.tv.ios.di.iosMainArchitectureModules
+import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
 
 @Composable
 fun IosApp(
@@ -58,8 +59,10 @@ fun IosApp(
     }
     DisposableEffect(koinApp) {
         val featureToggleInitializer = koinApp.koin.get<IosFeatureToggleInitializer>()
+        val mutationScheduler = koinApp.koin.get<IosPendingMutationSyncScheduler>()
         IosLifecycleBridge.setOnForegroundRefresh {
             featureToggleInitializer.refresh()
+            mutationScheduler.scheduleFlush()
         }
         onDispose {
             IosLifecycleBridge.setOnForegroundRefresh(null)
@@ -123,6 +126,7 @@ private const val TOAST_DURATION_MS = 2_500L
 private fun initIosServices(koin: Koin) {
     koin.get<IosAnalyticsInitializer>().initialize(IosBuildInfo.APPMETRICA_API_KEY)
     koin.get<IosFeatureToggleInitializer>().initialize(IosBuildInfo.VARIOQUB_CLIENT_ID)
+    koin.get<IosPendingMutationSyncScheduler>().startObserving()
     koin.getAll<PosterMirrorFallbackInitializer>().forEach { it.register() }
     val imageHttpClient = koin.get<HttpClient>(named("ImageHttpClient"))
     val thumbnailResolver = koin.get<EpisodeThumbnailResolver>()

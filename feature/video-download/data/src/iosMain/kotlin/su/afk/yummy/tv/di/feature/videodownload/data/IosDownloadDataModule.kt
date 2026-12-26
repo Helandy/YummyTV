@@ -4,6 +4,8 @@ import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import platform.Foundation.NSLocale
+import platform.Foundation.preferredLanguages
 import su.afk.yummy.tv.data.videodownload.IosVideoDownloadExecutor
 import su.afk.yummy.tv.data.videodownload.IosVideoDownloadPaths
 import su.afk.yummy.tv.data.videodownload.IosVideoExportExecutor
@@ -43,7 +45,7 @@ val iosDownloadDataModule = module {
             onEnqueued = { _, _, _ -> },
             onCancelled = {},
             onAccessLost = {},
-            stoppedMessage = { "Экспорт прерван" },
+            stoppedMessage = { iosExportStoppedMessage() },
         )
     }
     single<VideoDownloadRepository> {
@@ -60,8 +62,23 @@ val iosDownloadDataModule = module {
             dismissNotification = {},
             reportEnqueued = { _, _ -> },
             scheme = { VideoDownloadCacheKeyScheme.Namespaced },
-            stoppedMessage = { "Загрузка прервана" },
+            stoppedMessage = { iosDownloadStoppedMessage() },
             removeCachedResources = IosVideoDownloadPaths::removeCachedResources,
         )
     }
+}
+
+private fun iosPreferredLanguage(): String =
+    (NSLocale.preferredLanguages.firstOrNull() as? String)?.lowercase().orEmpty()
+
+private fun iosDownloadStoppedMessage(): String = when {
+    iosPreferredLanguage().startsWith("uk") -> "Завантаження зупинилося. Натисніть, щоб перезапустити."
+    iosPreferredLanguage().startsWith("ru") -> "Загрузка остановилась. Нажмите, чтобы перезапустить."
+    else -> "Download stopped. Tap to restart it."
+}
+
+private fun iosExportStoppedMessage(): String = when {
+    iosPreferredLanguage().startsWith("uk") -> "Експорт MP4 зупинився. Повторіть спробу."
+    iosPreferredLanguage().startsWith("ru") -> "Экспорт MP4 остановился. Повторите попытку."
+    else -> "MP4 export stopped. Try again."
 }
