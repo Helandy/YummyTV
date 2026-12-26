@@ -55,8 +55,10 @@ import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigator
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.ios.IosBuildInfo
-import su.afk.yummy.tv.ios.update.IosUpdateEntry
+import su.afk.yummy.tv.ios.episodepush.IosEpisodeNotificationService
+import su.afk.yummy.tv.ios.episodepush.IosEpisodePushRunner
 import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
+import su.afk.yummy.tv.ios.update.IosUpdateEntry
 import su.afk.yummy.tv.ios.system.IosDiagnosticLogStore
 import su.afk.yummy.tv.ios.system.IosStorageInspector
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
@@ -102,6 +104,22 @@ internal fun iosPlatformModule(
             connectivityMonitor = get(),
         )
     } bind PendingMutationSyncScheduler::class
+    single { IosEpisodeNotificationService() }
+    single {
+        IosEpisodePushRunner(
+            clock = get(),
+            accountSettingsStore = get(),
+            settingsStore = get(),
+            episodePushSettingsStore = get(),
+            getProfileNotifications = get(),
+            resolveNotificationAnimeId = get(),
+            getRecentlyAiredSchedule = get(),
+            observeLibraryNewEpisodeAnimeIds = get(),
+            observeWatchedEpisodes = get(),
+            selectLibraryEpisodePushes = get(),
+            notificationService = get(),
+        )
+    }
 
     single<RetryStorage> { InMemoryRetryStorage() }
     single<ErrorHandler> {

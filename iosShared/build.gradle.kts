@@ -243,6 +243,9 @@ kotlin {
                 findProject(":source:studiomir:data")?.let { implementation(it) }
                 findProject(":source:torrent:domain")?.let { implementation(it) }
                 findProject(":source:torrent:data")?.let { implementation(it) }
+                findProject(":source:zetflix:domain")?.let { implementation(it) }
+                findProject(":source:zetflix:data")?.let { implementation(it) }
+                findProject(":source:yummyplayer:data")?.let { implementation(it) }
 
                 implementation(libs.koinCore)
                 implementation(libs.desktopFoundation)

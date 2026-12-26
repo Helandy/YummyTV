@@ -36,6 +36,7 @@ import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.core.utils.system.StorageInspector
+import su.afk.yummy.tv.ios.episodepush.IosEpisodePushRunner
 import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
@@ -107,11 +108,12 @@ class IosModulesTest {
             assertEquals(1, koin.getAll<StaticMirrorTmdbMetadataSource>().size)
             assertEquals(1, koin.getAll<EpisodeFlagsSource>().size)
             assertEquals(1, koin.getAll<PosterMirrorFallbackInitializer>().size)
-            assertEquals(18, koin.getAll<ExtraVideoRepository>().size)
-            assertEquals(18, koin.getAll<ExtraStreamRepository>().size)
+            assertEquals(19, koin.getAll<ExtraVideoRepository>().size)
+            assertEquals(19, koin.getAll<ExtraStreamRepository>().size)
             assertEquals(1, koin.getAll<OpenSubtitlesRepository>().size)
             assertIs<IosYaniRealtimeClient>(koin.get<YaniRealtimeClient>())
             assertIs<IosPendingMutationSyncScheduler>(koin.get<PendingMutationSyncScheduler>())
+            assertNotNull(koin.get<IosEpisodePushRunner>())
             assertNotNull(koin.get<StorageInspector>())
             assertNotNull(koin.get<DiagnosticLogSink>())
             assertNotNull(koin.get<DiagnosticLogExporter>())

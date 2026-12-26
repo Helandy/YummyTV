@@ -91,7 +91,10 @@ import su.afk.yummy.tv.di.source.studiomir.domain.sourceStudiomirDomainModule
 import su.afk.yummy.tv.di.source.torrent.data.sourceTorrentDataModule
 import su.afk.yummy.tv.di.source.torrent.domain.sourceTorrentDomainModule
 import su.afk.yummy.tv.di.source.vk.data.sourceVkDataModule
+import su.afk.yummy.tv.di.source.yummyplayer.data.sourceYummyplayerDataModule
 import su.afk.yummy.tv.di.source.zedfilm.data.sourceZedfilmDataModule
+import su.afk.yummy.tv.di.source.zetflix.data.sourceZetflixDataModule
+import su.afk.yummy.tv.di.source.zetflix.domain.sourceZetflixDomainModule
 import su.afk.yummy.tv.feature.account.di.featureAccountPresentationModule
 import su.afk.yummy.tv.feature.bloggers.di.featureBloggersPresentationModule
 import su.afk.yummy.tv.feature.catalog.di.featureCatalogPresentationModule
@@ -167,6 +170,9 @@ internal fun iosFeatureDataAndDomainModules(): List<Module> = listOf(
     sourceStudiomirDataModule,
     sourceTorrentDomainModule,
     sourceTorrentDataModule,
+    sourceZetflixDomainModule,
+    sourceZetflixDataModule,
+    sourceYummyplayerDataModule,
     featureMainDataModule,
     featureWatchingDomainModule,
     featureWatchLaterDataModule,

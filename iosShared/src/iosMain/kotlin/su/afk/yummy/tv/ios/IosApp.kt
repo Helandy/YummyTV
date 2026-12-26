@@ -26,8 +26,10 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import org.koin.core.Koin
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
@@ -43,6 +45,8 @@ import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.feature.main.ui.mobile.MobileMainGraph
 import su.afk.yummy.tv.ios.di.iosMainArchitectureModules
+import su.afk.yummy.tv.ios.episodepush.IosEpisodePushBridge
+import su.afk.yummy.tv.ios.episodepush.IosEpisodePushRunner
 import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
 
 @Composable
@@ -60,12 +64,17 @@ fun IosApp(
     DisposableEffect(koinApp) {
         val featureToggleInitializer = koinApp.koin.get<IosFeatureToggleInitializer>()
         val mutationScheduler = koinApp.koin.get<IosPendingMutationSyncScheduler>()
+        val episodePushRunner = koinApp.koin.get<IosEpisodePushRunner>()
+        val ioScope = koinApp.koin.get<CoroutineScope>(named("IoApplicationScope"))
+        IosEpisodePushBridge.attach(episodePushRunner, ioScope)
         IosLifecycleBridge.setOnForegroundRefresh {
             featureToggleInitializer.refresh()
             mutationScheduler.scheduleFlush()
+            ioScope.launch { episodePushRunner.runIfDue() }
         }
         onDispose {
             IosLifecycleBridge.setOnForegroundRefresh(null)
+            IosEpisodePushBridge.detach()
             koinApp.close()
         }
     }

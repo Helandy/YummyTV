@@ -59,6 +59,11 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>su.afk.yummy.ios.episode-push-refresh</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
