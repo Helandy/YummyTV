@@ -349,7 +349,7 @@ jobs:
           target = sys.argv[1]
           for r in json.load(sys.stdin):
               if r.get("tag_name") == target:
-                  print(f"{r['id']} {str(r.get('draft', False)).lower()}")
+                  print("{} {}".format(r["id"], str(r.get("draft", False)).lower()))
                   break
           ' "$tag")
 
