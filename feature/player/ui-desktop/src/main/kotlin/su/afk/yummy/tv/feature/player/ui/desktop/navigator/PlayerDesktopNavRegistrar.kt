@@ -14,6 +14,7 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.player.IDesktopPlayerEntry
 import su.afk.yummy.tv.feature.player.ui.desktop.PlayerDesktopScreen
 import su.afk.yummy.tv.feature.player.desktop.engine.DesktopPlaybackBridge
+import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackViewModel
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_CONTENT_KEY
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
@@ -24,7 +25,9 @@ class PlayerDesktopNavRegistrar : IDesktopPlayerEntry {
             entry<PlayerDestination>(clazzContentKey = { PLAYER_CONTENT_KEY }) { dest ->
                 val koin = LocalAppKoin.current ?: KoinPlatform.getKoin()
                 val bridge = remember(koin) { koin.get<DesktopPlaybackBridge>() }
+                val engine = remember(koin) { koin.get<PlaybackEngine>() }
                 val currentLink by bridge.currentLink.collectAsState()
+                val videoFrame by engine.videoFrame.collectAsState()
 
                 val playerScope = rememberCoroutineScope()
                 val presenter = remember(playerScope) {
@@ -46,6 +49,7 @@ class PlayerDesktopNavRegistrar : IDesktopPlayerEntry {
                     state = state,
                     effect = presenter.effect,
                     onEvent = presenter::onEvent,
+                    videoFrame = videoFrame,
                 )
             }
         }

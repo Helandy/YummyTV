@@ -16,14 +16,6 @@ internal fun mediaUri(value: String): String {
     return uri.toASCIIString()
 }
 
-// Экранируем разделители списка mpv и запрещаем внедрение дополнительных HTTP-заголовков.
-internal fun headerList(headers: Map<String, String>): String =
-    headers.entries.joinToString(",") { (key, value) ->
-        require(key.matches(Regex("[A-Za-z0-9_-]+")))
-        require(value.none { it.isISOControl() })
-        "$key: " + value.replace("\\", "\\\\").replace(",", "\\,")
-    }
-
 /** Natural end-of-media only; stop, error, and replacement never set this flag. */
 internal fun PlaybackState.asCompleted(): PlaybackState = copy(
     playing = false,

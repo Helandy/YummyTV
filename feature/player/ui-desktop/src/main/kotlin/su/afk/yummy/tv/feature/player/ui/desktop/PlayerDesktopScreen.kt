@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -27,21 +29,32 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_exit_full
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_full
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_invalid
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_invalid_media
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_libmpv
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_libvlc
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_local_file
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_open
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_pause
@@ -52,21 +65,27 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_speed
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_stream
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_subtitle
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_url
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_volume
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEffect
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEvent
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackUiState
+import su.afk.yummy.tv.feature.player.desktop.engine.VideoFrame
 import su.afk.yummy.tv.feature.player.ui.desktop.view.PlaybackChoices
+import su.afk.yummy.tv.feature.player.ui.desktop.view.PlayerVideoOverlay
+import su.afk.yummy.tv.feature.player.ui.desktop.view.VlcVideoSurface
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun PlayerDesktopScreen(
     state: PlaybackUiState,
     effect: Flow<PlaybackEffect>,
     onEvent: (PlaybackEvent) -> Unit,
+    videoFrame: VideoFrame? = null,
 ) {
     val scrollState = rememberScrollState()
     val localFileTitle = stringResource(Res.string.desktop_local_file)
     val subtitleTitle = stringResource(Res.string.desktop_subtitle)
+    var overlayVisible by remember { mutableStateOf(true) }
+    var lastInteractionTick by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(effect) {
         effect.collect { action ->
@@ -86,6 +105,46 @@ fun PlayerDesktopScreen(
         }
     }
 
+    LaunchedEffect(lastInteractionTick, state.playback.playing, state.playback.ready) {
+        if (state.playback.ready && state.playback.playing) {
+            overlayVisible = true
+            delay(OVERLAY_AUTO_HIDE_MS)
+            overlayVisible = false
+        } else {
+            overlayVisible = true
+        }
+    }
+
+    val videoBoxModifier = Modifier
+        .onPointerEvent(PointerEventType.Move) {
+            overlayVisible = true
+            lastInteractionTick++
+        }
+        .onPointerEvent(PointerEventType.Enter) {
+            overlayVisible = true
+            lastInteractionTick++
+        }
+
+    if (state.playback.fullscreen) {
+        Box(modifier = Modifier.fillMaxSize().then(videoBoxModifier)) {
+            VlcVideoSurface(
+                frame = videoFrame,
+                onTap = {
+                    overlayVisible = !overlayVisible
+                    lastInteractionTick++
+                },
+                onDoubleTap = { onEvent(PlaybackEvent.ToggleFullscreenClicked) },
+                modifier = Modifier.fillMaxSize(),
+            )
+            PlayerVideoOverlay(
+                state = state,
+                visible = overlayVisible,
+                onEvent = onEvent,
+            )
+        }
+        return
+    }
+
     BaseDesktopScreen(
         topBar = {
             Text(
@@ -98,12 +157,39 @@ fun PlayerDesktopScreen(
         Box(Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 760.dp)
+                    .widthIn(max = 960.dp)
                     .verticalScroll(scrollState)
                     .padding(end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                if (state.playback.ready || state.loading || videoFrame != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .then(videoBoxModifier)
+                            .testTag("player.videoSurface"),
+                    ) {
+                        VlcVideoSurface(
+                            frame = videoFrame,
+                            onTap = {
+                                overlayVisible = !overlayVisible
+                                lastInteractionTick++
+                            },
+                            onDoubleTap = { onEvent(PlaybackEvent.ToggleFullscreenClicked) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        PlayerVideoOverlay(
+                            state = state,
+                            visible = overlayVisible,
+                            onEvent = onEvent,
+                        )
+                    }
+                }
+
                 PlaybackChoices(state, onEvent)
+
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -156,14 +242,19 @@ fun PlayerDesktopScreen(
                             if (state.playback.ready) {
                                 FilledTonalButton(
                                     onClick = { onEvent(PlaybackEvent.TogglePauseClicked) },
-                                    modifier = Modifier.testTag("togglePause"),
                                 ) {
                                     Text(stringResource(if (state.playback.playing) Res.string.desktop_pause else Res.string.desktop_resume))
                                 }
                                 TextButton(
                                     onClick = { onEvent(PlaybackEvent.ToggleFullscreenClicked) },
                                     modifier = Modifier.testTag("fullscreen"),
-                                ) { Text(stringResource(Res.string.desktop_full)) }
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            if (state.playback.fullscreen) Res.string.desktop_exit_full else Res.string.desktop_full,
+                                        ),
+                                    )
+                                }
                             }
                         }
 
@@ -172,7 +263,7 @@ fun PlayerDesktopScreen(
                         if (state.invalidUrl) Text(stringResource(Res.string.desktop_invalid), color = MaterialTheme.colorScheme.error)
                         state.playback.error?.let { code ->
                             val res = when (code) {
-                                "libmpv" -> Res.string.desktop_libmpv
+                                "libvlc" -> Res.string.desktop_libvlc
                                 "invalid_media" -> Res.string.desktop_invalid_media
                                 else -> Res.string.desktop_stream
                             }
@@ -191,47 +282,23 @@ fun PlayerDesktopScreen(
                             modifier = Modifier.fillMaxWidth().padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            if (state.playback.durationSeconds > 0) {
-                                Slider(
-                                    value = (state.playback.positionSeconds / state.playback.durationSeconds).toFloat().coerceIn(0f, 1f),
-                                    onValueChange = { onEvent(PlaybackEvent.SeekChanged(it)) },
-                                    modifier = Modifier.fillMaxWidth().testTag("seek"),
-                                )
-                            }
                             Text(
                                 text = stringResource(Res.string.desktop_shortcuts),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column {
-                                    Text(
-                                        text = "${stringResource(Res.string.desktop_speed)} · ${"%.2f".format(state.speed)}×",
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                    Slider(
-                                        value = state.speed,
-                                        onValueChange = { onEvent(PlaybackEvent.SpeedChanged(it)) },
-                                        modifier = Modifier.width(220.dp).testTag("speed"),
-                                        valueRange = 0.25f..3f,
-                                        steps = 10,
-                                    )
-                                }
-                                Column {
-                                    Text(
-                                        text = "${stringResource(Res.string.desktop_volume)} · ${state.volume.toInt()}%",
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                    Slider(
-                                        value = state.volume,
-                                        onValueChange = { onEvent(PlaybackEvent.VolumeChanged(it)) },
-                                        modifier = Modifier.width(220.dp).testTag("volume"),
-                                        valueRange = 0f..100f,
-                                    )
-                                }
+                            Column {
+                                Text(
+                                    text = "${stringResource(Res.string.desktop_speed)} · ${"%.2f".format(state.speed)}×",
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                                Slider(
+                                    value = state.speed,
+                                    onValueChange = { onEvent(PlaybackEvent.SpeedChanged(it)) },
+                                    modifier = Modifier.width(240.dp).testTag("speed"),
+                                    valueRange = 0.25f..3f,
+                                    steps = 10,
+                                )
                             }
                         }
                     }
@@ -244,3 +311,5 @@ fun PlayerDesktopScreen(
         }
     }
 }
+
+private const val OVERLAY_AUTO_HIDE_MS = 3_000L

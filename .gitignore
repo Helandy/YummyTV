@@ -27,3 +27,6 @@ node_modules/
 
 # Скриншоты и записи проверки UI
 .claude-shots/
+
+# Скачиваемые бинарники libVLC для упаковки Desktop-дистрибутивов
+/desktopApp/vlc-resources/

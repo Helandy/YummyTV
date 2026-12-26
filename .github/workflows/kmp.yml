@@ -46,9 +46,12 @@ jobs:
             -   name: iOS library targets
                 if: matrix.os == 'macos-latest'
                 run: ./gradlew compileKotlinIosArm64 compileKotlinIosSimulatorArm64
-            -   name: Install RPM tools
+            -   name: Install RPM tools and libVLC runtime
                 if: runner.os == 'Linux' && github.event_name != 'pull_request'
-                run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
+                run: sudo apt-get update && sudo apt-get install -y rpm fakeroot libvlc5 vlc-plugin-base
+            -   name: Bundle libVLC runtime for Desktop installers
+                if: github.event_name != 'pull_request'
+                run: python3 scripts/fetch_desktop_vlc.py
             -   name: Build unsigned installers
                 if: github.event_name != 'pull_request'
                 run: ./gradlew ${{ matrix.packages }}

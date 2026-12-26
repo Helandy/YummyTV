@@ -26,12 +26,15 @@
     <string name="desktop_pause">Пауза</string>
     <string name="desktop_resume">Продолжить</string>
     <string name="desktop_full">На весь экран</string>
+    <string name="desktop_exit_full">Обычный экран</string>
+    <string name="desktop_seek_back">−10 с</string>
+    <string name="desktop_seek_forward">+10 с</string>
     <string name="desktop_next">Далее</string>
     <string name="desktop_prev">Ранее</string>
     <string name="desktop_volume">Громкость</string>
     <string name="desktop_hint">Прямые ссылки открываются в плеере. Встроенные страницы озвучек доступны в браузере.</string>
     <string name="desktop_invalid">Укажите корректную ссылку HTTP или HTTPS.</string>
-    <string name="desktop_shortcuts">Ctrl + Пробел  ·  Пауза       Ctrl + ← / →  ·  10 сек       F11  ·  На весь экран</string>
+    <string name="desktop_shortcuts">Пробел · Пауза       ← / → · 10 сек       F / F11 · На весь экран       Esc · Выход</string>
     <string name="desktop_recommendations">Что посмотреть</string>
     <string name="desktop_new_selection">Обновить подборку</string>
     <string name="desktop_continue_watching">Продолжить просмотр</string>
@@ -46,7 +49,7 @@
     <string name="desktop_local_file">Открыть файл</string>
     <string name="desktop_subtitle">Добавить субтитры</string>
     <string name="desktop_speed">Скорость</string>
-    <string name="desktop_libmpv">Для просмотра установите libmpv или VLC 3.</string>
+    <string name="desktop_libvlc">Для просмотра установите VLC 3.</string>
     <string name="desktop_stream">Не удалось открыть поток.</string>
     <string name="desktop_invalid_media">Ссылка или параметры видео не поддерживаются.</string>
     <string name="desktop_download">Скачать</string>

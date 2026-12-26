@@ -64,6 +64,7 @@ fun DesktopScreen(
     koin: Koin,
     links: Flow<String> = emptyFlow(),
     notifyEpisode: (String) -> Unit = {},
+    onFullscreenChanged: (Boolean) -> Unit = {},
 ) {
     val windowStore = remember { ViewModelStore() }
     DisposableEffect(windowStore) {
@@ -124,6 +125,12 @@ fun DesktopScreen(
     } else {
         Section.fromRootTab(navManager.currentRoot)
     }
+    val playbackState by engine.state.collectAsState()
+    val isPlayerFullscreen = activeSection == Section.Player && playbackState.fullscreen
+
+    LaunchedEffect(isPlayerFullscreen) {
+        onFullscreenChanged(isPlayerFullscreen)
+    }
 
     LaunchedEffect(activeSection, recording) {
         if (recording) log.record(activeSection.name) else log.clear()
@@ -133,20 +140,27 @@ fun DesktopScreen(
         DesktopScaffold(
             appTheme = options.palette,
             backgroundStyle = options.backgroundStyle(),
+            fullscreen = isPlayerFullscreen,
             modifier = Modifier
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    if (event.isCtrlPressed && event.key == Key.F) {
+                    if (isPlayerFullscreen && event.key == Key.Escape) {
+                        engine.toggleFullscreen()
+                        return@onPreviewKeyEvent true
+                    }
+                    if (!isPlayerFullscreen && event.isCtrlPressed && event.key == Key.F) {
                         navManager.switchRoot(RootTab.CATALOG)
                         return@onPreviewKeyEvent true
                     }
                     val playback = engine.state.value
                     if (activeSection != Section.Player || !playback.ready) return@onPreviewKeyEvent false
+                    val allowBareKeys = isPlayerFullscreen
                     when {
                         event.key == Key.F11 -> engine.toggleFullscreen()
-                        event.isCtrlPressed && event.key == Key.Spacebar -> engine.togglePause()
-                        event.isCtrlPressed && event.key == Key.DirectionLeft -> engine.seek(playback.positionSeconds - 10)
-                        event.isCtrlPressed && event.key == Key.DirectionRight -> engine.seek(playback.positionSeconds + 10)
+                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.F -> engine.toggleFullscreen()
+                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.Spacebar -> engine.togglePause()
+                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.DirectionLeft -> engine.seek(playback.positionSeconds - 10)
+                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.DirectionRight -> engine.seek(playback.positionSeconds + 10)
                         else -> return@onPreviewKeyEvent false
                     }
                     true

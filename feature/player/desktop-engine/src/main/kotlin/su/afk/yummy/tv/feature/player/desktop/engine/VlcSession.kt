@@ -1,12 +1,11 @@
 package su.afk.yummy.tv.feature.player.desktop.engine
 
 import com.sun.jna.Library
-import com.sun.jna.Native
-import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import com.sun.jna.StringArray
 
 internal interface Vlc : Library {
+    fun libvlc_video_set_format_callbacks(player: Pointer, setup: SetupFormat, cleanup: CleanupFormat?)
     fun libvlc_video_set_callbacks(player: Pointer, lock: LockFrame, unlock: Pointer?, display: DisplayFrame, opaque: Pointer?)
     fun libvlc_video_set_format(player: Pointer, chroma: String, width: Int, height: Int, pitch: Int)
     fun libvlc_new(argc: Int, argv: StringArray): Pointer?
@@ -25,48 +24,64 @@ internal interface Vlc : Library {
     fun libvlc_media_player_set_time(player: Pointer, time: Long)
     fun libvlc_media_player_set_rate(player: Pointer, speed: Float): Int
     fun libvlc_audio_set_volume(player: Pointer, volume: Int): Int
-    fun libvlc_toggle_fullscreen(player: Pointer)
     fun libvlc_media_player_add_slave(player: Pointer, type: Int, uri: String, select: Byte): Int
 }
 
-// Резервный движок для систем с установленным VLC 3.
-internal class VlcSession(headless: Boolean) : AutoCloseable {
-    private val vlc: Vlc
+internal class VlcStreamException : RuntimeException("VLC stream error")
+
+/**
+ * Сессия воспроизведения через `libvlc`.
+ * При `!headless` направляет видеокадры в [VlcVideoFrameBuffer] для рендера внутри Compose.
+ * При наличии HTTP-заголовков сверх `Referer`/`User-Agent` поднимает локальный [VlcHttpHeaderProxy].
+ */
+internal class VlcSession(
+    private val headless: Boolean,
+    private val frameBuffer: VlcVideoFrameBuffer? = null,
+    load: () -> Vlc = VlcLibraryLocator::load,
+) : AutoCloseable {
+    private val vlc: Vlc = load()
     private val instance: Pointer
     private var player: Pointer? = null
-
-    @Volatile
-    private var dismissed = false
-    private val window = if (!headless && com.sun.jna.Platform.isMac()) VlcWindow { dismissed = true } else null
+    private var headerProxy: VlcHttpHeaderProxy? = null
 
     init {
-        NativeLibrary.addSearchPath("vlc", "/Applications/VLC.app/Contents/MacOS/lib")
-        NativeLibrary.addSearchPath("vlc", "C:\\Program Files\\VideoLAN\\VLC")
-        if (com.sun.jna.Platform.isMac()) {
-            val base = "/Applications/VLC.app/Contents/MacOS"
-            System.load("$base/lib/libvlccore.dylib")
-            NativeLibrary.getInstance("c").getFunction("setenv").invokeInt(arrayOf<Any>("VLC_PLUGIN_PATH", "$base/plugins", 0))
+        val args = if (headless) {
+            arrayOf("--vout=dummy", "--aout=dummy", "--no-video-title-show")
+        } else {
+            arrayOf("--no-video-title-show", "--no-osd")
         }
-        vlc = Native.load("vlc", Vlc::class.java, mapOf(Library.OPTION_STRING_ENCODING to "UTF-8"))
-        val args = if (headless) arrayOf("--vout=dummy", "--aout=dummy") else arrayOf("--no-video-title-show")
         instance = checkNotNull(vlc.libvlc_new(args.size, StringArray(args)))
     }
 
     fun open(uri: String, headers: Map<String, String>, start: Double) {
-        val media = checkNotNull(vlc.libvlc_media_new_location(instance, uri))
+        VlcHttpHeaderProxy.validateHeaders(headers)
+        val useProxy = uri.startsWith("http", ignoreCase = true) && VlcHttpHeaderProxy.needsProxy(headers)
+        val effectiveUri = if (useProxy) {
+            val proxy = VlcHttpHeaderProxy()
+            headerProxy = proxy
+            proxy.register(uri, headers)
+        } else {
+            uri
+        }
+
+        val media = checkNotNull(vlc.libvlc_media_new_location(instance, effectiveUri))
         try {
-            for ((key, value) in headers) {
-                val option = when (key.lowercase()) {
-                    "referer" -> "http-referrer"
-                    "user-agent" -> "http-user-agent"
-                    else -> throw IllegalArgumentException("Unsupported VLC header")
+            if (!useProxy) {
+                for ((key, value) in headers) {
+                    val option = when (key.lowercase()) {
+                        "referer" -> "http-referrer"
+                        "user-agent" -> "http-user-agent"
+                        else -> continue
+                    }
+                    vlc.libvlc_media_add_option(media, ":$option=$value")
                 }
-                vlc.libvlc_media_add_option(media, ":$option=$value")
             }
             if (start > 0) vlc.libvlc_media_add_option(media, ":start-time=$start")
             val handle = checkNotNull(vlc.libvlc_media_player_new_from_media(media))
             player = handle
-            window?.attach(vlc, handle)
+            if (!headless) {
+                frameBuffer?.attach(vlc, handle)
+            }
             check(vlc.libvlc_media_player_play(handle) == 0)
         } finally {
             vlc.libvlc_media_release(media)
@@ -74,17 +89,16 @@ internal class VlcSession(headless: Boolean) : AutoCloseable {
     }
 
     fun poll(): PlaybackState? {
-        if (dismissed) return null
         val handle = checkNotNull(player)
         val state = vlc.libvlc_media_player_get_state(handle)
-        if (state == 5) return null // VLC stopped; this is not natural completion.
-        check(state != 7)
+        if (state == STATE_STOPPED) return null // Остановка вручную — не естественное завершение.
+        if (state == STATE_ERROR) throw VlcStreamException()
         return PlaybackState(
-            playing = state == 3,
-            ready = state == 3 || state == 4,
+            playing = state == STATE_PLAYING,
+            ready = state == STATE_PLAYING || state == STATE_PAUSED,
             positionSeconds = vlc.libvlc_media_player_get_time(handle).coerceAtLeast(0) / 1000.0,
             durationSeconds = vlc.libvlc_media_player_get_length(handle).coerceAtLeast(0) / 1000.0,
-            completed = state == 6,
+            completed = state == STATE_ENDED,
         )
     }
 
@@ -98,17 +112,26 @@ internal class VlcSession(headless: Boolean) : AutoCloseable {
         vlc.libvlc_audio_set_volume(checkNotNull(player), level)
     }
 
-    fun fullscreen() = window?.fullscreen() ?: vlc.libvlc_toggle_fullscreen(checkNotNull(player))
     fun subtitle(uri: String) {
         vlc.libvlc_media_player_add_slave(checkNotNull(player), 0, uri, 1)
     }
 
     override fun close() {
         player?.let {
-            vlc.libvlc_media_player_stop(it)
-            vlc.libvlc_media_player_release(it)
+            runCatching { vlc.libvlc_media_player_stop(it) }
+            runCatching { vlc.libvlc_media_player_release(it) }
         }
-        vlc.libvlc_release(instance)
-        window?.close()
+        player = null
+        runCatching { vlc.libvlc_release(instance) }
+        headerProxy?.close()
+        headerProxy = null
+    }
+
+    private companion object {
+        const val STATE_PLAYING = 3
+        const val STATE_PAUSED = 4
+        const val STATE_STOPPED = 5
+        const val STATE_ENDED = 6
+        const val STATE_ERROR = 7
     }
 }

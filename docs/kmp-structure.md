@@ -38,7 +38,7 @@
 - `androidMain` / `androidHostTest` — Android-специфичные фабрики, Room/DataStore-провайдеры,
   WorkManager, системные службы, Navigation3-регистрации.
 - `desktopMain` / `desktopTest` — Desktop-реализации (OS Keychain, DataStore в `~/.yummytv`, Room
-  `BundledSQLiteDriver`, libmpv/VLC).
+  `BundledSQLiteDriver`, встроенный VLC (`libvlc`)).
 - `iosMain` — iOS-реализации (Keychain + iCloud Keychain backup, `NSUserDefaults`, Room `BundledSQLiteDriver`, Ktor Darwin, `AVPlayer` + PiP/AirPlay/субтитры, `WKWebView` для трейлеров, Bonjour + QR-сканер, `IosPendingMutationSyncScheduler`, `IosStorageInspector`, `IosDiagnosticLogStore`, мосты AppMetrica/Varioqub). См. [ios-build.md](ios-build.md).
 
 ```mermaid
@@ -257,7 +257,7 @@ flowchart LR
 общая логика находится в `jvmMain`, а DI платформы поставляет строки, каталоги кэша,
 сведения о памяти и кодеках. Desktop размещает зеркало в `~/.yummytv/s3mirror`.
 Воспроизведение на Desktop выполняет `PlaybackEngine` из `:feature:player:desktop-engine`
-через libmpv или VLC. На Android медиадвижок остаётся платформенным.
+через `libvlc` со встроенным рендером кадров в Compose и локальным HTTP-прокси заголовков. На Android медиадвижок остаётся платформенным.
 
 ---
 

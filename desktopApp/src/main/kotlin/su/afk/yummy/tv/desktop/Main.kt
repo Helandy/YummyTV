@@ -95,6 +95,7 @@ fun main(args: Array<String>) = application {
         }
         onDispose { tray?.let { SystemTray.getSystemTray().remove(it) } }
     }
+    var previousPlacement by remember { mutableStateOf(WindowPlacement.Floating) }
     Window(visible = visible, onCloseRequest = {
         if (tray != null && prefs.getBoolean("stayInTray", false)) visible = false else exitApplication()
     }, title = stringResource(Res.string.desktop_brand), state = state) {
@@ -113,8 +114,22 @@ fun main(args: Array<String>) = application {
             window.addWindowListener(listener)
             onDispose { window.removeWindowListener(listener) }
         }
-        DesktopScreen(koin = graph.koin, links = links, notifyEpisode = { message ->
-            tray?.displayMessage("YummyTV", message, TrayIcon.MessageType.INFO)
-        })
+        DesktopScreen(
+            koin = graph.koin,
+            links = links,
+            notifyEpisode = { message ->
+                tray?.displayMessage("YummyTV", message, TrayIcon.MessageType.INFO)
+            },
+            onFullscreenChanged = { fullscreen ->
+                if (fullscreen) {
+                    if (state.placement != WindowPlacement.Fullscreen) {
+                        previousPlacement = state.placement
+                        state.placement = WindowPlacement.Fullscreen
+                    }
+                } else if (state.placement == WindowPlacement.Fullscreen) {
+                    state.placement = previousPlacement
+                }
+            },
+        )
     }
 }

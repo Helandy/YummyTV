@@ -163,7 +163,11 @@ compose.desktop {
             packageName = "YummyTV"
             packageVersion = providers.gradleProperty("yummytv.versionName").get()
                 .substringBefore('-').split('.').take(3).plus("0").take(3).joinToString(".")
-            modules("java.desktop", "java.net.http", "java.prefs", "jdk.crypto.ec", "jdk.unsupported")
+            modules("java.desktop", "java.net.http", "java.prefs", "jdk.crypto.ec", "jdk.httpserver", "jdk.unsupported")
+            val vlcResources = project.layout.projectDirectory.dir("vlc-resources")
+            if (vlcResources.asFile.isDirectory) {
+                appResourcesRootDir.set(vlcResources)
+            }
             macOS {
                 bundleID = "su.afk.yummy.desktop"
                 infoPlist {
