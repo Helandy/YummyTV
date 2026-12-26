@@ -32,6 +32,19 @@ import su.afk.yummy.tv.di.feature.player.domain.featurePlayerDomainModule
 import su.afk.yummy.tv.di.feature.player.extractor.featurePlayerExtractorModule
 import su.afk.yummy.tv.di.feature.player.presentation.featurePlayerPresentationModule
 import su.afk.yummy.tv.di.feature.playersetup.presentation.featurePlayersetupPresentationModule
+import su.afk.yummy.tv.di.feature.posts.data.featurePostsDataModule
+import su.afk.yummy.tv.di.feature.posts.domain.featurePostsDomainModule
+import su.afk.yummy.tv.di.feature.reviews.data.featureReviewsDataModule
+import su.afk.yummy.tv.di.feature.reviews.domain.featureReviewsDomainModule
+import su.afk.yummy.tv.di.feature.schedule.data.featureScheduleDataModule
+import su.afk.yummy.tv.di.feature.schedule.domain.featureScheduleDomainModule
+import su.afk.yummy.tv.di.feature.settings.data.iosSettingsDataModule
+import su.afk.yummy.tv.di.feature.update.domain.featureUpdateDomainModule
+import su.afk.yummy.tv.di.feature.videodownload.data.iosDownloadDataModule
+import su.afk.yummy.tv.di.feature.videodownload.domain.featureVideoDownloadDomainModule
+import su.afk.yummy.tv.di.feature.watching.domain.featureWatchingDomainModule
+import su.afk.yummy.tv.di.feature.watchlater.data.featureWatchLaterDataModule
+import su.afk.yummy.tv.di.feature.watchlater.domain.featureWatchLaterDomainModule
 import su.afk.yummy.tv.di.source.ailiberty.data.sourceAilibertyDataModule
 import su.afk.yummy.tv.di.source.ailiberty.domain.sourceAilibertyDomainModule
 import su.afk.yummy.tv.di.source.aksor.data.sourceAksorDataModule
@@ -75,21 +88,10 @@ import su.afk.yummy.tv.di.source.sameband.domain.sourceSamebandDomainModule
 import su.afk.yummy.tv.di.source.sibnet.data.sourceSibnetDataModule
 import su.afk.yummy.tv.di.source.studiomir.data.sourceStudiomirDataModule
 import su.afk.yummy.tv.di.source.studiomir.domain.sourceStudiomirDomainModule
+import su.afk.yummy.tv.di.source.torrent.data.sourceTorrentDataModule
+import su.afk.yummy.tv.di.source.torrent.domain.sourceTorrentDomainModule
 import su.afk.yummy.tv.di.source.vk.data.sourceVkDataModule
 import su.afk.yummy.tv.di.source.zedfilm.data.sourceZedfilmDataModule
-import su.afk.yummy.tv.di.feature.posts.data.featurePostsDataModule
-import su.afk.yummy.tv.di.feature.posts.domain.featurePostsDomainModule
-import su.afk.yummy.tv.di.feature.reviews.data.featureReviewsDataModule
-import su.afk.yummy.tv.di.feature.reviews.domain.featureReviewsDomainModule
-import su.afk.yummy.tv.di.feature.schedule.data.featureScheduleDataModule
-import su.afk.yummy.tv.di.feature.schedule.domain.featureScheduleDomainModule
-import su.afk.yummy.tv.di.feature.settings.data.iosSettingsDataModule
-import su.afk.yummy.tv.di.feature.update.domain.featureUpdateDomainModule
-import su.afk.yummy.tv.di.feature.videodownload.data.iosDownloadDataModule
-import su.afk.yummy.tv.di.feature.videodownload.domain.featureVideoDownloadDomainModule
-import su.afk.yummy.tv.di.feature.watching.domain.featureWatchingDomainModule
-import su.afk.yummy.tv.di.feature.watchlater.data.featureWatchLaterDataModule
-import su.afk.yummy.tv.di.feature.watchlater.domain.featureWatchLaterDomainModule
 import su.afk.yummy.tv.feature.account.di.featureAccountPresentationModule
 import su.afk.yummy.tv.feature.bloggers.di.featureBloggersPresentationModule
 import su.afk.yummy.tv.feature.catalog.di.featureCatalogPresentationModule
@@ -163,6 +165,8 @@ internal fun iosFeatureDataAndDomainModules(): List<Module> = listOf(
     sourceSamebandDataModule,
     sourceStudiomirDomainModule,
     sourceStudiomirDataModule,
+    sourceTorrentDomainModule,
+    sourceTorrentDataModule,
     featureMainDataModule,
     featureWatchingDomainModule,
     featureWatchLaterDataModule,
