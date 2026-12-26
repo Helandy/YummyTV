@@ -38,7 +38,7 @@ class HttpClientGuardTest : BaseUnitTest() {
             .toList()
 
         assertTrue(
-            "User-Agent задан вне известных мест (профиль настроек, Alloha, Moon; заголовок берите из HttpHeaderNames):\n" +
+            "User-Agent задан вне известных мест (профиль настроек, Alloha, Moon, Zetflix iOS; заголовок берите из HttpHeaderNames):\n" +
                 violations.joinToString("\n") { "  ${it.path}: ${it.rule}" },
             violations.isEmpty(),
         )
@@ -135,9 +135,14 @@ class HttpClientGuardTest : BaseUnitTest() {
                 reason = "Закрытый список проверенных профилей: okcdn принимает не любой UA",
             ),
             Allowed(
-                pathSuffix = "source/moon/data/src/main/kotlin/su/afk/yummy/tv/source/moon/data/network/MoonApi.kt",
+                pathSuffix = "source/moon/data/src/commonMain/kotlin/su/afk/yummy/tv/source/moon/data/network/MoonApi.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
                 reason = "Moon: CDN принимает только набор UA + client hints страницы плеера Mikai",
+            ),
+            Allowed(
+                pathSuffix = "source/zetflix/data/src/iosMain/kotlin/su/afk/yummy/tv/source/zetflix/data/network/IosZetflixBrowser.kt",
+                rule = "браузерный UA (Mozilla/5.0)",
+                reason = "Zetflix iOS: desktop Safari UA для WKWebView и проверки m3u8-манифеста",
             ),
             Allowed(
                 pathSuffix = "source/alloha/data/src/androidMain/kotlin/su/afk/yummy/tv/source/alloha/data/extractor/AndroidAllohaPlatformEnvironment.kt",
