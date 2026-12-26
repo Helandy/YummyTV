@@ -68,6 +68,8 @@ import su.afk.yummy.tv.feature.playersetup.PlayerSetupViewModel
 import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
 import su.afk.yummy.tv.feature.settings.SettingsViewModel
+import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
+import su.afk.yummy.tv.ios.update.IosUpdateEntry
 
 class IosModulesTest {
     @Test
@@ -115,6 +117,7 @@ class IosModulesTest {
             assertNotNull(koin.get<DiagnosticLogExporter>())
             assertEquals(false, koin.get<Boolean>(named("isDebugBuild")))
             assertNotNull(koin.get<UpdateRepository>())
+            assertIs<IosUpdateEntry>(koin.get<IUpdateEntry>())
             val langPrefs = koin.get<AppInterfaceLanguagePreferences>()
             assertEquals(AppInterfaceLanguage.SYSTEM, langPrefs.selectedLanguage)
             langPrefs.select(AppInterfaceLanguage.ENGLISH)

@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="update_error_fallback_message">Не вдалося оновити застосунок</string>
+    <string name="update_available_title">Доступне оновлення</string>
+    <string name="update_required_title">Потрібне оновлення</string>
+    <string name="update_version">Вийшла нова версія %1$s</string>
+    <string name="update_version_beta">Вийшла нова бета-версія %1$s</string>
+    <string name="update_required_message">Ваша версія більше не підтримується. Оновіть застосунок, щоб продовжити.</string>
+    <string name="update_changelog_title">Що нового:</string>
+    <string name="update_later">Не зараз</string>
+    <string name="update_download_ipa">Завантажити IPA</string>
+    <string name="update_open_github">Відкрити реліз на GitHub</string>
+    <string name="update_manual_open_releases">Відкрити GitHub Releases</string>
+    <string name="update_ios_empty_changelog">Доступна нова версія YummyTV для iOS. Відкрийте реліз на GitHub, щоб завантажити IPA.</string>
+    <plurals name="update_updates_count">
+        <item quantity="one">%1$d оновлення з часу вашої версії</item>
+        <item quantity="few">%1$d оновлення з часу вашої версії</item>
+        <item quantity="many">%1$d оновлень з часу вашої версії</item>
+        <item quantity="other">%1$d оновлення з часу вашої версії</item>
+    </plurals>
 </resources>

@@ -163,6 +163,7 @@ kotlin {
                 implementation(project(":feature:reviews:presentation"))
                 implementation(project(":feature:schedule:presentation"))
                 implementation(project(":feature:settings:presentation"))
+                implementation(project(":feature:update:presentation"))
                 implementation(project(":feature:video-download:presentation"))
                 implementation(project(":feature:watch-later:presentation"))
 

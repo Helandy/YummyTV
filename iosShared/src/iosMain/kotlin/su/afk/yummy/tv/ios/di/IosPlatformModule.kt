@@ -55,6 +55,7 @@ import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigator
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.ios.IosBuildInfo
+import su.afk.yummy.tv.ios.update.IosUpdateEntry
 import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
 import su.afk.yummy.tv.ios.system.IosDiagnosticLogStore
 import su.afk.yummy.tv.ios.system.IosStorageInspector
@@ -172,7 +173,15 @@ internal fun iosPlatformModule(
     single<IImageViewNavigator> { ImageViewNavigator() }
     factory<IErrorScreenEntry> { IosErrorScreenEntry(retryStorage = get()) }
     factory<IImageViewEntry> { IosImageViewEntry() }
-    factory<IUpdateEntry> { IosUpdateEntry(platformActions = get()) }
+    factory<IUpdateEntry> {
+        IosUpdateEntry(
+            platformActions = get(),
+            analyticsTracker = get(),
+            getAppReleaseHistory = get(),
+            settingsStore = get(),
+            versionName = get(named("appVersionName")),
+        )
+    }
 
     // AVPlayer не использует SimpleCache — очистка кэша плеера на iOS no-op.
     single<PlayerPlaybackCacheRepository> { IosNoOpPlayerPlaybackCacheRepository }

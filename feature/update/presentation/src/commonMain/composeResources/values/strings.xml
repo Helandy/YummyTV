@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="update_error_fallback_message">Could not update the app</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_required_title">Update required</string>
+    <string name="update_version">New version %1$s is available</string>
+    <string name="update_version_beta">New beta version %1$s is available</string>
+    <string name="update_required_message">Your version is no longer supported. Update the app to continue.</string>
+    <string name="update_changelog_title">What is new:</string>
+    <string name="update_later">Not now</string>
+    <string name="update_download_ipa">Download IPA</string>
+    <string name="update_open_github">Open release on GitHub</string>
+    <string name="update_manual_open_releases">Open GitHub Releases</string>
+    <string name="update_ios_empty_changelog">A new version of YummyTV for iOS is available. Open the release on GitHub to download the IPA.</string>
+    <plurals name="update_updates_count">
+        <item quantity="one">%1$d update since your version</item>
+        <item quantity="other">%1$d updates since your version</item>
+    </plurals>
 </resources>

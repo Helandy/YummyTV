@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -37,16 +34,19 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.core.platformactions.PlatformActions
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewEntry
-import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
-import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
+import yummytv.iosshared.generated.resources.Res as IosRes
+import yummytv.iosshared.generated.resources.ios_common_back
+import yummytv.iosshared.generated.resources.ios_common_retry
+import yummytv.iosshared.generated.resources.ios_error_msg_generic
+import yummytv.iosshared.generated.resources.ios_error_title_fallback
 
 internal class IosErrorScreenEntry(
     private val retryStorage: RetryStorage,
@@ -55,8 +55,10 @@ internal class IosErrorScreenEntry(
         with(builder) {
             entry<CommonScreenDestination.ErrorNavigatorDest> { dest ->
                 val error = dest.error
-                val title = error.title.ifBlank { "Ошибка" }
-                val message = error.message.ifBlank { error.fallback.orEmpty().ifBlank { "Произошла ошибка" } }
+                val title = error.title.ifBlank { stringResource(IosRes.string.ios_error_title_fallback) }
+                val message = error.message.ifBlank {
+                    error.fallback.orEmpty().ifBlank { stringResource(IosRes.string.ios_error_msg_generic) }
+                }
                 val retryKey = error.retryKey
                 BaseScreen(
                     isScroll = false,
@@ -86,12 +88,12 @@ internal class IosErrorScreenEntry(
                                     action?.invoke()
                                 },
                             ) {
-                                Text("Повторить")
+                                Text(stringResource(IosRes.string.ios_common_retry))
                             }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         OutlinedButton(onClick = { nav.back() }) {
-                            Text("Назад")
+                            Text(stringResource(IosRes.string.ios_common_back))
                         }
                     }
                 }
@@ -177,57 +179,4 @@ private fun ZoomableImagePage(url: String) {
                 ),
         )
     }
-}
-
-internal class IosUpdateEntry(
-    private val platformActions: PlatformActions,
-) : IUpdateEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<UpdateDestination> { dest ->
-                val title = if (dest.version.isNotBlank()) "Версия ${dest.version}" else "Обновления"
-                BaseScreen(
-                    isScroll = false,
-                    contentModifier = Modifier.navigationBarsPadding(),
-                    customTopBar = {
-                        MobileTopBar(title = title, onBack = { nav.back() })
-                    },
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(20.dp),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .verticalScroll(rememberScrollState()),
-                        ) {
-                            Text(
-                                text = dest.changelog.ifBlank {
-                                    "Доступна новая версия YummyTV для iOS. Откройте релиз на GitHub для скачивания IPA."
-                                },
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (dest.apkUrl.startsWith("http", ignoreCase = true)) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(
-                                onClick = { platformActions.openUrl(dest.apkUrl) },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    if (dest.apkUrl.endsWith(".ipa", ignoreCase = true)) {
-                                        "Скачать IPA"
-                                    } else {
-                                        "Открыть релиз на GitHub"
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
 }
