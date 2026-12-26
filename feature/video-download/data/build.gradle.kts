@@ -29,6 +29,11 @@ kotlin {
                 implementation(project(":feature:settings:domain"))
             }
         }
+        iosMain.dependencies {
+            implementation(libs.koinCore)
+            implementation(libs.ktor.client.core)
+            implementation(libs.okio)
+        }
         androidMain.dependencies {
             implementation(libs.koinCore)
             implementation(project(":core:analytics"))

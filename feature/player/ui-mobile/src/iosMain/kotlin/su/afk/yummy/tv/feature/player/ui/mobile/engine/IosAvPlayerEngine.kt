@@ -53,11 +53,15 @@ import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
 import platform.Foundation.NSData
 import platform.Foundation.NSError
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSMakeRange
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
 import platform.Foundation.NSValue
 import platform.Foundation.create
+import platform.Foundation.dataWithContentsOfFile
+import platform.Foundation.subdataWithRange
 import platform.UIKit.UIApplication
 import platform.darwin.NSObject
 import platform.darwin.NSObjectProtocol
@@ -112,7 +116,7 @@ internal class IosAvPlayerEngine(
     private var timeObserverToken: Any? = null
     private var endObserver: NSObjectProtocol? = null
     private var failedToEndObserver: NSObjectProtocol? = null
-    private var inlineHlsDelegate: InlineHlsResourceLoaderDelegate? = null
+    private var resourceLoaderDelegate: AVAssetResourceLoaderDelegateProtocol? = null
 
     init {
         configureAudioSession()
@@ -158,7 +162,7 @@ internal class IosAvPlayerEngine(
         selectedSubtitleIndex = null
 
         clearItemObservers()
-        inlineHlsDelegate = null
+        resourceLoaderDelegate = null
 
         val options: Map<Any?, Any?>? = if (headers.isNotEmpty()) {
             mapOf("AVURLAssetHTTPHeaderFieldsKey" to headers)
@@ -360,10 +364,31 @@ internal class IosAvPlayerEngine(
             val bytes = runCatching { Base64.Default.decode(encoded) }.getOrNull() ?: return null
             val inlineUrl = NSURL.URLWithString(INLINE_HLS_CUSTOM_URL) ?: return null
             val delegate = InlineHlsResourceLoaderDelegate(bytes)
-            inlineHlsDelegate = delegate
+            resourceLoaderDelegate = delegate
             return AVURLAsset(uRL = inlineUrl, options = options).apply {
                 resourceLoader.setDelegate(delegate, queue = dispatch_get_main_queue())
             }
+        }
+        val localPath = when {
+            url.startsWith("file://", ignoreCase = true) ->
+                NSURL.URLWithString(url)?.path ?: url.removePrefix("file://")
+            url.startsWith("/") -> url
+            else -> null
+        }
+        if (localPath != null) {
+            if (localPath.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+                val baseDir = localPath.substringBeforeLast('/')
+                val fileName = localPath.substringAfterLast('/')
+                val customUrl = NSURL.URLWithString("$LOCAL_HLS_CUSTOM_SCHEME://$LOCAL_HLS_HOST/$fileName")
+                    ?: return null
+                val delegate = LocalHlsResourceLoaderDelegate(baseDir)
+                resourceLoaderDelegate = delegate
+                return AVURLAsset(uRL = customUrl, options = null).apply {
+                    resourceLoader.setDelegate(delegate, queue = dispatch_get_main_queue())
+                }
+            }
+            val fileUrl = NSURL.fileURLWithPath(localPath)
+            return AVURLAsset(uRL = fileUrl, options = null)
         }
         val nsUrl = NSURL.URLWithString(url) ?: return null
         return AVURLAsset(uRL = nsUrl, options = options)
@@ -372,7 +397,7 @@ internal class IosAvPlayerEngine(
     fun release() {
         UIApplication.sharedApplication.idleTimerDisabled = false
         clearItemObservers()
-        inlineHlsDelegate = null
+        resourceLoaderDelegate = null
         timeObserverToken?.let { avPlayer.removeTimeObserver(it) }
         timeObserverToken = null
         avPlayer.pause()
@@ -383,6 +408,62 @@ internal class IosAvPlayerEngine(
         const val TIME_OBSERVER_INTERVAL_SEC = 0.25
         const val INLINE_HLS_DATA_PREFIX = "data:application/x-mpegURL;base64,"
         const val INLINE_HLS_CUSTOM_URL = "yummy-inline://master.m3u8"
+        const val LOCAL_HLS_CUSTOM_SCHEME = "yummy-local-hls"
+        const val LOCAL_HLS_HOST = "offline"
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private class LocalHlsResourceLoaderDelegate(
+    private val baseDir: String,
+) : NSObject(),
+    AVAssetResourceLoaderDelegateProtocol {
+    override fun resourceLoader(
+        resourceLoader: AVAssetResourceLoader,
+        shouldWaitForLoadingOfRequestedResource: AVAssetResourceLoadingRequest,
+    ): Boolean {
+        val relativePath = shouldWaitForLoadingOfRequestedResource.request.URL?.path
+            ?.trimStart('/')
+            ?.takeIf { it.isNotBlank() && !it.contains("..") }
+            ?: return false
+        val fullPath = "$baseDir/$relativePath"
+        if (!NSFileManager.defaultManager.fileExistsAtPath(fullPath)) {
+            return false
+        }
+        val data = NSData.dataWithContentsOfFile(fullPath) ?: return false
+        val totalLength = data.length.toLong()
+        shouldWaitForLoadingOfRequestedResource.contentInformationRequest?.apply {
+            contentType = when (relativePath.substringAfterLast('.', "").lowercase()) {
+                "m3u8" -> "application/vnd.apple.mpegurl"
+                "ts" -> "video/mp2t"
+                "mp4", "m4s" -> "video/mp4"
+                "aac" -> "audio/aac"
+                "vtt" -> "text/vtt"
+                else -> "application/octet-stream"
+            }
+            contentLength = totalLength
+            byteRangeAccessSupported = true
+        }
+        val dataRequest = shouldWaitForLoadingOfRequestedResource.dataRequest
+        if (dataRequest != null) {
+            val offset = dataRequest.requestedOffset.coerceIn(0L, totalLength)
+            val available = (totalLength - offset).coerceAtLeast(0L)
+            val length = if (dataRequest.requestsAllDataToEndOfResource) {
+                available
+            } else {
+                dataRequest.requestedLength.toLong().coerceAtMost(available)
+            }
+            if (length > 0L) {
+                val slice = if (offset == 0L && length == totalLength) {
+                    data
+                } else {
+                    data.subdataWithRange(NSMakeRange(offset.toULong(), length.toULong()))
+                }
+                dataRequest.respondWithData(slice)
+            }
+        }
+        shouldWaitForLoadingOfRequestedResource.finishLoading()
+        return true
     }
 }
 
