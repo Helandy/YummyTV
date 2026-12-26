@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.main.ui.desktop.view
 
-import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
-import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,9 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -38,6 +40,8 @@ import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_collapse
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_expand
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.domain.settings.model.ClientOptions
 import su.afk.yummy.tv.feature.main.ui.desktop.model.Section
 import su.afk.yummy.tv.feature.main.ui.desktop.utils.toThemeStringRes
@@ -53,10 +57,15 @@ internal fun Sidebar(
     toggle: () -> Unit,
     changeTheme: (String) -> Unit,
 ) {
+    val sidebarWidth by animateDpAsState(
+        targetValue = if (expanded) 232.dp else 74.dp,
+        animationSpec = tween(durationMillis = 180),
+    )
+
     Surface(
         modifier = Modifier
             .fillMaxHeight()
-            .width(if (expanded) 224.dp else 72.dp),
+            .width(sidebarWidth),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -70,7 +79,7 @@ internal fun Sidebar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (expanded) 4.dp else 0.dp),
+                    .padding(horizontal = if (expanded) 6.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (expanded) Arrangement.SpaceBetween else Arrangement.Center,
             ) {
@@ -81,26 +90,39 @@ internal fun Sidebar(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(30.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.primary,
+                                            MaterialTheme.colorScheme.tertiary,
+                                        ),
+                                    ),
+                                ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = when (if (seasonal) themeOverride ?: seasonalThemeAt(System.currentTimeMillis()) else SeasonalTheme.NONE) {
+                                text = when (
+                                    if (seasonal) {
+                                        themeOverride ?: seasonalThemeAt(System.currentTimeMillis())
+                                    } else {
+                                        SeasonalTheme.NONE
+                                    }
+                                ) {
                                     SeasonalTheme.HALLOWEEN -> "🎃"
                                     SeasonalTheme.NEW_YEAR -> "❄"
                                     SeasonalTheme.NONE -> "Y"
                                 },
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
                         Text(
                             text = stringResource(Res.string.desktop_brand),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                         )
                     }
@@ -121,7 +143,7 @@ internal fun Sidebar(
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
 
             Section.entries.filter { !it.footer }.forEach { item ->
                 SidebarNavItem(
@@ -135,8 +157,8 @@ internal fun Sidebar(
             }
 
             HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
             )
 
             Section.entries.filter { it.footer }.forEach { item ->

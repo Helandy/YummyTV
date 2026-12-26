@@ -57,6 +57,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopSectionHeader
 import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopWideWindow
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
@@ -71,6 +72,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.details_screenshots
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
 import su.afk.yummy.tv.feature.details.ui.desktop.screenshots.view.DesktopScreenshot
+import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsHeroBanner
 import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsLibraryBar
 import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsSectionAction
 import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsVideoSection
@@ -173,17 +175,25 @@ fun DetailsDesktopScreen(
                         DetailsSectionKind.SCREENSHOTS -> {
                             if (state.screenshots.any { !it.url.isNullOrBlank() }) {
                                 item {
-                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(onClick = { onEvent(DetailsState.Event.ScreenshotsSelected) }, modifier = Modifier.testTag("openScreenshots")) {
-                                            Text(stringResource(Res.string.details_screenshots), style = MaterialTheme.typography.titleLarge)
-                                        }
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        DesktopSectionHeader(
+                                            title = stringResource(Res.string.details_screenshots),
+                                            action = {
+                                                TextButton(
+                                                    onClick = { onEvent(DetailsState.Event.ScreenshotsSelected) },
+                                                    modifier = Modifier.testTag("openScreenshots"),
+                                                ) {
+                                                    Text(stringResource(Res.string.details_screenshots))
+                                                }
+                                            },
+                                        )
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             itemsIndexed(state.screenshots) { index, screenshot ->
                                                 if (!screenshot.url.isNullOrBlank()) {
                                                     DesktopScreenshot(
                                                         screenshot = screenshot,
                                                         contentDescription = stringResource(Res.string.details_screenshots),
-                                                        modifier = Modifier.width(180.dp).aspectRatio(16f / 9f)
+                                                        modifier = Modifier.width(200.dp).aspectRatio(16f / 9f)
                                                             .clip(MaterialTheme.shapes.medium)
                                                             .clickable { onEvent(DetailsState.Event.ScreenshotSelected(index)) },
                                                     )
@@ -196,7 +206,20 @@ fun DetailsDesktopScreen(
                         }
 
                         DetailsSectionKind.DESCRIPTION -> item {
-                            details?.description?.takeIf { it.isNotBlank() }?.let { Text(it, modifier = Modifier.widthIn(max = 740.dp)) }
+                            details?.description?.takeIf { it.isNotBlank() }?.let { description ->
+                                Surface(
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
+                                ) {
+                                    Text(
+                                        text = description,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp).padding(16.dp),
+                                    )
+                                }
+                            }
                         }
 
                         else -> item {
@@ -214,64 +237,16 @@ fun DetailsDesktopScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         item {
-                            Surface(
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(20.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(20.dp),
-                                ) {
-                                    AsyncImage(
-                                        model = displayPoster,
-                                        contentDescription = displayTitle,
-                                        modifier = Modifier
-                                            .width(if (split) 156.dp else if (wide) 210.dp else 136.dp)
-                                            .aspectRatio(0.68f)
-                                            .clip(MaterialTheme.shapes.medium)
-                                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                                            .clickable(enabled = details?.poster != null) { onEvent(DetailsState.Event.PosterClicked) },
-                                        contentScale = ContentScale.Crop,
-                                    )
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                                    ) {
-                                        Text(
-                                            text = displayTitle,
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                        FlowRow(
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                                        ) {
-                                            details?.rating?.average?.takeIf { it > 0.0 }?.let { score ->
-                                                val bg = when {
-                                                    score >= 8.0 -> YummySemanticColors.ScoreHigh
-                                                    score >= 5.0 -> YummySemanticColors.ScoreMid
-                                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                                }
-                                                MetaBadge(
-                                                    text = "★ ${String.format(Locale.US, "%.1f", score)}",
-                                                    containerColor = bg,
-                                                    contentColor = YummySemanticColors.OnScoreBadge,
-                                                )
-                                            }
-                                            details?.year?.takeIf { it > 0 }?.let { MetaBadge(it.toString()) }
-                                            details?.type?.takeIf { it.isNotBlank() }?.let { MetaBadge(it) }
-                                            details?.status?.takeIf { it.isNotBlank() }?.let { MetaBadge(it) }
-                                            details?.episodes?.let { ep ->
-                                                val label = listOfNotNull(ep.aired, ep.count).joinToString(" / ")
-                                                if (label.isNotBlank()) {
-                                                    MetaBadge("${stringResource(Res.string.desktop_episodes)}: $label")
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                            val backdropUrl = state.screenshots.firstOrNull { !it.url.isNullOrBlank() }?.url
+                            DetailsHeroBanner(
+                                details = details,
+                                displayTitle = displayTitle,
+                                displayPoster = displayPoster,
+                                backdropUrl = backdropUrl,
+                                split = split,
+                                wide = wide,
+                                onEvent = onEvent,
+                            )
                         }
 
                         item {

@@ -18,5 +18,7 @@ dependencies {
     implementation(project(":core:designsystem-desktop"))
     implementation(libs.desktopFoundation)
     implementation(libs.desktopMaterial)
+    implementation(libs.coil.compose)
+    implementation(libs.compose.material.icons.core)
     testImplementation(libs.kotlin.test)
 }
