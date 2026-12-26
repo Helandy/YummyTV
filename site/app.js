@@ -56,13 +56,40 @@
     'install.overline': 'INSTALL',
     'install.title1': 'A few steps —',
     'install.title2': 'and you’re watching.',
-    'install.subtitle': 'Install the APK on Android and Android TV, or sideload the build on iOS.',
-    'step1.title': 'Download release',
-    'step1.desc': 'APK for Android & Android TV or IPA for iOS — all builds are published in official GitHub Releases.',
-    'step2.title': 'Send to device',
-    'step2.desc': 'Send to TV via LocalSend, USB, or browser; install on iPhone with AltStore, SideStore, or Sideloadly.',
-    'step3.title': 'Open and install',
-    'step3.desc': 'Allow installation from the chosen source on Android, or trust the signing certificate in iOS Settings.',
+    'androidGuide.overline': 'ANDROID INSTALLATION',
+    'androidGuide.title': 'How to install on Android & Android TV',
+    'androidGuide.lead': 'One universal YummyTV-*.apk file for phones, tablets, Android TV, and TV boxes (Android 7.0+).',
+    'androidGuide.tabPhone': 'Phone',
+    'androidGuide.tabUsb': 'USB / browser',
+    'androidGuide.tvBadge': 'Recommended for TV · transfer over Wi-Fi via LocalSend',
+    'androidGuide.tv1a': 'Install',
+    'androidGuide.tv1b': 'on your phone or computer and on your Android TV.',
+    'androidGuide.tv2': 'Connect both devices to the same Wi-Fi network.',
+    'androidGuide.tv3': 'Download YummyTV-*.apk from GitHub Releases and send it to your TV via LocalSend.',
+    'androidGuide.tv4': 'Open the received APK on TV and allow installation from this source if Android asks for confirmation.',
+    'androidGuide.phoneBadge': 'Direct install · phone or tablet running Android 7.0+',
+    'androidGuide.phone1': 'Download the latest YummyTV-*.apk using the button above or from GitHub Releases.',
+    'androidGuide.phone2': 'Open the downloaded file in Files or your browser downloads.',
+    'androidGuide.phone3': 'If Android asks for confirmation, allow installation from this source and tap Install.',
+    'androidGuide.usbBadge': 'No second device · USB drive or TV browser',
+    'androidGuide.usb1': 'Download YummyTV-*.apk to a USB drive or directly via a browser / Downloader on your TV box.',
+    'androidGuide.usb2': 'Open the file with any file manager on Android TV.',
+    'androidGuide.usb3': 'Allow installation from that app and confirm installing YummyTV.',
+    'androidGuide.asideOverline': 'GOOD TO KNOW',
+    'androidGuide.asideTitle': 'First launch & updates',
+    'androidGuide.asideSub': 'Setup takes less than a minute and requires no third-party app stores:',
+    'androidGuide.aside1Title': 'Unknown sources',
+    'androidGuide.aside1Desc': 'On the first APK launch, Android will ask you to allow installs from your browser, LocalSend, or file manager.',
+    'androidGuide.aside2Title': 'Built-in updates',
+    'androidGuide.aside2Desc': 'The app checks for new GitHub Releases automatically — no need to reinstall manually each time.',
+    'androidGuide.note': 'One APK works for both phones and Android TV — the interface adapts automatically.',
+    'androidGuide.fullDoc': 'Full guide on GitHub ↗',
+    'androidGuide.faq1Q': 'Android blocks APK installation — what should I do?',
+    'androidGuide.faq1A': 'Tap “Settings” in the system prompt and allow installing unknown apps for your browser, LocalSend, or file manager.',
+    'androidGuide.faq2Q': 'Does this APK work on Google TV, Mi Box, and Nvidia Shield?',
+    'androidGuide.faq2A': 'Yes, the same universal APK runs on any device with Android 7.0+ and Android TV / Google TV.',
+    'androidGuide.faq3Q': 'How do I update without losing my data?',
+    'androidGuide.faq3A': 'Update directly inside the app or install the new YummyTV-*.apk over the existing version — your settings, account, and watch history stay intact.',
     'dl.overline': 'READY TO WATCH?',
     'dl.title1': 'Start your',
     'dl.title2': 'next story.',
@@ -70,6 +97,45 @@
     'dl.cta': 'Download for Android',
     'dl.ctaIos': 'Download for iOS',
     'dl.verify': 'Verify release on GitHub ↗',
+    'iosGuide.overline': 'IOS INSTALLATION',
+    'iosGuide.title': 'How to install on iPhone & iPad',
+    'iosGuide.lead': 'Distributed as an unsigned .ipa file (outside the App Store) for iOS 16.0+. No paid Apple Developer account required.',
+    'iosGuide.sidestoreBadge': 'Recommended · PC needed once, refresh on iPhone over Wi-Fi',
+    'iosGuide.sidestore1a': 'Install SideStore using the official guide at',
+    'iosGuide.sidestore1b': '(a computer is only needed once for initial setup and the pairing file).',
+    'iosGuide.sidestore2': 'Download YummyTV-*.ipa directly to the Files app on your iPhone.',
+    'iosGuide.sidestore3': 'Open SideStore → My Apps → “+” and select the downloaded YummyTV-*.ipa.',
+    'iosGuide.sidestore4': 'Every 7 days, open SideStore with the VPN profile enabled and tap Refresh All — no PC needed.',
+    'iosGuide.sideloadlyBadge': 'Simplest · via Windows or macOS',
+    'iosGuide.sideloadly1a': 'Download YummyTV-*.ipa and install',
+    'iosGuide.sideloadly1b': 'on Windows or macOS (on Windows, non-Microsoft-Store iTunes and iCloud are also required).',
+    'iosGuide.sideloadly2': 'Connect your iPhone or iPad via USB and tap “Trust” on the device screen.',
+    'iosGuide.sideloadly3': 'Drag YummyTV-*.ipa into Sideloadly, enter your free Apple ID, and click Start.',
+    'iosGuide.sideloadly4': 'Wait for “Done” — the YummyTV icon will appear on your Home Screen.',
+    'iosGuide.altstoreBadge': 'If you already use AltStore · auto-refresh over Wi-Fi',
+    'iosGuide.altstore1a': 'Install AltServer on your computer and AltStore on your iPhone via',
+    'iosGuide.altstore2': 'Download YummyTV-*.ipa to your iPhone.',
+    'iosGuide.altstore3': 'Open AltStore → My Apps → “+” and select the downloaded YummyTV-*.ipa.',
+    'iosGuide.altstore4': 'When your iPhone and PC share the same Wi-Fi network, AltStore renews the 7-day signature automatically.',
+    'iosGuide.trollstoreBadge': 'Permanent, no Apple ID · iOS 14.0–16.6.1 & 17.0 only',
+    'iosGuide.trollstore1': 'Download YummyTV-*.ipa on a device that already has TrollStore installed.',
+    'iosGuide.trollstore2': 'Open the file via Share → TrollStore, or tap “+” inside TrollStore.',
+    'iosGuide.trollstore3': 'The app installs permanently — no 7-day re-signing or Developer Mode needed.',
+    'iosGuide.firstOverline': 'AFTER INSTALL',
+    'iosGuide.firstTitle': 'First launch on iPhone',
+    'iosGuide.firstSub': 'For SideStore, Sideloadly, and AltStore, complete two steps in Settings:',
+    'iosGuide.first1Title': 'Trust the developer certificate',
+    'iosGuide.first1Desc': 'Settings → General → VPN & Device Management → select your Apple ID → Trust.',
+    'iosGuide.first2Title': 'Enable Developer Mode',
+    'iosGuide.first2Desc': 'Settings → Privacy & Security → Developer Mode → toggle on and reboot your iPhone.',
+    'iosGuide.certNote': 'Have your own .p12 certificate? You can also sign the IPA with Feather or ESign.',
+    'iosGuide.fullDoc': 'Full guide on GitHub ↗',
+    'iosGuide.faq1Q': 'The app stopped opening after 7 days — what should I do?',
+    'iosGuide.faq1A': 'Apple’s free 7-day signature expired. Simply refresh or re-install the .ipa over the existing app (Refresh in SideStore/AltStore or Start in Sideloadly with the same Apple ID). Do not uninstall — your settings and watch progress stay intact.',
+    'iosGuide.faq2Q': '“Maximum number of installed apps reached” error',
+    'iosGuide.faq2A': 'A free Apple ID allows up to 3 sideloaded apps at once (SideStore or AltStore itself counts as one). Remove or deactivate another sideloaded app first.',
+    'iosGuide.faq3Q': 'How do I update to a newer version of YummyTV?',
+    'iosGuide.faq3A': 'Download the new YummyTV-*.ipa and install it using the same method and the same Apple ID on top of the current app — your data will be preserved.',
     'support.overline': 'SUPPORT',
     'support.title1': 'Something went',
     'support.title2': 'off script?',
@@ -610,8 +676,93 @@
     render();
   }
 
+  function setupInstallTabs() {
+    const section = document.querySelector('[data-install-section]');
+    if (!section) return;
+    const tabs = Array.from(section.querySelectorAll('[data-install-tab]'));
+    const panels = new Map();
+    section.querySelectorAll('[data-install-panel]').forEach((panel) => {
+      panels.set(panel.dataset.installPanel, panel);
+    });
+    if (!tabs.length) return;
+
+    function select(platform) {
+      if (!panels.has(platform)) return;
+      tabs.forEach((tab) => {
+        const active = tab.dataset.installTab === platform;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+      panels.forEach((panel, key) => {
+        panel.hidden = key !== platform;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab.dataset.installTab));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const nextIndex = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        const nextTab = tabs[nextIndex];
+        select(nextTab.dataset.installTab);
+        nextTab.focus();
+      });
+    });
+
+    function syncHash() {
+      if (window.location.hash === '#install-ios') {
+        select('ios');
+        section.scrollIntoView({ behavior: 'smooth' });
+      } else if (window.location.hash === '#install-android') {
+        select('android');
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    window.addEventListener('hashchange', syncHash);
+    if (window.location.hash === '#install-ios') select('ios');
+  }
+
+  function setupGuideTabs() {
+    $all('[data-guide-tabs]').forEach((root) => {
+      const tabs = Array.from(root.querySelectorAll('[data-guide-tab]'));
+      const panels = new Map();
+      root.querySelectorAll('[data-guide-panel]').forEach((panel) => {
+        panels.set(panel.dataset.guidePanel, panel);
+      });
+      if (!tabs.length) return;
+
+      function select(method) {
+        if (!panels.has(method)) return;
+        tabs.forEach((tab) => {
+          const active = tab.dataset.guideTab === method;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((panel, key) => {
+          panel.hidden = key !== method;
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(tab.dataset.guideTab));
+        tab.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const nextIndex = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+          const nextTab = tabs[nextIndex];
+          select(nextTab.dataset.guideTab);
+          nextTab.focus();
+        });
+      });
+    });
+  }
+
   setupLanguage();
   loadRelease();
   setupReport();
   setupShowcase();
+  setupInstallTabs();
+  setupGuideTabs();
 })();

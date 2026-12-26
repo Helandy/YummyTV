@@ -1071,6 +1071,240 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   color:#b5aca6
 }
 
+.install-heading {
+  align-items:flex-end;
+  margin-top:72px
+}
+
+.inline-link {
+  color:#ffaaa2;
+  font-weight:650;
+  text-decoration:underline;
+  text-underline-offset:3px
+}
+
+.inline-link:hover {
+  color:var(--coral)
+}
+
+.ios-guide {
+  padding:40px 44px;
+  background:#181617;
+  border:1px solid #302a2a;
+  border-radius:16px
+}
+
+.ios-guide-head {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:28px;
+  padding-bottom:28px;
+  border-bottom:1px solid var(--line)
+}
+
+.ios-guide-head .overline {
+  margin-bottom:14px
+}
+
+.ios-guide-head h3 {
+  margin:0;
+  font-size:clamp(24px,2.5vw,32px);
+  line-height:1.15;
+  letter-spacing:-.04em
+}
+
+.ios-guide-lead {
+  max-width:560px;
+  margin:12px 0 0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7
+}
+
+.ios-guide-controls {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:12px;
+  flex-shrink:0
+}
+
+.ios-guide-grid {
+  display:grid;
+  grid-template-columns:1.25fr .95fr;
+  gap:32px;
+  padding-top:28px;
+  align-items:start
+}
+
+.ios-method-badge {
+  display:inline-block;
+  margin:0 0 18px;
+  padding:6px 12px;
+  border-radius:8px;
+  background:rgba(255,113,104,.1);
+  border:1px solid rgba(255,113,104,.25);
+  color:#f5d5d2;
+  font-size:12px;
+  font-weight:650
+}
+
+.ios-steps {
+  margin:0;
+  padding:0;
+  list-style:none;
+  counter-reset:ios-step;
+  display:flex;
+  flex-direction:column;
+  gap:14px
+}
+
+.ios-steps li {
+  counter-increment:ios-step;
+  position:relative;
+  padding-left:38px;
+  color:#d9d2cc;
+  font-size:13px;
+  line-height:1.7
+}
+
+.ios-steps li::before {
+  content:counter(ios-step);
+  position:absolute;
+  left:0;
+  top:1px;
+  width:24px;
+  height:24px;
+  display:grid;
+  place-items:center;
+  border-radius:7px;
+  background:#2a2222;
+  border:1px solid #4c3736;
+  color:var(--coral);
+  font-size:11px;
+  font-weight:800
+}
+
+.ios-steps a {
+  color:#ffaaa2;
+  font-weight:650;
+  text-decoration:underline;
+  text-underline-offset:3px
+}
+
+.ios-steps a:hover {
+  color:var(--coral)
+}
+
+.ios-first-launch {
+  padding:24px 26px;
+  border-radius:12px;
+  background:#1f1b1c;
+  border:1px solid #3c3130
+}
+
+.ios-first-launch .overline {
+  margin-bottom:10px
+}
+
+.ios-first-launch h4 {
+  margin:0;
+  font-size:18px;
+  letter-spacing:-.02em
+}
+
+.ios-first-sub {
+  margin:8px 0 16px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6
+}
+
+.ios-first-steps {
+  margin:0;
+  padding-left:18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  color:#d9d2cc;
+  font-size:12px;
+  line-height:1.65
+}
+
+.ios-first-steps li::marker {
+  color:var(--coral);
+  font-weight:800
+}
+
+.ios-first-steps strong {
+  display:block;
+  color:var(--text);
+  font-size:13px;
+  margin-bottom:2px
+}
+
+.ios-cert-note {
+  margin:16px 0 12px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6
+}
+
+.ios-faq {
+  margin-top:28px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px
+}
+
+.ios-faq-item {
+  background:#151314;
+  border:1px solid #2d2727;
+  border-radius:10px;
+  padding:14px 16px
+}
+
+.ios-faq-item summary {
+  cursor:pointer;
+  font-size:13px;
+  font-weight:650;
+  color:#efe9e4;
+  line-height:1.45;
+  list-style:none;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px
+}
+
+.ios-faq-item summary::-webkit-details-marker {
+  display:none
+}
+
+.ios-faq-item summary::after {
+  content:"+";
+  color:var(--coral);
+  font-size:16px;
+  line-height:1.1;
+  flex-shrink:0
+}
+
+.ios-faq-item[open] summary::after {
+  content:"−"
+}
+
+.ios-faq-item p {
+  margin:10px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.65
+}
+
 .support {
   padding-top:35px
 }
@@ -1273,10 +1507,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .features-grid {
     grid-template-columns:repeat(2,1fr)
   }
-  .showcase-heading {
+  .showcase-heading, .install-heading {
     flex-direction:column;
     align-items:flex-start;
     gap:20px
+  }
+  .ios-guide-head {
+    flex-direction:column;
+    align-items:flex-start
+  }
+  .ios-guide-controls {
+    align-items:flex-start
+  }
+  .ios-guide-grid {
+    grid-template-columns:1fr
+  }
+  .ios-faq {
+    grid-template-columns:1fr
   }
   .slider-row {
     gap:14px
@@ -1458,6 +1705,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   }
   .download-panel h2 {
     font-size:41px
+  }
+  .install-heading {
+    margin-top:48px
+  }
+  .ios-guide {
+    padding:24px 20px
+  }
+  .ios-guide-controls .platform-tabs {
+    flex-wrap:wrap;
+    border-radius:14px
+  }
+  .ios-guide-controls .platform-tab {
+    padding:7px 13px;
+    font-size:12px
+  }
+  .ios-first-launch {
+    padding:20px 18px
   }
   .support {
     padding-top:0

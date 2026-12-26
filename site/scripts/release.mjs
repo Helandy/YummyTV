@@ -4,13 +4,15 @@ import { pathToFileURL } from 'node:url';
 export const API = 'https://api.github.com/repos/Helandy/YummyTV/releases/latest';
 const TAG_PATTERN = /^v?\d+(?:\.\d+){1,3}(?:[-.][A-Za-z0-9]+)*$/;
 const APK_PATTERN = /^YummyTV-\d+(?:\.\d+){1,3}(?:[-.][A-Za-z0-9]+)*-release\.apk$/;
+const IPA_PATTERN = /^YummyTV-[A-Za-z0-9._-]+\.ipa$/i;
 
 export function selectRelease(release) {
   if (!release || release.draft || release.prerelease || typeof release.tag_name !== 'string' ||
       !TAG_PATTERN.test(release.tag_name)) {
     throw new Error('Invalid stable release');
   }
-  const exactName = `YummyTV-${release.tag_name.replace(/^v/, '')}-release.apk`;
+  const version = release.tag_name.replace(/^v/, '');
+  const exactName = `YummyTV-${version}-release.apk`;
   const candidates = Array.isArray(release.assets)
     ? release.assets.filter((item) => item && item.state === 'uploaded' && typeof item.name === 'string' && APK_PATTERN.test(item.name))
     : [];
@@ -18,11 +20,24 @@ export function selectRelease(release) {
   if (!asset) throw new Error(`Official release APK for ${release.tag_name} is not uploaded`);
   const expected = `https://github.com/Helandy/YummyTV/releases/download/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(asset.name)}`;
   if (asset.browser_download_url !== expected) throw new Error(`Untrusted download URL for ${asset.name}`);
+  const assets = [{ name: asset.name, state: 'uploaded', browser_download_url: expected }];
+
+  const exactIpaName = `YummyTV-${version}-release-unsigned.ipa`;
+  const ipaCandidates = Array.isArray(release.assets)
+    ? release.assets.filter((item) => item && item.state === 'uploaded' && typeof item.name === 'string' && IPA_PATTERN.test(item.name))
+    : [];
+  const ipaAsset = ipaCandidates.find((item) => item.name === exactIpaName) || (ipaCandidates.length ? ipaCandidates[0] : null);
+  if (ipaAsset) {
+    const expectedIpa = `https://github.com/Helandy/YummyTV/releases/download/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(ipaAsset.name)}`;
+    if (ipaAsset.browser_download_url !== expectedIpa) throw new Error(`Untrusted download URL for ${ipaAsset.name}`);
+    assets.push({ name: ipaAsset.name, state: 'uploaded', browser_download_url: expectedIpa });
+  }
+
   return {
     tag_name: release.tag_name,
     draft: false,
     prerelease: false,
-    assets: [{ name: asset.name, state: 'uploaded', browser_download_url: expected }],
+    assets,
   };
 }
 

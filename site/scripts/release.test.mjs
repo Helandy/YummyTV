@@ -20,6 +20,35 @@ test('selects the official matching APK', () => {
   assert.equal(selectRelease(good).assets[0].browser_download_url, good.assets[0].browser_download_url);
 });
 
+test('includes optional official IPA asset alongside APK when uploaded', () => {
+  const ipa = {
+    state: 'uploaded',
+    name: 'YummyTV-1.33-release-unsigned.ipa',
+    browser_download_url: 'https://github.com/Helandy/YummyTV/releases/download/v1.33/YummyTV-1.33-release-unsigned.ipa',
+  };
+  const selected = selectRelease({ ...good, assets: [...good.assets, ipa] });
+  assert.equal(selected.assets.length, 2);
+  assert.equal(selected.assets[1].browser_download_url, ipa.browser_download_url);
+});
+
+test('rejects untrusted IPA download URL and ignores non-uploaded IPA', () => {
+  assert.throws(() => selectRelease({
+    ...good,
+    assets: [
+      ...good.assets,
+      { state: 'uploaded', name: 'YummyTV-1.33-release-unsigned.ipa', browser_download_url: 'https://evil.example/YummyTV.ipa' },
+    ],
+  }));
+  const selected = selectRelease({
+    ...good,
+    assets: [
+      ...good.assets,
+      { state: 'new', name: 'YummyTV-1.33-release-unsigned.ipa', browser_download_url: 'https://github.com/Helandy/YummyTV/releases/download/v1.33/YummyTV-1.33-release-unsigned.ipa' },
+    ],
+  });
+  assert.equal(selected.assets.length, 1);
+});
+
 test('accepts official release APK when versionName has an extra patch segment (e.g. v1.31 -> 1.31.0)', () => {
   const release = {
     tag_name: 'v1.31',

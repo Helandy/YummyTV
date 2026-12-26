@@ -5,7 +5,7 @@
 <h1 align="center">YummyTV</h1>
 
 <p align="center">
-  An unofficial <a href="https://yummyani.me/">YummyAnime</a> client for Android TV and Android.<br/>
+  An unofficial <a href="https://yummyani.me/">YummyAnime</a> client for Android TV, Android, and iOS.<br/>
   Native UI, built-in player, library, subscriptions, and remote-friendly TV navigation.
 </p>
 
@@ -31,6 +31,7 @@
 <p align="center">
   <img alt="Android" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" />
   <img alt="Android TV" src="https://img.shields.io/badge/Android%20TV-supported-4285F4?style=flat-square&logo=androidtv&logoColor=white" />
+  <img alt="iOS" src="https://img.shields.io/badge/iOS-16.0%2B-000000?style=flat-square&logo=apple&logoColor=white" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" />
   <img alt="Media3" src="https://img.shields.io/badge/Player-Media3%20%2F%20ExoPlayer-orange?style=flat-square" />
 </p>
@@ -60,13 +61,13 @@ On TV, the app is designed for remote control, D-pad navigation, and large UI el
 it supports bottom navigation, player gestures, and Picture-in-Picture.
 
 <p align="center">
-  <a href="https://github.com/Helandy/YummyTV/releases/latest"><b>Download APK</b></a>
+  <a href="https://github.com/Helandy/YummyTV/releases/latest"><b>Download</b></a>
   ·
   <a href="#screenshots"><b>Screenshots</b></a>
   ·
   <a href="#features"><b>Features</b></a>
   ·
-  <a href="#for-developers"><b>For developers</b></a>
+  <a href="docs/README.md"><b>Documentation</b></a>
 </p>
 
 ---
@@ -219,43 +220,29 @@ The built-in player is based on **Media3 / ExoPlayer** and supports:
 
 ---
 
-## Download
+## Download & install
 
-The latest version is available on **GitHub Releases**:
+The latest version (APK for Android / Android TV and `.ipa` for iOS) is available on **GitHub Releases**:
 
 <p align="center">
   <a href="https://github.com/Helandy/YummyTV/releases/latest">
     <img alt="Download latest APK" src="https://img.shields.io/badge/Download%20latest%20APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" />
   </a>
+  <a href="https://github.com/Helandy/YummyTV/releases/latest">
+    <img alt="Download latest IPA" src="https://img.shields.io/badge/Download%20latest%20IPA-000000?style=for-the-badge&logo=apple&logoColor=white" />
+  </a>
 </p>
 
-Download the APK, transfer it to your Android TV, set-top box, or Android device, and open the file
-to install it.
-
-### How to install on Android TV
-
-The easiest way to transfer the APK to a TV is [LocalSend](https://localsend.org/):
-
-1. Install LocalSend on your phone or computer.
-2. Install LocalSend on Android TV.
-3. Connect both devices to the same Wi-Fi network.
-4. Send the APK to your TV.
-5. Open the APK on TV and allow installation from this source if Android asks for confirmation.
-
----
+- 🤖 **Android & Android TV**: [installation guide](docs/android-install.md) (APK, transferring to TV via LocalSend).
+- 🍎 **iOS (iPhone & iPad, iOS 16.0+)**: [installation guide](docs/ios-install.md) (SideStore, Sideloadly, AltStore, TrollStore, first launch).
 
 ## For developers
 
-The project is built with Kotlin and a modular architecture.
+Architecture, module structure, build instructions (including iOS), and technical notes live in [`docs/`](docs/README.md):
 
-### Structure
-
-- `core/*` — shared systems: navigation, design system, network, storage, settings, updates, deep
-  links, analytics, and TV integrations.
-- `feature/*` — user scenarios: main, home, search, top, library, details, player, settings,
-  account, collection, schedule, plus comments, reviews, posts, bloggers, messages, video-download,
-  faq, pages, watching, and commonScreen.
-- `ui-tv` and `ui-mobile` — separate UI modules for TV and mobile devices.
+- [docs/README.md](docs/README.md) — documentation index;
+- [docs/architecture.md](docs/architecture.md) and [docs/kmp-structure.md](docs/kmp-structure.md) — architecture and module structure;
+- [docs/ios-build.md](docs/ios-build.md) and [docs/release-and-ci.md](docs/release-and-ci.md) — builds and releases.
 
 ## Limitations
 

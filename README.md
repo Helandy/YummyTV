@@ -5,7 +5,7 @@
 <h1 align="center">YummyTV</h1>
 
 <p align="center">
-  Неофициальный клиент <a href="https://yummyani.me/">YummyAnime</a> для Android TV и Android.<br/>
+  Неофициальный клиент <a href="https://yummyani.me/">YummyAnime</a> для Android TV, Android и iOS.<br/>
   Нативный интерфейс, встроенный плеер, библиотека, подписки и удобное управление с пульта.
 </p>
 
@@ -31,6 +31,7 @@
 <p align="center">
   <img alt="Android" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" />
   <img alt="Android TV" src="https://img.shields.io/badge/Android%20TV-supported-4285F4?style=flat-square&logo=androidtv&logoColor=white" />
+  <img alt="iOS" src="https://img.shields.io/badge/iOS-16.0%2B-000000?style=flat-square&logo=apple&logoColor=white" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" />
   <img alt="Media3" src="https://img.shields.io/badge/Player-Media3%20%2F%20ExoPlayer-orange?style=flat-square" />
 </p>
@@ -59,13 +60,13 @@
 доступны нижняя навигация, жесты в плеере и Picture-in-Picture.
 
 <p align="center">
-  <a href="https://github.com/Helandy/YummyTV/releases/latest"><b>Скачать APK</b></a>
+  <a href="https://github.com/Helandy/YummyTV/releases/latest"><b>Скачать</b></a>
   ·
   <a href="#скриншоты"><b>Скриншоты</b></a>
   ·
   <a href="#возможности"><b>Возможности</b></a>
   ·
-  <a href="#для-разработчиков"><b>Для разработчиков</b></a>
+  <a href="docs/README.md"><b>Документация</b></a>
 </p>
 
 ---
@@ -216,42 +217,29 @@
 
 ---
 
-## Скачать
+## Скачать и установить
 
-Последняя версия доступна в разделе **GitHub Releases**:
+Последняя версия (APK для Android / Android TV и `.ipa` для iOS) доступна в разделе **GitHub Releases**:
 
 <p align="center">
   <a href="https://github.com/Helandy/YummyTV/releases/latest">
     <img alt="Download latest APK" src="https://img.shields.io/badge/Download%20latest%20APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" />
   </a>
+  <a href="https://github.com/Helandy/YummyTV/releases/latest">
+    <img alt="Download latest IPA" src="https://img.shields.io/badge/Download%20latest%20IPA-000000?style=for-the-badge&logo=apple&logoColor=white" />
+  </a>
 </p>
 
-Скачай APK, передай его на Android TV, приставку или Android-устройство и открой файл для установки.
+- 🤖 **Android и Android TV**: [инструкция по установке](docs/android-install.md) (APK, передача на TV через LocalSend).
+- 🍎 **iOS (iPhone и iPad, iOS 16.0+)**: [инструкция по установке](docs/ios-install.md) (SideStore, Sideloadly, AltStore, TrollStore, первый запуск).
 
-### Как установить на Android TV
+## Документация для разработчиков
 
-Самый простой способ передать APK на телевизор — через [LocalSend](https://localsend.org/):
+Архитектура, структура модулей, сборка (включая iOS) и технические заметки вынесены в [`docs/`](docs/README.md):
 
-1. Установи LocalSend на телефон или компьютер.
-2. Установи LocalSend на Android TV.
-3. Подключи оба устройства к одной Wi-Fi сети.
-4. Отправь APK на телевизор.
-5. Открой APK на TV и разреши установку из этого источника, если Android попросит подтверждение.
-
----
-
-## Для разработчиков
-
-Проект построен на Kotlin и модульной архитектуре.
-
-### Структура
-
-- `core/*` — общие подсистемы: навигация, дизайн-система, сеть, хранилище, настройки, обновления,
-  deep links, аналитика и TV-интеграции.
-- `feature/*` — пользовательские сценарии: main, home, search, top, library, details, player,
-  settings, account, collection, schedule, а также comments, reviews, posts, bloggers, messages,
-  video-download, faq, pages, watching и commonScreen.
-- `ui-tv` и `ui-mobile` — отдельные UI-модули для телевизора и мобильных устройств.
+- [docs/README.md](docs/README.md) — оглавление всей документации;
+- [docs/architecture.md](docs/architecture.md) и [docs/kmp-structure.md](docs/kmp-structure.md) — архитектура и структура модулей;
+- [docs/ios-build.md](docs/ios-build.md) и [docs/release-and-ci.md](docs/release-and-ci.md) — сборка и релизы.
 
 ## Ограничения
 

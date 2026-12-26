@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-    -   name: Последняя версия APK
+    -   name: Последняя версия (APK / IPA)
         url: https://github.com/Helandy/YummyTV/releases/latest
         about: Перед созданием issue проверь, что проблема есть на свежей версии.
+    -   name: Установка на iOS (iPhone / iPad)
+        url: https://github.com/Helandy/YummyTV/blob/main/docs/ios-install.md
+        about: Инструкция по установке IPA через SideStore, Sideloadly, AltStore или TrollStore.
     -   name: Поддержать проект
         url: https://boosty.to/etozhesandy
         about: Boosty.

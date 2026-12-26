@@ -176,10 +176,201 @@
       </div>
     </section>
 
-    <section class="section install wrap" id="install">
-      <div class="section-heading"><div><p class="overline muted" data-i18n="install.overline">УСТАНОВКА</p><h2><span data-i18n="install.title1">Несколько шагов —</span><br><em data-i18n="install.title2">и можно смотреть.</em></h2></div><p data-i18n="install.subtitle">Установи APK на Android и Android TV или подпиши сборку для iOS.</p></div>
-      <div class="steps"><article><span>01</span><h3 data-i18n="step1.title">Скачай сборку</h3><p data-i18n="step1.desc">APK для Android и Android TV или IPA для iOS — все файлы лежат в официальном GitHub Releases.</p></article><article><span>02</span><h3 data-i18n="step2.title">Передай на устройство</h3><p data-i18n="step2.desc">На телевизор — через LocalSend, USB или браузер; на iPhone — через AltStore, SideStore или Sideloadly.</p></article><article><span>03</span><h3 data-i18n="step3.title">Открой и установи</h3><p data-i18n="step3.desc">Разреши установку из выбранного источника на Android или доверь сертификат в настройках iOS.</p></article></div>
+    <section class="section install wrap" id="install" data-install-section>
       <div class="download-panel"><div><p class="overline" data-i18n="dl.overline">ВСЁ ГОТОВО?</p><h2><span data-i18n="dl.title1">Начни свою</span><br><em data-i18n="dl.title2">следующую историю.</em></h2><p data-i18n="dl.sub">Один APK для Android и Android TV · также доступно для iOS (IPA на GitHub Releases).</p></div><div class="download-panel-action"><a class="button button-dark" data-download href="https://github.com/Helandy/YummyTV/releases/latest"><span data-i18n="dl.cta">Скачать для Android</span> <span aria-hidden="true">↘</span></a><a class="button button-ios" data-download-ios href="https://github.com/Helandy/YummyTV/releases/latest"><span data-i18n="dl.ctaIos">Скачать для iOS</span> <span aria-hidden="true">↘</span></a><span data-release-status>Проверяем последнюю версию…</span><a class="official-link" href="https://github.com/Helandy/YummyTV/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="dl.verify">Проверить релиз на GitHub ↗</a></div></div>
+
+      <div class="section-heading install-heading">
+        <div>
+          <p class="overline muted" data-i18n="install.overline">УСТАНОВКА</p>
+          <h2><span data-i18n="install.title1">Несколько шагов —</span><br><em data-i18n="install.title2">и можно смотреть.</em></h2>
+        </div>
+        <div class="platform-tabs" role="tablist" aria-label="Платформа для установки">
+          <button class="platform-tab is-active" type="button" role="tab" id="install-tab-android" aria-selected="true" aria-controls="install-panel-android" data-install-tab="android">Android / TV</button>
+          <button class="platform-tab" type="button" role="tab" id="install-tab-ios" aria-selected="false" aria-controls="install-panel-ios" data-install-tab="ios">iOS</button>
+        </div>
+      </div>
+
+      <div id="install-panel-android" role="tabpanel" aria-labelledby="install-tab-android" data-install-panel="android">
+        <div class="ios-guide" id="install-android" data-guide-tabs>
+          <div class="ios-guide-head">
+            <div>
+              <p class="overline muted" data-i18n="androidGuide.overline">УСТАНОВКА НА ANDROID</p>
+              <h3 data-i18n="androidGuide.title">Как установить на Android и Android TV</h3>
+              <p class="ios-guide-lead" data-i18n="androidGuide.lead">Один общий файл YummyTV-*.apk для смартфонов, планшетов, Android TV и ТВ-приставок (Android 7.0+).</p>
+            </div>
+            <div class="ios-guide-controls">
+              <span class="chip">ANDROID 7.0+</span>
+              <div class="platform-tabs" role="tablist" aria-label="Способ установки на Android">
+                <button class="platform-tab is-active" type="button" role="tab" id="android-tab-tv" aria-selected="true" aria-controls="android-panel-tv" data-guide-tab="tv">Android TV</button>
+                <button class="platform-tab" type="button" role="tab" id="android-tab-phone" aria-selected="false" aria-controls="android-panel-phone" data-guide-tab="phone" data-i18n="androidGuide.tabPhone">Смартфон</button>
+                <button class="platform-tab" type="button" role="tab" id="android-tab-usb" aria-selected="false" aria-controls="android-panel-usb" data-guide-tab="usb" data-i18n="androidGuide.tabUsb">USB / браузер</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-guide-grid">
+            <div class="ios-guide-methods">
+              <div class="ios-method-panel" id="android-panel-tv" role="tabpanel" aria-labelledby="android-tab-tv" data-guide-panel="tv">
+                <p class="ios-method-badge" data-i18n="androidGuide.tvBadge">Рекомендуется для ТВ · передача по Wi-Fi через LocalSend</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="androidGuide.tv1a">Установи</span> <a href="https://localsend.org/" target="_blank" rel="noopener noreferrer">LocalSend ↗</a> <span data-i18n="androidGuide.tv1b">на телефон или компьютер и на Android TV.</span></li>
+                  <li data-i18n="androidGuide.tv2">Подключи оба устройства к одной Wi-Fi сети.</li>
+                  <li data-i18n="androidGuide.tv3">Скачай YummyTV-*.apk из GitHub Releases и отправь его на телевизор через LocalSend.</li>
+                  <li data-i18n="androidGuide.tv4">Открой полученный APK на TV и разреши установку из этого источника, если Android попросит подтверждение.</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="android-panel-phone" role="tabpanel" aria-labelledby="android-tab-phone" data-guide-panel="phone" hidden>
+                <p class="ios-method-badge" data-i18n="androidGuide.phoneBadge">Прямая установка · смартфон или планшет на Android 7.0+</p>
+                <ol class="ios-steps">
+                  <li data-i18n="androidGuide.phone1">Скачай последний YummyTV-*.apk по кнопке выше или из GitHub Releases.</li>
+                  <li data-i18n="androidGuide.phone2">Открой скачанный файл в «Файлах» или в загрузках браузера.</li>
+                  <li data-i18n="androidGuide.phone3">Если Android попросит подтверждение, разреши установку из этого источника и нажми «Установить».</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="android-panel-usb" role="tabpanel" aria-labelledby="android-tab-usb" data-guide-panel="usb" hidden>
+                <p class="ios-method-badge" data-i18n="androidGuide.usbBadge">Без второго устройства · флешка или браузер на приставке</p>
+                <ol class="ios-steps">
+                  <li data-i18n="androidGuide.usb1">Скачай YummyTV-*.apk на USB-флешку или напрямую через браузер / Downloader на приставке.</li>
+                  <li data-i18n="androidGuide.usb2">Открой файл через любой файловый менеджер на Android TV.</li>
+                  <li data-i18n="androidGuide.usb3">Разреши установку из этого приложения и подтверди установку YummyTV.</li>
+                </ol>
+              </div>
+            </div>
+
+            <aside class="ios-first-launch">
+              <p class="overline" data-i18n="androidGuide.asideOverline">ПОЛЕЗНО ЗНАТЬ</p>
+              <h4 data-i18n="androidGuide.asideTitle">Первый запуск и обновления</h4>
+              <p class="ios-first-sub" data-i18n="androidGuide.asideSub">Установка занимает меньше минуты и не требует сторонних магазинов:</p>
+              <ol class="ios-first-steps">
+                <li>
+                  <strong data-i18n="androidGuide.aside1Title">Неизвестные источники</strong>
+                  <span data-i18n="androidGuide.aside1Desc">При первом запуске APK Android попросит разрешить установку из браузера, LocalSend или файлового менеджера.</span>
+                </li>
+                <li>
+                  <strong data-i18n="androidGuide.aside2Title">Встроенные обновления</strong>
+                  <span data-i18n="androidGuide.aside2Desc">Приложение само проверяет новые релизы на GitHub — переустанавливать вручную каждый раз не нужно.</span>
+                </li>
+              </ol>
+              <p class="ios-cert-note" data-i18n="androidGuide.note">Один APK подходит сразу для телефона и для Android TV — интерфейс подстраивается автоматически.</p>
+              <a class="official-link" href="https://github.com/Helandy/YummyTV/blob/main/docs/android-install.md" target="_blank" rel="noopener noreferrer" data-i18n="androidGuide.fullDoc">Подробная инструкция на GitHub ↗</a>
+            </aside>
+          </div>
+
+          <div class="ios-faq">
+            <details class="ios-faq-item">
+              <summary data-i18n="androidGuide.faq1Q">Android блокирует установку APK — что делать?</summary>
+              <p data-i18n="androidGuide.faq1A">В системном диалоге нажми «Настройки» и включи разрешение на установку из неизвестных источников для браузера, LocalSend или файлового менеджера.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="androidGuide.faq2Q">Подойдёт ли APK для Google TV, Mi Box и Nvidia Shield?</summary>
+              <p data-i18n="androidGuide.faq2A">Да, один общий файл работает на любых устройствах с Android 7.0+ и Android TV / Google TV.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="androidGuide.faq3Q">Как обновиться без потери данных?</summary>
+              <p data-i18n="androidGuide.faq3A">Обновись прямо внутри приложения или установи новый YummyTV-*.apk поверх текущей версии — настройки, аккаунт и история просмотра сохранятся.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div id="install-panel-ios" role="tabpanel" aria-labelledby="install-tab-ios" data-install-panel="ios" hidden>
+        <div class="ios-guide" id="install-ios" data-guide-tabs>
+          <div class="ios-guide-head">
+            <div>
+              <p class="overline muted" data-i18n="iosGuide.overline">УСТАНОВКА НА IOS</p>
+              <h3 data-i18n="iosGuide.title">Как установить на iPhone и iPad</h3>
+              <p class="ios-guide-lead" data-i18n="iosGuide.lead">Приложение распространяется как неподписанный файл .ipa (вне App Store) для iOS 16.0+. Платный аккаунт разработчика Apple не нужен.</p>
+            </div>
+            <div class="ios-guide-controls">
+              <span class="chip">IOS 16.0+</span>
+              <div class="platform-tabs" role="tablist" aria-label="Способ установки на iOS">
+                <button class="platform-tab is-active" type="button" role="tab" id="ios-tab-sidestore" aria-selected="true" aria-controls="ios-panel-sidestore" data-guide-tab="sidestore">SideStore</button>
+                <button class="platform-tab" type="button" role="tab" id="ios-tab-sideloadly" aria-selected="false" aria-controls="ios-panel-sideloadly" data-guide-tab="sideloadly">Sideloadly</button>
+                <button class="platform-tab" type="button" role="tab" id="ios-tab-altstore" aria-selected="false" aria-controls="ios-panel-altstore" data-guide-tab="altstore">AltStore</button>
+                <button class="platform-tab" type="button" role="tab" id="ios-tab-trollstore" aria-selected="false" aria-controls="ios-panel-trollstore" data-guide-tab="trollstore">TrollStore</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-guide-grid">
+            <div class="ios-guide-methods">
+              <div class="ios-method-panel" id="ios-panel-sidestore" role="tabpanel" aria-labelledby="ios-tab-sidestore" data-guide-panel="sidestore">
+                <p class="ios-method-badge" data-i18n="iosGuide.sidestoreBadge">Рекомендуется · ПК нужен 1 раз, продление на iPhone по Wi-Fi</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="iosGuide.sidestore1a">Установи SideStore по официальной инструкции на</span> <a href="https://sidestore.io/" target="_blank" rel="noopener noreferrer">sidestore.io ↗</a> <span data-i18n="iosGuide.sidestore1b">(компьютер нужен только один раз для первичной настройки и файла pairing).</span></li>
+                  <li data-i18n="iosGuide.sidestore2">Скачай файл YummyTV-*.ipa прямо в приложение «Файлы» на iPhone.</li>
+                  <li data-i18n="iosGuide.sidestore3">Открой SideStore → My Apps → «+» и выбери скачанный YummyTV-*.ipa.</li>
+                  <li data-i18n="iosGuide.sidestore4">Раз в 7 дней открывай SideStore с включённым VPN-профилем и нажимай Refresh All — ПК больше не нужен.</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="ios-panel-sideloadly" role="tabpanel" aria-labelledby="ios-tab-sideloadly" data-guide-panel="sideloadly" hidden>
+                <p class="ios-method-badge" data-i18n="iosGuide.sideloadlyBadge">Самый простой · через Windows или macOS</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="iosGuide.sideloadly1a">Скачай YummyTV-*.ipa и установи</span> <a href="https://sideloadly.io/" target="_blank" rel="noopener noreferrer">Sideloadly ↗</a> <span data-i18n="iosGuide.sideloadly1b">на Windows или macOS (на Windows также понадобятся iTunes и iCloud не из Microsoft Store).</span></li>
+                  <li data-i18n="iosGuide.sideloadly2">Подключи iPhone или iPad к компьютеру по кабелю и нажми «Доверять» на экране устройства.</li>
+                  <li data-i18n="iosGuide.sideloadly3">Перетащи YummyTV-*.ipa в окно Sideloadly, введи свой обычный бесплатный Apple ID и нажми Start.</li>
+                  <li data-i18n="iosGuide.sideloadly4">Дождись статуса Done — иконка YummyTV появится на экране «Домой».</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="ios-panel-altstore" role="tabpanel" aria-labelledby="ios-tab-altstore" data-guide-panel="altstore" hidden>
+                <p class="ios-method-badge" data-i18n="iosGuide.altstoreBadge">Если уже пользуешься AltStore · автообновление по Wi-Fi с ПК</p>
+                <ol class="ios-steps">
+                  <li><span data-i18n="iosGuide.altstore1a">Установи AltServer на компьютер и AltStore на iPhone по инструкции с</span> <a href="https://altstore.io/" target="_blank" rel="noopener noreferrer">altstore.io ↗</a>.</li>
+                  <li data-i18n="iosGuide.altstore2">Скачай файл YummyTV-*.ipa на iPhone.</li>
+                  <li data-i18n="iosGuide.altstore3">Открой AltStore → My Apps → «+» и выбери скачанный YummyTV-*.ipa.</li>
+                  <li data-i18n="iosGuide.altstore4">Когда iPhone и ПК в одной Wi-Fi сети, AltStore автоматически продлит 7-дневную подпись.</li>
+                </ol>
+              </div>
+
+              <div class="ios-method-panel" id="ios-panel-trollstore" role="tabpanel" aria-labelledby="ios-tab-trollstore" data-guide-panel="trollstore" hidden>
+                <p class="ios-method-badge" data-i18n="iosGuide.trollstoreBadge">Навсегда, без Apple ID · только для iOS 14.0–16.6.1 и 17.0</p>
+                <ol class="ios-steps">
+                  <li data-i18n="iosGuide.trollstore1">Скачай файл YummyTV-*.ipa на устройство с уже установленным TrollStore.</li>
+                  <li data-i18n="iosGuide.trollstore2">Открой файл через «Поделиться → TrollStore» или нажми «+» внутри TrollStore.</li>
+                  <li data-i18n="iosGuide.trollstore3">Приложение установится навсегда — переподпись каждые 7 дней и Режим разработчика не требуются.</li>
+                </ol>
+              </div>
+            </div>
+
+            <aside class="ios-first-launch">
+              <p class="overline" data-i18n="iosGuide.firstOverline">ПОСЛЕ УСТАНОВКИ</p>
+              <h4 data-i18n="iosGuide.firstTitle">Первый запуск на iPhone</h4>
+              <p class="ios-first-sub" data-i18n="iosGuide.firstSub">Для SideStore, Sideloadly и AltStore выполни два шага в Настройках:</p>
+              <ol class="ios-first-steps">
+                <li>
+                  <strong data-i18n="iosGuide.first1Title">Довериться сертификату</strong>
+                  <span data-i18n="iosGuide.first1Desc">Настройки → Основные → VPN и управление устройством → выбери свой Apple ID → Доверять.</span>
+                </li>
+                <li>
+                  <strong data-i18n="iosGuide.first2Title">Включить Режим разработчика</strong>
+                  <span data-i18n="iosGuide.first2Desc">Настройки → Конфиденциальность и безопасность → Режим разработчика → включи и перезагрузи iPhone.</span>
+                </li>
+              </ol>
+              <p class="ios-cert-note" data-i18n="iosGuide.certNote">Есть свой .p12-сертификат? IPA также можно подписать через Feather или ESign.</p>
+              <a class="official-link" href="https://github.com/Helandy/YummyTV/blob/main/docs/ios-install.md" target="_blank" rel="noopener noreferrer" data-i18n="iosGuide.fullDoc">Подробная инструкция на GitHub ↗</a>
+            </aside>
+          </div>
+
+          <div class="ios-faq">
+            <details class="ios-faq-item">
+              <summary data-i18n="iosGuide.faq1Q">Приложение перестало открываться через 7 дней — что делать?</summary>
+              <p data-i18n="iosGuide.faq1A">Истёк срок бесплатной подписи Apple. Просто продли или переустанови .ipa поверх текущей версии (Refresh в SideStore/AltStore или Start в Sideloadly с тем же Apple ID). Удалять приложение не нужно — все настройки и история просмотра сохранятся.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="iosGuide.faq2Q">Ошибка «Maximum number of installed apps reached»</summary>
+              <p data-i18n="iosGuide.faq2A">Бесплатный Apple ID позволяет держать одновременно до 3 sideload-приложений (сам SideStore или AltStore считается одним из трёх). Удали или отключи одно из других сторонних приложений.</p>
+            </details>
+            <details class="ios-faq-item">
+              <summary data-i18n="iosGuide.faq3Q">Как обновиться на новую версию YummyTV?</summary>
+              <p data-i18n="iosGuide.faq3A">Скачай новый YummyTV-*.ipa и установи его тем же способом и под тем же Apple ID поверх существующего приложения — данные не пропадут.</p>
+            </details>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section support wrap" id="support"><div class="section-heading"><div><p class="overline muted" data-i18n="support.overline">ПОДДЕРЖКА</p><h2><span data-i18n="support.title1">Что-то пошло</span><br><em data-i18n="support.title2">не по сценарию?</em></h2></div><p data-i18n="support.subtitle">Расскажи о проблеме — это помогает делать YummyTV лучше.</p></div>

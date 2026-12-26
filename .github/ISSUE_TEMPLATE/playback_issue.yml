@@ -26,26 +26,28 @@ body:
         id: version
         attributes:
             label: Версия приложения
-            placeholder: "1.23"
+            description: Указана в настройках приложения и в имени файла (APK / IPA)
+            placeholder: "2.1.1"
         validations:
             required: true
 
     -   type: dropdown
         id: surface
         attributes:
-            label: Интерфейс
+            label: Платформа / интерфейс
             options:
                 - Android TV / ТВ-приставка
-                - Телефон / планшет
-                - Оба
+                - Android (телефон / планшет)
+                - iOS (iPhone / iPad)
+                - Несколько / все
         validations:
             required: true
 
     -   type: input
         id: device
         attributes:
-            label: Устройство и версия Android
-            placeholder: "Xiaomi Mi Box S, Android 9"
+            label: Устройство и версия ОС
+            placeholder: "Xiaomi Mi Box S, Android 9 / iPhone 15, iOS 18.2"
         validations:
             required: true
 

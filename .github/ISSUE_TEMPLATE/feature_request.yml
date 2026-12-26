@@ -15,10 +15,12 @@ body:
         id: surface
         attributes:
             label: Где это нужно
+            multiple: true
             options:
                 - Android TV
-                - Мобильный интерфейс
-                - Оба
+                - Android (телефон / планшет)
+                - iOS (iPhone / iPad)
+                - Все платформы
         validations:
             required: true
 
