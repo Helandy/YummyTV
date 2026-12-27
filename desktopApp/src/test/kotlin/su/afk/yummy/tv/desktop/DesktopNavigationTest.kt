@@ -28,12 +28,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
-import java.net.InetSocketAddress
-import java.nio.file.Files
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import okio.Path.Companion.toPath
 import org.junit.Rule
 import org.junit.Test
@@ -50,6 +44,12 @@ import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
 import su.afk.yummy.tv.feature.details.navigator.DetailsEpisodesDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
 import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
+import java.net.InetSocketAddress
+import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class DesktopNavigationTest {
     @get:Rule
@@ -77,24 +77,26 @@ class DesktopNavigationTest {
         val detailsRequests = AtomicInteger()
         val firstSearch = AtomicBoolean(true)
         val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
-        val client = HttpClient(MockEngine { request ->
-            if (request.url.parameters["q"] == "Naruto" && firstSearch.getAndSet(false)) {
-                return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
-            }
-            val path = request.url.encodedPath
-            if (path == "/anime/111") detailsRequests.incrementAndGet()
-            val body = when {
-                "/comments/" in path -> """{"response":{"comments":[{"id":1,"user_id":42,"name":"Viewer","text":"Hello"}]}}"""
-                request.url.host == "api.github.com" -> "[]"
-                path.endsWith("/anime/111") -> """{"response":{"anime_id":111,"title":"Naruto","year":2002,"description":"Ninja story"}}"""
-                path.endsWith("/anime/111/videos") -> """{"response":[$videos]}"""
-                else -> """{"response":[{"anime_id":111,"title":"Naruto","year":2002}]}"""
-            }
-            respond(
-                content = body,
-                headers = jsonHeaders,
-            )
-        }) {
+        val client = HttpClient(
+            MockEngine { request ->
+                if (request.url.parameters["q"] == "Naruto" && firstSearch.getAndSet(false)) {
+                    return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
+                }
+                val path = request.url.encodedPath
+                if (path == "/anime/111") detailsRequests.incrementAndGet()
+                val body = when {
+                    "/comments/" in path -> """{"response":{"comments":[{"id":1,"user_id":42,"name":"Viewer","text":"Hello"}]}}"""
+                    request.url.host == "api.github.com" -> "[]"
+                    path.endsWith("/anime/111") -> """{"response":{"anime_id":111,"title":"Naruto","year":2002,"description":"Ninja story"}}"""
+                    path.endsWith("/anime/111/videos") -> """{"response":[$videos]}"""
+                    else -> """{"response":[{"anime_id":111,"title":"Naruto","year":2002}]}"""
+                }
+                respond(
+                    content = body,
+                    headers = jsonHeaders,
+                )
+            },
+        ) {
             install(ContentNegotiation) { json(YaniApiJson) }
         }
         val graph = koinApplication {
@@ -116,17 +118,21 @@ class DesktopNavigationTest {
         try {
             // The catalog upgrades HTTP to HTTPS. Only the test server speaks plain HTTP.
             val downloads = graph.koin.get<VideoDownloadRepository>()
-            graph.koin.loadModules(listOf(module {
-                single<VideoDownloadRepository> {
-                    object : VideoDownloadRepository by downloads {
-                        override suspend fun submit(request: VideoDownloadRequest) {
-                            val url = request.quality.url
-                            check(url == "https://127.0.0.1:${media.address.port}/1.mp4")
-                            downloads.submit(request.copy(quality = request.quality.copy(url = url.replaceFirst("https:", "http:"))))
+            graph.koin.loadModules(
+                listOf(
+                    module {
+                        single<VideoDownloadRepository> {
+                            object : VideoDownloadRepository by downloads {
+                                override suspend fun submit(request: VideoDownloadRequest) {
+                                    val url = request.quality.url
+                                    check(url == "https://127.0.0.1:${media.address.port}/1.mp4")
+                                    downloads.submit(request.copy(quality = request.quality.copy(url = url.replaceFirst("https:", "http:"))))
+                                }
+                            }
                         }
-                    }
-                }
-            }))
+                    },
+                ),
+            )
             compose.setContent {
                 Box(Modifier.requiredWidth(width.dp)) { DesktopScreen(koin = graph.koin) }
             }
@@ -142,7 +148,7 @@ class DesktopNavigationTest {
             click("account")
             compose.onNodeWithTag("profileLogin").assertExists()
             click("accountDownloads")
-            compose.onNodeWithTag("downloadUrl").assertExists()
+            compose.onNodeWithTag("downloadsTitle").assertExists()
             compose.runOnIdle { nav.back() }
             click("accountRegistration")
             compose.onNodeWithTag("registrationBack").performClick()
@@ -172,7 +178,7 @@ class DesktopNavigationTest {
             click("playback")
             compose.onNodeWithTag("player.videoSurface").assertExists()
             click("downloads")
-            compose.onNodeWithTag("downloadUrl").assertExists()
+            compose.onNodeWithTag("downloadsTitle").assertExists()
             click("watchLater")
             compose.onNodeWithTag("watchLaterEmpty").assertExists()
             click("settings")
@@ -309,7 +315,7 @@ class DesktopNavigationTest {
             compose.waitUntil(10_000) {
                 dir.resolve("downloads").toFile().listFiles().orEmpty().any { it.extension == "mp4" && it.readText() == "video" }
             }
-            compose.onNodeWithTag("downloadUrl").assertExists()
+            compose.onNodeWithTag("downloadsTitle").assertExists()
             openEpisodes()
             compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("downloaded_0")).fetchSemanticsNodes().isNotEmpty() }
             click("downloaded_0")

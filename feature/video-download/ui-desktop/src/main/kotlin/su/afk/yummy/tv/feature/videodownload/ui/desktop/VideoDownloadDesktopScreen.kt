@@ -16,21 +16,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -41,87 +35,104 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
 import su.afk.yummy.tv.core.designsystem.desktop.batch_pause
 import su.afk.yummy.tv.core.designsystem.desktop.batch_resume
 import su.afk.yummy.tv.core.designsystem.desktop.batch_save
-import su.afk.yummy.tv.core.designsystem.desktop.batch_saved
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
-import su.afk.yummy.tv.core.designsystem.desktop.downloads_add
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_cancel
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_confirm
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_delete
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_empty
-import su.afk.yummy.tv.core.designsystem.desktop.downloads_file
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_open
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_pause
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_restart
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_retry
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_status_done
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_status_failed
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_status_paused
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_status_queued
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_status_running
 import su.afk.yummy.tv.core.designsystem.desktop.downloads_title
-import su.afk.yummy.tv.core.designsystem.desktop.downloads_url
 import su.afk.yummy.tv.core.designsystem.desktop.go_title
 import su.afk.yummy.tv.core.designsystem.desktop.later_link
 import su.afk.yummy.tv.core.designsystem.desktop.re_export
-import su.afk.yummy.tv.core.designsystem.desktop.stop_export
-import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
-import su.afk.yummy.tv.domain.videodownload.model.queueStatus
-import su.afk.yummy.tv.feature.videodownload.DownloadQueueEffect
-import su.afk.yummy.tv.feature.videodownload.DownloadQueueEvent
-import su.afk.yummy.tv.feature.videodownload.DownloadQueueState
+import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
 import su.afk.yummy.tv.feature.videodownload.ui.desktop.utils.formatDownloadedBytes
-import su.afk.yummy.tv.feature.videodownload.ui.desktop.utils.labelRes
-import su.afk.yummy.tv.feature.videodownload.mapper.toTaskGroups
-import su.afk.yummy.tv.feature.videodownload.progressFraction
 
 @Composable
 fun VideoDownloadDesktopScreen(
-    state: DownloadQueueState,
-    effect: Flow<DownloadQueueEffect>,
-    onEvent: (DownloadQueueEvent) -> Unit,
+    state: VideoDownloadState.State,
+    effect: Flow<VideoDownloadState.Effect>,
+    onEvent: (VideoDownloadState.Event) -> Unit,
 ) {
-    val collapsed = remember { mutableStateListOf<String>() }
-    val groups = remember(state.tasks) { state.tasks.toTaskGroups() }
-    fun export(ids: List<Long>) {
-        val path = DesktopFileDialog.pickDirectory(System.getProperty("user.home")) ?: return
-        onEvent(DownloadQueueEvent.ExportSelected(ids, path))
-    }
-    if (state.repeatExport) {
-        AlertDialog(
-            onDismissRequest = { onEvent(DownloadQueueEvent.DismissExport) },
-            title = { Text(stringResource(DRes.string.re_export)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { onEvent(DownloadQueueEvent.RepeatExport) },
-                    modifier = Modifier.testTag("repeatExport"),
-                ) { Text(stringResource(DRes.string.batch_save)) }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { onEvent(DownloadQueueEvent.DismissExport) },
-                    modifier = Modifier.testTag("dismissExport"),
-                ) { Text(stringResource(DRes.string.downloads_cancel)) }
-            },
-        )
-    }
     val listState = rememberLazyListState()
-    val fileDialogTitle = stringResource(Res.string.downloads_file)
 
     LaunchedEffect(effect) {
         effect.collect { action ->
-            when (action) {
-                DownloadQueueEffect.PickLocalFile -> {
-                    DesktopFileDialog.pickFileUri(fileDialogTitle)?.let { uri ->
-                        onEvent(DownloadQueueEvent.LocalFilePicked(uri))
-                    }
+            if (action is VideoDownloadState.Effect.OpenExportDirectoryPicker) {
+                DesktopFileDialog.pickDirectory(System.getProperty("user.home"))?.let { path ->
+                    onEvent(VideoDownloadState.Event.ExportDirectoryGranted(path))
                 }
-
             }
         }
     }
 
+    if (state.pendingReExportItem != null) {
+        AlertDialog(
+            onDismissRequest = { onEvent(VideoDownloadState.Event.ReExportDismissed) },
+            title = { Text(stringResource(Res.string.re_export)) },
+            confirmButton = {
+                TextButton(
+                    onClick = { onEvent(VideoDownloadState.Event.ReExportConfirmed) },
+                    modifier = Modifier.testTag("repeatExport"),
+                ) { Text(stringResource(Res.string.batch_save)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { onEvent(VideoDownloadState.Event.ReExportDismissed) },
+                    modifier = Modifier.testTag("dismissExport"),
+                ) { Text(stringResource(Res.string.downloads_cancel)) }
+            },
+        )
+    }
+
+    if (state.pendingDeleteItem != null) {
+        AlertDialog(
+            onDismissRequest = { onEvent(VideoDownloadState.Event.DeleteDismissed) },
+            title = { Text(stringResource(Res.string.downloads_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = { onEvent(VideoDownloadState.Event.DeleteConfirmed) },
+                    modifier = Modifier.testTag("confirmDeleteDownload"),
+                ) { Text(stringResource(Res.string.downloads_delete)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { onEvent(VideoDownloadState.Event.DeleteDismissed) },
+                ) { Text(stringResource(Res.string.downloads_cancel)) }
+            },
+        )
+    }
+
+    if (state.pendingDeleteGroup != null) {
+        AlertDialog(
+            onDismissRequest = { onEvent(VideoDownloadState.Event.DeleteGroupDismissed) },
+            title = { Text(stringResource(Res.string.downloads_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = { onEvent(VideoDownloadState.Event.DeleteGroupConfirmed) },
+                ) { Text(stringResource(Res.string.downloads_delete)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { onEvent(VideoDownloadState.Event.DeleteGroupDismissed) },
+                ) { Text(stringResource(Res.string.downloads_cancel)) }
+            },
+        )
+    }
+
     BaseDesktopScreen(
-        isEmpty = state.tasks.isEmpty(),
+        isEmpty = state.items.isEmpty(),
         emptyContent = {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
@@ -132,38 +143,40 @@ fun VideoDownloadDesktopScreen(
             }
         },
         topBar = {
-            Text(
-                text = stringResource(Res.string.downloads_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedTextField(
-                        value = state.link,
-                        onValueChange = { onEvent(DownloadQueueEvent.LinkChanged(it)) },
-                        modifier = Modifier.fillMaxWidth().testTag("downloadUrl"),
-                        singleLine = true,
-                        label = { Text(stringResource(Res.string.downloads_url)) },
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = { onEvent(DownloadQueueEvent.EnqueueClicked) },
-                            modifier = Modifier.testTag("downloadAdd"),
-                            enabled = state.link.isNotBlank(),
-                        ) { Text(stringResource(Res.string.downloads_add)) }
+                Text(
+                    text = stringResource(Res.string.downloads_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag("downloadsTitle"),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.canPauseAll) {
                         OutlinedButton(
-                            onClick = { onEvent(DownloadQueueEvent.PickLocalFileClicked) },
-                            modifier = Modifier.testTag("downloadFile"),
-                        ) { Text(stringResource(Res.string.downloads_file)) }
+                            onClick = { onEvent(VideoDownloadState.Event.PauseAllSelected) },
+                            modifier = Modifier.testTag("downloadsPauseAll"),
+                        ) { Text(stringResource(Res.string.batch_pause)) }
                     }
+                    if (state.canResumeAll) {
+                        OutlinedButton(
+                            onClick = { onEvent(VideoDownloadState.Event.ResumeAllSelected) },
+                            modifier = Modifier.testTag("downloadsResumeAll"),
+                        ) { Text(stringResource(Res.string.batch_resume)) }
+                    }
+                    if (state.items.any { it.status == VideoDownloadStatus.Downloaded }) {
+                        OutlinedButton(
+                            onClick = { onEvent(VideoDownloadState.Event.ExportAllSelected) },
+                            modifier = Modifier.testTag("downloadsExportAll"),
+                        ) { Text(stringResource(Res.string.batch_save)) }
+                    }
+                    TextButton(
+                        onClick = { onEvent(VideoDownloadState.Event.WatchLaterSelected) },
+                        modifier = Modifier.testTag("queueLater"),
+                    ) { Text(stringResource(Res.string.later_link)) }
                 }
             }
         },
@@ -172,106 +185,139 @@ fun VideoDownloadDesktopScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().padding(end = 12.dp),
-                contentPadding = PaddingValues(bottom = 16.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item {
-                    val completed = state.tasks.filter { it.status == DownloadStatus.Done }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = {
-                            onEvent(DownloadQueueEvent.PauseAll)
-                        }, modifier = Modifier.testTag("pauseAll")) { Text(stringResource(Res.string.batch_pause)) }
-                        TextButton(onClick = {
-                            onEvent(DownloadQueueEvent.ResumeAll)
-                        }, modifier = Modifier.testTag("resumeAll")) { Text(stringResource(Res.string.batch_resume)) }
-                        TextButton(enabled = !state.exporting && completed.isNotEmpty(), onClick = { export(completed.map { it.id }) }, modifier = Modifier.testTag("exportAll")) {
-                            Text(stringResource(Res.string.batch_save))
-                        }
-                    }
-                    TextButton(onClick = { onEvent(DownloadQueueEvent.WatchLaterSelected) }, modifier = Modifier.testTag("queueLater")) { Text(stringResource(DRes.string.later_link)) }
-                    if (state.exporting) {
-                        LinearProgressIndicator()
-                        TextButton(onClick = { onEvent(DownloadQueueEvent.CancelExport) }, modifier = Modifier.testTag("stopExport")) { Text(stringResource(DRes.string.stop_export)) }
-                    }
-                    state.exported?.let { Text(stringResource(Res.string.batch_saved) + " · $it / ${state.exportTotal}") }
-                    if (state.exportFailed) Text(stringResource(Res.string.desktop_error))
-                }
-                groups.forEach { series ->
-                    val animeId = series.animeId
-                    val group = series.episodes
-                    item(key = "group_${series.key}") {
-                        if (animeId > 0) TextButton(onClick = { onEvent(DownloadQueueEvent.DetailsSelected(animeId)) }, modifier = Modifier.testTag("queueTitle_$animeId")) {
-                            Text(stringResource(DRes.string.go_title))
-                        }
-                        TextButton(onClick = {
-                            if (!collapsed.remove(series.key)) collapsed.add(series.key)
-                        }, modifier = Modifier.testTag("downloadsGroup_${series.key}")) {
-                            val title = series.title
-                            Text((if (series.key in collapsed) "▸ " else "▾ ") + title + " (${group.size})")
-                        }
-                    }
-                    if (series.key !in collapsed) {
-                        items(group, key = { it.id }) { row ->
-                            val running = row.queueStatus.canPause
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                items(state.groups, key = { it.key }) { group ->
+                    val expanded = group.key in state.expandedGroupKeys
+                    val animeId = group.animeId
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                TextButton(
+                                    onClick = { onEvent(VideoDownloadState.Event.GroupToggled(group.key)) },
+                                    modifier = Modifier.testTag("groupToggle_${group.key}"),
                                 ) {
-                                    Text(row.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                                    val size = formatDownloadedBytes(row.bytes)
                                     Text(
-                                        text = stringResource(row.status.labelRes()) + " · " + size,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        text = "${if (expanded) "▾" else "▸"} ${group.title} (${group.episodes.size})",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
                                     )
-                                    if (running) {
-                                        val total = row.total ?: 0L
-                                        if (total > 0) {
-                                            LinearProgressIndicator(
-                                                progress = { progressFraction(row.bytes, total) },
-                                                modifier = Modifier.fillMaxWidth(),
-                                            )
-                                        } else {
-                                            LinearProgressIndicator(Modifier.fillMaxWidth())
-                                        }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (animeId > 0) {
+                                        TextButton(
+                                            onClick = { onEvent(VideoDownloadState.Event.DetailsSelected(animeId)) },
+                                            modifier = Modifier.testTag("queueTitle_$animeId"),
+                                        ) { Text(stringResource(Res.string.go_title)) }
                                     }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (running) {
-                                            OutlinedButton(
-                                                onClick = { onEvent(DownloadQueueEvent.PauseClicked(row.id)) },
-                                                modifier = Modifier.testTag("pause_${row.id}"),
-                                            ) { Text(stringResource(Res.string.downloads_pause)) }
-                                        } else {
-                                            if (row.queueStatus == VideoDownloadStatus.Downloaded) {
-                                                TextButton(enabled = !state.exporting, onClick = { export(listOf(row.id)) }, modifier = Modifier.testTag("export_${row.id}")) {
-                                                    Text(stringResource(Res.string.batch_save))
-                                                }
-                                                FilledTonalButton(
-                                                    onClick = { onEvent(DownloadQueueEvent.OpenClicked(row.id)) },
-                                                    modifier = Modifier.testTag("play_${row.id}"),
-                                                ) { Text(stringResource(Res.string.downloads_open)) }
-                                            } else if (row.status != DownloadStatus.NeedsLink && row.status != DownloadStatus.Missing) {
-                                                OutlinedButton(
-                                                    onClick = { onEvent(DownloadQueueEvent.ResumeClicked(row.id)) },
-                                                    modifier = Modifier.testTag("retry_${row.id}"),
-                                                ) {
+                                    TextButton(
+                                        onClick = { onEvent(VideoDownloadState.Event.DeleteGroupSelected(group.key)) },
+                                    ) { Text(stringResource(Res.string.downloads_delete)) }
+                                }
+                            }
+
+                            if (expanded || state.groups.size == 1) {
+                                group.episodes.forEach { item ->
+                                    Surface(
+                                        shape = MaterialTheme.shapes.medium,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                            ) {
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    val subtitle = listOfNotNull(
+                                                        item.episode.takeIf { it.isNotBlank() },
+                                                        item.dubbing.takeIf { it.isNotBlank() },
+                                                        item.qualityLabel.takeIf { it.isNotBlank() },
+                                                    ).joinToString(" · ")
                                                     Text(
-                                                        stringResource(
-                                                            if (row.hls || row.validator == null) Res.string.downloads_restart
-                                                            else Res.string.downloads_retry,
-                                                        ),
+                                                        text = subtitle.ifBlank { item.animeTitle },
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                    )
+                                                    val statusRes = when (item.status) {
+                                                        VideoDownloadStatus.Queued,
+                                                        VideoDownloadStatus.Resolving,
+                                                        -> Res.string.downloads_status_queued
+
+                                                        VideoDownloadStatus.Downloading -> Res.string.downloads_status_running
+                                                        VideoDownloadStatus.Paused -> Res.string.downloads_status_paused
+                                                        VideoDownloadStatus.Downloaded -> Res.string.downloads_status_done
+                                                        VideoDownloadStatus.Failed -> Res.string.downloads_status_failed
+                                                        else -> Res.string.downloads_status_queued
+                                                    }
+                                                    val bytesLabel = formatDownloadedBytes(item.bytesDownloaded)
+                                                    Text(
+                                                        text = listOfNotNull(
+                                                            stringResource(statusRes),
+                                                            bytesLabel.takeIf { it.isNotBlank() },
+                                                        ).joinToString(" · "),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
+                                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    when (item.status) {
+                                                        VideoDownloadStatus.Downloaded -> {
+                                                            FilledTonalButton(
+                                                                onClick = { onEvent(VideoDownloadState.Event.ItemSelected(item.id)) },
+                                                            ) { Text(stringResource(Res.string.downloads_open)) }
+                                                            OutlinedButton(
+                                                                onClick = { onEvent(VideoDownloadState.Event.ExportSelected(item.id)) },
+                                                            ) { Text(stringResource(Res.string.batch_save)) }
+                                                        }
+
+                                                        VideoDownloadStatus.Queued,
+                                                        VideoDownloadStatus.Downloading,
+                                                        -> {
+                                                            OutlinedButton(
+                                                                onClick = { onEvent(VideoDownloadState.Event.PauseSelected(item.id)) },
+                                                            ) { Text(stringResource(Res.string.downloads_pause)) }
+                                                        }
+
+                                                        VideoDownloadStatus.Paused -> {
+                                                            OutlinedButton(
+                                                                onClick = { onEvent(VideoDownloadState.Event.ResumeSelected(item.id)) },
+                                                            ) { Text(stringResource(Res.string.downloads_retry)) }
+                                                        }
+
+                                                        VideoDownloadStatus.Failed -> {
+                                                            OutlinedButton(
+                                                                onClick = { onEvent(VideoDownloadState.Event.RestartSelected(item.id)) },
+                                                            ) { Text(stringResource(Res.string.downloads_restart)) }
+                                                        }
+
+                                                        else -> Unit
+                                                    }
+                                                    TextButton(
+                                                        onClick = { onEvent(VideoDownloadState.Event.DeleteSelected(item.id)) },
+                                                    ) { Text(stringResource(Res.string.downloads_delete)) }
+                                                }
                                             }
-                                            TextButton(
-                                                onClick = { onEvent(DownloadQueueEvent.RequestDeleteClicked(row.id)) },
-                                                modifier = Modifier.testTag("delete_${row.id}"),
-                                            ) { Text(stringResource(Res.string.downloads_delete)) }
+                                            if (item.status == VideoDownloadStatus.Downloading || item.status == VideoDownloadStatus.Queued) {
+                                                LinearProgressIndicator(
+                                                    progress = { item.progress.coerceIn(0f, 1f) },
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -285,29 +331,5 @@ fun VideoDownloadDesktopScreen(
                 modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
             )
         }
-    }
-
-    state.pendingDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = { onEvent(DownloadQueueEvent.DismissDeleteClicked) },
-            title = { Text(stringResource(Res.string.downloads_confirm)) },
-            text = { Text(row.title) },
-            confirmButton = {
-                TextButton(
-                    onClick = { onEvent(DownloadQueueEvent.ConfirmDeleteClicked) },
-                    modifier = Modifier.testTag("confirmDownloadDelete"),
-                ) {
-                    Text(stringResource(Res.string.downloads_delete))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { onEvent(DownloadQueueEvent.DismissDeleteClicked) },
-                    modifier = Modifier.testTag("cancelDownloadDelete"),
-                ) {
-                    Text(stringResource(Res.string.downloads_cancel))
-                }
-            },
-        )
     }
 }
