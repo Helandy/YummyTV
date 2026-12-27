@@ -73,7 +73,7 @@ jobs:
                                 digest.update(chunk)
                         out.with_name(out.name + '.sha256').write_text(f'{digest.hexdigest()}  {out.name}\n')
                     PY
-            -   uses: actions/upload-artifact@v4
+            -   uses: actions/upload-artifact@v7
                 if: github.event_name != 'pull_request'
                 with:
                     name: desktop-${{ matrix.os }}

@@ -97,7 +97,7 @@ jobs:
 
       - name: Upload release notes
         if: steps.check.outputs.should_release == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: release-notes.md
@@ -142,7 +142,7 @@ jobs:
 
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-unit-test-reports
           path: '**/build/reports/tests/test*'
@@ -236,7 +236,7 @@ jobs:
           "$ANDROID_HOME/build-tools/${BUILD_TOOLS}/apksigner" verify --verbose "$apk"
 
       - name: Upload Android APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-android
           path: app/build/outputs/apk/release/YummyTV-${{ needs.prepare.outputs.version }}-release.apk
@@ -244,7 +244,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload R8 mapping artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-mapping-${{ needs.prepare.outputs.version }}-${{ needs.prepare.outputs.version_code }}
           path: app/mappings/${{ needs.prepare.outputs.version }}-${{ needs.prepare.outputs.version_code }}/release/mapping.txt
@@ -301,7 +301,7 @@ jobs:
           fi
 
       - name: Upload iOS IPA artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-ios
           path: build/outputs/ipa/YummyTV-${{ needs.prepare.outputs.version }}-release-unsigned.ipa
@@ -325,7 +325,7 @@ jobs:
       contents: write
     steps:
       - name: Download release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: release-*
           merge-multiple: true
