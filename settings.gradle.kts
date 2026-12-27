@@ -66,7 +66,7 @@ include(":feature:main:ui-tv")
 include(":feature:main:ui-mobile")
 
 include(":feature:commonScreen:api")
-include(":feature:commonScreen:presenter")
+include(":feature:commonScreen:presentation")
 
 include(":feature:home:api")
 include(":feature:catalog:api")

@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.di.feature.commonScreen.presenter
+package su.afk.yummy.tv.di.feature.commonScreen.presentation
 
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -20,7 +20,7 @@ import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigatorRegister
 
-val featureCommonScreenPresenterModule = module {
+val featureCommonScreenPresentationModule = module {
     factory { CommonScreenAnalytics(tracker = get()) }
     factory { ErrorNavigator() }
     factory { ErrorNavigatorRegister() }
