@@ -4,14 +4,13 @@ import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleItem
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
-private val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
+
+internal fun formatClockTime(epochSeconds: Long): String =
+    Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.systemDefault()).format(clockFormat)
 
 internal fun AnimeScheduleItem.subtitle(): String {
-    val time = nextDateEpochSeconds?.let {
-        Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).format(timeFormat)
-    }
     val episodes = airedEpisodes?.let { aired -> totalEpisodes?.let { "$aired / $it" } }
-    return listOfNotNull(time, episodes).joinToString("   ·   ")
+    return episodes.orEmpty()
 }

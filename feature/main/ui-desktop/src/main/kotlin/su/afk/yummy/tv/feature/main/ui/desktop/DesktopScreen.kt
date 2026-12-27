@@ -42,7 +42,6 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.navigation.scene.DialogWindowSceneStrategy
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
-import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
 import su.afk.yummy.tv.feature.main.MainState
@@ -191,8 +190,8 @@ fun DesktopScreen(
                         false
                     }
                 },
-            navigation = { wide ->
-                val expanded = sidebarExpandedPref ?: wide
+            navigation = { _ ->
+                val expanded = sidebarExpandedPref ?: false
                 Sidebar(
                     themeOverride = mainState.seasonalThemeOverride,
                     seasonal = seasonal,
@@ -219,14 +218,11 @@ fun DesktopScreen(
         ) { wide ->
             DesktopChoiceDialogHost()
             SnackbarHost(alerts, Modifier.align(Alignment.BottomCenter).zIndex(1f))
-            val isDetailsOnTop = currentDestination is DetailsDestination
             val homeOnTop = navManager.currentRoot == RootTab.HOME &&
                 navManager.backStack.size <= 1 &&
                 navManager.appBackStack.isEmpty()
-            if (activeSection != Section.Player && (isDetailsOnTop || homeOnTop)) {
+            if (activeSection != Section.Player && homeOnTop) {
                 DesktopGuide(
-                    seenTours = mainState.onboardingToursSeen,
-                    details = isDetailsOnTop,
                     showSeasonalOffer = mainState.seasonalPrompt != null,
                     onEvent = mainVm::setEvent,
                     modifier = Modifier.align(Alignment.BottomEnd).zIndex(2f),

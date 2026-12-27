@@ -1,6 +1,8 @@
 package su.afk.yummy.tv.feature.settings.ui.desktop.utils
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
 import su.afk.yummy.tv.feature.settings.resources.settings_category_api
@@ -27,4 +29,18 @@ internal fun SettingsCategory.desktopLabel(): StringResource = when (this) {
     SettingsCategory.PLAYBACK -> SettingsRes.string.settings_category_playback
     SettingsCategory.SUBTITLES -> SettingsRes.string.settings_category_subtitles
     SettingsCategory.WATCH_PROGRESS -> SettingsRes.string.settings_category_watch_progress
+}
+
+internal fun SettingsCategory.desktopIcon(): ImageVector = when (this) {
+    SettingsCategory.GENERAL -> DesktopIcons.Settings
+    SettingsCategory.APPEARANCE -> DesktopIcons.Palette
+    SettingsCategory.STORAGE -> DesktopIcons.Storage
+    SettingsCategory.NOTIFICATIONS -> DesktopIcons.Bell
+    SettingsCategory.TORRENT -> DesktopIcons.Downloads
+    SettingsCategory.API -> DesktopIcons.Code
+    SettingsCategory.ABOUT -> DesktopIcons.Info
+    SettingsCategory.PLAYER -> DesktopIcons.Player
+    SettingsCategory.PLAYBACK -> DesktopIcons.Sliders
+    SettingsCategory.SUBTITLES -> DesktopIcons.Article
+    SettingsCategory.WATCH_PROGRESS -> DesktopIcons.History
 }

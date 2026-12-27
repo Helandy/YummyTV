@@ -25,19 +25,20 @@ internal enum class Section(
     val titleRes: StringResource,
     val icon: ImageVector,
     val footer: Boolean = false,
+    val showInSidebar: Boolean = true,
 ) {
-    Home(RootTab.HOME, "home", Res.string.desktop_home, DesktopIcons.Home),
-    Catalog(RootTab.CATALOG, "catalog", Res.string.desktop_catalog, DesktopIcons.Search),
-    Community(RootTab.COMMUNITY, "community", Res.string.desktop_community, DesktopIcons.Search),
-    Posts(RootTab.POSTS, "posts", Res.string.desktop_posts, DesktopIcons.Library),
-    Collections(RootTab.COLLECTIONS, "collections", Res.string.desktop_collections, DesktopIcons.Library),
     Schedule(RootTab.SCHEDULE, "schedule", Res.string.desktop_schedule, DesktopIcons.Schedule),
+    Catalog(RootTab.CATALOG, "catalog", Res.string.desktop_catalog, DesktopIcons.CatalogGrid),
+    Home(RootTab.HOME, "home", Res.string.desktop_home, DesktopIcons.Home),
+    Collections(RootTab.COLLECTIONS, "collections", Res.string.desktop_collections, DesktopIcons.Collections),
+    Posts(RootTab.POSTS, "posts", Res.string.desktop_posts, DesktopIcons.Article),
+    Community(RootTab.COMMUNITY, "community", Res.string.desktop_community, DesktopIcons.Users),
     Library(RootTab.LIBRARY, "library", Res.string.desktop_library, DesktopIcons.Library),
     History(RootTab.HISTORY, "history", Res.string.desktop_history, DesktopIcons.History),
-    WatchLater(RootTab.WATCH_LATER, "watchLater", Res.string.desktop_watch_later, DesktopIcons.Library),
+    WatchLater(RootTab.WATCH_LATER, "watchLater", Res.string.desktop_watch_later, DesktopIcons.WatchLater),
     Downloads(RootTab.DOWNLOADS, "downloads", Res.string.desktop_downloads, DesktopIcons.Downloads),
-    Player(RootTab.PLAYER, "playback", Res.string.desktop_playback, DesktopIcons.Player),
-    Account(RootTab.ACCOUNT, "account", Res.string.desktop_account, DesktopIcons.Account, footer = true),
+    Player(RootTab.PLAYER, "playback", Res.string.desktop_playback, DesktopIcons.Player, showInSidebar = false),
+    Account(RootTab.ACCOUNT, "account", Res.string.desktop_account, DesktopIcons.Account, showInSidebar = false),
     Settings(RootTab.SETTINGS, "settings", Res.string.desktop_settings, DesktopIcons.Settings, footer = true);
 
     companion object {

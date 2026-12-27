@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -43,7 +44,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSettingsDiagnostics
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_empty
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_theme_system
@@ -122,15 +127,23 @@ fun SettingsCategoryDesktopScreen(
 
     BaseDesktopScreen(
         topBar = {
-            TextButton(
-                onClick = { onSettingsEvent(SettingsState.Event.BackSelected) },
-                modifier = Modifier.testTag("settingsCategoryBack"),
-            ) { Text(stringResource(DesktopRes.string.desktop_back)) }
-            Text(
-                text = stringResource(category.desktopLabel()),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                DesktopSquareIconButton(
+                    icon = DesktopIcons.Back,
+                    contentDescription = stringResource(DesktopRes.string.desktop_back),
+                    onClick = { onSettingsEvent(SettingsState.Event.BackSelected) },
+                    size = 42.dp,
+                    modifier = Modifier.testTag("settingsCategoryBack"),
+                )
+                Text(
+                    text = stringResource(category.desktopLabel()),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         },
     ) {
         Box(Modifier.fillMaxSize()) {
@@ -239,12 +252,13 @@ fun SettingsCategoryDesktopScreen(
                                 singleLine = true,
                                 label = { Text(stringResource(DesktopRes.string.settings_downloads)) },
                             )
-                            OutlinedButton(
+                            DesktopTonalPill(
+                                text = stringResource(DesktopRes.string.settings_browse),
+                                icon = DesktopIcons.Folder,
                                 onClick = { onEvent(ClientSettingsEvent.BrowseDownloadFolderClicked) },
+                                height = 44.dp,
                                 modifier = Modifier.testTag("settingsBrowse"),
-                            ) {
-                                Text(stringResource(DesktopRes.string.settings_browse))
-                            }
+                            )
                         }
                     }
                 }
@@ -274,9 +288,13 @@ fun SettingsCategoryDesktopScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Button({ onEvent(ClientSettingsEvent.SaveClicked) }, Modifier.testTag("settingsSave")) {
-                            Text(stringResource(DesktopRes.string.settings_save))
-                        }
+                        DesktopPrimaryPill(
+                            text = stringResource(DesktopRes.string.settings_save),
+                            icon = DesktopIcons.Check,
+                            onClick = { onEvent(ClientSettingsEvent.SaveClicked) },
+                            height = 42.dp,
+                            modifier = Modifier.testTag("settingsSave"),
+                        )
                         state.result?.let { result ->
                             val isInvalid = result == ClientSettingsState.Result.Invalid
                             Text(

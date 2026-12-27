@@ -36,6 +36,7 @@ import org.koin.dsl.module
 import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.model.anime.WatchedEpisodeRule
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.core.preferences.auth.InMemoryDesktopSecretStore
 import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
@@ -175,7 +176,7 @@ class DesktopNavigationTest {
             compose.onNodeWithTag("listTransferBack").performClick()
             click("schedule")
             compose.onNodeWithTag("scheduleRefresh").assertExists()
-            click("playback")
+            compose.runOnIdle { nav.switchRoot(RootTab.PLAYER) }
             compose.onNodeWithTag("player.videoSurface").assertExists()
             click("downloads")
             compose.onNodeWithTag("downloadsTitle").assertExists()

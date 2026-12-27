@@ -1,14 +1,11 @@
 package su.afk.yummy.tv.core.designsystem.desktop
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -18,8 +15,9 @@ import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 
 /**
- * Корневой каркас Desktop-приложения: применяет общую тему YummyTV, адаптивную боковую
- * навигацию и изолированную область контента с аккуратным разделителем.
+ * Корневой каркас Desktop-приложения в стиле TV:
+ * единая тема YummyTV, узкая боковая навигация и edge-to-edge область контента
+ * без принудительных рамок, чтобы экраны деталей и плеера могли использовать всю площадь окна.
  */
 @Composable
 fun DesktopScaffold(
@@ -46,16 +44,9 @@ fun DesktopScaffold(
                     Row(Modifier.fillMaxSize()) {
                         navigation(wide)
                         Box(
-                            Modifier
-                                .fillMaxHeight()
-                                .width(1.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                        )
-                        Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight()
-                                .padding(horizontal = if (wide) 24.dp else 16.dp, vertical = 16.dp),
+                                .fillMaxHeight(),
                         ) {
                             content(wide)
                         }

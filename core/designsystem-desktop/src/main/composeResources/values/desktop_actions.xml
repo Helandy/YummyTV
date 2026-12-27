@@ -71,11 +71,6 @@
     <string name="update_get">Скачать</string>
     <string name="update_page">Открыть страницу релиза</string>
     <string name="visit_catalog">Обновить выдачу</string>
-    <string name="tour_home">Откройте каталог для поиска. На главной можно скрыть рекомендацию через контекстное меню.</string>
-    <string name="tour_library">В библиотеке доступны история и перенос списков. Порядок блоков меняется в настройках.</string>
-    <string name="tour_title">Добавьте тайтл в список или подпишитесь на новые серии.</string>
-    <string name="tour_episodes">В сериях можно выбрать озвучку, отметить просмотренные серии и отложить остальные.</string>
-    <string name="tour_next">Далее</string>
     <string name="tour_done">Понятно</string>
     <string name="season_offer">Оставить праздничное оформление?</string>
     <string name="season_off">Отключить</string>

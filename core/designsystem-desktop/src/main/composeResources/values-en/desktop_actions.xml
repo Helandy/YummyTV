@@ -71,11 +71,6 @@
     <string name="update_get">Download</string>
     <string name="update_page">View release</string>
     <string name="visit_catalog">Refresh results</string>
-    <string name="tour_home">Search in Catalog. Right-click a recommendation to hide it.</string>
-    <string name="tour_library">History and list transfer are in Library. Reorder sections in Settings.</string>
-    <string name="tour_title">Add the title to a list or subscribe to new episodes.</string>
-    <string name="tour_episodes">Choose a dub, mark watched episodes or save them for later.</string>
-    <string name="tour_next">Next</string>
     <string name="tour_done">Got it</string>
     <string name="season_offer">Keep seasonal decorations?</string>
     <string name="season_off">Turn off</string>

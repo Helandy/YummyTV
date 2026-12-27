@@ -20,7 +20,12 @@ class PostsDesktopNavRegistrar : IDesktopPostsEntry {
             entry<PostsDestination> {
                 val viewModel = appViewModel<PostsListViewModel>()
                 val state by viewModel.state.collectAsState()
-                PostsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
+                PostsDesktopScreen(
+                    state = state,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
+                    canGoBack = nav.backStack.size > 1 || nav.appBackStack.isNotEmpty(),
+                )
             }
             entry<PostDetailsDestination> { dest ->
                 val viewModel = appViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(

@@ -4,14 +4,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopFilterPill
 
 @Composable
 internal fun Choice(
@@ -26,10 +25,10 @@ internal fun Choice(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items.forEach { option ->
-            FilterChip(
+            DesktopFilterPill(
+                text = stringResource(labelOf(option)),
                 selected = selected == option,
                 onClick = { choose(option) },
-                label = { Text(stringResource(labelOf(option))) },
                 modifier = Modifier.testTag("${tagPrefix}_$option"),
             )
         }

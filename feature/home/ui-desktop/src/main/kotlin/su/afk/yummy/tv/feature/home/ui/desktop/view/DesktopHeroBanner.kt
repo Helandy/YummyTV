@@ -1,7 +1,11 @@
 package su.afk.yummy.tv.feature.home.ui.desktop.view
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,16 +22,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,19 +49,22 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopCircleIconButton
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_details
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import java.util.Locale
 
-private val HERO_ART_WIDTH = 380.dp
-private val HERO_ART_FADE_WIDTH = 210.dp
-private const val HERO_AUTO_ADVANCE_MS = 7_000L
+private const val HERO_AUTO_ADVANCE_MS = 7_500L
 
 /**
- * Кинематографичный Hero-баннер для Главной Desktop (паритет с TV `HeroBannerPage`):
- * арт справа с плавным растворением в фон, бейдж рейтинга, описание, кнопка перехода и индикаторы слайдов.
+ * Кинематографичный Hero-баннер для Главной Desktop (паритет с TV `home.webp`):
+ * крупный арт справа с бесшовным горизонтальным градиентом в цвет поверхности,
+ * тёмно-зелёный бейдж рейтинга ★, выразительный заголовок, описание,
+ * акцентная hover-рамка 2dp и появляющиеся при наведении стрелки переключения.
  */
 @Composable
 internal fun DesktopHeroBanner(
@@ -86,23 +86,24 @@ internal fun DesktopHeroBanner(
 
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
     val active = items[safeIndex]
+    val borderColor by animateColorAsState(
+        targetValue = if (hovered) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+        },
+        animationSpec = tween(durationMillis = 160),
+    )
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(310.dp)
+            .height(352.dp)
             .hoverable(interactionSource)
             .testTag("hero_${active.id}"),
         shape = MaterialTheme.shapes.large,
         color = surfaceColor,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (hovered) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-            },
-        ),
+        border = BorderStroke(if (hovered) 2.dp else 1.dp, borderColor),
     ) {
         Box(
             modifier = Modifier
@@ -119,7 +120,7 @@ internal fun DesktopHeroBanner(
                 Box(modifier = Modifier.fillMaxSize()) {
                     Box(
                         modifier = Modifier
-                            .width(HERO_ART_WIDTH)
+                            .fillMaxWidth(0.56f)
                             .fillMaxHeight()
                             .align(Alignment.CenterEnd)
                             .background(MaterialTheme.colorScheme.surfaceVariant),
@@ -133,12 +134,13 @@ internal fun DesktopHeroBanner(
                         )
                         Box(
                             modifier = Modifier
-                                .fillMaxHeight()
-                                .width(HERO_ART_FADE_WIDTH)
-                                .align(Alignment.CenterStart)
+                                .fillMaxSize()
                                 .background(
                                     Brush.horizontalGradient(
-                                        colors = listOf(surfaceColor, Color.Transparent),
+                                        0.0f to surfaceColor,
+                                        0.16f to surfaceColor.copy(alpha = 0.94f),
+                                        0.48f to surfaceColor.copy(alpha = 0.35f),
+                                        1.0f to Color.Transparent,
                                     ),
                                 ),
                         )
@@ -146,41 +148,53 @@ internal fun DesktopHeroBanner(
 
                     Column(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(start = 28.dp, end = HERO_ART_WIDTH - 48.dp, top = 28.dp, bottom = 28.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                            .fillMaxHeight()
+                            .fillMaxWidth(0.62f)
+                            .padding(horizontal = 36.dp, vertical = 32.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                     ) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             item.rating?.takeIf { it > 0.0 }?.let { rating ->
-                                val badgeColor = when {
+                                val starColor = when {
                                     rating >= 8.0 -> YummySemanticColors.ScoreHigh
                                     rating >= 5.0 -> YummySemanticColors.ScoreMid
-                                    else -> MaterialTheme.colorScheme.surfaceVariant
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                                 }
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = badgeColor,
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = starColor.copy(alpha = 0.18f),
                                 ) {
-                                    Text(
-                                        text = "★ ${String.format(Locale.US, "%.1f", rating)}",
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = YummySemanticColors.OnScoreBadge,
-                                    )
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = "★",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = starColor,
+                                        )
+                                        Text(
+                                            text = String.format(Locale.US, "%.1f", rating),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = starColor,
+                                        )
+                                    }
                                 }
                             }
                             item.year?.takeIf { it > 0 }?.let { year ->
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
                                 ) {
                                     Text(
                                         text = year.toString(),
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -190,7 +204,7 @@ internal fun DesktopHeroBanner(
 
                         Text(
                             text = item.title,
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
@@ -200,7 +214,7 @@ internal fun DesktopHeroBanner(
                         if (item.description.isNotBlank()) {
                             Text(
                                 text = item.description,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis,
@@ -209,9 +223,12 @@ internal fun DesktopHeroBanner(
 
                         Spacer(Modifier.height(4.dp))
 
-                        Button(onClick = { onOpen(item) }) {
-                            Text(stringResource(Res.string.desktop_details))
-                        }
+                        DesktopPrimaryPill(
+                            text = stringResource(Res.string.desktop_details),
+                            icon = DesktopIcons.PlayFilled,
+                            onClick = { onOpen(item) },
+                            height = 42.dp,
+                        )
                     }
                 }
             }
@@ -219,52 +236,53 @@ internal fun DesktopHeroBanner(
             if (items.size > 1) {
                 Row(
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp),
+                        .align(Alignment.BottomStart)
+                        .padding(start = 36.dp, bottom = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        items.indices.forEach { idx ->
-                            val isSelected = idx == safeIndex
-                            Box(
-                                modifier = Modifier
-                                    .width(if (isSelected) 20.dp else 7.dp)
-                                    .height(7.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (isSelected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            Color.White.copy(alpha = 0.45f)
-                                        },
-                                    )
-                                    .clickable { currentIndex = idx },
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    FilledTonalIconButton(
-                        onClick = { currentIndex = if (safeIndex > 0) safeIndex - 1 else items.lastIndex },
-                        modifier = Modifier.size(32.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                    items.indices.forEach { idx ->
+                        val isSelected = idx == safeIndex
+                        Box(
+                            modifier = Modifier
+                                .width(if (isSelected) 22.dp else 7.dp)
+                                .height(7.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isSelected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                                    },
+                                )
+                                .pointerHoverIcon(PointerIcon.Hand)
+                                .clickable { currentIndex = idx },
                         )
                     }
-                    FilledTonalIconButton(
-                        onClick = { currentIndex = (safeIndex + 1) % items.size },
-                        modifier = Modifier.size(32.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                }
+
+                AnimatedVisibility(
+                    visible = hovered,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(18.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DesktopCircleIconButton(
+                            icon = DesktopIcons.ChevronLeft,
+                            contentDescription = "",
+                            onClick = { currentIndex = if (safeIndex > 0) safeIndex - 1 else items.lastIndex },
+                            containerColor = Color.Black.copy(alpha = 0.62f),
+                            size = 38.dp,
+                        )
+                        DesktopCircleIconButton(
+                            icon = DesktopIcons.ChevronRight,
+                            contentDescription = "",
+                            onClick = { currentIndex = (safeIndex + 1) % items.size },
+                            containerColor = Color.Black.copy(alpha = 0.62f),
+                            size = 38.dp,
                         )
                     }
                 }

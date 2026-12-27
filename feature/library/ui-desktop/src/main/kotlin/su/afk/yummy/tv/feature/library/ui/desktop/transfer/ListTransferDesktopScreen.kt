@@ -32,6 +32,11 @@ import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopFilterPill
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
@@ -135,11 +140,21 @@ fun ListTransferDesktopScreen(
     }
     BaseDesktopScreen(
         topBar = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = { onEvent(ListTransferState.Event.BackClicked) }, modifier = Modifier.testTag("listTransferBack")) {
-                    Text(stringResource(DesktopRes.string.desktop_back))
-                }
-                Text(stringResource(Res.string.library_transfer_title), style = MaterialTheme.typography.headlineSmall)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                DesktopSquareIconButton(
+                    icon = DesktopIcons.Back,
+                    contentDescription = stringResource(DesktopRes.string.desktop_back),
+                    onClick = { onEvent(ListTransferState.Event.BackClicked) },
+                    size = 42.dp,
+                    modifier = Modifier.testTag("listTransferBack"),
+                )
+                Text(
+                    text = stringResource(Res.string.library_transfer_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
             }
         },
     ) {
@@ -153,9 +168,13 @@ fun ListTransferDesktopScreen(
             Text(stringResource(Res.string.library_transfer_import_description))
             val importPreview = state.importPreview
             if (importPreview == null) {
-                Button(onClick = { onEvent(ListTransferState.Event.PickImportFileClicked) }, enabled = !state.isBusy, modifier = Modifier.testTag("pickImportFile")) {
-                    Text(stringResource(Res.string.library_transfer_select_file))
-                }
+                DesktopPrimaryPill(
+                    text = stringResource(Res.string.library_transfer_select_file),
+                    icon = DesktopIcons.Folder,
+                    enabled = !state.isBusy,
+                    onClick = { onEvent(ListTransferState.Event.PickImportFileClicked) },
+                    modifier = Modifier.testTag("pickImportFile"),
+                )
             } else {
                 Text(stringResource(Res.string.library_transfer_preview_title, importPreview.totalCount), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(Res.string.library_transfer_preview_format, externalFormatName(importPreview.format)))
@@ -231,20 +250,28 @@ fun ListTransferDesktopScreen(
             Text(stringResource(Res.string.library_transfer_export_format_label))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExternalListFormat.entries.forEach { format ->
-                    FilterChip(
+                    DesktopFilterPill(
+                        text = stringResource(externalFormatLabel(format)),
                         selected = state.exportFormat == format,
                         onClick = { onEvent(ListTransferState.Event.ExportFormatSelected(format)) },
-                        label = { Text(stringResource(externalFormatLabel(format))) },
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onEvent(ListTransferState.Event.ExportSaveClicked) }, enabled = !state.isBusy, modifier = Modifier.testTag("saveListExport")) {
-                    Text(stringResource(Res.string.library_transfer_export_save))
-                }
-                OutlinedButton(onClick = { onEvent(ListTransferState.Event.ExportShareClicked) }, enabled = !state.isBusy, modifier = Modifier.testTag("shareListExport")) {
-                    Text(stringResource(Res.string.library_transfer_export_share))
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DesktopPrimaryPill(
+                    text = stringResource(Res.string.library_transfer_export_save),
+                    icon = DesktopIcons.Downloads,
+                    enabled = !state.isBusy,
+                    onClick = { onEvent(ListTransferState.Event.ExportSaveClicked) },
+                    modifier = Modifier.testTag("saveListExport"),
+                )
+                DesktopTonalPill(
+                    text = stringResource(Res.string.library_transfer_export_share),
+                    icon = DesktopIcons.OpenExternal,
+                    enabled = !state.isBusy,
+                    onClick = { onEvent(ListTransferState.Event.ExportShareClicked) },
+                    modifier = Modifier.testTag("shareListExport"),
+                )
             }
             if (state.isExporting) { CircularProgressIndicator(); Text(stringResource(Res.string.library_transfer_exporting)) }
             state.exportSummary?.let { summary ->

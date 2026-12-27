@@ -71,11 +71,6 @@
     <string name="update_get">Завантажити</string>
     <string name="update_page">Відкрити сторінку релізу</string>
     <string name="visit_catalog">Оновити результати</string>
-    <string name="tour_home">Шукайте в каталозі. Щоб приховати рекомендацію, відкрийте контекстне меню.</string>
-    <string name="tour_library">Історія та перенесення списків у бібліотеці. Змінюйте порядок блоків у налаштуваннях.</string>
-    <string name="tour_title">Додайте тайтл до списку або підпишіться на нові серії.</string>
-    <string name="tour_episodes">Виберіть озвучення, позначте переглянуті серії або відкладіть їх.</string>
-    <string name="tour_next">Далі</string>
     <string name="tour_done">Зрозуміло</string>
     <string name="season_offer">Залишити святкове оформлення?</string>
     <string name="season_off">Вимкнути</string>

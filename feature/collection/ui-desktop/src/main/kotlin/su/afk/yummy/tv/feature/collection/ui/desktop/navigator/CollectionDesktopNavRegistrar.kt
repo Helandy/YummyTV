@@ -25,6 +25,7 @@ class CollectionDesktopNavRegistrar : IDesktopCollectionEntry {
                     state = state,
                     effect = viewModel.effect,
                     onEvent = viewModel::setEvent,
+                    canGoBack = nav.backStack.size > 1 || nav.appBackStack.isNotEmpty(),
                 )
             }
             entry<CollectionDestination> { dest ->

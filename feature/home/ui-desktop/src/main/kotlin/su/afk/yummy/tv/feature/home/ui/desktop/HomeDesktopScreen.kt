@@ -1,15 +1,14 @@
 package su.afk.yummy.tv.feature.home.ui.desktop
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
-import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,13 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,9 +40,12 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopContinueWatchingCard
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopHomeSkeleton
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopHorizontalCarousel
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPosterCard
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSectionHeader
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
 import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopCardSize
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_continue_watching
@@ -53,14 +53,11 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_details
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_find_similar
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_home
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_hide_recommendation
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_remove_continue
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_home_undo
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_new_selection
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_open_link_failed
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_recommendations_all
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_title
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
@@ -127,48 +124,38 @@ fun HomeDesktopScreen(
         isEmpty = !state.isLoading && !hasContent && state.error == null,
         error = if (state.error != null && !hasContent) stringResource(Res.string.desktop_error) else null,
         onRetry = { onEvent(HomeState.Event.RetrySelected) },
+        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 20.dp),
+        topBarSpacing = if (notices.isEmpty()) 0.dp else 12.dp,
+        loadingContent = { DesktopHomeSkeleton() },
         topBar = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = stringResource(Res.string.desktop_home),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onEvent(HomeState.Event.SiteLinkSelected) }, modifier = Modifier.testTag("openSiteLink")) {
-                        Text(stringResource(Res.string.desktop_site_link_title))
-                    }
-                    OutlinedButton(
-                        onClick = { onEvent(HomeState.Event.RefreshRequested) },
-                        modifier = Modifier.testTag("newSelection"),
-                    ) {
-                        Icon(DesktopIcons.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(Res.string.desktop_new_selection))
-                    }
-                }
-            }
             notices.forEach { notice ->
-                Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = MaterialTheme.shapes.medium,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                         Text(
-                            when (val text = notice.message) {
+                            text = when (val text = notice.message) {
                                 is UiText.Plain -> text.value
                                 is UiText.ComposeRes -> stringResource(text.resource, *text.args.toTypedArray())
                                 else -> text.toString()
                             },
+                            style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
                         )
                         val undo = notice.undo
-                        // Continue-watching removal is only reversible while the shared job is pending.
                         if (undo != null && notice.canUndo(state.pendingContinueWatchingRemovalIds)) {
-                            TextButton(onClick = { onEvent(undo); notices.remove(notice) }, modifier = Modifier.testTag("homeUndo_${notice.serial}")) {
-                                Text(stringResource(Res.string.desktop_home_undo))
-                            }
+                            DesktopTonalPill(
+                                text = stringResource(Res.string.desktop_home_undo),
+                                onClick = { onEvent(undo); notices.remove(notice) },
+                                height = 34.dp,
+                                modifier = Modifier.testTag("homeUndo_${notice.serial}"),
+                            )
                         }
                     }
                 }
@@ -178,17 +165,52 @@ fun HomeDesktopScreen(
         Box(Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().padding(end = 12.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(22.dp),
+                modifier = Modifier.fillMaxSize().padding(end = 10.dp),
+                contentPadding = PaddingValues(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 state.announcement?.let { notice ->
                     item(key = "announcement") {
-                        OutlinedButton(
-                            onClick = { onEvent(HomeState.Event.AnnouncementDismissed) },
-                            modifier = Modifier.testTag("homeAnnouncement"),
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                         ) {
-                            Text(listOfNotNull(notice.title, notice.message, notice.buttonText ?: "×").joinToString(" · "))
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                Icon(
+                                    imageVector = DesktopIcons.Info,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    notice.title?.takeIf { it.isNotBlank() }?.let { title ->
+                                        Text(
+                                            text = title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                    notice.message?.takeIf { it.isNotBlank() }?.let { body ->
+                                        Text(
+                                            text = body,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                DesktopTonalPill(
+                                    text = notice.buttonText?.takeIf { it.isNotBlank() } ?: "×",
+                                    onClick = { onEvent(HomeState.Event.AnnouncementDismissed) },
+                                    height = 34.dp,
+                                    modifier = Modifier.testTag("homeAnnouncement"),
+                                )
+                            }
                         }
                     }
                 }
@@ -215,16 +237,11 @@ fun HomeDesktopScreen(
                         HomeBlockKind.CONTINUE_WATCHING -> {
                             if (state.continueWatching.isNotEmpty()) {
                                 item(key = "continue_watching") {
-                                    val rowState = rememberLazyListState()
-                                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                         DesktopSectionHeader(
                                             title = stringResource(Res.string.desktop_continue_watching),
                                         )
-                                        LazyRow(
-                                            state = rowState,
-                                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                            contentPadding = PaddingValues(vertical = 4.dp),
-                                        ) {
+                                        DesktopHorizontalCarousel {
                                             items(state.continueWatching, key = { "cw_${it.animeId}" }) { entry ->
                                                 val imageUrl = entry.screenshotUrl.takeIf { it.isNotBlank() }
                                                     ?: entry.poster?.big
@@ -259,10 +276,6 @@ fun HomeDesktopScreen(
                                                 }
                                             }
                                         }
-                                        HorizontalScrollbar(
-                                            adapter = rememberScrollbarAdapter(rowState),
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
                                     }
                                 }
                             }
@@ -273,8 +286,7 @@ fun HomeDesktopScreen(
                                 val animeItems = section.items.filterNot { it.action is HomeFeedItemAction.OpenVideo }
                                 if (animeItems.isNotEmpty()) {
                                     item(key = "sec_${section.type.name}") {
-                                        val rowState = rememberLazyListState()
-                                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                             DesktopSectionHeader(
                                                 title = if (section.type == HomeFeedSectionType.MY_NEW_EPISODES) {
                                                     stringResource(HomeRes.string.home_section_my_new_episodes)
@@ -286,17 +298,18 @@ fun HomeDesktopScreen(
                                                         TextButton(
                                                             onClick = { onEvent(HomeState.Event.RecommendationsCatalogSelected) },
                                                             modifier = Modifier.testTag("allRecommendations"),
-                                                        ) { Text(stringResource(Res.string.desktop_recommendations_all)) }
+                                                        ) {
+                                                            Text(
+                                                                text = stringResource(Res.string.desktop_recommendations_all),
+                                                                color = MaterialTheme.colorScheme.primary,
+                                                            )
+                                                        }
                                                     }
                                                 } else {
                                                     null
                                                 },
                                             )
-                                            LazyRow(
-                                                state = rowState,
-                                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                                contentPadding = PaddingValues(vertical = 4.dp),
-                                            ) {
+                                            DesktopHorizontalCarousel {
                                                 items(animeItems, key = { "${section.type.name}_${it.id}" }) { item ->
                                                     val posterUrl = item.poster?.big ?: item.poster?.medium ?: item.poster?.small
                                                     val yearStr = item.year?.toString().orEmpty()
@@ -324,10 +337,6 @@ fun HomeDesktopScreen(
                                                     }
                                                 }
                                             }
-                                            HorizontalScrollbar(
-                                                adapter = rememberScrollbarAdapter(rowState),
-                                                modifier = Modifier.fillMaxWidth(),
-                                            )
                                         }
                                     }
                                 }

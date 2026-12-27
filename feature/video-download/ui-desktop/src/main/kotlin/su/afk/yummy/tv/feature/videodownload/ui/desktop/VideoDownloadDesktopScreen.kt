@@ -34,6 +34,9 @@ import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.batch_pause
 import su.afk.yummy.tv.core.designsystem.desktop.batch_resume
@@ -151,32 +154,42 @@ fun VideoDownloadDesktopScreen(
                 Text(
                     text = stringResource(Res.string.downloads_title),
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("downloadsTitle"),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.canPauseAll) {
-                        OutlinedButton(
+                        DesktopTonalPill(
+                            text = stringResource(Res.string.batch_pause),
                             onClick = { onEvent(VideoDownloadState.Event.PauseAllSelected) },
+                            height = 38.dp,
                             modifier = Modifier.testTag("downloadsPauseAll"),
-                        ) { Text(stringResource(Res.string.batch_pause)) }
+                        )
                     }
                     if (state.canResumeAll) {
-                        OutlinedButton(
+                        DesktopTonalPill(
+                            text = stringResource(Res.string.batch_resume),
                             onClick = { onEvent(VideoDownloadState.Event.ResumeAllSelected) },
+                            height = 38.dp,
                             modifier = Modifier.testTag("downloadsResumeAll"),
-                        ) { Text(stringResource(Res.string.batch_resume)) }
+                        )
                     }
                     if (state.items.any { it.status == VideoDownloadStatus.Downloaded }) {
-                        OutlinedButton(
+                        DesktopPrimaryPill(
+                            text = stringResource(Res.string.batch_save),
+                            icon = DesktopIcons.Downloads,
                             onClick = { onEvent(VideoDownloadState.Event.ExportAllSelected) },
+                            height = 38.dp,
                             modifier = Modifier.testTag("downloadsExportAll"),
-                        ) { Text(stringResource(Res.string.batch_save)) }
+                        )
                     }
-                    TextButton(
+                    DesktopTonalPill(
+                        text = stringResource(Res.string.later_link),
+                        icon = DesktopIcons.WatchLater,
                         onClick = { onEvent(VideoDownloadState.Event.WatchLaterSelected) },
+                        height = 38.dp,
                         modifier = Modifier.testTag("queueLater"),
-                    ) { Text(stringResource(Res.string.later_link)) }
+                    )
                 }
             }
         },

@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,7 +42,8 @@ import coil3.compose.AsyncImage
 
 /**
  * Широкоформатная 16:9 карточка «Продолжить просмотр» (паритет с TV `ContinueWatchingCard`):
- * превью, прогресс-бар внизу кадра, номер серии и таймкод.
+ * 16:9 кадр, акцентная линия прогресса по нижней кромке кадра, название и строка
+ * «Серия X · 13:44 / 22:55». При [fillWidth] = true адаптируется под сетку библиотеки.
  */
 @Composable
 fun DesktopContinueWatchingCard(
@@ -53,25 +54,24 @@ fun DesktopContinueWatchingCard(
     progress: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val scale by animateFloatAsState(
-        targetValue = if (hovered) 1.028f else 1f,
-        animationSpec = tween(durationMillis = 160),
+        targetValue = if (hovered) 1.022f else 1f,
+        animationSpec = tween(durationMillis = 150),
     )
     val borderColor by animateColorAsState(
-        targetValue = if (hovered) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-        },
-        animationSpec = tween(durationMillis = 160),
+        targetValue = if (hovered) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = tween(durationMillis = 150),
     )
+
+    val sizeModifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(292.dp)
 
     Surface(
         modifier = modifier
-            .width(248.dp)
+            .then(sizeModifier)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -81,15 +81,19 @@ fun DesktopContinueWatchingCard(
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
-        color = if (hovered) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
-        shadowElevation = if (hovered) 8.dp else 1.dp,
-        border = BorderStroke(if (hovered) 1.5.dp else 1.dp, borderColor),
+        color = if (hovered) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+        shadowElevation = if (hovered) 10.dp else 0.dp,
+        border = BorderStroke(if (hovered) 2.dp else 0.dp, borderColor),
     ) {
         Column {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(138.dp)
+                    .aspectRatio(16f / 9f)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 AsyncImage(
@@ -105,27 +109,11 @@ fun DesktopContinueWatchingCard(
                         .background(
                             Brush.verticalGradient(
                                 0.0f to Color.Transparent,
-                                0.5f to Color.Transparent,
-                                1.0f to Color.Black.copy(alpha = 0.82f),
+                                0.65f to Color.Transparent,
+                                1.0f to Color.Black.copy(alpha = 0.5f),
                             ),
                         ),
                 )
-                if (timingLabel.isNotBlank()) {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 8.dp, bottom = 10.dp),
-                        shape = RoundedCornerShape(6.dp),
-                        color = Color.Black.copy(alpha = 0.72f),
-                    ) {
-                        Text(
-                            text = timingLabel,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                        )
-                    }
-                }
                 LinearProgressIndicator(
                     progress = { progress.coerceIn(0f, 1f) },
                     modifier = Modifier
@@ -133,22 +121,24 @@ fun DesktopContinueWatchingCard(
                         .fillMaxWidth()
                         .height(3.dp),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = Color.White.copy(alpha = 0.25f),
+                    trackColor = Color.White.copy(alpha = 0.22f),
                 )
             }
             Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (episodeLabel.isNotBlank()) {
+                if (episodeLabel.isNotBlank() || timingLabel.isNotBlank()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -157,10 +147,19 @@ fun DesktopContinueWatchingCard(
                         Text(
                             text = episodeLabel,
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (timingLabel.isNotBlank()) {
+                            Text(
+                                text = timingLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
