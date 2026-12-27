@@ -6,8 +6,8 @@ import org.koin.dsl.module
 import org.koin.dsl.onClose
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 import su.afk.yummy.tv.data.videodownload.desktop.DesktopDownloadExporter
-import su.afk.yummy.tv.data.videodownload.desktop.DesktopEpisodeDownloadRepository
-import su.afk.yummy.tv.data.videodownload.desktop.DesktopVideoExportDestinationRepository
+import su.afk.yummy.tv.data.videodownload.desktop.DesktopVideoDownloadExportRepository
+import su.afk.yummy.tv.data.videodownload.desktop.DesktopVideoDownloadRepository
 import su.afk.yummy.tv.data.videodownload.desktop.DownloadDirectories
 import su.afk.yummy.tv.data.videodownload.desktop.DownloadDirectoryRegistry
 import su.afk.yummy.tv.data.videodownload.desktop.DownloadManager
@@ -17,32 +17,21 @@ import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
 import su.afk.yummy.tv.domain.videodownload.repository.DownloadExportRepository
 import su.afk.yummy.tv.domain.videodownload.repository.DownloadNetworkPolicyRepository
 import su.afk.yummy.tv.domain.videodownload.repository.EpisodeDownloadRepository
+import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadExportRepository
+import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
 import su.afk.yummy.tv.domain.videodownload.repository.VideoExportDestinationRepository
-import su.afk.yummy.tv.domain.videodownload.usecase.CancelOrDeleteVideoDownloadUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.ClearVideoDownloadErrorUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.EnqueueVideoDownloadUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinationUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.PrepareVideoDownloadQualityOptionsUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
-import su.afk.yummy.tv.domain.videodownload.usecase.SetVideoDownloadWifiOnlyUseCase
 
 fun desktopDownloadDataModule(directory: File? = null) = module {
-    factory<VideoExportDestinationRepository> { DesktopVideoExportDestinationRepository(get()) }
-    factory<DownloadNetworkPolicyRepository> {
-        val settings = get<VideoDownloadSettingsStore>()
-        DownloadNetworkPolicyRepository(settings::setVideoDownloadWifiOnly)
-    }
-    factory { PrepareVideoDownloadQualityOptionsUseCase() }
-    factory { EnqueueVideoDownloadUseCase(get()) }
-    factory { CancelOrDeleteVideoDownloadUseCase(get()) }
-    factory { ClearVideoDownloadErrorUseCase(get()) }
-    factory { ObserveVideoExportDestinationUseCase(get()) }
-    factory { SelectVideoExportDestinationUseCase(get()) }
-    factory { SetVideoDownloadWifiOnlyUseCase(get()) }
-    factory<EpisodeDownloadRepository> { DesktopEpisodeDownloadRepository(get()) }
     single<DownloadExportRepository> { DesktopDownloadExporter(get()) }
-    factory { FindDownloadedEpisodeUseCase(queue = get()) }
+    single { DesktopVideoDownloadExportRepository(settingsStore = get(), exporter = get()) }
+    single<VideoDownloadExportRepository> { get<DesktopVideoDownloadExportRepository>() }
+    single<VideoExportDestinationRepository> { get<DesktopVideoDownloadExportRepository>() }
+
+    single { DesktopVideoDownloadRepository(queue = get(), settingsStore = get()) }
+    single<VideoDownloadRepository> { get<DesktopVideoDownloadRepository>() }
+    single<EpisodeDownloadRepository> { get<DesktopVideoDownloadRepository>() }
+    single<DownloadNetworkPolicyRepository> { get<DesktopVideoDownloadRepository>() }
+
     single<DesktopDownloadRepository> {
         val settings = get<ClientSettingsRepository>()
         val network = get<VideoDownloadSettingsStore>()

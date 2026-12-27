@@ -25,6 +25,7 @@ import su.afk.yummy.tv.di.feature.pages.data.featurePagesDataModule
 import su.afk.yummy.tv.di.feature.pages.domain.featurePagesDomainModule
 import su.afk.yummy.tv.di.feature.player.data.featurePlayerDataModule
 import su.afk.yummy.tv.di.feature.player.desktop.desktopPlaybackModule
+import su.afk.yummy.tv.di.feature.player.presentation.featurePlayerPresentationModule
 import su.afk.yummy.tv.di.feature.player.domain.featurePlayerDomainModule
 import su.afk.yummy.tv.di.feature.player.extractor.featurePlayerExtractorModule
 import su.afk.yummy.tv.di.feature.posts.data.featurePostsDataModule
@@ -36,6 +37,7 @@ import su.afk.yummy.tv.di.feature.schedule.domain.featureScheduleDomainModule
 import su.afk.yummy.tv.di.feature.settings.data.desktopSettingsDataModule
 import su.afk.yummy.tv.di.feature.update.domain.releaseHistoryDomainModule
 import su.afk.yummy.tv.di.feature.videodownload.data.desktopDownloadDataModule
+import su.afk.yummy.tv.di.feature.videodownload.domain.featureVideoDownloadDomainModule
 import su.afk.yummy.tv.di.feature.watching.domain.featureWatchingDomainModule
 import su.afk.yummy.tv.di.feature.watchlater.data.featureWatchLaterDataModule
 import su.afk.yummy.tv.di.feature.watchlater.domain.featureWatchLaterDomainModule
@@ -76,6 +78,7 @@ internal fun desktopFeatureDataAndDomainModules(config: DesktopAppConfig): List<
     featureWatchLaterDomainModule,
     desktopSettingsDataModule(config.env),
     desktopDownloadDataModule(config.downloadDirectory),
+    featureVideoDownloadDomainModule,
     desktopCatalogDataModule(config.searchHistoryPath),
     featureCatalogDomainModule,
     desktopHomeDataModule(),
@@ -113,6 +116,7 @@ internal fun desktopFeaturePresentationModules(): List<Module> = listOf(
     clientSettingsPresentationModule(),
     desktopPreferencesPresentationModule(),
     desktopPlaybackModule(),
+    featurePlayerPresentationModule,
     desktopMessagesPresentationModule(),
     featureCatalogPresentationModule,
     featureHomeCommonPresentationModule,

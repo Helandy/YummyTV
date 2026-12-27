@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import okio.Path
 import okio.Path.Companion.toPath
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
@@ -25,6 +26,7 @@ import su.afk.yummy.tv.core.preferences.settings.SourceStarsSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoExportSettingsStore
+import su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -103,4 +105,6 @@ fun desktopPreferencesModule(
     single<SearchSettingsStore> { get<DataStoreSearchSettingsStore>() }
     single<SourceStarsSettingsStore> { get<DataStoreSourceStarsSettingsStore>() }
     single<EpisodePushSettingsStore> { get<DataStoreEpisodePushSettingsStore>() }
+    single { DataStoreAppLogRecordingSettings(settingsStore = get(), scope = get(named("IoApplicationScope"))) }
+    single<AppLogRecordingSettings> { get<DataStoreAppLogRecordingSettings>() }
 }

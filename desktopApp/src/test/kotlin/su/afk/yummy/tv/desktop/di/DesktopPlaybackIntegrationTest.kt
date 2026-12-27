@@ -20,7 +20,8 @@ import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.repository.PlayerSourceRepository
 import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
-import su.afk.yummy.tv.feature.player.desktop.engine.DesktopPlaybackBridge
+import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.PlayerViewModel
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import java.io.File
@@ -43,7 +44,7 @@ class DesktopPlaybackIntegrationTest {
             val account = get<YaniAccountSettingsStore>()
             get<YaniAuthPreferences>().setRefreshToken("fixture")
             account.setYaniAccount(42, "fixture", null)
-            val bridge = get<DesktopPlaybackBridge>()
+            val playerFactory = get<PlayerViewModel.Factory>()
             val engine = get<PlaybackEngine>()
             val storage = get<WatchProgressStorage>()
             withTimeout(5_000) { account.yaniUserId.first { it == 42 } }
@@ -54,8 +55,10 @@ class DesktopPlaybackIntegrationTest {
                 playerName = "Native",
                 animeId = 123,
                 selectedVideoId = 456,
+                localFileUri = clip.toURI().toASCIIString(),
             )
-            bridge.open(destination, clip.toURI().toASCIIString())
+            val vm = playerFactory.create(destination)
+            engine.open(clip.toURI().toASCIIString(), sessionId = 1L)
             val playing = withTimeout(20_000) {
                 engine.state.first { it.error != null || (it.playing && it.positionSeconds >= 1.5) }
             }
@@ -65,8 +68,23 @@ class DesktopPlaybackIntegrationTest {
             withTimeout(10_000) { engine.state.first { it.playing && it.positionSeconds >= 30.0 } }
             engine.togglePause()
             val paused = withTimeout(5_000) { engine.state.first { it.ready && !it.playing } }
-            (bridge as AutoCloseable).close()
-            val saved = assertNotNull(storage.get(destination.animeId, destination.episode))
+            vm.setEvent(
+                PlayerState.Event.PlaybackPositionChanged(
+                    positionMs = (paused.positionSeconds * 1000).toLong(),
+                    durationMs = (paused.durationSeconds * 1000).toLong(),
+                    episodeUrl = destination.iframeUrl,
+                    isPlayed = true,
+                ),
+            )
+            val saved = withTimeout(5_000) {
+                var found = storage.get(destination.animeId, destination.episode)
+                while (found == null) {
+                    kotlinx.coroutines.delay(100)
+                    found = storage.get(destination.animeId, destination.episode)
+                }
+                found
+            }
+            assertNotNull(saved)
             assertEquals(42, saved.ownerId)
             assertEquals(destination.selectedVideoId, saved.videoId)
             assertEquals(destination.iframeUrl, saved.episodeUrl)

@@ -100,6 +100,7 @@ dependencies {
     implementation(project(":feature:schedule:data"))
     implementation(compose.desktop.currentOs)
     implementation(libs.desktopMaterial)
+    implementation(libs.compose.resources)
     implementation(project(":core:koin-compose"))
     implementation(project(":feature:commonScreen:api"))
     implementation(project(":feature:update:api"))

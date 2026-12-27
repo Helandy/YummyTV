@@ -81,7 +81,8 @@ import su.afk.yummy.tv.feature.messages.dialogs.DialogsViewModel
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
 import su.afk.yummy.tv.feature.pages.SitePagesViewModel
 import su.afk.yummy.tv.feature.pages.navigator.SitePagesDestination
-import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackViewModel
+import su.afk.yummy.tv.feature.player.PlayerViewModel
+import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.posts.IPostsNavigator
 import su.afk.yummy.tv.feature.posts.details.PostDetailsViewModel
 import su.afk.yummy.tv.feature.posts.list.PostsListViewModel
@@ -117,16 +118,17 @@ class DesktopModulesTest {
         }
         try {
             app.koin.checkSharedGraph { get<DesktopNavigationHolder>() }
-            val playerScope = CoroutineScope(Dispatchers.Default)
-            try {
-                assertNotNull(
-                    app.koin.get<PlaybackViewModel> {
-                        parametersOf(playerScope, "", { _: String -> Unit }, { _: String -> Unit })
-                    },
-                )
-            } finally {
-                playerScope.cancel()
-            }
+            val playerFactory = app.koin.get<PlayerViewModel.Factory>()
+            assertNotNull(
+                playerFactory.create(
+                    PlayerDestination(
+                        iframeUrl = "",
+                        animeTitle = "",
+                        episode = "",
+                        playerName = "",
+                    ),
+                ),
+            )
             assertNotNull(app.koin.get<YaniClientProvider>())
             assertNotNull(app.koin.get<PendingMutationFlusher>())
             assertNotNull(app.koin.get<MainViewModel>())

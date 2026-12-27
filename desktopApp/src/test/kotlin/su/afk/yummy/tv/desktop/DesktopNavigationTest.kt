@@ -46,7 +46,7 @@ import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.core.preferences.auth.InMemoryDesktopSecretStore
 import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadRequest
-import su.afk.yummy.tv.domain.videodownload.repository.EpisodeDownloadRepository
+import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
 import su.afk.yummy.tv.feature.details.navigator.DetailsEpisodesDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
 import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
@@ -115,10 +115,10 @@ class DesktopNavigationTest {
         }
         try {
             // The catalog upgrades HTTP to HTTPS. Only the test server speaks plain HTTP.
-            val downloads = graph.koin.get<EpisodeDownloadRepository>()
+            val downloads = graph.koin.get<VideoDownloadRepository>()
             graph.koin.loadModules(listOf(module {
-                single<EpisodeDownloadRepository> {
-                    object : EpisodeDownloadRepository by downloads {
+                single<VideoDownloadRepository> {
+                    object : VideoDownloadRepository by downloads {
                         override suspend fun submit(request: VideoDownloadRequest) {
                             val url = request.quality.url
                             check(url == "https://127.0.0.1:${media.address.port}/1.mp4")
@@ -170,7 +170,7 @@ class DesktopNavigationTest {
             click("schedule")
             compose.onNodeWithTag("scheduleRefresh").assertExists()
             click("playback")
-            compose.onNodeWithTag("streamUrl").assertExists()
+            compose.onNodeWithTag("player.videoSurface").assertExists()
             click("downloads")
             compose.onNodeWithTag("downloadUrl").assertExists()
             click("watchLater")

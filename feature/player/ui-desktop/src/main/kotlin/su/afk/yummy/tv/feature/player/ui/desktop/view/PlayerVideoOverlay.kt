@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Fullscreen
@@ -22,13 +23,13 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -40,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,16 +56,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_auto_next
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_dubbing
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_exit_full
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_full
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_next_episode
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_opensubtitles_empty
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_opensubtitles_error
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_opensubtitles_search
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_pause
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_playback
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_prev_episode
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_quality
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_resume
@@ -74,13 +73,18 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_seek_forward
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_skip_segment
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_speed
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_subtitle
-import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEvent
-import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackUiState
+import su.afk.yummy.tv.feature.player.PlayerSkipSegment
+import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackState
+import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.model.PlayerSkipType
 import su.afk.yummy.tv.feature.player.ui.desktop.utils.formatPlaybackTime
+import kotlin.math.abs
 
 private enum class OverlayMenu {
     NONE,
     EPISODES,
+    BALANCER,
     DUBBING,
     QUALITY,
     SPEED,
@@ -90,13 +94,21 @@ private enum class OverlayMenu {
 private val SPEED_PRESETS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 /**
- * Оверлей-контролы поверх встроенной видеоповерхности VLC.
+ * Оверлей-контролы поверх встроенной видеоповерхности VLC, управляемые общей [PlayerState].
  */
 @Composable
 internal fun PlayerVideoOverlay(
-    state: PlaybackUiState,
+    state: PlayerState.State,
+    ui: PlayerPlaybackUiState,
+    playback: PlaybackState,
+    volume: Float,
     visible: Boolean,
-    onEvent: (PlaybackEvent) -> Unit,
+    onVolumeChange: (Float) -> Unit,
+    onTogglePause: () -> Unit,
+    onSeekSeconds: (Double) -> Unit,
+    onToggleFullscreen: () -> Unit,
+    onPickLocalSubtitle: () -> Unit,
+    onEvent: (PlayerState.Event) -> Unit,
     onMenuOpenChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -106,18 +118,33 @@ internal fun PlayerVideoOverlay(
     }
 
     val episodeLabel = stringResource(Res.string.desktop_episode)
+    val posMs = (playback.positionSeconds * 1000.0).toLong().coerceAtLeast(0L)
+    val isLoading = state.resolveStatus != null || (!playback.ready && playback.error == null && state.playerError == null && !state.streamUrl.isNullOrBlank())
+
+    val activeSkip: Pair<PlayerSkipType, PlayerSkipSegment>? = remember(ui.activeSkips, posMs) {
+        val opening = ui.activeSkips.opening?.takeIf { posMs in it.startMs until it.endMs }
+        if (opening != null) {
+            PlayerSkipType.Opening to opening
+        } else {
+            val ending = ui.activeSkips.ending?.takeIf { posMs in it.startMs until it.endMs }
+            ending?.let { PlayerSkipType.Ending to it }
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
-        if (state.loading) {
+        if (isLoading) {
             CircularProgressIndicator(
                 color = Color.White,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
 
-        if (state.skipToMs != null) {
+        activeSkip?.let { (skipType, interval) ->
             FilledTonalButton(
-                onClick = { onEvent(PlaybackEvent.Skip) },
+                onClick = {
+                    onSeekSeconds(interval.endMs / 1000.0)
+                    onEvent(PlayerState.Event.SkipSegmentSelected(skipType, posMs, interval.endMs))
+                },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 16.dp, bottom = if (visible) 96.dp else 20.dp)
@@ -128,7 +155,7 @@ internal fun PlayerVideoOverlay(
         }
 
         AnimatedVisibility(
-            visible = (visible || openMenu != OverlayMenu.NONE) && state.playback.ready,
+            visible = (visible || openMenu != OverlayMenu.NONE) && playback.ready,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.fillMaxSize(),
@@ -148,9 +175,9 @@ internal fun PlayerVideoOverlay(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        if (state.title.isNotBlank()) {
+                        if (state.animeTitle.isNotBlank()) {
                             Text(
-                                text = state.title,
+                                text = state.animeTitle,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = Color.White,
                                 maxLines = 1,
@@ -158,9 +185,10 @@ internal fun PlayerVideoOverlay(
                             )
                         }
                         val meta = buildList {
-                            if (state.currentEpisode.isNotBlank()) add("$episodeLabel ${state.currentEpisode}")
-                            if (state.currentDubbing.isNotBlank()) add(state.currentDubbing)
-                            if (state.currentQuality.isNotBlank()) add(state.currentQuality)
+                            if (ui.activeEpisode.isNotBlank()) add("$episodeLabel ${ui.activeEpisode}")
+                            if (ui.activeDubbingLabel.isNotBlank()) add(ui.activeDubbingLabel)
+                            if (ui.activeBalancerLabel.isNotBlank()) add(ui.activeBalancerLabel)
+                            ui.activeQuality?.takeIf { it.isNotBlank() }?.let { add(it) }
                         }.joinToString(" · ")
                         if (meta.isNotBlank()) {
                             Text(
@@ -173,11 +201,11 @@ internal fun PlayerVideoOverlay(
                         }
                     }
 
-                    if (state.episodes.size > 1) {
+                    if (ui.episodes.size > 1) {
                         Box {
                             IconButton(onClick = { openMenu = OverlayMenu.EPISODES }) {
                                 Icon(
-                                    imageVector = Icons.Filled.PlaylistPlay,
+                                    imageVector = Icons.AutoMirrored.Filled.PlaylistPlay,
                                     contentDescription = episodeLabel,
                                     tint = Color.White,
                                 )
@@ -186,13 +214,13 @@ internal fun PlayerVideoOverlay(
                                 expanded = openMenu == OverlayMenu.EPISODES,
                                 onDismissRequest = { openMenu = OverlayMenu.NONE },
                             ) {
-                                state.episodes.forEachIndexed { idx, ep ->
-                                    val prefix = if (ep == state.currentEpisode) "✓ " else ""
+                                ui.episodes.forEach { ep ->
+                                    val prefix = if (ep.number == ui.activeEpisode) "✓ " else ""
                                     DropdownMenuItem(
-                                        text = { Text("$prefix$episodeLabel $ep") },
+                                        text = { Text("$prefix$episodeLabel ${ep.number}") },
                                         onClick = {
                                             openMenu = OverlayMenu.NONE
-                                            onEvent(PlaybackEvent.EpisodeSelected(idx))
+                                            onEvent(PlayerState.Event.EpisodeSelected(ep.number))
                                         },
                                     )
                                 }
@@ -200,7 +228,34 @@ internal fun PlayerVideoOverlay(
                         }
                     }
 
-                    if (state.dubbings.size > 1) {
+                    if (ui.balancerNames.size > 1) {
+                        Box {
+                            IconButton(onClick = { openMenu = OverlayMenu.BALANCER }) {
+                                Icon(
+                                    imageVector = Icons.Filled.Tune,
+                                    contentDescription = stringResource(Res.string.desktop_playback),
+                                    tint = Color.White,
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = openMenu == OverlayMenu.BALANCER,
+                                onDismissRequest = { openMenu = OverlayMenu.NONE },
+                            ) {
+                                ui.balancerNames.forEachIndexed { idx, name ->
+                                    val prefix = if (idx == ui.currentBalancerIndex) "✓ " else ""
+                                    DropdownMenuItem(
+                                        text = { Text("$prefix$name") },
+                                        onClick = {
+                                            openMenu = OverlayMenu.NONE
+                                            onEvent(PlayerState.Event.BalancerSelected(idx, posMs))
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (ui.dubbingNames.size > 1) {
                         Box {
                             IconButton(onClick = { openMenu = OverlayMenu.DUBBING }) {
                                 Icon(
@@ -213,12 +268,13 @@ internal fun PlayerVideoOverlay(
                                 expanded = openMenu == OverlayMenu.DUBBING,
                                 onDismissRequest = { openMenu = OverlayMenu.NONE },
                             ) {
-                                state.dubbings.forEachIndexed { idx, dub ->
+                                ui.dubbingNames.forEachIndexed { idx, dub ->
+                                    val prefix = if (idx == ui.currentDubbingIndex) "✓ " else ""
                                     DropdownMenuItem(
-                                        text = { Text(dub) },
+                                        text = { Text("$prefix$dub") },
                                         onClick = {
                                             openMenu = OverlayMenu.NONE
-                                            onEvent(PlaybackEvent.DubbingSelected(idx))
+                                            onEvent(PlayerState.Event.DubbingSelected(idx, posMs))
                                         },
                                     )
                                 }
@@ -226,7 +282,7 @@ internal fun PlayerVideoOverlay(
                         }
                     }
 
-                    if (state.qualities.isNotEmpty()) {
+                    if (ui.qualityLabels.isNotEmpty()) {
                         Box {
                             IconButton(onClick = { openMenu = OverlayMenu.QUALITY }) {
                                 Icon(
@@ -239,13 +295,13 @@ internal fun PlayerVideoOverlay(
                                 expanded = openMenu == OverlayMenu.QUALITY,
                                 onDismissRequest = { openMenu = OverlayMenu.NONE },
                             ) {
-                                state.qualities.forEachIndexed { idx, q ->
-                                    val prefix = if (q == state.currentQuality) "✓ " else ""
+                                ui.qualityLabels.forEach { q ->
+                                    val prefix = if (q == ui.activeQuality) "✓ " else ""
                                     DropdownMenuItem(
                                         text = { Text("$prefix$q") },
                                         onClick = {
                                             openMenu = OverlayMenu.NONE
-                                            onEvent(PlaybackEvent.QualitySelected(idx))
+                                            onEvent(PlayerState.Event.QualitySelected(q, posMs))
                                         },
                                     )
                                 }
@@ -266,13 +322,13 @@ internal fun PlayerVideoOverlay(
                             onDismissRequest = { openMenu = OverlayMenu.NONE },
                         ) {
                             SPEED_PRESETS.forEach { preset ->
-                                val selected = kotlin.math.abs(state.speed - preset) < 0.05f
+                                val selected = abs(state.selectedSpeed - preset) < 0.05f
                                 val prefix = if (selected) "✓ " else ""
                                 DropdownMenuItem(
                                     text = { Text("$prefix${"%.2f".format(preset)}×") },
                                     onClick = {
                                         openMenu = OverlayMenu.NONE
-                                        onEvent(PlaybackEvent.SpeedChanged(preset))
+                                        onEvent(PlayerState.Event.SpeedSelected(preset))
                                     },
                                 )
                             }
@@ -298,22 +354,23 @@ internal fun PlayerVideoOverlay(
                                 text = { Text(stringResource(Res.string.desktop_subtitle)) },
                                 onClick = {
                                     openMenu = OverlayMenu.NONE
-                                    onEvent(PlaybackEvent.PickSubtitleClicked)
+                                    onPickLocalSubtitle()
                                 },
                             )
-                            if (state.subtitles.isNotEmpty()) {
+                            if (state.allohaSubtitles.isNotEmpty()) {
                                 HorizontalDivider()
-                                state.subtitles.forEachIndexed { idx, label ->
+                                state.allohaSubtitles.forEachIndexed { idx, track ->
+                                    val prefix = if (idx == state.selectedAllohaSubtitleIndex) "✓ " else ""
                                     DropdownMenuItem(
-                                        text = { Text(label) },
+                                        text = { Text("$prefix${track.label}") },
                                         onClick = {
                                             openMenu = OverlayMenu.NONE
-                                            onEvent(PlaybackEvent.SubtitleSelected(idx))
+                                            onEvent(PlayerState.Event.AllohaSubtitleSelected(idx, posMs))
                                         },
                                     )
                                 }
                             }
-                            if (state.openSubtitlesAvailable && state.title.isNotBlank()) {
+                            if (state.openSubtitlesAvailable && state.animeTitle.isNotBlank()) {
                                 HorizontalDivider()
                                 DropdownMenuItem(
                                     text = {
@@ -322,7 +379,7 @@ internal fun PlayerVideoOverlay(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
                                             Text(stringResource(Res.string.desktop_opensubtitles_search))
-                                            if (state.openSubtitlesLoading) {
+                                            if (state.openSubtitles.isLoading || state.openSubtitles.downloadingItemId != null) {
                                                 CircularProgressIndicator(
                                                     modifier = Modifier.size(14.dp),
                                                     strokeWidth = 2.dp,
@@ -330,9 +387,9 @@ internal fun PlayerVideoOverlay(
                                             }
                                         }
                                     },
-                                    onClick = { onEvent(PlaybackEvent.SearchOpenSubtitlesClicked) },
+                                    onClick = { onEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
                                 )
-                                if (state.openSubtitlesError) {
+                                if (state.openSubtitles.errorMessage != null) {
                                     DropdownMenuItem(
                                         text = {
                                             Text(
@@ -343,13 +400,17 @@ internal fun PlayerVideoOverlay(
                                         onClick = {},
                                         enabled = false,
                                     )
-                                } else if (state.openSubtitles.isNotEmpty()) {
-                                    state.openSubtitles.forEachIndexed { idx, label ->
+                                } else if (state.openSubtitles.items.isNotEmpty()) {
+                                    state.openSubtitles.items.take(8).forEach { item ->
+                                        val label = buildString {
+                                            append(item.label)
+                                            item.releaseGroup?.takeIf { it.isNotBlank() }?.let { append(" · ").append(it) }
+                                        }
                                         DropdownMenuItem(
                                             text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                             onClick = {
                                                 openMenu = OverlayMenu.NONE
-                                                onEvent(PlaybackEvent.OpenSubtitleSelected(idx))
+                                                onEvent(PlayerState.Event.OpenSubtitlesTrackSelected(item, posMs))
                                             },
                                         )
                                     }
@@ -358,26 +419,18 @@ internal fun PlayerVideoOverlay(
                         }
                     }
 
-                    TextButton(onClick = { onEvent(PlaybackEvent.ToggleAutoNextClicked) }) {
-                        Text(
-                            text = (if (state.autoNextEpisode) "✓ " else "") + stringResource(Res.string.desktop_auto_next),
-                            color = if (state.autoNextEpisode) Color.White else Color.White.copy(alpha = 0.6f),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-
                     IconButton(
-                        onClick = { onEvent(PlaybackEvent.ToggleFullscreenClicked) },
+                        onClick = onToggleFullscreen,
                         modifier = Modifier.testTag("overlay.fullscreen"),
                     ) {
                         Icon(
-                            imageVector = if (state.playback.fullscreen) {
+                            imageVector = if (playback.fullscreen) {
                                 Icons.Filled.FullscreenExit
                             } else {
                                 Icons.Filled.Fullscreen
                             },
                             contentDescription = stringResource(
-                                if (state.playback.fullscreen) Res.string.desktop_exit_full else Res.string.desktop_full,
+                                if (playback.fullscreen) Res.string.desktop_exit_full else Res.string.desktop_full,
                             ),
                             tint = Color.White,
                         )
@@ -396,12 +449,12 @@ internal fun PlayerVideoOverlay(
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    if (state.playback.durationSeconds > 0) {
+                    if (playback.durationSeconds > 0) {
                         Slider(
-                            value = (state.playback.positionSeconds / state.playback.durationSeconds)
+                            value = (playback.positionSeconds / playback.durationSeconds)
                                 .toFloat()
                                 .coerceIn(0f, 1f),
-                            onValueChange = { onEvent(PlaybackEvent.SeekChanged(it)) },
+                            onValueChange = { onSeekSeconds(it * playback.durationSeconds) },
                             modifier = Modifier.fillMaxWidth().testTag("seek"),
                             colors = SliderDefaults.colors(
                                 thumbColor = MaterialTheme.colorScheme.primary,
@@ -415,9 +468,9 @@ internal fun PlayerVideoOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        if (state.hasPreviousEpisode) {
+                        if (ui.hasPrevEpisode) {
                             IconButton(
-                                onClick = { onEvent(PlaybackEvent.PreviousEpisodeClicked) },
+                                onClick = { onEvent(PlayerState.Event.PrevEpisode) },
                                 modifier = Modifier.testTag("overlay.prevEpisode"),
                             ) {
                                 Icon(
@@ -428,20 +481,20 @@ internal fun PlayerVideoOverlay(
                             }
                         }
                         IconButton(
-                            onClick = { onEvent(PlaybackEvent.TogglePauseClicked) },
+                            onClick = onTogglePause,
                             modifier = Modifier.testTag("togglePause"),
                         ) {
                             Icon(
-                                imageVector = if (state.playback.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                imageVector = if (playback.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = stringResource(
-                                    if (state.playback.playing) Res.string.desktop_pause else Res.string.desktop_resume,
+                                    if (playback.playing) Res.string.desktop_pause else Res.string.desktop_resume,
                                 ),
                                 tint = Color.White,
                             )
                         }
-                        if (state.hasNextEpisode) {
+                        if (ui.hasNextEpisode) {
                             IconButton(
-                                onClick = { onEvent(PlaybackEvent.NextEpisodeClicked) },
+                                onClick = { onEvent(PlayerState.Event.NextEpisode()) },
                                 modifier = Modifier.testTag("overlay.nextEpisode"),
                             ) {
                                 Icon(
@@ -451,14 +504,9 @@ internal fun PlayerVideoOverlay(
                                 )
                             }
                         }
-                        if (state.playback.durationSeconds > 0) {
+                        if (playback.durationSeconds > 0) {
                             IconButton(
-                                onClick = {
-                                    val target = ((state.playback.positionSeconds - 10.0) / state.playback.durationSeconds)
-                                        .toFloat()
-                                        .coerceIn(0f, 1f)
-                                    onEvent(PlaybackEvent.SeekChanged(target))
-                                },
+                                onClick = { onSeekSeconds((playback.positionSeconds - 10.0).coerceAtLeast(0.0)) },
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Replay10,
@@ -468,10 +516,9 @@ internal fun PlayerVideoOverlay(
                             }
                             IconButton(
                                 onClick = {
-                                    val target = ((state.playback.positionSeconds + 10.0) / state.playback.durationSeconds)
-                                        .toFloat()
-                                        .coerceIn(0f, 1f)
-                                    onEvent(PlaybackEvent.SeekChanged(target))
+                                    onSeekSeconds(
+                                        (playback.positionSeconds + 10.0).coerceAtMost(playback.durationSeconds),
+                                    )
                                 },
                             ) {
                                 Icon(
@@ -482,7 +529,7 @@ internal fun PlayerVideoOverlay(
                             }
                         }
                         Text(
-                            text = "${formatPlaybackTime(state.playback.positionSeconds)} / ${formatPlaybackTime(state.playback.durationSeconds)}",
+                            text = "${formatPlaybackTime(playback.positionSeconds)} / ${formatPlaybackTime(playback.durationSeconds)}",
                             style = MaterialTheme.typography.labelMedium,
                             color = Color.White,
                         )
@@ -493,8 +540,8 @@ internal fun PlayerVideoOverlay(
                             tint = Color.White.copy(alpha = 0.85f),
                         )
                         Slider(
-                            value = state.volume,
-                            onValueChange = { onEvent(PlaybackEvent.VolumeChanged(it)) },
+                            value = volume,
+                            onValueChange = onVolumeChange,
                             modifier = Modifier.width(120.dp).testTag("volume"),
                             valueRange = 0f..100f,
                             colors = SliderDefaults.colors(

@@ -7,8 +7,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString as composeGetString
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -20,6 +24,11 @@ import su.afk.yummy.tv.core.error.api.BasicErrorHandler
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.error.api.StringProvider
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
+import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
+import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
 import su.afk.yummy.tv.core.featuretoggle.api.DefaultFeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
@@ -91,6 +100,31 @@ internal fun desktopPlatformModules(config: DesktopAppConfig): List<Module> = li
             }
         }
         single<RetryStorage> { InMemoryRetryStorage() }
+        single<StringProvider> {
+            object : StringProvider {
+                override fun getString(resource: StringResource): String =
+                    runBlocking { composeGetString(resource) }
+
+                override fun getString(resource: StringResource, vararg args: Any): String =
+                    runBlocking { composeGetString(resource, *args) }
+
+                override fun get(resId: Int): String = ""
+                override fun get(resId: Int, vararg args: Any): String = ""
+            }
+        }
+        single<PlayerPlaybackCacheRepository> {
+            object : PlayerPlaybackCacheRepository {
+                override suspend fun purge(): PlayerCachePurgeResult =
+                    PlayerCachePurgeResult(entries = 0, bytes = 0L)
+            }
+        }
+        single<EpisodeThumbnailResolver> {
+            object : EpisodeThumbnailResolver {
+                override fun candidateUrls(thumbnail: EpisodeThumbnail): Flow<String> = flow {
+                    thumbnail.imageUrl.takeIf { it.isNotBlank() }?.let { emit(it) }
+                }
+            }
+        }
         single<HttpClient>(named("YaniDesktopHttpClient")) {
             val clientSettings = get<ClientSettingsRepository>()
             config.httpClient?.invoke() ?: buildDesktopYaniHttpClient(

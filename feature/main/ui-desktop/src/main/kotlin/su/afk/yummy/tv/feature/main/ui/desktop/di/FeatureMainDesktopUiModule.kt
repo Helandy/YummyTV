@@ -1,17 +1,11 @@
 package su.afk.yummy.tv.feature.main.ui.desktop.di
 
 import androidx.navigation3.runtime.NavKey
-import kotlinx.coroutines.withContext
 import org.koin.dsl.module
-import org.koin.dsl.onClose
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopFileDialog
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSettingsDiagnostics
 import su.afk.yummy.tv.core.navigation.root.RootTab
-import su.afk.yummy.tv.core.preferences.api.AccountDataOwner
-import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
-import su.afk.yummy.tv.core.preferences.api.currentAccountDataOwner
 import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
-import su.afk.yummy.tv.feature.player.handler.DesktopProgressHandler
 import su.afk.yummy.tv.di.core.navigation.coreNavigationModule
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewEntry
@@ -23,8 +17,6 @@ import su.afk.yummy.tv.feature.main.ui.desktop.navigation.DesktopNavigationHolde
 import su.afk.yummy.tv.feature.main.ui.desktop.navigation.DesktopRootTabs
 import su.afk.yummy.tv.feature.main.ui.desktop.navigation.ErrorDesktopNavRegistrar
 import su.afk.yummy.tv.feature.main.ui.desktop.navigation.ImageViewDesktopNavRegistrar
-import su.afk.yummy.tv.feature.main.ui.desktop.progress.DesktopProgressTracker
-import su.afk.yummy.tv.feature.player.desktop.engine.DesktopPlaybackBridge
 
 val featureMainDesktopUiModule = module {
     includes(coreNavigationModule)
@@ -40,20 +32,6 @@ val featureMainDesktopUiModule = module {
             override suspend fun purgeStorageCaches() = cleanup.purgeAllCaches()
         }
     }
-    single {
-        val account = get<YaniAccountSettingsStore>()
-        val progress = get<DesktopProgressHandler>()
-        DesktopProgressTracker(
-            engine = get(),
-            currentOwner = { account.yaniUserId.currentAccountDataOwner().takeIf { it > 0 } },
-            save = { owner, player, position, duration ->
-                withContext(AccountDataOwner(owner)) {
-                    progress.save(player, position, duration)
-                }
-            },
-        )
-    } onClose { it?.close() }
-    single<DesktopPlaybackBridge> { get<DesktopProgressTracker>() }
 
     single { DesktopImageSaver(get()) }
     factory { ImageViewNavigator() }
