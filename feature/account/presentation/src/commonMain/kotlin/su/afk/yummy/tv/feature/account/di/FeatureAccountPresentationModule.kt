@@ -52,30 +52,17 @@ import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 val featureAccountPresentationModule = module {
     factory { AccountAnalytics(tracker = get()) }
     factory {
-        val nav = get<INavigationManager>()
-        val videoDownloadNavigator = get<IVideoDownloadNavigator>()
-        val accountNavigator = get<IAccountNavigator>()
-        val faqNavigator = get<IFaqNavigator>()
-        val sitePagesNavigator = get<ISitePagesNavigator>()
-        val settingsNavigator = get<ISettingsNavigator>()
         AccountViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
-            openNotifications = { nav.navigate(AccountNotificationsDestination) },
+            nav = get(),
+            accountNavigator = get(),
+            videoDownloadNavigator = get(),
+            faqNavigator = get(),
+            sitePagesNavigator = get(),
+            settingsNavigator = get(),
             settingsStore = get(),
             observeAccountSession = get(),
-            openVideoDownload = { nav.navigate(videoDownloadNavigator.getVideoDownloadDest()) },
-            openProfileEdit = { nav.navigate(accountNavigator.getProfileEditDest()) },
-            openPasswordReset = { nav.navigate(accountNavigator.getPasswordResetDest()) },
-            openRegistration = { nav.navigate(accountNavigator.getRegistrationDest()) },
-            openGlossary = { nav.navigate(GlossaryDestination) },
-            openSubscriptions = { nav.navigate(accountNavigator.getMySubscriptionsDest()) },
-            openSearch = { nav.navigate(accountNavigator.getUserSearchDest()) },
-            openLocalAuth = { nav.navigate(accountNavigator.getLocalAuthDest()) },
-            openFaq = { nav.navigate(faqNavigator.getFaqDest()) },
-            openSitepagesPages = { nav.navigate(sitePagesNavigator.pages()) },
-            openSettings = { nav.navigate(settingsNavigator.getSettingsDest()) },
             sessionHandler = get(),
             hubHandler = get(),
             localAuthHandler = get(),
@@ -144,62 +131,50 @@ val featureAccountPresentationModule = module {
         )
     }
     factory {
-        val nav = get<INavigationManager>()
-        val accountNavigator = get<IAccountNavigator>()
-        val messagesNavigator = get<IMessagesNavigator>()
         FriendsViewModel.Factory { userId ->
             FriendsViewModel(
                 userId = userId,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
-                openUserSearch = { nav.navigate(accountNavigator.getUserSearchDest()) },
-                openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+                nav = get(),
+                accountNavigator = get(),
+                messagesNavigator = get(),
                 getUserFriends = get(),
                 getAccountSession = get(),
-                openMessagesDialogs = { nav.navigate(messagesNavigator.dialogs()) },
             )
         }
     }
     factory { LocalAuthAnalytics(tracker = get()) }
     factory {
-        val nav = get<INavigationManager>()
         LocalAuthViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
+            nav = get(),
             localAuthHandler = get(),
             analytics = get(),
         )
     }
     factory {
-        val nav = get<INavigationManager>()
-        val detailsNavigator = get<IDetailsNavigator>()
         MySubscriptionsViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
-            openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+            nav = get(),
+            detailsNavigator = get(),
             getAccountSession = get(),
             getVideoSubscriptions = get(),
         )
     }
     factory { AccountNavigator() }
     factory {
-        val nav = get<INavigationManager>()
-        val detailsNavigator = get<IDetailsNavigator>()
-        val commentsNavigator = get<ICommentsNavigator>()
-        val accountNavigator = get<IAccountNavigator>()
         NotificationsViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
+            nav = get(),
+            detailsNavigator = get(),
+            commentsNavigator = get(),
+            accountNavigator = get(),
             settingsStore = get(),
             observeAccountSession = get(),
-            openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-            postComments = { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.POST, it, showDetailsAction = true)) },
-            animeComments = { nav.navigate(commentsNavigator.getAnimeCommentsDest(it, showDetailsAction = true)) },
-            openMySubscriptions = { nav.navigate(accountNavigator.getMySubscriptionsDest()) },
             hubHandler = get(),
             notificationHandler = get(),
             notificationMutationHandler = get(),
@@ -207,22 +182,19 @@ val featureAccountPresentationModule = module {
         )
     }
     factory {
-        val nav = get<INavigationManager>()
         PasswordResetViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
+            nav = get(),
             handler = get(),
         )
     }
     factory { PasswordResetHandler(requestPasswordReset = get()) }
     factory {
-        val nav = get<INavigationManager>()
         ProfileEditViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
-            formatDate = { it.toIsoDate() },
+            nav = get(),
             handler = get(),
             settingsStore = get(),
         )
@@ -240,57 +212,43 @@ val featureAccountPresentationModule = module {
         )
     }
     factory {
-        val nav = get<INavigationManager>()
         RegistrationViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
+            nav = get(),
             registerUserUseCase = get(),
         )
     }
     factory { UserProfileAnalytics(tracker = get()) }
     factory { (nickname: String) ->
-        val nav = get<INavigationManager>()
-        val accountNavigator = get<IAccountNavigator>()
         UserProfileResolverViewModel(
             nickname = nickname,
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
-            openUserProfile = { nav.replace(accountNavigator.getUserProfileDest(it)) },
+            nav = get(),
+            accountNavigator = get(),
             getProfile = get(),
         )
     }
     factory {
-        val nav = get<INavigationManager>()
-        val accountNavigator = get<IAccountNavigator>()
-        val collectionNavigator = get<ICollectionNavigator>()
-        val detailsNavigator = get<IDetailsNavigator>()
-        val messagesNavigator = get<IMessagesNavigator>()
-        val postsNavigator = get<IPostsNavigator>()
-        val reviewsNavigator = get<IReviewsNavigator>()
-        val commentsNavigator = get<ICommentsNavigator>()
-        val appearanceSettingsStore = get<AppearanceSettingsStore>()
         UserProfileViewModel.Factory { userId ->
             UserProfileViewModel(
                 userId = userId,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
-                openFriends = { nav.navigate(accountNavigator.getUserFriendsDest(it)) },
-                openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
-                openAccount = { nav.navigate(accountNavigator.getAccountDest()) },
-                openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
-                openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-                openChat = { id, nickname, avatar -> nav.navigate(messagesNavigator.chat(userId = id, nickname = nickname, avatarUrl = avatar)) },
-                openPostsDetails = { nav.navigate(postsNavigator.details(it)) },
-                openReviewsDetails = { nav.navigate(reviewsNavigator.details(it)) },
-                openComments = { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.USER, it)) },
+                nav = get(),
+                accountNavigator = get(),
+                collectionNavigator = get(),
+                detailsNavigator = get(),
+                messagesNavigator = get(),
+                postsNavigator = get(),
+                reviewsNavigator = get(),
+                commentsNavigator = get(),
                 contentHandler = get(),
                 pagingFetchHandler = get(),
                 friendshipHandler = get(),
                 commentsHandler = get(),
-                showTitleYear = appearanceSettingsStore.showLibraryTitleYear,
+                appearanceSettingsStore = get(),
                 collectionMutationNotifier = get(),
                 analytics = get(),
             )
@@ -322,14 +280,11 @@ val featureAccountPresentationModule = module {
         )
     }
     factory {
-        val nav = get<INavigationManager>()
-        val accountNavigator = get<IAccountNavigator>()
         UserSearchViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { nav.back() },
-            openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
-            openUserProfileByNickname = { nav.navigate(accountNavigator.getUserProfileByNicknameDest(it)) },
+            nav = get(),
+            accountNavigator = get(),
             searchUsers = get(),
         )
     }

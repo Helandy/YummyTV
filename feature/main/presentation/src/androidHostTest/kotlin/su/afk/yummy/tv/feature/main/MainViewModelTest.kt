@@ -110,35 +110,21 @@ class MainViewModelTest : BaseUnitTest() {
             retryStorage = retryStorage,
             analytics = analytics,
             settingsStore = settingsStore,
-            switchRoot = { tab, pop -> nav.switchRoot(root = tab, reselectPopToRoot = pop) },
-            openSetup = { nav.navigate(PlayerSetupDestination) },
-            showUpdate = { result ->
-                val destination = UpdateDestination(
-                    version = result.version,
-                    apkUrl = result.apkUrl,
-                    changelog = result.changelog,
-                    required = result.required,
-                    updatesCount = result.updatesCount,
-                    isPrerelease = result.isPrerelease,
-                )
-                if (result.required) nav.replace(destination) else nav.navigate(destination)
-            },
+            nav = nav,
             featureToggleUpdateObserver = featureToggleUpdateObserver,
             observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
             mainSideEffectsHandler = mainSideEffectsHandler,
             accountMutationErrorRepository = accountMutationErrorRepository,
-            mutationMessage = { stringProvider.getString(Res.string.main_mutation_error_toast) },
-            themeAt = ::seasonalThemeAt,
-            announcementKey = ::seasonalAnnouncementKey,
+            stringProvider = stringProvider,
             connectivityMonitor = networkConnectivityMonitor,
             yaniMirrorFallback = yaniMirrorFallback,
-            consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
             observeLibraryListStatuses = ObserveLibraryListStatusesUseCase(libraryRepository),
             observeLibraryUserRatings = ObserveLibraryUserRatingsUseCase(libraryRepository),
             appClock = object : AppClock {
                 // Середина июня 2025: вне праздничных периодов.
                 override fun nowMillis() = 1_750_000_000_000L
             },
+            consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
         )
     }
 

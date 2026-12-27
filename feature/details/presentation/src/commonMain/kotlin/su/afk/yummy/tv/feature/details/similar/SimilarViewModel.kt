@@ -6,7 +6,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -18,26 +17,29 @@ import su.afk.yummy.tv.core.model.anime.AnimeRecommendation
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRecommendationsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.SetAnimeRecommendationIgnoredUseCase
 import su.afk.yummy.tv.domain.anime.usecase.VoteAnimeRecommendationUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
+import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
 import su.afk.yummy.tv.feature.details.similar.utils.updateItem
 
 class SimilarViewModel internal constructor(
     private val animeId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openAnime: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val getAnimeRecommendations: GetAnimeRecommendationsUseCase,
     private val setAnimeRecommendationIgnored: SetAnimeRecommendationIgnoredUseCase,
     private val voteAnimeRecommendation: VoteAnimeRecommendationUseCase,
-    private val hiddenIdsFlow: Flow<Set<Int>>,
-    private val userIds: Flow<Int>,
-    private val authRequired: () -> UiText,
-    private val mutationError: () -> UiText,
+    private val settingsStore: YaniAccountSettingsStore,
     private val analytics: DetailsAnalytics,
 ) : BaseViewModel<SimilarState.State, SimilarState.Event, SimilarState.Effect>() {
 
@@ -54,7 +56,7 @@ class SimilarViewModel internal constructor(
     init {
         analytics.eventSimilarScreenOpened(animeId)
         // Скрытие живёт в сторе и переживает перезапуск — кнопка должна показывать его состояние.
-        hiddenIdsFlow
+        settingsStore.hiddenRecommendationIds
             .onEach { hiddenIds ->
                 val ignored = animeId in hiddenIds
                 latestHiddenState = ignored
@@ -68,14 +70,14 @@ class SimilarViewModel internal constructor(
 
     override fun onEvent(event: SimilarState.Event) {
         when (event) {
-            SimilarState.Event.BackSelected -> back()
+            SimilarState.Event.BackSelected -> nav.back()
             is SimilarState.Event.AnimeSelected -> {
                 analytics.eventSimilarAnimeSelected(
                     animeId = animeId,
                     targetAnimeId = event.animeId,
                     targetAnimeName = currentState.contentItems().firstOrNull { it.animeId == event.animeId }?.title,
                 )
-                openAnime(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 
             is SimilarState.Event.SourceSelected -> selectSource(event.fromAi)
@@ -145,7 +147,7 @@ class SimilarViewModel internal constructor(
                 // The preference stream may emit while account lookup is suspended. Read its
                 // latest value, and wait for the first one instead of guessing an initial false.
                 if (latestHiddenState == null) {
-                    val initial = runSuspendCatching { animeId in hiddenIdsFlow.first() }
+                    val initial = runSuspendCatching { animeId in settingsStore.hiddenRecommendationIds.first() }
                     currentCoroutineContext().ensureActive()
                     if (initial.isFailure) {
                         showMutationError()
@@ -223,7 +225,7 @@ class SimilarViewModel internal constructor(
     }
 
     private suspend fun canMutate(): Boolean {
-        val userId = runSuspendCatching { userIds.first() }
+        val userId = runSuspendCatching { settingsStore.yaniUserId.first() }
         currentCoroutineContext().ensureActive()
         if (userId.isFailure) {
             showMutationError()
@@ -232,7 +234,7 @@ class SimilarViewModel internal constructor(
         if (userId.getOrThrow() > 0) return true
         setEffect(
             SimilarState.Effect.ShowToast(
-                authRequired()
+                UiText.ComposeRes(Res.string.details_similar_auth_required)
             )
         )
         return false
@@ -241,7 +243,7 @@ class SimilarViewModel internal constructor(
     private fun showMutationError() {
         setEffect(
             SimilarState.Effect.ShowToast(
-                mutationError()
+                UiText.ComposeRes(Res.string.details_similar_mutation_error)
             )
         )
     }

@@ -3,7 +3,6 @@ package su.afk.yummy.tv.feature.reviews.list
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toPersistentMap
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -15,6 +14,8 @@ import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.utils.paging.PagedSource
 import su.afk.yummy.tv.core.utils.paging.pagingSource
 import su.afk.yummy.tv.domain.reviews.model.AnimeReviewSummary
@@ -24,22 +25,25 @@ import su.afk.yummy.tv.domain.reviews.repository.ReviewMutationRepository
 import su.afk.yummy.tv.domain.reviews.usecase.GetAnimeReviewsUseCase
 import su.afk.yummy.tv.domain.reviews.usecase.GetReviewFeedUseCase
 import su.afk.yummy.tv.domain.reviews.usecase.VoteReviewUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.reviews_auth_required
+import su.afk.yummy.tv.feature.reviews.resources.reviews_vote_error
 
 class ReviewsListViewModel(
     private val animeId: Int?,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openReview: (Int) -> Unit,
-    private val openAuthor: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val reviewsNavigator: IReviewsNavigator,
+    private val accountNavigator: IAccountNavigator,
     private val getReviewFeed: GetReviewFeedUseCase,
     private val getAnimeReviews: GetAnimeReviewsUseCase,
     private val voteReview: VoteReviewUseCase,
-    private val authRequired: () -> UiText,
-    private val voteError: () -> UiText,
     private val pendingMutationQueue: PendingMutationQueue,
     mutationNotifier: ReviewMutationRepository,
-    private val userIds: Flow<Int>,
+    private val settingsStore: YaniAccountSettingsStore,
 ) : BaseViewModel<ReviewsListState.State, ReviewsListState.Event, ReviewsListState.Effect>() {
     fun interface Factory {
         fun create(animeId: Int?): ReviewsListViewModel
@@ -61,7 +65,7 @@ class ReviewsListViewModel(
     }
 
     init {
-        userIds.onEach { setState { copy(currentUserId = it) } }
+        settingsStore.yaniUserId.onEach { setState { copy(currentUserId = it) } }
             .launchIn(viewModelScope)
         mutationNotifier.version.drop(1).onEach {
             // Свежая страница уже несёт актуальные счётчики (кэш инвалидирован при мутации),
@@ -76,9 +80,9 @@ class ReviewsListViewModel(
 
     override fun onEvent(event: ReviewsListState.Event) {
         when (event) {
-            ReviewsListState.Event.BackSelected -> back()
-            is ReviewsListState.Event.ReviewSelected -> openReview(event.id)
-            is ReviewsListState.Event.AuthorSelected -> openAuthor(event.userId)
+            ReviewsListState.Event.BackSelected -> nav.back()
+            is ReviewsListState.Event.ReviewSelected -> nav.navigateDetail(reviewsNavigator.details(event.id))
+            is ReviewsListState.Event.AuthorSelected -> nav.navigate(accountNavigator.getUserProfileDest(event.userId))
 
             is ReviewsListState.Event.SortSelected -> if (event.sort != currentState.sort) {
                 if (staleSorts.remove(event.sort)) sources[event.sort]?.invalidate()
@@ -105,7 +109,7 @@ class ReviewsListViewModel(
 
     private fun vote(review: AnimeReviewSummary, target: ReviewVote) {
         if (!currentState.isSignedIn) {
-            toast(authRequired()); return
+            toast(UiText.ComposeRes(Res.string.reviews_auth_required)); return
         }
         val old = currentState.reactionOverrides[review.id] ?: review.reactions
         val optimistic = old.optimistic(target)
@@ -118,7 +122,7 @@ class ReviewsListViewModel(
                     val mutation = PendingMutation.VoteReview(review.id, target.apiValue)
                     if (!pendingMutationQueue.enqueueOnNetworkFailure(mutation, error)) {
                         setState { copy(reactionOverrides = reactionOverrides + (review.id to old)) }
-                        toast(voteError())
+                        toast(UiText.ComposeRes(Res.string.reviews_vote_error))
                     }
                 },
             )

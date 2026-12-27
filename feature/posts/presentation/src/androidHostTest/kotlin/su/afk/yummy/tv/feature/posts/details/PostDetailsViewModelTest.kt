@@ -76,22 +76,15 @@ class PostDetailsViewModelTest : BaseUnitTest() {
         postId = POST_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
+        nav = nav,
+        accountNavigator = accountNavigator,
+        detailsNavigator = detailsNavigator,
+        commentsNavigator = commentsNavigator,
+        imageViewNavigator = imageViewNavigator,
         getPostDetails = GetPostDetailsUseCase(repository),
         votePost = VotePostUseCase(repository),
         removePostVote = RemovePostVoteUseCase(repository),
-        openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
-        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-        openComments = { count ->
-            nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.POST, POST_ID, count))
-        },
-        imagesFor = PostDetails::imageUrls,
-        showImage = { url, images, index ->
-            nav.navigate(imageViewNavigator(imageUrl = url, imageUrls = images, selectedIndex = index))
-        },
-        authRequired = { UiText.ComposeRes(Res.string.posts_auth_required) },
-        voteError = { UiText.ComposeRes(Res.string.posts_vote_error) },
-        userIds = settingsStore.yaniUserId,
+        settingsStore = settingsStore,
     )
 
     private fun details(vote: PostVote = PostVote.NONE) = PostDetails(

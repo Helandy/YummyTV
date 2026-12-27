@@ -9,18 +9,19 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.error.toDisplayDetails
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.account.model.EditableProfile
 import su.afk.yummy.tv.domain.account.model.ProfileUpdate
 import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.profileedit.handler.ProfileEditHandler
 import su.afk.yummy.tv.feature.account.profileedit.mapper.toForm
+import su.afk.yummy.tv.feature.account.profileedit.utils.toIsoDate
 
 class ProfileEditViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val formatDate: (Long) -> String,
+    private val nav: INavigationManager,
     private val handler: ProfileEditHandler,
     private val settingsStore: YaniAccountSettingsStore,
 ) : BaseViewModel<ProfileEditState.State, ProfileEditState.Event, ProfileEditState.Effect>() {
@@ -35,7 +36,7 @@ class ProfileEditViewModel(
 
     override fun onEvent(event: ProfileEditState.Event) {
         when (event) {
-            ProfileEditState.Event.BackSelected -> back()
+            ProfileEditState.Event.BackSelected -> nav.back()
             ProfileEditState.Event.RetrySelected -> load()
             is ProfileEditState.Event.AboutChanged -> setState { copy(about = event.value) }
             is ProfileEditState.Event.BirthDateChanged -> setState { copy(birthDate = event.value) }
@@ -259,7 +260,7 @@ class ProfileEditViewModel(
                 hasLoadError = false,
                 nickname = profile.nickname,
                 about = profile.about,
-                birthDate = formatDate(profile.birthDateSeconds),
+                birthDate = profile.birthDateSeconds.toIsoDate(),
                 sex = profile.sex,
                 listPrivacy = profile.listPrivacy,
                 showShikimori = profile.showShikimori,

@@ -15,17 +15,27 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.utils.paging.OffsetPage
 import su.afk.yummy.tv.core.utils.paging.OffsetPagingSource
 import su.afk.yummy.tv.domain.account.model.UserAnimeListsHiddenException
 import su.afk.yummy.tv.domain.collection.repository.CollectionMutationRepository
+import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.account.userprofile.handler.FriendshipFetchResult
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileCommentsHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileContentHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfileFriendshipHandler
 import su.afk.yummy.tv.feature.account.userprofile.handler.UserProfilePagingFetchHandler
 import su.afk.yummy.tv.feature.account.userprofile.utils.visibleProfileTabs
+import su.afk.yummy.tv.feature.collection.ICollectionNavigator
+import su.afk.yummy.tv.feature.comments.ICommentsNavigator
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.messages.IMessagesNavigator
+import su.afk.yummy.tv.feature.posts.IPostsNavigator
+import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 
 private const val USER_PROFILE_PAGE_SIZE = 20
 
@@ -33,21 +43,19 @@ class UserProfileViewModel internal constructor(
     private val userId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openFriends: (Int) -> Unit,
-    private val openUserProfile: (Int) -> Unit,
-    private val openAccount: () -> Unit,
-    private val openCollection: (Int) -> Unit,
-    private val openDetails: (Int) -> Unit,
-    private val openChat: (Int, String, String?) -> Unit,
-    private val openPostsDetails: (Int) -> Unit,
-    private val openReviewsDetails: (Int) -> Unit,
-    private val openComments: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val collectionNavigator: ICollectionNavigator,
+    private val detailsNavigator: IDetailsNavigator,
+    private val messagesNavigator: IMessagesNavigator,
+    private val postsNavigator: IPostsNavigator,
+    private val reviewsNavigator: IReviewsNavigator,
+    private val commentsNavigator: ICommentsNavigator,
     private val contentHandler: UserProfileContentHandler,
     private val pagingFetchHandler: UserProfilePagingFetchHandler,
     private val friendshipHandler: UserProfileFriendshipHandler,
     private val commentsHandler: UserProfileCommentsHandler,
-    private val showTitleYear: Flow<Boolean>,
+    private val appearanceSettingsStore: AppearanceSettingsStore,
     private val collectionMutationNotifier: CollectionMutationRepository,
     private val analytics: UserProfileAnalytics,
 ) : BaseViewModel<UserProfileState.State, UserProfileState.Event, UserProfileState.Effect>() {
@@ -69,16 +77,16 @@ class UserProfileViewModel internal constructor(
         loadOverview()
         loadComments()
         loadFriendship()
-        showTitleYear
+        appearanceSettingsStore.showLibraryTitleYear
             .onEach { enabled -> setState { copy(showTitleYear = enabled) } }
             .launchIn(viewModelScope)
     }
 
     override fun onEvent(event: UserProfileState.Event) {
         when (event) {
-            is UserProfileState.Event.FriendsSelected -> openFriends(event.value)
+            is UserProfileState.Event.FriendsSelected -> nav.navigate(accountNavigator.getUserFriendsDest(event.value))
 
-            UserProfileState.Event.BackSelected -> back()
+            UserProfileState.Event.BackSelected -> nav.back()
             UserProfileState.Event.RetryOverviewSelected -> {
                 analytics.eventRetryOverviewSelected(userId)
                 loadOverview()
@@ -113,55 +121,61 @@ class UserProfileViewModel internal constructor(
             is UserProfileState.Event.AnimeSelected -> {
                 if (event.animeId > 0) {
                     analytics.eventAnimeSelected(userId, event.animeId, event.animeName)
-                    openDetails(event.animeId)
+                    nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
                 }
             }
 
             is UserProfileState.Event.CollectionSelected -> {
                 if (event.collectionId > 0) {
-                    openCollection(event.collectionId)
+                    nav.navigate(collectionNavigator.getCollectionDest(event.collectionId))
                 }
             }
 
             is UserProfileState.Event.PostSelected -> {
                 if (event.postId > 0) {
-                    openPostsDetails(event.postId)
+                    nav.navigate(postsNavigator.details(event.postId))
                 }
             }
 
             is UserProfileState.Event.ReviewSelected -> {
                 if (event.reviewId > 0) {
-                    openReviewsDetails(event.reviewId)
+                    nav.navigate(reviewsNavigator.details(event.reviewId))
                 }
             }
 
             is UserProfileState.Event.FriendSelected -> {
                 if (event.userId > 0) {
                     analytics.eventFriendSelected(userId, event.userId)
-                    openUserProfile(event.userId)
+                    nav.navigate(accountNavigator.getUserProfileDest(event.userId))
                 }
             }
 
             UserProfileState.Event.FriendshipActionSelected -> updateFriendship()
             UserProfileState.Event.LoginToFriendSelected ->
-                openAccount()
+                nav.navigate(accountNavigator.getAccountDest())
 
             UserProfileState.Event.MessageSelected -> {
                 if (currentState.isAuthorized && !currentState.isOwnProfile && userId > 0) {
-                    openChat(userId, currentState.profile?.nickname.orEmpty(), currentState.profile?.avatarUrl)
+                    nav.navigate(
+                        messagesNavigator.chat(
+                            userId = userId,
+                            nickname = currentState.profile?.nickname.orEmpty(),
+                            avatarUrl = currentState.profile?.avatarUrl,
+                        ),
+                    )
                 } else if (!currentState.isAuthorized) {
-                    openAccount()
+                    nav.navigate(accountNavigator.getAccountDest())
                 }
             }
 
             UserProfileState.Event.CommentsSelected -> if (userId > 0) {
-                openComments(userId)
+                nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.USER, userId))
             }
 
             UserProfileState.Event.RetryCommentsSelected -> loadComments()
 
             is UserProfileState.Event.CommentAnimeSelected -> if (event.animeId > 0) {
-                openDetails(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
         }
     }

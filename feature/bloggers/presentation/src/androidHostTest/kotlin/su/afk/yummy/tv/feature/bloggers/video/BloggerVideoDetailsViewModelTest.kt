@@ -52,6 +52,7 @@ class BloggerVideoDetailsViewModelTest : BaseUnitTest() {
     @Before
     fun setUp() {
         every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { strings.getString(any()) } returns "auth required"
         every { settingsStore.yaniUserId } returns userId
         every { navigator.blogger(any()) } returns navKey
         every { commentsNavigator.getCommentsDest(any(), any(), any()) } returns navKey
@@ -62,13 +63,13 @@ class BloggerVideoDetailsViewModelTest : BaseUnitTest() {
         videoId = VIDEO_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
-        openBlogger = { nav.navigate(navigator.blogger(it)) },
-        openComments = { count -> nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.BLOG_VIDEO, VIDEO_ID, count)) },
+        nav = nav,
+        bloggerVideosNavigator = navigator,
+        commentsNavigator = commentsNavigator,
         getDetails = GetBloggerVideoDetailsUseCase(repository),
         setVote = SetBloggerVideoVoteUseCase(repository),
-        authRequired = { "auth required" },
-        userIds = settingsStore.yaniUserId,
+        stringProvider = strings,
+        settingsStore = settingsStore,
     )
 
     private fun video(reaction: BloggerVideoReaction = BloggerVideoReaction(likes = 1, dislikes = 0)) = BloggerVideo(

@@ -1,15 +1,16 @@
 package su.afk.yummy.tv.feature.collection
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.settings.TitleCardLayout
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
 import su.afk.yummy.tv.domain.collection.model.UpdateCollectionRequest
@@ -18,27 +19,31 @@ import su.afk.yummy.tv.domain.collection.usecase.GetCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.RemoveCollectionVoteUseCase
 import su.afk.yummy.tv.domain.collection.usecase.UpdateCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.VoteCollectionUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_delete_error
+import su.afk.yummy.tv.feature.collection.resources.collection_load_error
+import su.afk.yummy.tv.feature.collection.resources.collection_update_error
+import su.afk.yummy.tv.feature.collection.resources.collection_vote_auth_required
+import su.afk.yummy.tv.feature.collection.resources.collection_vote_error
+import su.afk.yummy.tv.feature.comments.ICommentsNavigator
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
 class CollectionViewModel internal constructor(
     private val collectionId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openAnime: (Int) -> Unit,
-    private val openComments: (Int?) -> Unit,
-    private val openAuthor: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
+    private val commentsNavigator: ICommentsNavigator,
+    private val accountNavigator: IAccountNavigator,
     private val getCollection: GetCollectionUseCase,
     private val getAccountSession: GetAccountSessionUseCase,
     private val voteCollection: VoteCollectionUseCase,
     private val removeCollectionVote: RemoveCollectionVoteUseCase,
     private val updateCollection: UpdateCollectionUseCase,
     private val deleteCollection: DeleteCollectionUseCase,
-    private val deleteError: () -> UiText,
-    private val loadError: UiText,
-    private val updateError: () -> UiText,
-    private val voteAuthRequired: () -> UiText,
-    private val voteError: () -> UiText,
-    private val layouts: Flow<TitleCardLayout>,
+    private val appearanceSettingsStore: AppearanceSettingsStore,
     private val analytics: CollectionAnalytics,
 ) : BaseViewModel<CollectionState.State, CollectionState.Event, CollectionState.Effect>() {
 
@@ -50,7 +55,7 @@ class CollectionViewModel internal constructor(
 
     init {
         analytics.eventScreenOpened(collectionId)
-        layouts
+        appearanceSettingsStore.titleCardLayout
             .onEach { layout -> setState { copy(titleCardLayout = layout) } }
             .launchIn(viewModelScope)
         load()
@@ -58,7 +63,7 @@ class CollectionViewModel internal constructor(
 
     override fun onEvent(event: CollectionState.Event) {
         when (event) {
-            CollectionState.Event.BackSelected -> back()
+            CollectionState.Event.BackSelected -> nav.back()
             CollectionState.Event.RetrySelected -> {
                 analytics.eventRetry(collectionId)
                 load()
@@ -67,7 +72,7 @@ class CollectionViewModel internal constructor(
             is CollectionState.Event.AnimeSelected -> {
                 val animeName = currentState.collection?.animes?.firstOrNull { it.id == event.animeId }?.title
                 analytics.eventAnimeSelected(collectionId, event.animeId, animeName)
-                openAnime(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 
             is CollectionState.Event.VoteSelected -> vote(event.vote)
@@ -84,12 +89,18 @@ class CollectionViewModel internal constructor(
             CollectionState.Event.DeleteSelected -> openDeleteDialog()
             CollectionState.Event.DeleteDismissed -> dismissDeleteDialog()
             CollectionState.Event.DeleteConfirmed -> delete()
-            CollectionState.Event.CommentsSelected -> openComments(currentState.collection?.commentsCount)
+            CollectionState.Event.CommentsSelected -> nav.navigate(
+                commentsNavigator.getCommentsDest(
+                    CommentTargetType.COLLECTION,
+                    collectionId,
+                    currentState.collection?.commentsCount,
+                ),
+            )
 
             CollectionState.Event.AuthorSelected -> currentState.collection
                 ?.ownerId
                 ?.takeIf { it > 0 }
-                ?.let { openAuthor(it) }
+                ?.let { nav.navigate(accountNavigator.getUserProfileDest(it)) }
 
             is CollectionState.Event.GridScrolled -> setState {
                 copy(
@@ -143,12 +154,12 @@ class CollectionViewModel internal constructor(
                             )
                         }
                     } else {
-                        showMutationError(updateError(), updating = true)
+                        showMutationError(UiText.ComposeRes(Res.string.collection_update_error), updating = true)
                     }
                 },
                 onFailure = {
                     showMutationError(
-                        updateError(),
+                        UiText.ComposeRes(Res.string.collection_update_error),
                         updating = true
                     )
                 },
@@ -172,14 +183,14 @@ class CollectionViewModel internal constructor(
             runSuspendCatching { deleteCollection(collectionId) }.fold(
                 onSuccess = { deleted ->
                     if (deleted) {
-                        back()
+                        nav.back()
                     } else {
-                        showMutationError(deleteError(), updating = false)
+                        showMutationError(UiText.ComposeRes(Res.string.collection_delete_error), updating = false)
                     }
                 },
                 onFailure = {
                     showMutationError(
-                        deleteError(),
+                        UiText.ComposeRes(Res.string.collection_delete_error),
                         updating = false
                     )
                 },
@@ -225,7 +236,7 @@ class CollectionViewModel internal constructor(
                     setState { copy(isVoteLoading = false) }
                     setEffect(
                         CollectionState.Effect.ShowToast(
-                            voteError()
+                            UiText.ComposeRes(Res.string.collection_vote_error)
                         )
                     )
                 },
@@ -238,7 +249,7 @@ class CollectionViewModel internal constructor(
         if (session.isAuthorized && session.userId > 0) return true
         setEffect(
             CollectionState.Effect.ShowToast(
-                voteAuthRequired()
+                UiText.ComposeRes(Res.string.collection_vote_auth_required)
             )
         )
         return false
@@ -264,7 +275,7 @@ class CollectionViewModel internal constructor(
                     setState {
                         copy(
                             isLoading = false,
-                            error = UiText.Failure(e, loadError)
+                            error = UiText.Failure(e, UiText.ComposeRes(Res.string.collection_load_error))
                         )
                     }
                 },

@@ -26,11 +26,19 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.catalog.usecase.GetRandomAnimeUseCase
+import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
+import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
+import su.afk.yummy.tv.feature.collection.ICollectionNavigator
+import su.afk.yummy.tv.feature.comments.ICommentsNavigator
+import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.details.handler.DetailsExtrasHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsLibraryHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsLibraryMutationResult
@@ -50,43 +58,30 @@ import su.afk.yummy.tv.feature.details.episodes.dubbings.sameEpisodeDubbing
 import su.afk.yummy.tv.feature.details.episodes.dubbings.selectEpisodeDubbingLaunchVideo
 import su.afk.yummy.tv.feature.details.mapper.episodeDubbingItems
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
+import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotGallery
 import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.details.utils.animeSiteUrl
 import su.afk.yummy.tv.feature.details.utils.fullscreenUrl
 import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
 import su.afk.yummy.tv.feature.details.utils.withStars
+import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 
 class DetailsViewModel internal constructor(
     private val animeId: Int,
     private val fromRandom: Boolean,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val navigateBack: () -> Unit,
-    private val navigateAccount: () -> Unit,
-    private val navigateRandom: (Int) -> Unit,
-    private val navigateDetails: (Int) -> Unit,
-    private val navigateFullDetails: () -> Unit,
-    private val navigateEpisodes: () -> Unit,
-    private val navigateEpisodeDubbings: (String) -> Unit,
-    private val navigateTrailers: () -> Unit,
-    private val navigateSimilar: () -> Unit,
-    private val navigateViewingOrder: () -> Unit,
-    private val navigateScreenshots: () -> Unit,
-    private val navigateRating: () -> Unit,
-    private val navigateCollections: () -> Unit,
-    private val navigateGenre: (Int) -> Unit,
-    private val navigateDirector: (Int) -> Unit,
-    private val navigateStudio: (Int, String?) -> Unit,
-    private val navigateSubscriptions: () -> Unit,
-    private val navigateComments: (Int?) -> Unit,
-    private val navigateReviews: () -> Unit,
-    private val navigateCollection: (Int) -> Unit,
-    private val navigateBloggers: () -> Unit,
-    private val navigateSearch: () -> Unit,
-    private val navigateImage: (String) -> Unit,
-    private val navigateGallery: (List<String>, Int, List<List<String>>) -> Unit,
-    private val loadError: UiText,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
+    private val commentsNavigator: ICommentsNavigator,
+    private val reviewsNavigator: IReviewsNavigator,
+    private val collectionNavigator: ICollectionNavigator,
+    private val bloggerVideosNavigator: IBloggerVideosNavigator,
+    private val catalogSearchOpener: ICatalogSearchOpener,
+    private val imageViewNavigator: IImageViewNavigator,
     private val screenDataHandler: DetailsScreenDataHandler,
     private val libraryHandler: DetailsLibraryHandler,
     private val videoHandler: DetailsVideoHandler,
@@ -239,7 +234,7 @@ class DetailsViewModel internal constructor(
             try {
                 val anime = getRandomAnime() ?: error("Random anime response is empty")
                 randomAnimeFailed = false
-                navigateRandom(anime.id)
+                nav.replace(detailsNavigator.getRandomDetailsDest(anime.id))
             } catch (error: Throwable) {
                 currentCoroutineContext().ensureActive()
                 randomAnimeFailed = true
@@ -253,9 +248,9 @@ class DetailsViewModel internal constructor(
     override fun onEvent(event: DetailsState.Event) {
         when (event) {
             DetailsState.Event.RefreshSelected -> refresh()
-            DetailsState.Event.BackSelected -> navigateBack()
+            DetailsState.Event.BackSelected -> nav.back()
             DetailsState.Event.ShareSelected -> shareAnime()
-            DetailsState.Event.NewSearchSelected -> navigateSearch()
+            DetailsState.Event.NewSearchSelected -> catalogSearchOpener.openSearch()
             DetailsState.Event.RandomAnimeSelected -> openRandomAnime()
             DetailsState.Event.RetrySelected -> {
                 analytics.eventDetailsRetry(animeId, animeName = currentState.details?.title)
@@ -282,7 +277,7 @@ class DetailsViewModel internal constructor(
                     animeName = details?.title,
                     targetAnimeName = details?.viewingOrder?.firstOrNull { it.animeId == event.seriesId }?.title,
                 )
-                navigateDetails(event.seriesId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.seriesId))
             }
 
             is DetailsState.Event.BalancerConfirmed -> {
@@ -312,38 +307,38 @@ class DetailsViewModel internal constructor(
                 viewModelScope.launch { sourceStars.toggleBalancer(event.playerName) }
 
             DetailsState.Event.FullDetailsSelected ->
-                navigateFullDetails()
+                nav.navigate(detailsNavigator.getFullDetailsDest(animeId))
 
             DetailsState.Event.InfoSelected -> setState { copy(showInfoSheet = true) }
 
             DetailsState.Event.InfoDismissed -> setState { copy(showInfoSheet = false) }
 
             is DetailsState.Event.GenreSelected ->
-                navigateGenre(event.id)
+                nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, event.id))
 
             is DetailsState.Event.StudioSelected ->
-                navigateStudio(event.id, event.url)
+                nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.STUDIO, event.id, event.url))
 
             is DetailsState.Event.DirectorSelected ->
-                navigateDirector(event.id)
+                nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, event.id))
 
             DetailsState.Event.EpisodesSelected ->
-                navigateEpisodes()
+                nav.navigate(detailsNavigator.getEpisodesDest(animeId))
 
             is DetailsState.Event.EpisodeDubbingsSelected ->
-                navigateEpisodeDubbings(event.episode)
+                nav.navigate(detailsNavigator.getEpisodeDubbingsDest(animeId, event.episode))
 
             DetailsState.Event.TrailersSelected ->
-                navigateTrailers()
+                nav.navigate(detailsNavigator.getTrailersDest(animeId))
 
             DetailsState.Event.SimilarSelected ->
-                navigateSimilar()
+                nav.navigate(detailsNavigator.getSimilarDest(animeId))
 
             DetailsState.Event.ViewingOrderSelected ->
-                navigateViewingOrder()
+                nav.navigate(detailsNavigator.getViewingOrderDest(animeId))
 
             DetailsState.Event.ScreenshotsSelected ->
-                navigateScreenshots()
+                nav.navigate(detailsNavigator.getScreenshotsDest(animeId))
 
             is DetailsState.Event.ScreenshotSelected -> {
                 analytics.eventScreenshotsScreenshotSelected(animeId, event.index, animeName = currentState.details?.title)
@@ -351,21 +346,21 @@ class DetailsViewModel internal constructor(
             }
 
             DetailsState.Event.RatingScreenSelected ->
-                navigateRating()
+                nav.navigate(detailsNavigator.getRatingDest(animeId))
 
             is DetailsState.Event.CollectionSelected ->
-                navigateCollection(event.collectionId)
+                nav.navigate(collectionNavigator.getCollectionDest(event.collectionId))
 
             DetailsState.Event.CollectionsSelected ->
-                navigateCollections()
+                nav.navigate(detailsNavigator.getCollectionsDest(animeId))
 
             DetailsState.Event.CommentsSelected -> {
                 analytics.eventDetailsCommentsSelected(animeId, animeName = currentState.details?.title)
-                navigateComments(currentState.details?.commentsCount)
+                nav.navigate(commentsNavigator.getAnimeCommentsDest(animeId, currentState.details?.commentsCount))
             }
 
-            DetailsState.Event.ReviewsSelected -> navigateReviews()
-            DetailsState.Event.BloggerVideosSelected -> navigateBloggers()
+            DetailsState.Event.ReviewsSelected -> nav.navigate(reviewsNavigator.list(animeId))
+            DetailsState.Event.BloggerVideosSelected -> nav.navigate(bloggerVideosNavigator.anime(animeId))
 
             DetailsState.Event.LibraryToggled ->
                 viewModelScope.launch { toggleLibrary() }
@@ -382,13 +377,13 @@ class DetailsViewModel internal constructor(
             DetailsState.Event.PosterClicked -> {
                 analytics.eventDetailsPosterClicked(animeId, animeName = currentState.details?.title)
                 currentState.details?.poster?.fullscreenUrl()?.let { url ->
-                    navigateImage(url)
+                    nav.navigate(imageViewNavigator(imageUrl = url))
                 }
             }
 
             DetailsState.Event.SubscriptionsRouteSelected -> {
                 analytics.eventDetailsSubscriptionsMobileSelected(animeId, animeName = currentState.details?.title)
-                navigateSubscriptions()
+                nav.navigate(detailsNavigator.getSubscriptionsDest(animeId))
             }
 
             DetailsState.Event.SubscriptionsSelected -> {
@@ -407,7 +402,7 @@ class DetailsViewModel internal constructor(
 
             DetailsState.Event.SignInSelected -> {
                 setState { copy(showSubscriptionsSignInPrompt = false) }
-                navigateAccount()
+                nav.switchRoot(RootTab.ACCOUNT)
             }
 
             DetailsState.Event.NotificationPermissionRequested -> viewModelScope.launch {
@@ -612,7 +607,13 @@ class DetailsViewModel internal constructor(
     /** Галерея всех скриншотов, начиная с выбранного. */
     private fun openScreenshot(index: Int) {
         val gallery = currentState.screenshots.screenshotGallery(index) ?: return
-        navigateGallery(gallery.urls, gallery.selectedIndex, gallery.fallbacks)
+        nav.navigate(
+            imageViewNavigator.galleryWithFallbacks(
+                imageUrls = gallery.urls,
+                selectedIndex = gallery.selectedIndex,
+                fallbackUrls = gallery.fallbacks,
+            ),
+        )
     }
 
     private suspend fun refreshLibraryState(forceRefresh: Boolean = false) {
@@ -654,7 +655,7 @@ class DetailsViewModel internal constructor(
                 setState {
                     copy(
                         isLoading = false,
-                        error = UiText.Failure(e, loadError),
+                        error = UiText.Failure(e, UiText.ComposeRes(Res.string.details_load_error)),
                     )
                 }
             },

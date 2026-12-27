@@ -75,12 +75,7 @@ class ListTransferViewModelTest : BaseUnitTest() {
     private fun createViewModel() = ListTransferViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { navigator.back() },
-        pickerUnavailable = UiText.ComposeRes(Res.string.library_transfer_picker_unavailable),
-        mapParseError = { it.toParseErrorUi() },
-        mapImportError = { it.toImportErrorUi() },
-        mapExportError = { it.toExportErrorUi() },
-        mapSaveError = { it.toSaveErrorUi(canRetry = true) },
+        back = navigator::back,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
         parseExternalAnimeList = ParseExternalAnimeListUseCase(transferRepository),
         importAnimeList = importAnimeList,

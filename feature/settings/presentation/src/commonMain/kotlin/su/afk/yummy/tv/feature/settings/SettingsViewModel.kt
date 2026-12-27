@@ -17,13 +17,14 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.featuretoggle.api.VersionSupportChecker
-import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.DetailsSectionConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockConfig
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
@@ -38,21 +39,31 @@ import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SetVideoDownloadWifiOnlyUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.settings.handler.ReleaseHistoryHandler
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.model.UpdateCheckStatus
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
+import su.afk.yummy.tv.feature.settings.navigator.SettingsCategoryDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsDetailsSectionsDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsHomeBlocksDestination
+import su.afk.yummy.tv.feature.settings.navigator.SettingsLibraryTabOrderDestination
 import su.afk.yummy.tv.feature.settings.utils.groupedByThree
 import su.afk.yummy.tv.feature.settings.utils.movedDetailsSection
 import su.afk.yummy.tv.feature.settings.utils.movedHomeBlock
 import su.afk.yummy.tv.feature.settings.utils.movedLibraryTab
 import su.afk.yummy.tv.feature.settings.utils.toggledDetailsSection
 import su.afk.yummy.tv.feature.settings.utils.toggledHomeBlock
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 class SettingsViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val libraryNavigator: ILibraryNavigator,
     private val settingsStore: SettingsStore,
     private val clientPreferences: ClientPreferencesRepository,
     private val appClock: AppClock,
@@ -62,20 +73,10 @@ class SettingsViewModel internal constructor(
     private val initialMode: AppInterfaceMode,
     private val selectMode: (AppInterfaceMode) -> Unit,
     private val volumeSupported: Boolean,
-    private val themeAt: (Long) -> SeasonalTheme,
     private val initialLanguage: AppInterfaceLanguage,
     private val selectLanguage: (AppInterfaceLanguage) -> Unit,
     private val channelBrowsable: StateFlow<Boolean>,
     private val requestChannel: () -> Unit,
-    private val showUpdate: (AppRelease, Boolean) -> Unit,
-    private val navigateBack: () -> Unit,
-    private val navigateHistory: () -> Unit,
-    private val navigateHomeBlocks: () -> Unit,
-    private val navigateSections: () -> Unit,
-    private val navigateTabOrder: () -> Unit,
-    private val navigateCategory: (SettingsCategory) -> Unit,
-    private val navigateAuth: () -> Unit,
-    private val navigateTransfer: () -> Unit,
     private val analytics: SettingsAnalytics,
     private val observeVideoExportDestination: ObserveVideoExportDestinationUseCase,
     private val selectVideoExportDestination: SelectVideoExportDestinationUseCase,
@@ -122,7 +123,7 @@ class SettingsViewModel internal constructor(
                         detailsSections = snapshot.detailsSections.toImmutableList(),
                         seasonalThemeOverride = snapshot.seasonalThemeOverride,
                         seasonalDecorationsEnabled = snapshot.seasonalDecorationsEnabled,
-                        seasonalTheme = snapshot.seasonalThemeOverride ?: themeAt(appClock.nowMillis()),
+                        seasonalTheme = snapshot.seasonalThemeOverride ?: seasonalThemeAt(appClock.nowMillis()),
                         newEpisodesSources = snapshot.newEpisodesSources,
                         showLibraryTitleYear = snapshot.showLibraryTitleYear,
                         libraryContinueWatchingCardSize = snapshot.libraryContinueWatchingCardSize,
@@ -268,7 +269,7 @@ class SettingsViewModel internal constructor(
 
     override fun onEvent(event: SettingsState.Event) {
         when (event) {
-            SettingsState.Event.BackSelected -> navigateBack()
+            SettingsState.Event.BackSelected -> nav.back()
             is SettingsState.Event.InterfaceModeSelected -> {
                 if (event.mode == currentState.interfaceMode) return
                 selectMode(event.mode)
@@ -615,7 +616,7 @@ class SettingsViewModel internal constructor(
             }
 
             SettingsState.Event.HomeBlocksSelected -> {
-                navigateHomeBlocks()
+                nav.navigate(SettingsHomeBlocksDestination)
             }
 
             SettingsState.Event.HomeBlocksReset -> viewModelScope.launch {
@@ -640,7 +641,7 @@ class SettingsViewModel internal constructor(
             }
 
             SettingsState.Event.DetailsSectionsSelected -> {
-                navigateSections()
+                nav.navigate(SettingsDetailsSectionsDestination)
             }
 
             SettingsState.Event.DetailsSectionsReset -> viewModelScope.launch {
@@ -649,7 +650,7 @@ class SettingsViewModel internal constructor(
             }
 
             SettingsState.Event.LibraryTabOrderSelected -> {
-                navigateTabOrder()
+                nav.navigate(SettingsLibraryTabOrderDestination)
             }
 
             SettingsState.Event.LibraryTabOrderReset -> viewModelScope.launch {
@@ -658,15 +659,15 @@ class SettingsViewModel internal constructor(
             }
 
             is SettingsState.Event.CategorySelected -> {
-                navigateCategory(event.category)
+                nav.navigate(SettingsCategoryDestination(event.category))
             }
 
             SettingsState.Event.LoginOnTvSelected -> {
-                navigateAuth()
+                nav.navigate(accountNavigator.getLocalAuthDest())
             }
 
             SettingsState.Event.ListTransferSelected -> {
-                navigateTransfer()
+                nav.navigate(libraryNavigator.getListTransferDest())
             }
 
             SettingsState.Event.VideoExportDirectorySelected -> {
@@ -701,7 +702,8 @@ class SettingsViewModel internal constructor(
                 settingsStore.setSaveLastSearchEnabled(enabled)
             }
 
-            SettingsState.Event.ReleaseHistorySelected -> navigateHistory()
+            SettingsState.Event.ReleaseHistorySelected ->
+                nav.navigate(UpdateDestination(version = "", apkUrl = "", changelog = ""))
             SettingsState.Event.CheckUpdate -> checkForUpdates()
 
             SettingsState.Event.BetaUpdatesToggled -> viewModelScope.launch {
@@ -781,7 +783,15 @@ class SettingsViewModel internal constructor(
             }
             setState { copy(updateCheck = status) }
             if (release != null) {
-                showUpdate(release, required)
+                val destination = UpdateDestination(
+                    version = release.version,
+                    apkUrl = release.apkUrl,
+                    changelog = release.changelog,
+                    required = required,
+                    updatesCount = release.updatesCount,
+                    isPrerelease = release.isPrerelease,
+                )
+                if (required) nav.replace(destination) else nav.navigate(destination)
             }
         }
     }

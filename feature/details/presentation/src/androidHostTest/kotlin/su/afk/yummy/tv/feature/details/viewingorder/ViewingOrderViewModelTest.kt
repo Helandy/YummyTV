@@ -51,8 +51,8 @@ class ViewingOrderViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         getAnimeDetails = GetAnimeDetailsUseCase(repository),
         analytics = DetailsAnalytics(tracker),
     )

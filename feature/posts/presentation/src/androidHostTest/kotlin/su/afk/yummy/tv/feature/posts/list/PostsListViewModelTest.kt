@@ -48,8 +48,8 @@ class PostsListViewModelTest : BaseUnitTest() {
     private fun createViewModel() = PostsListViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
-        openPost = { nav.navigateDetail(navigator.details(it)) },
+        nav = nav,
+        postsNavigator = navigator,
         getPostCategories = GetPostCategoriesUseCase(repository),
         getPosts = GetPostsUseCase(repository),
     )

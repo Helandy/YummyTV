@@ -6,16 +6,18 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.posts.model.PostSort
 import su.afk.yummy.tv.domain.posts.usecase.GetPostCategoriesUseCase
 import su.afk.yummy.tv.domain.posts.usecase.GetPostsUseCase
+import su.afk.yummy.tv.feature.posts.IPostsNavigator
 import su.afk.yummy.tv.feature.posts.model.PostsFeeds
 
 class PostsListViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openPost: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val postsNavigator: IPostsNavigator,
     private val getPostCategories: GetPostCategoriesUseCase,
     private val getPosts: GetPostsUseCase,
 ) : BaseViewModel<PostsListState.State, PostsListState.Event, PostsListState.Effect>() {
@@ -34,9 +36,9 @@ class PostsListViewModel(
 
     override fun onEvent(event: PostsListState.Event) {
         when (event) {
-            PostsListState.Event.BackSelected -> back()
+            PostsListState.Event.BackSelected -> nav.back()
 
-            is PostsListState.Event.PostSelected -> openPost(event.postId)
+            is PostsListState.Event.PostSelected -> nav.navigateDetail(postsNavigator.details(event.postId))
             is PostsListState.Event.CategorySelected -> if (event.uri != currentState.selectedCategory) {
                 setState { copy(selectedCategory = event.uri, posts = postsFeeds[event.uri, sort]) }
             }

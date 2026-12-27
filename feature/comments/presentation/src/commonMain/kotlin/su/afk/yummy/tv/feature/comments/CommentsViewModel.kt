@@ -6,7 +6,6 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentMap
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -16,6 +15,8 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.utils.paging.pagingFlow
 import su.afk.yummy.tv.domain.comments.model.Comment
 import su.afk.yummy.tv.domain.comments.model.CommentDraft
@@ -25,15 +26,27 @@ import su.afk.yummy.tv.domain.comments.model.CommentTarget
 import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.domain.comments.usecase.GetCommentChildrenUseCase
 import su.afk.yummy.tv.domain.comments.usecase.GetCommentsUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.comments.CommentsState.CommentUi
 import su.afk.yummy.tv.feature.comments.CommentsState.ComposerMode
 import su.afk.yummy.tv.feature.comments.handler.CommentsMutationHandler
 import su.afk.yummy.tv.feature.comments.mapper.toCommentUi
 import su.afk.yummy.tv.feature.comments.model.CommentMessage
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_auth_required
+import su.afk.yummy.tv.feature.comments.resources.comments_delete_error
+import su.afk.yummy.tv.feature.comments.resources.comments_empty_text
+import su.afk.yummy.tv.feature.comments.resources.comments_load_error
+import su.afk.yummy.tv.feature.comments.resources.comments_permission_denied
+import su.afk.yummy.tv.feature.comments.resources.comments_report_error
+import su.afk.yummy.tv.feature.comments.resources.comments_report_sent
+import su.afk.yummy.tv.feature.comments.resources.comments_vote_error
 import su.afk.yummy.tv.feature.comments.utils.findUi
 import su.afk.yummy.tv.feature.comments.utils.replaceComment
 import su.afk.yummy.tv.feature.comments.utils.updateVote
 import su.afk.yummy.tv.feature.comments.utils.withOverlays
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.posts.IPostsNavigator
 
 private const val COMMENTS_PAGE_SIZE = 20
 
@@ -47,17 +60,16 @@ class CommentsViewModel internal constructor(
     private val showDetailsAction: Boolean,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openAuthor: (Int) -> Unit,
-    private val openAnime: (Int) -> Unit,
-    private val openPost: (Int) -> Unit,
-    private val userIds: Flow<Int>,
-    private val loadError: UiText,
-    private val message: (CommentMessage) -> UiText,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val detailsNavigator: IDetailsNavigator,
+    private val postsNavigator: IPostsNavigator,
+    private val settingsStore: YaniAccountSettingsStore,
     private val getComments: GetCommentsUseCase,
     private val getCommentChildren: GetCommentChildrenUseCase,
     private val mutationHandler: CommentsMutationHandler,
     private val analytics: CommentsAnalytics,
+    private val replaceDialog: Boolean = false,
 ) : BaseViewModel<CommentsState.State, CommentsState.Event, CommentsState.Effect>() {
 
     fun interface Factory {
@@ -95,14 +107,14 @@ class CommentsViewModel internal constructor(
 
     init {
         analytics.eventScreenOpened(target, currentState.sort)
-        userIds
+        settingsStore.yaniUserId
             .onEach { userId -> setState { copy(currentUserId = userId) } }
             .launchIn(viewModelScope)
     }
 
     override fun onEvent(event: CommentsState.Event) {
         when (event) {
-            CommentsState.Event.BackSelected -> back()
+            CommentsState.Event.BackSelected -> nav.back()
             CommentsState.Event.RetrySelected -> {
                 analytics.eventRetrySelected(target, currentState.sort)
                 reloadComments()
@@ -180,18 +192,19 @@ class CommentsViewModel internal constructor(
             is CommentsState.Event.AuthorSelected -> {
                 if (event.userId > 0) {
                     analytics.eventAuthorSelected(target, event.userId)
-                    openAuthor(event.userId)
+                    val profile = accountNavigator.getUserProfileDest(event.userId)
+                    if (replaceDialog) nav.replace(profile) else nav.navigate(profile)
                 }
             }
 
             CommentsState.Event.DetailsSelected -> when (targetType) {
-                CommentTargetType.ANIME -> openAnime(targetId)
-                CommentTargetType.POST -> openPost(targetId)
+                CommentTargetType.ANIME -> nav.navigate(detailsNavigator.getDetailsDest(targetId))
+                CommentTargetType.POST -> nav.navigate(postsNavigator.details(targetId))
                 else -> Unit
             }
 
             is CommentsState.Event.AnimeSelected -> {
-                if (event.animeId > 0) openAnime(event.animeId)
+                if (event.animeId > 0) nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
         }
     }
@@ -269,7 +282,7 @@ class CommentsViewModel internal constructor(
                 if (sort == currentState.sort) {
                     setState {
                         copy(
-                            error = UiText.Failure(error, loadError),
+                            error = UiText.Failure(error, UiText.ComposeRes(Res.string.comments_load_error)),
                         )
                     }
                 }
@@ -534,7 +547,10 @@ class CommentsViewModel internal constructor(
                             commentOverlays = commentOverlays + (
                                 commentId to current.copy(
                                     childrenLoading = false,
-                                    childrenError = UiText.Failure(error, loadError),
+                                    childrenError = UiText.Failure(
+                                        error,
+                                        UiText.ComposeRes(Res.string.comments_load_error),
+                                    ),
                                 )
                                 ),
                         )
@@ -598,7 +614,7 @@ class CommentsViewModel internal constructor(
     }
 
     private fun showMutationError(key: CommentMessage, keepDialog: Boolean = false) {
-        setEffect(CommentsState.Effect.ShowToast(message(key)))
+        setEffect(CommentsState.Effect.ShowToast(messageText(key)))
         setState {
             copy(
                 isMutating = false,
@@ -609,6 +625,18 @@ class CommentsViewModel internal constructor(
     }
 
     private fun showToast(key: CommentMessage) {
-        setEffect(CommentsState.Effect.ShowToast(message(key)))
+        setEffect(CommentsState.Effect.ShowToast(messageText(key)))
     }
+
+    private fun messageText(key: CommentMessage): UiText = UiText.ComposeRes(
+        when (key) {
+            CommentMessage.AUTH_REQUIRED -> Res.string.comments_auth_required
+            CommentMessage.DELETE_ERROR -> Res.string.comments_delete_error
+            CommentMessage.EMPTY_TEXT -> Res.string.comments_empty_text
+            CommentMessage.PERMISSION_DENIED -> Res.string.comments_permission_denied
+            CommentMessage.REPORT_ERROR -> Res.string.comments_report_error
+            CommentMessage.REPORT_SENT -> Res.string.comments_report_sent
+            CommentMessage.VOTE_ERROR -> Res.string.comments_vote_error
+        },
+    )
 }

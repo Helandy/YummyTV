@@ -160,17 +160,13 @@ class HomeViewModelTest : BaseUnitTest() {
     private fun createViewModel() = HomeViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        openPosts = { nav.navigate(PostsDestination) },
-        openBloggers = { nav.navigate(BloggerVideosDestination()) },
-        openSiteLink = { nav.navigate(DetailsSiteLinkInputDestination) },
-        searchSimilar = { nav.replaceRoot(RootTab.CATALOG, CatalogDestination(initialQuery = it)) },
-        navigateRecommendations = { nav.navigate(HomeRecommendationsDestination) },
-        navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-        navigateCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
-        navigateCollections = { nav.navigate(collectionNavigator.getCollectionsCatalogDest()) },
-        navigateReviews = { nav.navigate(reviewsNavigator.feed()) },
-        navigateSchedule = { nav.navigate(scheduleNavigator.getScheduleDest()) },
-        navigateSearch = { catalogSearchOpener.openSearch() },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
+        collectionNavigator = collectionNavigator,
+        reviewsNavigator = reviewsNavigator,
+        scheduleNavigator = scheduleNavigator,
+        catalogSearchOpener = catalogSearchOpener,
+        playerNavigator = playerNavigator,
         getHomeFeed = getHomeFeed,
         getCachedHomeFeed = getCachedHomeFeed,
         refreshHomeFeed = refreshHomeFeed,
@@ -179,15 +175,6 @@ class HomeViewModelTest : BaseUnitTest() {
         getRecentlyAiredSchedule = getRecentlyAiredSchedule,
         appClock = appClock,
         observeWatchedEpisodes = observeWatchedEpisodes,
-        textContinueWatchingRemoved = { UiText.Plain("removed") },
-        textNextEpisodeUnavailableToast = { UiText.Plain("res${Res.string.home_next_episode_unavailable_toast}:$it") },
-        textRecommendationAuthRequired = { UiText.Plain("authorization required") },
-        textRecommendationError = { UiText.Plain("failed") },
-        textRecommendationHidden = { UiText.Plain("hidden") },
-        textRefreshError = { UiText.Plain("res${Res.string.home_refresh_error}") },
-        progressText = { UiText.Plain(it.toString()) },
-        loadError = UiText.Plain("load error"),
-        navigatePlayer = { nav.navigate(playerNavigator.getPlayerDest(it)) },
         settingsStore = settingsStore,
         appearance = settingsStore,
         lifecycle = settingsStore,
@@ -304,7 +291,7 @@ class HomeViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.RefreshRequested)
 
         assertFalse(vm.currentState.isRefreshing)
-        assertEquals(Effect.ShowToast(UiText.Plain("res${Res.string.home_refresh_error}")), effects.single())
+        assertEquals(Effect.ShowToast(UiText.ComposeRes(Res.string.home_refresh_error)), effects.single())
     }
 
     @Test
@@ -685,7 +672,7 @@ class HomeViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.ContinueWatchingSelected(watching(episode = "13")))
 
         assertEquals(
-            Effect.ShowToast(UiText.Plain("res${Res.string.home_next_episode_unavailable_toast}:13")),
+            Effect.ShowToast(UiText.ComposeRes(Res.string.home_next_episode_unavailable_toast, listOf("13"))),
             effects.single(),
         )
         verify(exactly = 1) { detailsNavigator.getDetailsDest(5) }

@@ -70,16 +70,15 @@ val featureDetailsPresentationModule = module {
         val nav = get<INavigationManager>()
         val videoDownloadNavigator = get<IVideoDownloadNavigator>()
         val playerNavigationHandler = get<DetailsPlayerNavigationHandler>()
-        val stringProvider = get<StringProvider>()
         val statuses = get<ObserveVideoDownloadStatusesUseCase>()
-        val details = get<IDetailsNavigator>()
         EpisodesViewModel.Factory { animeId, pendingEpisode ->
             EpisodesViewModel(
                 animeId = animeId,
                 pendingEpisode = pendingEpisode,
                 errorHandler = get(),
                 retryStorage = get(),
-                navigateBack = { nav.back() },
+                nav = nav,
+                detailsNavigator = get(),
                 appLifecycleSettingsStore = get(),
                 navigateDownloads = { nav.navigate(videoDownloadNavigator.getVideoDownloadDest()) },
                 getAnimeDetails = get(),
@@ -96,18 +95,11 @@ val featureDetailsPresentationModule = module {
                 downloadHandler = get(),
                 watchedHandler = get(),
                 watchLaterHandler = get(),
-                openDubbings = { id, episode -> nav.navigate(details.getEpisodeDubbingsDest(id, episode)) },
                 observeVideoDownloadStatuses = { id, _ ->
                     statuses(id).map { items -> items.values.associate { it.uiStatusKey to it.toUiState() } }
                 },
                 observeWatchLaterEpisodes = get(),
-                watchLaterMessage = { removed ->
-                    stringProvider.getString(if (removed) Res.string.details_episode_watch_later_removed else Res.string.details_episode_watch_later_added)
-                },
-                textEpisodeWatchedSyncFailed = { stringProvider.getString(Res.string.details_episode_watched_sync_failed) },
-                textDownloadResolvingQuality = { stringProvider.getString(Res.string.details_download_resolving_quality) },
-                textDownloadReplaceDeleteError = { stringProvider.getString(Res.string.details_download_replace_delete_error) },
-                textDownloadEnqueueError = { stringProvider.getString(Res.string.details_download_enqueue_error) },
+                stringProvider = get(),
                 analytics = get(),
             )
         }
@@ -121,7 +113,7 @@ val featureDetailsPresentationModule = module {
                 episode = episode,
                 errorHandler = get(),
                 retryStorage = get(),
-                navigateBack = { nav.back() },
+                nav = nav,
                 getAnimeDetails = get(),
                 getAnimeVideos = get(),
                 settingsStore = get<PlayerSettingsStore>(),
@@ -155,18 +147,14 @@ val featureDetailsPresentationModule = module {
     }
     factory { DetailsNavigator() }
     factory {
-        val nav = get<INavigationManager>()
-        val settingsStore = get<YaniAccountSettingsStore>()
         RatingViewModel.Factory { animeId ->
             RatingViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
+                nav = get(),
                 ratingMutationHandler = get(),
-                userIds = settingsStore.yaniUserId,
-                loadError = UiText.ComposeRes(Res.string.details_load_error),
-                authRequired = { UiText.ComposeRes(Res.string.details_rating_auth_required) },
+                settingsStore = get(),
                 analytics = get(),
             )
         }
@@ -183,8 +171,6 @@ val featureDetailsPresentationModule = module {
         )
     }
     factory {
-        val nav = get<INavigationManager>()
-        val detailsNavigator = get<IDetailsNavigator>()
         RelationViewModelFactory { kind, id, url ->
             RelationViewModel(
                 kind = AnimeRelationKind.valueOf(kind.name),
@@ -192,94 +178,75 @@ val featureDetailsPresentationModule = module {
                 url = url,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
-                openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-                openGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
+                nav = get(),
+                detailsNavigator = get(),
                 getAnimeRelation = get(),
             )
         }
     }
     factory {
-        val nav = get<INavigationManager>()
-        val imageViewNavigator = get<IImageViewNavigator>()
         ScreenshotsViewModel.Factory { animeId ->
             ScreenshotsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
+                nav = get(),
+                imageViewNavigator = get(),
                 getAnimeDetails = get(),
                 getAnimeEpisodeFrames = get(),
                 analytics = get(),
-                showImage = { urls, index, fallbacks ->
-                    nav.navigate(imageViewNavigator.galleryWithFallbacks(urls, index, fallbacks))
-                },
             )
         }
     }
     factory {
-        val nav = get<INavigationManager>()
-        val detailsNavigator = get<IDetailsNavigator>()
-        val settingsStore = get<YaniAccountSettingsStore>()
         SimilarViewModel.Factory { animeId ->
             SimilarViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
-                openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+                nav = get(),
+                detailsNavigator = get(),
                 getAnimeRecommendations = get(),
                 setAnimeRecommendationIgnored = get(),
                 voteAnimeRecommendation = get(),
-                hiddenIdsFlow = settingsStore.hiddenRecommendationIds,
-                userIds = settingsStore.yaniUserId,
-                authRequired = { UiText.ComposeRes(Res.string.details_similar_auth_required) },
-                mutationError = { UiText.ComposeRes(Res.string.details_similar_mutation_error) },
+                settingsStore = get(),
                 analytics = get(),
             )
         }
     }
     factory {
-        val nav = get<INavigationManager>()
-        val detailsNavigator = get<IDetailsNavigator>()
         DetailsSiteLinkViewModel.Factory { slug ->
             DetailsSiteLinkViewModel(
                 slug = slug,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
-                isCurrent = { nav.backStack.lastOrNull() == DetailsSiteLinkDestination(slug) },
-                replaceWithAnime = { nav.replace(detailsNavigator.getDetailsDest(it)) },
+                nav = get(),
+                detailsNavigator = get(),
                 resolveAnimeId = get(),
             )
         }
     }
     factory {
-        val nav = get<INavigationManager>()
-        val appLifecycleSettingsStore = get<AppLifecycleSettingsStore>()
         SubscriptionsViewModel.Factory { animeId ->
             SubscriptionsViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
+                nav = get(),
                 subscriptionHandler = get(),
                 analytics = get(),
-                permissionRequested = appLifecycleSettingsStore.notificationPermissionRequested,
-                markRequested = appLifecycleSettingsStore::markNotificationPermissionRequested,
+                appLifecycleSettingsStore = get(),
             )
         }
     }
     factory {
-        val nav = get<INavigationManager>()
-        val detailsNavigator = get<IDetailsNavigator>()
         ViewingOrderViewModel.Factory { animeId ->
             ViewingOrderViewModel(
                 animeId = animeId,
                 errorHandler = get(),
                 retryStorage = get(),
-                back = { nav.back() },
-                openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+                nav = get(),
+                detailsNavigator = get(),
                 getAnimeDetails = get(),
                 analytics = get(),
             )

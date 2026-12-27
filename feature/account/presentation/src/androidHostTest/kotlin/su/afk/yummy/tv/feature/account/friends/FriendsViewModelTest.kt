@@ -42,12 +42,11 @@ class FriendsViewModelTest : BaseUnitTest() {
         userId = 7,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openUserSearch = { nav.navigate(accountNavigator.getUserSearchDest()) },
-        openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+        nav = nav,
+        accountNavigator = accountNavigator,
+        messagesNavigator = messagesNavigator,
         getUserFriends = GetUserFriendsUseCase(repository),
         getAccountSession = GetAccountSessionUseCase(accountRepository),
-        openMessagesDialogs = { nav.navigate(messagesNavigator.dialogs()) },
     )
 
     @Test

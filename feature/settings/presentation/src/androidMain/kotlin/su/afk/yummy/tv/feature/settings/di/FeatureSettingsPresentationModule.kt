@@ -29,9 +29,6 @@ import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 val featureSettingsPresentationModule = module {
     factory { SettingsAnalytics(tracker = get()) }
     factory {
-        val nav = get<INavigationManager>()
-        val accountNavigator = get<IAccountNavigator>()
-        val libraryNavigator = get<ILibraryNavigator>()
         val interfaceModePreferences = get<AppInterfaceModePreferences>()
         val interfaceLanguagePreferences = get<AppInterfaceLanguagePreferences>()
         val tvIntegration = get<ITvIntegration>()
@@ -42,6 +39,9 @@ val featureSettingsPresentationModule = module {
         SettingsViewModel(
             errorHandler = get(),
             retryStorage = get(),
+            nav = get(),
+            accountNavigator = get(),
+            libraryNavigator = get(),
             settingsStore = get(),
             clientPreferences = get(),
             appClock = get(),
@@ -51,30 +51,10 @@ val featureSettingsPresentationModule = module {
             initialMode = interfaceModePreferences.selectedMode ?: AppInterfaceMode.MOBILE,
             selectMode = interfaceModePreferences::select,
             volumeSupported = PlatformInfo.isAtLeastPie,
-            themeAt = ::seasonalThemeAt,
             initialLanguage = interfaceLanguagePreferences.selectedLanguage,
             selectLanguage = interfaceLanguagePreferences::select,
             channelBrowsable = tvIntegration.previewChannelBrowsable,
             requestChannel = tvIntegration::requestPreviewChannelBrowsable,
-            showUpdate = { release, required ->
-                val destination = UpdateDestination(
-                    version = release.version,
-                    apkUrl = release.apkUrl,
-                    changelog = release.changelog,
-                    required = required,
-                    updatesCount = release.updatesCount,
-                    isPrerelease = release.isPrerelease,
-                )
-                if (required) nav.replace(destination) else nav.navigate(destination)
-            },
-            navigateBack = { nav.back() },
-            navigateHistory = { nav.navigate(UpdateDestination(version = "", apkUrl = "", changelog = "")) },
-            navigateHomeBlocks = { nav.navigate(SettingsHomeBlocksDestination) },
-            navigateSections = { nav.navigate(SettingsDetailsSectionsDestination) },
-            navigateTabOrder = { nav.navigate(SettingsLibraryTabOrderDestination) },
-            navigateCategory = { nav.navigate(SettingsCategoryDestination(it)) },
-            navigateAuth = { nav.navigate(accountNavigator.getLocalAuthDest()) },
-            navigateTransfer = { nav.navigate(libraryNavigator.getListTransferDest()) },
             analytics = get(),
             observeVideoExportDestination = get(),
             selectVideoExportDestination = get(),

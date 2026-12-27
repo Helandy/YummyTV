@@ -11,11 +11,14 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.contentLanguageChanges
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryAnimeIdsUseCase
 import su.afk.yummy.tv.domain.schedule.model.AnimeScheduleDay
 import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.schedule.di.ScheduleTimelineBuilder
 import su.afk.yummy.tv.feature.schedule.mapper.withSelectedDay
 import su.afk.yummy.tv.feature.schedule.model.ScheduleTimelineUi
 
@@ -24,11 +27,11 @@ class ScheduleViewModel internal constructor(
     override val retryStorage: RetryStorage,
     private val getSchedule: GetAnimeScheduleUseCase,
     private val observeLibraryAnimeIds: ObserveLibraryAnimeIdsUseCase,
-    private val back: () -> Unit,
-    private val openDetails: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val analytics: ScheduleAnalytics,
     private val accountSettingsStore: YaniAccountSettingsStore,
-    private val timeline: (List<AnimeScheduleDay>, Long?, Set<Int>?) -> ScheduleTimelineUi,
+    private val timelineBuilder: ScheduleTimelineBuilder,
 ) : BaseViewModel<ScheduleState.State, ScheduleState.Event, ScheduleState.Effect>() {
 
     override fun createInitialState() = ScheduleState.State()
@@ -61,7 +64,7 @@ class ScheduleViewModel internal constructor(
 
     override fun onEvent(event: ScheduleState.Event) {
         when (event) {
-            ScheduleState.Event.BackSelected -> back()
+            ScheduleState.Event.BackSelected -> nav.back()
 
             is ScheduleState.Event.AnimeSelected -> {
                 val animeName = currentState.days.asSequence()
@@ -69,7 +72,7 @@ class ScheduleViewModel internal constructor(
                     .firstOrNull { it.animeId == event.animeId }
                     ?.title
                 analytics.eventAnimeSelected(event.animeId, animeName)
-                openDetails(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 
             is ScheduleState.Event.DateSelected -> {
@@ -151,7 +154,7 @@ class ScheduleViewModel internal constructor(
     private fun List<AnimeScheduleDay>.buildTimeline(
         selectedEpochDay: Long?,
         onlyInLibrary: Boolean,
-    ): ScheduleTimelineUi = timeline(
+    ): ScheduleTimelineUi = timelineBuilder.build(
         this,
         selectedEpochDay,
         libraryAnimeIds.takeIf { onlyInLibrary },

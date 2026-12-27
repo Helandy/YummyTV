@@ -51,6 +51,7 @@ import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterEpisodesUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.animeDetails
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayerNavigationHandler
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
@@ -77,6 +78,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
     private val errorHandler: ErrorHandler = mockk(relaxed = true)
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
+    private val detailsNavigator: IDetailsNavigator = mockk(relaxed = true)
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore = mockk(relaxed = true)
     private val appearanceSettingsStore: AppearanceSettingsStore = mockk()
     private val videoDownloadNavigator: IVideoDownloadNavigator = mockk()
@@ -132,9 +134,9 @@ class EpisodesViewModelTest : BaseUnitTest() {
         pendingEpisode = pendingEpisode,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        navigateBack = { nav.back() },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         appLifecycleSettingsStore = appLifecycleSettingsStore,
-        openDubbings = { _, _ -> },
         navigateDownloads = { nav.navigate(videoDownloadNavigator.getVideoDownloadDest()) },
         getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
         observeAnimeVideos = ObserveAnimeVideosUseCase(videosRepository),
@@ -152,13 +154,7 @@ class EpisodesViewModelTest : BaseUnitTest() {
         watchLaterHandler = watchLaterHandler,
         observeVideoDownloadStatuses = { _, _ -> flowOf(emptyMap()) },
         observeWatchLaterEpisodes = observeWatchLaterEpisodes,
-        watchLaterMessage = { removed ->
-            stringProvider.getString(if (removed) Res.string.details_episode_watch_later_removed else Res.string.details_episode_watch_later_added)
-        },
-        textEpisodeWatchedSyncFailed = { stringProvider.getString(Res.string.details_episode_watched_sync_failed) },
-        textDownloadResolvingQuality = { stringProvider.getString(Res.string.details_download_resolving_quality) },
-        textDownloadReplaceDeleteError = { stringProvider.getString(Res.string.details_download_replace_delete_error) },
-        textDownloadEnqueueError = { stringProvider.getString(Res.string.details_download_enqueue_error) },
+        stringProvider = stringProvider,
         analytics = DetailsAnalytics(tracker),
     ).also { vm -> vm.awaitState { it.videosState !is VideosUiState.Loading } }
 

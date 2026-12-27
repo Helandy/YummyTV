@@ -41,11 +41,12 @@ import su.afk.yummy.tv.domain.library.usecase.GetWatchHistoryPageUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
 import su.afk.yummy.tv.domain.library.usecase.RemoveLibraryItemUseCase
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
-import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.library.LibraryState.Effect
 import su.afk.yummy.tv.feature.library.LibraryState.Event
+import su.afk.yummy.tv.feature.library.di.LibraryTabStateStorage
 import su.afk.yummy.tv.feature.library.handler.RemoteLibrarySyncHandler
 import su.afk.yummy.tv.feature.library.model.LibraryRemoveTarget
 import su.afk.yummy.tv.feature.library.model.LibraryTab
@@ -70,7 +71,7 @@ class LibraryViewModelTest : BaseUnitTest() {
     private val resolveContinueWatchingLaunch: ResolveContinueWatchingLaunchUseCase = mockk()
     private val playerNavigator: IPlayerNavigator = mockk()
     private val getWatchHistoryPage: GetWatchHistoryPageUseCase = mockk()
-    private val getMeaningfulVideoProgress: GetMeaningfulVideoProgressUseCase = mockk()
+    private val getMeaningfulVideoProgress: GetMeaningfulAnimeProgressUseCase = mockk()
     private val analytics: LibraryAnalytics = mockk(relaxed = true)
 
     private val savedStateHandle = SavedStateHandle()
@@ -99,12 +100,19 @@ class LibraryViewModelTest : BaseUnitTest() {
     }
 
     private fun createViewModel() = LibraryViewModel(
-        readTab = { savedStateHandle[it] },
-        hasTab = savedStateHandle::contains,
-        saveTab = { key, value -> savedStateHandle[key] = value },
+        tabStorage = object : LibraryTabStateStorage {
+            override fun read(key: String): String? = savedStateHandle[key]
+            override fun contains(key: String): Boolean = savedStateHandle.contains(key)
+            override fun save(key: String, value: String) {
+                savedStateHandle[key] = value
+            }
+        },
         appearance = settingsStore,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
+        nav = nav,
+        detailsNavigator = detailsNavigator,
+        playerNavigator = playerNavigator,
         observeLibraryItems = observeLibraryItems,
         removeLibraryItem = removeLibraryItem,
         setLibraryFavorite = setLibraryFavorite,
@@ -112,17 +120,10 @@ class LibraryViewModelTest : BaseUnitTest() {
         getCachedHomeFeed = getCachedHomeFeed,
         observeContinueWatching = observeContinueWatching,
         removeCachedContinueWatching = removeCachedContinueWatching,
-        openAccount = { nav.switchRoot(RootTab.ACCOUNT) },
-        openTransfer = { nav.navigate(LibraryListTransferDestination) },
-        openCatalog = { nav.switchRoot(RootTab.CATALOG) },
-        navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-        openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },
         remoteLibrarySyncHandler = remoteLibrarySyncHandler,
-        resolveContinueWatchingLaunch = resolveContinueWatchingLaunch::invoke,
-        openPlayer = { nav.navigate(playerNavigator.getPlayerDest(it)) },
-        progressText = { UiText.Plain(it.toString()) },
+        resolveContinueWatchingLaunch = resolveContinueWatchingLaunch,
         getWatchHistoryPage = getWatchHistoryPage,
-        getMeaningfulVideoProgress = getMeaningfulVideoProgress::invoke,
+        getMeaningfulVideoProgress = getMeaningfulVideoProgress,
         analytics = analytics,
     )
 

@@ -26,7 +26,7 @@ class PasswordResetViewModelTest : BaseUnitTest() {
     private fun createViewModel() = PasswordResetViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
+        nav = nav,
         handler = handler,
     )
 

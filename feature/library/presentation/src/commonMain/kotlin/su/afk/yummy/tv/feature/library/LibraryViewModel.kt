@@ -16,16 +16,16 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
-import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.contentLanguageChanges
 import su.afk.yummy.tv.core.preferences.settings.currentUserId
 import su.afk.yummy.tv.core.utils.paging.pagingFlow
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
@@ -36,20 +36,30 @@ import su.afk.yummy.tv.domain.library.usecase.GetWatchHistoryPageUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
 import su.afk.yummy.tv.domain.library.usecase.RemoveLibraryItemUseCase
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
+import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
+import su.afk.yummy.tv.domain.watching.utils.formatWatchProgressClock
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.library.di.LibraryTabStateStorage
 import su.afk.yummy.tv.feature.library.handler.RemoteLibrarySyncHandler
 import su.afk.yummy.tv.feature.library.mapper.toLibraryTab
 import su.afk.yummy.tv.feature.library.model.LibraryRemoveTarget
 import su.afk.yummy.tv.feature.library.model.LibraryTab
+import su.afk.yummy.tv.feature.library.navigator.LibraryListTransferDestination
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_remote_continue_progress_toast
 import su.afk.yummy.tv.feature.library.utils.buildLibraryTabItems
 import su.afk.yummy.tv.feature.library.utils.historyProgressKey
 import su.afk.yummy.tv.feature.library.utils.userAnimeList
+import su.afk.yummy.tv.feature.player.IPlayerNavigator
+import su.afk.yummy.tv.feature.player.getPlayerDest
 
 class LibraryViewModel internal constructor(
-    private val readTab: (String) -> String?,
-    private val hasTab: (String) -> Boolean,
-    private val saveTab: (String, String) -> Unit,
+    private val tabStorage: LibraryTabStateStorage,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
+    private val playerNavigator: IPlayerNavigator,
     private val observeLibraryItems: ObserveLibraryItemsUseCase,
     private val removeLibraryItem: RemoveLibraryItemUseCase,
     private val setLibraryFavorite: SetLibraryFavoriteUseCase,
@@ -58,23 +68,16 @@ class LibraryViewModel internal constructor(
     private val getCachedHomeFeed: GetCachedHomeFeedUseCase,
     private val observeContinueWatching: ObserveContinueWatchingUseCase,
     private val removeCachedContinueWatching: RemoveCachedContinueWatchingUseCase,
-    private val openAccount: () -> Unit,
-    private val openTransfer: () -> Unit,
-    private val openCatalog: () -> Unit,
-    private val navigateDetails: (Int) -> Unit,
-    private val openEpisodes: (Int, String) -> Unit,
     private val remoteLibrarySyncHandler: RemoteLibrarySyncHandler,
-    private val resolveContinueWatchingLaunch: suspend (HomeContinueWatchingItem, Boolean) -> ContinueWatchingLaunch?,
-    private val openPlayer: (ContinueWatchingLaunch) -> Unit,
+    private val resolveContinueWatchingLaunch: ResolveContinueWatchingLaunchUseCase,
     private val getWatchHistoryPage: GetWatchHistoryPageUseCase,
-    private val getMeaningfulVideoProgress: suspend () -> List<AnimeWatchProgress>,
-    private val progressText: (ContinueWatchingRemoteProgressSwitch) -> UiText,
+    private val getMeaningfulVideoProgress: GetMeaningfulAnimeProgressUseCase,
     private val analytics: LibraryAnalytics,
 ) : BaseViewModel<LibraryState.State, LibraryState.Event, LibraryState.Effect>() {
 
     override fun createInitialState() = LibraryState.State(
         watchHistory = createWatchHistoryFlow(),
-        selectedTab = readTab(KEY_SELECTED_TAB)
+        selectedTab = tabStorage.read(KEY_SELECTED_TAB)
             ?.let { runCatching { LibraryTab.valueOf(it) }.getOrNull() }
             ?.takeIf { it in LibraryTab.entries }
             ?: LibraryTab.CONTINUE_WATCHING,
@@ -154,7 +157,7 @@ class LibraryViewModel internal constructor(
                 val tabs = order.map { it.toLibraryTab() }.toImmutableList()
                 // Первая вкладка закреплена («История»), поэтому по умолчанию открывается вторая.
                 val defaultTab = tabs.getOrElse(1) { tabs.first() }
-                val hasChosenTab = hasTab(KEY_SELECTED_TAB)
+                val hasChosenTab = tabStorage.contains(KEY_SELECTED_TAB)
                 setState {
                     copy(
                         tabs = tabs,
@@ -187,7 +190,7 @@ class LibraryViewModel internal constructor(
 
     override fun onEvent(event: LibraryState.Event) {
         when (event) {
-            LibraryState.Event.ListTransferSelected -> openTransfer()
+            LibraryState.Event.ListTransferSelected -> nav.navigate(LibraryListTransferDestination)
 
             is LibraryState.Event.AnimeSelected -> {
                 analytics.eventAnimeSelected(event.animeId, currentState.selectedTab, event.animeName)
@@ -215,7 +218,7 @@ class LibraryViewModel internal constructor(
                 ) {
                     analytics.eventTabSelected(event.tab)
                     setState { copy(selectedTab = event.tab) }
-                    saveTab(KEY_SELECTED_TAB, event.tab.name)
+                    tabStorage.save(KEY_SELECTED_TAB, event.tab.name)
                 }
             }
 
@@ -250,9 +253,9 @@ class LibraryViewModel internal constructor(
             is LibraryState.Event.RemoveWatchProgress ->
                 removeWatchProgress(event.entry)
 
-            LibraryState.Event.SignInSelected -> openAccount()
+            LibraryState.Event.SignInSelected -> nav.switchRoot(RootTab.ACCOUNT)
 
-            LibraryState.Event.OpenCatalogSelected -> openCatalog()
+            LibraryState.Event.OpenCatalogSelected -> nav.switchRoot(RootTab.CATALOG)
         }
     }
 
@@ -295,7 +298,7 @@ class LibraryViewModel internal constructor(
     }
 
     private fun openDetails(animeId: Int) {
-        navigateDetails(animeId)
+        nav.navigate(detailsNavigator.getDetailsDest(animeId))
     }
 
     private fun cancelRemoteSync() {
@@ -419,17 +422,20 @@ class LibraryViewModel internal constructor(
                     settingsStore.currentUserId() > 0,
                 )
                 if (result == null) {
-                    navigateDetails(entry.animeId)
+                    nav.navigate(detailsNavigator.getDetailsDest(entry.animeId))
                     return@launch
                 }
                 result.remoteProgressSwitch?.let { progress ->
                     setEffect(
                         LibraryState.Effect.ShowToast(
-                            progressText(progress),
+                            UiText.ComposeRes(
+                                Res.string.library_remote_continue_progress_toast,
+                                listOf(progress.episode, formatWatchProgressClock(progress.positionMs)),
+                            ),
                         ),
                     )
                 }
-                openPlayer(result)
+                nav.navigate(playerNavigator.getPlayerDest(result))
             } finally {
                 setState { copy(launchingContinueWatchingAnimeId = null) }
             }
@@ -437,7 +443,7 @@ class LibraryViewModel internal constructor(
     }
 
     private fun launchHistory(entry: WatchHistoryEntry) {
-        openEpisodes(entry.animeId, entry.episode)
+        nav.navigate(detailsNavigator.getEpisodesDest(entry.animeId, entry.episode))
     }
 
     private fun createWatchHistoryFlow() =

@@ -9,15 +9,16 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.paging.pagingFlow
 import su.afk.yummy.tv.domain.account.usecase.SearchUsersUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
 
 class UserSearchViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openUserProfile: (Int) -> Unit,
-    private val openUserProfileByNickname: (String) -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
     private val searchUsers: SearchUsersUseCase,
 ) : BaseViewModel<UserSearchState.State, UserSearchState.Event, UserSearchState.Effect>() {
     override fun createInitialState() = UserSearchState.State()
@@ -26,15 +27,15 @@ class UserSearchViewModel(
 
     override fun onEvent(event: UserSearchState.Event) {
         when (event) {
-            UserSearchState.Event.BackSelected -> back()
+            UserSearchState.Event.BackSelected -> nav.back()
             is UserSearchState.Event.QueryChanged -> updateQuery(event.query)
             UserSearchState.Event.SearchSubmitted -> submitSearch()
             is UserSearchState.Event.UserSelected -> {
                 val nickname = event.nickname.trim()
                 when {
-                    event.userId > 0 -> openUserProfile(event.userId)
+                    event.userId > 0 -> nav.navigate(accountNavigator.getUserProfileDest(event.userId))
                     nickname.isNotEmpty() ->
-                        openUserProfileByNickname(nickname)
+                        nav.navigate(accountNavigator.getUserProfileByNicknameDest(nickname))
                 }
             }
         }

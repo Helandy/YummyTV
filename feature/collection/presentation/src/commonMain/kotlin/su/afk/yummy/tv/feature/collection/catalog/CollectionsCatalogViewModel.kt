@@ -11,6 +11,7 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.paging.OffsetPage
 import su.afk.yummy.tv.core.utils.paging.OffsetPagingSource
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
@@ -19,20 +20,22 @@ import su.afk.yummy.tv.domain.collection.model.CreateCollectionRequest
 import su.afk.yummy.tv.domain.collection.repository.CollectionMutationRepository
 import su.afk.yummy.tv.domain.collection.usecase.CreateCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.GetCollectionsUseCase
+import su.afk.yummy.tv.feature.collection.ICollectionNavigator
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_create_auth_required
+import su.afk.yummy.tv.feature.collection.resources.collection_create_error
 
 private const val COLLECTIONS_PAGE_SIZE = 20
 
 class CollectionsCatalogViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openCollection: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val collectionNavigator: ICollectionNavigator,
     private val getCollections: GetCollectionsUseCase,
     private val mutationNotifier: CollectionMutationRepository,
     private val createCollection: CreateCollectionUseCase,
     private val getAccountSession: GetAccountSessionUseCase,
-    private val createAuthRequired: () -> UiText,
-    private val createError: () -> UiText,
 ) : BaseViewModel<CollectionsCatalogState.State, CollectionsCatalogState.Event, CollectionsCatalogState.Effect>() {
 
     override fun createInitialState() =
@@ -40,7 +43,7 @@ class CollectionsCatalogViewModel internal constructor(
 
     override fun onEvent(event: CollectionsCatalogState.Event) {
         when (event) {
-            CollectionsCatalogState.Event.BackSelected -> back()
+            CollectionsCatalogState.Event.BackSelected -> nav.back()
             CollectionsCatalogState.Event.RetrySelected -> Unit
             is CollectionsCatalogState.Event.SortSelected -> {
                 if (event.sort != currentState.sort) {
@@ -66,7 +69,7 @@ class CollectionsCatalogViewModel internal constructor(
                 setState { copy(isCreatePublic = event.isPublic) }
 
             is CollectionsCatalogState.Event.CollectionSelected ->
-                openCollection(event.collectionId)
+                nav.navigate(collectionNavigator.getCollectionDest(event.collectionId))
         }
     }
 
@@ -76,7 +79,7 @@ class CollectionsCatalogViewModel internal constructor(
             if (!session.isAuthorized || session.userId <= 0) {
                 setEffect(
                     CollectionsCatalogState.Effect.ShowToast(
-                        createAuthRequired()
+                        UiText.ComposeRes(Res.string.collection_create_auth_required)
                     )
                 )
                 return@launch
@@ -110,13 +113,13 @@ class CollectionsCatalogViewModel internal constructor(
                             isCreateDialogVisible = false,
                         )
                     }
-                    openCollection(collectionId)
+                    nav.navigate(collectionNavigator.getCollectionDest(collectionId))
                 },
                 onFailure = {
                     setState { copy(isCreating = false) }
                     setEffect(
                         CollectionsCatalogState.Effect.ShowToast(
-                            createError()
+                            UiText.ComposeRes(Res.string.collection_create_error)
                         )
                     )
                 },

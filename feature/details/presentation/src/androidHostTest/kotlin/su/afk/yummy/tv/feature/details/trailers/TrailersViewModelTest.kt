@@ -33,16 +33,7 @@ class TrailersViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openTrailer = {
-            nav.navigate(
-                DetailsTrailerPlayerDestination(
-                    videoId = it.youtubeVideoId,
-                    embedUrl = it.iframeUrl,
-                    externalUrl = it.externalWatchUrl,
-                ),
-            )
-        },
+        nav = nav,
         getAnimeTrailers = GetAnimeTrailersUseCase(repository),
         analytics = DetailsAnalytics(tracker),
     )

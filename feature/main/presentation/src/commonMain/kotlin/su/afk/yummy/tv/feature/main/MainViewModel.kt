@@ -10,10 +10,13 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
+import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.mvi.BaseViewModel
-import su.afk.yummy.tv.core.navigation.root.RootTab
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
@@ -23,42 +26,45 @@ import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryListStatusesUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryUserRatingsUseCase
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 import su.afk.yummy.tv.feature.main.handler.MainUpdateCheckResult
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_mutation_error_toast
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
+import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 class MainViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val analytics: MainAnalytics,
     private val settingsStore: SettingsStore,
-    private val switchRoot: (RootTab, Boolean) -> Unit,
-    private val openSetup: () -> Unit,
-    private val showUpdate: (MainUpdateCheckResult.Available) -> Unit,
+    private val nav: INavigationManager,
     private val featureToggleUpdateObserver: FeatureToggleUpdateObserver,
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val mainSideEffectsHandler: MainSideEffectsHandler,
     private val accountMutationErrorRepository: AccountMutationErrorRepository,
-    private val mutationMessage: () -> String,
-    private val themeAt: (Long) -> SeasonalTheme,
-    private val announcementKey: (Long) -> String,
+    private val stringProvider: StringProvider,
     private val connectivityMonitor: NetworkConnectivityMonitor,
     private val yaniMirrorFallback: YaniMirrorFallback,
-    private val consumePendingSetup: () -> Boolean,
     private val observeLibraryListStatuses: ObserveLibraryListStatusesUseCase,
     private val observeLibraryUserRatings: ObserveLibraryUserRatingsUseCase,
     private val appClock: AppClock,
+    private val consumePendingSetup: () -> Boolean = { false },
 ) : BaseViewModel<MainState.State, MainState.Event, MainState.Effect>() {
 
     override fun createInitialState() = MainState.State()
 
     override fun onEvent(event: MainState.Event) {
         when (event) {
-            is MainState.Event.RootSelected -> switchRoot(event.root, event.popToRootOnReselect)
+            is MainState.Event.RootSelected -> nav.switchRoot(
+                root = event.root,
+                reselectPopToRoot = event.popToRootOnReselect,
+            )
 
             is MainState.Event.SeasonalPromptAnswered -> {
                 setState { copy(seasonalPrompt = null) }
                 viewModelScope.launch {
                     if (event.disable) settingsStore.setSeasonalDecorationsEnabled(false)
-                    val key = announcementKey(appClock.nowMillis())
+                    val key = seasonalAnnouncementKey(appClock.nowMillis())
                     if (key.isNotEmpty()) settingsStore.setSeasonalAnnouncedKey(key)
                 }
             }
@@ -103,7 +109,7 @@ class MainViewModel internal constructor(
     /** Первичная настройка плеера показывается один раз — сразу после первого выбора интерфейса. */
     private fun openPlayerSetupIfPending() {
         if (consumePendingSetup()) {
-            openSetup()
+            nav.navigate(PlayerSetupDestination)
         }
     }
 
@@ -131,7 +137,7 @@ class MainViewModel internal constructor(
     private fun observeAccountMutationErrors() {
         accountMutationErrorRepository.events
             .onEach {
-                setEffect(MainState.Effect.ShowToast(mutationMessage()))
+                setEffect(MainState.Effect.ShowToast(stringProvider.getString(Res.string.main_mutation_error_toast)))
             }
             .launchIn(viewModelScope)
     }
@@ -145,10 +151,10 @@ class MainViewModel internal constructor(
         settingsStore.mainSettingsSnapshot
             .onEach { snapshot ->
                 val nowMillis = appClock.nowMillis()
-                val seasonalPrompt = themeAt(nowMillis).takeIf { theme ->
+                val seasonalPrompt = seasonalThemeAt(nowMillis).takeIf { theme ->
                     theme != SeasonalTheme.NONE &&
                         snapshot.seasonalDecorationsEnabled && snapshot.seasonalThemeOverride == null &&
-                        snapshot.seasonalAnnouncedKey != announcementKey(nowMillis)
+                        snapshot.seasonalAnnouncedKey != seasonalAnnouncementKey(nowMillis)
                 }
                 setState {
                     copy(
@@ -211,7 +217,16 @@ class MainViewModel internal constructor(
                 is MainUpdateCheckResult.Available -> {
                     // Повторная активация флагов не должна открывать готовое обновление поверх плеера.
                     if (!startup && !result.required) return@launch
-                    showUpdate(result)
+                    val destination = UpdateDestination(
+                        version = result.version,
+                        apkUrl = result.apkUrl,
+                        changelog = result.changelog,
+                        required = result.required,
+                        updatesCount = result.updatesCount,
+                        isPrerelease = result.isPrerelease,
+                    )
+                    // Обязательное обновление заменяет текущий экран: уйти назад с него нельзя.
+                    if (result.required) nav.replace(destination) else nav.navigate(destination)
                 }
 
                 MainUpdateCheckResult.NotAvailable -> Unit

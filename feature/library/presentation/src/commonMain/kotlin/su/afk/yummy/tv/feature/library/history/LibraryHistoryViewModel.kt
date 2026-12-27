@@ -6,11 +6,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.utils.paging.pagingFlow
 import su.afk.yummy.tv.domain.library.usecase.GetWatchHistoryPageUseCase
+import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.library.utils.historyProgressKey
 
 /**
@@ -21,11 +23,11 @@ import su.afk.yummy.tv.feature.library.utils.historyProgressKey
 class LibraryHistoryViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val settingsStore: YaniAccountSettingsStore,
-    private val openDetails: (Int) -> Unit,
-    private val openEpisodes: (Int, String) -> Unit,
     private val getWatchHistoryPage: GetWatchHistoryPageUseCase,
-    private val getMeaningfulVideoProgress: suspend () -> List<AnimeWatchProgress>,
+    private val getMeaningfulVideoProgress: GetMeaningfulVideoProgressUseCase,
 ) : BaseViewModel<LibraryHistoryState.State, LibraryHistoryState.Event, LibraryHistoryState.Effect>() {
 
     override fun createInitialState() = LibraryHistoryState.State(
@@ -49,10 +51,10 @@ class LibraryHistoryViewModel internal constructor(
     override fun onEvent(event: LibraryHistoryState.Event) {
         when (event) {
             is LibraryHistoryState.Event.EntrySelected ->
-                openEpisodes(event.entry.animeId, event.entry.episode)
+                nav.navigate(detailsNavigator.getEpisodesDest(event.entry.animeId, event.entry.episode))
 
             is LibraryHistoryState.Event.DetailsSelected ->
-                openDetails(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
 
             LibraryHistoryState.Event.ScreenResumed -> loadLocalProgress()
         }

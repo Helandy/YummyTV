@@ -1,31 +1,38 @@
 package su.afk.yummy.tv.feature.bloggers.video
 
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.error.api.StringProvider
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoReaction
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoVote
 import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggerVideoDetailsUseCase
 import su.afk.yummy.tv.domain.bloggers.usecase.SetBloggerVideoVoteUseCase
+import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.bloggers_auth_required
+import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 
 class BloggerVideoDetailsViewModel(
     private val videoId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openBlogger: (Int) -> Unit,
-    private val openComments: (Int?) -> Unit,
+    private val nav: INavigationManager,
+    private val bloggerVideosNavigator: IBloggerVideosNavigator,
+    private val commentsNavigator: ICommentsNavigator,
     private val getDetails: GetBloggerVideoDetailsUseCase,
     private val setVote: SetBloggerVideoVoteUseCase,
-    private val authRequired: suspend () -> String,
-    userIds: Flow<Int>,
+    private val stringProvider: StringProvider,
+    private val settingsStore: YaniAccountSettingsStore,
 ) : BaseViewModel<BloggerVideoDetailsState.State, BloggerVideoDetailsState.Event, BloggerVideoDetailsState.Effect>() {
     override fun createInitialState() = BloggerVideoDetailsState.State()
 
@@ -34,14 +41,14 @@ class BloggerVideoDetailsViewModel(
     private var voteJob: Job? = null
 
     init {
-        userIds.onEach { setState { copy(currentUserId = it) } }
+        settingsStore.yaniUserId.onEach { setState { copy(currentUserId = it) } }
             .launchIn(viewModelScope)
         load()
     }
 
     override fun onEvent(event: BloggerVideoDetailsState.Event) {
         when (event) {
-            BloggerVideoDetailsState.Event.BackSelected -> back()
+            BloggerVideoDetailsState.Event.BackSelected -> nav.back()
             BloggerVideoDetailsState.Event.RetrySelected -> load()
             BloggerVideoDetailsState.Event.WatchSelected -> currentState.video?.let {
                 setEffect(
@@ -50,11 +57,17 @@ class BloggerVideoDetailsViewModel(
             }
 
             BloggerVideoDetailsState.Event.BloggerSelected -> currentState.video?.let {
-                openBlogger(it.creator.id)
+                nav.navigate(bloggerVideosNavigator.blogger(it.creator.id))
             }
 
             is BloggerVideoDetailsState.Event.VoteSelected -> vote(event.vote)
-            BloggerVideoDetailsState.Event.CommentsSelected -> openComments(currentState.video?.commentsCount)
+            BloggerVideoDetailsState.Event.CommentsSelected -> nav.navigate(
+                commentsNavigator.getCommentsDest(
+                    CommentTargetType.BLOG_VIDEO,
+                    videoId,
+                    currentState.video?.commentsCount,
+                ),
+            )
         }
     }
 
@@ -78,7 +91,7 @@ class BloggerVideoDetailsViewModel(
 
     private fun vote(selected: BloggerVideoVote) {
         if (currentState.currentUserId <= 0) {
-            viewModelScope.launch { setEffect(BloggerVideoDetailsState.Effect.ShowToast(authRequired())) }
+            setEffect(BloggerVideoDetailsState.Effect.ShowToast(stringProvider.getString(Res.string.bloggers_auth_required)))
             return
         }
         val old = currentState.video ?: return

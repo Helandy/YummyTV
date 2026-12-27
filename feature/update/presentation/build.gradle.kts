@@ -15,6 +15,7 @@ kotlin {
             implementation(libs.multiplatformRuntime)
             implementation(project(":core:error:api"))
             implementation(project(":core:common"))
+            implementation(project(":core:navigation"))
             api(project(":core:mvi"))
             api(project(":feature:update:domain"))
         }
@@ -23,7 +24,6 @@ kotlin {
             implementation(libs.koinCore)
             implementation(project(":core:utils"))
             implementation(project(":core:analytics"))
-            implementation(project(":core:navigation"))
             implementation(project(":feature:update:api"))
             implementation(libs.kotlinx.coroutines.android)
         }

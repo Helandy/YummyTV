@@ -6,24 +6,25 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.paging.pagingFlow
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
 import su.afk.yummy.tv.domain.bloggers.usecase.GetAnimeBloggerVideosUseCase
 import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggerVideosUseCase
 import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggersDirectoryUseCase
 import su.afk.yummy.tv.feature.bloggers.BLOGGER_VIDEOS_PAGE_SIZE
+import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
 
 private const val ALL_CATEGORY_ID = "all"
 
 class BloggerVideosListViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
+    private val bloggerVideosNavigator: IBloggerVideosNavigator,
     private val getVideos: GetBloggerVideosUseCase,
     private val getAnimeVideos: GetAnimeBloggerVideosUseCase,
     private val getDirectory: GetBloggersDirectoryUseCase,
-    private val openVideo: (Int) -> Unit,
-    private val openBlogger: (Int) -> Unit,
     private val animeId: Int?,
 ) : BaseViewModel<BloggerVideosListState.State, BloggerVideosListState.Event, BloggerVideosListState.Effect>() {
     override fun createInitialState() = BloggerVideosListState.State(
@@ -37,10 +38,11 @@ class BloggerVideosListViewModel(
 
     override fun onEvent(event: BloggerVideosListState.Event) {
         when (event) {
-            BloggerVideosListState.Event.BackSelected -> back()
-            is BloggerVideosListState.Event.VideoSelected -> openVideo(event.videoId)
+            BloggerVideosListState.Event.BackSelected -> nav.back()
+            is BloggerVideosListState.Event.VideoSelected -> nav.navigate(bloggerVideosNavigator.video(event.videoId))
 
-            is BloggerVideosListState.Event.BloggerDetailsSelected -> openBlogger(event.bloggerId)
+            is BloggerVideosListState.Event.BloggerDetailsSelected ->
+                nav.navigate(bloggerVideosNavigator.blogger(event.bloggerId))
 
             is BloggerVideosListState.Event.CategorySelected -> {
                 setState { copy(selectedCategory = event.id) }

@@ -57,9 +57,8 @@ class RelationViewModelTest : BaseUnitTest() {
         url = "url",
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-        openGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         getAnimeRelation = GetAnimeRelationUseCase(repository),
     )
 

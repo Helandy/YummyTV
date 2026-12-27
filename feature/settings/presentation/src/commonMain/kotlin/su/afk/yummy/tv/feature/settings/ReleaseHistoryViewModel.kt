@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.update.repository.DesktopReleaseRepository
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
@@ -21,7 +22,7 @@ import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 class ReleaseHistoryViewModel internal constructor(
     destination: UpdateDestination,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
     private val version: String,
     private val settings: SettingsStore,
     history: GetAppReleaseHistoryUseCase,
@@ -37,7 +38,7 @@ class ReleaseHistoryViewModel internal constructor(
 
     fun onEvent(event: ReleaseHistoryEvent) {
         when (event) {
-            ReleaseHistoryEvent.Back -> back()
+            ReleaseHistoryEvent.Back -> nav.back()
             ReleaseHistoryEvent.Load -> load()
             ReleaseHistoryEvent.Check -> checkVersion()
             ReleaseHistoryEvent.OpenLatest -> {

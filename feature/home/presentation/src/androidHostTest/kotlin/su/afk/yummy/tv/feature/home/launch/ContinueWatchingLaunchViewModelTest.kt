@@ -169,25 +169,15 @@ class ContinueWatchingLaunchViewModelTest : BaseUnitTest() {
     private fun createViewModel(
         destination: ContinueWatchingLaunchDestination = ContinueWatchingLaunchDestination(ANIME_ID),
     ) = ContinueWatchingLaunchViewModel(
-        animeId = destination.animeId,
-        explicit = destination.isExplicit,
+        destination = destination,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        isCurrent = { nav.backStack.lastOrNull() == destination },
-        replaceWithLaunch = { launch ->
-            nav.replace(launch?.let { playerNavigator.getPlayerDest(it) } ?: detailsNavigator.getDetailsDest(destination.animeId))
-        },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
+        playerNavigator = playerNavigator,
         observeContinueWatching = observeContinueWatching,
-        resolveContinueWatchingLaunch = resolveLaunch::invoke,
-        resolveRequestedPlayback = {
-            resolveRequested(
-                animeId = destination.animeId,
-                episode = destination.episode,
-                player = destination.player,
-                dubbing = destination.dubbing,
-                positionMs = (destination.positionSeconds ?: 0L) * 1_000L,
-            )
-        },
+        resolveContinueWatchingLaunch = resolveLaunch,
+        resolveRequestedPlayback = resolveRequested,
         settingsStore = settingsStore,
     )
 

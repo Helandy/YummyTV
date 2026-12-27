@@ -49,12 +49,11 @@ class BloggerVideosListViewModelTest : BaseUnitTest() {
     private fun createViewModel(animeId: Int? = null) = BloggerVideosListViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
+        nav = nav,
+        bloggerVideosNavigator = navigator,
         getVideos = GetBloggerVideosUseCase(repository),
         getAnimeVideos = GetAnimeBloggerVideosUseCase(repository),
         getDirectory = GetBloggersDirectoryUseCase(repository),
-        openVideo = { nav.navigate(navigator.video(it)) },
-        openBlogger = { nav.navigate(navigator.blogger(it)) },
         animeId = animeId,
     )
 

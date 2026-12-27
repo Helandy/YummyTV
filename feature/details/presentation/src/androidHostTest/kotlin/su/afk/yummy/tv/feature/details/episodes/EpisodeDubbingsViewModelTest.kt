@@ -71,7 +71,7 @@ class EpisodeDubbingsViewModelTest : BaseUnitTest() {
         episode = episode,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        navigateBack = { nav.back() },
+        nav = nav,
         getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
         getAnimeVideos = GetAnimeVideosUseCase(videosRepository),
         settingsStore = settingsStore,

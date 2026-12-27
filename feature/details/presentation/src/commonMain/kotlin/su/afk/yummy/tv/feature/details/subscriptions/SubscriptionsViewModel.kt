@@ -2,7 +2,6 @@ package su.afk.yummy.tv.feature.details.subscriptions
 
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -10,6 +9,8 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.details.handler.DetailsSubscriptionHandler
 import su.afk.yummy.tv.feature.details.details.handler.ScreenSubscriptionBaseResult
@@ -18,11 +19,10 @@ class SubscriptionsViewModel internal constructor(
     private val animeId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
     private val subscriptionHandler: DetailsSubscriptionHandler,
     private val analytics: DetailsAnalytics,
-    private val permissionRequested: Flow<Boolean>,
-    private val markRequested: suspend () -> Unit,
+    private val appLifecycleSettingsStore: AppLifecycleSettingsStore,
 ) : BaseViewModel<SubscriptionsState.State, SubscriptionsState.Event, SubscriptionsState.Effect>() {
 
     fun interface Factory {
@@ -33,7 +33,7 @@ class SubscriptionsViewModel internal constructor(
 
     init {
         analytics.eventSubscriptionsScreenOpened(animeId)
-        permissionRequested
+        appLifecycleSettingsStore.notificationPermissionRequested
             .onEach { requested -> setState { copy(notificationPermissionRequested = requested) } }
             .launchIn(viewModelScope)
         viewModelScope.launch { load() }
@@ -41,7 +41,7 @@ class SubscriptionsViewModel internal constructor(
 
     override fun onEvent(event: SubscriptionsState.Event) {
         when (event) {
-            SubscriptionsState.Event.BackSelected -> back()
+            SubscriptionsState.Event.BackSelected -> nav.back()
             SubscriptionsState.Event.RetrySelected -> {
                 if (!currentState.isMutationInProgress && !currentState.isLoading) {
                     setState { copy(isLoading = true, error = null, mutationFailed = false) }
@@ -52,7 +52,7 @@ class SubscriptionsViewModel internal constructor(
 
             is SubscriptionsState.Event.SubscriptionToggled -> toggleSubscription(event.key)
             SubscriptionsState.Event.NotificationPermissionRequested -> viewModelScope.launch {
-                markRequested()
+                appLifecycleSettingsStore.markNotificationPermissionRequested()
             }
         }
     }

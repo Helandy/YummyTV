@@ -25,11 +25,13 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.anime.isWatchedProgress
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
@@ -43,6 +45,14 @@ import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterEpisodesUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_download_enqueue_error
+import su.afk.yummy.tv.feature.details.resources.details_download_replace_delete_error
+import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
+import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayback
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
 import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
@@ -76,7 +86,8 @@ class EpisodesViewModel internal constructor(
     private val pendingEpisode: String?,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val navigateBack: () -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore,
     private val navigateDownloads: () -> Unit,
     private val getAnimeDetails: GetAnimeDetailsUseCase,
@@ -95,14 +106,9 @@ class EpisodesViewModel internal constructor(
     private val watchLaterHandler: EpisodeWatchLaterHandler,
     private val observeVideoDownloadStatuses: (Int, Flow<List<AnimeVideo>>) -> Flow<Map<String, EpisodesState.EpisodeDownloadUiState>>,
     private val observeWatchLaterEpisodes: ObserveWatchLaterEpisodesUseCase,
-    private val watchLaterMessage: suspend (Boolean) -> String,
-    private val textEpisodeWatchedSyncFailed: suspend () -> String,
-    private val textDownloadResolvingQuality: suspend () -> String,
-    private val textDownloadReplaceDeleteError: suspend () -> String,
-    private val textDownloadEnqueueError: suspend () -> String,
+    private val stringProvider: StringProvider,
     private val analytics: DetailsAnalytics,
     private val scrollTarget: String? = null,
-    private val openDubbings: (Int, String) -> Unit,
     private val onDownloadQueued: () -> Unit = {},
 ) : BaseViewModel<EpisodesState.State, EpisodesState.Event, EpisodesState.Effect>() {
 
@@ -221,19 +227,26 @@ class EpisodesViewModel internal constructor(
         // Список отложенных на этом экране не виден, поэтому подтверждаем действие тостом.
         setEffect(
             EpisodesState.Effect.ShowToast(
-                watchLaterMessage(action.isInWatchLater),
+                stringProvider.getString(
+                    if (action.isInWatchLater) {
+                        Res.string.details_episode_watch_later_removed
+                    } else {
+                        Res.string.details_episode_watch_later_added
+                    },
+                ),
             ),
         )
     }
 
     override fun onEvent(event: EpisodesState.Event) {
         when (event) {
-            is EpisodesState.Event.DubbingsSelected -> openDubbings(animeId, event.episode)
+            is EpisodesState.Event.DubbingsSelected ->
+                nav.navigate(detailsNavigator.getEpisodeDubbingsDest(animeId, event.episode))
             EpisodesState.Event.NotificationPermissionRequested -> viewModelScope.launch {
                 appLifecycleSettingsStore.markNotificationPermissionRequested()
             }
 
-            EpisodesState.Event.BackSelected -> navigateBack()
+            EpisodesState.Event.BackSelected -> nav.back()
             EpisodesState.Event.RetryVideosSelected -> viewModelScope.launch { loadVideos() }
             is EpisodesState.Event.WatchFilterSelected -> setState {
                 copy(watchFilter = event.filter).withVisibleGroups()
@@ -384,7 +397,13 @@ class EpisodesViewModel internal constructor(
                 setState { copy(pendingDownloadedEpisodeAction = null) }
                 viewModelScope.launch {
                     runSuspendCatching { downloadHandler.delete(action.downloadId) }
-                        .onFailure { setEffect(EpisodesState.Effect.ShowToast(textDownloadReplaceDeleteError())) }
+                        .onFailure {
+                            setEffect(
+                                EpisodesState.Effect.ShowToast(
+                                    stringProvider.getString(Res.string.details_download_replace_delete_error),
+                                ),
+                            )
+                        }
                 }
             }
 
@@ -516,7 +535,7 @@ class EpisodesViewModel internal constructor(
         if (!succeeded) {
             setEffect(
                 EpisodesState.Effect.ShowToast(
-                    textEpisodeWatchedSyncFailed(),
+                    stringProvider.getString(Res.string.details_episode_watched_sync_failed),
                 ),
             )
         }
@@ -753,7 +772,11 @@ class EpisodesViewModel internal constructor(
                     downloadErrors = (downloadErrors - episodeKey).toImmutableMap(),
                 )
             }
-            setEffect(EpisodesState.Effect.ShowToast(textDownloadResolvingQuality()))
+            setEffect(
+                EpisodesState.Effect.ShowToast(
+                    stringProvider.getString(Res.string.details_download_resolving_quality),
+                ),
+            )
             when (val result = downloadHandler.prepare(video)) {
                 is EpisodeDownloadPrepareResult.Ready -> setState {
                     copy(
@@ -806,7 +829,7 @@ class EpisodesViewModel internal constructor(
                 )
             ) {
                 EpisodeDownloadEnqueueResult.ReplacementDeleteFailed -> {
-                    val message = textDownloadReplaceDeleteError()
+                    val message = stringProvider.getString(Res.string.details_download_replace_delete_error)
                     if (episodeKey != null) {
                         setState {
                             copy(downloadErrors = (downloadErrors + (episodeKey to message)).toImmutableMap())
@@ -817,7 +840,7 @@ class EpisodesViewModel internal constructor(
                 }
 
                 EpisodeDownloadEnqueueResult.EnqueueFailed -> {
-                    val message = textDownloadEnqueueError()
+                    val message = stringProvider.getString(Res.string.details_download_enqueue_error)
                     if (episodeKey != null) {
                         setState {
                             copy(

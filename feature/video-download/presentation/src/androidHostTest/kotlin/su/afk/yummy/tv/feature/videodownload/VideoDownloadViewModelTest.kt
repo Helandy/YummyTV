@@ -86,10 +86,13 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
         return VideoDownloadViewModel(
             errorHandler = errorHandler,
             retryStorage = retryStorage,
-            navigateBack = { nav.back() },
+            nav = nav,
+            playerNavigator = playerNavigator,
+            detailsNavigator = detailsNavigator,
+            watchLaterNavigator = watchLaterNavigator,
             appLifecycleSettingsStore = appLifecycleSettingsStore,
             observeVideoDownloads = ObserveVideoDownloadsUseCase(downloadRepository),
-            observeWatchProgress = observeWatchProgress::invoke,
+            observeWatchProgress = observeWatchProgress,
             cancelOrDeleteVideoDownload = CancelOrDeleteVideoDownloadUseCase(downloadRepository),
             pauseVideoDownload = PauseVideoDownloadUseCase(downloadRepository),
             pauseAllVideoDownloads = PauseAllVideoDownloadsUseCase(downloadRepository),
@@ -104,9 +107,6 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
             clearVideoExportError = ClearVideoExportErrorUseCase(exportRepository),
             clearVideoDownloadError = ClearVideoDownloadErrorUseCase(downloadRepository),
             checkExportedFileExists = CheckExportedFileExistsUseCase(exportRepository),
-            navigateDownload = { nav.navigate(playerNavigator.getDownloadedPlayerDest(it)) },
-            navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-            navigateWatchLater = { nav.navigate(watchLaterNavigator.getWatchLaterDest()) },
             episodeFlagsHandler = VideoDownloadEpisodeFlagsHandler(
                 observeEpisodeFlags = mockk(relaxed = true),
                 appearanceSettings = mockk(relaxed = true) {

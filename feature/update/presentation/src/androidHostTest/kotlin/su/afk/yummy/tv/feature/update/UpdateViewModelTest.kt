@@ -18,6 +18,7 @@ import java.io.File
 import org.junit.rules.TemporaryFolder
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.update.model.UpdateDownloadState
@@ -35,6 +36,7 @@ class UpdateViewModelTest : BaseUnitTest() {
     private val retryStorage: RetryStorage = mockk(relaxed = true)
     private val nav: INavigationManager = mockk(relaxed = true)
     private val updateInstallHandler: UpdateInstallHandler = mockk()
+    private val stringProvider: StringProvider = mockk()
     private val analytics: UpdateAnalytics = mockk(relaxed = true)
     private val download = MutableSharedFlow<UpdateDownloadState>(replay = 1)
 
@@ -43,14 +45,15 @@ class UpdateViewModelTest : BaseUnitTest() {
         every { updateInstallHandler.observeDownload(any()) } returns download
         every { updateInstallHandler.startDownload(any()) } just Runs
         every { updateInstallHandler.reportDownloadError(any(), any()) } just Runs
+        every { stringProvider.getString(any()) } returns "fallback error"
     }
 
     private fun createViewModel() = UpdateViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        navigateBack = { nav.back() },
+        nav = nav,
         updateInstallHandler = updateInstallHandler,
-        fallbackMessage = { "fallback error" },
+        stringProvider = stringProvider,
         fileExists = { File(it).exists() },
         analytics = analytics,
     )

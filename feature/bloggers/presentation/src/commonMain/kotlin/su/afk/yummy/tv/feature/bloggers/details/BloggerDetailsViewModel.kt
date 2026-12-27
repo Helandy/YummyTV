@@ -3,46 +3,51 @@ package su.afk.yummy.tv.feature.bloggers.details
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggerDetailsUseCase
 import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggerVideosUseCase
 import su.afk.yummy.tv.domain.bloggers.usecase.SetBloggerSubscribedUseCase
 import su.afk.yummy.tv.feature.bloggers.BLOGGER_VIDEOS_PAGE_SIZE
+import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.bloggers_auth_required
 
 class BloggerDetailsViewModel(
     private val bloggerId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openVideo: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val bloggerVideosNavigator: IBloggerVideosNavigator,
     private val getDetails: GetBloggerDetailsUseCase,
     private val getVideos: GetBloggerVideosUseCase,
     private val setSubscribed: SetBloggerSubscribedUseCase,
-    private val authRequired: suspend () -> String,
-    userIds: Flow<Int>,
+    private val stringProvider: StringProvider,
+    private val settingsStore: YaniAccountSettingsStore,
 ) : BaseViewModel<BloggerDetailsState.State, BloggerDetailsState.Event, BloggerDetailsState.Effect>() {
     override fun createInitialState() = BloggerDetailsState.State()
 
     init {
-        userIds.onEach { setState { copy(currentUserId = it) } }
+        settingsStore.yaniUserId.onEach { setState { copy(currentUserId = it) } }
             .launchIn(viewModelScope)
         load()
     }
 
     override fun onEvent(event: BloggerDetailsState.Event) {
         when (event) {
-            BloggerDetailsState.Event.BackSelected -> back()
+            BloggerDetailsState.Event.BackSelected -> nav.back()
             BloggerDetailsState.Event.RetrySelected -> load()
             BloggerDetailsState.Event.SubscribeSelected -> toggleSubscription()
-            is BloggerDetailsState.Event.VideoSelected -> openVideo(event.videoId)
+            is BloggerDetailsState.Event.VideoSelected -> nav.navigate(bloggerVideosNavigator.video(event.videoId))
         }
     }
 
@@ -78,7 +83,7 @@ class BloggerDetailsViewModel(
 
     private fun toggleSubscription() {
         if (currentState.currentUserId <= 0) {
-            viewModelScope.launch { setEffect(BloggerDetailsState.Effect.ShowToast(authRequired())) }
+            setEffect(BloggerDetailsState.Effect.ShowToast(stringProvider.getString(Res.string.bloggers_auth_required)))
             return
         }
         val old = currentState.blogger ?: return

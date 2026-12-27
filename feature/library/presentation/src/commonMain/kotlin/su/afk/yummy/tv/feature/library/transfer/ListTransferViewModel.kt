@@ -23,17 +23,18 @@ import su.afk.yummy.tv.domain.library.usecase.ShareExportedAnimeListUseCase
 import su.afk.yummy.tv.feature.library.mapper.toPreviewUi
 import su.afk.yummy.tv.feature.library.mapper.toSummaryUi
 import su.afk.yummy.tv.feature.library.model.ListTransferExportAction
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_transfer_picker_unavailable
 import su.afk.yummy.tv.feature.library.utils.ListTransferErrorUi
+import su.afk.yummy.tv.feature.library.utils.toExportErrorUi
+import su.afk.yummy.tv.feature.library.utils.toImportErrorUi
+import su.afk.yummy.tv.feature.library.utils.toParseErrorUi
+import su.afk.yummy.tv.feature.library.utils.toSaveErrorUi
 
 class ListTransferViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
     private val back: () -> Unit,
-    private val pickerUnavailable: UiText,
-    private val mapParseError: (Throwable) -> ListTransferErrorUi,
-    private val mapImportError: (Throwable) -> ListTransferErrorUi,
-    private val mapExportError: (Throwable) -> ListTransferErrorUi,
-    private val mapSaveError: (Throwable) -> ListTransferErrorUi,
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val parseExternalAnimeList: ParseExternalAnimeListUseCase,
     private val importAnimeList: ImportAnimeListUseCase,
@@ -83,7 +84,7 @@ class ListTransferViewModel internal constructor(
                 setState {
                     copy(
                         errorContext = null,
-                        errorMessage = pickerUnavailable,
+                        errorMessage = UiText.ComposeRes(Res.string.library_transfer_picker_unavailable),
                         canRetry = false,
                     )
                 }
@@ -251,7 +252,7 @@ class ListTransferViewModel internal constructor(
                         )
                     }
                     showError(
-                        errorUi = mapParseError(error),
+                        errorUi = error.toParseErrorUi(),
                         retryAction = RetryAction.ParseFile(uriString),
                     )
                 }
@@ -325,7 +326,7 @@ class ListTransferViewModel internal constructor(
                     )
                 }
                 showError(
-                    errorUi = mapImportError(error),
+                    errorUi = error.toImportErrorUi(),
                     retryAction = RetryAction.Import(retryFailedOnly = retryFailedOnly),
                 )
             }
@@ -366,7 +367,7 @@ class ListTransferViewModel internal constructor(
                 .onFailure { error ->
                     setState { copy(isExporting = false) }
                     showError(
-                        errorUi = mapExportError(error),
+                        errorUi = error.toExportErrorUi(),
                         retryAction = RetryAction.Export(action),
                     )
                 }
@@ -397,7 +398,7 @@ class ListTransferViewModel internal constructor(
             .onFailure { error ->
                 setState { copy(isExporting = false) }
                 showError(
-                    errorUi = mapSaveError(error),
+                    errorUi = error.toSaveErrorUi(canRetry = true),
                     retryAction = RetryAction.Export(ListTransferExportAction.SHARE),
                 )
             }
@@ -432,7 +433,7 @@ class ListTransferViewModel internal constructor(
             }.onFailure { error ->
                 setState { copy(isExporting = false) }
                 showError(
-                    errorUi = mapSaveError(error),
+                    errorUi = error.toSaveErrorUi(canRetry = true),
                     retryAction = RetryAction.WriteExport(uriString = uriString, export = export),
                 )
             }
@@ -468,7 +469,7 @@ class ListTransferViewModel internal constructor(
                 .onFailure { error ->
                     setState { copy(isExporting = false) }
                     showError(
-                        errorUi = mapSaveError(error),
+                        errorUi = error.toSaveErrorUi(canRetry = true),
                         retryAction = RetryAction.SaveExportFallback(export),
                     )
                 }

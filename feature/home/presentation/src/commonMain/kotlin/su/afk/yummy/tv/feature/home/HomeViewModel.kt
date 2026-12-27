@@ -29,6 +29,8 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
@@ -47,6 +49,13 @@ import su.afk.yummy.tv.domain.home.usecase.ObserveLibraryNewEpisodeAnimeIdsUseCa
 import su.afk.yummy.tv.domain.home.usecase.ObserveWatchedEpisodesUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshRemoteContinueWatchingUseCase
+import su.afk.yummy.tv.domain.watching.utils.formatWatchProgressClock
+import su.afk.yummy.tv.feature.bloggers.navigator.BloggerVideosDestination
+import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
+import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
+import su.afk.yummy.tv.feature.collection.ICollectionNavigator
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
 import su.afk.yummy.tv.feature.home.di.HomePreviewChannelBridge
 import su.afk.yummy.tv.feature.home.handler.HomeAnnouncementHandler
 import su.afk.yummy.tv.feature.home.handler.HomeContinueWatchingHandler
@@ -55,26 +64,37 @@ import su.afk.yummy.tv.feature.home.handler.HomeRecommendationHandler
 import su.afk.yummy.tv.feature.home.model.HomeAnnouncementResult
 import su.afk.yummy.tv.feature.home.model.HomeFeedVisibilityParams
 import su.afk.yummy.tv.feature.home.model.PromptSchedule
+import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
+import su.afk.yummy.tv.feature.home.resources.Res
+import su.afk.yummy.tv.feature.home.resources.home_continue_watching_removed
+import su.afk.yummy.tv.feature.home.resources.home_load_error
+import su.afk.yummy.tv.feature.home.resources.home_next_episode_unavailable_toast
+import su.afk.yummy.tv.feature.home.resources.home_recommendation_auth_required
+import su.afk.yummy.tv.feature.home.resources.home_recommendation_error
+import su.afk.yummy.tv.feature.home.resources.home_recommendation_hidden
+import su.afk.yummy.tv.feature.home.resources.home_refresh_error
+import su.afk.yummy.tv.feature.home.resources.home_remote_continue_progress_toast
 import su.afk.yummy.tv.feature.home.utils.enabledKinds
 import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
 import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
+import su.afk.yummy.tv.feature.player.IPlayerNavigator
+import su.afk.yummy.tv.feature.player.getPlayerDest
+import su.afk.yummy.tv.feature.posts.navigator.PostsDestination
+import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
+import su.afk.yummy.tv.feature.schedule.IScheduleNavigator
 
 @OptIn(ExperimentalCoroutinesApi::class)
 
 class HomeViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val openPosts: () -> Unit,
-    private val openBloggers: () -> Unit,
-    private val openSiteLink: () -> Unit,
-    private val searchSimilar: (String) -> Unit,
-    private val navigateRecommendations: () -> Unit,
-    private val navigateDetails: (Int) -> Unit,
-    private val navigateCollection: (Int) -> Unit,
-    private val navigateCollections: () -> Unit,
-    private val navigateReviews: () -> Unit,
-    private val navigateSchedule: () -> Unit,
-    private val navigateSearch: () -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
+    private val collectionNavigator: ICollectionNavigator,
+    private val reviewsNavigator: IReviewsNavigator,
+    private val scheduleNavigator: IScheduleNavigator,
+    private val catalogSearchOpener: ICatalogSearchOpener,
+    private val playerNavigator: IPlayerNavigator,
     private val getHomeFeed: GetHomeFeedUseCase,
     private val getCachedHomeFeed: GetCachedHomeFeedUseCase,
     private val refreshHomeFeed: RefreshHomeFeedUseCase,
@@ -83,15 +103,6 @@ class HomeViewModel internal constructor(
     private val observeWatchedEpisodes: ObserveWatchedEpisodesUseCase,
     private val getRecentlyAiredSchedule: GetRecentlyAiredScheduleUseCase,
     private val appClock: AppClock,
-    private val textContinueWatchingRemoved: () -> UiText,
-    private val textNextEpisodeUnavailableToast: (String) -> UiText,
-    private val textRecommendationAuthRequired: () -> UiText,
-    private val textRecommendationError: () -> UiText,
-    private val textRecommendationHidden: () -> UiText,
-    private val textRefreshError: () -> UiText,
-    private val progressText: (ContinueWatchingRemoteProgressSwitch) -> UiText,
-    private val loadError: UiText,
-    private val navigatePlayer: (ContinueWatchingLaunch) -> Unit,
     private val settingsStore: YaniAccountSettingsStore,
     private val appearance: AppearanceSettingsStore,
     private val lifecycle: AppLifecycleSettingsStore,
@@ -198,19 +209,20 @@ class HomeViewModel internal constructor(
     /** Разбирает действия пользователя на главной: переходы, обновление, скрытие рекомендаций. */
     override fun onEvent(event: HomeState.Event) {
         when (event) {
-            HomeState.Event.PostsSelected -> openPosts()
-            HomeState.Event.BloggersSelected -> openBloggers()
-            HomeState.Event.SiteLinkSelected -> openSiteLink()
-            is HomeState.Event.SimilarSearchSelected -> searchSimilar(event.value)
+            HomeState.Event.PostsSelected -> nav.navigate(PostsDestination)
+            HomeState.Event.BloggersSelected -> nav.navigate(BloggerVideosDestination())
+            HomeState.Event.SiteLinkSelected -> nav.navigate(DetailsSiteLinkInputDestination)
+            is HomeState.Event.SimilarSearchSelected ->
+                nav.replaceRoot(RootTab.CATALOG, CatalogDestination(initialQuery = event.value))
 
             is HomeState.Event.AnimeSelected -> {
                 analytics.eventAnimeSelected(event.seriesId, event.animeName)
-                navigateDetails(event.seriesId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.seriesId))
             }
 
             is HomeState.Event.CollectionSelected -> {
                 analytics.eventCollectionSelected(event.collectionId)
-                navigateCollection(event.collectionId)
+                nav.navigate(collectionNavigator.getCollectionDest(event.collectionId))
             }
 
             is HomeState.Event.ContinueWatchingSelected -> {
@@ -236,22 +248,22 @@ class HomeViewModel internal constructor(
             HomeState.Event.RefreshRequested -> refresh()
 
             HomeState.Event.CollectionsCatalogSelected -> {
-                navigateCollections()
+                nav.navigate(collectionNavigator.getCollectionsCatalogDest())
             }
 
             HomeState.Event.RecommendationsCatalogSelected -> {
-                navigateRecommendations()
+                nav.navigate(HomeRecommendationsDestination)
             }
 
             HomeState.Event.ScheduleSelected -> {
-                navigateSchedule()
+                nav.navigate(scheduleNavigator.getScheduleDest())
             }
 
             HomeState.Event.ReviewsSelected -> {
-                navigateReviews()
+                nav.navigate(reviewsNavigator.feed())
             }
 
-            HomeState.Event.SearchSelected -> navigateSearch()
+            HomeState.Event.SearchSelected -> catalogSearchOpener.openSearch()
 
             HomeState.Event.SupportPromptDismissed -> dismissSupportPrompt()
             HomeState.Event.CommunityPromptDismissed -> hideCommunityPrompt()
@@ -309,7 +321,7 @@ class HomeViewModel internal constructor(
         }
         setEffect(
             HomeState.Effect.ShowContinueWatchingUndo(
-                message = textContinueWatchingRemoved(),
+                message = UiText.ComposeRes(Res.string.home_continue_watching_removed),
                 animeId = animeId,
             ),
         )
@@ -400,11 +412,11 @@ class HomeViewModel internal constructor(
                 val authorization = runSuspendCatching { recommendationHandler.isAuthorized() }
                 currentCoroutineContext().ensureActive()
                 if (authorization.isFailure) {
-                    setEffect(HomeState.Effect.ShowToast(textRecommendationError()))
+                    setEffect(HomeState.Effect.ShowToast(UiText.ComposeRes(Res.string.home_recommendation_error)))
                     return@launch
                 }
                 if (!authorization.getOrThrow()) {
-                    setEffect(HomeState.Effect.ShowToast(textRecommendationAuthRequired()))
+                    setEffect(HomeState.Effect.ShowToast(UiText.ComposeRes(Res.string.home_recommendation_auth_required)))
                     return@launch
                 }
                 val wasHidden = animeId in currentState.hiddenRecommendationIds
@@ -422,7 +434,12 @@ class HomeViewModel internal constructor(
                         ?.title
                     if (hidden) {
                         analytics.eventRecommendationHidden(animeId, animeName)
-                        setEffect(HomeState.Effect.ShowRecommendationUndo(textRecommendationHidden(), animeId))
+                        setEffect(
+                            HomeState.Effect.ShowRecommendationUndo(
+                                UiText.ComposeRes(Res.string.home_recommendation_hidden),
+                                animeId,
+                            ),
+                        )
                     } else {
                         analytics.eventRecommendationRestored(animeId, animeName)
                     }
@@ -453,7 +470,7 @@ class HomeViewModel internal constructor(
         applyHiddenRecommendations()
         setEffect(
             HomeState.Effect.ShowToast(
-                textRecommendationError(),
+                UiText.ComposeRes(Res.string.home_recommendation_error),
             ),
         )
     }
@@ -643,7 +660,7 @@ class HomeViewModel internal constructor(
      */
     private fun launchContinueWatching(entry: HomeContinueWatchingItem) {
         if (!entry.hasPlayableTarget()) {
-            navigateDetails(entry.animeId)
+            nav.navigate(detailsNavigator.getDetailsDest(entry.animeId))
             return
         }
         if (currentState.launchingContinueWatchingAnimeId != null) return
@@ -654,20 +671,26 @@ class HomeViewModel internal constructor(
                 if (result == null) {
                     setEffect(
                         HomeState.Effect.ShowToast(
-                            textNextEpisodeUnavailableToast(entry.episode),
+                            UiText.ComposeRes(
+                                Res.string.home_next_episode_unavailable_toast,
+                                listOf(entry.episode),
+                            ),
                         ),
                     )
-                    navigateDetails(entry.animeId)
+                    nav.navigate(detailsNavigator.getDetailsDest(entry.animeId))
                     return@launch
                 }
                 result.remoteProgressSwitch?.let { progress ->
                     setEffect(
                         HomeState.Effect.ShowToast(
-                            progressText(progress),
+                            UiText.ComposeRes(
+                                Res.string.home_remote_continue_progress_toast,
+                                listOf(progress.episode, formatWatchProgressClock(progress.positionMs)),
+                            ),
                         ),
                     )
                 }
-                navigatePlayer(result)
+                nav.navigate(playerNavigator.getPlayerDest(result))
             } finally {
                 setState { copy(launchingContinueWatchingAnimeId = null) }
             }
@@ -700,7 +723,7 @@ class HomeViewModel internal constructor(
                         copy(
                             isLoading = false,
                             error = if (feed == null) {
-                                UiText.Failure(e, loadError)
+                                UiText.Failure(e, UiText.ComposeRes(Res.string.home_load_error))
                             } else {
                                 error
                             },
@@ -732,14 +755,14 @@ class HomeViewModel internal constructor(
                     analytics.eventLoadError(e)
                     if (!showInitialLoading) {
                         setEffect(
-                            HomeState.Effect.ShowToast(textRefreshError()),
+                            HomeState.Effect.ShowToast(UiText.ComposeRes(Res.string.home_refresh_error)),
                         )
                     }
                     if (currentState.feed == null) {
                         setState {
                             copy(
                                 isLoading = false,
-                                error = UiText.Failure(e, loadError),
+                                error = UiText.Failure(e, UiText.ComposeRes(Res.string.home_load_error)),
                             )
                         }
                     } else if (showInitialLoading) {

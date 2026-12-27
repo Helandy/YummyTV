@@ -69,11 +69,11 @@ class ScheduleViewModelTest : BaseUnitTest() {
         retryStorage = retryStorage,
         getSchedule = GetAnimeScheduleUseCase(repository),
         observeLibraryAnimeIds = ObserveLibraryAnimeIdsUseCase(libraryRepository),
-        back = nav::back,
-        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         analytics = ScheduleAnalytics(tracker),
         accountSettingsStore = mockk<YaniAccountSettingsStore> { every { yaniContentLanguage } returns emptyFlow() },
-        timeline = { days, selected, allowed ->
+        timelineBuilder = { days, selected, allowed ->
             val zone = ZoneId.systemDefault()
             days.toTimelineUi(
                 zone = zone,

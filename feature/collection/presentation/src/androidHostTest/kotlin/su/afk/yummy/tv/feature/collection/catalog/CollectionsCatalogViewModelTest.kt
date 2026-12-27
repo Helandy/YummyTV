@@ -62,14 +62,12 @@ class CollectionsCatalogViewModelTest : BaseUnitTest() {
     private fun createViewModel() = CollectionsCatalogViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
-        openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
+        nav = nav,
+        collectionNavigator = collectionNavigator,
         getCollections = GetCollectionsUseCase(repository),
         mutationNotifier = mutationNotifier,
         createCollection = CreateCollectionUseCase(repository, mutationNotifier),
         getAccountSession = GetAccountSessionUseCase(accountRepository),
-        createAuthRequired = { UiText.ComposeRes(Res.string.collection_create_auth_required) },
-        createError = { UiText.ComposeRes(Res.string.collection_create_error) },
     )
 
     @Test

@@ -2,21 +2,12 @@ package su.afk.yummy.tv.feature.library.di
 
 import org.koin.dsl.module
 import platform.Foundation.NSUserDefaults
-import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
-import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.library.history.LibraryHistoryViewModel
 import su.afk.yummy.tv.feature.library.navigator.LibraryNavigator
-import su.afk.yummy.tv.feature.library.resources.Res
-import su.afk.yummy.tv.feature.library.resources.library_transfer_picker_unavailable
 import su.afk.yummy.tv.feature.library.transfer.ListTransferAnalytics
 import su.afk.yummy.tv.feature.library.transfer.ListTransferViewModel
-import su.afk.yummy.tv.feature.library.utils.toExportErrorUi
-import su.afk.yummy.tv.feature.library.utils.toImportErrorUi
-import su.afk.yummy.tv.feature.library.utils.toParseErrorUi
-import su.afk.yummy.tv.feature.library.utils.toSaveErrorUi
 
 val iosLibraryPresentationModule = module {
     includes(featureLibraryCommonPresentationModule)
@@ -32,17 +23,14 @@ val iosLibraryPresentationModule = module {
         }
     }
     factory {
-        val nav = get<INavigationManager>()
-        val detailsNavigator = get<IDetailsNavigator>()
-        val getMeaningfulVideoProgress = get<GetMeaningfulVideoProgressUseCase>()
         LibraryHistoryViewModel(
             errorHandler = get(),
             retryStorage = get(),
+            nav = get(),
+            detailsNavigator = get(),
             settingsStore = get(),
-            openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-            openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },
             getWatchHistoryPage = get(),
-            getMeaningfulVideoProgress = getMeaningfulVideoProgress::invoke,
+            getMeaningfulVideoProgress = get(),
         )
     }
     factory { LibraryNavigator() }
@@ -52,12 +40,7 @@ val iosLibraryPresentationModule = module {
         ListTransferViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = { navigator.back() },
-            pickerUnavailable = UiText.ComposeRes(Res.string.library_transfer_picker_unavailable),
-            mapParseError = { it.toParseErrorUi() },
-            mapImportError = { it.toImportErrorUi() },
-            mapExportError = { it.toExportErrorUi() },
-            mapSaveError = { it.toSaveErrorUi(canRetry = true) },
+            back = navigator::back,
             observeAccountSession = get(),
             parseExternalAnimeList = get(),
             importAnimeList = get(),

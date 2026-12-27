@@ -13,11 +13,13 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import su.afk.yummy.tv.domain.messages.model.MessageRealtimeEvent
 import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
 import su.afk.yummy.tv.domain.messages.usecase.GetDialogsUseCase
 import su.afk.yummy.tv.domain.messages.usecase.GetMessagesUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.messages.chat.handler.ChatMutationHandler
 import su.afk.yummy.tv.feature.messages.chat.handler.ChatUpdatesHandler
 import su.afk.yummy.tv.feature.messages.chat.model.ChatRealtimeUpdate
@@ -33,9 +35,8 @@ class ChatViewModel(
     private val writeDraft: (String, String) -> Unit,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val login: () -> Unit,
-    private val openProfile: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val getDialogs: GetDialogsUseCase,
     private val getMessages: GetMessagesUseCase,
@@ -86,10 +87,10 @@ class ChatViewModel(
 
     override fun onEvent(event: ChatState.Event) {
         when (event) {
-            ChatState.Event.BackSelected -> back()
-            ChatState.Event.LoginSelected -> login()
+            ChatState.Event.BackSelected -> nav.back()
+            ChatState.Event.LoginSelected -> nav.navigate(accountNavigator.getAccountDest())
             is ChatState.Event.AuthorSelected -> {
-                if (event.userId > 0) openProfile(event.userId)
+                if (event.userId > 0) nav.navigate(accountNavigator.getUserProfileDest(event.userId))
             }
 
             ChatState.Event.ScreenStarted -> {

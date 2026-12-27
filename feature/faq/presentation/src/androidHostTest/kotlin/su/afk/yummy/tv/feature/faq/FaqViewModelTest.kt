@@ -24,7 +24,7 @@ class FaqViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel() = FaqViewModel(errorHandler, retryStorage, nav::back)
+    private fun createViewModel() = FaqViewModel(errorHandler, retryStorage, nav)
 
     @Test
     fun `back event leaves the screen`() {

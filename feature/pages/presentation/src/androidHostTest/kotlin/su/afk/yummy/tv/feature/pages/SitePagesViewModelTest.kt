@@ -42,7 +42,7 @@ class SitePagesViewModelTest : BaseUnitTest() {
     private fun createViewModel() = SitePagesViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
+        nav = nav,
         getSitePage = GetSitePageUseCase(repository),
     )
 

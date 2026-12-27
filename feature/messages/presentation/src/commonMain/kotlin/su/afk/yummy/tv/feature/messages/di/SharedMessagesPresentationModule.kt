@@ -28,15 +28,12 @@ internal val sharedMessagesPresentationModule = module {
         getMessages = get(),
     ) }
     factory {
-        val nav = get<INavigationManager>()
-        val accountNavigator = get<IAccountNavigator>()
-        val messagesNavigator = get<IMessagesNavigator>()
         DialogsViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            back = nav::back,
-            openChat = { id, nickname, avatar -> nav.navigateDetail(messagesNavigator.chat(id, nickname, avatar)) },
-            login = { nav.navigate(accountNavigator.getAccountDest()) },
+            nav = get(),
+            accountNavigator = get(),
+            messagesNavigator = get(),
             observeAccountSession = get(),
             getDialogs = get(),
             observeDialogsRealtime = get(),

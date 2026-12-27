@@ -16,6 +16,7 @@ import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.home.model.HomeFeed
@@ -24,12 +25,15 @@ import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.home.HomeAnalytics
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeRecommendationsViewModelTest : BaseUnitTest() {
     private val errorHandler: ErrorHandler = mockk(relaxed = true)
     private val retryStorage: RetryStorage = mockk(relaxed = true)
+    private val nav: INavigationManager = mockk(relaxed = true)
+    private val detailsNavigator: IDetailsNavigator = mockk(relaxed = true)
     private val getCachedHomeFeed: GetCachedHomeFeedUseCase = mockk()
     private val settings: YaniAccountSettingsStore = mockk()
     private val analytics: HomeAnalytics = mockk(relaxed = true)
@@ -38,8 +42,8 @@ class HomeRecommendationsViewModelTest : BaseUnitTest() {
     private fun createViewModel() = HomeRecommendationsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = {},
-        navigateDetails = {},
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         getCachedHomeFeed = getCachedHomeFeed,
         settingsStore = settings,
         analytics = analytics,

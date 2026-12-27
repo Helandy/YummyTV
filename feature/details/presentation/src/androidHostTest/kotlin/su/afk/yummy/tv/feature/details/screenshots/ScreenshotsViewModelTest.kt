@@ -48,13 +48,11 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
+        nav = nav,
+        imageViewNavigator = imageViewNavigator,
         getAnimeDetails = GetAnimeDetailsUseCase(detailsRepository),
         getAnimeEpisodeFrames = GetAnimeEpisodeFramesUseCase(episodeMetadataRepository),
         analytics = DetailsAnalytics(tracker),
-        showImage = { urls, index, fallbacks ->
-            nav.navigate(imageViewNavigator.galleryWithFallbacks(urls, index, fallbacks))
-        },
     )
 
     private fun screenshot(id: Int, url: String?) = AnimeScreenshot(id, null, url)

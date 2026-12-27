@@ -29,9 +29,6 @@ import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 fun desktopPreferencesPresentationModule() = module {
     factory { SettingsAnalytics(tracker = get()) }
     factory {
-        val nav = get<INavigationManager>()
-        val accounts = get<IAccountNavigator>()
-        val library = get<ILibraryNavigator>()
         val settingsStore = get<SettingsStore>()
         val versionName = get<String>(named("appVersionName"))
         val noOpPrefetch = object : UpdatePrefetchRepository {
@@ -48,6 +45,9 @@ fun desktopPreferencesPresentationModule() = module {
         SettingsViewModel(
             errorHandler = get(),
             retryStorage = get(),
+            nav = get(),
+            accountNavigator = get(),
+            libraryNavigator = get(),
             settingsStore = settingsStore,
             clientPreferences = get(),
             appClock = get(),
@@ -57,30 +57,10 @@ fun desktopPreferencesPresentationModule() = module {
             initialMode = AppInterfaceMode.MOBILE,
             selectMode = {},
             volumeSupported = false,
-            themeAt = ::seasonalThemeAt,
             initialLanguage = AppInterfaceLanguage.DEFAULT,
             selectLanguage = {},
             channelBrowsable = MutableStateFlow(false),
             requestChannel = {},
-            showUpdate = { release, required ->
-                val destination = UpdateDestination(
-                    version = release.version,
-                    apkUrl = release.apkUrl,
-                    changelog = release.changelog,
-                    required = required,
-                    updatesCount = release.updatesCount,
-                    isPrerelease = release.isPrerelease,
-                )
-                if (required) nav.replace(destination) else nav.navigate(destination)
-            },
-            navigateBack = { nav.back() },
-            navigateHistory = { nav.navigate(UpdateDestination(version = "", apkUrl = "", changelog = "")) },
-            navigateHomeBlocks = { nav.navigate(SettingsHomeBlocksDestination) },
-            navigateSections = { nav.navigate(SettingsDetailsSectionsDestination) },
-            navigateTabOrder = { nav.navigate(SettingsLibraryTabOrderDestination) },
-            navigateCategory = { nav.navigate(SettingsCategoryDestination(it)) },
-            navigateAuth = { nav.navigate(accounts.getLocalAuthDest()) },
-            navigateTransfer = { nav.navigate(library.getListTransferDest()) },
             analytics = get(),
             observeVideoExportDestination = get(),
             selectVideoExportDestination = get(),

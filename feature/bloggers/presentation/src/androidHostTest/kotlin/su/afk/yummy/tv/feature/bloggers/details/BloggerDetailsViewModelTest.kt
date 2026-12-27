@@ -50,6 +50,7 @@ class BloggerDetailsViewModelTest : BaseUnitTest() {
     @Before
     fun setUp() {
         every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { strings.getString(any()) } returns "auth required"
         every { settingsStore.yaniUserId } returns userId
         every { navigator.video(any()) } returns videoKey
         coEvery { repository.getBlogger(BLOGGER_ID) } returns blogger()
@@ -60,13 +61,13 @@ class BloggerDetailsViewModelTest : BaseUnitTest() {
         bloggerId = BLOGGER_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
-        openVideo = { nav.navigate(navigator.video(it)) },
+        nav = nav,
+        bloggerVideosNavigator = navigator,
         getDetails = GetBloggerDetailsUseCase(repository),
         getVideos = GetBloggerVideosUseCase(repository),
         setSubscribed = SetBloggerSubscribedUseCase(repository),
-        authRequired = { "auth required" },
-        userIds = settingsStore.yaniUserId,
+        stringProvider = strings,
+        settingsStore = settingsStore,
     )
 
     private fun blogger(subscribed: Boolean = false) = BloggerDetails(

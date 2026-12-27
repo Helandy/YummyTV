@@ -48,11 +48,11 @@ class LibraryHistoryViewModelTest : BaseUnitTest() {
     private fun createViewModel() = LibraryHistoryViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         settingsStore = settingsStore,
-        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-        openEpisodes = { id, episode -> nav.navigate(detailsNavigator.getEpisodesDest(id, episode)) },
         getWatchHistoryPage = getWatchHistoryPage,
-        getMeaningfulVideoProgress = getMeaningfulVideoProgress::invoke,
+        getMeaningfulVideoProgress = getMeaningfulVideoProgress,
     )
 
     @Test

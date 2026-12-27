@@ -47,8 +47,8 @@ class MySubscriptionsViewModelTest : BaseUnitTest() {
     private fun createViewModel() = MySubscriptionsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         getAccountSession = GetAccountSessionUseCase(accountRepository),
         getVideoSubscriptions = GetVideoSubscriptionsUseCase(subscriptionRepository),
     )

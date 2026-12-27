@@ -55,11 +55,10 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
+        nav = nav,
         subscriptionHandler = subscriptionHandler,
         analytics = DetailsAnalytics(tracker),
-        permissionRequested = appLifecycleSettingsStore.notificationPermissionRequested,
-        markRequested = appLifecycleSettingsStore::markNotificationPermissionRequested,
+        appLifecycleSettingsStore = appLifecycleSettingsStore,
     )
 
     @Test

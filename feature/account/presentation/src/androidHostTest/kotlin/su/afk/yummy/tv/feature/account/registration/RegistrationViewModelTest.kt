@@ -32,7 +32,7 @@ class RegistrationViewModelTest : BaseUnitTest() {
     private fun createViewModel() = RegistrationViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
+        nav = nav,
         registerUserUseCase = RegisterUserUseCase(repository),
     )
 

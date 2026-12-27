@@ -11,6 +11,7 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
@@ -28,7 +29,7 @@ class EpisodeDubbingsViewModel internal constructor(
     private val episode: String,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val navigateBack: () -> Unit,
+    private val nav: INavigationManager,
     private val getAnimeDetails: GetAnimeDetailsUseCase,
     private val getAnimeVideos: GetAnimeVideosUseCase,
     private val settingsStore: PlayerSettingsStore,
@@ -59,7 +60,7 @@ class EpisodeDubbingsViewModel internal constructor(
 
     override fun onEvent(event: EpisodeDubbingsState.Event) {
         when (event) {
-            EpisodeDubbingsState.Event.BackSelected -> navigateBack()
+            EpisodeDubbingsState.Event.BackSelected -> nav.back()
             is EpisodeDubbingsState.Event.DubbingSelected -> openDubbing(event.name)
             EpisodeDubbingsState.Event.RetrySelected -> viewModelScope.launch { load() }
             is EpisodeDubbingsState.Event.BalancerConfirmed -> {

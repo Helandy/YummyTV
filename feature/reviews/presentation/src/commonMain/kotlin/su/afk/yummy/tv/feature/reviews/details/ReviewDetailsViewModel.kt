@@ -1,37 +1,43 @@
 package su.afk.yummy.tv.feature.reviews.details
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.mutation.PendingMutation
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.domain.reviews.usecase.DeleteReviewUseCase
 import su.afk.yummy.tv.domain.reviews.usecase.GetReviewDetailsUseCase
 import su.afk.yummy.tv.domain.reviews.usecase.VoteReviewUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.comments.ICommentsNavigator
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.reviews.resources.Res
+import su.afk.yummy.tv.feature.reviews.resources.reviews_auth_required
+import su.afk.yummy.tv.feature.reviews.resources.reviews_delete_error
+import su.afk.yummy.tv.feature.reviews.resources.reviews_vote_error
 
 class ReviewDetailsViewModel(
     private val reviewId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openAuthor: (Int) -> Unit,
-    private val openComments: (Int?) -> Unit,
-    private val openAnime: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val commentsNavigator: ICommentsNavigator,
+    private val detailsNavigator: IDetailsNavigator,
     private val getReviewDetails: GetReviewDetailsUseCase,
     private val voteReview: VoteReviewUseCase,
     private val deleteReview: DeleteReviewUseCase,
-    private val authRequired: () -> UiText,
-    private val voteError: () -> UiText,
-    private val deleteError: () -> UiText,
     private val pendingMutationQueue: PendingMutationQueue,
-    private val userIds: Flow<Int>,
+    private val settingsStore: YaniAccountSettingsStore,
 ) : BaseViewModel<ReviewDetailsState.State, ReviewDetailsState.Event, ReviewDetailsState.Effect>() {
     fun interface Factory {
         fun create(reviewId: Int): ReviewDetailsViewModel
@@ -40,21 +46,29 @@ class ReviewDetailsViewModel(
     override fun createInitialState() = ReviewDetailsState.State()
 
     init {
-        userIds.onEach { setState { copy(currentUserId = it) } }
+        settingsStore.yaniUserId.onEach { setState { copy(currentUserId = it) } }
             .launchIn(viewModelScope); load()
     }
 
     override fun onEvent(event: ReviewDetailsState.Event) {
         when (event) {
-            ReviewDetailsState.Event.BackSelected -> back()
+            ReviewDetailsState.Event.BackSelected -> nav.back()
             ReviewDetailsState.Event.RetrySelected -> load()
             ReviewDetailsState.Event.DeleteConfirmed -> delete()
             is ReviewDetailsState.Event.VoteSelected -> vote(event.vote)
-            is ReviewDetailsState.Event.AuthorSelected -> openAuthor(event.userId)
+            is ReviewDetailsState.Event.AuthorSelected ->
+                nav.navigate(accountNavigator.getUserProfileDest(event.userId))
 
-            is ReviewDetailsState.Event.AnimeSelected -> openAnime(event.animeId)
+            is ReviewDetailsState.Event.AnimeSelected ->
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
 
-            ReviewDetailsState.Event.CommentsSelected -> openComments(currentState.details?.commentsCount)
+            ReviewDetailsState.Event.CommentsSelected -> nav.navigate(
+                commentsNavigator.getCommentsDest(
+                    CommentTargetType.REVIEW,
+                    reviewId,
+                    currentState.details?.commentsCount,
+                ),
+            )
         }
     }
 
@@ -78,7 +92,7 @@ class ReviewDetailsViewModel(
 
     private fun vote(vote: ReviewVote) {
         if (currentState.currentUserId <= 0) {
-            toast(authRequired()); return
+            toast(UiText.ComposeRes(Res.string.reviews_auth_required)); return
         }
         val old = currentState.details ?: return
         val optimistic =
@@ -102,7 +116,7 @@ class ReviewDetailsViewModel(
                     val mutation = PendingMutation.VoteReview(reviewId, vote.apiValue)
                     if (!pendingMutationQueue.enqueueOnNetworkFailure(mutation, error)) {
                         setState { copy(details = old) }
-                        toast(voteError())
+                        toast(UiText.ComposeRes(Res.string.reviews_vote_error))
                     }
                 },
             )
@@ -117,9 +131,9 @@ class ReviewDetailsViewModel(
             )
         }.fold({
             if (it) {
-                setEffect(ReviewDetailsState.Effect.Deleted); back()
-            } else toast(deleteError())
-        }, { toast(deleteError()) }); setState {
+                setEffect(ReviewDetailsState.Effect.Deleted); nav.back()
+            } else toast(UiText.ComposeRes(Res.string.reviews_delete_error))
+        }, { toast(UiText.ComposeRes(Res.string.reviews_delete_error)) }); setState {
             copy(
                 deleting = false
             )

@@ -7,6 +7,7 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.model.DiscoveredDevice
 import su.afk.yummy.tv.domain.account.model.LocalAuthCode
 import su.afk.yummy.tv.domain.account.model.SessionTransferException
@@ -18,7 +19,7 @@ import su.afk.yummy.tv.feature.account.localauth.mapper.toUiError
 class LocalAuthViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
     private val localAuthHandler: AccountLocalAuthHandler,
     private val analytics: LocalAuthAnalytics,
 ) : BaseViewModel<LocalAuthState.State, LocalAuthState.Event, LocalAuthState.Effect>() {
@@ -29,7 +30,7 @@ class LocalAuthViewModel internal constructor(
         when (event) {
             LocalAuthState.Event.ScreenOpened -> analytics.eventMobileScreenOpened()
 
-            LocalAuthState.Event.BackSelected -> back()
+            LocalAuthState.Event.BackSelected -> nav.back()
 
             is LocalAuthState.Event.PermissionResult -> {
                 analytics.eventMobilePermissionResult(event.granted, event.missing)

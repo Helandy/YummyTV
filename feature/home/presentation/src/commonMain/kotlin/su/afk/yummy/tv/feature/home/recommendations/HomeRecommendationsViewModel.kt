@@ -10,9 +10,11 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.home.HomeAnalytics
 
 /**
@@ -23,8 +25,8 @@ import su.afk.yummy.tv.feature.home.HomeAnalytics
 class HomeRecommendationsViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val navigateDetails: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val getCachedHomeFeed: GetCachedHomeFeedUseCase,
     private val settingsStore: YaniAccountSettingsStore,
     private val analytics: HomeAnalytics,
@@ -60,11 +62,11 @@ class HomeRecommendationsViewModel internal constructor(
 
     override fun onEvent(event: HomeRecommendationsState.Event) {
         when (event) {
-            HomeRecommendationsState.Event.BackSelected -> back()
+            HomeRecommendationsState.Event.BackSelected -> nav.back()
             HomeRecommendationsState.Event.RetrySelected -> if (!currentState.isLoading) load()
             is HomeRecommendationsState.Event.AnimeSelected -> {
                 analytics.eventAnimeSelected(event.animeId, event.animeName)
-                navigateDetails(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
         }
     }

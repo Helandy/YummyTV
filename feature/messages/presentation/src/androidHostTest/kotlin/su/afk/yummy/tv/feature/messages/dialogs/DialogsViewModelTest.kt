@@ -56,9 +56,9 @@ class DialogsViewModelTest : BaseUnitTest() {
     private fun createViewModel() = DialogsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
-        openChat = { id, nickname, avatar -> nav.navigateDetail(navigator.chat(id, nickname, avatar)) },
-        login = { nav.navigate(accountNavigator.getAccountDest()) },
+        nav = nav,
+        accountNavigator = accountNavigator,
+        messagesNavigator = navigator,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
         getDialogs = GetDialogsUseCase(messagesRepository),
         observeDialogsRealtime = ObserveDialogsRealtimeUseCase(realtimeRepository),

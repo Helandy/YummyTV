@@ -89,28 +89,16 @@ class CommunityViewModelTest : BaseUnitTest() {
     private fun createViewModel() = CommunityViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        openNews = { nav.navigate(postsNavigator.list()) },
-        openVideos = { nav.navigate(bloggerVideosNavigator.feed()) },
-        openPost = { nav.navigate(postsNavigator.details(it)) },
-        openVideo = { nav.navigate(bloggerVideosNavigator.video(it)) },
-        openFriends = { nav.navigate(accountNavigator.getUserFriendsDest(it)) },
-        openAccount = { nav.switchRoot(RootTab.ACCOUNT) },
-        openDestination = { section ->
-            nav.navigate(
-                when (section) {
-                    CommunitySection.REVIEWS -> reviewsNavigator.feed()
-                    CommunitySection.COLLECTIONS -> collectionNavigator.getCollectionsCatalogDest()
-                    CommunitySection.SCHEDULE -> scheduleNavigator.getScheduleDest()
-                    CommunitySection.CHAT -> messagesNavigator.dialogs()
-                    CommunitySection.FRIENDS -> error("Friends are opened by openSection")
-                    CommunitySection.USERS -> accountNavigator.getUserSearchDest()
-                    CommunitySection.ABOUT -> sitePagesNavigator.pages()
-                    CommunitySection.GLOSSARY -> glossaryNavigator.getGlossaryDest()
-                },
-            )
-        },
-        newsError = UiText.ComposeRes(Res.string.community_news_load_error),
-        videosError = UiText.ComposeRes(Res.string.community_videos_load_error),
+        nav = nav,
+        postsNavigator = postsNavigator,
+        bloggerVideosNavigator = bloggerVideosNavigator,
+        messagesNavigator = messagesNavigator,
+        sitePagesNavigator = sitePagesNavigator,
+        glossaryNavigator = glossaryNavigator,
+        accountNavigator = accountNavigator,
+        reviewsNavigator = reviewsNavigator,
+        collectionNavigator = collectionNavigator,
+        scheduleNavigator = scheduleNavigator,
         observeAccountSession = ObserveAccountSessionUseCase(accountRepository),
         getPosts = GetPostsUseCase(postsRepository),
         cachedPosts = CachedPostsUseCase(postsRepository),

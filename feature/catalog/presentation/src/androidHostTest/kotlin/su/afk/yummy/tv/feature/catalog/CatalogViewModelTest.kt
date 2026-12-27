@@ -59,6 +59,10 @@ class CatalogViewModelTest : BaseUnitTest() {
     private val lastSnapshot = MutableStateFlow(LastSearchSnapshot())
     private val showTitleYear = MutableStateFlow(false)
     private val titleCardLayout = MutableStateFlow(TitleCardLayout.TILE)
+    private val appearanceSettings: AppearanceSettingsStore = mockk {
+        every { showCatalogTitleYear } returns showTitleYear
+        every { this@mockk.titleCardLayout } returns this@CatalogViewModelTest.titleCardLayout
+    }
     private val detailsKey: NavKey = mockk()
     private val searchOpener = CatalogSearchOpener(nav)
     private val historyRepository: SearchHistoryRepository = mockk()
@@ -82,8 +86,8 @@ class CatalogViewModelTest : BaseUnitTest() {
     private fun createViewModel() = CatalogViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        openDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-        openRandomDetails = { nav.navigate(detailsNavigator.getRandomDetailsDest(it)) },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         getSearchFilterOptions = GetSearchFilterOptionsUseCase(repository),
         getRandomAnime = GetRandomAnimeUseCase(repository),
         search = SearchUseCase(repository),
@@ -91,13 +95,11 @@ class CatalogViewModelTest : BaseUnitTest() {
         analytics = analytics,
         searchSettings = searchSettings,
         accountSettingsStore = mockk<YaniAccountSettingsStore> { every { yaniContentLanguage } returns emptyFlow() },
-        searchFocusPending = searchOpener.isSearchFocusPending,
-        consumeSearchFocus = searchOpener::consumeSearchFocus,
+        searchOpener = searchOpener,
         observeSearchHistory = ObserveSearchHistoryUseCase(historyRepository),
         addSearchHistoryQuery = AddSearchHistoryQueryUseCase(historyRepository),
         clearSearchHistory = ClearSearchHistoryUseCase(historyRepository),
-        showTitleYear = showTitleYear,
-        titleLayout = titleCardLayout,
+        appearanceSettings = appearanceSettings,
     )
 
     @Test

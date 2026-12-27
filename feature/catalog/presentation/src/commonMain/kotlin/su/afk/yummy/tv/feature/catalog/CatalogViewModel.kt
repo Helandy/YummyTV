@@ -9,7 +9,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -19,9 +18,10 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
+import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SearchSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.contentLanguageChanges
 import su.afk.yummy.tv.core.utils.paging.OffsetPage
@@ -43,12 +43,13 @@ import su.afk.yummy.tv.feature.catalog.utils.catalogQuery
 import su.afk.yummy.tv.feature.catalog.utils.normalizedYears
 import su.afk.yummy.tv.feature.catalog.utils.toggle
 import su.afk.yummy.tv.feature.catalog.utils.toggleSingle
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
 class CatalogViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val openDetails: (Int) -> Unit,
-    private val openRandomDetails: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val getSearchFilterOptions: GetSearchFilterOptionsUseCase,
     private val getRandomAnime: GetRandomAnimeUseCase,
     private val search: SearchUseCase,
@@ -56,13 +57,11 @@ class CatalogViewModel internal constructor(
     private val analytics: CatalogAnalytics,
     private val searchSettings: SearchSettingsStore,
     private val accountSettingsStore: YaniAccountSettingsStore,
-    private val searchFocusPending: Flow<Boolean>,
-    private val consumeSearchFocus: () -> Unit,
+    private val searchOpener: ICatalogSearchOpener,
     private val observeSearchHistory: ObserveSearchHistoryUseCase,
     private val addSearchHistoryQuery: AddSearchHistoryQueryUseCase,
     private val clearSearchHistory: ClearSearchHistoryUseCase,
-    private val showTitleYear: Flow<Boolean>,
-    private val titleLayout: Flow<TitleCardLayout>,
+    private val appearanceSettings: AppearanceSettingsStore,
 ) : BaseViewModel<CatalogState.State, CatalogState.Event, CatalogState.Effect>() {
 
     override fun createInitialState() = CatalogState.State()
@@ -80,16 +79,16 @@ class CatalogViewModel internal constructor(
         loadFilterOptions()
         restoreLastSearchOrShowCatalog()
         // Названия фильтров и результаты приходят на языке контента: при его смене грузим заново.
-        showTitleYear
+        appearanceSettings.showCatalogTitleYear
             .onEach { showTitleYear -> setState { copy(showTitleYear = showTitleYear) } }
             .launchIn(viewModelScope)
-        titleLayout
+        appearanceSettings.titleCardLayout
             .onEach { layout -> setState { copy(titleCardLayout = layout) } }
             .launchIn(viewModelScope)
         observeSearchHistory()
             .onEach { history -> setState { copy(searchHistory = history.toImmutableList()) } }
             .launchIn(viewModelScope)
-        searchFocusPending
+        searchOpener.isSearchFocusPending
             .onEach { pending -> setState { copy(isSearchFocusRequested = pending) } }
             .launchIn(viewModelScope)
         accountSettingsStore.contentLanguageChanges()
@@ -137,7 +136,7 @@ class CatalogViewModel internal constructor(
                 analytics.eventAnimeSelected(event.animeId, event.animeName)
                 // Открытый результат — признак полезного запроса: запоминаем набранный текст.
                 rememberQuery(currentState.query)
-                openDetails(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
             }
 
             CatalogState.Event.SearchSubmitted -> onSearchSubmitted()
@@ -189,7 +188,7 @@ class CatalogViewModel internal constructor(
             }
 
             CatalogState.Event.SortDirectionToggled -> updateDraft { copy(sortForward = !sortForward) }
-            CatalogState.Event.SearchFocusHandled -> consumeSearchFocus()
+            CatalogState.Event.SearchFocusHandled -> searchOpener.consumeSearchFocus()
             is CatalogState.Event.SearchHistorySelected -> {
                 setState { copy(query = event.query) }
                 onSearchSubmitted()
@@ -208,7 +207,7 @@ class CatalogViewModel internal constructor(
                 val anime = getRandomAnime()
                     ?: error("Random anime response is empty")
                 analytics.eventRandomAnimeOpened(anime.id, anime.title)
-                openRandomDetails(anime.id)
+                nav.navigate(detailsNavigator.getRandomDetailsDest(anime.id))
             } catch (error: Throwable) {
                 currentCoroutineContext().ensureActive()
                 analytics.eventRandomAnimeLoadError(error)

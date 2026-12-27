@@ -8,12 +8,14 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.account.model.LocalAuthError
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.account.account.handler.AccountHubHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLocalAuthHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountLoginResult
@@ -23,26 +25,25 @@ import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthAnalytics
+import su.afk.yummy.tv.feature.account.navigator.AccountNotificationsDestination
 import su.afk.yummy.tv.feature.account.utils.AccountLoginCredentials
+import su.afk.yummy.tv.feature.faq.IFaqNavigator
+import su.afk.yummy.tv.feature.glossary.navigator.GlossaryDestination
+import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
+import su.afk.yummy.tv.feature.settings.ISettingsNavigator
+import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
 class AccountViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openNotifications: () -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val videoDownloadNavigator: IVideoDownloadNavigator,
+    private val faqNavigator: IFaqNavigator,
+    private val sitePagesNavigator: ISitePagesNavigator,
+    private val settingsNavigator: ISettingsNavigator,
     private val settingsStore: YaniAccountSettingsStore,
     private val observeAccountSession: ObserveAccountSessionUseCase,
-    private val openVideoDownload: () -> Unit,
-    private val openProfileEdit: () -> Unit,
-    private val openPasswordReset: () -> Unit,
-    private val openRegistration: () -> Unit,
-    private val openGlossary: () -> Unit,
-    private val openSubscriptions: () -> Unit,
-    private val openSearch: () -> Unit,
-    private val openLocalAuth: () -> Unit,
-    private val openFaq: () -> Unit,
-    private val openSitepagesPages: () -> Unit,
-    private val openSettings: () -> Unit,
     private val sessionHandler: AccountSessionHandler,
     private val hubHandler: AccountHubHandler,
     private val localAuthHandler: AccountLocalAuthHandler,
@@ -112,13 +113,13 @@ class AccountViewModel internal constructor(
 
     override fun onEvent(event: AccountState.Event) {
         when (event) {
-            AccountState.Event.GlossarySelected -> openGlossary()
-            AccountState.Event.MySubscriptionsSelected -> openSubscriptions()
-            AccountState.Event.UserSearchSelected -> openSearch()
-            AccountState.Event.LocalAuthSelected -> openLocalAuth()
+            AccountState.Event.GlossarySelected -> nav.navigate(GlossaryDestination)
+            AccountState.Event.MySubscriptionsSelected -> nav.navigate(accountNavigator.getMySubscriptionsDest())
+            AccountState.Event.UserSearchSelected -> nav.navigate(accountNavigator.getUserSearchDest())
+            AccountState.Event.LocalAuthSelected -> nav.navigate(accountNavigator.getLocalAuthDest())
 
             AccountState.Event.BackSelected -> {
-                back()
+                nav.back()
             }
 
             is AccountState.Event.TabSelected -> {
@@ -218,7 +219,7 @@ class AccountViewModel internal constructor(
                             hubError = null,
                         )
                     }
-                    back()
+                    nav.back()
                 } else {
                     setState {
                         copy(
@@ -259,7 +260,7 @@ class AccountViewModel internal constructor(
             }
 
             AccountState.Event.DownloadedEpisodesSelected -> {
-                openVideoDownload()
+                nav.navigate(videoDownloadNavigator.getVideoDownloadDest())
             }
 
             AccountState.Event.ScreenShown ->
@@ -267,23 +268,23 @@ class AccountViewModel internal constructor(
                 // решить по TTL, ходить ли в сеть.
                 maybeLoadHub(force = sessionHandler.isHubLoadedFor(currentState.userId))
 
-            AccountState.Event.FaqSelected -> openFaq()
+            AccountState.Event.FaqSelected -> nav.navigate(faqNavigator.getFaqDest())
 
-            AccountState.Event.SitePagesSelected -> openSitepagesPages()
+            AccountState.Event.SitePagesSelected -> nav.navigate(sitePagesNavigator.pages())
 
-            AccountState.Event.SettingsSelected -> openSettings()
+            AccountState.Event.SettingsSelected -> nav.navigate(settingsNavigator.getSettingsDest())
 
-            AccountState.Event.NotificationsSelected -> openNotifications()
+            AccountState.Event.NotificationsSelected -> nav.navigate(AccountNotificationsDestination)
 
             AccountState.Event.ProfileEditSelected -> {
-                if (currentState.isSignedIn) openProfileEdit()
+                if (currentState.isSignedIn) nav.navigate(accountNavigator.getProfileEditDest())
             }
 
             AccountState.Event.PasswordResetSelected ->
-                openPasswordReset()
+                nav.navigate(accountNavigator.getPasswordResetDest())
 
             AccountState.Event.RegistrationSelected ->
-                openRegistration()
+                nav.navigate(accountNavigator.getRegistrationDest())
 
             AccountState.Event.StartLocalAuthServerSelected -> {
                 localAuthAnalytics.eventTvPairingStarted()

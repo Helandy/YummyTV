@@ -63,17 +63,15 @@ class ReviewsListViewModelTest : BaseUnitTest() {
         animeId = animeId,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
-        openReview = { nav.navigateDetail(navigator.details(it)) },
-        openAuthor = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
+        nav = nav,
+        reviewsNavigator = navigator,
+        accountNavigator = accountNavigator,
         getReviewFeed = GetReviewFeedUseCase(repository),
         getAnimeReviews = GetAnimeReviewsUseCase(repository),
         voteReview = VoteReviewUseCase(repository, mutationNotifier),
-        authRequired = { UiText.Plain("authorization required") },
-        voteError = { UiText.Plain("vote error") },
         pendingMutationQueue = pendingMutationQueue,
         mutationNotifier = mutationNotifier,
-        userIds = settingsStore.yaniUserId,
+        settingsStore = settingsStore,
     )
 
     @Test

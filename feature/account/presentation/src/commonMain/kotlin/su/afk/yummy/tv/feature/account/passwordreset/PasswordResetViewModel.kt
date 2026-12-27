@@ -5,6 +5,7 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.validation.isValidEmail
 import su.afk.yummy.tv.domain.account.model.AccountCaptchaRequiredException
 import su.afk.yummy.tv.feature.account.passwordreset.handler.PasswordResetHandler
@@ -12,14 +13,14 @@ import su.afk.yummy.tv.feature.account.passwordreset.handler.PasswordResetHandle
 class PasswordResetViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
     private val handler: PasswordResetHandler,
 ) : BaseViewModel<PasswordResetState.State, PasswordResetState.Event, PasswordResetState.Effect>() {
     override fun createInitialState() = PasswordResetState.State()
 
     override fun onEvent(event: PasswordResetState.Event) {
         when (event) {
-            PasswordResetState.Event.BackSelected -> back()
+            PasswordResetState.Event.BackSelected -> nav.back()
             is PasswordResetState.Event.EmailChanged -> setState {
                 copy(
                     email = event.value,

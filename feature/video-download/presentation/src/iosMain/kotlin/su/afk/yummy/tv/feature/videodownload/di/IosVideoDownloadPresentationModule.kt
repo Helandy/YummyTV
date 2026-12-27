@@ -13,18 +13,16 @@ import su.afk.yummy.tv.feature.watchlater.IWatchLaterNavigator
 
 val iosVideoDownloadPresentationModule = module {
     factory {
-        val nav = get<INavigationManager>()
-        val observeWatchProgress = get<ObserveWatchProgressUseCase>()
-        val playerNavigator = get<IPlayerNavigator>()
-        val detailsNavigator = get<IDetailsNavigator>()
-        val watchLaterNavigator = get<IWatchLaterNavigator>()
         VideoDownloadViewModel(
             errorHandler = get(),
             retryStorage = get(),
-            navigateBack = { nav.back() },
+            nav = get(),
+            playerNavigator = get(),
+            detailsNavigator = get(),
+            watchLaterNavigator = get(),
             appLifecycleSettingsStore = get(),
             observeVideoDownloads = get(),
-            observeWatchProgress = observeWatchProgress::invoke,
+            observeWatchProgress = get(),
             cancelOrDeleteVideoDownload = get(),
             pauseVideoDownload = get(),
             pauseAllVideoDownloads = get(),
@@ -39,9 +37,6 @@ val iosVideoDownloadPresentationModule = module {
             clearVideoExportError = get(),
             clearVideoDownloadError = get(),
             checkExportedFileExists = get(),
-            navigateDownload = { nav.navigate(playerNavigator.getDownloadedPlayerDest(it)) },
-            navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-            navigateWatchLater = { nav.navigate(watchLaterNavigator.getWatchLaterDest()) },
             episodeFlagsHandler = get(),
         )
     }

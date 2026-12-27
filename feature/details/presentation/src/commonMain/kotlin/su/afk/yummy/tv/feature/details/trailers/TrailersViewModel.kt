@@ -5,18 +5,18 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.anime.AnimeTrailer
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTrailersUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
+import su.afk.yummy.tv.feature.details.navigator.DetailsTrailerPlayerDestination
 
 class TrailersViewModel internal constructor(
     private val animeId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openTrailer: (AnimeTrailer) -> Unit,
+    private val nav: INavigationManager,
     private val getAnimeTrailers: GetAnimeTrailersUseCase,
     private val analytics: DetailsAnalytics,
 ) : BaseViewModel<TrailersState.State, TrailersState.Event, TrailersState.Effect>() {
@@ -34,9 +34,15 @@ class TrailersViewModel internal constructor(
 
     override fun onEvent(event: TrailersState.Event) {
         when (event) {
-            TrailersState.Event.BackSelected -> back()
+            TrailersState.Event.BackSelected -> nav.back()
             TrailersState.Event.RetrySelected -> viewModelScope.launch { load() }
-            is TrailersState.Event.TrailerSelected -> openTrailer(event.trailer)
+            is TrailersState.Event.TrailerSelected -> nav.navigate(
+                DetailsTrailerPlayerDestination(
+                    videoId = event.trailer.youtubeVideoId,
+                    embedUrl = event.trailer.iframeUrl,
+                    externalUrl = event.trailer.externalWatchUrl,
+                ),
+            )
         }
     }
 

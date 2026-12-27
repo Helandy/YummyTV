@@ -46,13 +46,10 @@ class FullDetailsViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         getAnimeDetails = GetAnimeDetailsUseCase(repository),
         analytics = DetailsAnalytics(tracker),
-        loadError = UiText.ComposeRes(Res.string.details_load_error),
-        openGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
-        openStudio = { id, url -> nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.STUDIO, id, url)) },
-        openDirector = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, it)) },
     )
 
     @Test

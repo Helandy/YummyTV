@@ -5,6 +5,7 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.model.AccountCaptchaRequiredException
 import su.afk.yummy.tv.domain.account.model.RegistrationException
 import su.afk.yummy.tv.domain.account.model.UserRegistration
@@ -15,7 +16,7 @@ import su.afk.yummy.tv.feature.account.utils.validateRegistrationForm
 class RegistrationViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
     private val registerUserUseCase: RegisterUserUseCase,
 ) : BaseViewModel<RegistrationState.State, RegistrationState.Event, RegistrationState.Effect>() {
 
@@ -23,7 +24,7 @@ class RegistrationViewModel(
 
     override fun onEvent(event: RegistrationState.Event) {
         when (event) {
-            RegistrationState.Event.BackSelected -> back()
+            RegistrationState.Event.BackSelected -> nav.back()
             is RegistrationState.Event.EmailChanged -> setState { copy(email = event.email, error = null, errorMessage = null) }
             is RegistrationState.Event.UsernameChanged -> setState { copy(username = event.username, error = null, errorMessage = null) }
             is RegistrationState.Event.PasswordChanged -> setState { copy(password = event.password, error = null, errorMessage = null) }

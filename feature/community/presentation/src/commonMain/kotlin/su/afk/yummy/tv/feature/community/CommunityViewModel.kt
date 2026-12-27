@@ -10,6 +10,8 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
 import su.afk.yummy.tv.domain.bloggers.usecase.CachedBloggerVideosUseCase
@@ -17,7 +19,19 @@ import su.afk.yummy.tv.domain.bloggers.usecase.GetBloggerVideosUseCase
 import su.afk.yummy.tv.domain.posts.model.PostSort
 import su.afk.yummy.tv.domain.posts.usecase.CachedPostsUseCase
 import su.afk.yummy.tv.domain.posts.usecase.GetPostsUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
+import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.community.model.CommunitySection
+import su.afk.yummy.tv.feature.community.resources.Res
+import su.afk.yummy.tv.feature.community.resources.community_news_load_error
+import su.afk.yummy.tv.feature.community.resources.community_videos_load_error
+import su.afk.yummy.tv.feature.glossary.IGlossaryNavigator
+import su.afk.yummy.tv.feature.messages.IMessagesNavigator
+import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
+import su.afk.yummy.tv.feature.posts.IPostsNavigator
+import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
+import su.afk.yummy.tv.feature.schedule.IScheduleNavigator
 
 /** Сколько элементов каждой ленты показываем на хабе; полный список открывается по «Все». */
 private const val COMMUNITY_FEED_LIMIT = 10
@@ -25,15 +39,16 @@ private const val COMMUNITY_FEED_LIMIT = 10
 class CommunityViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val openNews: () -> Unit,
-    private val openVideos: () -> Unit,
-    private val openPost: (Int) -> Unit,
-    private val openVideo: (Int) -> Unit,
-    private val openFriends: (Int) -> Unit,
-    private val openAccount: () -> Unit,
-    private val openDestination: (CommunitySection) -> Unit,
-    private val newsError: UiText,
-    private val videosError: UiText,
+    private val nav: INavigationManager,
+    private val postsNavigator: IPostsNavigator,
+    private val bloggerVideosNavigator: IBloggerVideosNavigator,
+    private val messagesNavigator: IMessagesNavigator,
+    private val sitePagesNavigator: ISitePagesNavigator,
+    private val glossaryNavigator: IGlossaryNavigator,
+    private val accountNavigator: IAccountNavigator,
+    private val reviewsNavigator: IReviewsNavigator,
+    private val collectionNavigator: ICollectionNavigator,
+    private val scheduleNavigator: IScheduleNavigator,
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val getPosts: GetPostsUseCase,
     private val cachedPosts: CachedPostsUseCase,
@@ -55,10 +70,10 @@ class CommunityViewModel(
     override fun onEvent(event: CommunityState.Event) {
         when (event) {
             is CommunityState.Event.SectionSelected -> openSection(event.section)
-            CommunityState.Event.AllNewsSelected -> openNews()
-            CommunityState.Event.AllVideosSelected -> openVideos()
-            is CommunityState.Event.NewsSelected -> openPost(event.postId)
-            is CommunityState.Event.VideoSelected -> openVideo(event.videoId)
+            CommunityState.Event.AllNewsSelected -> nav.navigate(postsNavigator.list())
+            CommunityState.Event.AllVideosSelected -> nav.navigate(bloggerVideosNavigator.feed())
+            is CommunityState.Event.NewsSelected -> nav.navigate(postsNavigator.details(event.postId))
+            is CommunityState.Event.VideoSelected -> nav.navigate(bloggerVideosNavigator.video(event.videoId))
             CommunityState.Event.NewsRetrySelected -> loadNews()
             CommunityState.Event.VideosRetrySelected -> loadVideos()
             CommunityState.Event.RefreshSelected -> refresh()
@@ -69,13 +84,24 @@ class CommunityViewModel(
         if (section == CommunitySection.FRIENDS) {
             // Гостю список друзей недоступен: ведём на вкладку профиля с формой входа.
             if (userId > 0) {
-                openFriends(userId)
+                nav.navigate(accountNavigator.getUserFriendsDest(userId))
             } else {
-                openAccount()
+                nav.switchRoot(RootTab.ACCOUNT)
             }
             return
         }
-        openDestination(section)
+        nav.navigate(
+            when (section) {
+                CommunitySection.REVIEWS -> reviewsNavigator.feed()
+                CommunitySection.COLLECTIONS -> collectionNavigator.getCollectionsCatalogDest()
+                CommunitySection.SCHEDULE -> scheduleNavigator.getScheduleDest()
+                CommunitySection.CHAT -> messagesNavigator.dialogs()
+                CommunitySection.FRIENDS -> error("Friends are opened by openSection")
+                CommunitySection.USERS -> accountNavigator.getUserSearchDest()
+                CommunitySection.ABOUT -> sitePagesNavigator.pages()
+                CommunitySection.GLOSSARY -> glossaryNavigator.getGlossaryDest()
+            },
+        )
     }
 
     /** Обновляет обе ленты; уже показанные карточки остаются на месте, пока идёт запрос. */
@@ -102,7 +128,7 @@ class CommunityViewModel(
                         isNewsLoading = false,
                         // Старую ленту при неудачном обновлении не прячем.
                         newsError = if (news.isEmpty()) {
-                            UiText.Failure(error, newsError)
+                            UiText.Failure(error, UiText.ComposeRes(Res.string.community_news_load_error))
                         } else {
                             null
                         },
@@ -125,7 +151,7 @@ class CommunityViewModel(
                     copy(
                         isVideosLoading = false,
                         videosError = if (videos.isEmpty()) {
-                            UiText.Failure(error, videosError)
+                            UiText.Failure(error, UiText.ComposeRes(Res.string.community_videos_load_error))
                         } else {
                             null
                         },

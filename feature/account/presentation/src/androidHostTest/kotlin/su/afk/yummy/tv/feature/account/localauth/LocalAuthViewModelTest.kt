@@ -49,7 +49,7 @@ class LocalAuthViewModelTest : BaseUnitTest() {
     private fun createViewModel() = LocalAuthViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
+        nav = nav,
         localAuthHandler = localAuthHandler,
         analytics = analytics,
     )

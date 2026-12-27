@@ -4,18 +4,22 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.update.model.UpdateDownloadException
 import su.afk.yummy.tv.domain.update.model.UpdateDownloadState
 import su.afk.yummy.tv.feature.update.handler.UpdateInstallHandler
 import su.afk.yummy.tv.feature.update.handler.UpdateInstallResult
+import su.afk.yummy.tv.feature.update.resources.Res
+import su.afk.yummy.tv.feature.update.resources.update_error_fallback_message
 
 class UpdateViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val navigateBack: () -> Unit,
+    private val nav: INavigationManager,
     private val updateInstallHandler: UpdateInstallHandler,
-    private val fallbackMessage: suspend () -> String,
+    private val stringProvider: StringProvider,
     private val fileExists: (String) -> Boolean,
     private val analytics: UpdateAnalytics,
 ) : BaseViewModel<UpdateState.State, UpdateState.Event, UpdateState.Effect>() {
@@ -45,7 +49,7 @@ class UpdateViewModel internal constructor(
                 downloadJob?.cancel()
                 analytics.eventDismiss(currentUpdateVersion())
                 setState { copy(status = UpdateState.State.Status.Idle) }
-                navigateBack()
+                nav.back()
             }
 
             is UpdateState.Event.ConfirmUpdate -> {
@@ -173,8 +177,8 @@ class UpdateViewModel internal constructor(
     private fun UpdateState.State.Status.isBusy() =
         this is UpdateState.State.Status.Downloading || this is UpdateState.State.Status.Installing
 
-    private suspend fun setUpdateError(error: Throwable, apkUrl: String) {
-        val message = error.message ?: fallbackMessage()
+    private fun setUpdateError(error: Throwable, apkUrl: String) {
+        val message = error.message ?: stringProvider.getString(Res.string.update_error_fallback_message)
         setState {
             copy(
                 status = UpdateState.State.Status.Error(

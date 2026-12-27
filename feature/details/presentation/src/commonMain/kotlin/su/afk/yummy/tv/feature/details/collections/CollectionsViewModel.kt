@@ -8,15 +8,17 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.usecase.GetAnimeCollectionsUseCase
+import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 
 class CollectionsViewModel internal constructor(
     private val animeId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openCollection: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val collectionNavigator: ICollectionNavigator,
     private val getAnimeCollections: GetAnimeCollectionsUseCase,
     private val analytics: DetailsAnalytics,
 ) : BaseViewModel<CollectionsState.State, CollectionsState.Event, CollectionsState.Effect>() {
@@ -34,7 +36,7 @@ class CollectionsViewModel internal constructor(
 
     override fun onEvent(event: CollectionsState.Event) {
         when (event) {
-            CollectionsState.Event.BackSelected -> back()
+            CollectionsState.Event.BackSelected -> nav.back()
             CollectionsState.Event.RetrySelected -> {
                 analytics.eventCollectionsRetry(animeId)
                 viewModelScope.launch { load() }
@@ -42,7 +44,7 @@ class CollectionsViewModel internal constructor(
 
             is CollectionsState.Event.CollectionSelected -> {
                 analytics.eventCollectionsCollectionSelected(animeId, event.collectionId)
-                openCollection(event.collectionId)
+                nav.navigate(collectionNavigator.getCollectionDest(event.collectionId))
             }
         }
     }

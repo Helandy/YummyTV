@@ -35,9 +35,8 @@ class UserSearchViewModelTest : BaseUnitTest() {
     private fun createViewModel() = UserSearchViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openUserProfile = { nav.navigate(accountNavigator.getUserProfileDest(it)) },
-        openUserProfileByNickname = { nav.navigate(accountNavigator.getUserProfileByNicknameDest(it)) },
+        nav = nav,
+        accountNavigator = accountNavigator,
         searchUsers = SearchUsersUseCase(repository),
     )
 

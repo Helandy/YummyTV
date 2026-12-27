@@ -7,9 +7,11 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetVideoSubscriptionsUseCase
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
 /**
  * Список подписок пользователя.
@@ -21,8 +23,8 @@ import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 class MySubscriptionsViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openDetails: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val getAccountSession: GetAccountSessionUseCase,
     private val getVideoSubscriptions: GetVideoSubscriptionsUseCase,
 ) : BaseViewModel<MySubscriptionsState.State, MySubscriptionsState.Event, MySubscriptionsState.Effect>() {
@@ -37,10 +39,10 @@ class MySubscriptionsViewModel(
                 load(showLoading = currentState.subscriptions.isEmpty())
             }
 
-            MySubscriptionsState.Event.BackSelected -> back()
+            MySubscriptionsState.Event.BackSelected -> nav.back()
             MySubscriptionsState.Event.RetrySelected -> viewModelScope.launch { load() }
             is MySubscriptionsState.Event.SubscriptionSelected ->
-                openDetails(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
         }
     }
 

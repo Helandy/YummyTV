@@ -63,11 +63,9 @@ class RatingViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
+        nav = nav,
         ratingMutationHandler = ratingMutationHandler,
-        userIds = settingsStore.yaniUserId,
-        loadError = UiText.ComposeRes(Res.string.details_load_error),
-        authRequired = { UiText.ComposeRes(Res.string.details_rating_auth_required) },
+        settingsStore = settingsStore,
         analytics = DetailsAnalytics(tracker),
     )
 

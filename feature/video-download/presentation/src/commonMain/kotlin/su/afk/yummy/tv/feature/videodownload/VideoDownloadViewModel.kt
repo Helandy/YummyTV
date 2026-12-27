@@ -15,9 +15,11 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
+import su.afk.yummy.tv.domain.player.usecase.ObserveWatchProgressUseCase
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
@@ -34,19 +36,25 @@ import su.afk.yummy.tv.domain.videodownload.usecase.PauseVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.RestartVideoDownloadUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.ResumeAllVideoDownloadsUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.videodownload.handler.DownloadQueueHandler
 import su.afk.yummy.tv.feature.videodownload.handler.VideoDownloadEpisodeFlagsHandler
 import su.afk.yummy.tv.feature.videodownload.mapper.toGroups
 import su.afk.yummy.tv.feature.videodownload.mapper.toWatchProgressByDownload
 import su.afk.yummy.tv.feature.videodownload.utils.isActive
+import su.afk.yummy.tv.feature.watchlater.IWatchLaterNavigator
 
 class VideoDownloadViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val navigateBack: () -> Unit,
+    private val nav: INavigationManager,
+    private val playerNavigator: IPlayerNavigator,
+    private val detailsNavigator: IDetailsNavigator,
+    private val watchLaterNavigator: IWatchLaterNavigator,
     private val appLifecycleSettingsStore: AppLifecycleSettingsStore,
     private val observeVideoDownloads: ObserveVideoDownloadsUseCase,
-    private val observeWatchProgress: () -> Flow<List<AnimeWatchProgress>>,
+    private val observeWatchProgress: ObserveWatchProgressUseCase,
     private val cancelOrDeleteVideoDownload: CancelOrDeleteVideoDownloadUseCase,
     private val pauseVideoDownload: PauseVideoDownloadUseCase,
     private val pauseAllVideoDownloads: PauseAllVideoDownloadsUseCase,
@@ -61,9 +69,6 @@ class VideoDownloadViewModel(
     private val clearVideoExportError: ClearVideoExportErrorUseCase,
     private val clearVideoDownloadError: ClearVideoDownloadErrorUseCase,
     private val checkExportedFileExists: CheckExportedFileExistsUseCase,
-    private val navigateDownload: (Long) -> Unit,
-    private val navigateDetails: (Int) -> Unit,
-    private val navigateWatchLater: () -> Unit,
     private val episodeFlagsHandler: VideoDownloadEpisodeFlagsHandler,
 ) : BaseViewModel<VideoDownloadState.State, VideoDownloadState.Event, VideoDownloadState.Effect>() {
     private val queue = DownloadQueueHandler(
@@ -131,8 +136,8 @@ class VideoDownloadViewModel(
                 appLifecycleSettingsStore.markNotificationPermissionRequested()
             }
 
-            VideoDownloadState.Event.BackSelected -> navigateBack()
-            VideoDownloadState.Event.WatchLaterSelected -> navigateWatchLater()
+            VideoDownloadState.Event.BackSelected -> nav.back()
+            VideoDownloadState.Event.WatchLaterSelected -> nav.navigate(watchLaterNavigator.getWatchLaterDest())
             is VideoDownloadState.Event.GroupToggled -> setState {
                 copy(
                     expandedGroupKeys = if (event.key in expandedGroupKeys) {
@@ -144,12 +149,12 @@ class VideoDownloadViewModel(
             }
 
             is VideoDownloadState.Event.ItemSelected -> {
-                navigateDownload(event.id)
+                nav.navigate(playerNavigator.getDownloadedPlayerDest(event.id))
             }
 
             is VideoDownloadState.Event.DetailsSelected -> {
                 if (event.animeId > 0) {
-                    navigateDetails(event.animeId)
+                    nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
                 }
             }
 

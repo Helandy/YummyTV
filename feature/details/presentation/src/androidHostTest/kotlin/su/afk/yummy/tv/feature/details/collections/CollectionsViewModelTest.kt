@@ -48,8 +48,8 @@ class CollectionsViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
+        nav = nav,
+        collectionNavigator = collectionNavigator,
         getAnimeCollections = GetAnimeCollectionsUseCase(repository),
         analytics = DetailsAnalytics(tracker),
     )

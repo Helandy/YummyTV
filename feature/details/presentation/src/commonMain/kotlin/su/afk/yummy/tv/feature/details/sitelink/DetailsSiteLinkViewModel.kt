@@ -9,7 +9,10 @@ import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.account.usecase.ResolveNotificationAnimeIdUseCase
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 
 /**
  * Открывает тайтл по ссылке сайта: slug → id тем же запросом, что и уведомления, затем заменяет
@@ -20,9 +23,8 @@ class DetailsSiteLinkViewModel internal constructor(
     private val slug: String,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val isCurrent: () -> Boolean,
-    private val replaceWithAnime: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val resolveAnimeId: ResolveNotificationAnimeIdUseCase,
 ) : BaseViewModel<DetailsSiteLinkState.State, DetailsSiteLinkState.Event, DetailsSiteLinkState.Effect>() {
 
@@ -34,7 +36,7 @@ class DetailsSiteLinkViewModel internal constructor(
         when (event) {
             DetailsSiteLinkState.Event.ScreenShown,
             DetailsSiteLinkState.Event.RetrySelected -> resolve()
-            DetailsSiteLinkState.Event.BackSelected -> back()
+            DetailsSiteLinkState.Event.BackSelected -> nav.back()
         }
     }
 
@@ -49,11 +51,11 @@ class DetailsSiteLinkViewModel internal constructor(
             yield()
             currentCoroutineContext().ensureActive()
             // Пока шёл запрос, пользователь мог уйти назад — заменяем только свой экран.
-            if (!isCurrent()) return@launch
+            if (nav.backStack.lastOrNull() != DetailsSiteLinkDestination(slug)) return@launch
             if (animeId == null || animeId <= 0) {
                 setState { copy(isFailed = true) }
             } else {
-                replaceWithAnime(animeId)
+                nav.replace(detailsNavigator.getDetailsDest(animeId))
             }
         }
     }

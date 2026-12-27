@@ -1,36 +1,44 @@
 package su.afk.yummy.tv.feature.posts.details
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.posts.model.PostDetails
 import su.afk.yummy.tv.domain.posts.model.PostVote
 import su.afk.yummy.tv.domain.posts.usecase.GetPostDetailsUseCase
 import su.afk.yummy.tv.domain.posts.usecase.RemovePostVoteUseCase
 import su.afk.yummy.tv.domain.posts.usecase.VotePostUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.comments.ICommentsNavigator
+import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_auth_required
+import su.afk.yummy.tv.feature.posts.resources.posts_vote_error
+import su.afk.yummy.tv.feature.posts.utils.imageUrls
 
 class PostDetailsViewModel(
     private val postId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val detailsNavigator: IDetailsNavigator,
+    private val commentsNavigator: ICommentsNavigator,
+    private val imageViewNavigator: IImageViewNavigator,
     private val getPostDetails: GetPostDetailsUseCase,
     private val votePost: VotePostUseCase,
     private val removePostVote: RemovePostVoteUseCase,
-    private val openAuthor: (Int) -> Unit,
-    private val openAnime: (Int) -> Unit,
-    private val openComments: (Int?) -> Unit,
-    private val imagesFor: (PostDetails) -> List<String>,
-    private val showImage: (String, List<String>, Int) -> Unit,
-    private val authRequired: () -> UiText,
-    private val voteError: () -> UiText,
-    userIds: Flow<Int>,
+    private val settingsStore: YaniAccountSettingsStore,
+    private val imagesFor: (PostDetails) -> List<String> = PostDetails::imageUrls,
 ) : BaseViewModel<PostDetailsState.State, PostDetailsState.Event, PostDetailsState.Effect>() {
     fun interface Factory {
         fun create(postId: Int): PostDetailsViewModel
@@ -39,7 +47,7 @@ class PostDetailsViewModel(
     override fun createInitialState() = PostDetailsState.State()
 
     init {
-        userIds.onEach { setState { copy(currentUserId = it) } }
+        settingsStore.yaniUserId.onEach { setState { copy(currentUserId = it) } }
             .launchIn(viewModelScope)
         load()
     }
@@ -47,19 +55,33 @@ class PostDetailsViewModel(
     /** Галерея из всех картинок поста в порядке показа, чтобы листать их, не выходя из просмотра. */
     private fun openImage(url: String) {
         val images = currentState.details?.let(imagesFor).orEmpty().ifEmpty { listOf(url) }
-        showImage(url, images, images.indexOf(url).coerceAtLeast(0))
+        nav.navigate(
+            imageViewNavigator(
+                imageUrl = url,
+                imageUrls = images,
+                selectedIndex = images.indexOf(url).coerceAtLeast(0),
+            ),
+        )
     }
 
     override fun onEvent(event: PostDetailsState.Event) {
         when (event) {
-            PostDetailsState.Event.BackSelected -> back()
+            PostDetailsState.Event.BackSelected -> nav.back()
             PostDetailsState.Event.RetrySelected -> load()
             is PostDetailsState.Event.VoteSelected -> vote(event.vote)
-            is PostDetailsState.Event.AnimeSelected -> openAnime(event.animeId)
+            is PostDetailsState.Event.AnimeSelected ->
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
 
-            is PostDetailsState.Event.AuthorSelected -> openAuthor(event.userId)
+            is PostDetailsState.Event.AuthorSelected ->
+                nav.navigate(accountNavigator.getUserProfileDest(event.userId))
 
-            PostDetailsState.Event.CommentsSelected -> openComments(currentState.details?.comments)
+            PostDetailsState.Event.CommentsSelected -> nav.navigate(
+                commentsNavigator.getCommentsDest(
+                    CommentTargetType.POST,
+                    postId,
+                    currentState.details?.comments,
+                ),
+            )
 
             is PostDetailsState.Event.ImageSelected -> openImage(event.url)
         }
@@ -82,7 +104,7 @@ class PostDetailsViewModel(
 
     private fun vote(target: PostVote) {
         if (currentState.currentUserId <= 0) {
-            toast(authRequired()); return
+            toast(UiText.ComposeRes(Res.string.posts_auth_required)); return
         }
         if (currentState.voting) return
         val old = currentState.details ?: return
@@ -110,7 +132,7 @@ class PostDetailsViewModel(
                 },
                 {
                     setState { copy(details = old, voting = false) }
-                    toast(voteError())
+                    toast(UiText.ComposeRes(Res.string.posts_vote_error))
                 },
             )
         }

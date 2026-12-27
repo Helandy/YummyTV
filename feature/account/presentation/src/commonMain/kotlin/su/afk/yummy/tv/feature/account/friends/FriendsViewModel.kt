@@ -4,9 +4,12 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.paging.pagingFlow
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetUserFriendsUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.messages.IMessagesNavigator
 
 private const val FRIENDS_PAGE_SIZE = 20
 
@@ -14,12 +17,11 @@ class FriendsViewModel internal constructor(
     private val userId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openUserSearch: () -> Unit,
-    private val openUserProfile: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val messagesNavigator: IMessagesNavigator,
     private val getUserFriends: GetUserFriendsUseCase,
     private val getAccountSession: GetAccountSessionUseCase,
-    private val openMessagesDialogs: () -> Unit,
 ) : BaseViewModel<FriendsState.State, FriendsState.Event, FriendsState.Effect>() {
 
     fun interface Factory {
@@ -41,11 +43,11 @@ class FriendsViewModel internal constructor(
 
     override fun onEvent(event: FriendsState.Event) {
         when (event) {
-            FriendsState.Event.BackSelected -> back()
-            FriendsState.Event.UserSearchSelected -> openUserSearch()
-            FriendsState.Event.MessagesSelected -> if (currentState.isOwnList) openMessagesDialogs()
+            FriendsState.Event.BackSelected -> nav.back()
+            FriendsState.Event.UserSearchSelected -> nav.navigate(accountNavigator.getUserSearchDest())
+            FriendsState.Event.MessagesSelected -> if (currentState.isOwnList) nav.navigate(messagesNavigator.dialogs())
             is FriendsState.Event.FriendSelected ->
-                if (event.userId > 0) openUserProfile(event.userId)
+                if (event.userId > 0) nav.navigate(accountNavigator.getUserProfileDest(event.userId))
         }
     }
 }

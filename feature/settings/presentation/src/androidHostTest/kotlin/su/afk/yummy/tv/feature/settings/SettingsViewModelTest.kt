@@ -157,6 +157,9 @@ class SettingsViewModelTest : BaseUnitTest() {
     private fun createViewModel(withTorrServerChecker: Boolean = false) = SettingsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
+        nav = nav,
+        accountNavigator = accountNavigator,
+        libraryNavigator = libraryNavigator,
         settingsStore = settingsStore,
         clientPreferences = clientPreferences,
         appClock = object : AppClock {
@@ -168,30 +171,10 @@ class SettingsViewModelTest : BaseUnitTest() {
         initialMode = interfaceModePreferences.selectedMode ?: AppInterfaceMode.MOBILE,
         selectMode = interfaceModePreferences::select,
         volumeSupported = true,
-        themeAt = ::seasonalThemeAt,
         initialLanguage = interfaceLanguagePreferences.selectedLanguage,
         selectLanguage = interfaceLanguagePreferences::select,
         channelBrowsable = tvIntegration.previewChannelBrowsable,
         requestChannel = tvIntegration::requestPreviewChannelBrowsable,
-        showUpdate = { release, required ->
-            val destination = UpdateDestination(
-                version = release.version,
-                apkUrl = release.apkUrl,
-                changelog = release.changelog,
-                required = required,
-                updatesCount = release.updatesCount,
-                isPrerelease = release.isPrerelease,
-            )
-            if (required) nav.replace(destination) else nav.navigate(destination)
-        },
-        navigateBack = { nav.back() },
-        navigateHistory = { nav.navigate(UpdateDestination(version = "", apkUrl = "", changelog = "")) },
-        navigateHomeBlocks = { nav.navigate(SettingsHomeBlocksDestination) },
-        navigateSections = { nav.navigate(SettingsDetailsSectionsDestination) },
-        navigateTabOrder = { nav.navigate(SettingsLibraryTabOrderDestination) },
-        navigateCategory = { nav.navigate(SettingsCategoryDestination(it)) },
-        navigateAuth = { nav.navigate(accountNavigator.getLocalAuthDest()) },
-        navigateTransfer = { nav.navigate(libraryNavigator.getListTransferDest()) },
         analytics = analytics,
         observeVideoExportDestination = ObserveVideoExportDestinationUseCase(exportRepository),
         selectVideoExportDestination = SelectVideoExportDestinationUseCase(exportRepository),

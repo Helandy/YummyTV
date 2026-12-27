@@ -176,33 +176,14 @@ class DetailsViewModelTest : BaseUnitTest() {
         fromRandom = fromRandom,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        navigateBack = { nav.back() },
-        navigateAccount = { nav.switchRoot(RootTab.ACCOUNT) },
-        navigateRandom = { nav.replace(detailsNavigator.getRandomDetailsDest(it)) },
-        navigateDetails = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
-        navigateFullDetails = { nav.navigate(detailsNavigator.getFullDetailsDest(ANIME_ID)) },
-        navigateEpisodes = { nav.navigate(detailsNavigator.getEpisodesDest(ANIME_ID)) },
-        navigateEpisodeDubbings = { nav.navigate(detailsNavigator.getEpisodeDubbingsDest(ANIME_ID, it)) },
-        navigateTrailers = { nav.navigate(detailsNavigator.getTrailersDest(ANIME_ID)) },
-        navigateSimilar = { nav.navigate(detailsNavigator.getSimilarDest(ANIME_ID)) },
-        navigateViewingOrder = { nav.navigate(detailsNavigator.getViewingOrderDest(ANIME_ID)) },
-        navigateScreenshots = { nav.navigate(detailsNavigator.getScreenshotsDest(ANIME_ID)) },
-        navigateRating = { nav.navigate(detailsNavigator.getRatingDest(ANIME_ID)) },
-        navigateCollections = { nav.navigate(detailsNavigator.getCollectionsDest(ANIME_ID)) },
-        navigateGenre = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, it)) },
-        navigateDirector = { nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.DIRECTOR, it)) },
-        navigateStudio = { id, url -> nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.STUDIO, id, url)) },
-        navigateSubscriptions = { nav.navigate(detailsNavigator.getSubscriptionsDest(ANIME_ID)) },
-        navigateComments = { nav.navigate(commentsNavigator.getAnimeCommentsDest(ANIME_ID, it)) },
-        navigateReviews = { nav.navigate(reviewsNavigator.list(ANIME_ID)) },
-        navigateCollection = { nav.navigate(collectionNavigator.getCollectionDest(it)) },
-        navigateBloggers = { nav.navigate(bloggerVideosNavigator.anime(ANIME_ID)) },
-        navigateSearch = { catalogSearchOpener.openSearch() },
-        navigateImage = { nav.navigate(imageViewNavigator(imageUrl = it)) },
-        navigateGallery = { urls, index, _ ->
-            nav.navigate(imageViewNavigator(imageUrl = urls[index], imageUrls = urls, selectedIndex = index))
-        },
-        loadError = UiText.Plain("load error"),
+        nav = nav,
+        detailsNavigator = detailsNavigator,
+        commentsNavigator = commentsNavigator,
+        reviewsNavigator = reviewsNavigator,
+        collectionNavigator = collectionNavigator,
+        bloggerVideosNavigator = bloggerVideosNavigator,
+        catalogSearchOpener = catalogSearchOpener,
+        imageViewNavigator = imageViewNavigator,
         screenDataHandler = screenDataHandler,
         libraryHandler = libraryHandler,
         videoHandler = videoHandler,
@@ -341,12 +322,12 @@ class DetailsViewModelTest : BaseUnitTest() {
         coEvery { screenDataHandler.loadDetails(ANIME_ID) } returns
             Result.success(animeDetails(id = ANIME_ID, screenshots = listOf(AnimeScreenshot(1, null, "yani"))))
         coEvery { extrasHandler.loadEpisodeFrames(ANIME_ID) } returns AnimeEpisodeFrames(tmdbStillUrls = listOf("s1", "s2"))
-        every { imageViewNavigator(imageUrl = any(), imageUrls = any(), selectedIndex = any()) } returns navKey
+        every { imageViewNavigator.galleryWithFallbacks(any(), any(), any()) } returns navKey
         val vm = createViewModel()
 
         vm.setEvent(Event.ScreenshotSelected(1))
 
-        verify { imageViewNavigator(imageUrl = "s2", imageUrls = listOf("s1", "s2"), selectedIndex = 1) }
+        verify { imageViewNavigator.galleryWithFallbacks(listOf("s1", "s2"), 1, any()) }
     }
 
     @Test
@@ -379,12 +360,12 @@ class DetailsViewModelTest : BaseUnitTest() {
         )
         coEvery { screenDataHandler.loadDetails(ANIME_ID) } returns
             Result.success(animeDetails(id = ANIME_ID, screenshots = screenshots))
-        every { imageViewNavigator(imageUrl = any(), imageUrls = any(), selectedIndex = any()) } returns navKey
+        every { imageViewNavigator.galleryWithFallbacks(any(), any(), any()) } returns navKey
         val vm = createViewModel()
 
         vm.setEvent(Event.ScreenshotSelected(1))
 
-        verify { imageViewNavigator(imageUrl = "f2", imageUrls = listOf("f1", "f2"), selectedIndex = 1) }
+        verify { imageViewNavigator.galleryWithFallbacks(listOf("f1", "f2"), 1, any()) }
         verify { nav.navigate(navKey) }
     }
 

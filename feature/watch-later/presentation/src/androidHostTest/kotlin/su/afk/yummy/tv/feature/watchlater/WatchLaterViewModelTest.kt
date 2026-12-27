@@ -51,12 +51,10 @@ class WatchLaterViewModelTest : BaseUnitTest() {
     private fun createViewModel() = WatchLaterViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = nav::back,
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         observeWatchLater = ObserveWatchLaterUseCase(repository),
         removeWatchLaterEpisode = RemoveWatchLaterEpisodeUseCase(repository),
-        openEpisode = { id, episode ->
-            nav.navigate(detailsNavigator.getEpisodesDest(animeId = id, pendingEpisode = episode))
-        },
     )
 
     @Test

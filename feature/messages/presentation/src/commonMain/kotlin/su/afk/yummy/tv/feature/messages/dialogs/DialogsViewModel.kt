@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.onEach
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.paging.PagedSource
 import su.afk.yummy.tv.core.utils.paging.pagingSource
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
@@ -20,6 +21,8 @@ import su.afk.yummy.tv.domain.messages.model.GLOBAL_CHAT_USER_ID
 import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
 import su.afk.yummy.tv.domain.messages.usecase.GetDialogsUseCase
 import su.afk.yummy.tv.domain.messages.usecase.ObserveDialogsRealtimeUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.messages.IMessagesNavigator
 import su.afk.yummy.tv.feature.messages.utils.GLOBAL_CHAT_SUMMARY
 
 @OptIn(FlowPreview::class)
@@ -27,9 +30,9 @@ import su.afk.yummy.tv.feature.messages.utils.GLOBAL_CHAT_SUMMARY
 class DialogsViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openChat: (Int, String, String?) -> Unit,
-    private val login: () -> Unit,
+    private val nav: INavigationManager,
+    private val accountNavigator: IAccountNavigator,
+    private val messagesNavigator: IMessagesNavigator,
     private val observeAccountSession: ObserveAccountSessionUseCase,
     private val getDialogs: GetDialogsUseCase,
     private val observeDialogsRealtime: ObserveDialogsRealtimeUseCase,
@@ -67,8 +70,8 @@ class DialogsViewModel(
 
     override fun onEvent(event: DialogsState.Event) {
         when (event) {
-            DialogsState.Event.BackSelected -> back()
-            DialogsState.Event.LoginSelected -> login()
+            DialogsState.Event.BackSelected -> nav.back()
+            DialogsState.Event.LoginSelected -> nav.navigate(accountNavigator.getAccountDest())
             DialogsState.Event.ScreenStarted -> {
                 isScreenStarted = true
                 startRealtime()
@@ -80,7 +83,7 @@ class DialogsViewModel(
             }
 
             is DialogsState.Event.DialogSelected -> if (event.userId >= 0) {
-                openChat(event.userId, event.nickname, event.avatarUrl)
+                nav.navigateDetail(messagesNavigator.chat(event.userId, event.nickname, event.avatarUrl))
             }
         }
     }

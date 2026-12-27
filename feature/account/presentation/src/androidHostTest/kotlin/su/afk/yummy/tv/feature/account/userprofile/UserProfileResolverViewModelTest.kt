@@ -38,8 +38,8 @@ class UserProfileResolverViewModelTest : BaseUnitTest() {
         nickname = nickname,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openUserProfile = { nav.replace(accountNavigator.getUserProfileDest(it)) },
+        nav = nav,
+        accountNavigator = accountNavigator,
         getProfile = GetUserProfileByNicknameUseCase(repository),
     )
 

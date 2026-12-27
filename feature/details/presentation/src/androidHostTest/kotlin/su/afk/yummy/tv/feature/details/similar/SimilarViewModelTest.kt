@@ -72,15 +72,12 @@ class SimilarViewModelTest : BaseUnitTest() {
         animeId = ANIME_ID,
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        openAnime = { nav.navigate(detailsNavigator.getDetailsDest(it)) },
+        nav = nav,
+        detailsNavigator = detailsNavigator,
         getAnimeRecommendations = GetAnimeRecommendationsUseCase(repository),
         setAnimeRecommendationIgnored = SetAnimeRecommendationIgnoredUseCase(repository),
         voteAnimeRecommendation = VoteAnimeRecommendationUseCase(repository),
-        hiddenIdsFlow = settingsStore.hiddenRecommendationIds,
-        userIds = settingsStore.yaniUserId,
-        authRequired = { UiText.ComposeRes(Res.string.details_similar_auth_required) },
-        mutationError = { UiText.ComposeRes(Res.string.details_similar_mutation_error) },
+        settingsStore = settingsStore,
         analytics = DetailsAnalytics(tracker),
     )
 

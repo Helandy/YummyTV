@@ -48,8 +48,7 @@ class ProfileEditViewModelTest : BaseUnitTest() {
     private fun createViewModel() = ProfileEditViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
-        back = { nav.back() },
-        formatDate = { it.toIsoDate() },
+        nav = nav,
         handler = handler,
         settingsStore = settingsStore,
     )

@@ -8,8 +8,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.model.error.toDisplayDetails
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.domain.account.model.NotificationCommentTarget
 import su.afk.yummy.tv.domain.account.model.NotificationCount
@@ -18,6 +20,7 @@ import su.afk.yummy.tv.domain.account.model.commentTarget
 import su.afk.yummy.tv.domain.account.model.isExpandable
 import su.afk.yummy.tv.domain.account.model.totalUnreadCount
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
+import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.account.account.AccountAnalytics
 import su.afk.yummy.tv.feature.account.account.handler.AccountHubHandler
 import su.afk.yummy.tv.feature.account.account.handler.AccountNotificationHandler
@@ -27,6 +30,8 @@ import su.afk.yummy.tv.feature.account.account.handler.AccountOpenNotificationRe
 import su.afk.yummy.tv.feature.account.account.handler.NOTIFICATIONS_PAGE_LIMIT
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 import su.afk.yummy.tv.feature.account.utils.decrementCount
+import su.afk.yummy.tv.feature.comments.ICommentsNavigator
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
 /**
  * Список уведомлений аккаунта: загрузка, подгрузка страниц, оптимистичные мутации и переходы из
@@ -37,13 +42,12 @@ import su.afk.yummy.tv.feature.account.utils.decrementCount
 class NotificationsViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
+    private val commentsNavigator: ICommentsNavigator,
+    private val accountNavigator: IAccountNavigator,
     private val settingsStore: YaniAccountSettingsStore,
     private val observeAccountSession: ObserveAccountSessionUseCase,
-    private val openDetails: (Int) -> Unit,
-    private val postComments: (Int) -> Unit,
-    private val animeComments: (Int) -> Unit,
-    private val openMySubscriptions: () -> Unit,
     private val hubHandler: AccountHubHandler,
     private val notificationHandler: AccountNotificationHandler,
     private val notificationMutationHandler: AccountNotificationMutationHandler,
@@ -71,12 +75,12 @@ class NotificationsViewModel internal constructor(
 
     override fun onEvent(event: NotificationsState.Event) {
         when (event) {
-            NotificationsState.Event.BackSelected -> back()
+            NotificationsState.Event.BackSelected -> nav.back()
             // Возврат на экран: перечитываем, а нужен ли поход в сеть, решает репозиторий по TTL.
             NotificationsState.Event.ScreenShown -> if (loadedUserId > 0) load()
             NotificationsState.Event.RefreshSelected -> if (loadedUserId > 0) load()
             NotificationsState.Event.MySubscriptionsSelected ->
-                openMySubscriptions()
+                nav.navigate(accountNavigator.getMySubscriptionsDest())
 
             is NotificationsState.Event.NotificationSelected -> openNotification(event.id)
             is NotificationsState.Event.NotificationExpandToggled -> toggleNotificationExpanded(event.id)
@@ -218,7 +222,7 @@ class NotificationsViewModel internal constructor(
         when (target) {
             is NotificationCommentTarget.Post -> openComments(
                 notification,
-                { postComments(target.postId) },
+                { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.POST, target.postId, showDetailsAction = true)) },
             )
 
             is NotificationCommentTarget.Anime -> openComments(notification, animeCommentsDest(target.animeId))
@@ -226,7 +230,7 @@ class NotificationsViewModel internal constructor(
     }
 
     private fun animeCommentsDest(animeId: Int) =
-        { animeComments(animeId) }
+        { nav.navigate(commentsNavigator.getAnimeCommentsDest(animeId, showDetailsAction = true)) }
 
     private fun openComments(notification: ProfileNotification, destination: () -> Unit) {
         if (!notification.viewed) markNotificationReadOptimistically(notification.id)
@@ -246,7 +250,7 @@ class NotificationsViewModel internal constructor(
                     )
                     setState { copy(isNotificationOpening = false) }
                     if (!notification.viewed) markNotificationReadOptimistically(notification.id)
-                    openDetails(result.animeId)
+                    nav.navigate(detailsNavigator.getDetailsDest(result.animeId))
                 }
 
                 AccountOpenNotificationResult.Failure -> {

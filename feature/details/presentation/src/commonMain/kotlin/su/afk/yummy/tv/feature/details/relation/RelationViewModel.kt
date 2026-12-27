@@ -9,11 +9,13 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRelationUseCase
-import su.afk.yummy.tv.feature.details.relation.model.RelationType
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
+import su.afk.yummy.tv.feature.details.relation.model.RelationType
 
 class RelationViewModel internal constructor(
     private val kind: AnimeRelationKind,
@@ -21,9 +23,8 @@ class RelationViewModel internal constructor(
     private val url: String?,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
-    private val openDetails: (Int) -> Unit,
-    private val openGenre: (Int) -> Unit,
+    private val nav: INavigationManager,
+    private val detailsNavigator: IDetailsNavigator,
     private val getAnimeRelation: GetAnimeRelationUseCase,
 ) : BaseViewModel<RelationState.State, RelationState.Event, RelationState.Effect>() {
 
@@ -47,13 +48,13 @@ class RelationViewModel internal constructor(
 
     override fun onEvent(event: RelationState.Event) {
         when (event) {
-            RelationState.Event.BackSelected -> back()
+            RelationState.Event.BackSelected -> nav.back()
             RelationState.Event.RetrySelected -> load()
             is RelationState.Event.AnimeSelected ->
-                openDetails(event.animeId)
+                nav.navigate(detailsNavigator.getDetailsDest(event.animeId))
 
             is RelationState.Event.SubGenreSelected ->
-                openGenre(event.id)
+                nav.navigate(detailsNavigator.getRelationDest(DetailsRelationKind.GENRE, event.id))
         }
     }
 

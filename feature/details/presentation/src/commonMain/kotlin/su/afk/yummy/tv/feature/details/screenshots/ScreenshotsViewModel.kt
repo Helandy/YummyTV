@@ -8,8 +8,10 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeEpisodeFramesUseCase
+import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.mapper.mergeScreenshotSources
 import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotGallery
@@ -18,11 +20,11 @@ class ScreenshotsViewModel internal constructor(
     private val animeId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
+    private val imageViewNavigator: IImageViewNavigator,
     private val getAnimeDetails: GetAnimeDetailsUseCase,
     private val getAnimeEpisodeFrames: GetAnimeEpisodeFramesUseCase,
     private val analytics: DetailsAnalytics,
-    private val showImage: (List<String>, Int, List<List<String>>) -> Unit,
 ) : BaseViewModel<ScreenshotsState.State, ScreenshotsState.Event, ScreenshotsState.Effect>() {
 
     fun interface Factory {
@@ -38,7 +40,7 @@ class ScreenshotsViewModel internal constructor(
 
     override fun onEvent(event: ScreenshotsState.Event) {
         when (event) {
-            ScreenshotsState.Event.BackSelected -> back()
+            ScreenshotsState.Event.BackSelected -> nav.back()
 
             is ScreenshotsState.Event.ScreenshotSelected -> {
                 analytics.eventScreenshotsScreenshotSelected(animeId, event.index, animeName = currentState.title)
@@ -52,7 +54,13 @@ class ScreenshotsViewModel internal constructor(
     /** Просмотр всех скриншотов галереей, начиная с выбранного. */
     private fun openScreenshot(index: Int) {
         val gallery = currentState.screenshots.screenshotGallery(index) ?: return
-        showImage(gallery.urls, gallery.selectedIndex, gallery.fallbacks)
+        nav.navigate(
+            imageViewNavigator.galleryWithFallbacks(
+                imageUrls = gallery.urls,
+                selectedIndex = gallery.selectedIndex,
+                fallbackUrls = gallery.fallbacks,
+            ),
+        )
     }
 
     private suspend fun load() {

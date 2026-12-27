@@ -1,25 +1,27 @@
 package su.afk.yummy.tv.feature.details.rating
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
 import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationResult
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
 
 class RatingViewModel internal constructor(
     private val animeId: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val back: () -> Unit,
+    private val nav: INavigationManager,
     private val ratingMutationHandler: RatingMutationHandler,
-    private val userIds: Flow<Int>,
-    private val loadError: UiText,
-    private val authRequired: () -> UiText,
+    private val settingsStore: YaniAccountSettingsStore,
     private val analytics: DetailsAnalytics,
 ) : BaseViewModel<RatingState.State, RatingState.Event, RatingState.Effect>() {
 
@@ -36,7 +38,7 @@ class RatingViewModel internal constructor(
 
     override fun onEvent(event: RatingState.Event) {
         when (event) {
-            RatingState.Event.BackSelected -> back()
+            RatingState.Event.BackSelected -> nav.back()
             RatingState.Event.RetrySelected -> {
                 analytics.eventRatingRetry(animeId)
                 load()
@@ -61,7 +63,7 @@ class RatingViewModel internal constructor(
                         isLoading = false,
                         error = UiText.Failure(
                             cause = error ?: IllegalStateException(),
-                            fallback = loadError,
+                            fallback = UiText.ComposeRes(Res.string.details_load_error),
                         ),
                     )
                 }
@@ -107,11 +109,11 @@ class RatingViewModel internal constructor(
     }
 
     private suspend fun canMutateRating(): Boolean {
-        if (userIds.first() > 0) return true
+        if (settingsStore.yaniUserId.first() > 0) return true
         setEffect(
             RatingState.Effect.ShowToast(
-                authRequired()
-            )
+                UiText.ComposeRes(Res.string.details_rating_auth_required),
+            ),
         )
         return false
     }

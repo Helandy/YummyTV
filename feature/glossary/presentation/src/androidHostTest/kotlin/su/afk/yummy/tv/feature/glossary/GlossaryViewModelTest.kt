@@ -28,7 +28,7 @@ class GlossaryViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel() = GlossaryViewModel(errorHandler, retryStorage, nav::back)
+    private fun createViewModel() = GlossaryViewModel(errorHandler, retryStorage, nav)
 
     @Test
     fun `back event leaves the screen`() {
