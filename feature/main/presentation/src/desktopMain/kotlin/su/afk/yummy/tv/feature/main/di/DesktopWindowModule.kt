@@ -16,6 +16,7 @@ import su.afk.yummy.tv.feature.main.MainAnalytics
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 fun desktopWindowModule() = module {
     single {
@@ -57,7 +58,22 @@ fun desktopWindowModule() = module {
             settingsStore = get(),
             switchRoot = { tab, pop -> nav.switchRoot(root = tab, reselectPopToRoot = pop) },
             openSetup = {},
-            showUpdate = {},
+            showUpdate = { result ->
+                val destination = UpdateDestination(
+                    version = result.version,
+                    apkUrl = result.apkUrl,
+                    changelog = result.changelog,
+                    required = result.required,
+                    updatesCount = result.updatesCount,
+                    isPrerelease = result.isPrerelease,
+                )
+                // Обязательное обновление заменяет текущий экран: уйти назад с него нельзя.
+                if (result.required) {
+                    nav.replace(destination)
+                } else {
+                    nav.navigate(destination)
+                }
+            },
             featureToggleUpdateObserver = get(),
             observeAccountSession = get(),
             mainSideEffectsHandler = get(),
