@@ -58,36 +58,36 @@ class DetailsDesktopNavRegistrar : IDesktopDetailsEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<DetailsDestination> { dest ->
-                val presenter = appViewModel<DetailsViewModel, DetailsViewModel.Factory>(
+                val viewModel = appViewModel<DetailsViewModel, DetailsViewModel.Factory>(
                     key = "details-${dest.animeId}-${dest.fromRandom}",
                     creationCallback = { it.create(dest.animeId, dest.fromRandom) },
                 )
-                val state by presenter.state.collectAsState()
-                DetailsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                DetailsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsEpisodesDestination> { dest ->
-                val presenter = appViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
+                val viewModel = appViewModel<EpisodesViewModel, EpisodesViewModel.Factory>(
                     key = "episodes-${dest.animeId}-${dest.pendingEpisode}",
                     creationCallback = { it.create(dest.animeId, dest.pendingEpisode) },
                 )
-                val state by presenter.state.collectAsState()
-                EpisodesDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                EpisodesDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsFullDestination> { dest ->
-                val presenter = appViewModel<FullDetailsViewModel, FullDetailsViewModel.Factory>(
+                val viewModel = appViewModel<FullDetailsViewModel, FullDetailsViewModel.Factory>(
                     key = "full-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                FullDetailsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                FullDetailsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsTrailersDestination> { dest ->
-                val presenter = appViewModel<TrailersViewModel, TrailersViewModel.Factory>(
+                val viewModel = appViewModel<TrailersViewModel, TrailersViewModel.Factory>(
                     key = "trailers-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                TrailersDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                TrailersDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsTrailerPlayerDestination> { dest ->
                 val browser = LocalUriHandler.current
@@ -97,86 +97,86 @@ class DetailsDesktopNavRegistrar : IDesktopDetailsEntry {
                 }
             }
             entry<DetailsCollectionsDestination> { dest ->
-                val presenter = appViewModel<CollectionsViewModel, CollectionsViewModel.Factory>(
+                val viewModel = appViewModel<CollectionsViewModel, CollectionsViewModel.Factory>(
                     key = "collections-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                CollectionsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                CollectionsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsEpisodeDubbingsDestination> { dest ->
-                val presenter = appViewModel<EpisodeDubbingsViewModel, EpisodeDubbingsViewModel.Factory>(
+                val viewModel = appViewModel<EpisodeDubbingsViewModel, EpisodeDubbingsViewModel.Factory>(
                     key = "dubbings-${dest.animeId}-${dest.episode}",
                     creationCallback = { it.create(dest.animeId, dest.episode) },
                 )
-                val state by presenter.state.collectAsState()
-                EpisodeDubbingsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                EpisodeDubbingsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsRatingDestination> { dest ->
-                val presenter = appViewModel<RatingViewModel, RatingViewModel.Factory>(
+                val viewModel = appViewModel<RatingViewModel, RatingViewModel.Factory>(
                     key = "rating-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
+                val state by viewModel.state.collectAsState()
                 RatingDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
             entry<DetailsSubscriptionsDestination> { dest ->
-                val presenter = appViewModel<SubscriptionsViewModel, SubscriptionsViewModel.Factory>(
+                val viewModel = appViewModel<SubscriptionsViewModel, SubscriptionsViewModel.Factory>(
                     key = "subscriptions-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                SubscriptionsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                SubscriptionsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsSimilarDestination> { dest ->
-                val presenter = appViewModel<SimilarViewModel, SimilarViewModel.Factory>(
+                val viewModel = appViewModel<SimilarViewModel, SimilarViewModel.Factory>(
                     key = "similar-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                SimilarDesktopScreen(state = state, effect = presenter.effect, onEvent = presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                SimilarDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
             }
             entry<DetailsViewingOrderDestination> { dest ->
-                val presenter = appViewModel<ViewingOrderViewModel, ViewingOrderViewModel.Factory>(
+                val viewModel = appViewModel<ViewingOrderViewModel, ViewingOrderViewModel.Factory>(
                     key = "viewing-order-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                ViewingOrderDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                ViewingOrderDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsScreenshotsDestination> { dest ->
-                val presenter = appViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
+                val viewModel = appViewModel<ScreenshotsViewModel, ScreenshotsViewModel.Factory>(
                     key = "screenshots-${dest.animeId}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                ScreenshotsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                ScreenshotsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsRelationDestination> { dest ->
-                val presenter = appViewModel<RelationViewModel, RelationViewModel.Factory>(
+                val viewModel = appViewModel<RelationViewModel, RelationViewModel.Factory>(
                     key = "relation-${dest.kind}-${dest.id}",
                     creationCallback = { it.create(dest.kind, dest.id, dest.url) },
                 )
-                val state by presenter.state.collectAsState()
-                RelationDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                RelationDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsSiteLinkDestination> { dest ->
-                val presenter = appViewModel<DetailsSiteLinkViewModel, DetailsSiteLinkViewModel.Factory>(
+                val viewModel = appViewModel<DetailsSiteLinkViewModel, DetailsSiteLinkViewModel.Factory>(
                     key = "sitelink-${dest.slug}",
                     creationCallback = { it.create(dest.slug) },
                 )
-                LaunchedEffect(presenter) { presenter.setEvent(DetailsSiteLinkState.Event.ScreenShown) }
-                val state by presenter.state.collectAsState()
-                DetailsSiteLinkDesktopScreen(state, presenter.effect, presenter::setEvent)
+                LaunchedEffect(viewModel) { viewModel.setEvent(DetailsSiteLinkState.Event.ScreenShown) }
+                val state by viewModel.state.collectAsState()
+                DetailsSiteLinkDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<DetailsSiteLinkInputDestination> {
-                val presenter = appViewModel<SiteLinkInputViewModel>()
-                val state by presenter.state.collectAsState()
-                DetailsSiteLinkInputDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<SiteLinkInputViewModel>()
+                val state by viewModel.state.collectAsState()
+                DetailsSiteLinkInputDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
         }
 }

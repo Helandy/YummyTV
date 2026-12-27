@@ -159,7 +159,7 @@ val iosDetailsPresentationModule = module {
             setAnimeRating = get(),
             deleteAnimeRating = get(),
             pendingMutationQueue = get(),
-            setLibraryUserRating = get<SetLibraryUserRatingUseCase>()::invoke,
+            setLibraryUserRating = get(),
         )
     }
     factory {

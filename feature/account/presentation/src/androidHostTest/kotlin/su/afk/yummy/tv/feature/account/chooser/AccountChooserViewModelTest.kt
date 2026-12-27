@@ -41,7 +41,9 @@ class AccountChooserViewModelTest : BaseUnitTest() {
             observeSession = ObserveAccountSessionUseCase(repository),
             selectAccount = SelectSavedAccountUseCase(repository),
             removeAccount = RemoveSavedAccountUseCase(repository),
-            viewerPickerOnStart = flowOf(showOnStart),
+            lifecycleSettings = mockk<AppLifecycleSettingsStore> {
+                every { tvViewerPickerOnStart } returns flowOf(showOnStart)
+            },
             errorHandler = mockk(relaxed = true),
             retryStorage = mockk(relaxed = true),
         ).also { it.setEvent(Event.Start(tv)) }
@@ -145,7 +147,9 @@ class AccountChooserViewModelTest : BaseUnitTest() {
             observeSession = ObserveAccountSessionUseCase(repository),
             selectAccount = SelectSavedAccountUseCase(repository),
             removeAccount = RemoveSavedAccountUseCase(repository),
-            viewerPickerOnStart = flowOf(true),
+            lifecycleSettings = mockk<AppLifecycleSettingsStore> {
+                every { tvViewerPickerOnStart } returns flowOf(true)
+            },
             errorHandler = mockk(relaxed = true),
             retryStorage = mockk(relaxed = true),
         ).also { it.setEvent(Event.Start(true)) }

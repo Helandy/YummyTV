@@ -13,8 +13,8 @@ import su.afk.yummy.tv.domain.account.usecase.LoginWithPasskeyUseCase
 import su.afk.yummy.tv.domain.account.usecase.LogoutUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.SyncVideoWatchesUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
-import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.feature.account.account.mapper.toVideoWatchSyncItem
 import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.utils.AccountLoginCredentials
@@ -28,7 +28,7 @@ internal class AccountAuthHandler(
     private val refreshAccountUseCase: RefreshAccountUseCase,
     private val syncVideoWatches: SyncVideoWatchesUseCase,
     private val refreshHomeFeed: RefreshHomeFeedUseCase,
-    private val getMeaningfulVideoProgress: suspend () -> List<AnimeWatchProgress>,
+    private val getMeaningfulVideoProgress: GetMeaningfulAnimeProgressUseCase,
     private val analyticsTracker: AnalyticsTracker,
     private val errorHandler: ErrorHandler,
 ) {

@@ -79,64 +79,64 @@ class AccountDesktopNavRegistrar : IDesktopAccountEntry {
                 )
             }
             entry<AccountNotificationsDestination> {
-                val presenter = appViewModel<NotificationsViewModel>()
-                val state by presenter.state.collectAsState()
-                AccountNotificationsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<NotificationsViewModel>()
+                val state by viewModel.state.collectAsState()
+                AccountNotificationsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<MySubscriptionsDestination> {
-                val presenter = appViewModel<MySubscriptionsViewModel>()
-                LaunchedEffect(presenter) { presenter.setEvent(MySubscriptionsState.Event.ScreenShown) }
-                val state by presenter.state.collectAsState()
-                MySubscriptionsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<MySubscriptionsViewModel>()
+                LaunchedEffect(viewModel) { viewModel.setEvent(MySubscriptionsState.Event.ScreenShown) }
+                val state by viewModel.state.collectAsState()
+                MySubscriptionsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<UserSearchDestination> {
-                val presenter = appViewModel<UserSearchViewModel>()
-                val state by presenter.state.collectAsState()
-                UserSearchDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<UserSearchViewModel>()
+                val state by viewModel.state.collectAsState()
+                UserSearchDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<UserProfileDestination> { dest ->
-                val presenter = appViewModel<UserProfileViewModel, UserProfileViewModel.Factory>(
+                val viewModel = appViewModel<UserProfileViewModel, UserProfileViewModel.Factory>(
                     key = "user-profile-${dest.userId}",
                     creationCallback = { it.create(dest.userId) },
                 )
-                val state by presenter.state.collectAsState()
-                UserProfileDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                UserProfileDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<UserProfileByNicknameDestination> { dest ->
-                val presenter = appViewModelWithParams<UserProfileResolverViewModel>(
+                val viewModel = appViewModelWithParams<UserProfileResolverViewModel>(
                     key = "user-profile-nick-${dest.nickname}",
                     parameters = { parametersOf(dest.nickname) },
                 )
-                val state by presenter.state.collectAsState()
-                UserProfileResolverDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                UserProfileResolverDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<FriendsDestination> { dest ->
-                val presenter = appViewModel<FriendsViewModel, FriendsViewModel.Factory>(
+                val viewModel = appViewModel<FriendsViewModel, FriendsViewModel.Factory>(
                     key = "friends-${dest.userId}",
                     creationCallback = { it.create(dest.userId) },
                 )
-                val state by presenter.state.collectAsState()
-                FriendsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                FriendsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<PasswordResetDestination> {
-                val presenter = appViewModel<PasswordResetViewModel>()
-                val state by presenter.state.collectAsState()
-                PasswordResetDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<PasswordResetViewModel>()
+                val state by viewModel.state.collectAsState()
+                PasswordResetDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<ProfileEditDestination> {
-                val presenter = appViewModel<ProfileEditViewModel>()
-                val state by presenter.state.collectAsState()
-                ProfileEditDesktopScreen(state = state, effect = presenter.effect, onEvent = presenter::setEvent)
+                val viewModel = appViewModel<ProfileEditViewModel>()
+                val state by viewModel.state.collectAsState()
+                ProfileEditDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
             }
             entry<RegistrationDestination> {
-                val presenter = appViewModel<RegistrationViewModel>()
-                val state by presenter.state.collectAsState()
-                RegistrationDesktopScreen(state = state, effect = presenter.effect, onEvent = presenter::setEvent)
+                val viewModel = appViewModel<RegistrationViewModel>()
+                val state by viewModel.state.collectAsState()
+                RegistrationDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
             }
             entry<LocalAuthDestination> {
-                val presenter = appViewModel<LocalAuthViewModel>()
-                val state by presenter.state.collectAsState()
-                LocalAuthDesktopScreen(state = state, effect = presenter.effect, onEvent = presenter::setEvent)
+                val viewModel = appViewModel<LocalAuthViewModel>()
+                val state by viewModel.state.collectAsState()
+                LocalAuthDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
             }
         }
 }

@@ -79,7 +79,7 @@ val featureAccountPresentationModule = module {
             refreshAccountUseCase = get(),
             syncVideoWatches = get(),
             refreshHomeFeed = get(),
-            getMeaningfulVideoProgress = get<GetMeaningfulAnimeProgressUseCase>()::invoke,
+            getMeaningfulVideoProgress = get(),
             analyticsTracker = get(),
             errorHandler = get(),
         )
@@ -118,14 +118,13 @@ val featureAccountPresentationModule = module {
     factory { AccountNotificationMutationHandler(notificationHandler = get()) }
     factory { AccountSessionHandler(authHandler = get()) }
     factory {
-        val lifecycleSettings = get<AppLifecycleSettingsStore>()
         AccountChooserViewModel(
             getSavedAccounts = get(),
             getSession = get(),
             observeSession = get(),
             selectAccount = get(),
             removeAccount = get(),
-            viewerPickerOnStart = lifecycleSettings.tvViewerPickerOnStart,
+            lifecycleSettings = get(),
             errorHandler = get(),
             retryStorage = get(),
         )

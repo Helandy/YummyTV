@@ -7,14 +7,14 @@ import su.afk.yummy.tv.core.preferences.settings.currentUserId
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.ObserveHomeContinueWatchingUseCase
 import su.afk.yummy.tv.domain.home.usecase.RemoveCachedContinueWatchingUseCase
-import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
+import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Источник и операции блока «Продолжить просмотр». */
 internal class HomeContinueWatchingHandler(
     private val observeContinueWatching: ObserveHomeContinueWatchingUseCase,
     private val removeCachedContinueWatching: RemoveCachedContinueWatchingUseCase,
-    private val resolveContinueWatchingLaunch: suspend (HomeContinueWatchingItem, Boolean) -> ContinueWatchingLaunch?,
+    private val resolveContinueWatchingLaunch: ResolveContinueWatchingLaunchUseCase,
     private val settingsStore: YaniAccountSettingsStore,
 ) {
     fun observe() = observeContinueWatching()

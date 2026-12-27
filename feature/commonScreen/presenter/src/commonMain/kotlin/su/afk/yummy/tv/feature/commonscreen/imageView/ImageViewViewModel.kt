@@ -7,17 +7,20 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.commonscreen.CommonScreenAnalytics
+import su.afk.yummy.tv.feature.commonscreen.resources.Res
+import su.afk.yummy.tv.feature.commonscreen.resources.image_save_failed
+import su.afk.yummy.tv.feature.commonscreen.resources.image_saved
 
 internal class ImageViewViewModel(
     private val imageUrls: List<String>,
     private val initialIndex: Int,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
-    private val navigateBack: () -> Unit,
+    private val nav: INavigationManager,
     private val analytics: CommonScreenAnalytics,
     private val saveImage: suspend (String) -> Result<Unit>,
-    private val saveMessage: (Boolean) -> UiText,
 ) : BaseViewModel<ImageViewState.State, ImageViewState.Event, ImageViewState.Effect>() {
 
     override fun createInitialState() = ImageViewState.State(
@@ -27,7 +30,7 @@ internal class ImageViewViewModel(
 
     override fun onEvent(event: ImageViewState.Event) {
         when (event) {
-            ImageViewState.Event.Back -> navigateBack()
+            ImageViewState.Event.Back -> nav.back()
             ImageViewState.Event.Next -> {
                 analytics.eventImageNext(currentState.images.size, currentState.selectedIndex)
                 setState {
@@ -66,7 +69,7 @@ internal class ImageViewViewModel(
             setState { copy(isDownloading = false) }
             setEffect(
                 ImageViewState.Effect.ShowToast(
-                    saveMessage(result.isSuccess),
+                    UiText.ComposeRes(if (result.isSuccess) Res.string.image_saved else Res.string.image_save_failed),
                 ),
             )
         }

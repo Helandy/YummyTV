@@ -17,17 +17,17 @@ class CatalogDesktopNavRegistrar : IDesktopCatalogEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<CatalogDestination> { dest ->
-                val presenter = appViewModel<CatalogViewModel>()
+                val viewModel = appViewModel<CatalogViewModel>()
                 LaunchedEffect(dest.initialQuery) {
                     if (dest.initialQuery.isNotBlank()) {
-                        presenter.setEvent(CatalogState.Event.ExternalSearchSubmitted(dest.initialQuery))
+                        viewModel.setEvent(CatalogState.Event.ExternalSearchSubmitted(dest.initialQuery))
                     }
                 }
-                val state by presenter.state.collectAsState()
+                val state by viewModel.state.collectAsState()
                 CatalogDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
         }

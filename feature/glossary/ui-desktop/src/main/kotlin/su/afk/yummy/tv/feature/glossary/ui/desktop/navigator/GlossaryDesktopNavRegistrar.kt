@@ -15,9 +15,9 @@ class GlossaryDesktopNavRegistrar : IDesktopGlossaryEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<GlossaryDestination> {
-                val presenter = appViewModel<GlossaryViewModel>()
-                val state by presenter.state.collectAsState()
-                GlossaryDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<GlossaryViewModel>()
+                val state by viewModel.state.collectAsState()
+                GlossaryDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
         }
 }

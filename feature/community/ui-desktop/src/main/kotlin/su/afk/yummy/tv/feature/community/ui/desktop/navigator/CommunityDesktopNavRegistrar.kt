@@ -15,9 +15,9 @@ class CommunityDesktopNavRegistrar : IDesktopCommunityEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<CommunityDestination> {
-                val presenter = appViewModel<CommunityViewModel>()
-                val state by presenter.state.collectAsState()
-                CommunityDesktopScreen(state = state, onEvent = presenter::setEvent)
+                val viewModel = appViewModel<CommunityViewModel>()
+                val state by viewModel.state.collectAsState()
+                CommunityDesktopScreen(state = state, onEvent = viewModel::setEvent)
             }
         }
 }

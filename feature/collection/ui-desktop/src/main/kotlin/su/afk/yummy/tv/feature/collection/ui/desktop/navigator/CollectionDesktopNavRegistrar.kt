@@ -19,21 +19,21 @@ class CollectionDesktopNavRegistrar : IDesktopCollectionEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<CollectionsCatalogDestination> {
-                val presenter = appViewModel<CollectionsCatalogViewModel>()
-                val state by presenter.state.collectAsState()
+                val viewModel = appViewModel<CollectionsCatalogViewModel>()
+                val state by viewModel.state.collectAsState()
                 CollectionsCatalogDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
             entry<CollectionDestination> { dest ->
-                val presenter = appViewModel<CollectionViewModel, CollectionViewModel.Factory>(
+                val viewModel = appViewModel<CollectionViewModel, CollectionViewModel.Factory>(
                     key = "collection-${dest.collectionId}",
                     creationCallback = { it.create(dest.collectionId) },
                 )
-                val state by presenter.state.collectAsState()
-                CollectionDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                CollectionDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
         }
 }

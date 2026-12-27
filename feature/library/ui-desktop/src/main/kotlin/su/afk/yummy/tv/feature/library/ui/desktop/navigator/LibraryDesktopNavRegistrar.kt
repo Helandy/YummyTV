@@ -31,14 +31,14 @@ class LibraryDesktopNavRegistrar : IDesktopLibraryEntry {
                 LibraryEntry(nav, history = true)
             }
             entry<LibraryListTransferDestination> {
-                val presenter = appViewModelWithParams<ListTransferViewModel> {
+                val viewModel = appViewModelWithParams<ListTransferViewModel> {
                     parametersOf({ nav.back() })
                 }
-                val state by presenter.state.collectAsState()
+                val state by viewModel.state.collectAsState()
                 ListTransferDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
         }
@@ -46,15 +46,15 @@ class LibraryDesktopNavRegistrar : IDesktopLibraryEntry {
 
 @Composable
 private fun LibraryEntry(nav: INavigationManager, history: Boolean) {
-    val presenter = appViewModel<LibraryViewModel>(key = if (history) "library-history" else "library")
-    LaunchedEffect(presenter) {
-        if (history) presenter.setEvent(LibraryState.Event.TabSelected(LibraryTab.HISTORY))
-        presenter.setEvent(LibraryState.Event.ScreenResumed)
+    val viewModel = appViewModel<LibraryViewModel>(key = if (history) "library-history" else "library")
+    LaunchedEffect(viewModel) {
+        if (history) viewModel.setEvent(LibraryState.Event.TabSelected(LibraryTab.HISTORY))
+        viewModel.setEvent(LibraryState.Event.ScreenResumed)
     }
-    val state by presenter.state.collectAsState()
+    val state by viewModel.state.collectAsState()
     LibraryDesktopScreen(
         state = state,
-        effect = presenter.effect,
-        onEvent = presenter::setEvent,
+        effect = viewModel.effect,
+        onEvent = viewModel::setEvent,
     )
 }

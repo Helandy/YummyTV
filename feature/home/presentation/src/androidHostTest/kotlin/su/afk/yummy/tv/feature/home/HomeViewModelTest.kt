@@ -187,7 +187,7 @@ class HomeViewModelTest : BaseUnitTest() {
         continueWatchingHandler = HomeContinueWatchingHandler(
             observeContinueWatching = observeContinueWatching,
             removeCachedContinueWatching = removeCachedContinueWatching,
-            resolveContinueWatchingLaunch = resolveContinueWatchingLaunch::invoke,
+            resolveContinueWatchingLaunch = resolveContinueWatchingLaunch,
             settingsStore = settingsStore,
         ),
         recommendationHandler = HomeRecommendationHandler(

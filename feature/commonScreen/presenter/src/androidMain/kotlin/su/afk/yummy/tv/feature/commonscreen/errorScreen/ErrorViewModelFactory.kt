@@ -17,8 +17,7 @@ internal fun createErrorViewModel(
     analyticsParams = dest.analyticsParams,
     errorHandler = errorHandler,
     retryStorage = retryStorage,
-    navigateBack = { navManager.back() },
-    navigateBackTwo = { navManager.backTwo() },
+    nav = navManager,
     analytics = analytics,
 )
 

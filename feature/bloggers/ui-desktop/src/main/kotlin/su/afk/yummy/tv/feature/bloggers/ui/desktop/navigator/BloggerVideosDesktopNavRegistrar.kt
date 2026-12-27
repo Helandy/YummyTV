@@ -21,28 +21,28 @@ class BloggerVideosDesktopNavRegistrar : IDesktopBloggerVideosEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<BloggerVideosDestination> { dest ->
-                val presenter = appViewModel<BloggerVideosListViewModel, BloggerVideosListViewModel.Factory>(
+                val viewModel = appViewModel<BloggerVideosListViewModel, BloggerVideosListViewModel.Factory>(
                     key = "blogger-videos-${dest.animeId ?: "feed"}",
                     creationCallback = { it.create(dest.animeId) },
                 )
-                val state by presenter.state.collectAsState()
-                BloggerVideosListDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                BloggerVideosListDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<BloggerDetailsDestination> { dest ->
-                val presenter = appViewModel<BloggerDetailsViewModel, BloggerDetailsViewModel.Factory>(
+                val viewModel = appViewModel<BloggerDetailsViewModel, BloggerDetailsViewModel.Factory>(
                     key = "blogger-${dest.bloggerId}",
                     creationCallback = { it.create(dest.bloggerId) },
                 )
-                val state by presenter.state.collectAsState()
-                BloggerDetailsDesktopScreen(state = state, effect = presenter.effect, onEvent = presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                BloggerDetailsDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
             }
             entry<BloggerVideoDetailsDestination> { dest ->
-                val presenter = appViewModel<BloggerVideoDetailsViewModel, BloggerVideoDetailsViewModel.Factory>(
+                val viewModel = appViewModel<BloggerVideoDetailsViewModel, BloggerVideoDetailsViewModel.Factory>(
                     key = "blogger-video-${dest.videoId}",
                     creationCallback = { it.create(dest.videoId) },
                 )
-                val state by presenter.state.collectAsState()
-                BloggerVideoDetailsDesktopScreen(state = state, effect = presenter.effect, onEvent = presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                BloggerVideoDetailsDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
             }
         }
 }

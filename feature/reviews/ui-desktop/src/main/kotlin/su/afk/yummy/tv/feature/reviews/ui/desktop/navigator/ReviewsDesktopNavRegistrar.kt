@@ -36,15 +36,15 @@ class ReviewsDesktopNavRegistrar : IDesktopReviewsEntry {
                 ReviewsDialogEntry(animeId = dest.animeId, onClose = nav::back)
             }
             entry<ReviewDetailsDestination> { dest ->
-                val presenter = appViewModel<ReviewDetailsViewModel, ReviewDetailsViewModel.Factory>(
+                val viewModel = appViewModel<ReviewDetailsViewModel, ReviewDetailsViewModel.Factory>(
                     key = "review-${dest.reviewId}",
                     creationCallback = { it.create(dest.reviewId) },
                 )
-                val state by presenter.state.collectAsState()
+                val state by viewModel.state.collectAsState()
                 ReviewDetailsDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
         }

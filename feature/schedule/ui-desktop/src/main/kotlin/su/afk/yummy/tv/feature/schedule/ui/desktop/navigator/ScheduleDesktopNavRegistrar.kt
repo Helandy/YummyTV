@@ -15,12 +15,12 @@ class ScheduleDesktopNavRegistrar : IDesktopScheduleEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<ScheduleDestination> {
-                val presenter = appViewModel<ScheduleViewModel>()
-                val state by presenter.state.collectAsState()
+                val viewModel = appViewModel<ScheduleViewModel>()
+                val state by viewModel.state.collectAsState()
                 ScheduleDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
         }

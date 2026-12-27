@@ -18,20 +18,20 @@ class PostsDesktopNavRegistrar : IDesktopPostsEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<PostsDestination> {
-                val presenter = appViewModel<PostsListViewModel>()
-                val state by presenter.state.collectAsState()
-                PostsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<PostsListViewModel>()
+                val state by viewModel.state.collectAsState()
+                PostsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<PostDetailsDestination> { dest ->
-                val presenter = appViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(
+                val viewModel = appViewModel<PostDetailsViewModel, PostDetailsViewModel.Factory>(
                     key = "post-${dest.postId}",
                     creationCallback = { it.create(dest.postId) },
                 )
-                val state by presenter.state.collectAsState()
+                val state by viewModel.state.collectAsState()
                 PostDetailsDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
         }

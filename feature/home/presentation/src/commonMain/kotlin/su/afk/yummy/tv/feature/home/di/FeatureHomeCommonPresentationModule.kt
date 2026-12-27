@@ -31,11 +31,10 @@ val featureHomeCommonPresentationModule = module {
         )
     }
     factory {
-        val resolveLaunch = get<ResolveContinueWatchingLaunchUseCase>()
         HomeContinueWatchingHandler(
             observeContinueWatching = get(),
             removeCachedContinueWatching = get(),
-            resolveContinueWatchingLaunch = resolveLaunch::invoke,
+            resolveContinueWatchingLaunch = get(),
             settingsStore = get(),
         )
     }

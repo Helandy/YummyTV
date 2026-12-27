@@ -22,26 +22,26 @@ class HomeDesktopNavRegistrar : IDesktopHomeEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<HomeDestination> {
-                val presenter = appViewModel<HomeViewModel>()
-                val state by presenter.state.collectAsState()
+                val viewModel = appViewModel<HomeViewModel>()
+                val state by viewModel.state.collectAsState()
                 HomeDesktopScreen(
                     state = state,
-                    effect = presenter.effect,
-                    onEvent = presenter::setEvent,
+                    effect = viewModel.effect,
+                    onEvent = viewModel::setEvent,
                 )
             }
             entry<HomeRecommendationsDestination> {
-                val presenter = appViewModel<HomeRecommendationsViewModel>()
-                val state by presenter.state.collectAsState()
-                HomeRecommendationsDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<HomeRecommendationsViewModel>()
+                val state by viewModel.state.collectAsState()
+                HomeRecommendationsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
             entry<ContinueWatchingLaunchDestination> { dest ->
-                val presenter = appViewModel<ContinueWatchingLaunchViewModel, ContinueWatchingLaunchViewModelFactory>(
+                val viewModel = appViewModel<ContinueWatchingLaunchViewModel, ContinueWatchingLaunchViewModelFactory>(
                     key = "desktop-continue-launch-$dest",
                     creationCallback = { it.create(dest) },
                 )
-                val state by presenter.state.collectAsState()
-                ContinueWatchingLaunchDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val state by viewModel.state.collectAsState()
+                ContinueWatchingLaunchDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
         }
 }

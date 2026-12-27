@@ -15,9 +15,9 @@ class WatchLaterDesktopNavRegistrar : IDesktopWatchLaterEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<WatchLaterDestination> {
-                val presenter = appViewModel<WatchLaterViewModel>()
-                val state by presenter.state.collectAsState()
-                WatchLaterDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<WatchLaterViewModel>()
+                val state by viewModel.state.collectAsState()
+                WatchLaterDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
         }
 }

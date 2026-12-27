@@ -14,6 +14,7 @@ import su.afk.yummy.tv.domain.account.usecase.GetAnimeListStatsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAnimeRatingSummaryUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAnimeUserRatingUseCase
 import su.afk.yummy.tv.domain.account.usecase.SetAnimeRatingUseCase
+import su.afk.yummy.tv.domain.library.usecase.SetLibraryUserRatingUseCase
 
 /** Loads and mutates a title's rating, keeping fetch/mutation side-effects out of the ViewModel. */
 internal class RatingMutationHandler(
@@ -23,7 +24,7 @@ internal class RatingMutationHandler(
     private val setAnimeRating: SetAnimeRatingUseCase,
     private val deleteAnimeRating: DeleteAnimeRatingUseCase,
     private val pendingMutationQueue: PendingMutationQueue,
-    private val setLibraryUserRating: suspend (Int, Int?) -> Unit,
+    private val setLibraryUserRating: SetLibraryUserRatingUseCase,
 ) {
     suspend fun load(animeId: Int): RatingLoadResult = coroutineScope {
         val ratingSummary = async { runSuspendCatching { getAnimeRatingSummary(animeId) } }

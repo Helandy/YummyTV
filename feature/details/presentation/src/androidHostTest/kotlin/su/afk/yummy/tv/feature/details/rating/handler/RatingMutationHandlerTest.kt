@@ -94,7 +94,7 @@ class RatingMutationHandlerTest : BaseUnitTest() {
         setAnimeRating = setRating,
         deleteAnimeRating = deleteRating,
         pendingMutationQueue = pendingMutationQueue,
-        setLibraryUserRating = setLibraryUserRating::invoke,
+        setLibraryUserRating = setLibraryUserRating,
     )
 
     private companion object {

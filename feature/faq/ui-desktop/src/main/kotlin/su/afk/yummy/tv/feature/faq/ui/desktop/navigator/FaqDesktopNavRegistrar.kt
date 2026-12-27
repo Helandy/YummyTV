@@ -15,9 +15,9 @@ class FaqDesktopNavRegistrar : IDesktopFaqEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<FaqDestination> {
-                val presenter = appViewModel<FaqViewModel>()
-                val state by presenter.state.collectAsState()
-                FaqDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<FaqViewModel>()
+                val state by viewModel.state.collectAsState()
+                FaqDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
         }
 }

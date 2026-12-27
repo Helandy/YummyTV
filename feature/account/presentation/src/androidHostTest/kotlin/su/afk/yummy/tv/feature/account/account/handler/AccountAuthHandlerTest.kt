@@ -26,8 +26,8 @@ import su.afk.yummy.tv.domain.account.usecase.LoginWithPasskeyUseCase
 import su.afk.yummy.tv.domain.account.usecase.LogoutUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.SyncVideoWatchesUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
-import su.afk.yummy.tv.domain.player.usecase.GetMeaningfulVideoProgressUseCase
 import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.utils.AccountLoginCredentials
 import java.io.IOException
@@ -42,7 +42,7 @@ class AccountAuthHandlerTest : BaseUnitTest() {
     private val refreshAccount: RefreshAccountUseCase = mockk()
     private val syncVideoWatches: SyncVideoWatchesUseCase = mockk()
     private val refreshHomeFeed: RefreshHomeFeedUseCase = mockk(relaxed = true)
-    private val getMeaningfulVideoProgress: GetMeaningfulVideoProgressUseCase = mockk()
+    private val getMeaningfulVideoProgress: GetMeaningfulAnimeProgressUseCase = mockk()
     private val analyticsTracker: AnalyticsTracker = mockk(relaxed = true)
     private val errorHandler: ErrorHandler = mockk()
 
@@ -155,7 +155,7 @@ class AccountAuthHandlerTest : BaseUnitTest() {
         refreshAccountUseCase = refreshAccount,
         syncVideoWatches = syncVideoWatches,
         refreshHomeFeed = refreshHomeFeed,
-        getMeaningfulVideoProgress = getMeaningfulVideoProgress::invoke,
+        getMeaningfulVideoProgress = getMeaningfulVideoProgress,
         analyticsTracker = analyticsTracker,
         errorHandler = errorHandler,
     )

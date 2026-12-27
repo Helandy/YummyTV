@@ -15,9 +15,9 @@ class SitePagesDesktopNavRegistrar : IDesktopSitePagesEntry {
     override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
         with(builder) {
             entry<SitePagesDestination> {
-                val presenter = appViewModel<SitePagesViewModel>()
-                val state by presenter.state.collectAsState()
-                SitePagesDesktopScreen(state, presenter.effect, presenter::setEvent)
+                val viewModel = appViewModel<SitePagesViewModel>()
+                val state by viewModel.state.collectAsState()
+                SitePagesDesktopScreen(state, viewModel.effect, viewModel::setEvent)
             }
         }
 }

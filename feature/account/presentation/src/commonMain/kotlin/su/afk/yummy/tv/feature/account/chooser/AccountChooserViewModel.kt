@@ -1,12 +1,12 @@
 package su.afk.yummy.tv.feature.account.chooser
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetSavedAccountsUseCase
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
@@ -21,7 +21,7 @@ class AccountChooserViewModel(
     private val observeSession: ObserveAccountSessionUseCase,
     private val selectAccount: SelectSavedAccountUseCase,
     private val removeAccount: RemoveSavedAccountUseCase,
-    private val viewerPickerOnStart: Flow<Boolean>,
+    private val lifecycleSettings: AppLifecycleSettingsStore,
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
 ) : BaseViewModel<AccountChooserState.State, Event, AccountChooserState.Effect>() {
@@ -36,7 +36,7 @@ class AccountChooserViewModel(
         started = true
         this.isTelevision = isTelevision
         viewModelScope.launch {
-            val showOnStart = isTelevision && viewerPickerOnStart.first()
+            val showOnStart = isTelevision && lifecycleSettings.tvViewerPickerOnStart.first()
             loadAccounts(openChooser = false, coldStart = showOnStart)
             observeSession().collect { session ->
                 if (currentState.phase == Phase.OPEN && currentState.activeUserId != session.userId) {
@@ -101,7 +101,7 @@ class AccountChooserViewModel(
         runSuspendCatching {
             val accounts = getSavedAccounts()
             val active = getSession().userId
-            val showStartupHint = openChooser && isTelevision && !viewerPickerOnStart.first()
+            val showStartupHint = openChooser && isTelevision && !lifecycleSettings.tvViewerPickerOnStart.first()
             val showChooser = accounts.isNotEmpty() &&
                 (openChooser || active == 0 || (coldStart && accounts.size > 1))
             setState {
