@@ -37,6 +37,7 @@ import su.afk.yummy.tv.core.model.settings.SupportPromptSnapshot
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
+import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
@@ -66,6 +67,7 @@ import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
 import su.afk.yummy.tv.feature.home.HomeState.Effect
 import su.afk.yummy.tv.feature.home.HomeState.Event
+import su.afk.yummy.tv.feature.home.di.HomePreviewChannelBridge
 import su.afk.yummy.tv.feature.home.handler.HomeAnnouncementHandler
 import su.afk.yummy.tv.feature.home.handler.HomeContinueWatchingHandler
 import su.afk.yummy.tv.feature.home.handler.HomePromptsHandler
@@ -117,6 +119,10 @@ class HomeViewModelTest : BaseUnitTest() {
     private val supportPrompt = MutableStateFlow(SupportPromptSnapshot(dismissed = true, firstEligibleTimeMs = 0L))
     private val communityPrompt = MutableStateFlow(CommunityPromptSnapshot(dismissed = true, firstUseTimeMs = 0L))
     private val boostyPrompt = MutableStateFlow(BoostyPromptSnapshot(dismissed = true, installTimeMs = 0L))
+    private val isOffline = MutableStateFlow(false)
+    private val connectivityMonitor: NetworkConnectivityMonitor = mockk(relaxed = true) {
+        every { isOffline } returns this@HomeViewModelTest.isOffline
+    }
     private val navKey: NavKey = mockk()
 
     private val appClock: AppClock = mockk()
@@ -185,9 +191,11 @@ class HomeViewModelTest : BaseUnitTest() {
         settingsStore = settingsStore,
         appearance = settingsStore,
         lifecycle = settingsStore,
-        supportsPreview = tvIntegration.isSupported,
-        channelBrowsable = tvIntegration.previewChannelBrowsable,
-        requestChannel = tvIntegration::requestPreviewChannelBrowsable,
+        previewChannel = object : HomePreviewChannelBridge {
+            override val isSupported: Boolean get() = tvIntegration.isSupported
+            override val previewChannelBrowsable get() = tvIntegration.previewChannelBrowsable
+            override fun requestPreviewChannelBrowsable() = tvIntegration.requestPreviewChannelBrowsable()
+        },
         analytics = analytics,
         continueWatchingHandler = HomeContinueWatchingHandler(
             observeContinueWatching = observeContinueWatching,
@@ -207,6 +215,7 @@ class HomeViewModelTest : BaseUnitTest() {
             analyticsTracker = analyticsTracker,
             appVersionName = "1.31.0",
         ),
+        connectivityMonitor = connectivityMonitor,
     )
 
     private fun item(id: Int) = HomeFeedItem(id, "Title $id", "", null, null, null, mockk())
@@ -770,6 +779,50 @@ class HomeViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.SearchSelected)
 
         verify(exactly = 1) { catalogSearchOpener.openSearch() }
+    }
+
+    @Test
+    fun `initial load error retries automatically when connectivity returns`() {
+        isOffline.value = true
+        coEvery { getHomeFeed() } throws IllegalStateException("offline")
+
+        val vm = createViewModel()
+        assertNotNull(vm.currentState.error)
+        assertNull(vm.currentState.feed)
+
+        coEvery { getHomeFeed() } returns feed()
+        isOffline.value = false
+
+        assertNull(vm.currentState.error)
+        assertNotNull(vm.currentState.feed)
+        coVerify(exactly = 2) { getHomeFeed() }
+    }
+
+    @Test
+    fun `initial load error retries on screen resume when online`() {
+        coEvery { getHomeFeed() } throws IllegalStateException("transient")
+
+        val vm = createViewModel()
+        assertNotNull(vm.currentState.error)
+        assertNull(vm.currentState.feed)
+
+        coEvery { getHomeFeed() } returns feed()
+        vm.setEvent(Event.ScreenResumed)
+
+        assertNull(vm.currentState.error)
+        assertNotNull(vm.currentState.feed)
+        coVerify(exactly = 2) { getHomeFeed() }
+    }
+
+    @Test
+    fun `connectivity recovery does not reload when feed is already loaded`() {
+        val vm = createViewModel()
+        assertNotNull(vm.currentState.feed)
+
+        isOffline.value = true
+        isOffline.value = false
+
+        coVerify(exactly = 1) { getHomeFeed() }
     }
 
     private companion object {

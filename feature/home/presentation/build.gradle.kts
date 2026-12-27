@@ -15,6 +15,7 @@ kotlin {
             implementation(project(":feature:posts:api"))
             api(libs.compose.resources)
             implementation(project(":core:common"))
+            implementation(project(":core:network:transport"))
             implementation(project(":core:preferences:api"))
             api(libs.kotlinx.collections.immutable)
             implementation(libs.multiplatformRuntime)

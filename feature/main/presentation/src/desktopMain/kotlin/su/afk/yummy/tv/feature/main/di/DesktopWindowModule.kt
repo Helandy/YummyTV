@@ -7,7 +7,6 @@ import su.afk.yummy.tv.core.featuretoggle.api.VersionSupportChecker
 import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
 import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.settings.WatchedEpisodeRuleSync
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.repository.UpdatePrefetchRepository
@@ -53,7 +52,6 @@ fun desktopWindowModule() = module {
     factory {
         val nav = get<INavigationManager>()
         val stringProvider = get<StringProvider>()
-        val networkConnectivityMonitor = get<NetworkConnectivityMonitor>()
         get<WatchedEpisodeRuleSync>()
         MainViewModel(
             errorHandler = get(),
@@ -85,7 +83,7 @@ fun desktopWindowModule() = module {
             mutationMessage = { stringProvider.getString(Res.string.main_mutation_error_toast) },
             themeAt = ::seasonalThemeAt,
             announcementKey = ::seasonalAnnouncementKey,
-            online = networkConnectivityMonitor.isOnline,
+            connectivityMonitor = get(),
             yaniMirrorFallback = get(),
             consumePendingSetup = { false },
             observeLibraryListStatuses = get(),

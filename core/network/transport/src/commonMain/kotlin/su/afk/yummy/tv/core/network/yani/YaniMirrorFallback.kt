@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.network.yani
 
-import kotlin.concurrent.Volatile
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -8,12 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.io.IOException
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchHit
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchQuery
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
-import kotlinx.io.IOException
+import kotlin.concurrent.Volatile
 
 /**
  * Запасной путь для каталога, деталей и видео, когда api.yani.tv недоступен: чтение статических снимков
@@ -30,7 +30,6 @@ class YaniMirrorFallback(
     private val settingsStore: YaniAccountSettingsStore,
     private val now: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
 ) {
-
 
     private val _state = MutableStateFlow(MirrorState())
 
@@ -108,17 +107,20 @@ class YaniMirrorFallback(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                primaryTracked(primary)
+                runPrimary(primary)
             }
         }
         return try {
-            primaryTracked(primary)
+            runPrimary(primary)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (!e.isYaniOutage()) throw e
             try {
-                mirror().also { markCopy(trace) }
+                mirror().also {
+                    recordYaniOutage()
+                    markCopy(trace)
+                }
             } catch (m: CancellationException) {
                 throw m
             } catch (_: Exception) {
@@ -127,18 +129,20 @@ class YaniMirrorFallback(
         }
     }
 
-    /** [primary] с учётом счётчика сбоев; исключение пробрасывается, при недоступности yani счётчик растёт. */
-    private suspend fun <T> primaryTracked(primary: suspend () -> T): T = try {
+    /** Выполняет [primary]; при успехе закрывает автомат и сбрасывает плашку копии. */
+    private suspend fun <T> runPrimary(primary: suspend () -> T): T =
         primary().also {
             failures = 0
             openUntil = 0L
             _state.value = MirrorState()
         }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        if (e.isYaniOutage() && ++failures >= FAILURES_TO_OPEN) openUntil = now() + OPEN_MS
-        throw e
+
+    /**
+     * Учитывает сбой yani только когда копия смогла ответить — значит интернет на устройстве есть,
+     * а недоступен именно yani. При полном офлайне (падают оба) автомат не открывается.
+     */
+    private fun recordYaniOutage() {
+        if (++failures >= FAILURES_TO_OPEN) openUntil = now() + OPEN_MS
     }
 
     private fun markCopy(trace: MirrorTrace?) {

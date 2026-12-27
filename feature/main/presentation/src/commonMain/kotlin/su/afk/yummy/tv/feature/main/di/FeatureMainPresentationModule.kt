@@ -7,7 +7,6 @@ import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
 import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
-import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.feature.main.MainAnalytics
 import su.afk.yummy.tv.feature.main.MainViewModel
@@ -22,7 +21,6 @@ val featureMainPresentationModule = module {
     factory {
         val nav = get<INavigationManager>()
         val stringProvider = get<StringProvider>()
-        val networkConnectivityMonitor = get<NetworkConnectivityMonitor>()
         val interfaceModePreferences = get<AppInterfaceModePreferences>()
         MainViewModel(
             errorHandler = get(),
@@ -50,7 +48,7 @@ val featureMainPresentationModule = module {
             mutationMessage = { stringProvider.getString(Res.string.main_mutation_error_toast) },
             themeAt = ::seasonalThemeAt,
             announcementKey = ::seasonalAnnouncementKey,
-            online = networkConnectivityMonitor.isOnline,
+            connectivityMonitor = get(),
             yaniMirrorFallback = get(),
             consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
             observeLibraryListStatuses = get(),

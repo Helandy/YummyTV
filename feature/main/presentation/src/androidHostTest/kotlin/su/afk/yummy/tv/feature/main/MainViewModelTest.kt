@@ -130,7 +130,7 @@ class MainViewModelTest : BaseUnitTest() {
             mutationMessage = { stringProvider.getString(Res.string.main_mutation_error_toast) },
             themeAt = ::seasonalThemeAt,
             announcementKey = ::seasonalAnnouncementKey,
-            online = networkConnectivityMonitor.isOnline,
+            connectivityMonitor = networkConnectivityMonitor,
             yaniMirrorFallback = yaniMirrorFallback,
             consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
             observeLibraryListStatuses = ObserveLibraryListStatusesUseCase(libraryRepository),

@@ -95,7 +95,7 @@ class VideoDownloadViewModelTest : BaseUnitTest() {
             pauseAllVideoDownloads = PauseAllVideoDownloadsUseCase(downloadRepository),
             resumeAllVideoDownloads = ResumeAllVideoDownloadsUseCase(downloadRepository),
             videoDownloadSettingsStore = videoDownloadSettingsStore,
-            unmetered = networkConnectivityMonitor.isUnmetered,
+            connectivityMonitor = networkConnectivityMonitor,
             restartVideoDownload = RestartVideoDownloadUseCase(downloadRepository),
             observeExportDestination = ObserveVideoExportDestinationUseCase(exportRepository),
             selectExportDestination = SelectVideoExportDestinationUseCase(exportRepository),

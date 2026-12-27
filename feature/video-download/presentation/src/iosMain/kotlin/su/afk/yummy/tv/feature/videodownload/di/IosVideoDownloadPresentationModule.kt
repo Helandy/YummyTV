@@ -2,7 +2,6 @@ package su.afk.yummy.tv.feature.videodownload.di
 
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.domain.player.usecase.ObserveWatchProgressUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
@@ -16,7 +15,6 @@ val iosVideoDownloadPresentationModule = module {
     factory {
         val nav = get<INavigationManager>()
         val observeWatchProgress = get<ObserveWatchProgressUseCase>()
-        val networkConnectivityMonitor = get<NetworkConnectivityMonitor>()
         val playerNavigator = get<IPlayerNavigator>()
         val detailsNavigator = get<IDetailsNavigator>()
         val watchLaterNavigator = get<IWatchLaterNavigator>()
@@ -32,7 +30,7 @@ val iosVideoDownloadPresentationModule = module {
             pauseAllVideoDownloads = get(),
             resumeAllVideoDownloads = get(),
             videoDownloadSettingsStore = get(),
-            unmetered = networkConnectivityMonitor.isUnmetered,
+            connectivityMonitor = get(),
             restartVideoDownload = get(),
             observeExportDestination = get(),
             selectExportDestination = get(),

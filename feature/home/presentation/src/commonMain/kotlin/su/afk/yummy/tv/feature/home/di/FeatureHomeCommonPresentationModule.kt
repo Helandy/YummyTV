@@ -75,7 +75,6 @@ val featureHomeCommonPresentationModule = module {
         val catalogSearchOpener = get<ICatalogSearchOpener>()
         val playerNavigator = get<IPlayerNavigator>()
         val settingsStore = get<SettingsStore>()
-        val previewChannel = get<HomePreviewChannelBridge>()
         HomeViewModel(
             errorHandler = get(),
             retryStorage = get(),
@@ -115,14 +114,13 @@ val featureHomeCommonPresentationModule = module {
             settingsStore = settingsStore,
             appearance = settingsStore,
             lifecycle = settingsStore,
-            supportsPreview = previewChannel.isSupported,
-            channelBrowsable = previewChannel.previewChannelBrowsable,
-            requestChannel = previewChannel::requestPreviewChannelBrowsable,
+            previewChannel = get(),
             analytics = get(),
             continueWatchingHandler = get(),
             recommendationHandler = get(),
             promptsHandler = get(),
             announcementHandler = get(),
+            connectivityMonitor = get(),
         )
     }
 }

@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.feature.main
 
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -15,6 +14,7 @@ import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.root.RootTab
+import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
@@ -40,7 +40,7 @@ class MainViewModel internal constructor(
     private val mutationMessage: () -> String,
     private val themeAt: (Long) -> SeasonalTheme,
     private val announcementKey: (Long) -> String,
-    private val online: StateFlow<Boolean>,
+    private val connectivityMonitor: NetworkConnectivityMonitor,
     private val yaniMirrorFallback: YaniMirrorFallback,
     private val consumePendingSetup: () -> Boolean,
     private val observeLibraryListStatuses: ObserveLibraryListStatusesUseCase,
@@ -108,7 +108,7 @@ class MainViewModel internal constructor(
     }
 
     private fun observeConnectivity() {
-        online
+        connectivityMonitor.isOnline
             .onEach { isOnline -> setState { copy(isOnline = isOnline) } }
             .launchIn(viewModelScope)
     }

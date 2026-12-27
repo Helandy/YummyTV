@@ -169,6 +169,7 @@ fun HomeMobileScreen(
             onRetry = { onEvent(HomeState.Event.RetrySelected) },
             errorContent = state.error?.asString()?.let { message ->
                 { _, retry ->
+                    val isOffline = LocalIsOffline.current
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         MobileMessage(
                             title = message,
@@ -176,16 +177,18 @@ fun HomeMobileScreen(
                             onAction = retry,
                             fillMaxSize = false,
                         )
-                        val statusUrl = stringResource(Res.string.home_error_status_url)
-                        TextButton(onClick = { openUrl(statusUrl) }) {
-                            Text(
-                                text = stringResource(
-                                    Res.string.home_error_status_hint,
-                                    statusUrl,
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                textAlign = TextAlign.Center,
-                            )
+                        if (!isOffline) {
+                            val statusUrl = stringResource(Res.string.home_error_status_url)
+                            TextButton(onClick = { openUrl(statusUrl) }) {
+                                Text(
+                                    text = stringResource(
+                                        Res.string.home_error_status_hint,
+                                        statusUrl,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                     }
                 }

@@ -2,6 +2,7 @@ package su.afk.yummy.tv.core.network.di
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
+import io.ktor.client.engine.darwin.DarwinClientEngineConfig
 import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.api.createClientPlugin
@@ -32,9 +33,10 @@ import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
  * Базовые Ktor Darwin HTTP-клиенты и мониторинг сети для iOS.
  */
 fun iosNetworkClientsModule(): Module = module {
-    single<NetworkConnectivityMonitor> { IosConnectivity() }
+    single<NetworkConnectivityMonitor> { IosConnectivity() } onClose { (it as? IosConnectivity)?.close() }
     single<HttpClient> {
         HttpClient(Darwin) {
+            engine { configureIosSession() }
             install(HttpTimeout) {
                 connectTimeoutMillis = 10_000
                 requestTimeoutMillis = 30_000
@@ -47,6 +49,7 @@ fun iosNetworkClientsModule(): Module = module {
 
     single<HttpClient>(named("UnauthenticatedJsonClient")) {
         HttpClient(Darwin) {
+            engine { configureIosSession() }
             install(HttpTimeout) {
                 connectTimeoutMillis = 10_000
                 requestTimeoutMillis = 30_000
@@ -70,6 +73,7 @@ fun iosNetworkClientsModule(): Module = module {
             }
         }
         HttpClient(Darwin) {
+            engine { configureIosSession() }
             install(mirrorAuthPlugin)
         }
     } onClose { it?.close() }
@@ -92,6 +96,7 @@ fun iosNetworkClientsModule(): Module = module {
             }
         }
         HttpClient(Darwin) {
+            engine { configureIosSession() }
             configureYaniApi()
             install(HttpTimeout) {
                 connectTimeoutMillis = 10_000
@@ -112,6 +117,7 @@ fun iosNetworkClientsModule(): Module = module {
 
     single<HttpClient>(named("PlayerResolveClient")) {
         HttpClient(Darwin) {
+            engine { configureIosSession() }
             install(HttpTimeout) {
                 connectTimeoutMillis = 10_000
                 requestTimeoutMillis = 30_000
@@ -121,6 +127,7 @@ fun iosNetworkClientsModule(): Module = module {
 
     single<HttpClient>(named("TorrentHttpClient")) {
         HttpClient(Darwin) {
+            engine { configureIosSession() }
             install(HttpTimeout) {
                 connectTimeoutMillis = 10_000
                 requestTimeoutMillis = 30_000
@@ -139,5 +146,18 @@ fun iosNetworkClientsModule(): Module = module {
             connectivityMonitor = get(),
             scope = get<CoroutineScope>(named("IoApplicationScope")),
         )
+    }
+}
+
+/**
+ * Разрешает `NSURLSession` дожидаться появления сети вместо мгновенного `-1009`/`-1020`,
+ * например пока пользователь отвечает на системный диалог iOS о доступе к сети при первом запуске.
+ */
+private fun DarwinClientEngineConfig.configureIosSession(
+    resourceTimeoutSeconds: Double = 30.0,
+) {
+    configureSession {
+        setWaitsForConnectivity(true)
+        setTimeoutIntervalForResource(resourceTimeoutSeconds)
     }
 }

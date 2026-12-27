@@ -9,9 +9,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -28,6 +29,7 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
@@ -45,6 +47,7 @@ import su.afk.yummy.tv.domain.home.usecase.ObserveLibraryNewEpisodeAnimeIdsUseCa
 import su.afk.yummy.tv.domain.home.usecase.ObserveWatchedEpisodesUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.RefreshRemoteContinueWatchingUseCase
+import su.afk.yummy.tv.feature.home.di.HomePreviewChannelBridge
 import su.afk.yummy.tv.feature.home.handler.HomeAnnouncementHandler
 import su.afk.yummy.tv.feature.home.handler.HomeContinueWatchingHandler
 import su.afk.yummy.tv.feature.home.handler.HomePromptsHandler
@@ -92,14 +95,13 @@ class HomeViewModel internal constructor(
     private val settingsStore: YaniAccountSettingsStore,
     private val appearance: AppearanceSettingsStore,
     private val lifecycle: AppLifecycleSettingsStore,
-    private val supportsPreview: Boolean,
-    private val channelBrowsable: StateFlow<Boolean>,
-    private val requestChannel: () -> Unit,
+    private val previewChannel: HomePreviewChannelBridge,
     private val analytics: HomeAnalytics,
     private val continueWatchingHandler: HomeContinueWatchingHandler,
     private val recommendationHandler: HomeRecommendationHandler,
     private val promptsHandler: HomePromptsHandler,
     private val announcementHandler: HomeAnnouncementHandler,
+    private val connectivityMonitor: NetworkConnectivityMonitor,
 ) : BaseViewModel<HomeState.State, HomeState.Event, HomeState.Effect>() {
 
     /** Пустое состояние до первой загрузки: лента ещё не пришла, показывается лоадер. */
@@ -164,8 +166,23 @@ class HomeViewModel internal constructor(
         observePreviewChannelPrompt()
         observeCommunityPrompt()
         observeBoostyPrompt()
+        observeConnectivityRecovery()
         load()
         reloadOnContentLanguageChange()
+    }
+
+    /** Если первичная загрузка упала без сети (в т.ч. до выдачи прав на iOS), повторяем при появлении связи. */
+    private fun observeConnectivityRecovery() {
+        connectivityMonitor.isOffline
+            .drop(1)
+            .filter { offline -> !offline }
+            .onEach {
+                if (currentState.feed == null && currentState.error != null && loadJob?.isActive != true) {
+                    load()
+                    loadRecentlyAired()
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
     /** Лента кэшируется и запрашивается на языке контента, поэтому при его смене грузим её заново. */
@@ -207,6 +224,9 @@ class HomeViewModel internal constructor(
             }
 
             HomeState.Event.ScreenResumed -> {
+                if (currentState.feed == null && currentState.error != null && loadJob?.isActive != true && !connectivityMonitor.isOffline.value) {
+                    load()
+                }
                 refreshRemoteContinueWatching()
                 syncCachedContinueWatching()
                 // На ТВ главная живёт в стеке и не пересоздаётся — без этого «Новые серии» не обновятся.
@@ -546,10 +566,10 @@ class HomeViewModel internal constructor(
 
     /** Следит за ответом пользователя и статусом preview-канала; только на телевизоре. */
     private fun observePreviewChannelPrompt() {
-        if (!supportsPreview) return
+        if (!previewChannel.isSupported) return
         combine(
             lifecycle.previewChannelPromptAnswered,
-            channelBrowsable,
+            previewChannel.previewChannelBrowsable,
         ) { answered, browsable -> answered to browsable }
             .onEach { (answered, browsable) ->
                 previewChannelPromptAnswered = answered
@@ -562,7 +582,7 @@ class HomeViewModel internal constructor(
     /** Показывает предложение, когда оно уместно и не перекрывает другие диалоги главной. */
     private fun updatePreviewChannelPrompt() {
         val visible = shouldOfferPreviewChannel(
-            isSupported = supportsPreview,
+            isSupported = previewChannel.isSupported,
             answered = previewChannelPromptAnswered,
             browsable = previewChannelBrowsable,
             hasContinueWatching = currentState.continueWatching.isNotEmpty(),
@@ -582,7 +602,7 @@ class HomeViewModel internal constructor(
     private fun answerPreviewChannelPrompt(accepted: Boolean) {
         previewChannelPromptAnswered = true
         setState { copy(previewChannelPromptVisible = false) }
-        if (accepted) requestChannel()
+        if (accepted) previewChannel.requestPreviewChannelBrowsable()
         viewModelScope.launch {
             lifecycle.markPreviewChannelPromptAnswered()
         }

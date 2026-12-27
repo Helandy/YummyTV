@@ -6,7 +6,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -16,6 +15,7 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.mvi.BaseViewModel
+import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
@@ -52,7 +52,7 @@ class VideoDownloadViewModel(
     private val pauseAllVideoDownloads: PauseAllVideoDownloadsUseCase,
     private val resumeAllVideoDownloads: ResumeAllVideoDownloadsUseCase,
     private val videoDownloadSettingsStore: VideoDownloadSettingsStore,
-    private val unmetered: StateFlow<Boolean>,
+    private val connectivityMonitor: NetworkConnectivityMonitor,
     private val restartVideoDownload: RestartVideoDownloadUseCase,
     private val observeExportDestination: ObserveVideoExportDestinationUseCase,
     private val selectExportDestination: SelectVideoExportDestinationUseCase,
@@ -87,7 +87,7 @@ class VideoDownloadViewModel(
         videoDownloadSettingsStore.videoDownloadWifiOnly
             .onEach { wifiOnly -> setState { copy(wifiOnly = wifiOnly) } }
             .launchIn(viewModelScope)
-        unmetered
+        connectivityMonitor.isUnmetered
             .onEach { unmetered -> setState { copy(unmeteredNetwork = unmetered) } }
             .launchIn(viewModelScope)
         combine(observeVideoDownloads(), observeWatchProgress()) { items, progress ->

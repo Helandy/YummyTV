@@ -69,6 +69,21 @@ class YaniMirrorFallbackTest : BaseUnitTest() {
     }
 
     @Test
+    fun `when both primary and mirror fail repeatedly the breaker stays closed`() = runTest {
+        repeat(YaniMirrorFallback.FAILURES_TO_OPEN + 1) {
+            val thrown = runCatching { run(primaryFails = true, mirrorFails = true) }.exceptionOrNull()
+            assertEquals("yani down", thrown?.message)
+        }
+        primaryCalls = 0
+        mirrorCalls = 0
+
+        assertEquals("yani", run())
+        assertEquals(1, primaryCalls)
+        assertEquals(0, mirrorCalls)
+        assertEquals(false, fallback.state.value.active)
+    }
+
+    @Test
     fun `without static mirror configured, call skips mirror and rethrows primary error`() = runTest {
         val noMirror = YaniMirrorFallback(
             staticMirrorSources = emptySet(),
