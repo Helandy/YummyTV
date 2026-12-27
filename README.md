@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://github.com/Helandy/YummyTV/releases/latest">
-    <img alt="Download APK" src="https://img.shields.io/badge/Download-APK-2ea44f?style=for-the-badge" />
+    <img alt="Download" src="https://img.shields.io/badge/Download-2ea44f?style=for-the-badge" />
   </a>
   <a href="https://github.com/Helandy/YummyTV/releases/latest">
     <img alt="Latest release" src="https://img.shields.io/github/v/release/Helandy/YummyTV?style=for-the-badge" />
