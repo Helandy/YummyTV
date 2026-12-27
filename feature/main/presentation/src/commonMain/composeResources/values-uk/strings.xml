@@ -21,4 +21,13 @@
     <string name="main_onboarding_library_text">Ваші списки: дивлюся, у планах, переглянуто й обране.</string>
     <string name="main_onboarding_account_title">Акаунт</string>
     <string name="main_onboarding_account_text">Увійдіть, щоб синхронізувати списки та прогрес. Тут же налаштування й сповіщення.</string>
+
+    <string name="main_app_token_limit_title">Досягнуто ліміт застосунків</string>
+    <string name="main_app_token_limit_message">Не вдалося автоматично створити персональний застосунок YummyAnime — досягнуто ліміт застосунків на акаунті. Перевірте список застосунків на https://yummyid.me/apps або вкажіть токен вручну в Налаштування → API.</string>
+    <string name="main_app_token_limit_ok">Зрозуміло</string>
+
+    <string name="main_guest_auth_prompt_title">Увійдіть в акаунт</string>
+    <string name="main_guest_auth_prompt_message">У неавторизованих користувачів є спільний ліміт запитів до API. Увійдіть в акаунт YummyAnime — застосунок автоматично створить персональний токен для стабільної роботи.</string>
+    <string name="main_guest_auth_prompt_sign_in">Увійти</string>
+    <string name="main_guest_auth_prompt_later">Пізніше</string>
 </resources>

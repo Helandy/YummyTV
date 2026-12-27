@@ -31,6 +31,8 @@
   расписание.
 - [network-and-auth.md](network-and-auth.md) — HTTP-клиенты, токен и режимы хранения, ошибки,
   `network_security_config`.
+- [token.md](token.md) — токен приложения (`X-Application`): публичный токен до входа, автосоздание
+  и переиспользование после авторизации, настройка `local.properties`.
 - [own-backend.md](own-backend.md) — свой сервер вместо моего: API не прокси; контракт ручек TMDB
   (серии),
   `availability` (озвучки) и static (постеры), настройка в `local.properties`.

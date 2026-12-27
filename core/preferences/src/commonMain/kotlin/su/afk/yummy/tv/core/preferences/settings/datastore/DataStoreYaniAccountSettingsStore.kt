@@ -9,11 +9,15 @@ import su.afk.yummy.tv.core.model.settings.YaniApplicationTokenState
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.guestAuthPromptDismissedKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.guestAuthPromptFirstSeenMsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.hiddenRecommendationIdsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAccessTokenKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAppTokenPromptDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniApplicationTokenKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAvatarUrlKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniContentLanguageKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniDevAppsOffsetKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniNicknameKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniPasskeyAuthVisibleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniTokenRefreshAtKey
@@ -57,6 +61,15 @@ internal class DataStoreYaniAccountSettingsStore(
     override val yaniPasskeyAuthVisible: Flow<Boolean> =
         store.boolean(yaniPasskeyAuthVisibleKey, default = false)
 
+    override val yaniAppTokenPromptDismissed: Flow<Boolean> =
+        store.boolean(yaniAppTokenPromptDismissedKey, default = false)
+
+    override val guestAuthPromptFirstSeenMs: Flow<Long> =
+        store.data.map { prefs -> prefs[guestAuthPromptFirstSeenMsKey] ?: 0L }
+
+    override val guestAuthPromptDismissed: Flow<Boolean> =
+        store.boolean(guestAuthPromptDismissedKey, default = false)
+
     override val hiddenRecommendationIds: Flow<Set<Int>> = combine(store.data, yaniUserId) { prefs, ownerId ->
         prefs[hiddenRecommendationIdsKey.forAccountOwner(ownerId)].orEmpty().mapNotNull(String::toIntOrNull).toSet()
     }.distinctUntilChanged()
@@ -71,6 +84,39 @@ internal class DataStoreYaniAccountSettingsStore(
             }
         }
     }
+
+    override suspend fun setYaniAppTokenPromptDismissed(dismissed: Boolean) =
+        store.setBoolean(yaniAppTokenPromptDismissedKey, dismissed)
+
+    override suspend fun getYaniDevAppsOffset(userId: Int): Int {
+        if (userId <= 0) return 0
+        return store.data.first()[yaniDevAppsOffsetKey(userId)]?.coerceAtLeast(0) ?: 0
+    }
+
+    override suspend fun setYaniDevAppsOffset(userId: Int, offset: Int) {
+        if (userId <= 0) return
+        store.edit { prefs ->
+            val sanitized = offset.coerceAtLeast(0)
+            if (sanitized == 0) {
+                prefs.remove(yaniDevAppsOffsetKey(userId))
+            } else {
+                prefs[yaniDevAppsOffsetKey(userId)] = sanitized
+            }
+        }
+    }
+
+    override suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {
+        if (nowMillis <= 0L) return
+        store.edit { prefs ->
+            val current = prefs[guestAuthPromptFirstSeenMsKey] ?: 0L
+            if (current <= 0L) {
+                prefs[guestAuthPromptFirstSeenMsKey] = nowMillis
+            }
+        }
+    }
+
+    override suspend fun setGuestAuthPromptDismissed(dismissed: Boolean) =
+        store.setBoolean(guestAuthPromptDismissedKey, dismissed)
 
     override suspend fun setYaniAccount(
         userId: Int,
@@ -119,6 +165,7 @@ internal class DataStoreYaniAccountSettingsStore(
         if (userId <= 0) return
         store.edit { prefs ->
             prefs.remove(hiddenRecommendationIdsKey.forAccountOwner(userId))
+            prefs.remove(yaniDevAppsOffsetKey(userId))
         }
     }
 

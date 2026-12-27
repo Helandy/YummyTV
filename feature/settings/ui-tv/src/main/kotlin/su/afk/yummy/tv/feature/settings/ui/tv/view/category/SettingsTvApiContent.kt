@@ -14,10 +14,18 @@ internal fun SettingsTvApiContent(
 ) {
     ApiSettingsPanel(
         token = state.yaniApplicationToken,
+        quota = state.yaniApiQuota,
         upFocusRequester = tabFocusRequester,
         contentFocusRequester = tabContentFocusRequester,
-        canReset = state.isYaniApplicationTokenCustom,
+        canAutoCreate = state.isYaniSignedIn,
+        isAutoCreating = state.isCreatingYaniAppToken,
+        autoCreateError = state.yaniAppTokenCreationError,
+        devAppsSection = state.yaniDevApps,
         onTokenChanged = { onEvent(SettingsState.Event.YaniApplicationTokenChanged(it)) },
-        onReset = { onEvent(SettingsState.Event.YaniApplicationTokenChanged("")) },
+        onAutoCreate = { onEvent(SettingsState.Event.YaniApplicationTokenAutoCreateSelected) },
+        onToggleDevApps = { onEvent(SettingsState.Event.YaniDevAppsToggled) },
+        onRefreshDevApps = { onEvent(SettingsState.Event.YaniDevAppsRefreshRequested) },
+        onApplyDevApp = { onEvent(SettingsState.Event.YaniDevAppApplySelected(it)) },
+        onDeleteDevApp = { onEvent(SettingsState.Event.YaniDevAppDeleteSelected(it)) },
     )
 }

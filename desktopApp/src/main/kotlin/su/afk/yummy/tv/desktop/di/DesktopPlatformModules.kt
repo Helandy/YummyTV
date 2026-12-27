@@ -8,6 +8,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -164,10 +165,16 @@ internal fun desktopPlatformModules(config: DesktopAppConfig): List<Module> = li
         }
         single<HttpClient>(named("YaniDesktopHttpClient")) {
             val clientSettings = get<ClientSettingsRepository>()
+            val settingsStore = get<su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore>()
             config.httpClient?.invoke() ?: buildDesktopYaniHttpClient(
-                settingsStore = get(),
+                settingsStore = settingsStore,
                 yaniAuthPreferences = get(),
-                applicationTokens = clientSettings.state.map { it.applicationToken },
+                applicationTokens = combine(
+                    clientSettings.state.map { it.applicationToken },
+                    settingsStore.yaniApplicationToken,
+                ) { clientToken, storeToken ->
+                    clientToken.trim().ifBlank { storeToken.trim() }
+                },
                 initialApplicationToken = clientSettings.state.value.applicationToken,
                 fallbackApplicationToken = { clientSettings.state.value.applicationToken },
                 fallbackLanguage = { clientSettings.state.value.language },

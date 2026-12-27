@@ -27,6 +27,7 @@ import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.model.settings.WatchedThresholds
+import su.afk.yummy.tv.core.model.settings.YaniApiQuota
 import su.afk.yummy.tv.core.model.settings.YaniApplicationToken
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.mvi.UiEffect
@@ -39,6 +40,7 @@ import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.model.UpdateCheckStatus
+import su.afk.yummy.tv.feature.settings.model.YaniDevAppsSectionState
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 
 class SettingsState {
@@ -106,6 +108,11 @@ class SettingsState {
         val videoExportAutoEnabled: Boolean = false,
         val videoDownloadWifiOnly: Boolean = false,
         val yaniApplicationToken: String = "",
+        val yaniApiQuota: YaniApiQuota? = null,
+        val isYaniSignedIn: Boolean = false,
+        val isCreatingYaniAppToken: Boolean = false,
+        val yaniAppTokenCreationError: String? = null,
+        val yaniDevApps: YaniDevAppsSectionState = YaniDevAppsSectionState(),
         /** Показывать вход и создание ключа доступа (Passkey) в мобильном аккаунте; по умолчанию выключено. */
         val yaniPasskeyAuthVisible: Boolean = false,
         val contentLanguage: YaniContentLanguage = YaniContentLanguage.DEFAULT,
@@ -409,6 +416,21 @@ class SettingsState {
 
         /** Пользователь хочет сохранить дамп логов в память устройства (когда Share недоступен). */
         data object SaveLogsClicked : Event
+
+        /** Пользователь нажал «Создать автоматически» для персонального `X-Application` токена. */
+        data object YaniApplicationTokenAutoCreateSelected : Event
+
+        /** Раскрыть или свернуть список developer-приложений пользователя. */
+        data object YaniDevAppsToggled : Event
+
+        /** Обновить список developer-приложений пользователя. */
+        data object YaniDevAppsRefreshRequested : Event
+
+        /** Применить токен выбранного developer-приложения. */
+        data class YaniDevAppApplySelected(val appId: Int) : Event
+
+        /** Удалить выбранное developer-приложение. */
+        data class YaniDevAppDeleteSelected(val appId: Int) : Event
     }
 
     sealed interface Effect : UiEffect {

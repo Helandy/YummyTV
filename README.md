@@ -199,7 +199,8 @@
 Встроенный плеер на **Media3 / ExoPlayer** поддерживает:
 
 - выбор качества, озвучки и балансера (Kodik, Aksor, Alloha, CVH, VK, Rutube, Sibnet, Zedfilm,
-  Aniboom, Anistar, Amedia, AniLibria, AniDub, AiLiberty, Studio MIR, Sameband, AnimeVost, Animebesst, Ashdi,
+  Aniboom, Anistar, Amedia, AniLibria, AniDub, AiLiberty, Studio MIR, Sameband, AnimeVost,
+  Animebesst, Ashdi,
   Fenix, Dream Cast, Collaps, Movy, AnimeON, Mikai, 4K);
 - скорость, масштаб и зум, автопропуск опенинга/эндинга;
 - улучшение качества видео шейдерами (Anime4K);
@@ -219,7 +220,8 @@
 
 ## Скачать и установить
 
-Последняя версия (APK для Android / Android TV и `.ipa` для iOS) доступна в разделе **GitHub Releases**:
+Последняя версия (APK для Android / Android TV и `.ipa` для iOS) доступна в разделе **GitHub
+Releases**:
 
 <p align="center">
   <a href="https://github.com/Helandy/YummyTV/releases/latest">
@@ -230,16 +232,34 @@
   </a>
 </p>
 
-- 🤖 **Android и Android TV**: [инструкция по установке](docs/android-install.md) (APK, передача на TV через LocalSend).
-- 🍎 **iOS (iPhone и iPad, iOS 16.0+)**: [инструкция по установке](docs/ios-install.md) (SideStore, Sideloadly, AltStore, TrollStore, первый запуск).
+- 🤖 **Android и Android TV**: [инструкция по установке](docs/android-install.md) (APK, передача на
+  TV через LocalSend).
+- 🍎 **iOS (iPhone и iPad, iOS 16.0+)**: [инструкция по установке](docs/ios-install.md) (SideStore,
+  Sideloadly, AltStore, TrollStore, первый запуск).
 
 ## Документация для разработчиков
 
-Архитектура, структура модулей, сборка (включая iOS) и технические заметки вынесены в [`docs/`](docs/README.md):
+Архитектура, структура модулей, сборка (включая iOS) и технические заметки вынесены в [
+`docs/`](docs/README.md):
 
 - [docs/README.md](docs/README.md) — оглавление всей документации;
-- [docs/architecture.md](docs/architecture.md) и [docs/kmp-structure.md](docs/kmp-structure.md) — архитектура и структура модулей;
-- [docs/ios-build.md](docs/ios-build.md) и [docs/release-and-ci.md](docs/release-and-ci.md) — сборка и релизы.
+- [docs/architecture.md](docs/architecture.md) и [docs/kmp-structure.md](docs/kmp-structure.md) —
+  архитектура и структура модулей;
+- [docs/ios-build.md](docs/ios-build.md) и [docs/release-and-ci.md](docs/release-and-ci.md) — сборка
+  и релизы.
+
+### Токен API YummyAnime (`X-Application`) при сборке из исходников
+
+Для собственной сборки создайте приложение
+на [yummyid.me/apps](https://yummyid.me/apps) и добавьте публичный
+токен в `local.properties` в корне проекта:
+
+```properties
+yummytv.yaniApplicationToken=ВАШ_ПУБЛИЧНЫЙ_ТОКЕН
+```
+
+Без этого свойства проект соберётся с пустым токеном по умолчанию — указать свой токен или создать
+его автоматически после входа можно также прямо в приложении в **Настройки → API**.
 
 ## Ограничения
 

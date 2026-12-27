@@ -6,6 +6,7 @@ import su.afk.yummy.tv.data.account.network.YaniAccountApi
 import su.afk.yummy.tv.data.account.repository.DefaultAccountMutationErrorNotifier
 import su.afk.yummy.tv.data.account.repository.YaniAccountRepository
 import su.afk.yummy.tv.data.account.repository.YaniAnimeExtrasRepository
+import su.afk.yummy.tv.data.account.repository.YaniDeveloperAppsRepository
 import su.afk.yummy.tv.data.account.repository.YaniProfileNotificationsRepository
 import su.afk.yummy.tv.data.account.repository.YaniProfileSettingsRepository
 import su.afk.yummy.tv.data.account.repository.YaniUserDirectoryRepository
@@ -20,6 +21,7 @@ import su.afk.yummy.tv.data.account.repository.delegate.AccountSessionsDelegate
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.repository.AnimeExtrasRepository
+import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
 import su.afk.yummy.tv.domain.account.repository.ProfileNotificationsRepository
 import su.afk.yummy.tv.domain.account.repository.ProfileSettingsRepository
 import su.afk.yummy.tv.domain.account.repository.UserDirectoryRepository
@@ -79,4 +81,5 @@ val featureAccountCommonDataModule = module {
     single<ProfileNotificationsRepository> { YaniProfileNotificationsRepository(get(), get(), get()) }
     single<ProfileSettingsRepository> { YaniProfileSettingsRepository(get(), get(), get(), get()) }
     single<UserDirectoryRepository> { YaniUserDirectoryRepository(get(), get(), get()) }
+    single<DeveloperAppsRepository> { YaniDeveloperAppsRepository(api = get(), settingsStore = get()) }
 }

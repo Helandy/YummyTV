@@ -17,7 +17,11 @@ import su.afk.yummy.tv.data.account.dto.auth.YaniLoginResponseDto
 import su.afk.yummy.tv.data.account.dto.common.YaniErrorResponseDto
 
 class YaniCaptchaRequiredException : RuntimeException("Captcha required")
-class YaniAccountException(message: String, val code: Int? = null) : RuntimeException(message)
+class YaniAccountException(
+    message: String,
+    val code: Int? = null,
+    val httpStatus: Int? = null,
+) : RuntimeException(message)
 
 internal const val CAPTCHA_ERROR_CODE = 420
 

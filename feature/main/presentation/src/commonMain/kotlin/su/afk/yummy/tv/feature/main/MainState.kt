@@ -23,6 +23,10 @@ class MainState {
         val seasonalThemeOverride: SeasonalTheme? = null,
         /** Праздничная тема, включившаяся автоматически, о которой пользователю ещё не сообщили. */
         val seasonalPrompt: SeasonalTheme? = null,
+        /** Автосоздание приложения упёрлось в лимит и ни один существующий токен не удалось получить. */
+        val showYaniAppLimitDialog: Boolean = false,
+        /** Спустя 2 дня на дефолтном токене без входа предлагаем пользователю авторизоваться. */
+        val showGuestAuthPrompt: Boolean = false,
         /** Тур по главным вкладкам ещё не пройден. */
         val showMainOnboardingTour: Boolean = false,
         /** Все пройденные туры онбординга (включая desktop.home / desktop.details). */
@@ -62,6 +66,15 @@ class MainState {
 
         /** Конкретный тур онбординга завершён или пропущен. */
         data class OnboardingTourFinished(val id: String) : Event()
+
+        /** Пользователь закрыл диалог о достижении лимита приложений Yani. */
+        data object YaniAppLimitDialogDismissed : Event()
+
+        /** Пользователь согласился перейти к авторизации из диалога про лимит неавторизованных. */
+        data object GuestAuthPromptSignInSelected : Event()
+
+        /** Пользователь отложил предложение авторизоваться. */
+        data object GuestAuthPromptDismissed : Event()
     }
 
     sealed class Effect : UiEffect {

@@ -70,6 +70,12 @@ val iosSettingsPresentationModule = module {
             analyticsDeviceIdProvider = get(),
             torrServerChecker = getOrNull<TorrServerChecker>(),
             versionName = get(named("appVersionName")),
+            createYaniDevApp = get(),
+            getYaniDevApps = get(),
+            applyYaniDevApp = get(),
+            deleteYaniDevApp = get(),
+            refreshYaniQuota = get(),
+            yaniQuotaTracker = get(),
         )
     }
     factory { SettingsNavigator() }

@@ -21,4 +21,13 @@
     <string name="main_onboarding_library_text">Your lists: watching, planned, completed and favorites.</string>
     <string name="main_onboarding_account_title">Account</string>
     <string name="main_onboarding_account_text">Sign in to sync lists and progress, and find settings and notifications here.</string>
+
+    <string name="main_app_token_limit_title">Application limit reached</string>
+    <string name="main_app_token_limit_message">Could not automatically create a personal YummyAnime application — the account limit appears to be reached. Please check your applications at https://yummyid.me/apps or set a token manually in Settings → API.</string>
+    <string name="main_app_token_limit_ok">Got it</string>
+
+    <string name="main_guest_auth_prompt_title">Sign in to your account</string>
+    <string name="main_guest_auth_prompt_message">Unauthenticated users share a common API request limit. Sign in to your YummyAnime account and the app will automatically create a personal token for stable access.</string>
+    <string name="main_guest_auth_prompt_sign_in">Sign in</string>
+    <string name="main_guest_auth_prompt_later">Later</string>
 </resources>

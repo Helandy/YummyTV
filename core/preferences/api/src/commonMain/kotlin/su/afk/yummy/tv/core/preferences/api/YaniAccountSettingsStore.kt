@@ -21,10 +21,26 @@ interface YaniAccountSettingsStore {
     /** Показывать ли в UI вход и создание ключа доступа (Passkey); выключено по умолчанию. */
     val yaniPasskeyAuthVisible: Flow<Boolean> get() = flowOf(false)
 
+    /** Пользователь уже закрыл или завершил диалог создания персонального токена приложения. */
+    val yaniAppTokenPromptDismissed: Flow<Boolean> get() = flowOf(false)
+
+    /** Время первого запуска без авторизации на дефолтном токене (для отсчёта 2 дней). */
+    val guestAuthPromptFirstSeenMs: Flow<Long> get() = flowOf(0L)
+
+    /** Пользователь уже закрыл или принял предложение авторизоваться для снятия лимита. */
+    val guestAuthPromptDismissed: Flow<Boolean> get() = flowOf(false)
+
     /** Тайтлы, которые пользователь попросил больше не рекомендовать. */
     val hiddenRecommendationIds: Flow<Set<Int>>
 
     suspend fun setYaniApplicationToken(token: String)
+    suspend fun setYaniAppTokenPromptDismissed(dismissed: Boolean) {}
+
+    /** Сохранённый стартовый `offset` страницы `GET /apps`, где впервые найдены приложения пользователя. */
+    suspend fun getYaniDevAppsOffset(userId: Int): Int = 0
+    suspend fun setYaniDevAppsOffset(userId: Int, offset: Int) {}
+    suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {}
+    suspend fun setGuestAuthPromptDismissed(dismissed: Boolean) {}
 
     suspend fun setYaniAccount(
         userId: Int,

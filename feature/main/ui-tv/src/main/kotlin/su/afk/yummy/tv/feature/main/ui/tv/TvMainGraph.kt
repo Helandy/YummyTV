@@ -31,7 +31,9 @@ import su.afk.yummy.tv.feature.main.ui.tv.model.tvMenuItems
 import su.afk.yummy.tv.feature.main.ui.tv.navigation.TvNavigationHolder
 import su.afk.yummy.tv.feature.main.ui.tv.navigation.tvNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.ui.tv.navigation.tvNavTransitionSpec
+import su.afk.yummy.tv.feature.main.ui.tv.view.GuestAuthPromptTvDialog
 import su.afk.yummy.tv.feature.main.ui.tv.view.TvMainScaffold
+import su.afk.yummy.tv.feature.main.ui.tv.view.YaniAppTokenTvDialog
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
@@ -83,6 +85,17 @@ class TvMainGraph(
                         isTelevision = true,
                         ready = showMainMenu,
                         onAnswer = { disable -> onEvent(MainState.Event.SeasonalPromptAnswered(disable)) },
+                    )
+                    YaniAppTokenTvDialog(
+                        visible = state.showYaniAppLimitDialog,
+                        ready = showMainMenu && state.seasonalPrompt == null,
+                        onDismiss = { onEvent(MainState.Event.YaniAppLimitDialogDismissed) },
+                    )
+                    GuestAuthPromptTvDialog(
+                        visible = state.showGuestAuthPrompt,
+                        ready = showMainMenu && state.seasonalPrompt == null && !state.showYaniAppLimitDialog,
+                        onSignIn = { onEvent(MainState.Event.GuestAuthPromptSignInSelected) },
+                        onDismiss = { onEvent(MainState.Event.GuestAuthPromptDismissed) },
                     )
                     TvMainScaffold(
                         selectedRoot = navManager.currentRoot,

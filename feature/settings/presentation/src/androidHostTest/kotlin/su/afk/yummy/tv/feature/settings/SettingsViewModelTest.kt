@@ -41,6 +41,14 @@ import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
+import su.afk.yummy.tv.core.preferences.api.YaniSessionSnapshot
+import su.afk.yummy.tv.domain.account.model.YaniDevAppDetails
+import su.afk.yummy.tv.domain.account.model.YaniDevAppSummary
+import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
+import su.afk.yummy.tv.domain.account.usecase.ApplyYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.CreateYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.DeleteYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
 import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
@@ -140,6 +148,7 @@ class SettingsViewModelTest : BaseUnitTest() {
         every { settingsStore.appLogRecordingEnabled } returns MutableStateFlow(false)
         every { settingsStore.playerDiagnosticsOverlayEnabled } returns playerDiagnosticsOverlay
         every { yaniAuthPreferences.storageMode } returns storageMode
+        every { yaniAuthPreferences.activeSession } returns MutableStateFlow(YaniSessionSnapshot(userId = 1, token = "user-token"))
         every { tvIntegration.previewChannelBrowsable } returns MutableStateFlow(true)
         every { exportRepository.observeDestination() } returns exportDestination
         every { interfaceModePreferences.selectedMode } returns AppInterfaceMode.MOBILE
@@ -154,7 +163,13 @@ class SettingsViewModelTest : BaseUnitTest() {
             TorrentIndexerCheckResult.Ok
     }
 
-    private fun createViewModel(withTorrServerChecker: Boolean = false) = SettingsViewModel(
+    private fun createViewModel(
+        withTorrServerChecker: Boolean = false,
+        createYaniDevApp: CreateYaniDevAppUseCase? = null,
+        getYaniDevApps: GetYaniDevAppsUseCase? = null,
+        applyYaniDevApp: ApplyYaniDevAppUseCase? = null,
+        deleteYaniDevApp: DeleteYaniDevAppUseCase? = null,
+    ) = SettingsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
         nav = nav,
@@ -190,6 +205,10 @@ class SettingsViewModelTest : BaseUnitTest() {
         analyticsDeviceIdProvider = analyticsDeviceIdProvider,
         torrServerChecker = torrServerChecker.takeIf { withTorrServerChecker },
         versionName = "1.0.0",
+        createYaniDevApp = createYaniDevApp,
+        getYaniDevApps = getYaniDevApps,
+        applyYaniDevApp = applyYaniDevApp,
+        deleteYaniDevApp = deleteYaniDevApp,
     )
 
     private fun snapshot(
@@ -623,5 +642,50 @@ class SettingsViewModelTest : BaseUnitTest() {
 
         coVerify(exactly = 1) { settingsStore.setPlayerDiagnosticsOverlayEnabled(false) }
         verify(exactly = 1) { analytics.eventPlayerDiagnosticsOverlayToggled(false) }
+    }
+
+    @Test
+    fun `auto creating application token updates state with received public token`() = runTest {
+        val repo = mockk<DeveloperAppsRepository>()
+        coEvery { repo.createApp(any(), any()) } returns 77
+        coEvery { repo.getAppById(77) } returns YaniDevAppDetails(77, "YummyTV", "", "auto_tok_77")
+        coEvery { repo.saveApplicationToken("auto_tok_77") } returns Unit
+        coEvery { repo.refreshQuota() } returns Unit
+        val vm = createViewModel(createYaniDevApp = CreateYaniDevAppUseCase(repo))
+
+        vm.setEvent(Event.YaniApplicationTokenAutoCreateSelected)
+
+        assertEquals("auto_tok_77", vm.currentState.yaniApplicationToken)
+        assertFalse(vm.currentState.isCreatingYaniAppToken)
+        assertEquals(null, vm.currentState.yaniAppTokenCreationError)
+        coVerify(exactly = 1) { repo.refreshQuota() }
+    }
+
+    @Test
+    fun `expanding dev apps loads list and supports apply and delete`() = runTest {
+        val repo = mockk<DeveloperAppsRepository>()
+        val app1 = YaniDevAppSummary(appId = 10, name = "YummyTV", description = "Main")
+        val app2 = YaniDevAppSummary(appId = 20, name = "OldApp", description = "Old")
+        coEvery { repo.getApps(any(), any(), any()) } returns listOf(app1, app2)
+        coEvery { repo.getAppById(10) } returns YaniDevAppDetails(10, "YummyTV", "Main", "tok_10")
+        coEvery { repo.saveApplicationToken("tok_10") } returns Unit
+        coEvery { repo.refreshQuota() } returns Unit
+        coEvery { repo.deleteApp(20) } returns true
+
+        val vm = createViewModel(
+            getYaniDevApps = GetYaniDevAppsUseCase(repo),
+            applyYaniDevApp = ApplyYaniDevAppUseCase(repo),
+            deleteYaniDevApp = DeleteYaniDevAppUseCase(repo),
+        )
+
+        vm.setEvent(Event.YaniDevAppsToggled)
+        assertTrue(vm.currentState.yaniDevApps.expanded)
+        assertEquals(listOf(app1, app2), vm.currentState.yaniDevApps.apps)
+
+        vm.setEvent(Event.YaniDevAppApplySelected(10))
+        assertEquals("tok_10", vm.currentState.yaniApplicationToken)
+
+        vm.setEvent(Event.YaniDevAppDeleteSelected(20))
+        assertEquals(listOf(app1), vm.currentState.yaniDevApps.apps)
     }
 }

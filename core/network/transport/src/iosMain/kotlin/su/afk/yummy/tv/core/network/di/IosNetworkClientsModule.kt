@@ -20,6 +20,7 @@ import su.afk.yummy.tv.core.network.yani.YANI_API_HOST
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.core.network.yani.YaniClientProvider
+import su.afk.yummy.tv.core.network.yani.YaniQuotaTracker
 import su.afk.yummy.tv.core.network.yani.applyYaniHeaders
 import su.afk.yummy.tv.core.network.yani.configureYaniApi
 import su.afk.yummy.tv.core.network.yani.realtime.IosYaniRealtimeClient
@@ -78,9 +79,12 @@ fun iosNetworkClientsModule(): Module = module {
         }
     } onClose { it?.close() }
 
+    single { YaniQuotaTracker() }
+
     single<HttpClient>(named("YaniIosHttpClient")) {
         val settingsStore = get<YaniAccountSettingsStore>()
         val authPrefs = get<YaniAuthPreferences>()
+        val quotaTracker = get<YaniQuotaTracker>()
         val headerPlugin = createClientPlugin("YaniIosHeaders") {
             onRequest { request, _ ->
                 if (request.url.host == YANI_API_HOST) {
@@ -92,6 +96,11 @@ fun iosNetworkClientsModule(): Module = module {
                         language = lang,
                         refreshToken = refresh,
                     )
+                }
+            }
+            onResponse { response ->
+                if (response.call.request.url.host == YANI_API_HOST) {
+                    quotaTracker.onResponseHeaders(response.headers)
                 }
             }
         }

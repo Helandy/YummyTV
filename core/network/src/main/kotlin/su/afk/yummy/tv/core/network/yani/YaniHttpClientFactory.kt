@@ -27,6 +27,7 @@ fun buildYaniHttpClient(
     logRecordingSettings: AppLogRecordingSettings,
     imageFormatSupport: ImageFormatSupport,
     contactTracker: YaniContactTracker = YaniContactTracker(),
+    quotaTracker: YaniQuotaTracker = YaniQuotaTracker(),
 ): HttpClient {
     val headerCache = YaniRequestHeaderCache(settingsStore, yaniAuthPreferences, imageFormatSupport, scope)
 
@@ -51,7 +52,10 @@ fun buildYaniHttpClient(
             createClientPlugin("YaniContactTracker") {
                 onResponse { response ->
                     val host = response.call.request.url.host
-                    if (host == YANI_API_HOST || host == apiConfig.override?.host) contactTracker.onResponse(response.status.value)
+                    if (host == YANI_API_HOST || host == apiConfig.override?.host) {
+                        contactTracker.onResponse(response.status.value)
+                        quotaTracker.onResponseHeaders(response.headers)
+                    }
                 }
             },
         )

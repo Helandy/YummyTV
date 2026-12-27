@@ -79,6 +79,10 @@ import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsState
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
+import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_create
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_create_error
+import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_creating
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.cacheSize
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.clearCaches
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.desktopLabel
@@ -280,6 +284,39 @@ fun SettingsCategoryDesktopScreen(
                         }
                         Field("app", DesktopRes.string.settings_app, draft.applicationToken, true) {
                             onEvent(ClientSettingsEvent.ApplicationTokenChanged(it))
+                        }
+                        if (settingsState.isYaniSignedIn) {
+                            DesktopTonalPill(
+                                text = stringResource(
+                                    if (settingsState.isCreatingYaniAppToken) {
+                                        SettingsRes.string.settings_yani_application_token_auto_creating
+                                    } else {
+                                        SettingsRes.string.settings_yani_application_token_auto_create
+                                    },
+                                ),
+                                enabled = !settingsState.isCreatingYaniAppToken,
+                                onClick = {
+                                    onSettingsEvent(SettingsState.Event.YaniApplicationTokenAutoCreateSelected)
+                                },
+                                height = 38.dp,
+                                modifier = Modifier.testTag("settingsAutoCreateAppToken"),
+                            )
+                        }
+                        settingsState.yaniAppTokenCreationError?.let { error ->
+                            Text(
+                                text = error.ifBlank {
+                                    stringResource(SettingsRes.string.settings_yani_application_token_auto_create_error)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        LaunchedEffect(settingsState.yaniApplicationToken, settingsState.isYaniApplicationTokenCustom) {
+                            if (settingsState.isYaniApplicationTokenCustom &&
+                                draft.applicationToken != settingsState.yaniApplicationToken
+                            ) {
+                                onEvent(ClientSettingsEvent.ApplicationTokenChanged(settingsState.yaniApplicationToken))
+                            }
                         }
                     }
                 }

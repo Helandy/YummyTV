@@ -28,6 +28,7 @@ val featureMainPresentationModule = module {
             observeLibraryListStatuses = get(),
             observeLibraryUserRatings = get(),
             appClock = get(),
+            ensureYaniDevAppToken = get(),
             consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
         )
     }

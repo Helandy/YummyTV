@@ -2,13 +2,18 @@ package su.afk.yummy.tv.di.feature.account.domain
 
 import org.koin.dsl.module
 import su.afk.yummy.tv.domain.account.usecase.AddFriendUseCase
+import su.afk.yummy.tv.domain.account.usecase.ApplyYaniDevAppUseCase
 import su.afk.yummy.tv.domain.account.usecase.ChangePasswordUseCase
+import su.afk.yummy.tv.domain.account.usecase.CreateYaniDevAppUseCase
 import su.afk.yummy.tv.domain.account.usecase.DeleteAllNotificationsUseCase
 import su.afk.yummy.tv.domain.account.usecase.DeleteAnimeRatingUseCase
 import su.afk.yummy.tv.domain.account.usecase.DeleteNotificationUseCase
 import su.afk.yummy.tv.domain.account.usecase.DeleteProfileImageUseCase
+import su.afk.yummy.tv.domain.account.usecase.DeleteYaniDevAppUseCase
 import su.afk.yummy.tv.domain.account.usecase.DiscoverLocalAuthDevicesUseCase
+import su.afk.yummy.tv.domain.account.usecase.EnsureYaniDevAppTokenUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
+import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAllUserAnimeListsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAnimeCollectionsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAnimeListStateUseCase
@@ -44,6 +49,7 @@ import su.afk.yummy.tv.domain.account.usecase.MarkNotificationReadUseCase
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import su.afk.yummy.tv.domain.account.usecase.ObserveAnimeUserRatingUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
+import su.afk.yummy.tv.domain.account.usecase.RefreshYaniQuotaUseCase
 import su.afk.yummy.tv.domain.account.usecase.RegisterPasskeyUseCase
 import su.afk.yummy.tv.domain.account.usecase.RegisterUserUseCase
 import su.afk.yummy.tv.domain.account.usecase.RemoveAnimeListUseCase
@@ -71,13 +77,18 @@ import su.afk.yummy.tv.domain.account.usecase.UploadProfileImageUseCase
 
 val featureAccountDomainModule = module {
     factory { AddFriendUseCase(repository = get()) }
+    factory { ApplyYaniDevAppUseCase(repository = get()) }
     factory { ChangePasswordUseCase(repository = get()) }
+    factory { CreateYaniDevAppUseCase(repository = get()) }
     factory { DeleteAllNotificationsUseCase(repository = get()) }
     factory { DeleteAnimeRatingUseCase(repository = get(), mutationErrorNotifier = get()) }
     factory { DeleteNotificationUseCase(repository = get(), mutationErrorNotifier = get()) }
     factory { DeleteProfileImageUseCase(repository = get()) }
+    factory { DeleteYaniDevAppUseCase(repository = get()) }
     factory { DiscoverLocalAuthDevicesUseCase(repository = get()) }
+    factory { EnsureYaniDevAppTokenUseCase(repository = get()) }
     factory { GetAccountSessionUseCase(repository = get()) }
+    factory { GetYaniDevAppsUseCase(repository = get()) }
     factory { GetAllUserAnimeListsUseCase(repository = get()) }
     factory { GetAnimeCollectionsUseCase(repository = get()) }
     factory { GetAnimeListStateUseCase(repository = get()) }
@@ -113,6 +124,7 @@ val featureAccountDomainModule = module {
     factory { ObserveAccountSessionUseCase(repository = get()) }
     factory { ObserveAnimeUserRatingUseCase(repository = get()) }
     factory { RefreshAccountUseCase(repository = get()) }
+    factory { RefreshYaniQuotaUseCase(repository = get()) }
     factory { RegisterPasskeyUseCase(repository = get()) }
     factory { RegisterUserUseCase(repository = get()) }
     factory { RemoveAnimeListUseCase(repository = get(), mutationErrorNotifier = get()) }

@@ -21,4 +21,13 @@
     <string name="main_onboarding_library_text">Ваши списки: смотрю, в планах, просмотрено и избранное.</string>
     <string name="main_onboarding_account_title">Аккаунт</string>
     <string name="main_onboarding_account_text">Войдите, чтобы синхронизировать списки и прогресс. Здесь же настройки и уведомления.</string>
+
+    <string name="main_app_token_limit_title">Достигнут лимит приложений</string>
+    <string name="main_app_token_limit_message">Не удалось автоматически создать персональное приложение YummyAnime — достигнут лимит приложений на аккаунте. Проверьте список приложений на https://yummyid.me/apps или укажите токен вручную в Настройки → API.</string>
+    <string name="main_app_token_limit_ok">Понятно</string>
+
+    <string name="main_guest_auth_prompt_title">Войдите в аккаунт</string>
+    <string name="main_guest_auth_prompt_message">У неавторизованных пользователей есть общий лимит запросов к API. Войдите в аккаунт YummyAnime — приложение автоматически создаст персональный токен для стабильной работы.</string>
+    <string name="main_guest_auth_prompt_sign_in">Войти</string>
+    <string name="main_guest_auth_prompt_later">Позже</string>
 </resources>

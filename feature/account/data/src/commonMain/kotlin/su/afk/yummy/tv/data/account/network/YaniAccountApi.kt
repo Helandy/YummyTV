@@ -28,6 +28,12 @@ import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
+import su.afk.yummy.tv.data.account.dto.apps.YaniCreateAppBodyDto
+import su.afk.yummy.tv.data.account.dto.apps.YaniCreateAppResponseDto
+import su.afk.yummy.tv.data.account.dto.apps.YaniDevAppDetailsDto
+import su.afk.yummy.tv.data.account.dto.apps.YaniDevAppDetailsResponseDto
+import su.afk.yummy.tv.data.account.dto.apps.YaniDevAppSummaryDto
+import su.afk.yummy.tv.data.account.dto.apps.YaniDevAppsResponseDto
 import su.afk.yummy.tv.data.account.dto.auth.YaniPasswordChangeBodyDto
 import su.afk.yummy.tv.data.account.dto.auth.YaniPasswordChangeResponseDto
 import su.afk.yummy.tv.data.account.dto.auth.YaniPasswordResetBodyDto
@@ -564,6 +570,90 @@ class YaniAccountApi(
         clientProvider().delete("$YANI_BASE_URL/profile/notifications")
             .body<YaniBooleanResponseDto>()
             .response
+
+    suspend fun getDevApps(limit: Int, offset: Int): List<YaniDevAppSummaryDto> {
+        analyticsTracker.log(TAG) { "GET /apps limit=$limit offset=$offset" }
+        val response = clientProvider().get("$YANI_BASE_URL/apps") {
+            expectSuccess = false
+            parameter("limit", limit)
+            parameter("offset", offset)
+        }
+        analyticsTracker.log(TAG) { "GET /apps status=${response.status.value}" }
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not load applications" } },
+                code = error.errorCode,
+                httpStatus = response.status.value,
+            )
+        }
+        return response.body<YaniDevAppsResponseDto>().response
+    }
+
+    suspend fun createDevApp(body: YaniCreateAppBodyDto): Int {
+        analyticsTracker.log(TAG) { "POST /apps" }
+        val response = clientProvider().post("$YANI_BASE_URL/apps") {
+            expectSuccess = false
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        analyticsTracker.log(TAG) { "POST /apps status=${response.status.value}" }
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not create application" } },
+                code = error.errorCode,
+                httpStatus = response.status.value,
+            )
+        }
+        val appId = response.body<YaniCreateAppResponseDto>().response?.appId ?: 0
+        if (appId <= 0) {
+            throw YaniAccountException("Server returned invalid application ID")
+        }
+        return appId
+    }
+
+    suspend fun getDevAppById(appId: Int): YaniDevAppDetailsDto {
+        analyticsTracker.log(TAG) { "GET /apps/$appId" }
+        val response = clientProvider().get("$YANI_BASE_URL/apps/$appId") {
+            expectSuccess = false
+        }
+        analyticsTracker.log(TAG) { "GET /apps/$appId status=${response.status.value}" }
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not load application" } },
+                code = error.errorCode,
+                httpStatus = response.status.value,
+            )
+        }
+        return response.body<YaniDevAppDetailsResponseDto>().response
+            ?: throw YaniAccountException("Application not found")
+    }
+
+    suspend fun deleteDevApp(appId: Int): Boolean {
+        analyticsTracker.log(TAG) { "DELETE /apps/$appId" }
+        val response = clientProvider().delete("$YANI_BASE_URL/apps/$appId") {
+            expectSuccess = false
+        }
+        analyticsTracker.log(TAG) { "DELETE /apps/$appId status=${response.status.value}" }
+        if (!response.status.isSuccess()) {
+            val error = response.toYaniError()
+            throw YaniAccountException(
+                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not delete application" } },
+                code = error.errorCode,
+                httpStatus = response.status.value,
+            )
+        }
+        return response.body<YaniBooleanResponseDto>().response
+    }
+
+    /** Лёгкий запрос к `api.yani.tv`, чтобы HTTP-клиент получил свежие заголовки `X-Quota-*`. */
+    suspend fun pingQuota() {
+        clientProvider().get("$YANI_BASE_URL/profile") {
+            expectSuccess = false
+        }
+    }
 
     private companion object {
         const val TAG = "YaniAccountApi"

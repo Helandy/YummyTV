@@ -20,6 +20,7 @@ class YaniHttpClientProvider(
     private val logRecordingSettings: AppLogRecordingSettings,
     private val imageFormatSupport: ImageFormatSupport,
     private val contactTracker: YaniContactTracker,
+    private val quotaTracker: YaniQuotaTracker = YaniQuotaTracker(),
     private val scope: CoroutineScope,
 ) : YaniClientProvider {
     private val mutex = Mutex()
@@ -32,7 +33,7 @@ class YaniHttpClientProvider(
         return mutex.withLock {
             client?.let { return it }
             withContext(Dispatchers.IO) {
-                buildYaniHttpClient(settingsStore, yaniAuthPreferences, okHttpClient, scope, apiConfig, logRecordingSettings, imageFormatSupport, contactTracker)
+                buildYaniHttpClient(settingsStore, yaniAuthPreferences, okHttpClient, scope, apiConfig, logRecordingSettings, imageFormatSupport, contactTracker, quotaTracker)
             }.also { client = it }
         }
     }

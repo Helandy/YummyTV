@@ -244,6 +244,19 @@ Architecture, module structure, build instructions (including iOS), and technica
 - [docs/architecture.md](docs/architecture.md) and [docs/kmp-structure.md](docs/kmp-structure.md) — architecture and module structure;
 - [docs/ios-build.md](docs/ios-build.md) and [docs/release-and-ci.md](docs/release-and-ci.md) — builds and releases.
 
+### YummyAnime API token (`X-Application`) when building from source
+
+The public repository does not include a built-in API token. To build from source, create an
+application at [yummyid.me/apps](https://yummyid.me/apps) and add its
+public token to `local.properties` in the project root:
+
+```properties
+yummytv.yaniApplicationToken=YOUR_PUBLIC_TOKEN
+```
+
+Without this property, the project builds with an empty default token — you can also enter your
+token manually or create it automatically after sign-in under **Settings → API**.
+
 ## Limitations
 
 YummyTV depends on YummyAnime and third-party video balancers. If the website, API, player, or

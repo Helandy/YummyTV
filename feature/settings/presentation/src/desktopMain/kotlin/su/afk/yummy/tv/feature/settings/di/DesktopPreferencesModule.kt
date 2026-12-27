@@ -80,6 +80,7 @@ fun desktopPreferencesPresentationModule() = module {
             analyticsDeviceIdProvider = analyticsDeviceIdProvider,
             torrServerChecker = getOrNull<TorrServerChecker>(),
             versionName = versionName,
+            createYaniDevApp = getOrNull(),
         )
     }
 }

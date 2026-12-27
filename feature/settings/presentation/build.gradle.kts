@@ -15,6 +15,7 @@ kotlin {
             implementation(project(":core:error:api"))
             implementation(project(":core:model"))
             api(project(":core:mvi"))
+            implementation(project(":core:network:transport"))
             implementation(project(":feature:update:domain"))
             implementation(project(":feature:video-download:domain"))
             implementation(project(":core:preferences:api"))
@@ -31,6 +32,7 @@ kotlin {
             implementation(project(":core:preferences"))
             implementation(project(":core:storage"))
             implementation(project(":feature:account:api"))
+            api(project(":feature:account:domain"))
             implementation(project(":feature:library:api"))
         }
         commonTest.dependencies {

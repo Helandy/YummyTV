@@ -5,6 +5,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -25,6 +26,7 @@ import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.network.yani.YaniQuotaTracker
 import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
@@ -32,6 +34,12 @@ import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
+import su.afk.yummy.tv.domain.account.model.YaniDevAppException
+import su.afk.yummy.tv.domain.account.usecase.ApplyYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.CreateYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.DeleteYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
+import su.afk.yummy.tv.domain.account.usecase.RefreshYaniQuotaUseCase
 import su.afk.yummy.tv.domain.settings.repository.ClientPreferencesRepository
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
@@ -92,6 +100,12 @@ class SettingsViewModel internal constructor(
     private val analyticsDeviceIdProvider: AnalyticsDeviceIdProvider,
     private val torrServerChecker: TorrServerChecker?,
     private val versionName: String,
+    private val createYaniDevApp: CreateYaniDevAppUseCase? = null,
+    private val getYaniDevApps: GetYaniDevAppsUseCase? = null,
+    private val applyYaniDevApp: ApplyYaniDevAppUseCase? = null,
+    private val deleteYaniDevApp: DeleteYaniDevAppUseCase? = null,
+    private val refreshYaniQuota: RefreshYaniQuotaUseCase? = null,
+    private val yaniQuotaTracker: YaniQuotaTracker? = null,
 ) : BaseViewModel<SettingsState.State, SettingsState.Event, SettingsState.Effect>() {
 
     override fun createInitialState() = SettingsState.State(
@@ -103,6 +117,16 @@ class SettingsViewModel internal constructor(
 
     init {
         analytics.eventScreenOpened()
+        yaniAuthPreferences.activeSession
+            .map { it.token.isNotBlank() }
+            .onEach { signedIn -> setState { copy(isYaniSignedIn = signedIn) } }
+            .launchIn(viewModelScope)
+        yaniQuotaTracker?.quota
+            ?.onEach { quota -> setState { copy(yaniApiQuota = quota) } }
+            ?.launchIn(viewModelScope)
+        if (yaniQuotaTracker?.quota?.value == null && refreshYaniQuota != null) {
+            scheduleQuotaRefresh(delayMs = 0L)
+        }
         settingsStore.settingsSnapshot
             .onEach { snapshot ->
                 setState {
@@ -564,11 +588,28 @@ class SettingsViewModel internal constructor(
             }
 
             is SettingsState.Event.YaniApplicationTokenChanged -> {
-                setState { copy(yaniApplicationToken = event.token) }
+                yaniQuotaTracker?.clear()
+                setState { copy(yaniApplicationToken = event.token, yaniAppTokenCreationError = null) }
                 viewModelScope.launch {
                     settingsStore.setYaniApplicationToken(event.token)
+                    // Ручной сброс на дефолтный токен не должен тут же перетираться автоподбором.
+                    if (event.token.isBlank()) {
+                        settingsStore.setYaniAppTokenPromptDismissed(true)
+                    } else if (refreshYaniQuota != null) {
+                        scheduleQuotaRefresh(delayMs = 600L)
+                    }
                 }
             }
+
+            SettingsState.Event.YaniApplicationTokenAutoCreateSelected -> createNewYaniApplication()
+
+            SettingsState.Event.YaniDevAppsToggled -> toggleYaniDevApps()
+
+            SettingsState.Event.YaniDevAppsRefreshRequested -> loadYaniDevApps(forceRefresh = true)
+
+            is SettingsState.Event.YaniDevAppApplySelected -> applySelectedYaniDevApp(event.appId)
+
+            is SettingsState.Event.YaniDevAppDeleteSelected -> deleteSelectedYaniDevApp(event.appId)
 
             SettingsState.Event.YaniPasskeyAuthVisibleToggled -> viewModelScope.launch {
                 settingsStore.setYaniPasskeyAuthVisible(!currentState.yaniPasskeyAuthVisible)
@@ -813,6 +854,161 @@ class SettingsViewModel internal constructor(
                 settingsStore.betaUpdatesEnabled.first()
             }
             setState { copy(releaseNotes = result) }
+        }
+    }
+
+    private var quotaRefreshJob: Job? = null
+
+    private fun scheduleQuotaRefresh(delayMs: Long) {
+        val useCase = refreshYaniQuota ?: return
+        quotaRefreshJob?.cancel()
+        quotaRefreshJob = viewModelScope.launch {
+            if (delayMs > 0L) delay(delayMs)
+            runSuspendCatching { useCase() }
+        }
+    }
+
+    private fun createNewYaniApplication() {
+        val useCase = createYaniDevApp ?: return
+        if (currentState.isCreatingYaniAppToken) return
+        setState { copy(isCreatingYaniAppToken = true, yaniAppTokenCreationError = null) }
+        viewModelScope.launch {
+            runSuspendCatching { useCase() }.fold(
+                onSuccess = { details ->
+                    setState {
+                        copy(
+                            yaniApplicationToken = details.publicToken,
+                            isCreatingYaniAppToken = false,
+                            yaniAppTokenCreationError = null,
+                        )
+                    }
+                    if (currentState.yaniDevApps.hasLoaded) {
+                        loadYaniDevApps(forceRefresh = false)
+                    }
+                },
+                onFailure = { error ->
+                    val message = (error as? YaniDevAppException)?.message?.takeIf { it.isNotBlank() }
+                        ?: errorHandler.parse(error).message.takeIf { it.isNotBlank() }
+                        ?: ""
+                    setState {
+                        copy(
+                            isCreatingYaniAppToken = false,
+                            yaniAppTokenCreationError = message,
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    private fun toggleYaniDevApps() {
+        val nextExpanded = !currentState.yaniDevApps.expanded
+        setState { copy(yaniDevApps = yaniDevApps.copy(expanded = nextExpanded)) }
+        if (nextExpanded && (!currentState.yaniDevApps.hasLoaded || currentState.yaniDevApps.errorMessage != null)) {
+            loadYaniDevApps(forceRefresh = false)
+        }
+    }
+
+    private fun loadYaniDevApps(forceRefresh: Boolean) {
+        val useCase = getYaniDevApps ?: return
+        if (currentState.yaniDevApps.isLoading) return
+        setState {
+            copy(yaniDevApps = yaniDevApps.copy(isLoading = true, errorMessage = null))
+        }
+        viewModelScope.launch {
+            runSuspendCatching { useCase(forceRefresh = forceRefresh) }.fold(
+                onSuccess = { apps ->
+                    setState {
+                        copy(
+                            yaniDevApps = yaniDevApps.copy(
+                                isLoading = false,
+                                hasLoaded = true,
+                                apps = apps.toImmutableList(),
+                                errorMessage = null,
+                            ),
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    val message = (error as? YaniDevAppException)?.message?.takeIf { it.isNotBlank() }
+                        ?: errorHandler.parse(error).message.takeIf { it.isNotBlank() }
+                        ?: ""
+                    setState {
+                        copy(
+                            yaniDevApps = yaniDevApps.copy(
+                                isLoading = false,
+                                errorMessage = message,
+                            ),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    private fun applySelectedYaniDevApp(appId: Int) {
+        val useCase = applyYaniDevApp ?: return
+        if (currentState.yaniDevApps.busyAppId != null) return
+        setState {
+            copy(
+                yaniDevApps = yaniDevApps.copy(busyAppId = appId, errorMessage = null),
+                yaniAppTokenCreationError = null,
+            )
+        }
+        viewModelScope.launch {
+            runSuspendCatching { useCase(appId) }.fold(
+                onSuccess = { token ->
+                    setState {
+                        copy(
+                            yaniApplicationToken = token,
+                            yaniDevApps = yaniDevApps.copy(busyAppId = null, errorMessage = null),
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    val message = (error as? YaniDevAppException)?.message?.takeIf { it.isNotBlank() }
+                        ?: errorHandler.parse(error).message.takeIf { it.isNotBlank() }
+                        ?: ""
+                    setState {
+                        copy(
+                            yaniDevApps = yaniDevApps.copy(busyAppId = null, errorMessage = message),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    private fun deleteSelectedYaniDevApp(appId: Int) {
+        val useCase = deleteYaniDevApp ?: return
+        if (currentState.yaniDevApps.busyAppId != null) return
+        setState {
+            copy(yaniDevApps = yaniDevApps.copy(busyAppId = appId, errorMessage = null))
+        }
+        viewModelScope.launch {
+            runSuspendCatching { useCase(appId) }.fold(
+                onSuccess = {
+                    setState {
+                        copy(
+                            yaniDevApps = yaniDevApps.copy(
+                                busyAppId = null,
+                                apps = yaniDevApps.apps.filterNot { it.appId == appId }.toImmutableList(),
+                                errorMessage = null,
+                            ),
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    val message = (error as? YaniDevAppException)?.message?.takeIf { it.isNotBlank() }
+                        ?: errorHandler.parse(error).message.takeIf { it.isNotBlank() }
+                        ?: ""
+                    setState {
+                        copy(
+                            yaniDevApps = yaniDevApps.copy(busyAppId = null, errorMessage = message),
+                        )
+                    }
+                },
+            )
         }
     }
 }

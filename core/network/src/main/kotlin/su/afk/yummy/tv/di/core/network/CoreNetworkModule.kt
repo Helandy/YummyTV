@@ -13,6 +13,7 @@ import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniContactTracker
 import su.afk.yummy.tv.core.network.yani.YaniHttpClientProvider
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
+import su.afk.yummy.tv.core.network.yani.YaniQuotaTracker
 import su.afk.yummy.tv.core.network.yani.realtime.DefaultYaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeConfig
@@ -25,6 +26,7 @@ val coreNetworkModule = module {
     single { AndroidNetworkConnectivityMonitor(context = get()) }
     single { YaniApiConfig() }
     single { YaniContactTracker() }
+    single { YaniQuotaTracker() }
     single { YaniHttpClientProvider(
             settingsStore = get(),
             yaniAuthPreferences = get(),
@@ -33,6 +35,7 @@ val coreNetworkModule = module {
             logRecordingSettings = get(),
             imageFormatSupport = get(),
             contactTracker = get(),
+            quotaTracker = get(),
             scope = get(named("IoApplicationScope")),
         ) }
     single<YaniClientProvider> { get<YaniHttpClientProvider>() }
