@@ -1,13 +1,27 @@
 package su.afk.yummy.tv.desktop
 
-import androidx.compose.runtime.*
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import kotlinx.coroutines.flow.receiveAsFlow
+import org.jetbrains.compose.resources.stringResource
+import org.koin.dsl.koinApplication
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
+import su.afk.yummy.tv.core.designsystem.desktop.tray_exit
+import su.afk.yummy.tv.core.designsystem.desktop.tray_mode
+import su.afk.yummy.tv.core.designsystem.desktop.tray_show
+import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
+import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
+import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
 import java.awt.Dimension
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
@@ -16,15 +30,7 @@ import java.awt.TrayIcon
 import java.awt.image.BufferedImage
 import java.util.Locale
 import java.util.prefs.Preferences
-import kotlinx.coroutines.flow.receiveAsFlow
-import org.jetbrains.compose.resources.stringResource
-import org.koin.dsl.koinApplication
-import su.afk.yummy.tv.core.designsystem.desktop.*
-import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
-import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
-import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
-import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
+import javax.imageio.ImageIO
 
 fun main(args: Array<String>) = application {
     var visible by remember { mutableStateOf(true) }
@@ -47,8 +53,11 @@ fun main(args: Array<String>) = application {
     }
     val position = remember {
         val screens = GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
-        if (prefs.get("x", null) != null && screens.any { it.defaultConfiguration.bounds.contains(bounds.x, bounds.y) })
-            WindowPosition(bounds.x.dp, bounds.y.dp) else WindowPosition.PlatformDefault
+        if (prefs.get("x", null) != null && screens.any { it.defaultConfiguration.bounds.contains(bounds.x, bounds.y) }) {
+            WindowPosition(bounds.x.dp, bounds.y.dp)
+        } else {
+            WindowPosition.PlatformDefault
+        }
     }
     val state = rememberWindowState(position = position, width = bounds.width.dp, height = bounds.height.dp)
     val graph = remember {
@@ -70,28 +79,35 @@ fun main(args: Array<String>) = application {
     val quit = stringResource(Res.string.tray_exit)
     val mode = stringResource(Res.string.tray_mode)
     DisposableEffect(Unit) {
-        if (SystemTray.isSupported()) runCatching {
-            val icon = BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
-            icon.createGraphics().apply {
-                color = java.awt.Color(114, 71, 218)
-                fillRoundRect(0, 0, 32, 32, 10, 10)
-                color = java.awt.Color.WHITE
-                fillPolygon(intArrayOf(10, 10, 25), intArrayOf(6, 26, 16), 3)
-                dispose()
+        if (SystemTray.isSupported()) {
+            runCatching {
+                val icon = runCatching {
+                    TrayIcon::class.java.getResourceAsStream("/icon.png")?.use(ImageIO::read)
+                }.getOrNull() ?: BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB).also { fallback ->
+                    fallback.createGraphics().apply {
+                        color = java.awt.Color(114, 71, 218)
+                        fillRoundRect(0, 0, 32, 32, 10, 10)
+                        color = java.awt.Color.WHITE
+                        fillPolygon(intArrayOf(10, 10, 25), intArrayOf(6, 26, 16), 3)
+                        dispose()
+                    }
+                }
+                val popup = java.awt.PopupMenu().apply {
+                    add(java.awt.MenuItem(show).apply { addActionListener { visible = true } })
+                    add(
+                        java.awt.CheckboxMenuItem(mode, prefs.getBoolean("stayInTray", false)).apply {
+                            addItemListener { prefs.putBoolean("stayInTray", this.state) }
+                        },
+                    )
+                    add(java.awt.MenuItem(quit).apply { addActionListener { exitApplication() } })
+                }
+                val item = TrayIcon(icon, "YummyTV", popup).apply {
+                    isImageAutoSize = true
+                    addActionListener { visible = true }
+                }
+                SystemTray.getSystemTray().add(item)
+                tray = item
             }
-            val popup = java.awt.PopupMenu().apply {
-                add(java.awt.MenuItem(show).apply { addActionListener { visible = true } })
-                add(java.awt.CheckboxMenuItem(mode, prefs.getBoolean("stayInTray", false)).apply {
-                    addItemListener { prefs.putBoolean("stayInTray", this.state) }
-                })
-                add(java.awt.MenuItem(quit).apply { addActionListener { exitApplication() } })
-            }
-            val item = TrayIcon(icon, "YummyTV", popup).apply {
-                isImageAutoSize = true
-                addActionListener { visible = true }
-            }
-            SystemTray.getSystemTray().add(item)
-            tray = item
         }
         onDispose { tray?.let { SystemTray.getSystemTray().remove(it) } }
     }

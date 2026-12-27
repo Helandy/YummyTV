@@ -2,6 +2,7 @@ package su.afk.yummy.tv.feature.main.di
 
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.VersionSupportChecker
 import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
 import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
@@ -16,6 +17,8 @@ import su.afk.yummy.tv.feature.main.MainAnalytics
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_mutation_error_toast
 import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 fun desktopWindowModule() = module {
@@ -49,6 +52,7 @@ fun desktopWindowModule() = module {
     }
     factory {
         val nav = get<INavigationManager>()
+        val stringProvider = get<StringProvider>()
         val networkConnectivityMonitor = get<NetworkConnectivityMonitor>()
         get<WatchedEpisodeRuleSync>()
         MainViewModel(
@@ -78,7 +82,7 @@ fun desktopWindowModule() = module {
             observeAccountSession = get(),
             mainSideEffectsHandler = get(),
             accountMutationErrorRepository = get(),
-            mutationMessage = { "" },
+            mutationMessage = { stringProvider.getString(Res.string.main_mutation_error_toast) },
             themeAt = ::seasonalThemeAt,
             announcementKey = ::seasonalAnnouncementKey,
             online = networkConnectivityMonitor.isOnline,

@@ -65,8 +65,10 @@ fun UpdateDesktopScreen(
     BaseDesktopScreen(
         topBar = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = { onEvent(ReleaseHistoryEvent.Back) }, modifier = Modifier.testTag("updateBack")) {
-                    Text(stringResource(Res.string.desktop_back))
+                if (!destination.required) {
+                    TextButton(onClick = { onEvent(ReleaseHistoryEvent.Back) }, modifier = Modifier.testTag("updateBack")) {
+                        Text(stringResource(Res.string.desktop_back))
+                    }
                 }
                 Text(
                     stringResource(if (destination.version.isBlank()) Res.string.desktop_updates_title else Res.string.desktop_update_title),

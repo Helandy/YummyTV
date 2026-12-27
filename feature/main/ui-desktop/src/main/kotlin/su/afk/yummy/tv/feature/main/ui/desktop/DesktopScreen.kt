@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -44,6 +45,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
+import su.afk.yummy.tv.feature.main.MainState
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.desktop.handler.DesktopEpisodeNoticeHandler
 import su.afk.yummy.tv.feature.main.ui.desktop.model.Section
@@ -57,6 +59,7 @@ import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import su.afk.yummy.tv.feature.videodownload.handler.DesktopDownloadHandler
 
 @Composable
@@ -99,6 +102,14 @@ fun DesktopScreen(
     val recording = mainState.appLogRecordingEnabled
     val owner by account.yaniUserId.collectAsState(-1)
     val alerts = remember(owner) { SnackbarHostState() }
+
+    LaunchedEffect(mainVm, alerts) {
+        mainVm.effect.collect { eff ->
+            when (eff) {
+                is MainState.Effect.ShowToast -> alerts.showSnackbar(eff.message)
+            }
+        }
+    }
 
     LaunchedEffect(owner) {
         if (owner >= 0) {
@@ -148,7 +159,8 @@ fun DesktopScreen(
                         engine.toggleFullscreen()
                         return@onPreviewKeyEvent true
                     }
-                    if (!isPlayerFullscreen && event.isCtrlPressed && event.key == Key.F) {
+                    val primaryModifier = event.isCtrlPressed || event.isMetaPressed
+                    if (!isPlayerFullscreen && primaryModifier && event.key == Key.F) {
                         navManager.switchRoot(RootTab.CATALOG)
                         return@onPreviewKeyEvent true
                     }
@@ -157,17 +169,20 @@ fun DesktopScreen(
                     val allowBareKeys = isPlayerFullscreen
                     when {
                         event.key == Key.F11 -> engine.toggleFullscreen()
-                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.F -> engine.toggleFullscreen()
-                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.Spacebar -> engine.togglePause()
-                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.DirectionLeft -> engine.seek(playback.positionSeconds - 10)
-                        (allowBareKeys || event.isCtrlPressed) && event.key == Key.DirectionRight -> engine.seek(playback.positionSeconds + 10)
+                        (allowBareKeys || primaryModifier) && event.key == Key.F -> engine.toggleFullscreen()
+                        (allowBareKeys || primaryModifier) && event.key == Key.Spacebar -> engine.togglePause()
+                        (allowBareKeys || primaryModifier) && event.key == Key.DirectionLeft -> engine.seek(playback.positionSeconds - 10)
+                        (allowBareKeys || primaryModifier) && event.key == Key.DirectionRight -> engine.seek(playback.positionSeconds + 10)
                         else -> return@onPreviewKeyEvent false
                     }
                     true
                 }
                 .onKeyEvent { event ->
+                    val topDestination = navManager.appBackStack.lastOrNull() ?: navManager.backStack.lastOrNull()
+                    val isRequiredUpdate = topDestination is UpdateDestination && topDestination.required
                     if (event.type == KeyEventType.KeyDown &&
                         event.key == Key.Escape &&
+                        !isRequiredUpdate &&
                         (navManager.appBackStack.isNotEmpty() || navManager.backStack.size > 1)
                     ) {
                         navManager.back()

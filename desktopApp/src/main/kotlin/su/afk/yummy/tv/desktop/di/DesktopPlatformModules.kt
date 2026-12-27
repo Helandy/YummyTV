@@ -113,9 +113,23 @@ internal fun desktopPlatformModules(config: DesktopAppConfig): List<Module> = li
             }
         }
         single<PlayerPlaybackCacheRepository> {
+            val cacheDir = config.appDirectories.cacheDir
             object : PlayerPlaybackCacheRepository {
-                override suspend fun purge(): PlayerCachePurgeResult =
-                    PlayerCachePurgeResult(entries = 0, bytes = 0L)
+                override suspend fun purge(): PlayerCachePurgeResult {
+                    val playerCache = java.io.File(cacheDir, "player")
+                    if (!playerCache.isDirectory) return PlayerCachePurgeResult(entries = 0, bytes = 0L)
+                    var entries = 0
+                    var bytes = 0L
+                    playerCache.walkBottomUp().forEach { file ->
+                        if (file == playerCache) return@forEach
+                        val size = if (file.isFile) file.length() else 0L
+                        if (file.delete()) {
+                            if (size > 0L || file.name.isNotEmpty()) entries++
+                            bytes += size
+                        }
+                    }
+                    return PlayerCachePurgeResult(entries = entries, bytes = bytes)
+                }
             }
         }
         single<EpisodeThumbnailResolver> {

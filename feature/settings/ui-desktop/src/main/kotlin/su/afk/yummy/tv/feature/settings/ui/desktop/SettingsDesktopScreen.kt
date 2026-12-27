@@ -67,6 +67,8 @@ fun SettingsDesktopScreen(
                     listOf(
                         SettingsCategory.GENERAL,
                         SettingsCategory.APPEARANCE,
+                        SettingsCategory.PLAYER,
+                        SettingsCategory.PLAYBACK,
                         SettingsCategory.WATCH_PROGRESS,
                         SettingsCategory.STORAGE,
                         SettingsCategory.NOTIFICATIONS,

@@ -82,6 +82,7 @@ import su.afk.yummy.tv.feature.settings.ui.desktop.utils.probeWithChecker
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.qualityLabelRes
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.themeLabelRes
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.Choice
+import su.afk.yummy.tv.feature.settings.ui.desktop.view.DesktopPlaybackPreferencesCard
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.DesktopPreferencesCard
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.Field
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsCard
@@ -289,7 +290,8 @@ fun SettingsCategoryDesktopScreen(
                 when (category) {
                     SettingsCategory.API -> Unit
                     SettingsCategory.WATCH_PROGRESS -> WatchProgressPreferences(settingsState, onSettingsEvent)
-                    SettingsCategory.PLAYER, SettingsCategory.PLAYBACK,
+                    SettingsCategory.PLAYER, SettingsCategory.PLAYBACK ->
+                        DesktopPlaybackPreferencesCard(category, settingsState, onSettingsEvent)
                     SettingsCategory.SUBTITLES ->
                         Text(stringResource(DesktopRes.string.desktop_empty))
                     else -> DesktopPreferencesCard(

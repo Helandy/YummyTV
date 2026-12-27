@@ -186,7 +186,7 @@ flowchart TD
       `DetailsPlayback`,
       хранение вкладок и поддержку канала Android TV явно.
     - `DownloadQueueHandler` обрабатывает команды в `VideoDownloadViewModel` на Android
-      и `DownloadQueueViewModel` на Desktop. `FindDownloadedEpisodeUseCase`
+      и Desktop. `FindDownloadedEpisodeUseCase`
       сопоставляет тайтл, серию и озвучку. Старые загрузки Desktop без идентификатора тайтла
       доступны вручную.
 

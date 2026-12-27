@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.combine
 import org.jetbrains.compose.resources.getString
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
@@ -11,9 +12,14 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryUserRatingUseCase
+import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.domain.player.usecase.ResolvePlayerStreamUseCase
 import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
@@ -32,10 +38,12 @@ import su.afk.yummy.tv.feature.details.rating.RatingViewModel
 import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
 import su.afk.yummy.tv.feature.details.relation.RelationViewModel
 import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_download_dubbing_unavailable
 import su.afk.yummy.tv.feature.details.resources.details_download_enqueue_error
 import su.afk.yummy.tv.feature.details.resources.details_download_replace_delete_error
 import su.afk.yummy.tv.feature.details.resources.details_download_resolve_error
 import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
+import su.afk.yummy.tv.feature.details.resources.details_quality_auto
 import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
 import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
 import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
@@ -53,23 +61,45 @@ import su.afk.yummy.tv.feature.player.IPlayerNavigator
 
 val desktopDetailsPresentationModule = module {
     factory {
+        val resolvePlayerStream = get<ResolvePlayerStreamUseCase>()
         val queue = get<DesktopDownloadRepository>()
+        val thumbnailResolver = get<EpisodeThumbnailResolver>()
+        val strings = get<StringProvider>()
         EpisodeDownloadHandler(
+            prepareDownloadQualities = get(),
             enqueueVideoDownload = get(),
             cancelOrDeleteVideoDownload = get(),
             clearVideoDownloadError = get(),
             downloadSettings = get<SettingsStore>(),
-            prepareDownloadQualities = get(),
-            thumbnail = { _, _, _ -> "" },
-            resolutionError = { getString(Res.string.details_download_resolve_error) },
+            resolutionError = { strings.getString(Res.string.details_download_resolve_error) },
+            thumbnail = { id, episode, url ->
+                thumbnailResolver.resolveUrl(EpisodeThumbnail(animeId = id, episode = episode, iframeUrl = url)).orEmpty()
+            },
             resolveStream = { url ->
-                val options = linkedMapOf("Auto" to url)
-                if (url.substringBefore('?').endsWith(".m3u8", true)) {
-                    runSuspendCatching { queue.heights(url) }.getOrDefault(emptyList()).forEach {
-                        options["${it}p"] = url
+                val autoLabel = strings.getString(Res.string.details_quality_auto)
+                val request = PlayerStreamRequest(iframeUrl = url, autoQualityLabel = autoLabel)
+                when (val result = resolvePlayerStream(request)) {
+                    is PlayerStreamResolveResult.Stream ->
+                        EpisodeStream.Ready(result.url, result.headers, result.qualities, result.qualityHeaders)
+                    is PlayerStreamResolveResult.KodikBlocked -> EpisodeStream.Failed(result.message)
+                    is PlayerStreamResolveResult.Unavailable ->
+                        EpisodeStream.Failed(result.message ?: strings.getString(Res.string.details_download_dubbing_unavailable))
+                    is PlayerStreamResolveResult.Failed -> EpisodeStream.Failed(null)
+                    PlayerStreamResolveResult.Unsupported -> {
+                        val path = url.substringBefore('?').lowercase()
+                        if (path.endsWith(".m3u8") || path.endsWith(".mp4") || path.endsWith(".webm") || path.endsWith(".mkv")) {
+                            val options = linkedMapOf(autoLabel to url)
+                            if (path.endsWith(".m3u8")) {
+                                runSuspendCatching { queue.heights(url) }.getOrDefault(emptyList()).forEach {
+                                    options["${it}p"] = url
+                                }
+                            }
+                            EpisodeStream.Ready(url, emptyMap(), options, emptyMap())
+                        } else {
+                            EpisodeStream.Failed(null)
+                        }
                     }
                 }
-                EpisodeStream.Ready(url, emptyMap(), options, emptyMap())
             },
         )
     }
