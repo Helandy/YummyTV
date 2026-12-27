@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.desktop.di
 
+import coil3.disk.DiskCache
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -7,10 +8,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString as composeGetString
 import org.koin.core.module.Module
@@ -25,8 +26,10 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
-import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
-import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
+import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
+import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
 import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
 import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
 import su.afk.yummy.tv.core.featuretoggle.api.DefaultFeatureToggleProvider
@@ -132,12 +135,32 @@ internal fun desktopPlatformModules(config: DesktopAppConfig): List<Module> = li
                 }
             }
         }
-        single<EpisodeThumbnailResolver> {
-            object : EpisodeThumbnailResolver {
-                override fun candidateUrls(thumbnail: EpisodeThumbnail): Flow<String> = flow {
-                    thumbnail.imageUrl.takeIf { it.isNotBlank() }?.let { emit(it) }
-                }
+        single<AppInterfaceModePreferences> {
+            object : AppInterfaceModePreferences {
+                override val selectedMode: AppInterfaceMode = AppInterfaceMode.TV
+                override fun select(mode: AppInterfaceMode) = Unit
+                override fun consumePlayerSetupPending(): Boolean = false
             }
+        }
+        single<DiskCache>(named("KodikThumbnailDiskCache")) {
+            DiskCache.Builder()
+                .directory(config.appDirectories.cacheDir.resolve("kodik_thumbnails").toOkioPath())
+                .maxSizeBytes(15L * 1024L * 1024L)
+                .build()
+        }
+        single {
+            KodikThumbnailCacheIO(
+                diskCache = get(named("KodikThumbnailDiskCache")),
+                httpClient = get(named("KodikHttpClient")),
+            )
+        }
+        single {
+            ResolveKodikThumbnailUrlUseCase(
+                httpClient = get(named("KodikHttpClient")),
+                scope = get(named("IoApplicationScope")),
+                userAgents = get(),
+                clock = get(),
+            )
         }
         single<HttpClient>(named("YaniDesktopHttpClient")) {
             val clientSettings = get<ClientSettingsRepository>()

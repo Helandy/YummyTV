@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.itemsIndexed as lazyRowItemsIndexed
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -28,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
@@ -71,17 +75,15 @@ fun EpisodesDesktopScreen(
     onEvent: (EpisodesState.Event) -> Unit,
 ) {
     val gridState = rememberLazyGridState()
-    val last = state.watchProgress.latestMeaningful(state.animeId)?.episode
-    val groups = remember(state.episodeGroups) { state.episodeGroups.associate { it.episode to it.videos } }
-    val sortedVideos = remember(state.visibleEpisodeGroups, last) {
-        state.visibleEpisodeGroups.flatMap { it.videos }.sortedByDescending { it.episode == last }
-    }
+    val scope = rememberCoroutineScope()
+    val lastKey = state.watchProgress.latestMeaningful(state.animeId)?.episode?.episodeGroupKey()
+    val episodeGroups = state.visibleEpisodeGroups
     var notice by remember { mutableStateOf<String?>(null) }
     var jumped by rememberSaveable(state.animeId, state.scrollTarget) { mutableStateOf(false) }
-    LaunchedEffect(state.scrollTarget, sortedVideos) {
-        if (!jumped && sortedVideos.isNotEmpty() && state.scrollTarget != null) {
-            val idx = (episodeJumpListIndex(sortedVideos.map { it.episode }, state.scrollTarget, 0) - 1)
-                .coerceIn(0, sortedVideos.lastIndex)
+    LaunchedEffect(state.scrollTarget, episodeGroups) {
+        if (!jumped && episodeGroups.isNotEmpty() && state.scrollTarget != null) {
+            val idx = (episodeJumpListIndex(episodeGroups.map { it.episode }, state.scrollTarget, 0) - 1)
+                .coerceIn(0, episodeGroups.lastIndex)
             gridState.scrollToItem(idx)
             jumped = true
         }
@@ -182,6 +184,34 @@ fun EpisodesDesktopScreen(
                 }
             }
 
+            if (state.videosState is VideosUiState.Content && state.episodeRanges.isNotEmpty()) {
+                val activeRangeIndex = remember(state.episodeRanges, gridState.firstVisibleItemIndex) {
+                    val firstVisible = gridState.firstVisibleItemIndex
+                    state.episodeRanges.indexOfLast { it.startIndex <= firstVisible }.coerceAtLeast(0)
+                }
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    lazyRowItemsIndexed(state.episodeRanges) { rangeIndex, range ->
+                        val label = if (range.firstEpisode == range.lastEpisode) {
+                            range.firstEpisode
+                        } else {
+                            "${range.firstEpisode}–${range.lastEpisode}"
+                        }
+                        DesktopFilterPill(
+                            text = label,
+                            selected = rangeIndex == activeRangeIndex,
+                            onClick = {
+                                scope.launch {
+                                    gridState.scrollToItem(range.startIndex.coerceIn(0, (episodeGroups.size - 1).coerceAtLeast(0)))
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+
             notice?.let { msg ->
                 Surface(
                     shape = MaterialTheme.shapes.small,
@@ -237,13 +267,17 @@ fun EpisodesDesktopScreen(
                     }
 
                     is VideosUiState.Content -> {
-                        itemsIndexed(sortedVideos) { index, video ->
-                            val key = video.episode.episodeGroupKey()
+                        itemsIndexed(
+                            items = episodeGroups,
+                            key = { _, group -> group.episode },
+                        ) { index, group ->
+                            val video = group.videos.firstOrNull { it.dubbing == state.bestDubbing }
+                                ?: group.videos.first()
                             EpisodeRow(
                                 index = index,
                                 video = video,
-                                group = groups.getValue(key),
-                                isLast = video.episode == last,
+                                group = group.videos,
+                                isLast = group.episode == lastKey,
                                 state = state,
                                 onEvent = onEvent,
                                 onDubbings = { onEvent(EpisodesState.Event.DubbingsSelected(video.episode)) },

@@ -60,6 +60,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_open_link_failed
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_recommendations_all
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItemAction
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
@@ -243,10 +244,17 @@ fun HomeDesktopScreen(
                                         )
                                         DesktopHorizontalCarousel {
                                             items(state.continueWatching, key = { "cw_${it.animeId}" }) { entry ->
-                                                val imageUrl = entry.screenshotUrl.takeIf { it.isNotBlank() }
-                                                    ?: entry.poster?.big
+                                                val posterUrl = entry.poster?.big
                                                     ?: entry.poster?.medium
                                                     ?: entry.poster?.small
+                                                val thumbnail = remember(entry.animeId, entry.episode, entry.screenshotUrl, entry.episodeUrl) {
+                                                    episodeThumbnailOf(
+                                                        animeId = entry.animeId,
+                                                        episode = entry.episode,
+                                                        screenshotUrl = entry.screenshotUrl,
+                                                        episodeUrl = entry.episodeUrl,
+                                                    ).takeIf { it.isResolvable }
+                                                }
                                                 val progress = if (entry.durationMs > 0L) {
                                                     (entry.positionMs.toFloat() / entry.durationMs).coerceIn(0f, 1f)
                                                 } else {
@@ -266,7 +274,8 @@ fun HomeDesktopScreen(
                                                 }) {
                                                     DesktopContinueWatchingCard(
                                                         title = entry.animeTitle,
-                                                        imageUrl = imageUrl,
+                                                        imageUrl = posterUrl,
+                                                        imageModel = thumbnail,
                                                         episodeLabel = epLabel,
                                                         timingLabel = formatContinueTime(entry.positionMs, entry.durationMs),
                                                         progress = progress,

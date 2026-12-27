@@ -13,6 +13,7 @@ import su.afk.yummy.tv.di.feature.collection.domain.featureCollectionDomainModul
 import su.afk.yummy.tv.di.feature.comments.data.featureCommentsDataModule
 import su.afk.yummy.tv.di.feature.comments.domain.featureCommentsDomainModule
 import su.afk.yummy.tv.di.feature.details.data.featureDetailsCommonDataModule
+import su.afk.yummy.tv.di.feature.details.data.featureDetailsThumbnailDataModule
 import su.afk.yummy.tv.di.feature.details.domain.featureDetailsDomainModule
 import su.afk.yummy.tv.di.feature.home.data.desktopHomeDataModule
 import su.afk.yummy.tv.di.feature.home.domain.featureHomeDomainModule
@@ -86,6 +87,7 @@ internal fun desktopFeatureDataAndDomainModules(config: DesktopAppConfig): List<
     desktopLibraryDataModule,
     featureLibraryDomainModule,
     featureDetailsCommonDataModule,
+    featureDetailsThumbnailDataModule,
     featureDetailsDomainModule,
     desktopAccountDataModule(),
     featureAccountDomainModule,

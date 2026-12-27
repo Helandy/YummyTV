@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.desktop.details
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,10 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
@@ -44,10 +42,10 @@ import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopBlurredBackdrop
+import su.afk.yummy.tv.core.designsystem.desktop.DesktopCircleIconButton
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopHorizontalCarousel
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSectionHeader
-import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
@@ -55,19 +53,24 @@ import su.afk.yummy.tv.core.designsystem.desktop.action_copied
 import su.afk.yummy.tv.core.designsystem.desktop.action_copy_link
 import su.afk.yummy.tv.core.designsystem.desktop.action_hints
 import su.afk.yummy.tv.core.designsystem.desktop.community_refresh
+import su.afk.yummy.tv.core.designsystem.desktop.community_reviews
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_similar_title
 import su.afk.yummy.tv.core.designsystem.desktop.details_screenshots
 import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
+import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
-import su.afk.yummy.tv.feature.details.resources.details_new_search
 import su.afk.yummy.tv.feature.details.resources.details_random_anime
 import su.afk.yummy.tv.feature.details.ui.desktop.screenshots.view.DesktopScreenshot
+import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsCollectionsRow
+import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsCommentsRow
 import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsHeroBanner
-import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsSectionAction
+import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsLinkRow
+import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsRatingOverviewSection
+import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsUniverseRow
 import su.afk.yummy.tv.feature.details.ui.desktop.view.DetailsVideoSection
-import su.afk.yummy.tv.feature.details.ui.desktop.view.EpisodeShortcuts
 
 @Composable
 fun DetailsDesktopScreen(
@@ -80,10 +83,16 @@ fun DetailsDesktopScreen(
     val displayTitle = details?.title.orEmpty()
     val displayPoster = details?.poster?.big ?: details?.poster?.medium ?: details?.poster?.small
     val backdropUrl = state.screenshots.firstOrNull { !it.url.isNullOrBlank() }?.url ?: displayPoster
-    val orderedSections = state.sections.filter {
-        (!state.minimalDetails || it !in setOf(DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION, DetailsSectionKind.SCREENSHOTS)) &&
-            (it != DetailsSectionKind.SCREENSHOTS || state.screenshots.any { frame -> !frame.url.isNullOrBlank() })
+    val showHeroChips = !state.minimalDetails && DetailsSectionKind.INFO in state.sections
+    val showHeroDescription = !state.minimalDetails && DetailsSectionKind.DESCRIPTION in state.sections
+    val feedSections = state.sections.filter { section ->
+        when (section) {
+            DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION -> false
+            DetailsSectionKind.SCREENSHOTS -> !state.minimalDetails && state.screenshots.any { !it.url.isNullOrBlank() }
+            else -> true
+        }
     }
+
     var notice by remember(details?.id) { mutableStateOf<StringResource?>(null) }
     LaunchedEffect(effect) {
         effect.collect { action ->
@@ -99,37 +108,196 @@ fun DetailsDesktopScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Full-bleed размытый фон из постера/скриншота как в TV
+        // Full-bleed размытый фон постера на весь экран (как в TV `DetailsBody`)
         DesktopBlurredBackdrop(imageUrl = backdropUrl)
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Компактная плавающая верхняя панель с иконками вместо 5 TextButton
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .testTag("detailsList")
+                .fillMaxSize()
+                .padding(end = 10.dp),
+            contentPadding = PaddingValues(start = 32.dp, end = 32.dp, top = 64.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+        ) {
+            if (state.error != null) {
+                item(key = "error") {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.desktop_error),
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        )
+                    }
+                }
+            }
+
+            if (state.showSectionsHint) {
+                item(key = "hint") {
+                    DesktopTonalPill(
+                        text = stringResource(Res.string.action_hints) + " ×",
+                        onClick = { onEvent(DetailsState.Event.SectionsHintDismissed) },
+                        height = 34.dp,
+                        modifier = Modifier.testTag("hideSectionHint"),
+                    )
+                }
+            }
+
+            item(key = "hero") {
+                DetailsHeroBanner(
+                    details = details,
+                    state = state,
+                    displayTitle = displayTitle,
+                    displayPoster = displayPoster,
+                    showChips = showHeroChips,
+                    showDescription = showHeroDescription,
+                    onEvent = onEvent,
+                )
+            }
+
+            feedSections.forEach { section ->
+                when (section) {
+                    DetailsSectionKind.SCREENSHOTS -> item(key = "screenshots") {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            DesktopSectionHeader(
+                                title = stringResource(Res.string.details_screenshots),
+                                action = {
+                                    TextButton(
+                                        onClick = { onEvent(DetailsState.Event.ScreenshotsSelected) },
+                                        modifier = Modifier.testTag("openScreenshots"),
+                                    ) {
+                                        Text(
+                                            text = stringResource(Res.string.details_screenshots),
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                },
+                            )
+                            DesktopHorizontalCarousel {
+                                itemsIndexed(state.screenshots) { index, screenshot ->
+                                    if (!screenshot.url.isNullOrBlank()) {
+                                        DesktopScreenshot(
+                                            screenshot = screenshot,
+                                            contentDescription = stringResource(Res.string.details_screenshots),
+                                            modifier = Modifier
+                                                .width(268.dp)
+                                                .aspectRatio(16f / 9f)
+                                                .clip(MaterialTheme.shapes.medium)
+                                                .pointerHoverIcon(PointerIcon.Hand)
+                                                .clickable { onEvent(DetailsState.Event.ScreenshotSelected(index)) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    DetailsSectionKind.VIDEO -> item(key = "video") {
+                        DetailsVideoSection(
+                            trailers = state.trailers,
+                            posterUrl = displayPoster,
+                            hasBloggerVideos = (details?.bloggerVideosCount ?: 0) > 0,
+                            onEvent = onEvent,
+                        )
+                    }
+
+                    DetailsSectionKind.RATING -> item(key = "rating") {
+                        DetailsRatingOverviewSection(
+                            overview = state.ratingOverview,
+                            userRating = state.userRating,
+                            onClick = { onEvent(DetailsState.Event.RatingScreenSelected) },
+                        )
+                    }
+
+                    DetailsSectionKind.UNIVERSE -> {
+                        val viewingOrder = details?.viewingOrder.orEmpty()
+                        if (viewingOrder.size > 1 && details != null) {
+                            item(key = "universe") {
+                                DetailsUniverseRow(
+                                    items = viewingOrder,
+                                    currentAnimeId = details.id,
+                                    onAnimeClick = { onEvent(DetailsState.Event.AnimeSelected(it)) },
+                                    onShowAllClick = { onEvent(DetailsState.Event.ViewingOrderSelected) },
+                                )
+                            }
+                        }
+                    }
+
+                    DetailsSectionKind.SIMILAR -> item(key = "similar") {
+                        DetailsLinkRow(
+                            label = stringResource(Res.string.desktop_similar_title),
+                            icon = DesktopIcons.CatalogGrid,
+                            onClick = { onEvent(DetailsState.Event.SimilarSelected) },
+                            modifier = Modifier.testTag("title_similar"),
+                        )
+                    }
+
+                    DetailsSectionKind.COLLECTIONS -> item(key = "collections") {
+                        DetailsCollectionsRow(
+                            collections = state.collections,
+                            badge = state.collectionsBadge,
+                            onCollectionClick = { onEvent(DetailsState.Event.CollectionSelected(it)) },
+                            onShowAllClick = { onEvent(DetailsState.Event.CollectionsSelected) },
+                        )
+                    }
+
+                    DetailsSectionKind.REVIEWS -> item(key = "reviews") {
+                        DetailsLinkRow(
+                            label = stringResource(Res.string.community_reviews),
+                            icon = DesktopIcons.Star,
+                            badge = details?.reviewsCount?.takeIf { it > 0 }?.toCompactCount(),
+                            onClick = { onEvent(DetailsState.Event.ReviewsSelected) },
+                            modifier = Modifier.testTag("title_reviews"),
+                        )
+                    }
+
+                    DetailsSectionKind.COMMENTS -> item(key = "comments") {
+                        DetailsCommentsRow(
+                            commentsBadge = details?.commentsCount?.takeIf { it > 0 }?.toCompactCount(),
+                            onCommentsClick = { onEvent(DetailsState.Event.CommentsSelected) },
+                            onSearchClick = { onEvent(DetailsState.Event.NewSearchSelected) },
+                        )
+                    }
+
+                    else -> Unit
+                }
+            }
+        }
+
+        VerticalScrollbar(
+            adapter = rememberScrollbarAdapter(listState),
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        )
+
+        // Минималистичные полупрозрачные плавающие кнопки навигации поверх размытого фона
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 24.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            DesktopCircleIconButton(
+                icon = DesktopIcons.Back,
+                contentDescription = stringResource(Res.string.desktop_back),
+                onClick = { onEvent(DetailsState.Event.BackSelected) },
+                containerColor = Color.Black.copy(alpha = 0.42f),
+                size = 38.dp,
+                modifier = Modifier.testTag("back"),
+            )
+
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 28.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DesktopSquareIconButton(
-                    icon = DesktopIcons.Back,
-                    contentDescription = stringResource(Res.string.desktop_back),
-                    onClick = { onEvent(DetailsState.Event.BackSelected) },
-                    size = 40.dp,
-                    modifier = Modifier.testTag("back"),
-                )
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = displayTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
                 notice?.let { msg ->
                     Surface(
                         shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
                     ) {
                         Text(
                             text = stringResource(msg),
@@ -139,33 +307,29 @@ fun DetailsDesktopScreen(
                         )
                     }
                 }
-                DesktopSquareIconButton(
+                DesktopCircleIconButton(
                     icon = DesktopIcons.Refresh,
                     contentDescription = stringResource(Res.string.community_refresh),
                     onClick = { onEvent(DetailsState.Event.RefreshSelected) },
-                    size = 40.dp,
+                    containerColor = Color.Black.copy(alpha = 0.42f),
+                    size = 38.dp,
                     modifier = Modifier.testTag("detailsRefresh"),
                 )
-                DesktopSquareIconButton(
-                    icon = DesktopIcons.Search,
-                    contentDescription = stringResource(DetailsRes.string.details_new_search),
-                    onClick = { onEvent(DetailsState.Event.NewSearchSelected) },
-                    size = 40.dp,
-                    modifier = Modifier.testTag("detailsSearch"),
-                )
-                DesktopSquareIconButton(
+                DesktopCircleIconButton(
                     icon = DesktopIcons.Dice,
                     contentDescription = stringResource(DetailsRes.string.details_random_anime),
                     onClick = { onEvent(DetailsState.Event.RandomAnimeSelected) },
-                    size = 40.dp,
+                    containerColor = Color.Black.copy(alpha = 0.42f),
+                    size = 38.dp,
                     modifier = Modifier.testTag("detailsRandom"),
                 )
-                DesktopSquareIconButton(
+                DesktopCircleIconButton(
                     icon = DesktopIcons.Copy,
                     contentDescription = stringResource(Res.string.action_copy_link),
                     enabled = details != null,
                     onClick = { onEvent(DetailsState.Event.ShareSelected) },
-                    size = 40.dp,
+                    containerColor = Color.Black.copy(alpha = 0.42f),
+                    size = 38.dp,
                     modifier = Modifier.testTag("copyTitleLink"),
                 )
                 if (!state.isSignedIn) {
@@ -173,146 +337,19 @@ fun DetailsDesktopScreen(
                         text = stringResource(Res.string.account_sign_in),
                         icon = DesktopIcons.Account,
                         onClick = { onEvent(DetailsState.Event.SignInSelected) },
-                        height = 40.dp,
+                        containerColor = Color.Black.copy(alpha = 0.42f),
+                        height = 38.dp,
                         modifier = Modifier.testTag("detailsLogin"),
                     )
                 }
             }
+        }
 
-            if (state.isLoading || state.isRefreshing) {
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .testTag("detailsList")
-                        .fillMaxSize()
-                        .padding(end = 10.dp),
-                    contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 36.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                ) {
-                    if (state.error != null) {
-                        item(key = "error") {
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.desktop_error),
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                )
-                            }
-                        }
-                    }
-
-                    if (state.showSectionsHint) {
-                        item(key = "hint") {
-                            DesktopTonalPill(
-                                text = stringResource(Res.string.action_hints) + " ×",
-                                onClick = { onEvent(DetailsState.Event.SectionsHintDismissed) },
-                                height = 34.dp,
-                                modifier = Modifier.testTag("hideSectionHint"),
-                            )
-                        }
-                    }
-
-                    item(key = "hero") {
-                        DetailsHeroBanner(
-                            details = details,
-                            state = state,
-                            displayTitle = displayTitle,
-                            displayPoster = displayPoster,
-                            onEvent = onEvent,
-                            modifier = Modifier.widthIn(max = 1280.dp),
-                        )
-                    }
-
-                    item(key = "episode_shortcuts") {
-                        EpisodeShortcuts(state = state, onEvent = onEvent)
-                    }
-
-                    orderedSections.forEach { section ->
-                        when (section) {
-                            DetailsSectionKind.VIDEO -> item(key = "section_video") {
-                                DetailsVideoSection(onEvent)
-                            }
-
-                            DetailsSectionKind.SCREENSHOTS -> {
-                                if (state.screenshots.any { !it.url.isNullOrBlank() }) {
-                                    item(key = "section_screenshots") {
-                                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            DesktopSectionHeader(
-                                                title = stringResource(Res.string.details_screenshots),
-                                                action = {
-                                                    TextButton(
-                                                        onClick = { onEvent(DetailsState.Event.ScreenshotsSelected) },
-                                                        modifier = Modifier.testTag("openScreenshots"),
-                                                    ) {
-                                                        Text(
-                                                            text = stringResource(Res.string.details_screenshots),
-                                                            color = MaterialTheme.colorScheme.primary,
-                                                        )
-                                                    }
-                                                },
-                                            )
-                                            DesktopHorizontalCarousel {
-                                                itemsIndexed(state.screenshots) { index, screenshot ->
-                                                    if (!screenshot.url.isNullOrBlank()) {
-                                                        DesktopScreenshot(
-                                                            screenshot = screenshot,
-                                                            contentDescription = stringResource(Res.string.details_screenshots),
-                                                            modifier = Modifier
-                                                                .width(248.dp)
-                                                                .aspectRatio(16f / 9f)
-                                                                .clip(MaterialTheme.shapes.medium)
-                                                                .pointerHoverIcon(PointerIcon.Hand)
-                                                                .clickable { onEvent(DetailsState.Event.ScreenshotSelected(index)) },
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            DetailsSectionKind.DESCRIPTION -> item(key = "section_description") {
-                                details?.description?.takeIf { it.isNotBlank() }?.let { description ->
-                                    Surface(
-                                        shape = MaterialTheme.shapes.medium,
-                                        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)),
-                                        modifier = Modifier.widthIn(max = 920.dp),
-                                    ) {
-                                        Text(
-                                            text = description,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
-                                            modifier = Modifier.fillMaxWidth().padding(20.dp),
-                                        )
-                                    }
-                                }
-                            }
-
-                            else -> item(key = "section_${section.name}") {
-                                if (details != null) {
-                                    DetailsSectionAction(section = section, details = details, onEvent = onEvent)
-                                }
-                            }
-                        }
-                    }
-                }
-                VerticalScrollbar(
-                    adapter = rememberScrollbarAdapter(listState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                )
-            }
+        if (state.isLoading || state.isRefreshing) {
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

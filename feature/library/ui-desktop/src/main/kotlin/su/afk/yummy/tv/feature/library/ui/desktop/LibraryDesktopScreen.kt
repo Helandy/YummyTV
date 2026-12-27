@@ -91,6 +91,7 @@ import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.LibrarySort
 import su.afk.yummy.tv.core.model.settings.LibrarySortDirection
 import su.afk.yummy.tv.core.model.text.effectText
+import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.feature.library.LibraryState
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.library.resources.Res as LibraryRes
@@ -342,12 +343,19 @@ fun LibraryDesktopScreen(
                                 },
                             ) { index ->
                                 val item = historyPaging[index] ?: return@items
-                                val imageUrl = item.screenshotUrl ?: item.posterUrl
+                                val thumbnail = remember(item.animeId, item.episode, item.screenshotUrl) {
+                                    episodeThumbnailOf(
+                                        animeId = item.animeId,
+                                        episode = item.episode,
+                                        screenshotUrl = item.screenshotUrl.orEmpty(),
+                                    ).takeIf { it.isResolvable }
+                                }
                                 val epLabel = item.episode.takeIf { it.isNotBlank() }?.let { "$episodeWord $it" }.orEmpty()
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     DesktopContinueWatchingCard(
                                         title = item.title,
-                                        imageUrl = imageUrl,
+                                        imageUrl = item.posterUrl,
+                                        imageModel = thumbnail,
                                         episodeLabel = epLabel,
                                         timingLabel = "",
                                         progress = 0f,
@@ -367,10 +375,17 @@ fun LibraryDesktopScreen(
 
                     LibraryTab.CONTINUE_WATCHING -> {
                         items(state.continueWatching, key = { it.animeId }) { item ->
-                            val imageUrl = item.screenshotUrl.takeIf { it.isNotBlank() }
-                                ?: item.poster?.big
+                            val posterUrl = item.poster?.big
                                 ?: item.poster?.medium
                                 ?: item.poster?.small
+                            val thumbnail = remember(item.animeId, item.episode, item.screenshotUrl, item.episodeUrl) {
+                                episodeThumbnailOf(
+                                    animeId = item.animeId,
+                                    episode = item.episode,
+                                    screenshotUrl = item.screenshotUrl,
+                                    episodeUrl = item.episodeUrl,
+                                ).takeIf { it.isResolvable }
+                            }
                             val progress = if (item.durationMs > 0L) {
                                 (item.positionMs.toFloat() / item.durationMs).coerceIn(0f, 1f)
                             } else {
@@ -385,7 +400,8 @@ fun LibraryDesktopScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 DesktopContinueWatchingCard(
                                     title = item.animeTitle,
-                                    imageUrl = imageUrl,
+                                    imageUrl = posterUrl,
+                                    imageModel = thumbnail,
                                     episodeLabel = epLabel,
                                     timingLabel = timing,
                                     progress = progress,

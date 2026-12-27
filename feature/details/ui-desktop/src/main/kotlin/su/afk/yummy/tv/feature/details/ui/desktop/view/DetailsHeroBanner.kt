@@ -2,6 +2,7 @@ package su.afk.yummy.tv.feature.details.ui.desktop.view
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,21 +31,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopCircleIconButton
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
+import su.afk.yummy.tv.core.designsystem.desktop.LocalDesktopWideWindow
 import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_continue_watching
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episodes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_play
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_subscriptions_title
@@ -60,12 +70,14 @@ import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 import su.afk.yummy.tv.feature.details.resources.details_full_details
 import su.afk.yummy.tv.feature.details.ui.desktop.utils.labelRes
 
+private val NEXT_EPISODE_FORMAT = DateTimeFormatter.ofPattern("E, HH:mm", Locale.getDefault())
+
 /**
- * Кинематографичный Hero экрана деталей (паритет с TV `details.webp`):
- * слева — крупный заголовок, мета-строка (PG-13, год, тип, статус, просмотры),
- * ряд главных pill-кнопок («Смотреть», статус библиотеки, «Избранное»),
- * второй ряд («Серии», «Подписки», «Подробнее»), чипы жанров;
- * справа — крупный скруглённый постер 2:3 с рейтингами Yummy / КП / Shiki / MAL снизу.
+ * Кинематографичный Hero экрана деталей (1-в-1 с TV `details.webp` / `DetailsHero`):
+ * слева — заголовок + оценка пользователя, мета-строка, прогресс выхода + дата следующей серии,
+ * pill-кнопки («Продолжить · Серия X» / «Смотреть», статус библиотеки, Избранное, Серии, Подписки, Подробнее),
+ * чипы жанров/студий и описание прямо рядом с постером;
+ * справа — крупный постер 2:3 с мягким свечением и рейтингами Yummy / КП / Shiki / MAL снизу.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -74,28 +86,66 @@ internal fun DetailsHeroBanner(
     state: DetailsState.State,
     displayTitle: String,
     displayPoster: String?,
+    showChips: Boolean,
+    showDescription: Boolean,
     onEvent: (DetailsState.Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val wide = LocalDesktopWideWindow.current
     var listMenuExpanded by remember(details?.id) { mutableStateOf(false) }
+
+    val resumeEpisode = details?.id?.let { state.watchProgress.latestMeaningful(it)?.episode }
+        ?.takeIf { it.isNotBlank() }
+    val episodeWord = stringResource(Res.string.desktop_episode)
+    val watchButtonText = if (resumeEpisode != null) {
+        "${stringResource(Res.string.desktop_continue_watching)} · $episodeWord $resumeEpisode"
+    } else {
+        stringResource(Res.string.desktop_play)
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(32.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (wide) 36.dp else 24.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = displayTitle,
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            // Заголовок + чип личной оценки пользователя
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(
+                    text = displayTitle,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontSize = if (wide) 38.sp else 30.sp,
+                        lineHeight = if (wide) 44.sp else 36.sp,
+                        letterSpacing = (-0.5).sp,
+                    ),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                state.userRating?.let { rating ->
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                    ) {
+                        Text(
+                            text = "★ $rating",
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
 
-            // Мета-строка как в TV: [PG-13] 2026 · Сериал · онгоинг · просмотры
+            // Мета-строка: [PG-13] 2026 · Сериал · онгоинг · 5,5M
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -144,22 +194,60 @@ internal fun DetailsHeroBanner(
                 }
             }
 
-            // Строка вышедших серий
+            // Прогресс выхода серий + тёплая плашка следующей серии (как в TV `details.webp`)
             details?.episodes?.let { ep ->
-                val epLabel = listOfNotNull(ep.aired, ep.count).joinToString(" / ")
-                if (epLabel.isNotBlank()) {
-                    Text(
-                        text = "${stringResource(Res.string.desktop_episodes)}: $epLabel",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                val epProgress = when {
+                    ep.aired != null && ep.count != null && ep.count!! > 0 ->
+                        "${stringResource(Res.string.desktop_episodes)}: ${ep.aired} / ${ep.count}"
+                    ep.aired != null && ep.aired!! > 0 ->
+                        "${stringResource(Res.string.desktop_episodes)}: ${ep.aired}"
+                    ep.count != null && ep.count!! > 0 ->
+                        "${stringResource(Res.string.desktop_episodes)}: ${ep.count}"
+                    else -> null
+                }
+                val nextEpoch = ep.nextDateEpochSeconds?.takeIf { it > System.currentTimeMillis() / 1000L }
+                val nextLabel = nextEpoch?.let { epoch ->
+                    val nextNum = (ep.aired ?: 0) + 1
+                    val formatted = Instant.ofEpochSecond(epoch)
+                        .atZone(ZoneId.systemDefault())
+                        .format(NEXT_EPISODE_FORMAT)
+                    "$episodeWord $nextNum — $formatted"
+                }
+                if (epProgress != null || nextLabel != null) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        epProgress?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
+                            )
+                        }
+                        nextLabel?.let { next ->
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                            ) {
+                                Text(
+                                    text = next,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(4.dp))
 
-            // Главный ряд pill-кнопок (как в TV: [▶ Смотреть] [Статус] [♥])
+            // Главный ряд pill-кнопок (как в TV: [▶ Продолжить · Серия X] [Статус] [♥])
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -167,7 +255,7 @@ internal fun DetailsHeroBanner(
             ) {
                 if (details != null) {
                     DesktopPrimaryPill(
-                        text = stringResource(Res.string.desktop_play),
+                        text = watchButtonText,
                         icon = DesktopIcons.PlayFilled,
                         onClick = { onEvent(DetailsState.Event.WatchSelected) },
                         height = 46.dp,
@@ -276,66 +364,88 @@ internal fun DetailsHeroBanner(
                 }
             }
 
-            // Жанры (скруглённые pill-чипы как в TV)
-            val genres = details?.genres.orEmpty().filter { it.title.isNotBlank() }
-            if (genres.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    genres.take(8).forEach { genre ->
-                        val genreId = genre.id
-                        Surface(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .then(
-                                    if (genreId != null) {
-                                        Modifier
-                                            .pointerHoverIcon(PointerIcon.Hand)
-                                            .clickable { onEvent(DetailsState.Event.GenreSelected(genreId)) }
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                        ) {
-                            Text(
+            // Жанры, студии и авторы — в одном чистом ряду чипов внутри Hero (как в TV `HeroChipsRow`)
+            if (showChips && details != null) {
+                val genres = details.genres.filter { it.title.isNotBlank() }
+                val studios = details.studios.filter { it.title.isNotBlank() }
+                val creators = details.creators.filter { it.title.isNotBlank() }
+                if (genres.isNotEmpty() || studios.isNotEmpty() || creators.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        genres.forEach { genre ->
+                            val id = genre.id
+                            HeroChip(
                                 text = genre.title,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                onClick = id?.let { { onEvent(DetailsState.Event.GenreSelected(it)) } },
+                                modifier = if (id != null) Modifier.testTag("title_genre_$id") else Modifier,
+                            )
+                        }
+                        studios.forEach { studio ->
+                            val id = studio.id
+                            HeroChip(
+                                text = studio.title,
+                                accented = true,
+                                onClick = id?.let { { onEvent(DetailsState.Event.StudioSelected(it, studio.url)) } },
+                                modifier = if (id != null) Modifier.testTag("title_studio_$id") else Modifier,
+                            )
+                        }
+                        creators.take(3).forEach { creator ->
+                            val id = creator.id
+                            HeroChip(
+                                text = creator.title,
+                                onClick = id?.let { { onEvent(DetailsState.Event.DirectorSelected(it)) } },
+                                modifier = if (id != null) Modifier.testTag("title_creator_$id") else Modifier,
                             )
                         }
                     }
                 }
             }
+
+            // Описание прямо в Hero рядом с постером — сразу полностью, без доп. клика
+            if (showDescription) {
+                details?.description?.trim()?.takeIf { it.isNotBlank() }?.let { description ->
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
         }
 
-        // Правая колонка: крупный постер + строка рейтингов снизу (как в TV `details.webp`)
+        // Правая колонка: крупный постер с мягким свечением + строка рейтингов снизу (как в TV `details.webp`)
         Column(
-            modifier = Modifier.width(268.dp),
+            modifier = Modifier.width(if (wide) 292.dp else 220.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                shadowElevation = 14.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+            val posterShape = RoundedCornerShape(20.dp)
+            val posterGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(2f / 3f)
+                    .shadow(
+                        elevation = 22.dp,
+                        shape = posterShape,
+                        ambientColor = posterGlow,
+                        spotColor = posterGlow,
+                    )
+                    .clip(posterShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f), posterShape)
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .clickable(enabled = details?.poster != null) {
+                        onEvent(DetailsState.Event.PosterClicked)
+                    },
             ) {
                 AsyncImage(
                     model = displayPoster,
                     contentDescription = displayTitle,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(0.68f)
-                        .clip(MaterialTheme.shapes.large)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .pointerHoverIcon(PointerIcon.Hand)
-                        .clickable(enabled = details?.poster != null) {
-                            onEvent(DetailsState.Event.PosterClicked)
-                        },
+                    modifier = Modifier.matchParentSize(),
                     contentScale = ContentScale.Crop,
                 )
             }
@@ -373,6 +483,49 @@ internal fun DetailsHeroBanner(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HeroChip(
+    text: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    accented: Boolean = false,
+) {
+    Surface(
+        modifier = modifier
+            .clip(CircleShape)
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .clickable(onClick = onClick)
+                } else {
+                    Modifier
+                },
+            ),
+        shape = CircleShape,
+        color = if (accented) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f)
+        },
+        border = BorderStroke(
+            1.dp,
+            if (accented) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+            },
+        ),
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (accented) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

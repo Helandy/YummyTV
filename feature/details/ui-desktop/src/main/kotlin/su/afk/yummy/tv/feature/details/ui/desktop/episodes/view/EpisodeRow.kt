@@ -41,17 +41,20 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
+import su.afk.yummy.tv.core.utils.kodik.kodikThumbnailIframeUrl
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.action_later_remove
-import su.afk.yummy.tv.core.designsystem.desktop.community_collapse
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_download
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_downloads
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
@@ -70,7 +73,6 @@ import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.utils.toDownloadStatusKey
 import su.afk.yummy.tv.feature.details.ui.desktop.utils.isDirectStream
 import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
-import su.afk.yummy.tv.feature.details.resources.details_full_description
 import su.afk.yummy.tv.feature.details.resources.details_mark_episode_watched
 import su.afk.yummy.tv.feature.details.resources.details_mobile_unmark_episode_watched
 import java.util.Locale
@@ -113,7 +115,13 @@ internal fun EpisodeRow(
     )
 
     val info = state.episodeInfo[video.episode]
-    var expanded by remember(video.id) { mutableStateOf(false) }
+    val thumbnail = remember(state.animeId, video.episode, group, state.bestDubbing) {
+        EpisodeThumbnail(
+            iframeUrl = group.kodikThumbnailIframeUrl(state.bestDubbing).orEmpty(),
+            animeId = state.animeId,
+            episode = video.episode,
+        )
+    }
 
     Surface(
         modifier = Modifier
@@ -148,7 +156,31 @@ internal fun EpisodeRow(
                         onEvent(EpisodesState.Event.PlaySelected(video))
                     },
             ) {
-                // Центральная кнопка воспроизведения
+                // Номер серии как плейсхолдер, пока кадр грузится или отсутствует
+                Text(
+                    text = video.episode,
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White.copy(alpha = 0.14f),
+                    modifier = Modifier.align(Alignment.Center),
+                )
+
+                // Кадр серии (TMDB → статическое зеркало AVIF → Kodik)
+                AsyncImage(
+                    model = thumbnail,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                // Лёгкое затемнение при наведении + кнопка воспроизведения
+                if (hovered) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.28f)),
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .align(Alignment.Center)
@@ -156,9 +188,9 @@ internal fun EpisodeRow(
                         .clip(CircleShape)
                         .background(
                             if (hovered || isLast) {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.94f)
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.92f)
                             } else {
-                                Color.Black.copy(alpha = 0.55f)
+                                Color.Black.copy(alpha = 0.45f)
                             },
                         ),
                     contentAlignment = Alignment.Center,
@@ -166,7 +198,7 @@ internal fun EpisodeRow(
                     Icon(
                         imageVector = DesktopIcons.PlayFilled,
                         contentDescription = null,
-                        tint = if (hovered || isLast) MaterialTheme.colorScheme.onPrimary else Color.White,
+                        tint = if (hovered || isLast) MaterialTheme.colorScheme.onPrimary else Color.White.copy(alpha = 0.9f),
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -264,24 +296,12 @@ internal fun EpisodeRow(
                 }
 
                 info?.description?.takeIf { it.isNotBlank() }?.let { description ->
-                    if (expanded) {
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    TextButton(
-                        onClick = { expanded = !expanded },
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("episodeDescription_$index"),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (expanded) Res.string.community_collapse else DetailsRes.string.details_full_description,
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
+                    )
                 }
 
                 state.downloadErrors[video.episode.episodeGroupKey()]?.let { error ->
@@ -294,13 +314,17 @@ internal fun EpisodeRow(
                 }
 
                 // Компактная строка действий: Озвучки · Скачать/Сохранено · Ещё (⋯)
+                val dubbingsLabel = stringResource(Res.string.desktop_episode_dubbings)
+                val savedLabel = stringResource(Res.string.download_saved)
+                val downloadsLabel = stringResource(Res.string.desktop_downloads)
+                val downloadLabel = stringResource(Res.string.desktop_download)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     DesktopTonalPill(
-                        text = stringResource(Res.string.desktop_episode_dubbings),
+                        text = dubbingsLabel,
                         onClick = onDubbings,
                         enabled = video.episode.isNotBlank(),
                         height = 32.dp,
@@ -309,7 +333,7 @@ internal fun EpisodeRow(
 
                     if (status?.status == EpisodesState.EpisodeDownloadUiStatus.Downloaded) {
                         DesktopTonalPill(
-                            text = stringResource(Res.string.download_saved),
+                            text = savedLabel,
                             icon = DesktopIcons.Check,
                             onClick = { onEvent(EpisodesState.Event.DownloadedEpisodeSelected(sources, status)) },
                             height = 32.dp,
@@ -320,7 +344,7 @@ internal fun EpisodeRow(
                         )
                     } else if (status != null && status.status != EpisodesState.EpisodeDownloadUiStatus.Failed) {
                         DesktopTonalPill(
-                            text = stringResource(Res.string.desktop_downloads),
+                            text = downloadsLabel,
                             icon = DesktopIcons.Downloads,
                             onClick = { onEvent(EpisodesState.Event.OpenDownloadsScreenSelected) },
                             height = 32.dp,
@@ -328,7 +352,7 @@ internal fun EpisodeRow(
                         )
                     } else if (direct) {
                         DesktopTonalPill(
-                            text = stringResource(Res.string.desktop_download),
+                            text = downloadLabel,
                             icon = DesktopIcons.Downloads,
                             onClick = { onEvent(EpisodesState.Event.EpisodeDownloadSelected(sources)) },
                             height = 32.dp,

@@ -11,14 +11,26 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.disk.DiskCache
+import coil3.map.Mapper
+import coil3.request.crossfade
 import kotlinx.coroutines.flow.receiveAsFlow
+import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.stringResource
 import org.koin.dsl.koinApplication
+import su.afk.yummy.tv.core.common.storage.AppDirectories
 import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_brand
 import su.afk.yummy.tv.core.designsystem.desktop.tray_exit
 import su.afk.yummy.tv.core.designsystem.desktop.tray_mode
 import su.afk.yummy.tv.core.designsystem.desktop.tray_show
+import su.afk.yummy.tv.core.model.anime.utils.normalizeYaniStaticUrl
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailFetcher
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailKeyer
+import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
+import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.desktop.di.desktopMainArchitectureModules
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import su.afk.yummy.tv.feature.main.ui.desktop.DesktopScreen
@@ -67,6 +79,29 @@ fun main(args: Array<String>) = application {
         }.also { app ->
             val language = app.koin.get<ClientSettingsRepository>().state.value.interfaceLanguage
             if (language != "system") Locale.setDefault(Locale.forLanguageTag(language))
+            val resolver = app.koin.get<EpisodeThumbnailResolver>()
+            val cacheIO = app.koin.get<KodikThumbnailCacheIO>()
+            val cacheDir = app.koin.get<AppDirectories>().cacheDir
+            SingletonImageLoader.setSafe { context ->
+                ImageLoader.Builder(context)
+                    .crossfade(true)
+                    .diskCache {
+                        DiskCache.Builder()
+                            .directory(cacheDir.resolve("image_cache").toOkioPath())
+                            .maxSizeBytes(150L * 1024L * 1024L)
+                            .build()
+                    }
+                    .components {
+                        add(
+                            Mapper<String, String> { data, _ ->
+                                normalizeYaniStaticUrl(data).takeIf { it != data }
+                            },
+                        )
+                        add(EpisodeThumbnailKeyer())
+                        add(EpisodeThumbnailFetcher.Factory(resolver, cacheIO))
+                    }
+                    .build()
+            }
         }
     }
     DisposableEffect(Unit) {
