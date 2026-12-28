@@ -20,7 +20,7 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.updateBufferedProg
  *
  * Без активного воспроизведения (пауза, ошибка, конец) цикл после нескольких тиков засыпает до
  * ближайшего события плеера, а не будит main-поток каждую секунду. Перед сном позиция один раз
- * сохраняется с принудительной отправкой на сервер, чтобы накопленные секунды не висели до выхода.
+ * сохраняется локально (без принудительной отправки на сервер, чтобы короткие паузы не плодили PUT).
  *
  * Здесь же страховка конца эпизода: часть потоков не доигрывает до duration и не даёт
  * STATE_ENDED, поэтому конец ловим ещё и по позиции.
@@ -91,7 +91,7 @@ fun PlayerProgressPollingEffect(
                 if (episodeKey.isNotBlank() && state.duration > 0 &&
                     state.currentPosition != lastIdleSyncPositionMs
                 ) {
-                    reporter.saveProgress(state.currentPosition, state.duration, forceRemoteSync = true)
+                    reporter.saveProgress(state.currentPosition, state.duration)
                     lastSavedPositionMs = state.currentPosition
                     lastIdleSyncPositionMs = state.currentPosition
                 }

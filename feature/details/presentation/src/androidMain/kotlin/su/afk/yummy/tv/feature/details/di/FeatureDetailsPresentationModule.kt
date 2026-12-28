@@ -141,6 +141,7 @@ val featureDetailsPresentationModule = module {
             markEpisodeWatchedLocally = get(),
             clearEpisodeWatchProgress = get(),
             saveVideoWatchProgress = get(),
+            syncVideoWatches = get(),
             removeWatchedVideos = get(),
             pendingMutationQueue = get(),
         )

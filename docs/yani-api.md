@@ -79,11 +79,15 @@ coerceInputValues = true
   watched − synced)»: `syncedSecondsByVideoId` хранит уже отправленные секунды;
 - `WATCH_END_TOLERANCE_SECONDS = 10`: хвост эпизода, который на сервер не отправляется как
   позиция и секунда (как в веб-клиенте);
-- `REMOTE_PROGRESS_SYNC_INTERVAL_MS = 10_000`; плановая отправка не встаёт в очередь за идущей
-  (`syncMutex.tryLock()`), финальная (`force`) дожидается замка;
+- `REMOTE_PROGRESS_SYNC_INTERVAL_MS = 300_000` (5 минут, первая плановая отправка — после полного
+  интервала); плановая отправка не встаёт в очередь за идущей (`syncMutex.tryLock()`), финальная
+  (`force`) дожидается замка;
 - секунда считается отправленной только при `accepted == true`;
 - отправка форсируется один раз при достижении «просмотрено» (`completionAttemptedVideoIds`), после
-  успеха повторы прекращаются (`completedRemoteVideoIds`).
+  успеха повторы прекращаются (`completedRemoteVideoIds`);
+- при массовой отметке «просмотрено до серии N» (>1 серии) `EpisodeWatchedHandler` отправляет
+  пакетный `POST /video` (чанками по 50) вместо N `PUT /video/{id}`, а при массовом снятии — один
+  `DELETE /video`.
 
 Другие методы того же API: `POST /video` (`syncWatched`, список `YaniPostVideoItemDto`) и
 `DELETE /video` (`removeWatched`, список id).

@@ -4,6 +4,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import java.io.IOException
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,15 +16,19 @@ import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.account.usecase.RemoveWatchedVideosUseCase
 import su.afk.yummy.tv.domain.account.usecase.SaveVideoWatchProgressUseCase
+import su.afk.yummy.tv.domain.account.usecase.SyncVideoWatchesUseCase
 import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
+import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
+import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 
 class EpisodeWatchedHandlerTest : BaseUnitTest() {
 
     private val markLocally: MarkEpisodeWatchedLocallyUseCase = mockk(relaxed = true)
     private val clearProgress: ClearEpisodeWatchProgressUseCase = mockk(relaxed = true)
     private val saveVideoWatchProgress: SaveVideoWatchProgressUseCase = mockk()
+    private val syncVideoWatches: SyncVideoWatchesUseCase = mockk()
     private val removeWatchedVideos: RemoveWatchedVideosUseCase = mockk()
     private val pendingMutationQueue: PendingMutationQueue = mockk()
 
@@ -102,9 +107,74 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         coVerify(exactly = 0) { removeWatchedVideos(any()) }
     }
 
-    private fun video(id: Int, dubbing: String, durationSeconds: Int? = null) = AnimeVideo(
+    @Test
+    fun `setWatchedThrough marks multiple episodes with a single batch POST instead of per-episode PUT`() = runTest {
+        coEvery { syncVideoWatches(any()) } returns true
+        val ep1 = video(id = 101, dubbing = "Dream Cast", durationSeconds = 1_400, episode = "1")
+        val ep2 = video(id = 102, dubbing = "Dream Cast", durationSeconds = 1_420, episode = "2")
+        val ep3 = video(id = 103, dubbing = "Dream Cast", durationSeconds = 1_440, episode = "3")
+        val groups = listOf(
+            EpisodesState.EpisodeGroup("1", persistentListOf(ep1)),
+            EpisodesState.EpisodeGroup("2", persistentListOf(ep2)),
+            EpisodesState.EpisodeGroup("3", persistentListOf(ep3)),
+        )
+
+        val ok = createHandler().setWatchedThrough(
+            animeId = ANIME_ID,
+            groups = groups,
+            targetEpisode = "2",
+            progressProvider = { DetailsWatchProgressIndex.Empty },
+            watched = true,
+            bestDubbing = "Dream Cast",
+            meta = meta,
+            isSignedIn = true,
+        )
+
+        assertTrue(ok)
+        coVerify(exactly = 0) { saveVideoWatchProgress(any(), any(), any(), any()) }
+        coVerify(exactly = 1) {
+            syncVideoWatches(match { items ->
+                items.map { it.videoId to it.timeSeconds } == listOf(101 to 1_390, 102 to 1_410)
+            })
+        }
+    }
+
+    @Test
+    fun `setWatchedThrough unmarks multiple episodes with a single DELETE`() = runTest {
+        coEvery { removeWatchedVideos(any()) } returns true
+        val ep1 = video(id = 101, dubbing = "Dream Cast", durationSeconds = 1_400, episode = "1")
+        val ep2 = video(id = 102, dubbing = "Dream Cast", durationSeconds = 1_420, episode = "2")
+        val groups = listOf(
+            EpisodesState.EpisodeGroup("1", persistentListOf(ep1)),
+            EpisodesState.EpisodeGroup("2", persistentListOf(ep2)),
+        )
+        val index = DetailsWatchProgressIndex.merge(
+            animeId = ANIME_ID,
+            localEntries = listOf(
+                AnimeWatchProgress(ANIME_ID, "1", 101, "", 1_400_000L, 1_400_000L, 1L),
+                AnimeWatchProgress(ANIME_ID, "2", 102, "", 1_420_000L, 1_420_000L, 1L),
+            ),
+            videos = listOf(ep1, ep2),
+        )
+
+        val ok = createHandler().setWatchedThrough(
+            animeId = ANIME_ID,
+            groups = groups,
+            targetEpisode = "2",
+            progressProvider = { index },
+            watched = false,
+            bestDubbing = "Dream Cast",
+            meta = meta,
+            isSignedIn = true,
+        )
+
+        assertTrue(ok)
+        coVerify(exactly = 1) { removeWatchedVideos(listOf(101, 102)) }
+    }
+
+    private fun video(id: Int, dubbing: String, durationSeconds: Int? = null, episode: String = "3") = AnimeVideo(
         id = id,
-        episode = "3",
+        episode = episode,
         dubbing = dubbing,
         player = "Kodik",
         playerId = null,
@@ -126,6 +196,7 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         markEpisodeWatchedLocally = markLocally,
         clearEpisodeWatchProgress = clearProgress,
         saveVideoWatchProgress = saveVideoWatchProgress,
+        syncVideoWatches = syncVideoWatches,
         removeWatchedVideos = removeWatchedVideos,
         pendingMutationQueue = pendingMutationQueue,
     )

@@ -31,6 +31,7 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
 
     private val context = PlayerProgressContext(animeId = ANIME_ID, animeTitle = "Title", posterUrl = "poster")
     private val sentTimes = mutableListOf<List<Int>>()
+    private var nowMs = 1_000_000L
 
     @Before
     fun setUp() {
@@ -81,7 +82,7 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
     fun `server gets the played seconds once and only the new ones later`() = runTest {
         val handler = createHandler()
         (100..102).forEach { handler.recordWatchedSecond(VIDEO_ID, it * 1000L, DURATION_MS) }
-        handler.saveProgress(context, snapshot(positionMs = 102_000L))
+        handler.saveProgress(context, snapshot(positionMs = 102_000L), forceRemoteSync = true)
 
         (102..104).forEach { handler.recordWatchedSecond(VIDEO_ID, it * 1000L, DURATION_MS) }
         handler.saveProgress(context, snapshot(positionMs = 104_000L), forceRemoteSync = true)
@@ -94,7 +95,7 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
         coEvery { saveVideoWatchProgress(any(), any(), any(), capture(sentTimes)) } returnsMany listOf(false, true)
         val handler = createHandler()
         handler.recordWatchedSecond(VIDEO_ID, 100_000L, DURATION_MS)
-        handler.saveProgress(context, snapshot(positionMs = 100_000L))
+        handler.saveProgress(context, snapshot(positionMs = 100_000L), forceRemoteSync = true)
 
         handler.saveProgress(context, snapshot(positionMs = 100_000L), forceRemoteSync = true)
 
@@ -102,14 +103,19 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
     }
 
     @Test
-    fun `planned syncs are throttled, a forced one is not`() = runTest {
+    fun `planned syncs wait for the full interval while a forced one sends right away`() = runTest {
         val handler = createHandler()
 
         handler.saveProgress(context, snapshot(positionMs = 60_000L))
-        handler.saveProgress(context, snapshot(positionMs = 61_000L))
+        nowMs += 60_000L
+        handler.saveProgress(context, snapshot(positionMs = 120_000L))
+        coVerify(exactly = 0) { saveVideoWatchProgress(any(), any(), any(), any()) }
+
+        nowMs += 240_000L
+        handler.saveProgress(context, snapshot(positionMs = 360_000L))
         coVerify(exactly = 1) { saveVideoWatchProgress(any(), any(), any(), any()) }
 
-        handler.saveProgress(context, snapshot(positionMs = 62_000L), forceRemoteSync = true)
+        handler.saveProgress(context, snapshot(positionMs = 362_000L), forceRemoteSync = true)
         coVerify(exactly = 2) { saveVideoWatchProgress(any(), any(), any(), any()) }
     }
 
@@ -123,9 +129,9 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
 
         handler.saveProgress(context, snapshot(positionMs = 60_000L, videoId = OTHER_VIDEO_ID))
 
-        coVerify(exactly = 2) { saveVideoWatchProgress(VIDEO_ID, any(), any(), any()) }
-        coVerify(exactly = 1) { saveVideoWatchProgress(OTHER_VIDEO_ID, any(), any(), any()) }
-        assertEquals(listOf(listOf(100), listOf(101), emptyList()), sentTimes)
+        coVerify(exactly = 1) { saveVideoWatchProgress(VIDEO_ID, any(), any(), any()) }
+        coVerify(exactly = 0) { saveVideoWatchProgress(OTHER_VIDEO_ID, any(), any(), any()) }
+        assertEquals(listOf(listOf(100, 101)), sentTimes)
     }
 
     @Test
@@ -178,7 +184,7 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
         handler.saveProgress(context, snapshot(positionMs = DURATION_MS - 60_000L))
         handler.saveProgress(context, snapshot(positionMs = DURATION_MS - 30_000L), forceRemoteSync = true)
 
-        coVerify(exactly = 2) { saveVideoWatchProgress(any(), any(), any(), any()) }
+        coVerify(exactly = 1) { saveVideoWatchProgress(any(), any(), any(), any()) }
         // Позиция на сервер — без хвоста в 10 секунд.
         coVerify { saveVideoWatchProgress(VIDEO_ID, DURATION_S - 10, DURATION_S, any()) }
     }
@@ -224,9 +230,13 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
     @Test
     fun `planned sync without network is not queued`() = runTest {
         coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } throws IOException("offline")
+        val handler = createHandler()
 
-        createHandler().saveProgress(context, snapshot(positionMs = 60_000L))
+        handler.saveProgress(context, snapshot(positionMs = 60_000L))
+        nowMs += 300_000L
+        handler.saveProgress(context, snapshot(positionMs = 360_000L))
 
+        coVerify(exactly = 1) { saveVideoWatchProgress(any(), any(), any(), any()) }
         coVerify(exactly = 0) { pendingMutationQueue.enqueueOnNetworkFailure(any(), any()) }
     }
 
@@ -248,7 +258,7 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
         handler.recordWatchedSecond(VIDEO_ID, DURATION_MS - 1_000L, DURATION_MS)
         handler.recordWatchedSecond(0, 50_000L, DURATION_MS)
 
-        handler.saveProgress(context, snapshot(positionMs = 60_000L))
+        handler.saveProgress(context, snapshot(positionMs = 60_000L), forceRemoteSync = true)
 
         assertEquals(listOf(listOf(DURATION_S - 10)), sentTimes)
     }
@@ -313,6 +323,7 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
         settingsStore = settingsStore,
         saveVideoWatchProgress = saveVideoWatchProgress,
         pendingMutationQueue = pendingMutationQueue,
+        nowMillis = { nowMs },
     )
 
     private companion object {

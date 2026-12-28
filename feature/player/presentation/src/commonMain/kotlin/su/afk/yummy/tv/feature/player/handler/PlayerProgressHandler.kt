@@ -22,10 +22,10 @@ import su.afk.yummy.tv.feature.player.utils.withFullTimingIfWatched
 
 /**
  * Плановая отправка прогресса на сервер. Частые PUT не дают радиомодулю уснуть между загрузками
- * сегментов видео, поэтому плановые идут раз в минуту, а пауза, уход в фон, выход, досмотр и
- * смена видео отправляются сразу.
+ * сегментов видео и создают лишнюю нагрузку на API, поэтому плановые идут раз в 5 минут
+ * (первая — после полного интервала), а уход в фон, выход, досмотр и смена видео отправляются сразу.
  */
-private const val REMOTE_PROGRESS_SYNC_INTERVAL_MS = 60_000L
+private const val REMOTE_PROGRESS_SYNC_INTERVAL_MS = 300_000L
 
 /** Хвост эпизода, который на сервер не отправляем как позицию/секунду (как в веб-клиенте). */
 private const val WATCH_END_TOLERANCE_SECONDS = 10
@@ -45,6 +45,7 @@ internal class PlayerProgressHandler(
     private val settingsStore: SettingsStore,
     private val saveVideoWatchProgress: SaveVideoWatchProgressUseCase,
     private val pendingMutationQueue: PendingMutationQueue,
+    private val nowMillis: () -> Long = { su.afk.yummy.tv.core.common.coroutines.currentEpochMillis() },
 ) {
     /**
      * Сериализует отправку на сервер: [saveProgress] зовут и с Main, и из app-scope (уход из плеера),
@@ -219,7 +220,7 @@ internal class PlayerProgressHandler(
         )
         if (watchedEnough && videoId in completedRemoteVideoIds) return
 
-        val now = su.afk.yummy.tv.core.common.coroutines.currentEpochMillis()
+        val now = nowMillis()
         val shouldForceCompletionSync =
             watchedEnough && videoId !in completionAttemptedVideoIds
         if (!force && !shouldForceCompletionSync && !isRemoteSyncDue(videoId, now)) return
@@ -297,7 +298,11 @@ internal class PlayerProgressHandler(
     }
 
     private fun isRemoteSyncDue(videoId: Int, now: Long): Boolean {
-        val lastAttempt = lastRemoteSyncAttemptAt[videoId] ?: return true
+        val lastAttempt = lastRemoteSyncAttemptAt[videoId]
+        if (lastAttempt == null) {
+            lastRemoteSyncAttemptAt[videoId] = now
+            return false
+        }
         return now - lastAttempt >= REMOTE_PROGRESS_SYNC_INTERVAL_MS
     }
 }

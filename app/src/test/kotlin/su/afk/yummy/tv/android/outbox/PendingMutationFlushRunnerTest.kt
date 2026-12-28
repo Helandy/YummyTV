@@ -17,6 +17,7 @@ import su.afk.yummy.tv.core.storage.outbox.MarkWatchedPayload
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationEntry
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationOutbox
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationTypes
+import su.afk.yummy.tv.core.storage.outbox.RemoveWatchedPayload
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.main.outbox.PendingMutationFlushRunner
 import su.afk.yummy.tv.domain.account.usecase.DeleteAnimeRatingUseCase
@@ -34,13 +35,14 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
     private val activeUserId = MutableStateFlow(42)
     private val outbox: PendingMutationOutbox = mockk(relaxed = true)
     private val saveVideoWatchProgress: SaveVideoWatchProgressUseCase = mockk()
+    private val removeWatchedVideos: RemoveWatchedVideosUseCase = mockk()
     private val removeAnimeList: RemoveAnimeListUseCase = mockk()
 
     private fun runner() = PendingMutationFlushRunner(
         outbox = outbox,
         settings = mockk<YaniAccountSettingsStore> { every { yaniUserId } returns activeUserId },
         saveVideoWatchProgress = saveVideoWatchProgress,
-        removeWatchedVideos = mockk<RemoveWatchedVideosUseCase>(),
+        removeWatchedVideos = removeWatchedVideos,
         setAnimeList = mockk<SetAnimeListUseCase>(),
         removeAnimeList = removeAnimeList,
         setAnimeFavorite = mockk<SetAnimeFavoriteUseCase>(),
@@ -156,5 +158,45 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
         assertTrue(runner().flush())
 
         coVerify { saveVideoWatchProgress(9, 120, 1_400, listOf(1, 2, 3, 50)) }
+    }
+
+    @Test
+    fun `несколько MARK_WATCHED одного видео схлопываются в один PUT с суммарными секундами`() = runTest {
+        val first = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1_400, times = listOf(1, 2, 3))
+        val second = MarkWatchedPayload(videoId = 9, timeSeconds = 300, durationSeconds = 1_400, times = listOf(3, 4, 50))
+        val other = MarkWatchedPayload(videoId = 10, timeSeconds = 60, durationSeconds = 1_400, times = listOf(10))
+        coEvery { outbox.pending() } returns listOf(
+            PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, first.encode(), ownerId = 42),
+            PendingMutationEntry(2, PendingMutationTypes.MARK_WATCHED, other.encode(), ownerId = 42),
+            PendingMutationEntry(3, PendingMutationTypes.MARK_WATCHED, second.encode(), ownerId = 42),
+        )
+        coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns true
+
+        assertTrue(runner().flush())
+
+        coVerify(exactly = 1) { saveVideoWatchProgress(9, 300, 1_400, listOf(1, 2, 3, 4, 50)) }
+        coVerify(exactly = 1) { saveVideoWatchProgress(10, 60, 1_400, listOf(10)) }
+        coVerify { outbox.remove(1) }
+        coVerify { outbox.remove(2) }
+        coVerify { outbox.remove(3) }
+    }
+
+    @Test
+    fun `MARK_WATCHED не схлопывается через REMOVE_WATCHED того же видео`() = runTest {
+        val before = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1_400, times = listOf(1, 2))
+        val after = MarkWatchedPayload(videoId = 9, timeSeconds = 200, durationSeconds = 1_400, times = listOf(3))
+        coEvery { outbox.pending() } returns listOf(
+            PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, before.encode(), ownerId = 42),
+            PendingMutationEntry(2, PendingMutationTypes.REMOVE_WATCHED, RemoveWatchedPayload(listOf(9)).encode(), ownerId = 42),
+            PendingMutationEntry(3, PendingMutationTypes.MARK_WATCHED, after.encode(), ownerId = 42),
+        )
+        coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns true
+        coEvery { removeWatchedVideos(listOf(9)) } returns true
+
+        assertTrue(runner().flush())
+
+        coVerify(exactly = 1) { saveVideoWatchProgress(9, 120, 1_400, listOf(1, 2)) }
+        coVerify(exactly = 1) { removeWatchedVideos(listOf(9)) }
+        coVerify(exactly = 1) { saveVideoWatchProgress(9, 200, 1_400, listOf(3)) }
     }
 }

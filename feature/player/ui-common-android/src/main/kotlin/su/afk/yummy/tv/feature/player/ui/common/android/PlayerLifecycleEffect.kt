@@ -79,10 +79,12 @@ fun PlayerLifecycleEffect(
                     val keepPlaying = currentKeepPlayingOnPause()
                     resumeAfterPause = currentWantsPlay() && !keepPlaying
                     currentPlayer?.let { activePlayer ->
+                        // Ставим на паузу до снятия снапшота, чтобы позиция не сдвинулась на +1 с
+                        // между ON_PAUSE и ON_STOP/onCleared и не породила дублирующий PUT.
+                        if (!keepPlaying) activePlayer.pause()
                         // Уход в фон: процесс могут заморозить или убить, поэтому прогресс сразу в
                         // очередь мутаций (WorkManager дошлёт без нас), а не по интервалу.
                         saveProgress(activePlayer, leaving = true)
-                        if (!keepPlaying) activePlayer.pause()
                     }
                 }
 

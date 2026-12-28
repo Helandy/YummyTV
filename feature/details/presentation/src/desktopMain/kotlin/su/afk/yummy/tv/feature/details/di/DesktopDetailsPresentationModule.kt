@@ -111,6 +111,7 @@ val desktopDetailsPresentationModule = module {
             },
             clearEpisodeWatchProgress = marks::clear,
             saveVideoWatchProgress = get(),
+            syncVideoWatches = get(),
             removeWatchedVideos = get(),
             pendingMutationQueue = get(),
         )

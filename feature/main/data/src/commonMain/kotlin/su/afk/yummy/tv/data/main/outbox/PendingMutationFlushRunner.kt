@@ -53,11 +53,11 @@ class PendingMutationFlushRunner(
             owner to if (owner > 0) outbox.pending() else emptyList()
         }
         // Последняя запись побеждает: после первой временной ошибки ждём следующего прогона.
-        for (entry in entries) {
-            if (entry.ownerId != ownerId) continue
+        val batches = coalesce(entries.filter { it.ownerId == ownerId })
+        for (batch in batches) {
             val result = AccountSessionLock.mutex.withLock {
                 // Проверяем владельца под тем же замком, который защищает смену токена.
-                if (settings.yaniUserId.first() == ownerId) flushEntry(entry) else null
+                if (settings.yaniUserId.first() == ownerId) flushBatch(batch) else null
             }
             if (result == null) return true
             if (!result) return false
@@ -65,26 +65,70 @@ class PendingMutationFlushRunner(
         true
     }
 
-    private suspend fun flushEntry(entry: PendingMutationEntry): Boolean {
-        val error = runSuspendCatching { apply(entry) }.exceptionOrNull()
+    /**
+     * Схлопывает несколько `MARK_WATCHED` для одного `videoId` в один `PUT /video/{id}`:
+     * позиция и длительность берутся из последней записи, а просмотренные секунды объединяются.
+     * Через `REMOVE_WATCHED` того же `videoId` записи не сливаются, чтобы не нарушить порядок.
+     */
+    private fun coalesce(entries: List<PendingMutationEntry>): List<FlushBatch> {
+        val batches = mutableListOf<FlushBatch>()
+        val openMarkWatchedByVideoId = mutableMapOf<Int, Int>()
+        for (entry in entries) {
+            when (entry.type) {
+                PendingMutationTypes.MARK_WATCHED -> {
+                    val payload = MarkWatchedPayload.decode(entry.payloadJson)
+                    val existingIndex = openMarkWatchedByVideoId[payload.videoId]
+                    if (existingIndex != null) {
+                        val existing = batches[existingIndex] as FlushBatch.MarkWatched
+                        batches[existingIndex] = FlushBatch.MarkWatched(
+                            entries = existing.entries + entry,
+                            payload = MarkWatchedPayload(
+                                videoId = payload.videoId,
+                                timeSeconds = payload.timeSeconds,
+                                durationSeconds = payload.durationSeconds,
+                                times = (existing.payload.times + payload.times).distinct().sorted(),
+                            ),
+                        )
+                    } else {
+                        openMarkWatchedByVideoId[payload.videoId] = batches.size
+                        batches += FlushBatch.MarkWatched(listOf(entry), payload)
+                    }
+                }
+
+                PendingMutationTypes.REMOVE_WATCHED -> {
+                    RemoveWatchedPayload.decode(entry.payloadJson).videoIds.forEach(openMarkWatchedByVideoId::remove)
+                    batches += FlushBatch.Single(entry)
+                }
+
+                else -> batches += FlushBatch.Single(entry)
+            }
+        }
+        return batches
+    }
+
+    private suspend fun flushBatch(batch: FlushBatch): Boolean {
+        val error = runSuspendCatching { apply(batch) }.exceptionOrNull()
         return when {
             error is ServerDidNotApplyMutation -> false
             error == null || error.isPermanentRejection() -> {
-                outbox.remove(entry.id)
+                batch.entries.forEach { outbox.remove(it.id) }
                 true
             }
 
             // Офлайн может длиться днями, поэтому не тратим попытки без сети.
             error.isNetworkError() -> false
 
-            entry.attemptCount + 1 >= MAX_ATTEMPTS -> {
-                outbox.remove(entry.id)
-                true
-            }
-
             else -> {
-                outbox.recordAttemptFailure(entry.id)
-                false
+                var allDropped = true
+                for (entry in batch.entries) {
+                    if (entry.attemptCount + 1 >= MAX_ATTEMPTS) {
+                        outbox.remove(entry.id)
+                    } else {
+                        outbox.recordAttemptFailure(entry.id)
+                        allDropped = false
+                    }
+                }
+                allDropped
             }
         }
     }
@@ -98,6 +142,23 @@ class PendingMutationFlushRunner(
     private fun Throwable.isPermanentRejection(): Boolean {
         val status = (this as? ResponseException)?.response?.status?.value ?: return false
         return status in 400..499 && status !in RETRYABLE_CLIENT_STATUSES
+    }
+
+    private suspend fun apply(batch: FlushBatch) {
+        when (batch) {
+            is FlushBatch.MarkWatched -> {
+                val payload = batch.payload
+                val applied = saveVideoWatchProgress(
+                    videoId = payload.videoId,
+                    timeSeconds = payload.timeSeconds,
+                    durationSeconds = payload.durationSeconds,
+                    times = payload.times,
+                )
+                if (!applied) throw ServerDidNotApplyMutation()
+            }
+
+            is FlushBatch.Single -> apply(batch.entry)
+        }
     }
 
     private suspend fun apply(entry: PendingMutationEntry) {
@@ -148,6 +209,19 @@ class PendingMutationFlushRunner(
 
             else -> Unit
         }
+    }
+
+    private sealed interface FlushBatch {
+        val entries: List<PendingMutationEntry>
+
+        data class Single(val entry: PendingMutationEntry) : FlushBatch {
+            override val entries: List<PendingMutationEntry> = listOf(entry)
+        }
+
+        data class MarkWatched(
+            override val entries: List<PendingMutationEntry>,
+            val payload: MarkWatchedPayload,
+        ) : FlushBatch
     }
 
     // A successful HTTP response can still report that the mutation was not applied.

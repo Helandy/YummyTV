@@ -263,7 +263,6 @@ internal fun IosMobileNativePlayer(
             reporter.saveProgress(
                 positionMs = engine.positionMs,
                 durationMs = engine.durationMs,
-                forceRemoteSync = true,
             )
         }
     }
@@ -372,11 +371,6 @@ internal fun IosMobileNativePlayer(
     }
 
     fun exitPlayer() {
-        val pos = engine.positionMs
-        val dur = engine.durationMs
-        if (dur > 0L) {
-            reporter.saveProgress(pos, dur, forceRemoteSync = true, leaving = true)
-        }
         onEvent(PlayerState.Event.Back)
     }
 

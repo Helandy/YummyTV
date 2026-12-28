@@ -495,12 +495,19 @@ class EpisodesViewModel internal constructor(
      */
     private suspend fun setEpisodesWatchedUpTo(action: EpisodesState.EpisodeAction, watched: Boolean) {
         val succeeded = watchedHandler.setWatchedThrough(
+            animeId = animeId,
             groups = currentState.episodeGroups,
             targetEpisode = action.episode,
             progressProvider = { currentState.watchProgress },
             watched = watched,
+            bestDubbing = currentState.bestDubbing,
+            meta = EpisodeMeta(
+                animeTitle = animeTitle,
+                posterUrl = posterUrl,
+            ),
+            isSignedIn = isSignedIn,
             fallback = EpisodesState.EpisodeGroup(action.episode, action.videos),
-        ) { episode, videos -> applyEpisodeWatched(episode, videos, watched) }
+        )
         finishWatchedChange(succeeded)
     }
 

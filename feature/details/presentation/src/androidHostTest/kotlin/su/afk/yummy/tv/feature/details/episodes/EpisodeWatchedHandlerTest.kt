@@ -23,6 +23,7 @@ import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.VideoWatchesRepository
 import su.afk.yummy.tv.domain.account.usecase.RemoveWatchedVideosUseCase
 import su.afk.yummy.tv.domain.account.usecase.SaveVideoWatchProgressUseCase
+import su.afk.yummy.tv.domain.account.usecase.SyncVideoWatchesUseCase
 import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
@@ -50,6 +51,7 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         }
         with(watchesRepository) {
             coEvery { markWatched(any(), any(), any(), any()) } returns true
+            coEvery { syncWatched(any()) } returns true
             coEvery { removeWatched(any()) } returns true
         }
         clock = mockk<AppClock> { every { nowMillis() } returns 1_000L }
@@ -67,6 +69,7 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         markEpisodeWatchedLocally = MarkEpisodeWatchedLocallyUseCase(progressRepository, clock),
         clearEpisodeWatchProgress = ClearEpisodeWatchProgressUseCase(progressRepository),
         saveVideoWatchProgress = SaveVideoWatchProgressUseCase(watchesRepository),
+        syncVideoWatches = SyncVideoWatchesUseCase(watchesRepository),
         removeWatchedVideos = RemoveWatchedVideosUseCase(watchesRepository, notifier),
         pendingMutationQueue = queue,
     )
