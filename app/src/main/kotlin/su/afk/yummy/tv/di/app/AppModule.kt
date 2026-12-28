@@ -89,7 +89,9 @@ val appModule = module {
             deviceHashProvider = get(),
             observeAccountSession = get(),
             updateOnlineStatus = get(),
+            accountSettingsStore = get(),
             analyticsTracker = get(),
+            appClock = get(),
             scope = get(named("DefaultApplicationScope")),
         )
     }

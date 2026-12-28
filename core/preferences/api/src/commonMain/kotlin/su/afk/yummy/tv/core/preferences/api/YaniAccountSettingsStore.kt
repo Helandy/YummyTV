@@ -39,6 +39,10 @@ interface YaniAccountSettingsStore {
     /** Сохранённый стартовый `offset` страницы `GET /apps`, где впервые найдены приложения пользователя. */
     suspend fun getYaniDevAppsOffset(userId: Int): Int = 0
     suspend fun setYaniDevAppsOffset(userId: Int, offset: Int) {}
+
+    /** Время последней попытки `POST /profile/online` (epoch ms) для конкретного аккаунта. */
+    suspend fun getYaniOnlinePingAtMs(userId: Int): Long = 0L
+    suspend fun setYaniOnlinePingAtMs(userId: Int, timestampMs: Long) {}
     suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {}
     suspend fun setGuestAuthPromptDismissed(dismissed: Boolean) {}
 

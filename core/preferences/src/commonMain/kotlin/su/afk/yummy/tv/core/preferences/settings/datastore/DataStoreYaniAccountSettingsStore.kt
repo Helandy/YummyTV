@@ -19,6 +19,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAvat
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniContentLanguageKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniDevAppsOffsetKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniNicknameKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniOnlinePingAtMsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniPasskeyAuthVisibleKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniTokenRefreshAtKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniUnreadNotificationsCountKey
@@ -105,6 +106,23 @@ internal class DataStoreYaniAccountSettingsStore(
         }
     }
 
+    override suspend fun getYaniOnlinePingAtMs(userId: Int): Long {
+        if (userId <= 0) return 0L
+        return store.data.first()[yaniOnlinePingAtMsKey(userId)]?.coerceAtLeast(0L) ?: 0L
+    }
+
+    override suspend fun setYaniOnlinePingAtMs(userId: Int, timestampMs: Long) {
+        if (userId <= 0) return
+        store.edit { prefs ->
+            val sanitized = timestampMs.coerceAtLeast(0L)
+            if (sanitized == 0L) {
+                prefs.remove(yaniOnlinePingAtMsKey(userId))
+            } else {
+                prefs[yaniOnlinePingAtMsKey(userId)] = sanitized
+            }
+        }
+    }
+
     override suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {
         if (nowMillis <= 0L) return
         store.edit { prefs ->
@@ -166,6 +184,7 @@ internal class DataStoreYaniAccountSettingsStore(
         store.edit { prefs ->
             prefs.remove(hiddenRecommendationIdsKey.forAccountOwner(userId))
             prefs.remove(yaniDevAppsOffsetKey(userId))
+            prefs.remove(yaniOnlinePingAtMsKey(userId))
         }
     }
 
