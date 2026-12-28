@@ -73,7 +73,6 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.toProgressSource
 import su.afk.yummy.tv.feature.player.ui.common.android.view.PlayerEndPromptCountdownEffect
 import su.afk.yummy.tv.feature.player.ui.tv.model.PanelReturnFocusTarget
 import su.afk.yummy.tv.feature.player.ui.tv.model.PlayerControlFocusTarget
-import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvOpenSubtitlesActions
@@ -118,7 +117,7 @@ internal fun TvExoPlayerView(
     val prompts = rememberPlayerEndFlowState(episodeKey, streamUrl)
     LaunchedEffect(nextEpisodeUnavailable) {
         if (nextEpisodeUnavailable != null) {
-            prompts.nextEpisodeUnavailable = nextEpisodeUnavailable
+            prompts.onNextEpisodeUnavailable(nextEpisodeUnavailable, playback)
             onNextEpisodeUnavailableShown()
         }
     }
@@ -564,9 +563,7 @@ internal fun TvExoPlayerView(
                 onInteraction()
             },
             onPrevEpisode = { onPlayerEvent(PlayerState.Event.PrevEpisode) },
-            onNextEpisode = {
-                onPlayerEvent(PlayerState.Event.NextEpisode(PlayerNextEpisodeSource.Controls))
-            },
+            onNextEpisode = episodeEnd::requestNextEpisodeFromControls,
             onRateTitle = episodeEnd::rateTitle,
             onToggleQuality = {
                 togglePanel(TvPlayerPanel.Quality, PanelReturnFocusTarget.Quality)

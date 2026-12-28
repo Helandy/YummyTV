@@ -137,7 +137,7 @@ internal fun IosMobileNativePlayer(
     val endFlow = rememberPlayerEndFlowState(ui.activeIframeUrl, streamUrl)
     LaunchedEffect(nextEpisodeUnavailable) {
         if (nextEpisodeUnavailable != null) {
-            endFlow.nextEpisodeUnavailable = nextEpisodeUnavailable
+            endFlow.onNextEpisodeUnavailable(nextEpisodeUnavailable, ui)
             onNextEpisodeUnavailableShown()
         }
     }
@@ -516,7 +516,7 @@ internal fun IosMobileNativePlayer(
                 },
                 onNextEpisode = {
                     overlayController.show()
-                    episodeEnd.playNextEpisode()
+                    episodeEnd.requestNextEpisodeFromControls()
                 },
                 loading = engine.isBuffering,
                 modifier = Modifier.align(Alignment.Center),

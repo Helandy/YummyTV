@@ -66,6 +66,23 @@ class PlayerEpisodeEndController(
     }
 
     /**
+     * Нажатие кнопки «Следующая серия» в контролах. На последней доступной серии с финальным
+     * действием тайтла (оценка/подписки) сразу открывает его диалог вместо «серии нет ни на одном
+     * плеере»; в остальных случаях (есть следующая серия, есть другой источник, локальный файл
+     * или нет финального действия) передаёт событие во ViewModel.
+     */
+    fun requestNextEpisodeFromControls() {
+        if (blocksActions()) return
+        if (endFlow.openFinalActionIfNoNextEpisode(playback)) {
+            onPromptShown()
+            return
+        }
+        endFlow.hideAll()
+        onActionStarted()
+        onEvent(PlayerState.Event.NextEpisode(PlayerNextEpisodeSource.Controls))
+    }
+
+    /**
      * «Смотреть снова» из промпта конца серии. Перемотку делает платформенный [restart]
      * (seek-контроллер создаётся после этого контроллера); уход от конца сам сбросит сценарий
      * через onLeftEnd, и при повторном досмотре промпт появится снова.

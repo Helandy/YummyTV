@@ -49,6 +49,8 @@
 
 - [player-architecture.md](player-architecture.md) — ViewModel, поведения источников, сервис
   медиа-сессии, подключение UI, различия ТВ и мобилки.
+- [player-scenarios.md](player-scenarios.md) — сценарии кнопки «Следующая серия», конца серии,
+  выбора озвучки, финальной оценки/подписок и скачанных серий.
 - [other-extractors.md](other-extractors.md) — как iframe-URL превращается в поток: общая схема и
   Kodik, VK, Rutube, Sibnet, Aksor, Zedfilm, YummyPlayer.
 - [yummyplayer.md](yummyplayer.md) — YummyPlayer (`yummyplayer.me`): `yp-token`, MPEG-DASH,

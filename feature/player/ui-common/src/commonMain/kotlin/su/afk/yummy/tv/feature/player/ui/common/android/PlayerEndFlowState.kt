@@ -23,7 +23,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
  * Платформа отвечает только за визуальные побочные эффекты: показать контролы, закрыть панели.
  */
 @Stable
-class PlayerEndFlowState internal constructor() {
+class PlayerEndFlowState {
     var nextEpisodePrompt: PlayerEndPromptState by mutableStateOf(PlayerEndPromptState.Hidden)
 
     /** Пользователь отказался от перехода: не показываем промпт повторно по детекту конца. */
@@ -78,13 +78,44 @@ class PlayerEndFlowState internal constructor() {
         // что и по кнопке «следующая», — источник выбирает пользователь.
         if (playback.nextEpisodeDubbing != null) return PlayerEpisodeEndOutcome.SourcesRequested
         val action = playback.finalEpisodeAction
-        if (action != PlayerFinalEpisodeAction.RateTitle &&
-            action != PlayerFinalEpisodeAction.ManageSubscriptions
-        ) {
+        if (!action.isPromptable()) {
             return PlayerEpisodeEndOutcome.None
         }
         finalEpisodeActionPrompt = action
         return PlayerEpisodeEndOutcome.PromptShown
+    }
+
+    /**
+     * Если следующей серии нет ни в текущей озвучке, ни в других источниках, а для финальной
+     * серии доступно действие тайтла (оценка/подписки), открывает его диалог и возвращает `true`.
+     */
+    fun openFinalActionIfNoNextEpisode(playback: PlayerPlaybackUiState): Boolean {
+        if (playback.hasNextEpisode || playback.nextEpisodeDubbing != null) return false
+        val action = playback.finalEpisodeAction
+        if (!action.isPromptable()) return false
+        nextEpisodePrompt = PlayerEndPromptState.Hidden
+        nextEpisodeUnavailable = null
+        finalEpisodeActionPrompt = action
+        return true
+    }
+
+    /**
+     * Принимает эффект «следующей серии нет в активной озвучке». Если других источников нет,
+     * а у финальной серии есть действие тайтла (оценка/подписки), показывает его вместо
+     * диалога «серии нет ни на одном плеере».
+     */
+    fun onNextEpisodeUnavailable(
+        info: PlayerNextEpisodeUnavailable,
+        playback: PlayerPlaybackUiState,
+    ) {
+        val action = playback.finalEpisodeAction
+        if (info.options.isEmpty() && action.isPromptable()) {
+            nextEpisodePrompt = PlayerEndPromptState.Hidden
+            nextEpisodeUnavailable = null
+            finalEpisodeActionPrompt = action
+        } else {
+            nextEpisodeUnavailable = info
+        }
     }
 
     /** Ушли от конца серии (перемотка назад) — конец эпизода должен отработать заново. */
@@ -113,6 +144,10 @@ class PlayerEndFlowState internal constructor() {
         if (downgraded !== nextEpisodePrompt) nextEpisodePrompt = downgraded
     }
 }
+
+private fun PlayerFinalEpisodeAction.isPromptable(): Boolean =
+    this == PlayerFinalEpisodeAction.RateTitle ||
+        this == PlayerFinalEpisodeAction.ManageSubscriptions
 
 @Composable
 fun rememberPlayerEndFlowState(

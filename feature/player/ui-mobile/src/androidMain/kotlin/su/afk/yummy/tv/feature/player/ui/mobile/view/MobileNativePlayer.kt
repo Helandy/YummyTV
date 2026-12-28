@@ -110,7 +110,6 @@ import su.afk.yummy.tv.feature.player.ui.mobile.utils.toGesturePercentText
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.toMobilePlayerKeyAction
 import su.afk.yummy.tv.feature.player.ui.mobile.view.tutorial.MobilePlayerGestureTutorial
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
-import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.presentation.R
@@ -184,7 +183,7 @@ internal fun MobileNativePlayerAndroid(
     val endFlow = rememberPlayerEndFlowState(ui.activeIframeUrl, streamUrl)
     LaunchedEffect(nextEpisodeUnavailable) {
         if (nextEpisodeUnavailable != null) {
-            endFlow.nextEpisodeUnavailable = nextEpisodeUnavailable
+            endFlow.onNextEpisodeUnavailable(nextEpisodeUnavailable, ui)
             onNextEpisodeUnavailableShown()
         }
     }
@@ -650,10 +649,7 @@ internal fun MobileNativePlayerAndroid(
                     overlay.show()
                 },
                 onPrevEpisode = { onEvent(PlayerState.Event.PrevEpisode) },
-                onNextEpisode = {
-                    endFlow.hideAll()
-                    onEvent(PlayerState.Event.NextEpisode(PlayerNextEpisodeSource.Controls))
-                },
+                onNextEpisode = episodeEnd::requestNextEpisodeFromControls,
                 loading = isBuffering || showRecoveryIndicator,
                 modifier = Modifier.align(Alignment.Center),
             )
