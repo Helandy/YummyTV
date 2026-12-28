@@ -71,7 +71,6 @@ class SettingsState {
         val watchNextEnabled: Boolean = true,
         val autoSkipOpeningsEndings: Boolean = false,
         val autoSkipDelaySeconds: Int = 5,
-        val movyEnabled: Boolean = true,
         val showOpeningOnTimeline: Boolean = false,
         val autoPlayNextEpisode: Boolean = false,
         val nextEpisodeSwitchDelaySeconds: Int = 10,
@@ -230,7 +229,6 @@ class SettingsState {
         data class AutoSkipDelayChanged(val seconds: Int) : Event
 
         /** Пользователь переключил отображение опенинга на полосе прогресса плеера. */
-        data object MovyToggled : Event
         data object ShowOpeningOnTimelineToggled : Event
 
         /** Пользователь переключил автовоспроизведение следующей серии. */

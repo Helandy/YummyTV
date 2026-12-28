@@ -7,7 +7,6 @@ val appVersionName = providers.gradleProperty("yummytv.versionName").get()
 android {
     namespace = "su.afk.yummy.tv.feature.settings.ui.tv"
     defaultConfig {
-        buildConfigField("boolean", "HAS_MOVY", (findProject(":source:movy:data") != null).toString())
         buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
     }
     buildFeatures {

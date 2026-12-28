@@ -3,13 +3,10 @@ package su.afk.yummy.tv.feature.settings.ui.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toNextEpisodeSwitchDelayText
-import su.afk.yummy.tv.feature.settings.ui.mobile.SettingsBuildInfo
 import su.afk.yummy.tv.feature.settings.ui.mobile.utils.rememberIsDebugBuild
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSliderRow
@@ -23,8 +20,6 @@ import su.afk.yummy.tv.feature.settings.resources.settings_controls_auto_hide_la
 import su.afk.yummy.tv.feature.settings.resources.settings_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_hold_to_confirm_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_hold_to_confirm_label
-import su.afk.yummy.tv.feature.settings.resources.settings_movy_hint
-import su.afk.yummy.tv.feature.settings.resources.settings_movy_label
 import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_label
 import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_seconds
 import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_enabled
@@ -57,15 +52,6 @@ internal fun SettingsMobilePlaybackContent(
                     onEvent(SettingsState.Event.AutoSkipDelayChanged(it))
                 },
             )
-            if (SettingsBuildInfo.HAS_MOVY) {
-                SettingsMobileToggleRow(
-                    label = stringResource(Res.string.settings_movy_label),
-                    hint = stringResource(Res.string.settings_movy_hint),
-                    enabled = state.movyEnabled,
-                    onClick = { onEvent(SettingsState.Event.MovyToggled) },
-                    modifier = Modifier.testTag("settings_movy"),
-                )
-            }
             SettingsMobileToggleRow(
                 label = stringResource(Res.string.settings_show_opening_on_timeline_label),
                 hint = if (state.showOpeningOnTimeline) {

@@ -9,7 +9,6 @@ internal actual fun Module.platformBindings() {
     factory {
         MovyExtraVideoRepository(
             findAvailability = get(),
-            settings = get(),
             sub = get<Context>().getString(R.string.movy_sub),
             dub = get<Context>().getString(R.string.movy_dub),
         )

@@ -3,14 +3,11 @@ plugins {
 }
 
 val appVersionName = providers.gradleProperty("yummytv.versionName").get()
-val hasMovyModule = findProject(":source:movy:data") != null
 
 val generateSettingsBuildInfo by tasks.registering {
     val version = appVersionName
-    val hasMovy = hasMovyModule
     val outputDir = layout.buildDirectory.dir("generated/settingsBuildInfo/kotlin")
     inputs.property("version", version)
-    inputs.property("hasMovy", hasMovy)
     outputs.dir(outputDir)
     doLast {
         val file = outputDir.get().file("su/afk/yummy/tv/feature/settings/ui/mobile/SettingsBuildInfo.kt").asFile
@@ -20,7 +17,6 @@ val generateSettingsBuildInfo by tasks.registering {
             package su.afk.yummy.tv.feature.settings.ui.mobile
 
             internal object SettingsBuildInfo {
-                const val HAS_MOVY: Boolean = $hasMovy
                 const val VERSION_NAME: String = "$version"
             }
             """.trimIndent() + "\n",

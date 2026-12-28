@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.ui.tv.BuildConfig
 import su.afk.yummy.tv.feature.settings.SettingsState
@@ -16,8 +15,6 @@ import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_label
 import su.afk.yummy.tv.feature.settings.resources.settings_controls_auto_hide_label
 import su.afk.yummy.tv.feature.settings.resources.settings_disabled
-import su.afk.yummy.tv.feature.settings.resources.settings_movy_hint
-import su.afk.yummy.tv.feature.settings.resources.settings_movy_label
 import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_label
 import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_seconds
 import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_enabled
@@ -62,16 +59,6 @@ internal fun SettingsTvPlaybackContent(
         },
     )
     SettingsDivider()
-    if (BuildConfig.HAS_MOVY) {
-        ToggleRow(
-            label = stringResource(Res.string.settings_movy_label),
-            hint = stringResource(Res.string.settings_movy_hint),
-            enabled = state.movyEnabled,
-            onClick = { onEvent(SettingsState.Event.MovyToggled) },
-            modifier = Modifier.testTag("settings_movy"),
-        )
-        SettingsDivider()
-    }
     ToggleRow(
         label = stringResource(Res.string.settings_show_opening_on_timeline_label),
         hint = if (state.showOpeningOnTimeline) {
