@@ -238,9 +238,9 @@
     <string name="settings_subtitle_size_title">Розмір тексту</string>
     <string name="settings_subtitle_color_title">Колір тексту</string>
         <string name="settings_subtitle_offset_title">Відступ знизу</string>
-    <string name="settings_subtitle_percent">%1$d%%</string>
-    <string name="settings_subtitle_size_hint">%1$d%% від стандартного розміру</string>
-    <string name="settings_subtitle_offset_hint">%1$d%% від висоти кадру</string>
+    <string name="settings_subtitle_percent">%1$d%</string>
+    <string name="settings_subtitle_size_hint">%1$d% від стандартного розміру</string>
+    <string name="settings_subtitle_offset_hint">%1$d% від висоти кадру</string>
     <string name="settings_subtitle_color_white">Білий</string>
     <string name="settings_subtitle_color_yellow">Жовтий</string>
     <string name="settings_subtitle_color_cyan">Блакитний</string>
