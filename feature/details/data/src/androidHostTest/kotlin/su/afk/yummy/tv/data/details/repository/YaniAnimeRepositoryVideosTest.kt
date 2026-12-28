@@ -23,6 +23,8 @@ import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.anime.AnimeDetailsCache
 import su.afk.yummy.tv.core.storage.anime.AnimeDetailsEntry
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
+import su.afk.yummy.tv.core.storage.anime.AnimeVideoCacheEntry
+import su.afk.yummy.tv.core.storage.anime.AnimeVideosCache
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.details.dto.YaniAnimeVideosDto
@@ -189,6 +191,100 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
 
         coVerify(exactly = 1) { sameband.videos(any()) }
         coVerify(exactly = 0) { anilibria.videos(any()) }
+    }
+
+    @Test
+    fun `getAnimeVideos keeps 12 hour old cache for released signed-in title without network`() = runBlocking {
+        gate.complete(Unit)
+        val twelveHoursAgo = System.currentTimeMillis() - 12 * 60 * 60 * 1000L
+        coEvery { animeStorage.getDetails(ANIME_ID, any()) } returns AnimeDetailsCache(
+            entry = AnimeDetailsEntry(
+                animeId = ANIME_ID,
+                language = "ru",
+                animeUrl = "frieren",
+                title = "Frieren",
+                description = "",
+                status = "released",
+                cachedAt = twelveHoursAgo,
+            ),
+            otherTitles = emptyList(),
+            genres = emptyList(),
+            creators = emptyList(),
+            studios = emptyList(),
+            viewingOrder = emptyList(),
+            screenshots = emptyList(),
+        )
+        coEvery { animeStorage.getVideos(ANIME_ID, any()) } returns AnimeVideosCache(
+            entry = AnimeVideoCacheEntry(animeId = ANIME_ID, language = "ru", cachedAt = twelveHoursAgo),
+            videos = emptyList(),
+        )
+
+        createRepository().getAnimeVideos(ANIME_ID)
+
+        coVerify(exactly = 0) { api.getAnimeVideos(any()) }
+    }
+
+    @Test
+    fun `getAnimeVideos keeps 3 hour old cache for ongoing guest title without network`() = runBlocking {
+        gate.complete(Unit)
+        userIdOf = { 0 }
+        val threeHoursAgo = System.currentTimeMillis() - 3 * 60 * 60 * 1000L
+        coEvery { animeStorage.getDetails(ANIME_ID, any()) } returns AnimeDetailsCache(
+            entry = AnimeDetailsEntry(
+                animeId = ANIME_ID,
+                language = "ru",
+                animeUrl = "ongoing-show",
+                title = "Ongoing",
+                description = "",
+                status = "ongoing",
+                cachedAt = threeHoursAgo,
+            ),
+            otherTitles = emptyList(),
+            genres = emptyList(),
+            creators = emptyList(),
+            studios = emptyList(),
+            viewingOrder = emptyList(),
+            screenshots = emptyList(),
+        )
+        coEvery { animeStorage.getVideos(ANIME_ID, any()) } returns AnimeVideosCache(
+            entry = AnimeVideoCacheEntry(animeId = ANIME_ID, language = "ru", cachedAt = threeHoursAgo),
+            videos = emptyList(),
+        )
+
+        createRepository().getAnimeVideos(ANIME_ID)
+
+        coVerify(exactly = 0) { api.getAnimeVideos(any()) }
+    }
+
+    @Test
+    fun `getAnimeVideos refreshes 40 minute old cache for ongoing signed-in title`() = runBlocking {
+        gate.complete(Unit)
+        val fortyMinAgo = System.currentTimeMillis() - 40 * 60 * 1000L
+        coEvery { animeStorage.getDetails(ANIME_ID, any()) } returns AnimeDetailsCache(
+            entry = AnimeDetailsEntry(
+                animeId = ANIME_ID,
+                language = "ru",
+                animeUrl = "ongoing-show",
+                title = "Ongoing",
+                description = "",
+                status = "ongoing",
+                cachedAt = fortyMinAgo,
+            ),
+            otherTitles = emptyList(),
+            genres = emptyList(),
+            creators = emptyList(),
+            studios = emptyList(),
+            viewingOrder = emptyList(),
+            screenshots = emptyList(),
+        )
+        coEvery { animeStorage.getVideos(ANIME_ID, any()) } returns AnimeVideosCache(
+            entry = AnimeVideoCacheEntry(animeId = ANIME_ID, language = "ru", cachedAt = fortyMinAgo),
+            videos = emptyList(),
+        )
+
+        createRepository().getAnimeVideos(ANIME_ID)
+
+        coVerify(exactly = 1) { api.getAnimeVideos(ANIME_ID) }
     }
 
     private fun extraRepo(sourceId: String): ExtraVideoRepository = mockk(relaxed = true) {

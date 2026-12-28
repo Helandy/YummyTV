@@ -80,6 +80,6 @@ val featureAccountCommonDataModule = module {
     single<UserProfileContentRepository> { YaniUserProfileContentRepository(get(), get(), get()) }
     single<ProfileNotificationsRepository> { YaniProfileNotificationsRepository(get(), get(), get()) }
     single<ProfileSettingsRepository> { YaniProfileSettingsRepository(get(), get(), get(), get()) }
-    single<UserDirectoryRepository> { YaniUserDirectoryRepository(get(), get(), get()) }
+    single<UserDirectoryRepository> { YaniUserDirectoryRepository(get(), get(), get(), get()) }
     single<DeveloperAppsRepository> { YaniDeveloperAppsRepository(api = get(), settingsStore = get()) }
 }

@@ -44,7 +44,7 @@ class YaniAnimeExtrasRepository(
             offlineFirstCache(
                 forceRefresh = forceRefresh,
                 read = { accountStorage.getRatingBuckets(animeId) },
-                isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
+                isFresh = { it.isFresh(ANIME_EXTRAS_TTL_MS) },
                 toDomain = { it.toRatingSummary() },
                 fetchAndSave = { fetchRatingSummary(animeId) },
             )
@@ -53,9 +53,10 @@ class YaniAnimeExtrasRepository(
     override suspend fun getUserRating(animeId: Int): Int? =
         withContext(Dispatchers.IO) {
             val userId = settingsStore.currentUserId()
+            if (userId <= 0) return@withContext null
             offlineFirstCache(
                 read = { accountStorage.getUserRating(userId, animeId) },
-                isFresh = { it.isFresh(ACCOUNT_SHORT_TTL_MS) },
+                isFresh = { it.isFresh(ANIME_USER_RATING_TTL_MS) },
                 toDomain = { it.toUserRating() },
                 fetchAndSave = { fetchUserRating(userId, animeId) },
             )
@@ -87,7 +88,7 @@ class YaniAnimeExtrasRepository(
             offlineFirstCache(
                 forceRefresh = forceRefresh,
                 read = { accountStorage.getListStats(animeId) },
-                isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
+                isFresh = { it.isFresh(ANIME_EXTRAS_TTL_MS) },
                 toDomain = { it.toAnimeListStats() },
                 fetchAndSave = { fetchListStats(animeId) },
             )
@@ -96,7 +97,7 @@ class YaniAnimeExtrasRepository(
     override suspend fun getCachedListStats(animeId: Int): AnimeListStats? =
         withContext(Dispatchers.IO) {
             accountStorage.getListStats(animeId)
-                ?.takeIf { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) }
+                ?.takeIf { it.isFresh(ANIME_EXTRAS_TTL_MS) }
                 ?.toAnimeListStats()
         }
 
@@ -160,7 +161,7 @@ class YaniAnimeExtrasRepository(
     ): List<AnimeCollectionSummary> = offlineFirstCache(
         forceRefresh = forceRefresh,
         read = { accountStorage.getCollections(pageKey) },
-        isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
+        isFresh = { it.isFresh(ANIME_EXTRAS_TTL_MS) },
         toDomain = { it.toCollectionSummaries() },
         fetchAndSave = {
             val cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()

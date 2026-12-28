@@ -159,7 +159,6 @@ class DetailsMobileScreenTest {
                 isLoading = false,
                 details = details,
                 trailers = persistentListOf(AnimeTrailer(iframeUrl = "https://www.youtube.com/embed/abc")),
-                isExtrasLoading = false,
             ),
         )
 
@@ -197,7 +196,14 @@ class DetailsMobileScreenTest {
 
     @Test
     fun loadingExtrasShowSkeletons() {
-        setScreen(DetailsState.State(isLoading = false, details = details, isExtrasLoading = true))
+        setScreen(
+            DetailsState.State(
+                isLoading = false,
+                details = details,
+                isTrailersLoading = true,
+                isRatingOverviewLoading = true,
+            ),
+        )
 
         composeRule.onNode(hasTestTag("details_root") and hasScrollAction())
             .performScrollToNode(hasTestTag("details_rating_skeleton"))

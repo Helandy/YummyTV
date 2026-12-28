@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
@@ -30,6 +31,7 @@ import su.afk.yummy.tv.data.details.mapper.toExtraVideosCachePayload
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideosCache
 import su.afk.yummy.tv.data.details.utils.InFlightRequests
+import su.afk.yummy.tv.data.details.utils.isFullyAired
 import su.afk.yummy.tv.data.details.utils.withUserStateFrom
 import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
@@ -40,8 +42,10 @@ import su.afk.yummy.tv.domain.anime.utils.mergeExtraDubbings
 import su.afk.yummy.tv.domain.anime.utils.retainBaseDubbings
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideos as toStoredAnimeVideos
 
-private const val ANIME_VIDEOS_TTL_MS = 5 * 60 * 1000L
-private const val EXTRA_VIDEOS_TTL_MS = 5 * 60 * 1000L
+private const val ANIME_VIDEOS_ONGOING_AUTH_TTL_MS = 30 * 60 * 1000L
+private const val ANIME_VIDEOS_ONGOING_GUEST_TTL_MS = 6 * 60 * 60 * 1000L
+private const val ANIME_VIDEOS_RELEASED_TTL_MS = 24 * 60 * 60 * 1000L
+private const val EXTRA_VIDEOS_TTL_MS = 60 * 60 * 1000L
 private const val EXTRA_VIDEOS_TIMEOUT_MS = 8_000L
 private const val EXTRA_VIDEOS_CACHE_NAMESPACE = "extra-videos"
 
@@ -82,7 +86,7 @@ internal class YaniAnimeVideosRepository(
             offlineFirstCache(
                 forceRefresh = true,
                 read = { animeStorage.getVideos(animeId, languageCode) },
-                isFresh = { it.isFresh(ANIME_VIDEOS_TTL_MS) },
+                isFresh = { false },
                 toDomain = { it.toStoredAnimeVideos() },
                 fetchAndSave = { fetchVideosFromNetwork(animeId, languageCode) },
             )
@@ -102,13 +106,30 @@ internal class YaniAnimeVideosRepository(
         withExtraVideos(animeId, allowNetwork = false) { base }
     }
 
-    private suspend fun loadBaseVideos(animeId: Int, languageCode: String): List<AnimeVideo> =
-        offlineFirstCache(
-            read = { animeStorage.getVideos(animeId, languageCode) },
-            isFresh = { it.isFresh(ANIME_VIDEOS_TTL_MS) },
-            toDomain = { it.toStoredAnimeVideos() },
-            fetchAndSave = { fetchVideosFromNetwork(animeId, languageCode) },
-        )
+    private suspend fun loadBaseVideos(animeId: Int, languageCode: String): List<AnimeVideo> {
+        val stored = animeStorage.getVideos(animeId, languageCode)
+        if (stored != null && stored.isFresh(resolveVideosTtlMs(animeId))) {
+            return stored.toStoredAnimeVideos()
+        }
+        return runSuspendCatching {
+            fetchVideosFromNetwork(animeId, languageCode).toStoredAnimeVideos()
+        }.getOrElse { error ->
+            stored?.toStoredAnimeVideos() ?: throw error
+        }
+    }
+
+    /**
+     * Завершённые тайтлы почти не получают новых серий, поэтому их список видео кэшируется заметно
+     * дольше онгоингов; для гостей (без серверного прогресса и подписок) TTL ещё шире.
+     */
+    private suspend fun resolveVideosTtlMs(animeId: Int): Long {
+        val cachedDetails = runSuspendCatching { detailsRepository.getCachedAnimeDetails(animeId) }.getOrNull()
+        val released = cachedDetails != null &&
+            (cachedDetails.status.isReleasedAnimeStatus() || cachedDetails.episodes.isFullyAired())
+        if (released) return ANIME_VIDEOS_RELEASED_TTL_MS
+        val signedIn = settingsStore.currentUserId() > 0
+        return if (signedIn) ANIME_VIDEOS_ONGOING_AUTH_TTL_MS else ANIME_VIDEOS_ONGOING_GUEST_TTL_MS
+    }
 
     /**
      * Видео подключаемых модулей-источников. В кэш Yani не попадают: набор живёт только в памяти.

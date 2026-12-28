@@ -22,8 +22,8 @@ import su.afk.yummy.tv.data.details.storage.mapper.toAnimeRecommendationsWithRea
 import su.afk.yummy.tv.domain.anime.repository.AnimeRecommendationsRepository
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeRecommendations as toStoredAnimeRecommendations
 
-private const val ANIME_PUBLIC_EXTRAS_TTL_MS = 6 * 60 * 60 * 1000L
-private const val ANIME_PERSONAL_RECOMMENDATIONS_TTL_MS = 5 * 60 * 1000L
+private const val ANIME_PUBLIC_EXTRAS_TTL_MS = 24L * 60 * 60 * 1000L
+private const val ANIME_PERSONAL_RECOMMENDATIONS_TTL_MS = 30 * 60 * 1000L
 private const val ANIME_RECOMMENDATIONS_CACHE_NAMESPACE = "anime-recommendations"
 
 internal class YaniAnimeRecommendationsRepository(

@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopBlurredBackdrop
@@ -105,6 +107,14 @@ fun DetailsDesktopScreen(
                 }
             }
         }
+    }
+
+    LaunchedEffect(listState, details?.id) {
+        snapshotFlow { listState.firstVisibleItemIndex > 0 }
+            .distinctUntilChanged()
+            .collect { scrolled ->
+                if (scrolled) onEvent(DetailsState.Event.CollectionsSectionVisible)
+            }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -196,6 +206,11 @@ fun DetailsDesktopScreen(
                     }
 
                     DetailsSectionKind.VIDEO -> item(key = "video") {
+                        if ((details?.trailersCount ?: 0) > 0) {
+                            LaunchedEffect(details?.id) {
+                                onEvent(DetailsState.Event.TrailersSectionVisible)
+                            }
+                        }
                         DetailsVideoSection(
                             trailers = state.trailers,
                             posterUrl = displayPoster,
@@ -205,6 +220,9 @@ fun DetailsDesktopScreen(
                     }
 
                     DetailsSectionKind.RATING -> item(key = "rating") {
+                        LaunchedEffect(details?.id) {
+                            onEvent(DetailsState.Event.RatingSectionVisible)
+                        }
                         DetailsRatingOverviewSection(
                             overview = state.ratingOverview,
                             userRating = state.userRating,

@@ -15,6 +15,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.account.AccountUserProfileSummaryCache
 import su.afk.yummy.tv.core.storage.account.AccountUserProfileSummaryCacheEntry
+import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
 
@@ -22,6 +23,21 @@ class YaniUserDirectoryRepositoryTest : BaseUnitTest() {
     private val api: YaniAccountApi = mockk()
     private val storage: AccountStorage = mockk()
     private val settingsStore: YaniAccountSettingsStore = mockk()
+    private val documentCache: DocumentCacheStorage = object : DocumentCacheStorage {
+        override suspend fun <T> getOrFetch(
+            cacheKey: String,
+            ttlMs: Long,
+            forceRefresh: Boolean,
+            decode: (String) -> T,
+            encode: (T) -> String,
+            fetch: suspend () -> T,
+        ): T = fetch()
+
+        override suspend fun read(cacheKey: String): String? = null
+        override suspend fun delete(cacheKey: String) = Unit
+        override suspend fun deleteByPrefix(prefix: String) = Unit
+        override suspend fun deleteUserNamespace(namespace: String) = Unit
+    }
 
     @Before
     fun setUp() {
@@ -30,7 +46,7 @@ class YaniUserDirectoryRepositoryTest : BaseUnitTest() {
         )
     }
 
-    private fun createRepository() = YaniUserDirectoryRepository(api, storage, settingsStore)
+    private fun createRepository() = YaniUserDirectoryRepository(api, storage, settingsStore, documentCache)
 
     private fun cached(cachedAt: Long) = AccountUserProfileSummaryCache(
         entry = AccountUserProfileSummaryCacheEntry(

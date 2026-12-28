@@ -47,8 +47,12 @@ class DetailsState {
         val collections: ImmutableList<AnimeCollectionSummary> = persistentListOf(),
         /** Кадры серий из TMDB; пусто, если их нет — тогда показываются скриншоты Yani. */
         val episodeFrames: AnimeEpisodeFrames = AnimeEpisodeFrames(),
-        /** Трейлеры и сводка рейтинга ещё грузятся — блоки показывают скелетоны. */
-        val isExtrasLoading: Boolean = true,
+        /** Трейлеры ещё грузятся (после прокрутки к секции «Видео»). */
+        val isTrailersLoading: Boolean = false,
+        /** Сводка рейтинга ещё грузится (после прокрутки к секции «Рейтинг»). */
+        val isRatingOverviewLoading: Boolean = false,
+        /** Сводка рейтинга уже запрашивалась на этом экране. */
+        val isRatingOverviewLoaded: Boolean = false,
         val watchProgress: DetailsWatchProgressIndex = DetailsWatchProgressIndex.Empty,
         val pendingBalancerSelection: BalancerPickerState? = null,
         val pendingDubbingSelection: DubbingPickerState? = null,
@@ -246,6 +250,15 @@ class DetailsState {
 
         /** Пользователь закрыл подсказку про секции кнопкой «Хорошо, запомнил». */
         data object SectionsHintDismissed : Event
+
+        /** Секция «Видео» попала в область видимости — можно лениво подгрузить трейлеры. */
+        data object TrailersSectionVisible : Event
+
+        /** Секция «Рейтинг» попала в область видимости — можно лениво подгрузить сводку оценок и списков. */
+        data object RatingSectionVisible : Event
+
+        /** Пользователь прокрутил ниже шапки / перешёл к секциям — можно лениво подгрузить коллекции. */
+        data object CollectionsSectionVisible : Event
     }
 
     sealed interface Effect : UiEffect {

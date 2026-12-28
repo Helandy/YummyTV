@@ -24,6 +24,7 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
+import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -121,7 +122,9 @@ class DetailsViewModel internal constructor(
      * `library.isFavorite || (isSignedIn && isFavorite)` возвращает `true`, и снять его уже нельзя.
      */
     private var pendingFavorite: Boolean? = null
-    private var pendingSkeletonExtras = 2
+    private var trailersRequested = false
+    private var ratingOverviewRequested = false
+    private var collectionsRequested = false
     private var loadJob: Job? = null
     private var localWatchProgress: List<AnimeWatchProgress> = emptyList()
     private var starredDubbings: Set<String> = emptySet()
@@ -417,6 +420,10 @@ class DetailsViewModel internal constructor(
                 appLifecycleSettingsStore.dismissDetailsSectionsHint()
             }
 
+            DetailsState.Event.TrailersSectionVisible -> onTrailersSectionVisible()
+            DetailsState.Event.RatingSectionVisible -> onRatingSectionVisible()
+            DetailsState.Event.CollectionsSectionVisible -> onCollectionsSectionVisible()
+
             DetailsState.Event.OnboardingTourFinished -> viewModelScope.launch {
                 appLifecycleSettingsStore.markOnboardingTourSeen(DETAILS_ONBOARDING_TOUR_ID)
             }
@@ -513,15 +520,19 @@ class DetailsViewModel internal constructor(
 
     private fun load() {
         loadJob?.cancel()
-        pendingSkeletonExtras = 2
+        trailersRequested = false
+        ratingOverviewRequested = false
+        collectionsRequested = false
+        setState {
+            copy(
+                isTrailersLoading = false,
+                isRatingOverviewLoading = false,
+                isRatingOverviewLoaded = false,
+            )
+        }
         loadJob = viewModelScope.launch {
             supervisorScope {
-                launch {
-                    loadDetails()
-                    loadTrailers()
-                }
-                launch { loadRatingOverview() }
-                launch { loadCollections() }
+                launch { loadDetails() }
                 launch { loadEpisodeFrames() }
                 launch { refreshLibraryState() }
                 launch { loadVideosIfCacheMissing() }
@@ -533,10 +544,13 @@ class DetailsViewModel internal constructor(
         if (currentState.isRefreshing || currentState.details == null) return
         setState { copy(isRefreshing = true) }
         val previousLoad = loadJob
+        val shouldRefreshTrailers = trailersRequested && DetailsSectionKind.VIDEO in currentState.sections
+        val shouldRefreshRating = ratingOverviewRequested && DetailsSectionKind.RATING in currentState.sections
+        val shouldRefreshCollections = collectionsRequested && DetailsSectionKind.COLLECTIONS in currentState.sections
         loadJob = viewModelScope.launch {
             try {
                 previousLoad?.cancelAndJoin()
-                setState { copy(isExtrasLoading = false) }
+                setState { copy(isTrailersLoading = false, isRatingOverviewLoading = false) }
                 supervisorScope {
                     launch {
                         loadDetails(forceRefresh = true)
@@ -544,16 +558,24 @@ class DetailsViewModel internal constructor(
                             extrasHandler.refreshEpisodeFrames(animeId)
                                 .onSuccess { frames -> setState { copy(episodeFrames = frames) } }
                         }
-                        extrasHandler.refreshTrailers(animeId, currentState.details?.trailersCount)
-                            .onSuccess { trailers -> setState { copy(trailers = trailers.toImmutableList()) } }
+                        if (shouldRefreshTrailers) {
+                            extrasHandler.refreshTrailers(animeId, currentState.details?.trailersCount)
+                                .onSuccess { trailers -> setState { copy(trailers = trailers.toImmutableList()) } }
+                        }
                     }
-                    launch {
-                        extrasHandler.refreshRatingOverview(animeId)
-                            .onSuccess { overview -> setState { copy(ratingOverview = overview) } }
+                    if (shouldRefreshRating) {
+                        launch {
+                            extrasHandler.refreshRatingOverview(animeId)
+                                .onSuccess { overview ->
+                                    setState { copy(ratingOverview = overview, isRatingOverviewLoaded = true) }
+                                }
+                        }
                     }
-                    launch {
-                        extrasHandler.refreshCollections(animeId).onSuccess { collections ->
-                            setState { copy(collectionsBadge = collections.badge, collections = collections.items.toImmutableList()) }
+                    if (shouldRefreshCollections) {
+                        launch {
+                            extrasHandler.refreshCollections(animeId).onSuccess { collections ->
+                                setState { copy(collectionsBadge = collections.badge, collections = collections.items.toImmutableList()) }
+                            }
                         }
                     }
                     launch { refreshLibraryState(forceRefresh = true) }
@@ -565,16 +587,46 @@ class DetailsViewModel internal constructor(
         }
     }
 
+    private fun onTrailersSectionVisible() {
+        if (trailersRequested) return
+        if (DetailsSectionKind.VIDEO !in currentState.sections) return
+        trailersRequested = true
+        if (currentState.details?.trailersCount == 0) return
+        viewModelScope.launch { loadTrailers() }
+    }
+
+    private fun onRatingSectionVisible() {
+        if (ratingOverviewRequested) return
+        if (DetailsSectionKind.RATING !in currentState.sections) return
+        ratingOverviewRequested = true
+        viewModelScope.launch { loadRatingOverview() }
+    }
+
+    private fun onCollectionsSectionVisible() {
+        if (collectionsRequested) return
+        if (DetailsSectionKind.COLLECTIONS !in currentState.sections) return
+        collectionsRequested = true
+        viewModelScope.launch { loadCollections() }
+    }
+
     private suspend fun loadTrailers() {
-        val trailers = extrasHandler.loadTrailers(animeId, trailersCount = currentState.details?.trailersCount)
-        setState { copy(trailers = trailers.toImmutableList()) }
-        markExtraLoaded()
+        setState { copy(isTrailersLoading = true) }
+        try {
+            val trailers = extrasHandler.loadTrailers(animeId, trailersCount = currentState.details?.trailersCount)
+            setState { copy(trailers = trailers.toImmutableList()) }
+        } finally {
+            setState { copy(isTrailersLoading = false) }
+        }
     }
 
     private suspend fun loadRatingOverview() {
-        val overview = extrasHandler.loadRatingOverview(animeId)
-        setState { copy(ratingOverview = overview) }
-        markExtraLoaded()
+        setState { copy(isRatingOverviewLoading = true) }
+        try {
+            val overview = extrasHandler.loadRatingOverview(animeId)
+            setState { copy(ratingOverview = overview, isRatingOverviewLoaded = true) }
+        } finally {
+            setState { copy(isRatingOverviewLoading = false) }
+        }
     }
 
     private suspend fun loadCollections() {
@@ -592,15 +644,11 @@ class DetailsViewModel internal constructor(
         setState { copy(episodeFrames = frames) }
     }
 
-    /** Скелетоны гаснут, когда пришли оба блока с ними — трейлеры и сводка рейтинга. */
-    private fun markExtraLoaded() {
-        if (--pendingSkeletonExtras == 0) setState { copy(isExtrasLoading = false) }
-    }
-
     private fun refreshRatingOverview() {
+        if (!ratingOverviewRequested) return
         viewModelScope.launch {
             val overview = extrasHandler.loadRatingOverview(animeId)
-            overview?.let { setState { copy(ratingOverview = it) } }
+            overview?.let { setState { copy(ratingOverview = it, isRatingOverviewLoaded = true) } }
         }
     }
 

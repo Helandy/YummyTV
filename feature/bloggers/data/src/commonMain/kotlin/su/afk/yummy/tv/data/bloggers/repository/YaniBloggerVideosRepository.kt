@@ -41,7 +41,7 @@ class YaniBloggerVideosRepository(
         cache.cached<BloggerVideosResponseDto>(
             namespace = BLOGGER_CACHE_NAMESPACE,
             key = "anime:$animeId:$limit:$offset",
-            ttlMs = BLOGGER_FEED_TTL_MS,
+            ttlMs = BLOGGER_ANIME_VIDEOS_TTL_MS,
         ) { api.getAnimeVideos(animeId, limit, offset) }.response.map { it.toDomain() }
 
     override suspend fun getDirectory(limit: Int): BloggerDirectory =
@@ -89,7 +89,8 @@ class YaniBloggerVideosRepository(
     }
 }
 
-private const val BLOGGER_FEED_TTL_MS = 2 * 60 * 1000L
-private const val BLOGGER_DETAIL_TTL_MS = 5 * 60 * 1000L
+private const val BLOGGER_FEED_TTL_MS = 6 * 60 * 60 * 1000L
+private const val BLOGGER_ANIME_VIDEOS_TTL_MS = 24 * 60 * 60 * 1000L
+private const val BLOGGER_DETAIL_TTL_MS = 60 * 60 * 1000L
 private const val BLOGGER_DIRECTORY_TTL_MS = 6 * 60 * 60 * 1000L
 private const val BLOGGER_CACHE_NAMESPACE = "bloggers"

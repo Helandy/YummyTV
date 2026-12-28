@@ -7,6 +7,8 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.account.isFresh
+import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
+import su.afk.yummy.tv.core.storage.document.getOrFetchJson
 import su.afk.yummy.tv.core.storage.offlinefirst.offlineFirstCache
 import su.afk.yummy.tv.data.account.mapper.toFriendshipStatus
 import su.afk.yummy.tv.data.account.mapper.toUserSearchItem
@@ -22,10 +24,17 @@ class YaniUserDirectoryRepository(
     private val api: YaniAccountApi,
     private val storage: AccountStorage,
     private val settingsStore: YaniAccountSettingsStore,
+    private val documentCache: DocumentCacheStorage,
 ) : UserDirectoryRepository {
     override suspend fun search(query: String, limit: Int, offset: Int): List<UserSearchItem> =
         withContext(Dispatchers.IO) {
-            api.searchUsers(query, limit, offset)
+            val normalizedQuery = query.trim().lowercase()
+            documentCache.getOrFetchJson(
+                cacheKey = "user-search:$normalizedQuery:$limit:$offset",
+                ttlMs = ACCOUNT_USER_SEARCH_TTL_MS,
+            ) {
+                api.searchUsers(query, limit, offset)
+            }
                 .filter { it.id > 0 && it.nickname.isNotBlank() }
                 .map { it.toUserSearchItem() }
         }

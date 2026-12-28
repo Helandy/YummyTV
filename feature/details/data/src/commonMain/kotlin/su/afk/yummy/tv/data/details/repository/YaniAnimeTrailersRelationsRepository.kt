@@ -23,8 +23,8 @@ import su.afk.yummy.tv.domain.anime.model.StudioUrlUnavailableException
 import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.data.details.storage.mapper.toAnimeTrailers as toStoredAnimeTrailers
 
-private const val ANIME_PUBLIC_EXTRAS_TTL_MS = 6 * 60 * 60 * 1000L
-private const val ANIME_RELATION_TTL_MS = 24 * 60 * 60 * 1000L
+private const val ANIME_TRAILERS_TTL_MS = 7L * 24 * 60 * 60 * 1000L
+private const val ANIME_RELATION_TTL_MS = 7L * 24 * 60 * 60 * 1000L
 
 internal class YaniAnimeTrailersRelationsRepository(
     private val api: YaniAnimeApi,
@@ -38,7 +38,7 @@ internal class YaniAnimeTrailersRelationsRepository(
             offlineFirstCache(
                 forceRefresh = forceRefresh,
                 read = { animeStorage.getTrailers(animeId, languageCode) },
-                isFresh = { it.isFresh(ANIME_PUBLIC_EXTRAS_TTL_MS) },
+                isFresh = { it.isFresh(ANIME_TRAILERS_TTL_MS) },
                 toDomain = { it.toStoredAnimeTrailers() },
                 fetchAndSave = { fetchTrailersFromNetwork(animeId, languageCode) },
                 onMissing = { error -> if (forceRefresh) throw error else emptyList() },

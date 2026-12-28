@@ -30,6 +30,6 @@ class YaniWatchHistoryApi(
     }
 
     private companion object {
-        const val CACHE_TTL_MS = 10_000L
+        const val CACHE_TTL_MS = 60_000L
     }
 }

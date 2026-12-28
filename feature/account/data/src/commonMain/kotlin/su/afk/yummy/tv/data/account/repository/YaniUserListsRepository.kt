@@ -85,6 +85,15 @@ class YaniUserListsRepository(
             val userId = settingsStore.currentUserId()
             if (userId <= 0) return@withContext null
 
+            if (!forceRefresh) {
+                accountStorage.getAnimeListState(userId, animeId)
+                    ?.takeIf { it.isFresh(ANIME_LIST_STATE_TTL_MS) }
+                    ?.let { return@withContext it.toStoredUserListItem() }
+
+                deriveAnimeListStateFromCachedUserLists(userId, animeId)
+                    ?.let { return@withContext it.toStoredUserListItem() }
+            }
+
             offlineFirstCache(
                 forceRefresh = forceRefresh,
                 read = { accountStorage.getAnimeListState(userId, animeId) },
@@ -93,6 +102,36 @@ class YaniUserListsRepository(
                 fetchAndSave = { fetchAnimeListState(userId, animeId) },
             )
         }
+
+    /**
+     * Если полный кэш пользовательских списков (`GET /users/{id}/lists`) свежий и не инвалидирован,
+     * статус любого тайтла (в каком списке и в избранном ли) выводится локально без `GET /anime/{id}/list`.
+     */
+    private suspend fun deriveAnimeListStateFromCachedUserLists(
+        userId: Int,
+        animeId: Int,
+    ): AccountAnimeListStateEntry? {
+        val languageCode = settingsStore.currentLanguageCode()
+        val caches = ALL_LIST_IDS.map { listId ->
+            accountStorage.getUserList(userId, listId, languageCode) ?: return null
+        }
+        if (caches.any { !it.isFresh(ANIME_LIST_STATE_TTL_MS) }) return null
+        val listId = caches.firstOrNull { cache ->
+            cache.entry.listId != FAVORITES_LIST_ID && cache.items.any { it.animeId == animeId }
+        }?.entry?.listId
+        val isFavorite = caches.firstOrNull { it.entry.listId == FAVORITES_LIST_ID }
+            ?.items
+            ?.any { it.animeId == animeId } == true
+        val entry = AccountAnimeListStateEntry(
+            userId = userId,
+            animeId = animeId,
+            listId = listId,
+            isFavorite = isFavorite,
+            cachedAt = caches.minOf { it.entry.cachedAt },
+        )
+        accountStorage.saveAnimeListState(entry)
+        return entry
+    }
 
     override suspend fun setAnimeList(animeId: Int, list: UserAnimeList) =
         withContext(Dispatchers.IO) {

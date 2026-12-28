@@ -108,6 +108,7 @@ class DetailsViewModelTest : BaseUnitTest() {
     private val extrasHandler: DetailsExtrasHandler = mockk()
     private val randomAnimeRepository: SearchRepository = mockk()
     private val userRating = MutableStateFlow<Int?>(null)
+    private val detailsSections = MutableStateFlow<List<DetailsSectionKind>>(DetailsSectionKind.entries)
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
 
     private val session = MutableStateFlow(AccountSession(isAuthorized = false, userId = 0))
@@ -129,7 +130,7 @@ class DetailsViewModelTest : BaseUnitTest() {
         every { sourceStars.starredBalancers } returns MutableStateFlow(emptySet())
         coEvery { playerNavigationHandler.confirmOpen(any()) } returns true
         every { screenDataHandler.yaniUserId } returns flowOf(0)
-        every { screenDataHandler.detailsSections } returns flowOf(DetailsSectionKind.entries)
+        every { screenDataHandler.detailsSections } returns detailsSections
         every { screenDataHandler.minimalDetails } returns flowOf(false)
         every { screenDataHandler.anime4kDubbing(any()) } returns flowOf(null)
         every { screenDataHandler.observeLibraryState(any()) } returns libraryState
@@ -280,17 +281,33 @@ class DetailsViewModelTest : BaseUnitTest() {
     }
 
     @Test
-    fun `trailers and rating overview land in the state`() {
+    fun `trailers and rating overview load lazily when sections become visible`() {
         val trailer = AnimeTrailer(iframeUrl = "https://www.youtube.com/embed/abc")
         val overview = DetailsRatingOverview(average = 8.0, votes = 3)
+        coEvery { screenDataHandler.loadDetails(ANIME_ID) } returns
+            Result.success(animeDetails(id = ANIME_ID).copy(trailersCount = 1))
         coEvery { extrasHandler.loadTrailers(ANIME_ID, any()) } returns listOf(trailer)
         coEvery { extrasHandler.loadRatingOverview(ANIME_ID) } returns overview
 
-        val state = createViewModel().currentState
+        val vm = createViewModel()
+        assertTrue(vm.currentState.trailers.isEmpty())
+        assertEquals(null, vm.currentState.ratingOverview)
+        coVerify(exactly = 0) { extrasHandler.loadTrailers(any(), any()) }
+        coVerify(exactly = 0) { extrasHandler.loadRatingOverview(any()) }
 
-        assertEquals(listOf(trailer), state.trailers)
-        assertEquals(overview, state.ratingOverview)
-        assertFalse(state.isExtrasLoading)
+        vm.setEvent(Event.TrailersSectionVisible)
+        vm.setEvent(Event.RatingSectionVisible)
+        // Повторные события видимости не вызывают дублирующие запросы.
+        vm.setEvent(Event.TrailersSectionVisible)
+        vm.setEvent(Event.RatingSectionVisible)
+
+        assertEquals(listOf(trailer), vm.currentState.trailers)
+        assertEquals(overview, vm.currentState.ratingOverview)
+        assertFalse(vm.currentState.isTrailersLoading)
+        assertFalse(vm.currentState.isRatingOverviewLoading)
+        assertTrue(vm.currentState.isRatingOverviewLoaded)
+        coVerify(exactly = 1) { extrasHandler.loadTrailers(ANIME_ID, any()) }
+        coVerify(exactly = 1) { extrasHandler.loadRatingOverview(ANIME_ID) }
     }
 
     @Test
@@ -331,24 +348,48 @@ class DetailsViewModelTest : BaseUnitTest() {
     }
 
     @Test
-    fun `collections badge lands in the state`() {
+    fun `collections badge loads lazily when collections section becomes visible`() {
         coEvery { extrasHandler.loadCollections(ANIME_ID) } returns DetailsCollections(badge = "20+")
 
-        val state = createViewModel().currentState
+        val vm = createViewModel()
+        assertEquals(null, vm.currentState.collectionsBadge)
+        coVerify(exactly = 0) { extrasHandler.loadCollections(any()) }
 
-        assertEquals("20+", state.collectionsBadge)
+        vm.setEvent(Event.CollectionsSectionVisible)
+        vm.setEvent(Event.CollectionsSectionVisible)
+
+        assertEquals("20+", vm.currentState.collectionsBadge)
+        coVerify(exactly = 1) { extrasHandler.loadCollections(ANIME_ID) }
     }
 
     @Test
-    fun `changed user rating refreshes the rating overview`() {
+    fun `disabled details sections are not loaded even on visibility events`() {
+        detailsSections.value = listOf(DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION)
+        val vm = createViewModel()
+
+        vm.setEvent(Event.TrailersSectionVisible)
+        vm.setEvent(Event.RatingSectionVisible)
+        vm.setEvent(Event.CollectionsSectionVisible)
+
+        coVerify(exactly = 0) { extrasHandler.loadTrailers(any(), any()) }
+        coVerify(exactly = 0) { extrasHandler.loadRatingOverview(any()) }
+        coVerify(exactly = 0) { extrasHandler.loadCollections(any()) }
+    }
+
+    @Test
+    fun `changed user rating refreshes the rating overview only after it was requested`() {
         val refreshed = DetailsRatingOverview(average = 9.0, votes = 4)
         coEvery { extrasHandler.loadRatingOverview(ANIME_ID) } returns refreshed
         val vm = createViewModel()
 
+        userRating.value = 8
+        coVerify(exactly = 0) { extrasHandler.loadRatingOverview(ANIME_ID) }
+
+        vm.setEvent(Event.RatingSectionVisible)
         userRating.value = 9
 
         assertEquals(refreshed, vm.currentState.ratingOverview)
-        // Первичная загрузка + обновление после смены оценки.
+        // Ленивая загрузка + обновление после смены оценки.
         coVerify(exactly = 2) { extrasHandler.loadRatingOverview(ANIME_ID) }
     }
 

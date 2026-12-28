@@ -23,10 +23,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -36,6 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.OfflineBanner
@@ -154,6 +157,13 @@ fun DetailsMobileScreen(
         },
     ) {
         val details = requireNotNull(state.details)
+        LaunchedEffect(listState, details.id) {
+            snapshotFlow { listState.firstVisibleItemIndex > 0 }
+                .distinctUntilChanged()
+                .collect { scrolled ->
+                    if (scrolled) onEvent(DetailsState.Event.CollectionsSectionVisible)
+                }
+        }
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onEvent(DetailsState.Event.RefreshSelected) },
@@ -264,10 +274,15 @@ fun DetailsMobileScreen(
                         }
 
                         DetailsSectionKind.VIDEO -> {
-                            val isTrailersLoading = state.isExtrasLoading && details.trailersCount > 0
+                            val isTrailersLoading = state.isTrailersLoading && details.trailersCount > 0
                             // Пустой элемент всё равно занял бы шаг ленты и удвоил отступ между соседями.
-                            if (state.trailers.isNotEmpty() || isTrailersLoading || details.bloggerVideosCount > 0) {
+                            if (state.trailers.isNotEmpty() || details.trailersCount > 0 || details.bloggerVideosCount > 0) {
                                 item(key = "video") {
+                                    if (details.trailersCount > 0) {
+                                        LaunchedEffect(details.id) {
+                                            onEvent(DetailsState.Event.TrailersSectionVisible)
+                                        }
+                                    }
                                     DetailsVideoSection(
                                         trailers = state.trailers,
                                         bloggerVideosImageModels = details.poster.posterUrls(),
@@ -285,6 +300,9 @@ fun DetailsMobileScreen(
                             val ratingOverview = state.ratingOverview
                             if (ratingOverview != null) {
                                 item(key = "rating") {
+                                    LaunchedEffect(details.id) {
+                                        onEvent(DetailsState.Event.RatingSectionVisible)
+                                    }
                                     DetailsRatingOverviewCard(
                                         overview = ratingOverview,
                                         userRating = state.userRating,
@@ -292,8 +310,11 @@ fun DetailsMobileScreen(
                                         modifier = Modifier.padding(horizontal = 16.dp),
                                     )
                                 }
-                            } else if (state.isExtrasLoading) {
+                            } else if (!state.isRatingOverviewLoaded || state.isRatingOverviewLoading) {
                                 item(key = "rating") {
+                                    LaunchedEffect(details.id) {
+                                        onEvent(DetailsState.Event.RatingSectionVisible)
+                                    }
                                     DetailsRatingOverviewSkeleton(modifier = Modifier.padding(horizontal = 16.dp))
                                 }
                             }

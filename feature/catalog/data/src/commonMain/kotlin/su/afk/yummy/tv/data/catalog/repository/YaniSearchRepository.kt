@@ -28,7 +28,7 @@ import su.afk.yummy.tv.domain.catalog.model.SearchItem
 import su.afk.yummy.tv.domain.catalog.model.SearchPage
 import su.afk.yummy.tv.domain.catalog.repository.SearchRepository
 
-private const val SEARCH_FILTER_OPTIONS_TTL_MS = 24 * 60 * 60 * 1000L
+private const val SEARCH_FILTER_OPTIONS_TTL_MS = 7L * 24 * 60 * 60 * 1000L
 class YaniSearchRepository(
     private val api: YaniSearchApi,
     private val searchStorage: SearchStorage,

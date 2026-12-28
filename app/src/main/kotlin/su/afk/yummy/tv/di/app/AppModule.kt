@@ -21,8 +21,6 @@ import su.afk.yummy.tv.android.lifecycle.OnlineStatusCoordinator
 import su.afk.yummy.tv.android.outbox.AndroidPendingMutationSyncScheduler
 import su.afk.yummy.tv.android.outbox.PendingMutationOnlineFlusher
 import su.afk.yummy.tv.android.outbox.PendingMutationSyncWorker
-import su.afk.yummy.tv.android.prefetch.DetailsPrefetchScheduler
-import su.afk.yummy.tv.android.prefetch.DetailsPrefetchWorker
 import su.afk.yummy.tv.android.seasonal.SeasonalAppIconSwitcher
 import su.afk.yummy.tv.android.shortcuts.AppShortcutsPublisher
 import su.afk.yummy.tv.android.startup.AppStartupMaintenanceRunner
@@ -111,17 +109,6 @@ val appModule = module {
             flushRunner = get(),
         )
     }
-    single { DetailsPrefetchScheduler(context = get()) }
-    factory<ListenableWorker>(named(DetailsPrefetchWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
-        DetailsPrefetchWorker(
-            appContext = appContext,
-            params = params,
-            settingsStore = get(),
-            observeContinueWatching = get(),
-            observeLibraryNewEpisodeAnimeIds = get(),
-            getAnimeDetails = get(),
-        )
-    }
     single {
         SeasonalAppIconSwitcher(
             context = get(),
@@ -161,10 +148,10 @@ val appModule = module {
     }
     single {
         BackgroundWorkStarter(
+            context = get(),
             trustedAppClock = get(),
             homeFeedRefreshScheduler = get(),
             newEpisodePushScheduler = get(),
-            detailsPrefetchScheduler = get(),
             pendingMutationSyncScheduler = get(),
             pendingMutationOnlineFlusher = get(),
             scope = get(named("DefaultApplicationScope")),

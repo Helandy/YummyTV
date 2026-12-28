@@ -38,6 +38,8 @@
   `availability` (озвучки) и static (постеры), настройка в `local.properties`.
 - [storage-and-cache.md](storage-and-cache.md) — Room, DataStore, offline-first и TTL, очистка,
   очередь мутаций.
+- [api-cache.md](api-cache.md) — сводная таблица GET-ручек API: время кэша (TTL), возможность
+  принудительного обновления и состав данных.
 - [watch-progress.md](watch-progress.md) — путь прогресса просмотра: локальная запись, отправка на
   сервер, Watch Next, запуск с другого устройства.
 - [new-episodes.md](new-episodes.md) — «новые серии из ваших списков»: формула, блок на главной,

@@ -94,7 +94,7 @@ class YaniReviewsRepository(
 
 }
 
-private const val REVIEW_FEED_TTL_MS = 2 * 60 * 1000L
-private const val REVIEW_DETAIL_TTL_MS = 5 * 60 * 1000L
+private const val REVIEW_FEED_TTL_MS = 60 * 60 * 1000L
+private const val REVIEW_DETAIL_TTL_MS = 60 * 60 * 1000L
 private const val REVIEW_CACHE_NAMESPACE = "reviews"
 

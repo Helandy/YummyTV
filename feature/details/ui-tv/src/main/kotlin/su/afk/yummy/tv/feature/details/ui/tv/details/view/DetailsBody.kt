@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
@@ -220,15 +221,22 @@ internal fun DetailsBody(
         add(DetailsButtonAction.REVIEWS)
     }
 
+    LaunchedEffect(listState, details.id) {
+        snapshotFlow { listState.firstVisibleItemIndex > 0 }
+            .distinctUntilChanged()
+            .collect { scrolled ->
+                if (scrolled) onEvent(DetailsState.Event.CollectionsSectionVisible)
+            }
+    }
+
     // Разделы ленты под хиро в порядке из настроек — только те, что сейчас есть что показать.
     val feedSections = state.sections.filter { section ->
         when (section) {
             // Показываются внутри хиро.
             DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION -> false
             DetailsSectionKind.SCREENSHOTS -> hasScreenshots
-            DetailsSectionKind.VIDEO -> state.trailers.isNotEmpty() || hasBloggerVideos
-            // Пока extras грузятся, секции нет, чтобы лента не прыгала; после — есть всегда, даже без оценок.
-            DetailsSectionKind.RATING -> !state.isExtrasLoading || ratingOverview != null
+            DetailsSectionKind.VIDEO -> details.trailersCount > 0 || state.trailers.isNotEmpty() || hasBloggerVideos
+            DetailsSectionKind.RATING -> true
             DetailsSectionKind.UNIVERSE -> hasUniverse
             DetailsSectionKind.SIMILAR -> true
             DetailsSectionKind.COLLECTIONS -> state.collections.isNotEmpty()
@@ -393,6 +401,11 @@ internal fun DetailsBody(
                         }
 
                         DetailsSectionKind.VIDEO -> item(key = "video") {
+                            if (details.trailersCount > 0) {
+                                LaunchedEffect(details.id) {
+                                    onEvent(DetailsState.Event.TrailersSectionVisible)
+                                }
+                            }
                             DetailsVideoSection(
                                 trailers = state.trailers,
                                 bloggerVideosImageModels = details.poster.posterUrls(),
@@ -405,6 +418,9 @@ internal fun DetailsBody(
                         }
 
                         DetailsSectionKind.RATING -> item(key = "rating") {
+                            LaunchedEffect(details.id) {
+                                onEvent(DetailsState.Event.RatingSectionVisible)
+                            }
                             DetailsRatingOverviewSection(
                                 overview = ratingOverview,
                                 userRating = userRating,

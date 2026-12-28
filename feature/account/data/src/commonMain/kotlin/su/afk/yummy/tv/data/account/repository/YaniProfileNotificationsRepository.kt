@@ -93,7 +93,10 @@ class YaniProfileNotificationsRepository(
         withContext(Dispatchers.IO) {
             offlineFirstCache(
                 read = { accountStorage.getNotificationAnime(slug) },
-                isFresh = { it.isFresh(ACCOUNT_LONG_TTL_MS) },
+                isFresh = { entry ->
+                    val ttl = if (entry.animeId != null) NOTIFICATION_SLUG_TTL_MS else ACCOUNT_LONG_TTL_MS
+                    entry.isFresh(ttl)
+                },
                 toDomain = { it.animeId },
                 fetchAndSave = { fetchNotificationAnime(slug) },
             )

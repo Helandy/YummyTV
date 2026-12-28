@@ -132,6 +132,7 @@ internal fun DetailsMinimalBody(
     val tabs = remember(
         state.sections,
         hasScreenshots,
+        details.trailersCount,
         state.trailers.size,
         details.viewingOrder.size,
         state.collections.size,
@@ -139,7 +140,7 @@ internal fun DetailsMinimalBody(
     ) {
         state.sections.toDetailsMinimalTabs(
             hasScreenshots = hasScreenshots,
-            hasVideo = state.trailers.isNotEmpty(),
+            hasVideo = details.trailersCount > 0 || state.trailers.isNotEmpty(),
             hasUniverse = details.viewingOrder.size > 1,
             hasCollections = state.collections.isNotEmpty(),
             hasReviews = details.reviewsCount > 0,
@@ -156,6 +157,11 @@ internal fun DetailsMinimalBody(
         }
     }
     val displayedTab = shownTab.takeIf { it in tabs } ?: currentTab
+    LaunchedEffect(details.id, displayedTab) {
+        if (displayedTab == DetailsMinimalTab.VIDEO && details.trailersCount > 0) {
+            onEvent(DetailsState.Event.TrailersSectionVisible)
+        }
+    }
     // Вход в ряд вкладок — всегда на выбранную.
     val tabsFocus = tabRequesters.getValue(currentTab)
 
@@ -284,7 +290,9 @@ internal fun DetailsMinimalBody(
                 tabRequester = tabRequesters::getValue,
                 upRequester = barLastRowFocus,
                 downRequester = contentFocus,
-                modifier = Modifier.onSizeChanged { tabsHeightPx = it.height },
+                modifier = Modifier
+                    .onSizeChanged { tabsHeightPx = it.height }
+                    .onFocusChanged { if (it.hasFocus) onEvent(DetailsState.Event.CollectionsSectionVisible) },
             )
 
             Box(

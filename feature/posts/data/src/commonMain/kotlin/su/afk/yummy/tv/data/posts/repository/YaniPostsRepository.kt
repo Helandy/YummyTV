@@ -54,7 +54,7 @@ class YaniPostsRepository(
     }
 }
 
-private const val POST_FEED_TTL_MS = 2 * 60 * 1000L
+private const val POST_FEED_TTL_MS = 5 * 60 * 1000L
 private const val POST_DETAIL_TTL_MS = 5 * 60 * 1000L
 private const val POST_CATEGORIES_TTL_MS = 6 * 60 * 60 * 1000L
 private const val POST_CACHE_NAMESPACE = "posts"

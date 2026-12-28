@@ -24,8 +24,8 @@ import su.afk.yummy.tv.domain.collection.model.CreateCollectionRequest
 import su.afk.yummy.tv.domain.collection.model.UpdateCollectionRequest
 import su.afk.yummy.tv.domain.collection.repository.CollectionRepository
 
-private const val COLLECTION_TTL_MS = 60 * 1000L
-private const val COLLECTION_CATALOG_TTL_MS = 60 * 1000L
+private const val COLLECTION_TTL_MS = 60 * 60 * 1000L
+private const val COLLECTION_CATALOG_TTL_MS = 60 * 60 * 1000L
 
 class YaniCollectionDetailRepository(
     private val api: YaniCollectionApi,
