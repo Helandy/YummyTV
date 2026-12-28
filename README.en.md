@@ -49,9 +49,9 @@
 
 ## What is YummyTV?
 
-**YummyTV** is a native Android app for watching anime from YummyAnime. The project includes two
-separate experiences: a TV-first interface for Android TV / set-top boxes and a mobile interface for
-Android phones.
+**YummyTV** is a native app for watching anime from YummyAnime on Android TV, Android, and iOS.
+The project includes two separate experiences: a TV-first interface for Android TV / set-top boxes
+and a mobile interface for smartphones.
 
 Beyond streaming, the built-in player, and the library, the app includes community features
 (comments, reviews, news, bloggers), social features (profiles, user search, direct messages), and
@@ -118,7 +118,7 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
   <img src="site/screenshots/tv/player.webp" width="640" alt="TV player screen" />
 </p>
 
-### Android Mobile
+### Mobile (Android / iOS)
 
 <div align="center">
 <table align="center">
@@ -167,7 +167,7 @@ it supports bottom navigation, player gestures, and Picture-in-Picture.
 
 ### Interface
 
-- 📺 Separate interfaces for Android TV and Android Mobile.
+- 📺 Separate interfaces for Android TV and Mobile (Android / iOS).
 - 🎮 Remote, D-pad, and touch navigation.
 - 🏠 Home screen with collections and quick continue watching.
 - 🔎 Catalog search with filters (genre, type, status, year, season, rating, sorting), plus search by
@@ -222,7 +222,7 @@ The built-in player is based on **Media3 / ExoPlayer** and supports:
 
 ## Download & install
 
-The latest version (APK for Android / Android TV and `.ipa` for iOS) is available on **GitHub Releases**:
+The latest version (`.apk` for Android / Android TV and `.ipa` for iOS) is available on **GitHub Releases**:
 
 <p align="center">
   <a href="https://github.com/Helandy/YummyTV/releases/latest">
