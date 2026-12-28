@@ -36,7 +36,7 @@ internal class PreviewChannelManager(
 ) {
     private val resolver = context.contentResolver
     private val syncMutex = Mutex()
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
     private val _browsableRequest = MutableSharedFlow<Long>(replay = 1)
     val browsableRequest: SharedFlow<Long> = _browsableRequest

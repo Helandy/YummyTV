@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -75,6 +76,15 @@ internal fun BoxScope.TvPlayerControlsOverlay(
         else -> focus.playerSettings
     }
 
+    val bottomGradientBrush = remember {
+        Brush.verticalGradient(
+            listOf(
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.88f),
+            ),
+        )
+    }
+
     AnimatedVisibility(
         visible = visible,
         modifier = Modifier
@@ -87,14 +97,7 @@ internal fun BoxScope.TvPlayerControlsOverlay(
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer { alpha = if (hidden) 0f else 1f }
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.88f)
-                        )
-                    )
-                ),
+                .background(bottomGradientBrush),
         ) {
             Column(
                 modifier = Modifier
@@ -163,12 +166,7 @@ internal fun BoxScope.TvPlayerControlsOverlay(
                 }
                 TvPlayerProgressRow(
                     wantsPlay = wantsPlay,
-                    displayTime = progress.displayTimeMs,
-                    duration = progress.duration,
-                    isSeeking = progress.isSeeking,
-                    seekProgress = progress.seekProgress,
-                    bufferedProgress = progress.bufferedProgress,
-                    currentPosition = progress.currentPosition,
+                    progress = progress,
                     openingStartMs = playback.activeSkips.opening?.startMs
                         ?.takeIf { showOpeningOnTimeline },
                     openingEndMs = playback.activeSkips.opening?.endMs
@@ -178,16 +176,7 @@ internal fun BoxScope.TvPlayerControlsOverlay(
                     progressFocusRequester = focus.progress,
                     progressDownFocusRequester = progressDownFocusRequester,
                     onPlayPause = onPlayPause,
-                    onSeekChange = { v ->
-                        progress.isSeeking = true
-                        progress.seekProgress = v
-                    },
-                    onSeekFinished = {
-                        if (progress.isSeeking) {
-                            onSeekTo((progress.seekProgress * progress.duration).toLong())
-                            progress.isSeeking = false
-                        }
-                    },
+                    onSeekTo = onSeekTo,
                     onInteraction = onInteraction,
                 )
                 TvPlayerEpisodeRow(

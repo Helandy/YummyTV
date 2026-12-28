@@ -116,6 +116,7 @@ internal fun CatalogResultsGrid(
                 items(
                     count = itemCount,
                     key = results.safeItemKey("search") { it.id },
+                    contentType = { if (isRowLayout) "search_row" else "search_card" },
                 ) { index ->
                     val item = results.getOrNull(index) ?: return@items
                     val stableOnClick = remember(item.id, index) {

@@ -40,7 +40,7 @@ import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.platformactions.IosPlatformActions
 import su.afk.yummy.tv.core.platformactions.PlatformActions
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
+import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase

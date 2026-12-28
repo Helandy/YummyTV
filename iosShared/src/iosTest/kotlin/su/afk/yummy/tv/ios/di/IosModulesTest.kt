@@ -30,7 +30,7 @@ import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
+import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver

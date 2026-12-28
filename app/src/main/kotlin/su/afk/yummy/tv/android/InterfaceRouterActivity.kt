@@ -7,9 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import su.afk.yummy.tv.android.view.InterfaceModeDialog
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguageContext
 
 /**
  * Единая точка входа для обычного launcher, Android TV launcher и диплинков.

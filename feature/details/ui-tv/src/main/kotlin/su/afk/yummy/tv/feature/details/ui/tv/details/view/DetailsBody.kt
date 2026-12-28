@@ -196,29 +196,33 @@ internal fun DetailsBody(
     // Студии/жанры и описание на ТВ живут в хиро: настройка блоков их только скрывает.
     val showHeroChips = DetailsSectionKind.INFO in state.sections
     val showHeroDescription = DetailsSectionKind.DESCRIPTION in state.sections
-    val hasHeroChips = showHeroChips && (
-        details.genres.any { it.id != null && it.title.isNotBlank() } ||
-            details.studios.any { it.id != null && it.title.isNotBlank() } ||
-            details.creators.any { it.id != null && it.title.isNotBlank() }
-        )
+    val hasHeroChips = remember(showHeroChips, details.genres, details.studios, details.creators) {
+        showHeroChips && (
+            details.genres.any { it.id != null && it.title.isNotBlank() } ||
+                details.studios.any { it.id != null && it.title.isNotBlank() } ||
+                details.creators.any { it.id != null && it.title.isNotBlank() }
+            )
+    }
     val hasScreenshots = state.screenshots.isNotEmpty()
     val hasUniverse = details.viewingOrder.size > 1
     val hasBloggerVideos = details.bloggerVideosCount > 0
     // Пока extras грузятся, кнопки этих секций скрыты, чтобы панель не прыгала, когда секция появится.
-    val hiddenActions = buildSet {
-        // Содержимое «Детали» целиком есть в хиро и в блоке описания.
-        add(DetailsButtonAction.FULL_DETAILS)
-        if (hasScreenshots) add(DetailsButtonAction.SCREENSHOTS)
-        // Вселенная и коллекции есть в ленте, когда есть что показывать; пустые экраны по кнопке не нужны.
-        add(DetailsButtonAction.VIEWING_ORDER)
-        add(DetailsButtonAction.TRAILERS)
-        add(DetailsButtonAction.RATING)
-        add(DetailsButtonAction.COLLECTIONS)
-        add(DetailsButtonAction.BLOGGER_VIDEOS)
-        // Похожее и комментарии есть в ленте всегда; без рецензий кнопка вела бы на пустой экран.
-        add(DetailsButtonAction.SIMILAR)
-        add(DetailsButtonAction.COMMENTS)
-        add(DetailsButtonAction.REVIEWS)
+    val hiddenActions = remember(hasScreenshots) {
+        buildSet {
+            // Содержимое «Детали» целиком есть в хиро и в блоке описания.
+            add(DetailsButtonAction.FULL_DETAILS)
+            if (hasScreenshots) add(DetailsButtonAction.SCREENSHOTS)
+            // Вселенная и коллекции есть в ленте, когда есть что показывать; пустые экраны по кнопке не нужны.
+            add(DetailsButtonAction.VIEWING_ORDER)
+            add(DetailsButtonAction.TRAILERS)
+            add(DetailsButtonAction.RATING)
+            add(DetailsButtonAction.COLLECTIONS)
+            add(DetailsButtonAction.BLOGGER_VIDEOS)
+            // Похожее и комментарии есть в ленте всегда; без рецензий кнопка вела бы на пустой экран.
+            add(DetailsButtonAction.SIMILAR)
+            add(DetailsButtonAction.COMMENTS)
+            add(DetailsButtonAction.REVIEWS)
+        }
     }
 
     LaunchedEffect(listState, details.id) {
@@ -230,18 +234,29 @@ internal fun DetailsBody(
     }
 
     // Разделы ленты под хиро в порядке из настроек — только те, что сейчас есть что показать.
-    val feedSections = state.sections.filter { section ->
-        when (section) {
-            // Показываются внутри хиро.
-            DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION -> false
-            DetailsSectionKind.SCREENSHOTS -> hasScreenshots
-            DetailsSectionKind.VIDEO -> details.trailersCount > 0 || state.trailers.isNotEmpty() || hasBloggerVideos
-            DetailsSectionKind.RATING -> true
-            DetailsSectionKind.UNIVERSE -> hasUniverse
-            DetailsSectionKind.SIMILAR -> true
-            DetailsSectionKind.COLLECTIONS -> state.collections.isNotEmpty()
-            DetailsSectionKind.REVIEWS -> details.reviewsCount > 0
-            DetailsSectionKind.COMMENTS -> true
+    val feedSections = remember(
+        state.sections,
+        hasScreenshots,
+        details.trailersCount,
+        state.trailers.size,
+        hasBloggerVideos,
+        hasUniverse,
+        state.collections.size,
+        details.reviewsCount,
+    ) {
+        state.sections.filter { section ->
+            when (section) {
+                // Показываются внутри хиро.
+                DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION -> false
+                DetailsSectionKind.SCREENSHOTS -> hasScreenshots
+                DetailsSectionKind.VIDEO -> details.trailersCount > 0 || state.trailers.isNotEmpty() || hasBloggerVideos
+                DetailsSectionKind.RATING -> true
+                DetailsSectionKind.UNIVERSE -> hasUniverse
+                DetailsSectionKind.SIMILAR -> true
+                DetailsSectionKind.COLLECTIONS -> state.collections.isNotEmpty()
+                DetailsSectionKind.REVIEWS -> details.reviewsCount > 0
+                DetailsSectionKind.COMMENTS -> true
+            }
         }
     }
 
@@ -307,7 +322,7 @@ internal fun DetailsBody(
                 contentPadding = PaddingValues(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                item(key = "hero") {
+                item(key = "hero", contentType = "hero") {
                     DetailsHero(
                         modifier = Modifier
                             .feedFocusNeighbors(position = -1)
@@ -391,7 +406,7 @@ internal fun DetailsBody(
                     val neighbors = Modifier.feedFocusNeighbors(position)
                     when (section) {
                         DetailsSectionKind.INFO, DetailsSectionKind.DESCRIPTION -> Unit
-                        DetailsSectionKind.SCREENSHOTS -> item(key = "screenshots") {
+                        DetailsSectionKind.SCREENSHOTS -> item(key = "screenshots", contentType = "screenshots") {
                             DetailsScreenshotsRow(
                                 screenshots = state.screenshots,
                                 onScreenshotClick = { onEvent(DetailsState.Event.ScreenshotSelected(it)) },
@@ -400,7 +415,7 @@ internal fun DetailsBody(
                             )
                         }
 
-                        DetailsSectionKind.VIDEO -> item(key = "video") {
+                        DetailsSectionKind.VIDEO -> item(key = "video", contentType = "video") {
                             if (details.trailersCount > 0) {
                                 LaunchedEffect(details.id) {
                                     onEvent(DetailsState.Event.TrailersSectionVisible)
@@ -417,7 +432,7 @@ internal fun DetailsBody(
                             )
                         }
 
-                        DetailsSectionKind.RATING -> item(key = "rating") {
+                        DetailsSectionKind.RATING -> item(key = "rating", contentType = "rating") {
                             LaunchedEffect(details.id) {
                                 onEvent(DetailsState.Event.RatingSectionVisible)
                             }
@@ -431,7 +446,7 @@ internal fun DetailsBody(
                             )
                         }
 
-                        DetailsSectionKind.UNIVERSE -> item(key = "universe") {
+                        DetailsSectionKind.UNIVERSE -> item(key = "universe", contentType = "universe") {
                             DetailsUniverseRow(
                                 items = details.viewingOrder,
                                 currentAnimeId = details.id,
@@ -442,7 +457,7 @@ internal fun DetailsBody(
                             )
                         }
 
-                        DetailsSectionKind.SIMILAR -> item(key = "similar") {
+                        DetailsSectionKind.SIMILAR -> item(key = "similar", contentType = "link_row") {
                             DetailsLinkRow(
                                 label = stringResource(Res.string.details_mobile_recommended_title),
                                 icon = Icons.Filled.AutoAwesome,
@@ -453,7 +468,7 @@ internal fun DetailsBody(
                             )
                         }
 
-                        DetailsSectionKind.COLLECTIONS -> item(key = "collections") {
+                        DetailsSectionKind.COLLECTIONS -> item(key = "collections", contentType = "collections") {
                             DetailsCollectionsRow(
                                 collections = state.collections,
                                 onCollectionClick = { onEvent(DetailsState.Event.CollectionSelected(it)) },
@@ -463,7 +478,7 @@ internal fun DetailsBody(
                             )
                         }
 
-                        DetailsSectionKind.REVIEWS -> item(key = "reviews") {
+                        DetailsSectionKind.REVIEWS -> item(key = "reviews", contentType = "link_row") {
                             DetailsLinkRow(
                                 label = stringResource(Res.string.details_reviews),
                                 icon = Icons.Filled.RateReview,
@@ -475,7 +490,7 @@ internal fun DetailsBody(
                             )
                         }
 
-                        DetailsSectionKind.COMMENTS -> item(key = "comments") {
+                        DetailsSectionKind.COMMENTS -> item(key = "comments", contentType = "comments") {
                             DetailsCommentsRow(
                                 commentsBadge = details.commentsCount.takeIf { it > 0 }?.toCompactCount(),
                                 onCommentsClick = onCommentsSelected,

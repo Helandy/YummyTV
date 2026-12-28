@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.lifecycleScope
 import su.afk.yummy.tv.android.episodepush.utils.cancelEpisodePushNotification
 import su.afk.yummy.tv.core.deeplink.api.DeepLinkHandler
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
+import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.feature.account.ui.tv.chooser.TvAccountChooserHost
 import su.afk.yummy.tv.feature.catalog.android.SystemSearchIntentHandler

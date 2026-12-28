@@ -7,8 +7,8 @@ import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.auth.DefaultTokenCipherFactory
 import su.afk.yummy.tv.core.preferences.auth.SecureYaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.auth.TokenCipherFactory
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
-import su.afk.yummy.tv.core.preferences.interface_language.SharedPreferencesAppInterfaceLanguagePreferences
+import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
+import su.afk.yummy.tv.core.preferences.interfacelanguage.SharedPreferencesAppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.SharedPreferencesAppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore

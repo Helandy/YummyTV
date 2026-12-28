@@ -109,8 +109,8 @@ internal fun HomeDashboard(
     fun lazyIndexForSection(sectionIndex: Int): Int =
         rows.indexOfFirst { it is HomeDashboardRow.Section && it.index == sectionIndex }
 
-    val continueWatchingLazyIdx = rows.indexOf(HomeDashboardRow.ContinueWatching)
-    val heroLazyIdx = rows.indexOf(HomeDashboardRow.Hero)
+    val continueWatchingLazyIdx = remember(rows) { rows.indexOf(HomeDashboardRow.ContinueWatching) }
+    val heroLazyIdx = remember(rows) { rows.indexOf(HomeDashboardRow.Hero) }
 
     var columnHasFocus by remember { mutableStateOf(false) }
 
@@ -291,7 +291,7 @@ internal fun HomeDashboard(
             rows.forEach { row ->
                 when (row) {
                     HomeDashboardRow.ContinueWatching ->
-                    item(key = ROW_CONTINUE_WATCHING) {
+                    item(key = ROW_CONTINUE_WATCHING, contentType = "continue_watching") {
                         CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
                             var rowHadFocus by remember { mutableStateOf(false) }
                             Box(
@@ -329,7 +329,7 @@ internal fun HomeDashboard(
                     }
 
                     HomeDashboardRow.Hero ->
-                    item(key = ROW_HERO) {
+                    item(key = ROW_HERO, contentType = "hero") {
                         CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
                             var heroRowHasFocus by remember { mutableStateOf(false) }
                             var heroEnterScrollJob by remember { mutableStateOf<Job?>(null) }

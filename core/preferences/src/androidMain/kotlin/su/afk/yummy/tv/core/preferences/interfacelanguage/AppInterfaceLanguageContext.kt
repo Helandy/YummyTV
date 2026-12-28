@@ -1,8 +1,9 @@
-package su.afk.yummy.tv.core.preferences.interface_language
+package su.afk.yummy.tv.core.preferences.interfacelanguage
 
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
+import android.os.StrictMode
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import java.util.Locale
 
@@ -17,11 +18,27 @@ object AppInterfaceLanguageContext {
     internal const val PREFERENCES_NAME = "app_interface_language"
     internal const val LANGUAGE_KEY = "language"
 
-    internal fun read(context: Context): AppInterfaceLanguage =
-        AppInterfaceLanguage.fromPreferenceValue(
-            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-                .getString(LANGUAGE_KEY, null),
-        )
+    @Volatile
+    private var cachedLanguage: AppInterfaceLanguage? = null
+
+    internal fun updateCache(language: AppInterfaceLanguage) {
+        cachedLanguage = language
+    }
+
+    internal fun read(context: Context): AppInterfaceLanguage {
+        cachedLanguage?.let { return it }
+        // Чтение необходимо синхронно в attachBaseContext (до инициализации Koin и создания Activity).
+        // Ослабляем StrictMode только на первое обращение и кэшируем результат в памяти.
+        val previousPolicy = StrictMode.allowThreadDiskReads()
+        return try {
+            AppInterfaceLanguage.fromPreferenceValue(
+                context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                    .getString(LANGUAGE_KEY, null),
+            ).also { cachedLanguage = it }
+        } finally {
+            StrictMode.setThreadPolicy(previousPolicy)
+        }
+    }
 
     /** Контекст с локалью выбранного языка; для «как в системе» возвращает [base] без изменений. */
     fun wrap(base: Context): Context {

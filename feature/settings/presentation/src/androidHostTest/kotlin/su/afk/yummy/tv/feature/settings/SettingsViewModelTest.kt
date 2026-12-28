@@ -49,7 +49,7 @@ import su.afk.yummy.tv.domain.account.usecase.ApplyYaniDevAppUseCase
 import su.afk.yummy.tv.domain.account.usecase.CreateYaniDevAppUseCase
 import su.afk.yummy.tv.domain.account.usecase.DeleteYaniDevAppUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguagePreferences
+import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore

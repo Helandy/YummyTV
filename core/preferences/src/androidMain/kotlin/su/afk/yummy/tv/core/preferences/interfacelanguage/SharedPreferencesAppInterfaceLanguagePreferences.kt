@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.core.preferences.interface_language
+package su.afk.yummy.tv.core.preferences.interfacelanguage
 
 import android.content.Context
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
@@ -17,5 +17,6 @@ internal class SharedPreferencesAppInterfaceLanguagePreferences(
             .edit()
             .putString(AppInterfaceLanguageContext.LANGUAGE_KEY, language.name)
             .commit()
+        AppInterfaceLanguageContext.updateCache(language)
     }
 }

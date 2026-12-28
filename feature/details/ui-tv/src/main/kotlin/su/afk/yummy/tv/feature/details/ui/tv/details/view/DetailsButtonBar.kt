@@ -136,20 +136,24 @@ internal fun DetailsButtonBar(
     isRandomAnimeLoading: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val continueTarget = (videosState as? VideosUiState.Content)?.let { content ->
-        resolveDetailsContinueTarget(
-            animeId = details.id,
-            videos = content.videos,
-            watchProgress = watchProgress,
-        )
+    val continueTarget = remember(details.id, videosState, watchProgress) {
+        (videosState as? VideosUiState.Content)?.let { content ->
+            resolveDetailsContinueTarget(
+                animeId = details.id,
+                videos = content.videos,
+                watchProgress = watchProgress,
+            )
+        }
     }
-    val watchRestart = (videosState as? VideosUiState.Content)?.let { content ->
-        resolveDetailsWatchRestart(
-            animeId = details.id,
-            videos = content.videos,
-            watchProgress = watchProgress,
-            status = details.status,
-        )
+    val watchRestart = remember(details.id, videosState, watchProgress, details.status) {
+        (videosState as? VideosUiState.Content)?.let { content ->
+            resolveDetailsWatchRestart(
+                animeId = details.id,
+                videos = content.videos,
+                watchProgress = watchProgress,
+                status = details.status,
+            )
+        }
     }
     val continueEpisode = continueTarget?.video?.episode?.takeIf {
         it.isNotBlank() && watchRestart == null && !isWatchLoading

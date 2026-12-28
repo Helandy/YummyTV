@@ -34,18 +34,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
+import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.openingRange
 import su.afk.yummy.tv.feature.player.ui.common.android.view.bufferedTrackOverlay
 
 @Composable
 internal fun TvPlayerProgressRow(
     wantsPlay: Boolean,
-    displayTime: Long,
-    duration: Long,
-    isSeeking: Boolean,
-    seekProgress: Float,
-    bufferedProgress: Float,
-    currentPosition: Long,
+    progress: PlayerPlaybackProgressState,
     openingStartMs: Long?,
     openingEndMs: Long?,
     playFocusRequester: FocusRequester,
@@ -53,8 +49,7 @@ internal fun TvPlayerProgressRow(
     progressFocusRequester: FocusRequester,
     progressDownFocusRequester: FocusRequester,
     onPlayPause: () -> Unit,
-    onSeekChange: (Float) -> Unit,
-    onSeekFinished: () -> Unit,
+    onSeekTo: (positionMs: Long) -> Unit,
     onInteraction: () -> Unit,
 ) {
     var sliderJustFocused by remember { mutableStateOf(false) }
@@ -79,33 +74,28 @@ internal fun TvPlayerProgressRow(
                 imageVector = if (wantsPlay) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.then(Modifier).let {
-                    it
-                },
             )
         }
-        Text(
-            text = displayTime.millisToClockTime(),
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White,
-        )
-        PlayerBufferedSlider(
-            value = when {
-                isSeeking -> seekProgress
-                duration > 0 -> currentPosition.toFloat() / duration
-                else -> 0f
-            },
-            bufferedProgress = bufferedProgress,
-            openingRange = openingRange(openingStartMs, openingEndMs, duration),
+        PlaybackTimeText(timeProvider = { progress.displayTimeMs })
+        PlayerBufferedSliderSlot(
+            progress = progress,
+            openingStartMs = openingStartMs,
+            openingEndMs = openingEndMs,
             onValueChange = { v ->
                 if (sliderJustFocused) {
                     sliderJustFocused = false
                 } else {
-                    onSeekChange(v)
+                    progress.isSeeking = true
+                    progress.seekProgress = v
                     onInteraction()
                 }
             },
-            onValueChangeFinished = onSeekFinished,
+            onValueChangeFinished = {
+                if (progress.isSeeking) {
+                    onSeekTo((progress.seekProgress * progress.duration).toLong())
+                    progress.isSeeking = false
+                }
+            },
             focused = sliderFocused,
             modifier = Modifier
                 .weight(1f)
@@ -142,12 +132,49 @@ internal fun TvPlayerProgressRow(
                     if (it.isFocused) sliderJustFocused = true
                 },
         )
-        Text(
-            text = duration.millisToClockTime(),
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White,
-        )
+        PlaybackTimeText(timeProvider = { progress.duration })
     }
+}
+
+/** Изолированное чтение времени: тик прогресса перекомпоновывает только Text, а не весь ряд. */
+@Composable
+private fun PlaybackTimeText(timeProvider: () -> Long) {
+    Text(
+        text = timeProvider().millisToClockTime(),
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White,
+    )
+}
+
+/** Изолированная область чтения позиции/буфера для слайдера. */
+@Composable
+private fun PlayerBufferedSliderSlot(
+    progress: PlayerPlaybackProgressState,
+    openingStartMs: Long?,
+    openingEndMs: Long?,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    focused: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val duration = progress.duration
+    val computedOpeningRange = remember(openingStartMs, openingEndMs, duration) {
+        openingRange(openingStartMs, openingEndMs, duration)
+    }
+    val value = when {
+        progress.isSeeking -> progress.seekProgress
+        duration > 0 -> progress.currentPosition.toFloat() / duration
+        else -> 0f
+    }
+    PlayerBufferedSlider(
+        value = value,
+        bufferedProgress = progress.bufferedProgress,
+        openingRange = computedOpeningRange,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        focused = focused,
+        modifier = modifier,
+    )
 }
 
 @Composable

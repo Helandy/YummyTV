@@ -170,6 +170,7 @@ internal fun HomeSection(
         rememberFocusedItem(target)
     }
 
+    val collectionCardWidth = currentTvHomeFeedCardDimensions().width * 2
     Column {
         HomeSectionHeader(
             title = title,
@@ -249,7 +250,11 @@ internal fun HomeSection(
                     }
                 },
         ) {
-            itemsIndexed(items = items, key = { _, item -> item.focusKey() }) { index, item ->
+            itemsIndexed(
+                items = items,
+                key = { _, item -> item.focusKey() },
+                contentType = { _, item -> if (item.collection != null) "collection_card" else "feed_card" },
+            ) { index, item ->
                 val wrappedOnFocused = { _: Int, _: Int? ->
                     currentFocusedIndex = index
                     if (!isRestoringFocusState.value) {
@@ -260,7 +265,6 @@ internal fun HomeSection(
                 }
                 val collection = item.collection
                 if (collection != null) {
-                    val cardWidth = currentTvHomeFeedCardDimensions().width * 2
                     TvCollectionCard(
                         title = item.title,
                         posterUrls = collection.posterUrls,
@@ -279,7 +283,7 @@ internal fun HomeSection(
                             )
                         },
                         modifier = Modifier
-                            .width(cardWidth)
+                            .width(collectionCardWidth)
                             .focusRequester(focusRequesterForItem(index))
                             .focusProperties {
                                 if (index == 0) mainMenuFocusRequester?.let { left = it }

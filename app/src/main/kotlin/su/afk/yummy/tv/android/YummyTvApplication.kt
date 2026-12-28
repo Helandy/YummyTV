@@ -8,7 +8,7 @@ import androidx.work.Configuration
 import org.koin.core.Koin
 import su.afk.yummy.tv.android.startup.AppStartupRunner
 import su.afk.yummy.tv.android.startup.metrics.StartupMetricsTracker
-import su.afk.yummy.tv.core.preferences.interface_language.AppInterfaceLanguageContext
+import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguageContext
 import su.afk.yummy.tv.core.utils.logging.AppLogCollector
 
 class YummyTvApplication :

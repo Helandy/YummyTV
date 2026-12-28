@@ -1,4 +1,4 @@
-package su.afk.yummy.tv.core.preferences.interface_language
+package su.afk.yummy.tv.core.preferences.interfacelanguage
 
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 
