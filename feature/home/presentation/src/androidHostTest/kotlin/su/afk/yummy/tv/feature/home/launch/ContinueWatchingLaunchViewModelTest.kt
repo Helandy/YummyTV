@@ -69,7 +69,7 @@ class ContinueWatchingLaunchViewModelTest : BaseUnitTest() {
             positionSeconds = 900L,
         )
         every { nav.backStack } returns listOf(destination)
-        coEvery { resolveRequested(ANIME_ID, "4", "alloha", null, 900_000L) } returns launch()
+        coEvery { resolveRequested(ANIME_ID, "4", "alloha", null, 900_000L, refresh = true) } returns launch()
 
         createViewModel(destination)
 
@@ -78,10 +78,28 @@ class ContinueWatchingLaunchViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `explicit link for guest uses cached videos without force refresh`() {
+        val destination = ContinueWatchingLaunchDestination(
+            animeId = ANIME_ID,
+            episode = "4",
+            player = "alloha",
+            positionSeconds = 900L,
+        )
+        every { settingsStore.yaniUserId } returns flowOf(0)
+        every { nav.backStack } returns listOf(destination)
+        coEvery { resolveRequested(ANIME_ID, "4", "alloha", null, 900_000L, refresh = false) } returns launch()
+
+        createViewModel(destination)
+
+        coVerify { resolveRequested(ANIME_ID, "4", "alloha", null, 900_000L, refresh = false) }
+        verify { nav.replace(playerKey) }
+    }
+
+    @Test
     fun `explicit link without a matching video opens details`() {
         val destination = ContinueWatchingLaunchDestination(animeId = ANIME_ID, player = "nothing")
         every { nav.backStack } returns listOf(destination)
-        coEvery { resolveRequested(any(), any(), any(), any(), any()) } returns null
+        coEvery { resolveRequested(any(), any(), any(), any(), any(), any()) } returns null
 
         createViewModel(destination)
 

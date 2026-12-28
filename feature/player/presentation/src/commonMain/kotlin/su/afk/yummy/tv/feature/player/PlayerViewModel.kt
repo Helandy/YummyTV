@@ -538,7 +538,6 @@ class PlayerViewModel internal constructor(
                 applySourceSelection(
                     sourceSelectionHandler.previousEpisode(currentState),
                     resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                    refreshSourcesAlongsideStream = true,
                 )
             }
 
@@ -549,7 +548,6 @@ class PlayerViewModel internal constructor(
                     nextState,
                     sourceScopeChanged = true,
                     resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                    refreshSourcesAlongsideStream = true,
                 )
                 nextState?.let(::saveContinueTarget)
             }
@@ -576,7 +574,6 @@ class PlayerViewModel internal constructor(
                     nextState,
                     sourceScopeChanged = true,
                     resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                    refreshSourcesAlongsideStream = true,
                 )
                 nextState?.let(::saveContinueTarget)
             }
@@ -589,7 +586,6 @@ class PlayerViewModel internal constructor(
                     nextState,
                     sourceScopeChanged = true,
                     resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                    refreshSourcesAlongsideStream = true,
                 )
                 saveContinueTarget(nextState)
             }
@@ -1079,17 +1075,13 @@ class PlayerViewModel internal constructor(
     /**
      * Применяет выбранный пользователем источник и запускает загрузку потока.
      *
-     * Переключение серии параллельно со стартом потока обновляет `/videos`: поток не ждёт сеть,
-     * а если после обновления активный iframe изменится, [loadSourceGraph] перезапустит загрузку.
-     * Устаревший iframe, на котором resolve упал, и так уводит в обновление графа через
-     * [PlayerStreamLoadResult.RefreshSources]. Смена балансера или озвучки использует уже
-     * загруженный граф источников.
+     * Смена серии, балансера или озвучки использует уже загруженный граф источников без
+     * принудительного похода в `/videos`.
      */
     private fun applySourceSelection(
         state: PlayerState.State?,
         sourceScopeChanged: Boolean = false,
         resumeMode: PlayerStreamResumeMode = PlayerStreamResumeMode.PreserveCurrent,
-        refreshSourcesAlongsideStream: Boolean = false,
     ) {
         if (state == null) return
         if (state.isOfflinePlayback && !state.isLocalFile) {
@@ -1103,22 +1095,19 @@ class PlayerViewModel internal constructor(
             displaySettings.observeActive(host)
         }
         loadStream(resumeMode)
-        if (refreshSourcesAlongsideStream) {
-            loadSourceGraph(forceRefreshVideos = true, resumeMode = resumeMode)
-        }
     }
 
     private fun isActivePlaybackSource(episodeUrl: String): Boolean =
         episodeUrl.isBlank() || episodeUrl == activeIframeUrl(currentState)
 
-    /** Обновляет граф источников из сети и один раз запускает получение потока. */
+    /** Обновляет граф источников (с учётом TTL кэша) и один раз запускает получение потока. */
     private fun refreshSourceGraphThenLoadStream(
         resumeMode: PlayerStreamResumeMode = PlayerStreamResumeMode.PreserveCurrent,
         forceRefresh: Boolean = false,
         selectedQualityOverride: String? = null,
     ) {
         loadSourceGraph(
-            forceRefreshVideos = true,
+            forceRefreshVideos = false,
             loadStreamOnFailure = true,
             loadStreamAfterRefresh = true,
             resumeMode = resumeMode,

@@ -243,10 +243,10 @@ class LibraryViewModel internal constructor(
 
             LibraryState.Event.RetrySelected -> {
                 analytics.eventRetry()
-                refreshRemoteLists()
+                refreshRemoteLists(forceRefresh = true)
             }
 
-            LibraryState.Event.RefreshRequested -> refreshRemoteLists()
+            LibraryState.Event.RefreshRequested -> refreshRemoteLists(forceRefresh = true)
 
             is LibraryState.Event.RemoveEntry -> removeEntry(event)
 
@@ -312,14 +312,14 @@ class LibraryViewModel internal constructor(
         refreshRemoteLists()
     }
 
-    private fun refreshRemoteLists() {
+    private fun refreshRemoteLists(forceRefresh: Boolean = false) {
         val owner = signedInUserId
         if (owner <= 0) return
         cancelRemoteSync()
         setState { copy(isRemoteLoading = true, remoteError = null) }
         remoteSyncJob = viewModelScope.launch {
             try {
-                when (val result = remoteLibrarySyncHandler.loadRemoteLists(owner, forceRefresh = true)) {
+                when (val result = remoteLibrarySyncHandler.loadRemoteLists(owner, forceRefresh = forceRefresh)) {
                     is RemoteLibrarySyncResult.Success -> {
                         ensureActive()
                         lastRemoteSyncSuccess = TimeSource.Monotonic.markNow()

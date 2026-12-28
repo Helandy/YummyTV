@@ -101,16 +101,20 @@ class UserProfileViewModel internal constructor(
             }
 
             is UserProfileState.Event.ListFilterSelected -> {
-                if (event.filter != currentState.selectedList) {
-                    analytics.eventListFilterSelected(userId, event.filter)
-                    setState {
-                        copy(
-                            selectedList = event.filter,
-                            lists = UserProfileState.PagedContent(),
-                        )
+                if (event.filter == currentState.selectedList) {
+                    if (!currentState.lists.loaded && !currentState.lists.isLoading) {
+                        loadLists(force = false)
                     }
+                    return
                 }
-                loadLists(force = true)
+                analytics.eventListFilterSelected(userId, event.filter)
+                setState {
+                    copy(
+                        selectedList = event.filter,
+                        lists = UserProfileState.PagedContent(),
+                    )
+                }
+                loadLists(force = false)
             }
 
             UserProfileState.Event.RetryTabSelected -> {

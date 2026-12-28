@@ -19,7 +19,7 @@ internal fun createDownloadStreamRefresher(
     sources = { item ->
         playerSourceRepository.getSources(
             animeId = item.animeId,
-            forceRefreshVideos = true,
+            forceRefreshVideos = false,
             extraSourceIds = item.refreshExtraSourceIds(),
         ).videos.map { it.toDownloadVideo() }
     },

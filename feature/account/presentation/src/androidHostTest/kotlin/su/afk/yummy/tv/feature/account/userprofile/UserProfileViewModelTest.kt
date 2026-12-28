@@ -221,14 +221,15 @@ class UserProfileViewModelTest : BaseUnitTest() {
     }
 
     @Test
-    fun `list filter reloads the lists forcibly`() {
+    fun `list filter loads lists using cache without force refresh`() {
         val vm = createViewModel()
         vm.setEvent(Event.TabSelected(Tab.LISTS))
 
         vm.setEvent(Event.ListFilterSelected(ListFilter.FAVORITES))
+        vm.setEvent(Event.ListFilterSelected(ListFilter.FAVORITES))
 
         assertEquals(ListFilter.FAVORITES, vm.currentState.selectedList)
-        coVerify(exactly = 1) { contentHandler.loadLists(USER_ID, ListFilter.FAVORITES, true) }
+        coVerify(exactly = 1) { contentHandler.loadLists(USER_ID, ListFilter.FAVORITES, false) }
     }
 
     @Test
@@ -243,6 +244,7 @@ class UserProfileViewModelTest : BaseUnitTest() {
 
         assertFalse(vm.currentState.lists.error)
         assertEquals(listOf(listItem), vm.currentState.lists.items)
+        coVerify(exactly = 1) { contentHandler.loadLists(USER_ID, ListFilter.WATCHING, true) }
     }
 
     @Test

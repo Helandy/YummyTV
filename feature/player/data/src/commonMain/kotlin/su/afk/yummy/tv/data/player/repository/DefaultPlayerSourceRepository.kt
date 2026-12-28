@@ -21,7 +21,7 @@ class DefaultPlayerSourceRepository(
             if (forceRefreshVideos) {
                 animeRepository.refreshAnimeVideos(animeId, extraSourceIds)
             } else {
-                animeRepository.getAnimeVideos(animeId)
+                animeRepository.getAnimeVideos(animeId, extraSourceIds)
             }
         }
         PlayerSourceData(

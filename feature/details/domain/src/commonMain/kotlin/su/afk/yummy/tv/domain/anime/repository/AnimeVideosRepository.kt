@@ -4,7 +4,10 @@ import kotlinx.coroutines.flow.Flow
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 
 interface AnimeVideosRepository {
-    suspend fun getAnimeVideos(animeId: Int): List<AnimeVideo>
+    suspend fun getAnimeVideos(
+        animeId: Int,
+        extraSourceIds: Set<String>? = null,
+    ): List<AnimeVideo>
 
     /**
      * Видео поэтапно: сначала основная выдача Yani, затем (если модули-источники что-то добавили)

@@ -13,6 +13,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.usecase.FetchAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
@@ -178,6 +179,27 @@ class ContinueWatchingLaunchUseCasesTest : BaseUnitTest() {
 
         assertEquals(3, launch.video.id)
         coVerify { migrateProgress(any()) }
+    }
+
+    @Test
+    fun `requested playback uses TTL cache when refresh is false and refreshes when true`() = runTest {
+        val getDetails: GetAnimeDetailsUseCase = mockk()
+        coEvery { getDetails(ANIME_ID) } throws IllegalStateException("offline")
+        coEvery { getAnimeVideos(ANIME_ID) } returns listOf(ep2, ep3)
+        coEvery { refreshAnimeVideos(ANIME_ID) } returns listOf(ep2, ep3)
+        val useCase = ResolveRequestedPlaybackUseCase(
+            LoadContinueWatchingVideosUseCase(getAnimeVideos, refreshAnimeVideos),
+            getDetails,
+        )
+
+        val guestLaunch = useCase(ANIME_ID, episode = "2", player = "Kodik", dubbing = "AniLibria", positionMs = 60_000L, refresh = false)
+        assertEquals(2, guestLaunch?.video?.id)
+        coVerify(exactly = 1) { getAnimeVideos(ANIME_ID) }
+        coVerify(exactly = 0) { refreshAnimeVideos(ANIME_ID) }
+
+        val authLaunch = useCase(ANIME_ID, episode = "3", player = "Kodik", dubbing = "AniLibria", positionMs = 90_000L, refresh = true)
+        assertEquals(3, authLaunch?.video?.id)
+        coVerify(exactly = 1) { refreshAnimeVideos(ANIME_ID) }
     }
 
     private suspend fun resolve(entry: HomeContinueWatchingItem, refresh: Boolean) =

@@ -60,9 +60,16 @@ internal class YaniAnimeVideosRepository(
 ) : AnimeVideosRepository {
     private val videosInFlight = InFlightRequests<String, AnimeVideosCache>()
 
-    override suspend fun getAnimeVideos(animeId: Int): List<AnimeVideo> = withContext(Dispatchers.IO) {
+    override suspend fun getAnimeVideos(
+        animeId: Int,
+        extraSourceIds: Set<String>?,
+    ): List<AnimeVideo> = withContext(Dispatchers.IO) {
         val languageCode = settingsStore.currentLanguageCode()
-        withExtraVideos(animeId, allowNetwork = true) { loadBaseVideos(animeId, languageCode) }
+        withExtraVideos(
+            animeId = animeId,
+            allowNetwork = true,
+            extraSourceIds = extraSourceIds,
+        ) { loadBaseVideos(animeId, languageCode) }
     }
 
     override fun observeAnimeVideos(animeId: Int): Flow<List<AnimeVideo>> =

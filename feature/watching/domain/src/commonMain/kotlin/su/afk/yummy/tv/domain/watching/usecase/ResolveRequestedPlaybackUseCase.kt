@@ -23,8 +23,9 @@ class ResolveRequestedPlaybackUseCase internal constructor(
         player: String?,
         dubbing: String?,
         positionMs: Long,
+        refresh: Boolean = false,
     ): ContinueWatchingLaunch? {
-        val video = loadContinueWatchingVideos(animeId = animeId, refresh = true)
+        val video = loadContinueWatchingVideos(animeId = animeId, refresh = refresh)
             .selectRequestedVideo(episode = episode, player = player, dubbing = dubbing)
             ?: return null
         val details = runSuspendCatching { getAnimeDetails(animeId) }.getOrNull()

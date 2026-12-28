@@ -53,6 +53,7 @@ class ContinueWatchingLaunchViewModel internal constructor(
                     player = destination.player,
                     dubbing = destination.dubbing,
                     positionMs = (destination.positionSeconds ?: 0L) * 1_000L,
+                    refresh = settingsStore.currentUserId() > 0,
                 )
             } else {
                 val entry = observeContinueWatching().first()

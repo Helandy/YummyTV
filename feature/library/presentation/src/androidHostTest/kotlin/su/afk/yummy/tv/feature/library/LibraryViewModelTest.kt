@@ -209,7 +209,7 @@ class LibraryViewModelTest : BaseUnitTest() {
         assertTrue(state.isSignedIn)
         assertFalse(state.isRemoteLoading)
         assertNull(state.remoteError)
-        coVerify(exactly = 1) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, true) }
+        coVerify(exactly = 1) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, false) }
     }
 
     @Test
@@ -234,6 +234,7 @@ class LibraryViewModelTest : BaseUnitTest() {
 
         assertNull(vm.currentState.remoteError)
         verify(exactly = 1) { analytics.eventRetry() }
+        coVerify(exactly = 1) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, true) }
     }
 
     @Test
@@ -376,7 +377,7 @@ class LibraryViewModelTest : BaseUnitTest() {
 
         vm.setEvent(Event.ScreenResumed)
 
-        coVerify(exactly = 1) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, true) }
+        coVerify(exactly = 1) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, false) }
         coVerify(exactly = 2) { getMeaningfulVideoProgress() }
     }
 
@@ -386,7 +387,8 @@ class LibraryViewModelTest : BaseUnitTest() {
 
         vm.setEvent(Event.RefreshRequested)
 
-        coVerify(exactly = 2) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, true) }
+        coVerify(exactly = 1) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, false) }
+        coVerify(exactly = 1) { remoteLibrarySyncHandler.loadRemoteLists(USER_ID, true) }
     }
 
     @Test
