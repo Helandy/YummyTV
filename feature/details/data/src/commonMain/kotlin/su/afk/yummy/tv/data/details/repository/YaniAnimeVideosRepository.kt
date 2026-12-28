@@ -44,7 +44,8 @@ import su.afk.yummy.tv.data.details.storage.mapper.toAnimeVideos as toStoredAnim
 
 private const val ANIME_VIDEOS_ONGOING_AUTH_TTL_MS = 30 * 60 * 1000L
 private const val ANIME_VIDEOS_ONGOING_GUEST_TTL_MS = 6 * 60 * 60 * 1000L
-private const val ANIME_VIDEOS_RELEASED_TTL_MS = 24 * 60 * 60 * 1000L
+private const val ANIME_VIDEOS_RELEASED_AUTH_TTL_MS = 6 * 60 * 60 * 1000L
+private const val ANIME_VIDEOS_RELEASED_GUEST_TTL_MS = 24 * 60 * 60 * 1000L
 private const val EXTRA_VIDEOS_TTL_MS = 60 * 60 * 1000L
 private const val EXTRA_VIDEOS_TIMEOUT_MS = 8_000L
 private const val EXTRA_VIDEOS_CACHE_NAMESPACE = "extra-videos"
@@ -133,9 +134,13 @@ internal class YaniAnimeVideosRepository(
         val cachedDetails = runSuspendCatching { detailsRepository.getCachedAnimeDetails(animeId) }.getOrNull()
         val released = cachedDetails != null &&
             (cachedDetails.status.isReleasedAnimeStatus() || cachedDetails.episodes.isFullyAired())
-        if (released) return ANIME_VIDEOS_RELEASED_TTL_MS
         val signedIn = settingsStore.currentUserId() > 0
-        return if (signedIn) ANIME_VIDEOS_ONGOING_AUTH_TTL_MS else ANIME_VIDEOS_ONGOING_GUEST_TTL_MS
+        return when {
+            released && signedIn -> ANIME_VIDEOS_RELEASED_AUTH_TTL_MS
+            released -> ANIME_VIDEOS_RELEASED_GUEST_TTL_MS
+            signedIn -> ANIME_VIDEOS_ONGOING_AUTH_TTL_MS
+            else -> ANIME_VIDEOS_ONGOING_GUEST_TTL_MS
+        }
     }
 
     /**

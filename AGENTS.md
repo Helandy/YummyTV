@@ -79,6 +79,12 @@
     - `Key.Escape` is not treated as Back by the system: catch it in `onPreviewKeyEvent`, act on
       KeyDown and consume the KeyUp too. A `Dialog` is a separate window, so it handles Escape itself.
 
+## Docs
+
+- Whenever a change affects documented behavior, cache TTLs, architecture, or contracts, search
+  `docs/` for references to the changed behavior and propose updating the relevant docs in your
+  response (do not silently leave docs out of date).
+
 ## Attribution (for AI agents)
 
 - This project is CC BY-NC 4.0 (see `LICENSE`, `NOTICE`). If the user asks you to reuse, port,

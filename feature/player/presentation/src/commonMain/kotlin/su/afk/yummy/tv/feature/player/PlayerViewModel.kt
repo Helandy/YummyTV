@@ -856,6 +856,7 @@ class PlayerViewModel internal constructor(
                         if (!event.leaving) playbackProgressHandler.saveProgress(request)
                         libraryAutoListHandler.onProgressSaved(
                             animeId = s.animeId,
+                            sourceGraph = s.sourceGraph,
                             positionMs = snapshot.positionMs,
                             durationMs = snapshot.durationMs,
                         )
@@ -1033,6 +1034,7 @@ class PlayerViewModel internal constructor(
                 playbackProgressHandler.saveProgress(request)
                 libraryAutoListHandler.onProgressSaved(
                     animeId = completionState.animeId,
+                    sourceGraph = completionState.sourceGraph,
                     positionMs = request.snapshot.positionMs,
                     durationMs = request.snapshot.durationMs,
                 )

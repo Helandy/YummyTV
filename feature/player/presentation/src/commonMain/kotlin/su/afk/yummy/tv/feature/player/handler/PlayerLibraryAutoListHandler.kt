@@ -15,13 +15,16 @@ import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.library.usecase.RemoveLibraryItemUseCase
 import su.afk.yummy.tv.domain.library.usecase.UpsertLibraryItemUseCase
 import su.afk.yummy.tv.domain.player.usecase.GetAnimeWatchProgressUseCase
+import su.afk.yummy.tv.feature.player.PlayerSourceGraph
 import su.afk.yummy.tv.feature.player.mapper.toLibraryItem
 import su.afk.yummy.tv.feature.player.utils.AUTO_WATCHING_EPISODE_PROGRESS
 import su.afk.yummy.tv.feature.player.utils.autoLibraryTarget
 import su.afk.yummy.tv.feature.player.utils.canAutoMoveTo
+import su.afk.yummy.tv.feature.player.utils.mergedWatchProgress
 
 /**
- * Автоматически переносит тайтл в «Смотрю» / «Просмотрено» по локальному прогрессу просмотра.
+ * Автоматически переносит тайтл в «Смотрю» / «Просмотрено» по общему прогрессу просмотра
+ * (локальному и серверному из [PlayerSourceGraph]).
  *
  * Запись local-first, как на экране деталей: сетевой сбой ставит мутацию в offline-очередь, иная
  * ошибка откатывает локальную запись. Handler не владеет корутинами — вызывается из ViewModel.
@@ -44,12 +47,22 @@ internal class PlayerLibraryAutoListHandler(
      * Проверяет прогресс тайтла после сохранения серии и при необходимости повышает список.
      * Дешёвые проверки идут первыми: чтение БД только когда серия уже просмотрена больше чем на 50%.
      */
-    suspend fun onProgressSaved(animeId: Int, positionMs: Long, durationMs: Long) {
+    suspend fun onProgressSaved(
+        animeId: Int,
+        sourceGraph: PlayerSourceGraph,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         // Побочное действие: сбой сети/БД не должен ломать сохранение прогресса в вызывающем коде.
-        runSuspendCatching { updateList(animeId, positionMs, durationMs) }
+        runSuspendCatching { updateList(animeId, sourceGraph, positionMs, durationMs) }
     }
 
-    private suspend fun updateList(animeId: Int, positionMs: Long, durationMs: Long) {
+    private suspend fun updateList(
+        animeId: Int,
+        sourceGraph: PlayerSourceGraph,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         if (animeId <= 0) return
         if (appliedLists[animeId] == UserAnimeList.COMPLETED) return
         if (progress(positionMs, durationMs) < AUTO_WATCHING_EPISODE_PROGRESS) return
@@ -62,7 +75,8 @@ internal class PlayerLibraryAutoListHandler(
         val session = getAccountSession()
         if (!session.isAuthorized || session.userId <= 0) return
 
-        val watchProgress = getAnimeWatchProgress(animeId)
+        val localProgress = getAnimeWatchProgress(animeId)
+        val watchProgress = sourceGraph.mergedWatchProgress(animeId, localProgress)
         val details = getAnimeDetails(animeId)
         val target = autoLibraryTarget(
             progress = watchProgress,

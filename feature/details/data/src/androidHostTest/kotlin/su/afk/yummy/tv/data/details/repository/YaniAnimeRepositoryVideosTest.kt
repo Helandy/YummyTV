@@ -194,8 +194,9 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
     }
 
     @Test
-    fun `getAnimeVideos keeps 12 hour old cache for released signed-in title without network`() = runBlocking {
+    fun `getAnimeVideos keeps 12 hour old cache for released guest title without network`() = runBlocking {
         gate.complete(Unit)
+        userIdOf = { 0 }
         val twelveHoursAgo = System.currentTimeMillis() - 12 * 60 * 60 * 1000L
         coEvery { animeStorage.getDetails(ANIME_ID, any()) } returns AnimeDetailsCache(
             entry = AnimeDetailsEntry(
@@ -222,6 +223,37 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
         createRepository().getAnimeVideos(ANIME_ID)
 
         coVerify(exactly = 0) { api.getAnimeVideos(any()) }
+    }
+
+    @Test
+    fun `getAnimeVideos refreshes 12 hour old cache for released signed-in title`() = runBlocking {
+        gate.complete(Unit)
+        val twelveHoursAgo = System.currentTimeMillis() - 12 * 60 * 60 * 1000L
+        coEvery { animeStorage.getDetails(ANIME_ID, any()) } returns AnimeDetailsCache(
+            entry = AnimeDetailsEntry(
+                animeId = ANIME_ID,
+                language = "ru",
+                animeUrl = "frieren",
+                title = "Frieren",
+                description = "",
+                status = "released",
+                cachedAt = twelveHoursAgo,
+            ),
+            otherTitles = emptyList(),
+            genres = emptyList(),
+            creators = emptyList(),
+            studios = emptyList(),
+            viewingOrder = emptyList(),
+            screenshots = emptyList(),
+        )
+        coEvery { animeStorage.getVideos(ANIME_ID, any()) } returns AnimeVideosCache(
+            entry = AnimeVideoCacheEntry(animeId = ANIME_ID, language = "ru", cachedAt = twelveHoursAgo),
+            videos = emptyList(),
+        )
+
+        createRepository().getAnimeVideos(ANIME_ID)
+
+        coVerify(exactly = 1) { api.getAnimeVideos(ANIME_ID) }
     }
 
     @Test
