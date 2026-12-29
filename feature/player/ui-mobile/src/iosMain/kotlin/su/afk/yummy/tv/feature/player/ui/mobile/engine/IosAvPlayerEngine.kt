@@ -65,6 +65,7 @@ import platform.UIKit.UIApplication
 import platform.darwin.NSObject
 import platform.darwin.NSObjectProtocol
 import platform.darwin.dispatch_get_main_queue
+import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerTrackOption
 import kotlin.io.encoding.Base64
 
@@ -117,6 +118,7 @@ internal class IosAvPlayerEngine(
     private var failedToEndObserver: NSObjectProtocol? = null
     private var resourceLoaderDelegate: AVAssetResourceLoaderDelegateProtocol? = null
     private var localHlsServer: IosLocalHlsHttpServer? = null
+    private var hlsProxyServer: IosHlsProxyHttpServer? = null
 
     init {
         configureAudioSession()
@@ -165,13 +167,20 @@ internal class IosAvPlayerEngine(
         resourceLoaderDelegate = null
         localHlsServer?.stop()
         localHlsServer = null
+        hlsProxyServer?.stop()
+        hlsProxyServer = null
 
-        val options: Map<Any?, Any?>? = if (headers.isNotEmpty()) {
+        val isAlloha = headers.keys.any {
+            it.equals(AllohaEdgeHash.REQUEST_MARKER, ignoreCase = true) ||
+                it.equals(AllohaEdgeHash.HEADER, ignoreCase = true)
+        }
+        val useHlsProxy = shouldUseHlsProxy(url, headers, isAlloha)
+        val options: Map<Any?, Any?>? = if (headers.isNotEmpty() && !useHlsProxy) {
             mapOf("AVURLAssetHTTPHeaderFieldsKey" to headers)
         } else {
             null
         }
-        val asset = createAsset(url, options)
+        val asset = createAsset(url, headers, options, isAlloha, useHlsProxy)
         if (asset == null) {
             isBuffering = false
             onError("Invalid stream URL")
@@ -360,7 +369,13 @@ internal class IosAvPlayerEngine(
         selectedSubtitleIndex = index
     }
 
-    private fun createAsset(url: String, options: Map<Any?, Any?>?): AVURLAsset? {
+    private fun createAsset(
+        url: String,
+        headers: Map<String, String>,
+        options: Map<Any?, Any?>?,
+        isAlloha: Boolean,
+        useHlsProxy: Boolean,
+    ): AVURLAsset? {
         if (url.startsWith(INLINE_HLS_DATA_PREFIX, ignoreCase = true)) {
             val encoded = url.substring(INLINE_HLS_DATA_PREFIX.length)
             val bytes = runCatching { Base64.Default.decode(encoded) }.getOrNull() ?: return null
@@ -398,8 +413,37 @@ internal class IosAvPlayerEngine(
             val fileUrl = NSURL.fileURLWithPath(resolvedPath)
             return AVURLAsset(uRL = fileUrl, options = null)
         }
+        if (useHlsProxy) {
+            val proxy = IosHlsProxyHttpServer(baseHeaders = headers, isAlloha = isAlloha)
+            runCatching { proxy.start() }.getOrElse {
+                proxy.stop()
+                return null
+            }
+            hlsProxyServer = proxy
+            val proxyUrl = NSURL.URLWithString(proxy.proxyUrlFor(url)) ?: run {
+                proxy.stop()
+                hlsProxyServer = null
+                return null
+            }
+            return AVURLAsset(uRL = proxyUrl, options = null)
+        }
         val nsUrl = NSURL.URLWithString(url) ?: return null
         return AVURLAsset(uRL = nsUrl, options = options)
+    }
+
+    private fun shouldUseHlsProxy(
+        url: String,
+        headers: Map<String, String>,
+        isAlloha: Boolean,
+    ): Boolean {
+        val isRemoteHttp = (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)) &&
+            !url.startsWith("http://127.0.0.1", ignoreCase = true) &&
+            !url.startsWith("http://localhost", ignoreCase = true)
+        if (!isRemoteHttp) return false
+        if (isAlloha) return true
+        if (headers.isEmpty()) return false
+        val clean = url.substringBefore('?').substringBefore('#').lowercase()
+        return clean.endsWith(".m3u8") || clean.endsWith(".m3u") || clean.contains(".m3u8/")
     }
 
     /**
@@ -425,6 +469,8 @@ internal class IosAvPlayerEngine(
         resourceLoaderDelegate = null
         localHlsServer?.stop()
         localHlsServer = null
+        hlsProxyServer?.stop()
+        hlsProxyServer = null
         timeObserverToken?.let { avPlayer.removeTimeObserver(it) }
         timeObserverToken = null
         avPlayer.pause()

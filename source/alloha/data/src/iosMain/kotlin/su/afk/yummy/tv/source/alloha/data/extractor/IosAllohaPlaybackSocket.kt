@@ -37,6 +37,7 @@ import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 import su.afk.yummy.tv.feature.player.extractor.common.optInt
 import su.afk.yummy.tv.feature.player.extractor.common.optString
+import kotlin.concurrent.AtomicInt
 import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.math.max
@@ -62,6 +63,11 @@ internal class IosAllohaPlaybackSocket(
 
     @Volatile
     private var activeSession: NSURLSession? = null
+
+    @Volatile
+    private var activeDelegate: SocketDelegate? = null
+
+    private val connectionGen = AtomicInt(0)
 
     @Volatile
     private var closed = false
@@ -178,6 +184,7 @@ internal class IosAllohaPlaybackSocket(
         activeTask = null
         activeSession?.invalidateAndCancel()
         activeSession = null
+        activeDelegate = null
         if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
         scope.cancel()
         analytics.log(LOG_TAG) { "ios ws closed after ${elapsedSeconds()}s" }
@@ -200,6 +207,7 @@ internal class IosAllohaPlaybackSocket(
         activeTask?.cancel()
         activeSession?.invalidateAndCancel()
 
+        val gen = connectionGen.addAndGet(1)
         val encodedSid = currentTicket.key.encodeURLParameter(spaceToPlus = false)
         val urlStr = "${currentTicket.url}?sid=$encodedSid&v=2.1&t=${currentEpochMillis()}"
         val nsUrl = NSURL.URLWithString(urlStr) ?: return
@@ -208,21 +216,33 @@ internal class IosAllohaPlaybackSocket(
             setValue(origin, forHTTPHeaderField = "Origin")
             setValue(ACCEPT_LANGUAGE, forHTTPHeaderField = "Accept-Language")
         }
+        val delegate = SocketDelegate(gen)
         val session = NSURLSession.sessionWithConfiguration(
             configuration = NSURLSessionConfiguration.defaultSessionConfiguration,
-            delegate = SocketDelegate(),
+            delegate = delegate,
             delegateQueue = NSOperationQueue(),
         )
         val task = session.webSocketTaskWithRequest(request)
+        activeDelegate = delegate
         activeSession = session
         activeTask = task
         task.resume()
+        // NSURLSessionWebSocketTask buffers send/receive until the 101 handshake finishes,
+        // so queuing playback_start + receiveNext here avoids any race with didOpenWithProtocol.
+        task.sendMessage(
+            NSURLSessionWebSocketMessage(string = payload("playback_start", positionSeconds())),
+        ) { error ->
+            if (error != null && !closed && connectionGen.value == gen) {
+                analytics.log(LOG_TAG) { "ios ws playback_start send failed: ${error.localizedDescription}" }
+            }
+        }
+        receiveNext(task, gen)
     }
 
-    private fun receiveNext(task: NSURLSessionWebSocketTask) {
+    private fun receiveNext(task: NSURLSessionWebSocketTask, gen: Int) {
         task.receiveMessageWithCompletionHandler { message, error ->
             if (error != null) {
-                if (!closed && activeTask === task) {
+                if (!closed && connectionGen.value == gen) {
                     AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_FAILED
                     analytics.log(LOG_TAG) { "ios ws receive failed at ${elapsedSeconds()}s: ${error.localizedDescription}" }
                     if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
@@ -231,8 +251,8 @@ internal class IosAllohaPlaybackSocket(
                 return@receiveMessageWithCompletionHandler
             }
             message?.string?.let(::handleMessage)
-            if (!closed && activeTask === task) {
-                receiveNext(task)
+            if (!closed && connectionGen.value == gen) {
+                receiveNext(task, gen)
             }
         }
     }
@@ -300,20 +320,18 @@ internal class IosAllohaPlaybackSocket(
         """{"type":"$type","current_time":$timeSec,"resolution":"$resolution","track_id":"$audioId",""" +
             """"speed":1,"subtitle":-1,"ts":${currentEpochMillis()}}"""
 
-    private inner class SocketDelegate : NSObject(), NSURLSessionWebSocketDelegateProtocol {
+    private inner class SocketDelegate(
+        private val gen: Int,
+    ) : NSObject(), NSURLSessionWebSocketDelegateProtocol {
         override fun URLSession(
             session: NSURLSession,
             webSocketTask: NSURLSessionWebSocketTask,
             didOpenWithProtocol: String?,
         ) {
-            if (closed || activeTask !== webSocketTask) return
+            if (closed || connectionGen.value != gen) return
             reconnectAttempts = 0
             AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_OPEN
             analytics.log(LOG_TAG) { "ios ws open at ${elapsedSeconds()}s" }
-            webSocketTask.sendMessage(
-                NSURLSessionWebSocketMessage(string = payload("playback_start", positionSeconds())),
-            ) { _ -> }
-            receiveNext(webSocketTask)
         }
 
         override fun URLSession(
@@ -322,7 +340,7 @@ internal class IosAllohaPlaybackSocket(
             didCloseWithCode: NSURLSessionWebSocketCloseCode,
             reason: NSData?,
         ) {
-            if (closed || activeTask !== webSocketTask) return
+            if (closed || connectionGen.value != gen) return
             AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_CLOSED
             val code = didCloseWithCode.toInt()
             analytics.log(LOG_TAG) { "ios ws closed code=$code at ${elapsedSeconds()}s" }
@@ -335,7 +353,7 @@ internal class IosAllohaPlaybackSocket(
             task: NSURLSessionTask,
             didCompleteWithError: NSError?,
         ) {
-            if (closed || activeTask !== task) return
+            if (closed || connectionGen.value != gen) return
             if (didCompleteWithError != null) {
                 AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_FAILED
                 analytics.log(LOG_TAG) { "ios ws failure at ${elapsedSeconds()}s: ${didCompleteWithError.localizedDescription}" }
