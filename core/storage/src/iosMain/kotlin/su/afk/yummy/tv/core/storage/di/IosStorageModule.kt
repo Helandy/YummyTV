@@ -27,6 +27,8 @@ import su.afk.yummy.tv.core.storage.db.AppDatabase
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.storage.document.UserScopedCache
 import su.afk.yummy.tv.core.storage.document.di.DocumentStorageModule
+import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStorage
+import su.afk.yummy.tv.core.storage.guest.di.GuestLocalDataStorageModule
 import su.afk.yummy.tv.core.storage.home.HomeFeedStorage
 import su.afk.yummy.tv.core.storage.home.di.HomeStorageModule
 import su.afk.yummy.tv.core.storage.library.LibraryStorage
@@ -90,6 +92,8 @@ fun iosStorageModule(
     single<AllohaTrackPreferenceStorage> { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(get()) }
     single { DocumentStorageModule.provideDocumentCacheStore(get()) }
     single<DocumentCacheStorage> { DocumentStorageModule.provideDocumentCacheStorage(get()) }
+    single { GuestLocalDataStorageModule.provideGuestLocalDataStore(get()) }
+    single<GuestLocalDataStorage> { GuestLocalDataStorageModule.provideGuestLocalDataStorage(get()) }
     factory {
         val settings = get<YaniAccountSettingsStore>()
         UserScopedCache(

@@ -9,7 +9,11 @@ import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetNotificationCountsUseCase
 import su.afk.yummy.tv.domain.account.usecase.RefreshAccountUseCase
 import su.afk.yummy.tv.domain.account.usecase.RestoreAccountSessionUseCase
+import su.afk.yummy.tv.domain.library.model.GuestLibraryTransferResult
+import su.afk.yummy.tv.domain.library.model.GuestLibraryTransferSummary
+import su.afk.yummy.tv.domain.library.usecase.GetGuestLibrarySummaryUseCase
 import su.afk.yummy.tv.domain.library.usecase.SyncRemoteLibraryUseCase
+import su.afk.yummy.tv.domain.library.usecase.TransferGuestLibraryToAccountUseCase
 import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.feature.main.utils.firstOrZero
 import kotlin.time.Duration.Companion.hours
@@ -24,6 +28,8 @@ internal class MainSideEffectsHandler(
     private val settingsStore: SettingsStore,
     private val syncRemoteLibrary: SyncRemoteLibraryUseCase,
     private val getNotificationCounts: GetNotificationCountsUseCase,
+    private val getGuestLibrarySummary: GetGuestLibrarySummaryUseCase? = null,
+    private val transferGuestLibrary: TransferGuestLibraryToAccountUseCase? = null,
 ) {
     suspend fun checkForUpdates(): MainUpdateCheckResult =
         runSuspendCatching {
@@ -72,6 +78,29 @@ internal class MainSideEffectsHandler(
         runSuspendCatching {
             settingsStore.setYaniUnreadNotificationsCount(getNotificationCounts().totalUnreadCount())
         }
+    }
+
+    /** Возвращает сводку гостевых данных, если для [userId] диалог переноса ещё не обрабатывался. */
+    suspend fun loadGuestTransferPrompt(userId: Int): GuestLibraryTransferSummary? {
+        val summaryUseCase = getGuestLibrarySummary ?: return null
+        if (userId <= 0) return null
+        return runSuspendCatching {
+            if (settingsStore.isGuestLibraryTransferHandled(userId)) return@runSuspendCatching null
+            summaryUseCase().takeIf(GuestLibraryTransferSummary::hasAnyData)
+        }.getOrNull()
+    }
+
+    /** Дополняет библиотеку, прогресс и «Посмотреть позже» аккаунта [userId] данными гостя. */
+    suspend fun transferGuestData(userId: Int): Result<GuestLibraryTransferResult> {
+        val transferUseCase = transferGuestLibrary
+            ?: return Result.success(GuestLibraryTransferResult())
+        return runSuspendCatching { transferUseCase(userId) }
+    }
+
+    /** Помечает предложение переноса гостевых данных обработанным для [userId]. */
+    suspend fun markGuestTransferHandled(userId: Int) {
+        if (userId <= 0) return
+        runSuspendCatching { settingsStore.setGuestLibraryTransferHandled(userId, true) }
     }
 
     private companion object {

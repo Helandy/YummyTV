@@ -121,6 +121,20 @@ TTL — свежесть для чтения, а не срок удаления.
 (комментарий в `logout()`: в кэше видео лежат привязанные к пользователю `watched` и `subscribed`).
 Таблица `watch_progress` в `logout()` не чистится.
 
+### Изоляция по `ownerId` и перенос гостевых данных
+
+Пользовательские таблицы (`library`, `watch_progress`, `continue_watching_suppressions`, `watch_later`)
+разделены по колонке `ownerId` (`0` — гость, `userId` — авторизованный аккаунт). При входе в аккаунт
+`MainViewModel` проверяет наличие гостевых записей (`GetGuestLibrarySummaryUseCase`) и, если для
+этого `userId` предложение ещё не обрабатывалось (`isGuestLibraryTransferHandled`), показывает диалог
+переноса (`TransferGuestLibraryToAccountUseCase`):
+
+- **Библиотека (`library`)**: дополняет аккаунт отсутствующими списками, избранным (OR-слияние) и
+  оценками с отправкой на сервер `api.yani.tv`, не перезаписывая существующие записи аккаунта.
+- **Прогресс (`watch_progress`, `continue_watching_suppressions`) и «Посмотреть позже» (`watch_later`)**:
+  дополняются локально через `INSERT OR IGNORE` (`GuestLocalDataStore`).
+- **Гостевая база (`ownerId = 0`)**: при переносе не изменяется и не очищается.
+
 ## Очередь мутаций (outbox)
 
 Мутации, которые не дошли до сервера из-за сети, не теряются: `PendingMutationOutbox` хранит их в

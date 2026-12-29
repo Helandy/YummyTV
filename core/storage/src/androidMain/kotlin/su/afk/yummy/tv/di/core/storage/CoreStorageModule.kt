@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.first
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.document.UserScopedCache
 import su.afk.yummy.tv.core.storage.document.di.DocumentStorageModule
+import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStorage
+import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStore
+import su.afk.yummy.tv.core.storage.guest.di.GuestLocalDataStorageModule
 import su.afk.yummy.tv.core.storage.home.HomeFeedStorage
 import su.afk.yummy.tv.core.storage.home.HomeFeedStore
 import su.afk.yummy.tv.core.storage.home.di.HomeStorageModule
@@ -79,6 +82,8 @@ val coreStorageModule = module {
     single<AppDatabase> { StorageModule.provideAppDatabase(context = get(), settings = get(), auth = get()) }
     single<DocumentCacheStore> { DocumentStorageModule.provideDocumentCacheStore(db = get()) }
     single<DocumentCacheStorage> { DocumentStorageModule.provideDocumentCacheStorage(store = get()) }
+    single<GuestLocalDataStore> { GuestLocalDataStorageModule.provideGuestLocalDataStore(db = get()) }
+    single<GuestLocalDataStorage> { GuestLocalDataStorageModule.provideGuestLocalDataStorage(store = get()) }
     single<HomeFeedStore> { HomeStorageModule.provideHomeFeedStore(db = get()) }
     single<HomeFeedStorage> { HomeStorageModule.provideHomeFeedStorage(store = get()) }
     single<LibraryStore> { LibraryStorageModule.provideLibraryStore(db = get(), settings = get()) }

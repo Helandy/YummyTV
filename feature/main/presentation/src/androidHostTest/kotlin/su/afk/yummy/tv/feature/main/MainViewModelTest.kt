@@ -51,6 +51,8 @@ import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
 import su.afk.yummy.tv.domain.account.usecase.EnsureYaniDevAppTokenUseCase
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
+import su.afk.yummy.tv.domain.library.model.GuestLibraryTransferResult
+import su.afk.yummy.tv.domain.library.model.GuestLibraryTransferSummary
 import su.afk.yummy.tv.domain.library.repository.LibraryRepository
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryListStatusesUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryUserRatingsUseCase
@@ -115,6 +117,8 @@ class MainViewModelTest : BaseUnitTest() {
         coEvery { mainSideEffectsHandler.refreshAccountIfStale(any()) } returns Unit
         coEvery { mainSideEffectsHandler.syncLibrary(any()) } returns Unit
         coEvery { mainSideEffectsHandler.refreshUnreadNotifications() } returns Unit
+        coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(any()) } returns null
+        coEvery { mainSideEffectsHandler.markGuestTransferHandled(any()) } returns Unit
     }
 
     private fun createViewModel(
@@ -376,5 +380,66 @@ class MainViewModelTest : BaseUnitTest() {
         assertFalse(vm.currentState.showGuestAuthPrompt)
         coVerify(exactly = 1) { settingsStore.setGuestAuthPromptDismissed(true) }
         verify(exactly = 1) { nav.switchRoot(RootTab.ACCOUNT, true) }
+    }
+
+    @Test
+    fun `shows guest transfer prompt on sign in and confirms transfer`() = runTest {
+        coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(1) } returns GuestLibraryTransferSummary(
+            libraryCount = 5,
+            continueWatchingCount = 2,
+            watchLaterCount = 1,
+        )
+        coEvery { mainSideEffectsHandler.transferGuestData(1) } returns Result.success(
+            GuestLibraryTransferResult(
+                transferredLibraryCount = 5,
+                transferredWatchProgressCount = 2,
+                transferredWatchLaterCount = 1,
+            ),
+        )
+        val vm = createViewModel()
+
+        val prompt = vm.currentState.guestLibraryTransferPrompt
+        assertEquals(1, prompt?.userId)
+        assertEquals(5, prompt?.libraryCount)
+        assertEquals(2, prompt?.continueWatchingCount)
+        assertEquals(1, prompt?.watchLaterCount)
+
+        vm.setEvent(Event.GuestLibraryTransferConfirmed)
+
+        assertEquals(null, vm.currentState.guestLibraryTransferPrompt)
+        coVerify(exactly = 1) { mainSideEffectsHandler.transferGuestData(1) }
+        coVerify(exactly = 1) { mainSideEffectsHandler.markGuestTransferHandled(1) }
+    }
+
+    @Test
+    fun `keeps guest transfer dialog open with error on partial failure`() = runTest {
+        coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(1) } returns GuestLibraryTransferSummary(
+            libraryCount = 3,
+        )
+        coEvery { mainSideEffectsHandler.transferGuestData(1) } returns Result.success(
+            GuestLibraryTransferResult(transferredLibraryCount = 2, failedLibraryCount = 1),
+        )
+        val vm = createViewModel()
+
+        vm.setEvent(Event.GuestLibraryTransferConfirmed)
+
+        val prompt = vm.currentState.guestLibraryTransferPrompt
+        assertFalse(prompt?.isTransferring ?: true)
+        assertEquals("reused toast", prompt?.errorMessage)
+        coVerify(exactly = 0) { mainSideEffectsHandler.markGuestTransferHandled(any()) }
+    }
+
+    @Test
+    fun `dismissing guest transfer prompt marks account handled without transferring`() = runTest {
+        coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(1) } returns GuestLibraryTransferSummary(
+            libraryCount = 2,
+        )
+        val vm = createViewModel()
+
+        vm.setEvent(Event.GuestLibraryTransferDismissed)
+
+        assertEquals(null, vm.currentState.guestLibraryTransferPrompt)
+        coVerify(exactly = 0) { mainSideEffectsHandler.transferGuestData(any()) }
+        coVerify(exactly = 1) { mainSideEffectsHandler.markGuestTransferHandled(1) }
     }
 }

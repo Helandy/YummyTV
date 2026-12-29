@@ -214,4 +214,79 @@ interface WatchProgressDao {
 
     @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId")
     suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
+
+    @Query("SELECT COUNT(*) FROM watch_progress WHERE ownerId = :ownerId")
+    suspend fun countByOwner(ownerId: Int = 0): Int
+
+    @Query(
+        """
+        SELECT COUNT(DISTINCT animeId) FROM watch_progress
+        WHERE ownerId = :ownerId AND animeId > 0
+            AND (
+                (
+                    durationMs > 0
+                    AND positionMs >= :minPositionMs
+                )
+                OR (
+                    durationMs = 0
+                    AND positionMs = 0
+                    AND episode != ''
+                    AND episodeUrl != ''
+                )
+                OR (
+                    durationMs = 0
+                    AND positionMs >= :minPositionMs
+                    AND (
+                        videoId > 0
+                        OR episode != ''
+                        OR episodeUrl != ''
+                    )
+                )
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM continue_watching_suppressions AS suppressed
+                WHERE suppressed.ownerId = :ownerId AND suppressed.animeId = watch_progress.animeId
+                    AND suppressed.suppressedAt >= watch_progress.updatedAt
+            )
+        """,
+    )
+    suspend fun countContinueWatchingAnime(
+        minPositionMs: Long,
+        ownerId: Int = 0,
+    ): Int
+
+    @Query(
+        """
+        INSERT OR IGNORE INTO continue_watching_suppressions (ownerId, animeId, suppressedAt)
+        SELECT :targetOwnerId, animeId, suppressedAt
+        FROM continue_watching_suppressions
+        WHERE ownerId = :sourceOwnerId
+            AND NOT EXISTS (
+                SELECT 1 FROM watch_progress
+                WHERE ownerId = :targetOwnerId AND animeId = continue_watching_suppressions.animeId
+            )
+        """,
+    )
+    suspend fun copyMissingSuppressions(
+        sourceOwnerId: Int = 0,
+        targetOwnerId: Int,
+    )
+
+    @Query(
+        """
+        INSERT OR IGNORE INTO watch_progress (
+            ownerId, animeId, episode, videoId, episodeUrl, positionMs, durationMs,
+            updatedAt, animeTitle, posterUrl, playerName, dubbing, screenshotUrl
+        )
+        SELECT
+            :targetOwnerId, animeId, episode, videoId, episodeUrl, positionMs, durationMs,
+            updatedAt, animeTitle, posterUrl, playerName, dubbing, screenshotUrl
+        FROM watch_progress
+        WHERE ownerId = :sourceOwnerId
+        """,
+    )
+    suspend fun copyMissingProgress(
+        sourceOwnerId: Int = 0,
+        targetOwnerId: Int,
+    )
 }

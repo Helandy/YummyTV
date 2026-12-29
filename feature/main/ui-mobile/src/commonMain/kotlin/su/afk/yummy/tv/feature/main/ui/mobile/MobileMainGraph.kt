@@ -44,6 +44,7 @@ import su.afk.yummy.tv.feature.main.ui.mobile.navigation.mobileNavTransitionSpec
 import su.afk.yummy.tv.feature.main.ui.mobile.navigation.rememberMobileListDetailSceneStrategy
 import su.afk.yummy.tv.feature.main.ui.mobile.utils.mobileMainTourSteps
 import su.afk.yummy.tv.feature.main.ui.mobile.view.GuestAuthPromptMobileDialog
+import su.afk.yummy.tv.feature.main.ui.mobile.view.GuestLibraryTransferMobileDialog
 import su.afk.yummy.tv.feature.main.ui.mobile.view.MobileMainScaffold
 import su.afk.yummy.tv.feature.main.ui.mobile.view.YaniAppTokenMobileDialog
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
@@ -124,6 +125,12 @@ class MobileMainGraph internal constructor(
                         ready = tabRootReady && state.seasonalPrompt == null && !state.showMainOnboardingTour && !state.showYaniAppLimitDialog,
                         onSignIn = { onEvent(MainState.Event.GuestAuthPromptSignInSelected) },
                         onDismiss = { onEvent(MainState.Event.GuestAuthPromptDismissed) },
+                    )
+                    GuestLibraryTransferMobileDialog(
+                        prompt = state.guestLibraryTransferPrompt,
+                        ready = tabRootReady && state.seasonalPrompt == null && !state.showMainOnboardingTour && !state.showYaniAppLimitDialog,
+                        onConfirm = { onEvent(MainState.Event.GuestLibraryTransferConfirmed) },
+                        onDismiss = { onEvent(MainState.Event.GuestLibraryTransferDismissed) },
                     )
                     OnboardingTourEffect(
                         tourId = MAIN_ONBOARDING_TOUR_ID,

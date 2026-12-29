@@ -30,4 +30,17 @@
     <string name="main_guest_auth_prompt_message">У неавторизованих користувачів є спільний ліміт запитів до API. Увійдіть в акаунт YummyAnime — застосунок автоматично створить персональний токен для стабільної роботи.</string>
     <string name="main_guest_auth_prompt_sign_in">Увійти</string>
     <string name="main_guest_auth_prompt_later">Пізніше</string>
+
+    <string name="main_guest_transfer_title">Перенести локальну бібліотеку?</string>
+    <string name="main_guest_transfer_message">Знайдено дані, збережені до входу в акаунт. Бібліотеку акаунта буде доповнено без перезапису наявних записів, а локальна копія залишиться недоторканою.</string>
+    <string name="main_guest_transfer_library_count">Списки й обране: %1$d</string>
+    <string name="main_guest_transfer_continue_count">Продовжити перегляд: %1$d</string>
+    <string name="main_guest_transfer_watch_later_count">Переглянути пізніше: %1$d</string>
+    <string name="main_guest_transfer_confirm">Перенести</string>
+    <string name="main_guest_transfer_retry">Повторити</string>
+    <string name="main_guest_transfer_skip">Не переносити</string>
+    <string name="main_guest_transfer_in_progress">Перенесення даних…</string>
+    <string name="main_guest_transfer_done_toast">Локальні дані перенесено в акаунт</string>
+    <string name="main_guest_transfer_partial_error">Не вдалося перенести %1$d тайтл(ів). Перевірте підключення та спробуйте знову.</string>
+    <string name="main_guest_transfer_error">Не вдалося перенести локальні дані. Перевірте підключення та спробуйте знову.</string>
 </resources>

@@ -23,4 +23,23 @@ interface WatchLaterDao {
 
     @Query("DELETE FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId")
     suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
+
+    @Query("SELECT COUNT(*) FROM watch_later WHERE ownerId = :ownerId")
+    suspend fun countByOwner(ownerId: Int = 0): Int
+
+    @Query(
+        """
+        INSERT OR IGNORE INTO watch_later (
+            ownerId, animeId, episode, animeTitle, posterUrl, screenshotUrl, addedAt
+        )
+        SELECT
+            :targetOwnerId, animeId, episode, animeTitle, posterUrl, screenshotUrl, addedAt
+        FROM watch_later
+        WHERE ownerId = :sourceOwnerId
+        """,
+    )
+    suspend fun copyMissingFromOwner(
+        sourceOwnerId: Int = 0,
+        targetOwnerId: Int,
+    )
 }

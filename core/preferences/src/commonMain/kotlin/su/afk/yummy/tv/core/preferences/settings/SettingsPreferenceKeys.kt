@@ -104,6 +104,8 @@ internal object SettingsPreferenceKeys {
     val guestAuthPromptDismissedKey = booleanPreferencesKey("guest_auth_prompt_dismissed")
     fun yaniDevAppsOffsetKey(userId: Int) = intPreferencesKey("yani_dev_apps_offset_user_$userId")
     fun yaniOnlinePingAtMsKey(userId: Int) = longPreferencesKey("yani_online_ping_at_ms_user_$userId")
+    fun guestLibraryTransferHandledKey(userId: Int) =
+        booleanPreferencesKey("guest_library_transfer_handled_user_$userId")
     val yaniPasskeyAuthVisibleKey = booleanPreferencesKey("yani_passkey_auth_visible")
     val yaniAccessTokenKey = stringPreferencesKey("yani_access_token")
     val yaniUserIdKey = intPreferencesKey("yani_user_id")

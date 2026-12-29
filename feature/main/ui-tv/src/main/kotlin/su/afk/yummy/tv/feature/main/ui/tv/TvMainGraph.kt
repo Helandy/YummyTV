@@ -32,6 +32,7 @@ import su.afk.yummy.tv.feature.main.ui.tv.navigation.TvNavigationHolder
 import su.afk.yummy.tv.feature.main.ui.tv.navigation.tvNavPopTransitionSpec
 import su.afk.yummy.tv.feature.main.ui.tv.navigation.tvNavTransitionSpec
 import su.afk.yummy.tv.feature.main.ui.tv.view.GuestAuthPromptTvDialog
+import su.afk.yummy.tv.feature.main.ui.tv.view.GuestLibraryTransferTvDialog
 import su.afk.yummy.tv.feature.main.ui.tv.view.TvMainScaffold
 import su.afk.yummy.tv.feature.main.ui.tv.view.YaniAppTokenTvDialog
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
@@ -96,6 +97,12 @@ class TvMainGraph(
                         ready = showMainMenu && state.seasonalPrompt == null && !state.showYaniAppLimitDialog,
                         onSignIn = { onEvent(MainState.Event.GuestAuthPromptSignInSelected) },
                         onDismiss = { onEvent(MainState.Event.GuestAuthPromptDismissed) },
+                    )
+                    GuestLibraryTransferTvDialog(
+                        prompt = state.guestLibraryTransferPrompt,
+                        ready = showMainMenu && state.seasonalPrompt == null && !state.showYaniAppLimitDialog,
+                        onConfirm = { onEvent(MainState.Event.GuestLibraryTransferConfirmed) },
+                        onDismiss = { onEvent(MainState.Event.GuestLibraryTransferDismissed) },
                     )
                     TvMainScaffold(
                         selectedRoot = navManager.currentRoot,

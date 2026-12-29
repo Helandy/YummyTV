@@ -53,6 +53,7 @@ import su.afk.yummy.tv.feature.main.ui.desktop.navigation.DesktopNavigationHolde
 import su.afk.yummy.tv.feature.main.ui.desktop.navigation.parseDesktopLink
 import su.afk.yummy.tv.feature.main.ui.desktop.view.DesktopChoiceDialogHost
 import su.afk.yummy.tv.feature.main.ui.desktop.view.DesktopGuide
+import su.afk.yummy.tv.feature.main.ui.desktop.view.GuestLibraryTransferDesktopDialog
 import su.afk.yummy.tv.feature.main.ui.desktop.view.YaniAppTokenDesktopDialog
 import su.afk.yummy.tv.feature.main.ui.desktop.view.Sidebar
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
@@ -222,6 +223,12 @@ fun DesktopScreen(
                 visible = mainState.showYaniAppLimitDialog,
                 ready = activeSection != Section.Player,
                 onDismiss = { mainVm.setEvent(MainState.Event.YaniAppLimitDialogDismissed) },
+            )
+            GuestLibraryTransferDesktopDialog(
+                prompt = mainState.guestLibraryTransferPrompt,
+                ready = activeSection != Section.Player && !mainState.showYaniAppLimitDialog,
+                onConfirm = { mainVm.setEvent(MainState.Event.GuestLibraryTransferConfirmed) },
+                onDismiss = { mainVm.setEvent(MainState.Event.GuestLibraryTransferDismissed) },
             )
             SnackbarHost(alerts, Modifier.align(Alignment.BottomCenter).zIndex(1f))
             val homeOnTop = navManager.currentRoot == RootTab.HOME &&

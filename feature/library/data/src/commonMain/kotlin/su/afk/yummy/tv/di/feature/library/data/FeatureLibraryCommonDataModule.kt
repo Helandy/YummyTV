@@ -5,9 +5,11 @@ import su.afk.yummy.tv.core.network.yani.YaniClientProvider
 import su.afk.yummy.tv.data.library.network.YaniListTransferApi
 import su.afk.yummy.tv.data.library.network.YaniWatchHistoryApi
 import su.afk.yummy.tv.data.library.repository.DefaultAnimeListTransferRepository
+import su.afk.yummy.tv.data.library.repository.DefaultGuestDataTransferRepository
 import su.afk.yummy.tv.data.library.repository.DefaultLibraryRepository
 import su.afk.yummy.tv.data.library.repository.YaniWatchHistoryRepository
 import su.afk.yummy.tv.domain.library.repository.AnimeListTransferRepository
+import su.afk.yummy.tv.domain.library.repository.GuestDataTransferRepository
 import su.afk.yummy.tv.domain.library.repository.LibraryRepository
 import su.afk.yummy.tv.domain.library.repository.WatchHistoryRepository
 
@@ -24,6 +26,7 @@ val featureLibraryCommonDataModule = module {
         )
     }
     single<AnimeListTransferRepository> { get<DefaultAnimeListTransferRepository>() }
+    single<GuestDataTransferRepository> { DefaultGuestDataTransferRepository(storage = get()) }
     single<LibraryRepository> { DefaultLibraryRepository(store = get()) }
     factory {
         val clientProvider = get<YaniClientProvider>()

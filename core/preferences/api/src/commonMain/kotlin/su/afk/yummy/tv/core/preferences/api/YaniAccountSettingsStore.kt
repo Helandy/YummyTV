@@ -43,6 +43,11 @@ interface YaniAccountSettingsStore {
     /** Время последней попытки `POST /profile/online` (epoch ms) для конкретного аккаунта. */
     suspend fun getYaniOnlinePingAtMs(userId: Int): Long = 0L
     suspend fun setYaniOnlinePingAtMs(userId: Int, timestampMs: Long) {}
+
+    /** Пользователь уже принял или отклонил предложение перенести гостевые данные в этот аккаунт. */
+    suspend fun isGuestLibraryTransferHandled(userId: Int): Boolean = false
+    suspend fun setGuestLibraryTransferHandled(userId: Int, handled: Boolean) {}
+
     suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {}
     suspend fun setGuestAuthPromptDismissed(dismissed: Boolean) {}
 

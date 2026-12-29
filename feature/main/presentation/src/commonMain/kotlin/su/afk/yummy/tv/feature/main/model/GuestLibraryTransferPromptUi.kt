@@ -1,0 +1,11 @@
+package su.afk.yummy.tv.feature.main.model
+
+/** Состояние диалога переноса локальных гостевых данных в авторизованный аккаунт. */
+data class GuestLibraryTransferPromptUi(
+    val userId: Int,
+    val libraryCount: Int,
+    val continueWatchingCount: Int,
+    val watchLaterCount: Int,
+    val isTransferring: Boolean = false,
+    val errorMessage: String? = null,
+)

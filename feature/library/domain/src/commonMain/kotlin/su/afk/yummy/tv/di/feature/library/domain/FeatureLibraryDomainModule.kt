@@ -2,6 +2,7 @@ package su.afk.yummy.tv.di.feature.library.domain
 
 import org.koin.dsl.module
 import su.afk.yummy.tv.domain.library.usecase.ExportAnimeListUseCase
+import su.afk.yummy.tv.domain.library.usecase.GetGuestLibrarySummaryUseCase
 import su.afk.yummy.tv.domain.library.usecase.GetWatchHistoryPageUseCase
 import su.afk.yummy.tv.domain.library.usecase.HydrateLocalLibraryUseCase
 import su.afk.yummy.tv.domain.library.usecase.ImportAnimeListUseCase
@@ -20,10 +21,15 @@ import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryUserRatingUseCase
 import su.afk.yummy.tv.domain.library.usecase.ShareExportedAnimeListUseCase
 import su.afk.yummy.tv.domain.library.usecase.SyncRemoteLibraryUseCase
+import su.afk.yummy.tv.domain.library.usecase.TransferGuestLibraryToAccountUseCase
 import su.afk.yummy.tv.domain.library.usecase.UpsertLibraryItemUseCase
 
 val featureLibraryDomainModule = module {
     factory { ExportAnimeListUseCase(repository = get(), clock = get()) }
+    factory { GetGuestLibrarySummaryUseCase(
+            libraryRepository = get(),
+            guestDataTransferRepository = get(),
+        ) }
     factory { GetWatchHistoryPageUseCase(repository = get()) }
     factory { HydrateLocalLibraryUseCase(libraryRepository = get(), clock = get()) }
     factory { ImportAnimeListUseCase(
@@ -59,6 +65,15 @@ val featureLibraryDomainModule = module {
             hydrateLocalLibrary = get(),
             clock = get(),
             pendingMutationFlusher = get(),
+        ) }
+    factory { TransferGuestLibraryToAccountUseCase(
+            libraryRepository = get(),
+            guestDataTransferRepository = get(),
+            loadRemoteSnapshot = get(),
+            setAnimeList = get(),
+            setAnimeFavorite = get(),
+            setAnimeRating = get(),
+            syncRemoteLibrary = get(),
         ) }
     factory { UpsertLibraryItemUseCase(repository = get(), clock = get()) }
 }

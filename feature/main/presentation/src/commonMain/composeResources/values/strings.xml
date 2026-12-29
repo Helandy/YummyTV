@@ -30,4 +30,17 @@
     <string name="main_guest_auth_prompt_message">Unauthenticated users share a common API request limit. Sign in to your YummyAnime account and the app will automatically create a personal token for stable access.</string>
     <string name="main_guest_auth_prompt_sign_in">Sign in</string>
     <string name="main_guest_auth_prompt_later">Later</string>
+
+    <string name="main_guest_transfer_title">Transfer local library?</string>
+    <string name="main_guest_transfer_message">Found local data saved before signing in. Your account will be supplemented without overwriting existing entries, and the local copy will stay intact.</string>
+    <string name="main_guest_transfer_library_count">Library lists &amp; favorites: %1$d</string>
+    <string name="main_guest_transfer_continue_count">Continue watching: %1$d</string>
+    <string name="main_guest_transfer_watch_later_count">Watch later: %1$d</string>
+    <string name="main_guest_transfer_confirm">Transfer</string>
+    <string name="main_guest_transfer_retry">Retry</string>
+    <string name="main_guest_transfer_skip">Skip</string>
+    <string name="main_guest_transfer_in_progress">Transferring data…</string>
+    <string name="main_guest_transfer_done_toast">Local data transferred to your account</string>
+    <string name="main_guest_transfer_partial_error">Failed to transfer %1$d title(s). Check your connection and try again.</string>
+    <string name="main_guest_transfer_error">Could not transfer local data. Check your connection and try again.</string>
 </resources>

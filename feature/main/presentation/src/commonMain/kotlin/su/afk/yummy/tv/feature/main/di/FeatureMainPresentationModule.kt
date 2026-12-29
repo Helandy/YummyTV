@@ -41,6 +41,8 @@ val featureMainPresentationModule = module {
             settingsStore = get(),
             syncRemoteLibrary = get(),
             getNotificationCounts = get(),
+            getGuestLibrarySummary = get(),
+            transferGuestLibrary = get(),
         ) }
     factory<Map<RootTab, NavKey>> { RootTabsModule.provideRootTabs() }
 }

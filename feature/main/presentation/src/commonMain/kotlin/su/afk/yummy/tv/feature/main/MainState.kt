@@ -11,6 +11,7 @@ import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
 import su.afk.yummy.tv.core.navigation.root.RootTab
+import su.afk.yummy.tv.feature.main.model.GuestLibraryTransferPromptUi
 
 class MainState {
 
@@ -27,6 +28,8 @@ class MainState {
         val showYaniAppLimitDialog: Boolean = false,
         /** Спустя 2 дня на дефолтном токене без входа предлагаем пользователю авторизоваться. */
         val showGuestAuthPrompt: Boolean = false,
+        /** После входа предлагаем дополнить аккаунт локальными гостевыми данными. */
+        val guestLibraryTransferPrompt: GuestLibraryTransferPromptUi? = null,
         /** Тур по главным вкладкам ещё не пройден. */
         val showMainOnboardingTour: Boolean = false,
         /** Все пройденные туры онбординга (включая desktop.home / desktop.details). */
@@ -75,6 +78,12 @@ class MainState {
 
         /** Пользователь отложил предложение авторизоваться. */
         data object GuestAuthPromptDismissed : Event()
+
+        /** Пользователь подтвердил перенос гостевой библиотеки, истории и «Посмотреть позже». */
+        data object GuestLibraryTransferConfirmed : Event()
+
+        /** Пользователь отказался от переноса гостевых данных для текущего аккаунта. */
+        data object GuestLibraryTransferDismissed : Event()
     }
 
     sealed class Effect : UiEffect {

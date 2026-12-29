@@ -32,7 +32,11 @@ import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryUserRatingsUseCase
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 import su.afk.yummy.tv.feature.main.handler.MainUpdateCheckResult
 import su.afk.yummy.tv.feature.main.model.AppTokenSessionSnapshot
+import su.afk.yummy.tv.feature.main.model.GuestLibraryTransferPromptUi
 import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_done_toast
+import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_error
+import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_partial_error
 import su.afk.yummy.tv.feature.main.resources.main_mutation_error_toast
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
@@ -105,11 +109,95 @@ class MainViewModel internal constructor(
                     settingsStore.setGuestAuthPromptDismissed(true)
                 }
             }
+
+            MainState.Event.GuestLibraryTransferConfirmed -> confirmGuestLibraryTransfer()
+
+            MainState.Event.GuestLibraryTransferDismissed -> dismissGuestLibraryTransfer()
         }
     }
 
     private var appTokenProvisionJob: Job? = null
     private var attemptedAppTokenUserId: Int = 0
+    private var checkedGuestTransferUserId: Int = 0
+    private var guestTransferCheckJob: Job? = null
+    private var guestTransferJob: Job? = null
+
+    private fun checkGuestLibraryTransferIfNeeded(userId: Int) {
+        if (checkedGuestTransferUserId == userId || guestTransferCheckJob?.isActive == true) return
+        checkedGuestTransferUserId = userId
+        guestTransferCheckJob = viewModelScope.launch {
+            val summary = mainSideEffectsHandler.loadGuestTransferPrompt(userId) ?: return@launch
+            if (checkedGuestTransferUserId != userId) return@launch
+            setState {
+                copy(
+                    guestLibraryTransferPrompt = GuestLibraryTransferPromptUi(
+                        userId = userId,
+                        libraryCount = summary.libraryCount,
+                        continueWatchingCount = summary.continueWatchingCount,
+                        watchLaterCount = summary.watchLaterCount,
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun confirmGuestLibraryTransfer() {
+        val prompt = currentState.guestLibraryTransferPrompt ?: return
+        if (prompt.isTransferring || guestTransferJob?.isActive == true) return
+        setState {
+            copy(
+                guestLibraryTransferPrompt = prompt.copy(
+                    isTransferring = true,
+                    errorMessage = null,
+                ),
+            )
+        }
+        guestTransferJob = viewModelScope.launch {
+            mainSideEffectsHandler.transferGuestData(prompt.userId)
+                .onSuccess { result ->
+                    if (!result.hasFailures) {
+                        mainSideEffectsHandler.markGuestTransferHandled(prompt.userId)
+                        setState { copy(guestLibraryTransferPrompt = null) }
+                        setEffect(
+                            MainState.Effect.ShowToast(
+                                stringProvider.getString(Res.string.main_guest_transfer_done_toast),
+                            ),
+                        )
+                    } else {
+                        setState {
+                            copy(
+                                guestLibraryTransferPrompt = guestLibraryTransferPrompt?.copy(
+                                    isTransferring = false,
+                                    errorMessage = stringProvider.getString(
+                                        Res.string.main_guest_transfer_partial_error,
+                                        result.failedLibraryCount,
+                                    ),
+                                ),
+                            )
+                        }
+                    }
+                }
+                .onFailure {
+                    setState {
+                        copy(
+                            guestLibraryTransferPrompt = guestLibraryTransferPrompt?.copy(
+                                isTransferring = false,
+                                errorMessage = stringProvider.getString(Res.string.main_guest_transfer_error),
+                            ),
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun dismissGuestLibraryTransfer() {
+        val prompt = currentState.guestLibraryTransferPrompt ?: return
+        if (prompt.isTransferring) return
+        setState { copy(guestLibraryTransferPrompt = null) }
+        viewModelScope.launch {
+            mainSideEffectsHandler.markGuestTransferHandled(prompt.userId)
+        }
+    }
 
     /**
      * Тихо создаёт или переиспользует персональное developer-приложение пользователя сразу после входа.
@@ -249,6 +337,7 @@ class MainViewModel internal constructor(
                 if (signedIn && session.userId > 0) {
                     launch { mainSideEffectsHandler.syncLibrary(session.userId) }
                     launch { mainSideEffectsHandler.refreshUnreadNotifications() }
+                    checkGuestLibraryTransferIfNeeded(session.userId)
                 }
                 val shouldProvisionAppToken = signedIn &&
                     session.userId > 0 &&
@@ -257,6 +346,9 @@ class MainViewModel internal constructor(
                     ensureYaniDevAppToken != null
                 if (!signedIn) {
                     attemptedAppTokenUserId = 0
+                    checkedGuestTransferUserId = 0
+                    guestTransferCheckJob?.cancel()
+                    guestTransferJob?.cancel()
                 }
                 if (shouldProvisionAppToken) {
                     ensurePersonalAppTokenSilently(session.userId)
@@ -285,6 +377,11 @@ class MainViewModel internal constructor(
                             showYaniAppLimitDialog
                         },
                         showGuestAuthPrompt = showGuestAuth,
+                        guestLibraryTransferPrompt = if (signedIn && session.userId > 0) {
+                            guestLibraryTransferPrompt?.takeIf { it.userId == session.userId }
+                        } else {
+                            null
+                        },
                     )
                 }
             }
