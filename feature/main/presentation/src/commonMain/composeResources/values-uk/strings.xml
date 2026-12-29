@@ -35,7 +35,7 @@
     <string name="main_guest_transfer_message">Знайдено дані, збережені до входу в акаунт. Бібліотеку акаунта буде доповнено без перезапису наявних записів, а локальна копія залишиться недоторканою.</string>
     <string name="main_guest_transfer_library_count">Списки й обране: %1$d</string>
     <string name="main_guest_transfer_continue_count">Продовжити перегляд: %1$d</string>
-    <string name="main_guest_transfer_watch_later_count">Переглянути пізніше: %1$d</string>
+    <string name="main_guest_transfer_watch_later_count">Відкладений перегляд: %1$d</string>
     <string name="main_guest_transfer_confirm">Перенести</string>
     <string name="main_guest_transfer_retry">Повторити</string>
     <string name="main_guest_transfer_skip">Не переносити</string>

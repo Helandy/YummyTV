@@ -126,6 +126,7 @@ class MainViewModel internal constructor(
     private var guestTransferCheckJob: Job? = null
     private var guestTransferJob: Job? = null
 
+    /** Слушает ручной запуск переноса гостевых данных (например, из «Настройки → Хранилище»). */
     private fun observeManualGuestTransferRequests() {
         val trigger = guestLibraryTransferTrigger ?: return
         trigger.requests
@@ -133,6 +134,10 @@ class MainViewModel internal constructor(
             .launchIn(viewModelScope)
     }
 
+    /**
+     * Открывает диалог переноса по ручному запросу поверх текущего экрана, игнорируя флаг `handled`.
+     * Если в гостевой базе (`ownerId = 0`) данных нет, показывает информационный тост.
+     */
     private fun openManualGuestTransferPrompt() {
         val userId = currentAuthorizedUserId
         if (userId <= 0) return
@@ -162,6 +167,10 @@ class MainViewModel internal constructor(
         }
     }
 
+    /**
+     * Один раз для вошедшего [userId] проверяет наличие гостевых данных (`ownerId = 0`):
+     * показывает диалог переноса или автоматически продолжает его, если прошлый запуск был прерван.
+     */
     private fun checkGuestLibraryTransferIfNeeded(userId: Int) {
         if (checkedGuestTransferUserId == userId || guestTransferCheckJob?.isActive == true) return
         checkedGuestTransferUserId = userId
@@ -185,6 +194,10 @@ class MainViewModel internal constructor(
         }
     }
 
+    /**
+     * Запускает дополняющий перенос гостевой библиотеки, прогресса и «Отложенного просмотра»
+     * в активный аккаунт с обновлением прогресса в диалоге и сохранением флага на случай убийства процесса.
+     */
     private fun confirmGuestLibraryTransfer() {
         val prompt = currentState.guestLibraryTransferPrompt ?: return
         if (prompt.isTransferring || guestTransferJob?.isActive == true) return
@@ -248,6 +261,7 @@ class MainViewModel internal constructor(
         }
     }
 
+    /** Закрывает диалог переноса и помечает предложение обработанным для аккаунта без изменения гостевой базы. */
     private fun dismissGuestLibraryTransfer() {
         val prompt = currentState.guestLibraryTransferPrompt ?: return
         if (prompt.isTransferring) return

@@ -35,7 +35,7 @@
     <string name="main_guest_transfer_message">Найдены данные, сохранённые до входа в аккаунт. Библиотека аккаунта будет дополнена без перезаписи существующих записей, а локальная копия останется нетронутой.</string>
     <string name="main_guest_transfer_library_count">Списки и избранное: %1$d</string>
     <string name="main_guest_transfer_continue_count">Продолжить просмотр: %1$d</string>
-    <string name="main_guest_transfer_watch_later_count">Посмотреть позже: %1$d</string>
+    <string name="main_guest_transfer_watch_later_count">Отложенный просмотр: %1$d</string>
     <string name="main_guest_transfer_confirm">Перенести</string>
     <string name="main_guest_transfer_retry">Повторить</string>
     <string name="main_guest_transfer_skip">Не переносить</string>
