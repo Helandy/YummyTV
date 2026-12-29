@@ -53,6 +53,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_done
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
 import su.afk.yummy.tv.feature.settings.resources.settings_episode_push_label
+import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_library_episode_push_label
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_completed
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tab_dropped
@@ -183,6 +184,12 @@ internal fun DesktopPreferencesCard(
                 onClick = { onEvent(SettingsState.Event.ListTransferSelected) },
                 modifier = Modifier.testTag("settingsTransfer"),
             ) { Text(stringResource(Res.string.settings_list_transfer_title)) }
+            if (state.isYaniSignedIn) {
+                TextButton(
+                    onClick = { onEvent(SettingsState.Event.GuestLibraryTransferSelected) },
+                    modifier = Modifier.testTag("settingsGuestTransfer"),
+                ) { Text(stringResource(Res.string.settings_guest_transfer_title)) }
+            }
             var usage by remember { mutableStateOf("") }
             TextButton(onClick = { scope.launch { usage = cacheSize() } }, modifier = Modifier.testTag("cacheUsage")) {
                 Text(stringResource(DesktopRes.string.stats_cache) + " " + usage)

@@ -42,6 +42,7 @@
     <string name="main_guest_transfer_in_progress">Перенесення даних…</string>
     <string name="main_guest_transfer_progress">Перенесення даних: %1$d з %2$d…</string>
     <string name="main_guest_transfer_done_toast">Локальні дані перенесено в акаунт</string>
+    <string name="main_guest_transfer_empty_toast">Локальних даних без входу не знайдено</string>
     <string name="main_guest_transfer_partial_error">Не вдалося перенести %1$d тайтл(ів). Перевірте підключення та спробуйте знову.</string>
     <string name="main_guest_transfer_error">Не вдалося перенести локальні дані. Перевірте підключення та спробуйте знову.</string>
 </resources>

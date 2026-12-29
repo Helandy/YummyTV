@@ -56,6 +56,7 @@ import su.afk.yummy.tv.domain.library.model.GuestLibraryTransferSummary
 import su.afk.yummy.tv.domain.library.repository.LibraryRepository
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryListStatusesUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryUserRatingsUseCase
+import su.afk.yummy.tv.feature.library.GuestLibraryTransferPromptTrigger
 import su.afk.yummy.tv.feature.main.MainState.Effect
 import su.afk.yummy.tv.feature.main.MainState.Event
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
@@ -118,6 +119,7 @@ class MainViewModelTest : BaseUnitTest() {
         coEvery { mainSideEffectsHandler.syncLibrary(any()) } returns Unit
         coEvery { mainSideEffectsHandler.refreshUnreadNotifications() } returns Unit
         coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(any()) } returns null
+        coEvery { mainSideEffectsHandler.loadGuestTransferPromptManual() } returns null
         coEvery { mainSideEffectsHandler.shouldResumeGuestTransfer(any()) } returns false
         coEvery { mainSideEffectsHandler.setGuestTransferInProgress(any(), any()) } returns Unit
         coEvery { mainSideEffectsHandler.markGuestTransferHandled(any()) } returns Unit
@@ -125,6 +127,7 @@ class MainViewModelTest : BaseUnitTest() {
 
     private fun createViewModel(
         ensureYaniDevAppToken: EnsureYaniDevAppTokenUseCase? = null,
+        guestLibraryTransferTrigger: GuestLibraryTransferPromptTrigger? = null,
     ): MainViewModel {
         val interfaceModePreferences: AppInterfaceModePreferences = mockk(relaxed = true)
         return MainViewModel(
@@ -148,6 +151,7 @@ class MainViewModelTest : BaseUnitTest() {
             },
             ensureYaniDevAppToken = ensureYaniDevAppToken,
             consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
+            guestLibraryTransferTrigger = guestLibraryTransferTrigger,
         )
     }
 
@@ -462,5 +466,25 @@ class MainViewModelTest : BaseUnitTest() {
         assertEquals(null, vm.currentState.guestLibraryTransferPrompt)
         coVerify(exactly = 0) { mainSideEffectsHandler.transferGuestData(any(), any()) }
         coVerify(exactly = 1) { mainSideEffectsHandler.markGuestTransferHandled(1) }
+    }
+
+    @Test
+    fun `manual guest transfer trigger opens dialog immediately over current screen`() = runTest {
+        val trigger = GuestLibraryTransferPromptTrigger()
+        coEvery { mainSideEffectsHandler.loadGuestTransferPromptManual() } returns GuestLibraryTransferSummary(
+            libraryCount = 3,
+            watchLaterCount = 1,
+        )
+        val vm = createViewModel(guestLibraryTransferTrigger = trigger)
+
+        assertEquals(null, vm.currentState.guestLibraryTransferPrompt)
+
+        trigger.requestPrompt()
+
+        val prompt = vm.currentState.guestLibraryTransferPrompt
+        assertEquals(1, prompt?.userId)
+        assertEquals(3, prompt?.libraryCount)
+        assertEquals(1, prompt?.watchLaterCount)
+        assertTrue(prompt?.isManualRequest == true)
     }
 }

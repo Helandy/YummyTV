@@ -418,6 +418,8 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_section_anime_list">Anime list</string>
     <string name="settings_list_transfer_title">Import &amp; export list</string>
     <string name="settings_list_transfer_hint">Transfer list files for Shikimori and MyAnimeList</string>
+    <string name="settings_guest_transfer_title">Transfer local library</string>
+    <string name="settings_guest_transfer_hint">Supplement your account with lists, progress and Watch later saved before signing in</string>
     <string name="settings_mobile_navigation_bar_title">Bottom navigation</string>
     <string name="settings_mobile_navigation_bar_standard">Standard</string>
     <string name="settings_mobile_navigation_bar_floating">Floating</string>

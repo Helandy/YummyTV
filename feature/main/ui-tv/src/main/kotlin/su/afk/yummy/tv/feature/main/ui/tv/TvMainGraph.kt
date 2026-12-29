@@ -100,7 +100,8 @@ class TvMainGraph(
                     )
                     GuestLibraryTransferTvDialog(
                         prompt = state.guestLibraryTransferPrompt,
-                        ready = showMainMenu && state.seasonalPrompt == null && !state.showYaniAppLimitDialog,
+                        ready = state.guestLibraryTransferPrompt?.isManualRequest == true ||
+                            (showMainMenu && state.seasonalPrompt == null && !state.showYaniAppLimitDialog),
                         onConfirm = { onEvent(MainState.Event.GuestLibraryTransferConfirmed) },
                         onDismiss = { onEvent(MainState.Event.GuestLibraryTransferDismissed) },
                     )

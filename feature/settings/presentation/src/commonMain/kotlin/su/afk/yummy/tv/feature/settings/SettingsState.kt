@@ -370,6 +370,7 @@ class SettingsState {
 
         /** Пользователь открыл экран импорта и экспорта списка аниме (Shikimori / MyAnimeList). */
         data object ListTransferSelected : Event
+        data object GuestLibraryTransferSelected : Event
 
         data object VideoExportDirectorySelected : Event
 

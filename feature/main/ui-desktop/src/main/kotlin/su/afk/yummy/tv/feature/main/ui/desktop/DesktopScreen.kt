@@ -226,7 +226,8 @@ fun DesktopScreen(
             )
             GuestLibraryTransferDesktopDialog(
                 prompt = mainState.guestLibraryTransferPrompt,
-                ready = activeSection != Section.Player && !mainState.showYaniAppLimitDialog,
+                ready = mainState.guestLibraryTransferPrompt?.isManualRequest == true ||
+                    (activeSection != Section.Player && !mainState.showYaniAppLimitDialog),
                 onConfirm = { mainVm.setEvent(MainState.Event.GuestLibraryTransferConfirmed) },
                 onDismiss = { mainVm.setEvent(MainState.Event.GuestLibraryTransferDismissed) },
             )

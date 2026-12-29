@@ -81,6 +81,7 @@ fun desktopPreferencesPresentationModule() = module {
             torrServerChecker = getOrNull<TorrServerChecker>(),
             versionName = versionName,
             createYaniDevApp = getOrNull(),
+            guestLibraryTransferTrigger = getOrNull(),
         )
     }
 }

@@ -4,11 +4,13 @@ import androidx.navigation3.runtime.NavKey
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.feature.library.GuestLibraryTransferPromptTrigger
 import su.afk.yummy.tv.feature.main.MainAnalytics
 import su.afk.yummy.tv.feature.main.MainViewModel
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 
 val featureMainPresentationModule = module {
+    single { GuestLibraryTransferPromptTrigger() }
     factory { MainAnalytics(tracker = get()) }
     factory {
         val interfaceModePreferences = get<AppInterfaceModePreferences>()
@@ -30,6 +32,7 @@ val featureMainPresentationModule = module {
             appClock = get(),
             ensureYaniDevAppToken = get(),
             consumePendingSetup = interfaceModePreferences::consumePlayerSetupPending,
+            guestLibraryTransferTrigger = get(),
         )
     }
     factory { MainSideEffectsHandler(

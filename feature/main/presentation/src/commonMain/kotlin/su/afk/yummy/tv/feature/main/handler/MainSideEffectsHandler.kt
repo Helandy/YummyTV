@@ -90,6 +90,14 @@ internal class MainSideEffectsHandler(
         }.getOrNull()
     }
 
+    /** Возвращает сводку гостевых данных для ручного запуска (игнорирует флаг `handled`). */
+    suspend fun loadGuestTransferPromptManual(): GuestLibraryTransferSummary? {
+        val summaryUseCase = getGuestLibrarySummary ?: return null
+        return runSuspendCatching {
+            summaryUseCase().takeIf(GuestLibraryTransferSummary::hasAnyData)
+        }.getOrNull()
+    }
+
     /** Возвращает `true`, если перенос для [userId] был прерван (например, ОС убила процесс) и его нужно продолжить. */
     suspend fun shouldResumeGuestTransfer(userId: Int): Boolean {
         if (userId <= 0) return false

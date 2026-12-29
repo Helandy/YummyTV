@@ -128,7 +128,8 @@ class MobileMainGraph internal constructor(
                     )
                     GuestLibraryTransferMobileDialog(
                         prompt = state.guestLibraryTransferPrompt,
-                        ready = tabRootReady && state.seasonalPrompt == null && !state.showMainOnboardingTour && !state.showYaniAppLimitDialog,
+                        ready = state.guestLibraryTransferPrompt?.isManualRequest == true ||
+                            (tabRootReady && state.seasonalPrompt == null && !state.showMainOnboardingTour && !state.showYaniAppLimitDialog),
                         onConfirm = { onEvent(MainState.Event.GuestLibraryTransferConfirmed) },
                         onDismiss = { onEvent(MainState.Event.GuestLibraryTransferDismissed) },
                     )

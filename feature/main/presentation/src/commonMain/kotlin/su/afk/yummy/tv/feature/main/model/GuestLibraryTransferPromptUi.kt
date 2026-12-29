@@ -10,4 +10,6 @@ data class GuestLibraryTransferPromptUi(
     val processedCount: Int = 0,
     val totalCount: Int = 0,
     val errorMessage: String? = null,
+    /** Диалог открыт вручную из Настроек — должен показываться сразу поверх текущего экрана. */
+    val isManualRequest: Boolean = false,
 )

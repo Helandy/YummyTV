@@ -29,12 +29,14 @@ import su.afk.yummy.tv.domain.account.usecase.EnsureYaniDevAppTokenUseCase
 import su.afk.yummy.tv.domain.account.usecase.ObserveAccountSessionUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryListStatusesUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryUserRatingsUseCase
+import su.afk.yummy.tv.feature.library.GuestLibraryTransferPromptTrigger
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 import su.afk.yummy.tv.feature.main.handler.MainUpdateCheckResult
 import su.afk.yummy.tv.feature.main.model.AppTokenSessionSnapshot
 import su.afk.yummy.tv.feature.main.model.GuestLibraryTransferPromptUi
 import su.afk.yummy.tv.feature.main.resources.Res
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_done_toast
+import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_empty_toast
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_error
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_partial_error
 import su.afk.yummy.tv.feature.main.resources.main_mutation_error_toast
@@ -60,6 +62,7 @@ class MainViewModel internal constructor(
     private val appClock: AppClock,
     private val ensureYaniDevAppToken: EnsureYaniDevAppTokenUseCase? = null,
     private val consumePendingSetup: () -> Boolean = { false },
+    private val guestLibraryTransferTrigger: GuestLibraryTransferPromptTrigger? = null,
 ) : BaseViewModel<MainState.State, MainState.Event, MainState.Effect>() {
 
     override fun createInitialState() = MainState.State()
@@ -118,9 +121,46 @@ class MainViewModel internal constructor(
 
     private var appTokenProvisionJob: Job? = null
     private var attemptedAppTokenUserId: Int = 0
+    private var currentAuthorizedUserId: Int = 0
     private var checkedGuestTransferUserId: Int = 0
     private var guestTransferCheckJob: Job? = null
     private var guestTransferJob: Job? = null
+
+    private fun observeManualGuestTransferRequests() {
+        val trigger = guestLibraryTransferTrigger ?: return
+        trigger.requests
+            .onEach { openManualGuestTransferPrompt() }
+            .launchIn(viewModelScope)
+    }
+
+    private fun openManualGuestTransferPrompt() {
+        val userId = currentAuthorizedUserId
+        if (userId <= 0) return
+        if (currentState.guestLibraryTransferPrompt?.isTransferring == true) return
+        viewModelScope.launch {
+            val summary = mainSideEffectsHandler.loadGuestTransferPromptManual()
+            if (summary == null) {
+                setEffect(
+                    MainState.Effect.ShowToast(
+                        stringProvider.getString(Res.string.main_guest_transfer_empty_toast),
+                    ),
+                )
+                return@launch
+            }
+            if (currentAuthorizedUserId != userId) return@launch
+            setState {
+                copy(
+                    guestLibraryTransferPrompt = GuestLibraryTransferPromptUi(
+                        userId = userId,
+                        libraryCount = summary.libraryCount,
+                        continueWatchingCount = summary.continueWatchingCount,
+                        watchLaterCount = summary.watchLaterCount,
+                        isManualRequest = true,
+                    ),
+                )
+            }
+        }
+    }
 
     private fun checkGuestLibraryTransferIfNeeded(userId: Int) {
         if (checkedGuestTransferUserId == userId || guestTransferCheckJob?.isActive == true) return
@@ -256,6 +296,7 @@ class MainViewModel internal constructor(
         observeListStatuses()
         observeFeatureToggleUpdates()
         observeAccountMutationErrors()
+        observeManualGuestTransferRequests()
         refreshAccountIfNeeded()
         openPlayerSetupIfPending()
         checkForUpdates()
@@ -353,6 +394,7 @@ class MainViewModel internal constructor(
                     yaniApplicationTokenState = tokenState,
                 )
                 if (signedIn && session.userId > 0) {
+                    currentAuthorizedUserId = session.userId
                     launch { mainSideEffectsHandler.syncLibrary(session.userId) }
                     launch { mainSideEffectsHandler.refreshUnreadNotifications() }
                     checkGuestLibraryTransferIfNeeded(session.userId)
@@ -363,6 +405,7 @@ class MainViewModel internal constructor(
                     !promptDismissed &&
                     ensureYaniDevAppToken != null
                 if (!signedIn) {
+                    currentAuthorizedUserId = 0
                     attemptedAppTokenUserId = 0
                     checkedGuestTransferUserId = 0
                     guestTransferCheckJob?.cancel()

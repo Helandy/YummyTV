@@ -18,6 +18,8 @@ import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
+import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_section_anime_list
@@ -62,6 +64,15 @@ internal fun SettingsTvStorageContent(
         onClick = { onEvent(SettingsState.Event.ListTransferSelected) },
         modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
     )
+    if (state.isYaniSignedIn) {
+        SettingsDivider()
+        AboutRow(
+            label = stringResource(Res.string.settings_guest_transfer_title),
+            hint = stringResource(Res.string.settings_guest_transfer_hint),
+            onClick = { onEvent(SettingsState.Event.GuestLibraryTransferSelected) },
+            modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
+        )
+    }
     if (showCacheStorageDialog) {
         CacheStorageTvDialog(
             entries = state.cacheStorageEntries,

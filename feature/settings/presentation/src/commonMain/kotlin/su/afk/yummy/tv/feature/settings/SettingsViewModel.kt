@@ -48,6 +48,7 @@ import su.afk.yummy.tv.domain.videodownload.usecase.ObserveVideoExportDestinatio
 import su.afk.yummy.tv.domain.videodownload.usecase.SelectVideoExportDestinationUseCase
 import su.afk.yummy.tv.domain.videodownload.usecase.SetVideoDownloadWifiOnlyUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
+import su.afk.yummy.tv.feature.library.GuestLibraryTransferPromptTrigger
 import su.afk.yummy.tv.feature.library.ILibraryNavigator
 import su.afk.yummy.tv.feature.settings.handler.ReleaseHistoryHandler
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
@@ -106,6 +107,7 @@ class SettingsViewModel internal constructor(
     private val deleteYaniDevApp: DeleteYaniDevAppUseCase? = null,
     private val refreshYaniQuota: RefreshYaniQuotaUseCase? = null,
     private val yaniQuotaTracker: YaniQuotaTracker? = null,
+    private val guestLibraryTransferTrigger: GuestLibraryTransferPromptTrigger? = null,
 ) : BaseViewModel<SettingsState.State, SettingsState.Event, SettingsState.Effect>() {
 
     override fun createInitialState() = SettingsState.State(
@@ -705,6 +707,10 @@ class SettingsViewModel internal constructor(
 
             SettingsState.Event.ListTransferSelected -> {
                 nav.navigate(libraryNavigator.getListTransferDest())
+            }
+
+            SettingsState.Event.GuestLibraryTransferSelected -> {
+                guestLibraryTransferTrigger?.requestPrompt()
             }
 
             SettingsState.Event.VideoExportDirectorySelected -> {

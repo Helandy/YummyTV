@@ -19,6 +19,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
 import su.afk.yummy.tv.feature.settings.resources.settings_disabled
+import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_poster_cache_size_title
@@ -92,6 +94,14 @@ internal fun SettingsMobileStorageContent(
                 hint = stringResource(Res.string.settings_list_transfer_hint),
                 onClick = { onEvent(SettingsState.Event.ListTransferSelected) },
             )
+            if (state.isYaniSignedIn) {
+                SettingsMobileOptionRow(
+                    label = stringResource(Res.string.settings_guest_transfer_title),
+                    value = "",
+                    hint = stringResource(Res.string.settings_guest_transfer_hint),
+                    onClick = { onEvent(SettingsState.Event.GuestLibraryTransferSelected) },
+                )
+            }
         }
     }
 }

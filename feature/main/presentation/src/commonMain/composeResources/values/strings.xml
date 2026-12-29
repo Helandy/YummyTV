@@ -42,6 +42,7 @@
     <string name="main_guest_transfer_in_progress">Transferring data…</string>
     <string name="main_guest_transfer_progress">Transferring data: %1$d of %2$d…</string>
     <string name="main_guest_transfer_done_toast">Local data transferred to your account</string>
+    <string name="main_guest_transfer_empty_toast">No local guest data found</string>
     <string name="main_guest_transfer_partial_error">Failed to transfer %1$d title(s). Check your connection and try again.</string>
     <string name="main_guest_transfer_error">Could not transfer local data. Check your connection and try again.</string>
 </resources>

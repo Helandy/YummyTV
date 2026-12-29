@@ -76,6 +76,7 @@ val featureSettingsPresentationModule = module {
             deleteYaniDevApp = get(),
             refreshYaniQuota = get(),
             yaniQuotaTracker = get(),
+            guestLibraryTransferTrigger = getOrNull(),
         )
     }
     factory { SettingsNavigator() }
