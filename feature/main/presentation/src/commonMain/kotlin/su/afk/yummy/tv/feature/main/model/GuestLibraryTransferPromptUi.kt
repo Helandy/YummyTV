@@ -7,5 +7,7 @@ data class GuestLibraryTransferPromptUi(
     val continueWatchingCount: Int,
     val watchLaterCount: Int,
     val isTransferring: Boolean = false,
+    val processedCount: Int = 0,
+    val totalCount: Int = 0,
     val errorMessage: String? = null,
 )

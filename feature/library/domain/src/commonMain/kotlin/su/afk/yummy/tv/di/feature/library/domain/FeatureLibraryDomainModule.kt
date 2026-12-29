@@ -70,9 +70,8 @@ val featureLibraryDomainModule = module {
             libraryRepository = get(),
             guestDataTransferRepository = get(),
             loadRemoteSnapshot = get(),
-            setAnimeList = get(),
-            setAnimeFavorite = get(),
-            setAnimeRating = get(),
+            userListsRepository = get(),
+            animeExtrasRepository = get(),
             syncRemoteLibrary = get(),
         ) }
     factory { UpsertLibraryItemUseCase(repository = get(), clock = get()) }

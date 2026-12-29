@@ -12,6 +12,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.guestAuthPromptDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.guestAuthPromptFirstSeenMsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.guestLibraryTransferHandledKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.guestLibraryTransferInProgressKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.hiddenRecommendationIdsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAccessTokenKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.yaniAppTokenPromptDismissedKey
@@ -140,6 +141,22 @@ internal class DataStoreYaniAccountSettingsStore(
         }
     }
 
+    override suspend fun isGuestLibraryTransferInProgress(userId: Int): Boolean {
+        if (userId <= 0) return false
+        return store.data.first()[guestLibraryTransferInProgressKey(userId)] ?: false
+    }
+
+    override suspend fun setGuestLibraryTransferInProgress(userId: Int, inProgress: Boolean) {
+        if (userId <= 0) return
+        store.edit { prefs ->
+            if (inProgress) {
+                prefs[guestLibraryTransferInProgressKey(userId)] = true
+            } else {
+                prefs.remove(guestLibraryTransferInProgressKey(userId))
+            }
+        }
+    }
+
     override suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {
         if (nowMillis <= 0L) return
         store.edit { prefs ->
@@ -203,6 +220,7 @@ internal class DataStoreYaniAccountSettingsStore(
             prefs.remove(yaniDevAppsOffsetKey(userId))
             prefs.remove(yaniOnlinePingAtMsKey(userId))
             prefs.remove(guestLibraryTransferHandledKey(userId))
+            prefs.remove(guestLibraryTransferInProgressKey(userId))
         }
     }
 

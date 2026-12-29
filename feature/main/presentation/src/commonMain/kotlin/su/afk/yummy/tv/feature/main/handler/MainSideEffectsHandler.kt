@@ -90,17 +90,37 @@ internal class MainSideEffectsHandler(
         }.getOrNull()
     }
 
+    /** Возвращает `true`, если перенос для [userId] был прерван (например, ОС убила процесс) и его нужно продолжить. */
+    suspend fun shouldResumeGuestTransfer(userId: Int): Boolean {
+        if (userId <= 0) return false
+        return runSuspendCatching {
+            settingsStore.isGuestLibraryTransferInProgress(userId)
+        }.getOrDefault(false)
+    }
+
     /** Дополняет библиотеку, прогресс и «Посмотреть позже» аккаунта [userId] данными гостя. */
-    suspend fun transferGuestData(userId: Int): Result<GuestLibraryTransferResult> {
+    suspend fun transferGuestData(
+        userId: Int,
+        onProgress: suspend (processed: Int, total: Int) -> Unit = { _, _ -> },
+    ): Result<GuestLibraryTransferResult> {
         val transferUseCase = transferGuestLibrary
             ?: return Result.success(GuestLibraryTransferResult())
-        return runSuspendCatching { transferUseCase(userId) }
+        return runSuspendCatching { transferUseCase(userId, onProgress) }
+    }
+
+    /** Сохраняет флаг активного переноса для автопродолжения после возможного убийства процесса. */
+    suspend fun setGuestTransferInProgress(userId: Int, inProgress: Boolean) {
+        if (userId <= 0) return
+        runSuspendCatching { settingsStore.setGuestLibraryTransferInProgress(userId, inProgress) }
     }
 
     /** Помечает предложение переноса гостевых данных обработанным для [userId]. */
     suspend fun markGuestTransferHandled(userId: Int) {
         if (userId <= 0) return
-        runSuspendCatching { settingsStore.setGuestLibraryTransferHandled(userId, true) }
+        runSuspendCatching {
+            settingsStore.setGuestLibraryTransferInProgress(userId, false)
+            settingsStore.setGuestLibraryTransferHandled(userId, true)
+        }
     }
 
     private companion object {

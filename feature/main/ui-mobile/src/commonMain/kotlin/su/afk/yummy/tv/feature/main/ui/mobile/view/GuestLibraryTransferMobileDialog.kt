@@ -28,6 +28,7 @@ import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_continue_count
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_in_progress
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_library_count
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_message
+import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_progress
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_retry
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_skip
 import su.afk.yummy.tv.feature.main.resources.main_guest_transfer_title
@@ -42,6 +43,8 @@ internal fun GuestLibraryTransferMobileDialog(
     onDismiss: () -> Unit,
 ) {
     if (prompt == null || !ready) return
+
+    KeepGuestTransferScreenOnEffect(keepScreenOn = prompt.isTransferring)
 
     Dialog(
         onDismissRequest = { if (!prompt.isTransferring) onDismiss() },
@@ -115,7 +118,15 @@ internal fun GuestLibraryTransferMobileDialog(
                             strokeWidth = 2.dp,
                         )
                         Text(
-                            text = stringResource(Res.string.main_guest_transfer_in_progress),
+                            text = if (prompt.totalCount > 0) {
+                                stringResource(
+                                    Res.string.main_guest_transfer_progress,
+                                    prompt.processedCount,
+                                    prompt.totalCount,
+                                )
+                            } else {
+                                stringResource(Res.string.main_guest_transfer_in_progress)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

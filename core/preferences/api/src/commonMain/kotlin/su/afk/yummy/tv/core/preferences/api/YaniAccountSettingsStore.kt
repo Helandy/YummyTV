@@ -48,6 +48,10 @@ interface YaniAccountSettingsStore {
     suspend fun isGuestLibraryTransferHandled(userId: Int): Boolean = false
     suspend fun setGuestLibraryTransferHandled(userId: Int, handled: Boolean) {}
 
+    /** Перенос гостевых данных был запущен для [userId] и ещё не завершён (для автодокачки после убийства процесса). */
+    suspend fun isGuestLibraryTransferInProgress(userId: Int): Boolean = false
+    suspend fun setGuestLibraryTransferInProgress(userId: Int, inProgress: Boolean) {}
+
     suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {}
     suspend fun setGuestAuthPromptDismissed(dismissed: Boolean) {}
 

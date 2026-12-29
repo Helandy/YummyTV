@@ -40,6 +40,7 @@
     <string name="main_guest_transfer_retry">Повторить</string>
     <string name="main_guest_transfer_skip">Не переносить</string>
     <string name="main_guest_transfer_in_progress">Перенос данных…</string>
+    <string name="main_guest_transfer_progress">Перенос данных: %1$d из %2$d…</string>
     <string name="main_guest_transfer_done_toast">Локальные данные перенесены в аккаунт</string>
     <string name="main_guest_transfer_partial_error">Не удалось перенести %1$d тайтл(ов). Проверьте подключение и попробуйте снова.</string>
     <string name="main_guest_transfer_error">Не удалось перенести локальные данные. Проверьте подключение и попробуйте снова.</string>

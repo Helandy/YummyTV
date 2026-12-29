@@ -118,6 +118,8 @@ class MainViewModelTest : BaseUnitTest() {
         coEvery { mainSideEffectsHandler.syncLibrary(any()) } returns Unit
         coEvery { mainSideEffectsHandler.refreshUnreadNotifications() } returns Unit
         coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(any()) } returns null
+        coEvery { mainSideEffectsHandler.shouldResumeGuestTransfer(any()) } returns false
+        coEvery { mainSideEffectsHandler.setGuestTransferInProgress(any(), any()) } returns Unit
         coEvery { mainSideEffectsHandler.markGuestTransferHandled(any()) } returns Unit
     }
 
@@ -389,7 +391,7 @@ class MainViewModelTest : BaseUnitTest() {
             continueWatchingCount = 2,
             watchLaterCount = 1,
         )
-        coEvery { mainSideEffectsHandler.transferGuestData(1) } returns Result.success(
+        coEvery { mainSideEffectsHandler.transferGuestData(1, any()) } returns Result.success(
             GuestLibraryTransferResult(
                 transferredLibraryCount = 5,
                 transferredWatchProgressCount = 2,
@@ -407,7 +409,25 @@ class MainViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.GuestLibraryTransferConfirmed)
 
         assertEquals(null, vm.currentState.guestLibraryTransferPrompt)
-        coVerify(exactly = 1) { mainSideEffectsHandler.transferGuestData(1) }
+        coVerify(exactly = 1) { mainSideEffectsHandler.setGuestTransferInProgress(1, true) }
+        coVerify(exactly = 1) { mainSideEffectsHandler.transferGuestData(1, any()) }
+        coVerify(exactly = 1) { mainSideEffectsHandler.markGuestTransferHandled(1) }
+    }
+
+    @Test
+    fun `automatically resumes interrupted guest transfer after process restart`() = runTest {
+        coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(1) } returns GuestLibraryTransferSummary(
+            libraryCount = 4,
+        )
+        coEvery { mainSideEffectsHandler.shouldResumeGuestTransfer(1) } returns true
+        coEvery { mainSideEffectsHandler.transferGuestData(1, any()) } returns Result.success(
+            GuestLibraryTransferResult(transferredLibraryCount = 4),
+        )
+
+        val vm = createViewModel()
+
+        assertEquals(null, vm.currentState.guestLibraryTransferPrompt)
+        coVerify(exactly = 1) { mainSideEffectsHandler.transferGuestData(1, any()) }
         coVerify(exactly = 1) { mainSideEffectsHandler.markGuestTransferHandled(1) }
     }
 
@@ -416,7 +436,7 @@ class MainViewModelTest : BaseUnitTest() {
         coEvery { mainSideEffectsHandler.loadGuestTransferPrompt(1) } returns GuestLibraryTransferSummary(
             libraryCount = 3,
         )
-        coEvery { mainSideEffectsHandler.transferGuestData(1) } returns Result.success(
+        coEvery { mainSideEffectsHandler.transferGuestData(1, any()) } returns Result.success(
             GuestLibraryTransferResult(transferredLibraryCount = 2, failedLibraryCount = 1),
         )
         val vm = createViewModel()
@@ -426,6 +446,7 @@ class MainViewModelTest : BaseUnitTest() {
         val prompt = vm.currentState.guestLibraryTransferPrompt
         assertFalse(prompt?.isTransferring ?: true)
         assertEquals("reused toast", prompt?.errorMessage)
+        coVerify(exactly = 1) { mainSideEffectsHandler.setGuestTransferInProgress(1, false) }
         coVerify(exactly = 0) { mainSideEffectsHandler.markGuestTransferHandled(any()) }
     }
 
@@ -439,7 +460,7 @@ class MainViewModelTest : BaseUnitTest() {
         vm.setEvent(Event.GuestLibraryTransferDismissed)
 
         assertEquals(null, vm.currentState.guestLibraryTransferPrompt)
-        coVerify(exactly = 0) { mainSideEffectsHandler.transferGuestData(any()) }
+        coVerify(exactly = 0) { mainSideEffectsHandler.transferGuestData(any(), any()) }
         coVerify(exactly = 1) { mainSideEffectsHandler.markGuestTransferHandled(1) }
     }
 }

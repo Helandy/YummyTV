@@ -128,6 +128,7 @@ class MainViewModel internal constructor(
         guestTransferCheckJob = viewModelScope.launch {
             val summary = mainSideEffectsHandler.loadGuestTransferPrompt(userId) ?: return@launch
             if (checkedGuestTransferUserId != userId) return@launch
+            val shouldResume = mainSideEffectsHandler.shouldResumeGuestTransfer(userId)
             setState {
                 copy(
                     guestLibraryTransferPrompt = GuestLibraryTransferPromptUi(
@@ -137,6 +138,9 @@ class MainViewModel internal constructor(
                         watchLaterCount = summary.watchLaterCount,
                     ),
                 )
+            }
+            if (shouldResume) {
+                confirmGuestLibraryTransfer()
             }
         }
     }
@@ -148,12 +152,24 @@ class MainViewModel internal constructor(
             copy(
                 guestLibraryTransferPrompt = prompt.copy(
                     isTransferring = true,
+                    processedCount = 0,
+                    totalCount = prompt.libraryCount,
                     errorMessage = null,
                 ),
             )
         }
         guestTransferJob = viewModelScope.launch {
-            mainSideEffectsHandler.transferGuestData(prompt.userId)
+            mainSideEffectsHandler.setGuestTransferInProgress(prompt.userId, true)
+            mainSideEffectsHandler.transferGuestData(prompt.userId) { processed, total ->
+                setState {
+                    copy(
+                        guestLibraryTransferPrompt = guestLibraryTransferPrompt?.copy(
+                            processedCount = processed,
+                            totalCount = total,
+                        ),
+                    )
+                }
+            }
                 .onSuccess { result ->
                     if (!result.hasFailures) {
                         mainSideEffectsHandler.markGuestTransferHandled(prompt.userId)
@@ -164,6 +180,7 @@ class MainViewModel internal constructor(
                             ),
                         )
                     } else {
+                        mainSideEffectsHandler.setGuestTransferInProgress(prompt.userId, false)
                         setState {
                             copy(
                                 guestLibraryTransferPrompt = guestLibraryTransferPrompt?.copy(
@@ -178,6 +195,7 @@ class MainViewModel internal constructor(
                     }
                 }
                 .onFailure {
+                    mainSideEffectsHandler.setGuestTransferInProgress(prompt.userId, false)
                     setState {
                         copy(
                             guestLibraryTransferPrompt = guestLibraryTransferPrompt?.copy(
