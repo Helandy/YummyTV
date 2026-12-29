@@ -41,15 +41,27 @@ internal object IosVideoDownloadPaths {
         }
     }
 
-    fun resolveLocalPath(uriOrPath: String): String =
-        if (uriOrPath.startsWith("file://")) {
+    fun resolveLocalPath(uriOrPath: String): String {
+        val rawPath = if (uriOrPath.startsWith("file://")) {
             NSURL.URLWithString(uriOrPath)?.path ?: uriOrPath.removePrefix("file://")
         } else {
             uriOrPath
         }
+        val fm = NSFileManager.defaultManager
+        if (fm.fileExistsAtPath(rawPath)) return rawPath
+        val markerIdx = rawPath.indexOf(VIDEO_DOWNLOADS_MARKER)
+        if (markerIdx >= 0) {
+            val relativeSuffix = rawPath.substring(markerIdx + VIDEO_DOWNLOADS_MARKER.length)
+            val reanchored = "${rootDirectory()}/$relativeSuffix"
+            if (fm.fileExistsAtPath(reanchored)) return reanchored
+        }
+        return rawPath
+    }
 
     fun toFileUri(path: Path): String =
         NSURL.fileURLWithPath(path.toString()).absoluteString ?: "file://$path"
+
+    private const val VIDEO_DOWNLOADS_MARKER = "/Documents/video_downloads/"
 
     private fun sanitizeKey(raw: String): String {
         val cleaned = raw.map { ch ->

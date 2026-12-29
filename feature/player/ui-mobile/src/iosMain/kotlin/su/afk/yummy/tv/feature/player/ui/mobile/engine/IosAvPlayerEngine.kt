@@ -52,16 +52,15 @@ import platform.AVFoundation.volume
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
 import platform.Foundation.NSData
+import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSMakeRange
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
+import platform.Foundation.NSUserDomainMask
 import platform.Foundation.NSValue
 import platform.Foundation.create
-import platform.Foundation.dataWithContentsOfFile
-import platform.Foundation.subdataWithRange
 import platform.UIKit.UIApplication
 import platform.darwin.NSObject
 import platform.darwin.NSObjectProtocol
@@ -117,6 +116,7 @@ internal class IosAvPlayerEngine(
     private var endObserver: NSObjectProtocol? = null
     private var failedToEndObserver: NSObjectProtocol? = null
     private var resourceLoaderDelegate: AVAssetResourceLoaderDelegateProtocol? = null
+    private var localHlsServer: IosLocalHlsHttpServer? = null
 
     init {
         configureAudioSession()
@@ -163,6 +163,8 @@ internal class IosAvPlayerEngine(
 
         clearItemObservers()
         resourceLoaderDelegate = null
+        localHlsServer?.stop()
+        localHlsServer = null
 
         val options: Map<Any?, Any?>? = if (headers.isNotEmpty()) {
             mapOf("AVURLAssetHTTPHeaderFieldsKey" to headers)
@@ -376,28 +378,53 @@ internal class IosAvPlayerEngine(
             else -> null
         }
         if (localPath != null) {
-            if (localPath.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
-                val baseDir = localPath.substringBeforeLast('/')
-                val fileName = localPath.substringAfterLast('/')
-                val customUrl = NSURL.URLWithString("$LOCAL_HLS_CUSTOM_SCHEME://$LOCAL_HLS_HOST/$fileName")
-                    ?: return null
-                val delegate = LocalHlsResourceLoaderDelegate(baseDir)
-                resourceLoaderDelegate = delegate
-                return AVURLAsset(uRL = customUrl, options = null).apply {
-                    resourceLoader.setDelegate(delegate, queue = dispatch_get_main_queue())
+            val resolvedPath = resolveExistingLocalPath(localPath) ?: return null
+            if (resolvedPath.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+                val baseDir = resolvedPath.substringBeforeLast('/')
+                val fileName = resolvedPath.substringAfterLast('/')
+                val server = IosLocalHlsHttpServer(baseDir)
+                runCatching { server.start() }.getOrElse {
+                    server.stop()
+                    return null
                 }
+                localHlsServer = server
+                val httpUrl = NSURL.URLWithString(server.urlFor(fileName)) ?: run {
+                    server.stop()
+                    localHlsServer = null
+                    return null
+                }
+                return AVURLAsset(uRL = httpUrl, options = null)
             }
-            val fileUrl = NSURL.fileURLWithPath(localPath)
+            val fileUrl = NSURL.fileURLWithPath(resolvedPath)
             return AVURLAsset(uRL = fileUrl, options = null)
         }
         val nsUrl = NSURL.URLWithString(url) ?: return null
         return AVURLAsset(uRL = nsUrl, options = options)
     }
 
+    /**
+     * Проверяет существование локального файла; при смене UUID контейнера iOS после переустановки
+     * переякоривает путь внутри `Documents/video_downloads/` на текущий каталог Documents.
+     */
+    private fun resolveExistingLocalPath(rawPath: String): String? {
+        val fm = NSFileManager.defaultManager
+        if (fm.fileExistsAtPath(rawPath)) return rawPath
+        val markerIdx = rawPath.indexOf(VIDEO_DOWNLOADS_MARKER)
+        if (markerIdx < 0) return null
+        val relativeSuffix = rawPath.substring(markerIdx + VIDEO_DOWNLOADS_MARKER.length)
+        val docsUrl = fm.URLsForDirectory(NSDocumentDirectory, NSUserDomainMask).firstOrNull() as? NSURL
+            ?: return null
+        val docsPath = docsUrl.path ?: return null
+        val reanchored = "$docsPath/video_downloads/$relativeSuffix"
+        return reanchored.takeIf { fm.fileExistsAtPath(it) }
+    }
+
     fun release() {
         UIApplication.sharedApplication.idleTimerDisabled = false
         clearItemObservers()
         resourceLoaderDelegate = null
+        localHlsServer?.stop()
+        localHlsServer = null
         timeObserverToken?.let { avPlayer.removeTimeObserver(it) }
         timeObserverToken = null
         avPlayer.pause()
@@ -408,62 +435,7 @@ internal class IosAvPlayerEngine(
         const val TIME_OBSERVER_INTERVAL_SEC = 0.25
         const val INLINE_HLS_DATA_PREFIX = "data:application/x-mpegURL;base64,"
         const val INLINE_HLS_CUSTOM_URL = "yummy-inline://master.m3u8"
-        const val LOCAL_HLS_CUSTOM_SCHEME = "yummy-local-hls"
-        const val LOCAL_HLS_HOST = "offline"
-    }
-}
-
-@OptIn(ExperimentalForeignApi::class)
-private class LocalHlsResourceLoaderDelegate(
-    private val baseDir: String,
-) : NSObject(),
-    AVAssetResourceLoaderDelegateProtocol {
-    override fun resourceLoader(
-        resourceLoader: AVAssetResourceLoader,
-        shouldWaitForLoadingOfRequestedResource: AVAssetResourceLoadingRequest,
-    ): Boolean {
-        val relativePath = shouldWaitForLoadingOfRequestedResource.request.URL?.path
-            ?.trimStart('/')
-            ?.takeIf { it.isNotBlank() && !it.contains("..") }
-            ?: return false
-        val fullPath = "$baseDir/$relativePath"
-        if (!NSFileManager.defaultManager.fileExistsAtPath(fullPath)) {
-            return false
-        }
-        val data = NSData.dataWithContentsOfFile(fullPath) ?: return false
-        val totalLength = data.length.toLong()
-        shouldWaitForLoadingOfRequestedResource.contentInformationRequest?.apply {
-            contentType = when (relativePath.substringAfterLast('.', "").lowercase()) {
-                "m3u8" -> "application/vnd.apple.mpegurl"
-                "ts" -> "video/mp2t"
-                "mp4", "m4s" -> "video/mp4"
-                "aac" -> "audio/aac"
-                "vtt" -> "text/vtt"
-                else -> "application/octet-stream"
-            }
-            contentLength = totalLength
-            byteRangeAccessSupported = true
-        }
-        val dataRequest = shouldWaitForLoadingOfRequestedResource.dataRequest
-        if (dataRequest != null) {
-            val offset = dataRequest.requestedOffset.coerceIn(0L, totalLength)
-            val available = (totalLength - offset).coerceAtLeast(0L)
-            val length = if (dataRequest.requestsAllDataToEndOfResource) {
-                available
-            } else {
-                dataRequest.requestedLength.toLong().coerceAtMost(available)
-            }
-            if (length > 0L) {
-                val slice = if (offset == 0L && length == totalLength) {
-                    data
-                } else {
-                    data.subdataWithRange(NSMakeRange(offset.toULong(), length.toULong()))
-                }
-                dataRequest.respondWithData(slice)
-            }
-        }
-        shouldWaitForLoadingOfRequestedResource.finishLoading()
-        return true
+        const val VIDEO_DOWNLOADS_MARKER = "/Documents/video_downloads/"
     }
 }
 

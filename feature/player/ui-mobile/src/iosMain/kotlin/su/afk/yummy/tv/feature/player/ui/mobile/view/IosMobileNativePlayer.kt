@@ -459,35 +459,6 @@ internal fun IosMobileNativePlayer(
             modifier = Modifier.align(Alignment.Center),
         )
 
-        val skipButtonBottomPadding by animateDpAsState(
-            targetValue = if (overlayController.visible) 136.dp + overlayExtraBottom else 28.dp,
-            animationSpec = tween(durationMillis = 200),
-            label = "iosSkipButtonBottom",
-        )
-        MobilePlayerSkipButton(
-            skip = activeSkip.takeUnless {
-                tutorialBlocksPlayback || !overlayController.visible || locked || endPromptVisible
-            },
-            countdownSeconds = skipUi.autoSkipRemainingSeconds(activeSkip?.key),
-            countdownProgress = skipUi.autoSkipProgress(activeSkip?.key),
-            onStay = {
-                activeSkip?.let { skipUi.cancelAutoSkip(it.key) }
-                if (overlayController.visible) overlayController.show()
-            },
-            onClick = {
-                activeSkip?.let { skip ->
-                    engine.seekTo(skip.segment.endMs)
-                    progress.currentPosition = skip.segment.endMs
-                }
-                if (overlayController.visible) overlayController.show()
-            },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(end = 18.dp)
-                .offset { IntOffset(0, -skipButtonBottomPadding.value.roundToInt()) },
-        )
-
         MobilePlayerTopBar(
             title = state.animeTitle,
             episode = ui.activeEpisode,
@@ -604,6 +575,35 @@ internal fun IosMobileNativePlayer(
                 )
             },
             modifier = Modifier.align(Alignment.BottomCenter),
+        )
+
+        val skipButtonBottomPadding = animateDpAsState(
+            targetValue = if (overlayController.visible) 132.dp + overlayExtraBottom else 36.dp,
+            animationSpec = tween(durationMillis = 220),
+            label = "iosSkipButtonBottom",
+        )
+        MobilePlayerSkipButton(
+            skip = activeSkip.takeUnless {
+                tutorialBlocksPlayback || !overlayController.visible || locked || endPromptVisible
+            },
+            countdownSeconds = skipUi.autoSkipRemainingSeconds(activeSkip?.key),
+            countdownProgress = skipUi.autoSkipProgress(activeSkip?.key),
+            onStay = {
+                activeSkip?.let { skipUi.cancelAutoSkip(it.key) }
+                if (overlayController.visible) overlayController.show()
+            },
+            onClick = {
+                activeSkip?.let { skip ->
+                    engine.seekTo(skip.segment.endMs)
+                    progress.currentPosition = skip.segment.endMs
+                }
+                if (overlayController.visible) overlayController.show()
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(end = 18.dp)
+                .offset { IntOffset(0, -skipButtonBottomPadding.value.roundToPx()) },
         )
 
         if (endFlow.nextEpisodePrompt.isVisible && ui.hasNextEpisode && !tutorialBlocksPlayback) {

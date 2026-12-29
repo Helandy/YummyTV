@@ -14,6 +14,7 @@ import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readAvailable
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -193,7 +194,11 @@ internal class IosVideoDownloadExecutor(
         targetDir: Path,
         qualityLabel: String,
     ): Path {
-        val initialText = fetchText(url, headers)
+        val initialText = if (url.startsWith(INLINE_HLS_DATA_PREFIX, ignoreCase = true)) {
+            Base64.Default.decode(url.substring(INLINE_HLS_DATA_PREFIX.length)).decodeToString()
+        } else {
+            fetchText(url, headers)
+        }
         val (mediaPlaylistUrl, mediaPlaylistText) = if (initialText.contains("#EXT-X-STREAM-INF")) {
             val chosenVariant = pickHlsVariant(initialText, url, qualityLabel)
                 ?: error("No playable HLS variant found")
@@ -259,8 +264,8 @@ internal class IosVideoDownloadExecutor(
 
                 trimmed.isNotEmpty() && !trimmed.startsWith("#") -> {
                     val resolvedSegment = resolveRelativeUrl(mediaPlaylistUrl, trimmed)
-                    val ext = resolvedSegment.substringBefore('?').substringAfterLast('.', "ts")
-                        .takeIf { it.length in 2..4 && it.all(Char::isLetterOrDigit) } ?: "ts"
+                    val ext = resolvedSegment.substringBefore('?').substringAfterLast('.', "").lowercase()
+                        .takeIf { it in KNOWN_MEDIA_EXTENSIONS } ?: "ts"
                     val localSegName = "seg_${segmentIndex.toString().padStart(5, '0')}.$ext"
                     segmentIndex++
                     val segPath = targetDir / localSegName
@@ -296,6 +301,10 @@ internal class IosVideoDownloadExecutor(
 
                 else -> rewrittenLines += rawLine
             }
+        }
+
+        if (rewrittenLines.none { it.trim().equals("#EXT-X-ENDLIST", ignoreCase = true) }) {
+            rewrittenLines += "#EXT-X-ENDLIST"
         }
 
         val playlistPath = targetDir / "playlist.m3u8"
@@ -350,6 +359,7 @@ internal class IosVideoDownloadExecutor(
     }
 
     private fun looksLikeHls(url: String): Boolean {
+        if (url.startsWith(INLINE_HLS_DATA_PREFIX, ignoreCase = true)) return true
         val path = url.substringBefore('?').lowercase()
         return path.endsWith(".m3u8") || path.contains(".m3u8/")
     }
@@ -392,5 +402,7 @@ internal class IosVideoDownloadExecutor(
     private companion object {
         const val IO_BUFFER_SIZE = 64 * 1024
         const val PROGRESS_INTERVAL_MS = 500L
+        const val INLINE_HLS_DATA_PREFIX = "data:application/x-mpegURL;base64,"
+        val KNOWN_MEDIA_EXTENSIONS = setOf("ts", "m4s", "mp4", "aac", "mp3", "vtt")
     }
 }
