@@ -46,6 +46,12 @@ interface AnalyticsTracker {
 сетевые сбои (DNS, обрыв, таймаут) не баги приложения и шумели бы впустую. Та же политика у
 `ErrorHandlerImpl` ([network-and-auth.md](network-and-auth.md)).
 
+В плеере `player_stream_resolve_failed` репортится как non-fatal только на финальной ошибке (после
+авто-обновления `/videos` при `refreshSourcesOnFailure = false`), с группировкой по балансеру
+(`player_stream_resolve_failed:<balancer>`). Недоступность контента (`unavailable`/`kodik_blocked`),
+сетевые/TLS-сбои и временные ошибки внешних серверов `HTTP 5xx` (`500–504`, `520–526`) уходят в
+обычное событие `track`, а не в `reportError`.
+
 ### Необработанные ошибки корутин
 
 `ErrorCoroutineAnalytics.reportCoroutineError(owner, throwable)` отправляет `reportError` с группой

@@ -38,10 +38,13 @@ private val NETWORK_ERROR_MESSAGE_MARKERS = listOf(
     "запасной dns недоступен",
 )
 
+// Временные 5xx-ошибки внешних балансеров и CDN (включая Cloudflare 520..526) — не баги приложения.
+private val UPSTREAM_SERVER_ERROR_REGEX = Regex("""\bHTTP\s+5(?:0[0-4]|2[0-6])\b""", RegexOption.IGNORE_CASE)
+
 /**
- * Сбой резолва потока вызван сетью пользователя, а не багом приложения. Экстракторы кладут
- * исключение в [Throwable] только иногда; чаще оно уже свёрнуто в строку вида
- * `"ConnectException: Failed to connect to host"` или обёрнуто в скобки
+ * Сбой резолва потока вызван сетью пользователя или временной недоступностью внешнего сервера (5xx),
+ * а не багом приложения. Экстракторы кладут исключение в [Throwable] только иногда; чаще оно уже
+ * свёрнуто в строку вида `"ConnectException: Failed to connect to host"` или обёрнуто в скобки
  * (`"Alloha: session was not opened (UnknownHostException: ...)"`), поэтому проверяем и тип, и сообщение.
  */
 fun isNetworkResolveFailure(throwable: Throwable?, message: String?): Boolean =
@@ -51,7 +54,12 @@ fun isNetworkResolveFailure(throwable: Throwable?, message: String?): Boolean =
                 text.startsWith("$prefix:") ||
                     text == prefix ||
                     text.contains("($prefix:") ||
-                    text.contains(" $prefix:")
+                    text.contains("($prefix)") ||
+                    text.contains("($prefix,") ||
+                    text.contains(" $prefix:") ||
+                    text.contains(" $prefix)") ||
+                    text.contains(" $prefix,")
             } ||
-                NETWORK_ERROR_MESSAGE_MARKERS.any { text.contains(it, ignoreCase = true) }
+                NETWORK_ERROR_MESSAGE_MARKERS.any { text.contains(it, ignoreCase = true) } ||
+                UPSTREAM_SERVER_ERROR_REGEX.containsMatchIn(text)
         } == true

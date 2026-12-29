@@ -219,8 +219,32 @@ class YummyPlayerExtractorTest : BaseUnitTest() {
             ),
         )
         http.get("cdn1/data/468/4/manifest/a/manifest.bmp", httpResponse(503, "down"))
-        assertTrue(ext.extract(streamRequest("https://yummyplayer.me/player/468/4")) is PlayerStreamResolveResult.Failed)
+        val deadCdn = ext.extract(streamRequest("https://yummyplayer.me/player/468/4")) as PlayerStreamResolveResult.Failed
+        assertTrue(deadCdn.reason.orEmpty().contains("HTTP 503"))
 
         assertFalse("proxy must never be started on failed resolutions", ext.releaseSession())
+    }
+
+    @Test
+    fun `extract returns Unavailable when all CDN bases answer 404`() = runTest {
+        val (keyBase64, _) = YummyPlayerTestData.sampleKeyPair()
+        http.get("yummyplayer.me/player/468/404", httpResponse(200, """<meta name="yp-token" content="tok.404">"""))
+        http.get(
+            "yummyplayer.me/api/media/468/episodes/404",
+            httpResponse(
+                200,
+                """{"url":"https://cdn1/data/468/404/manifest/a/manifest.mpd","bases":["https://cdn1/data","https://cdn2/data"],"k":"$keyBase64"}""",
+            ),
+        )
+        http.get("cdn1/data/468/404/manifest/a/manifest.bmp", httpResponse(404, "not found"))
+        http.get("cdn2/data/468/404/manifest/a/manifest.bmp", httpResponse(404, "not found"))
+
+        val ext = extractor()
+        val result = ext.extract(streamRequest("https://yummyplayer.me/player/468/404"))
+        assertEquals(
+            PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.VideoNotFound),
+            result,
+        )
+        assertFalse("proxy must not start on 404", ext.releaseSession())
     }
 }

@@ -510,8 +510,12 @@ internal class PlayerAnalytics(
         }
         if (source == lastReportedStreamFailureSource) return
         lastReportedStreamFailureSource = source
+        val groupId = source.balancer.trim()
+            .takeIf { it.isNotEmpty() }
+            ?.let { "$EVENT_STREAM_RESOLVE_FAILED:$it" }
+            ?: EVENT_STREAM_RESOLVE_FAILED
         tracker.reportError(
-            groupIdentifier = EVENT_STREAM_RESOLVE_FAILED,
+            groupIdentifier = groupId,
             message = playerErrorReportMessage(
                 eventName = EVENT_STREAM_RESOLVE_FAILED,
                 source = source,

@@ -229,6 +229,9 @@ internal class PlayerSourceStreamHandler(
                 durationMs = durationMs,
             )
         }.getOrElse { exception ->
+            if (refreshSourcesOnFailure) {
+                return PlayerStreamLoadResult.RefreshSources(resumeMode)
+            }
             analytics.eventStreamResolveFailed(
                 state = state,
                 reason = PlayerStreamResult.REASON_EXCEPTION,
@@ -236,27 +239,23 @@ internal class PlayerSourceStreamHandler(
                 retryAttempts = retryAttempts,
                 throwable = exception,
             )
-            return if (refreshSourcesOnFailure) {
-                PlayerStreamLoadResult.RefreshSources(resumeMode)
-            } else {
-                PlayerStreamLoadResult.State(
-                    state.copy(
-                        streamUrl = null,
-                        streamHeaders = emptyMap(),
-                        servers = null,
-                        streamQualityMap = null,
-                        playerError = streamHandler.withFailedStep(
-                            streamHandler.playbackErrorMessage(
-                                exception.message ?: exception.message.orEmpty()
-                            ),
-                            lastStatus,
-                            details.toList(),
-                            replaceGenericMessage = true,
+            return PlayerStreamLoadResult.State(
+                state.copy(
+                    streamUrl = null,
+                    streamHeaders = emptyMap(),
+                    servers = null,
+                    streamQualityMap = null,
+                    playerError = streamHandler.withFailedStep(
+                        streamHandler.playbackErrorMessage(
+                            exception.message ?: exception.message.orEmpty()
                         ),
+                        lastStatus,
+                        details.toList(),
+                        replaceGenericMessage = true,
                     ),
-                    consumedDestinationResume = false,
-                )
-            }
+                ),
+                consumedDestinationResume = false,
+            )
         }
 
         return when (result) {
@@ -288,16 +287,16 @@ internal class PlayerSourceStreamHandler(
             }
 
             is PlayerStreamResult.KodikBlocked -> {
-                analytics.eventStreamResolveFailed(
-                    state = state,
-                    reason = PlayerStreamResult.REASON_KODIK_BLOCKED,
-                    positionMs = pendingResume ?: 0L,
-                    retryAttempts = retryAttempts,
-                    message = result.message,
-                )
                 if (refreshSourcesOnFailure) {
                     PlayerStreamLoadResult.RefreshSources(resumeMode)
                 } else {
+                    analytics.eventStreamResolveFailed(
+                        state = state,
+                        reason = PlayerStreamResult.REASON_KODIK_BLOCKED,
+                        positionMs = pendingResume ?: 0L,
+                        retryAttempts = retryAttempts,
+                        message = result.message,
+                    )
                     PlayerStreamLoadResult.State(
                         state.copy(kodikBlockedError = result.message),
                         consumedDestinationResume = false,
@@ -306,16 +305,16 @@ internal class PlayerSourceStreamHandler(
             }
 
             is PlayerStreamResult.PlayerError -> {
-                analytics.eventStreamResolveFailed(
-                    state = state,
-                    reason = result.reason,
-                    positionMs = pendingResume ?: 0L,
-                    retryAttempts = retryAttempts,
-                    message = result.detail ?: result.message,
-                )
                 if (refreshSourcesOnFailure) {
                     PlayerStreamLoadResult.RefreshSources(resumeMode)
                 } else {
+                    analytics.eventStreamResolveFailed(
+                        state = state,
+                        reason = result.reason,
+                        positionMs = pendingResume ?: 0L,
+                        retryAttempts = retryAttempts,
+                        message = result.detail ?: result.message,
+                    )
                     PlayerStreamLoadResult.State(
                         state.copy(
                             playerError = streamHandler.withFailedStep(

@@ -115,4 +115,46 @@ class PlayerAnalyticsTest {
 
         verify(exactly = 2) { tracker.reportError(any(), any(), PlayerAnalytics.EVENT_PLAYER_ERROR) }
     }
+
+    @Test
+    fun `stream resolve failure groups non-fatal reports by balancer`() {
+        val state = PlayerState.State(
+            animeId = 31495,
+            animeTitle = "Полувампиры",
+            sourceGraph = PlayerSourceGraph(
+                balancers = listOf(
+                    PlayerSourceBalancer(
+                        name = "AniBoom",
+                        dubbings = listOf(
+                            PlayerSourceDubbing(
+                                name = "Озвучка AniLibria",
+                                episodes = listOf(
+                                    PlayerSourceEpisode(
+                                        id = -1,
+                                        number = "1",
+                                        iframeUrl = "source://aniboom/yWmMZGYXO8a/1/41",
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        analytics.eventStreamResolveFailed(
+            state = state,
+            reason = "failed",
+            positionMs = 0L,
+            message = "Aniboom embed: нет ссылки (no hls/dash/sourceEndpoint)",
+        )
+
+        verify(exactly = 1) {
+            tracker.reportError(
+                message = any(),
+                throwable = any(),
+                groupIdentifier = "${PlayerAnalytics.EVENT_STREAM_RESOLVE_FAILED}:AniBoom",
+            )
+        }
+    }
 }

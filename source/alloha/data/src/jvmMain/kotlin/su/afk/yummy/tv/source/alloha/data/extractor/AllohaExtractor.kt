@@ -190,7 +190,7 @@ internal class AllohaExtractor(
         repeat(MAX_ATTEMPTS) { attempt ->
             if (attempt > 0) {
                 onStatus(PlayerStreamResolveStatus.Retrying)
-                delay(RETRY_DELAY_MS)
+                delay(RETRY_DELAYS_MS.getOrElse(attempt - 1) { RETRY_DELAYS_MS.last() })
             }
             try {
                 onStatus(PlayerStreamResolveStatus.ParsingPage)
@@ -199,6 +199,7 @@ internal class AllohaExtractor(
                 throw error
             } catch (error: IOException) {
                 analyticsTracker.log(LOG_TAG) { "open attempt ${attempt + 1}/$MAX_ATTEMPTS failed: ${error.message}" }
+                if (!error.isRetryableOpenError()) throw error
                 lastError = error
             }
         }
@@ -208,9 +209,16 @@ internal class AllohaExtractor(
     private companion object {
         const val LOG_TAG = PersistedLogTags.ALLOHA_EXTRACTOR
         val CHROME_MAJOR = Regex("""Chrome/(\d+)""")
-        const val MAX_ATTEMPTS = 2
-        const val RETRY_DELAY_MS = 500L
+        const val MAX_ATTEMPTS = 3
+        val RETRY_DELAYS_MS = longArrayOf(500L, 1_500L)
         const val MAX_REASON_LENGTH = 80
+        val RETRYABLE_HTTP_STATUS = Regex("""\bHTTP\s+5(?:0[0-4]|2[0-6])\b""", RegexOption.IGNORE_CASE)
+
+        fun IOException.isRetryableOpenError(): Boolean {
+            val msg = message.orEmpty()
+            if (!msg.startsWith("Alloha: ")) return true
+            return RETRYABLE_HTTP_STATUS.containsMatchIn(msg) || msg.contains("empty body", ignoreCase = true)
+        }
 
         fun IOException.sessionFailureReason(): String {
             val text = message.orEmpty().removePrefix("Alloha: ").trim()

@@ -88,8 +88,31 @@ class PlayerNetworkErrorUtilsTest {
     }
 
     @Test
-    fun `parsing failure is not a network failure`() {
+    fun `upstream 5xx and wrapped CDN errors are external failures`() {
+        assertTrue(isNetworkResolveFailure(null, "Alloha: session was not opened (player page HTTP 502)"))
+        assertTrue(isNetworkResolveFailure(null, "Alloha: session was not opened (bnsi HTTP 503)"))
+        assertTrue(isNetworkResolveFailure(null, "Aniboom sources: HTTP 504"))
+        assertTrue(isNetworkResolveFailure(null, "YummyPlayer: player page HTTP 522"))
+        assertTrue(
+            isNetworkResolveFailure(
+                null,
+                "YummyPlayer: failed to fetch DASH manifest from all CDN bases (HTTP 502)",
+            ),
+        )
+        assertTrue(
+            isNetworkResolveFailure(
+                null,
+                "YummyPlayer: failed to fetch DASH manifest from all CDN bases (SocketTimeoutException)",
+            ),
+        )
+    }
+
+    @Test
+    fun `parsing failure and 4xx are not network failures`() {
         assertFalse(isNetworkResolveFailure(null, "missing anime_id"))
+        assertFalse(isNetworkResolveFailure(null, "YummyPlayer: episode metadata HTTP 401"))
+        assertFalse(isNetworkResolveFailure(null, "YummyPlayer: failed to fetch DASH manifest from all CDN bases (HTTP 403)"))
+        assertFalse(isNetworkResolveFailure(null, "YummyPlayer: failed to fetch DASH manifest from all CDN bases (invalid MPD)"))
         assertFalse(isNetworkResolveFailure(IllegalStateException("boom"), null))
     }
 }

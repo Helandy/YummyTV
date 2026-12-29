@@ -5,6 +5,7 @@ import io.ktor.http.decodeURLQueryComponent
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -118,8 +119,13 @@ internal class YummyPlayerExtractor(
         val manifestRelPath = extractRelativePath(metadata.manifestUrl, metadata.bases, parsedUrl)
             ?: return fail(normalizedUrl, "manifest URL does not match any CDN base")
 
-        val rawManifestXml = fetchManifestXml(manifestRelPath, metadata.bases)
-            ?: return fail(normalizedUrl, "failed to fetch DASH manifest from all CDN bases")
+        val rawManifestXml = when (val manifestResult = fetchManifestXml(manifestRelPath, metadata.bases)) {
+            is ManifestFetchResult.Success -> manifestResult.xml
+            ManifestFetchResult.NotFound ->
+                return PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.VideoNotFound)
+            is ManifestFetchResult.Failed ->
+                return fail(normalizedUrl, "failed to fetch DASH manifest from all CDN bases (${manifestResult.summary})")
+        }
 
         val requestedAudio = parsedUrl.defaultAudio ?: metadata.defaultAudio
         val targetAlias = resolveAudioAlias(requestedAudio, metadata.tracks)
@@ -156,27 +162,61 @@ internal class YummyPlayerExtractor(
         )
     }
 
-    private suspend fun fetchManifestXml(manifestRelPath: String, bases: List<String>): String? {
+    private suspend fun fetchManifestXml(manifestRelPath: String, bases: List<String>): ManifestFetchResult {
         val fetchPath = if (YummyPlayerCrypto.shouldRewriteToBmp(manifestRelPath)) {
             YummyPlayerCrypto.toBmpPath(manifestRelPath)
         } else {
             manifestRelPath
         }
         val headers = mapOf(HttpHeaderNames.USER_AGENT to userAgents.userAgent)
-        for (base in bases) {
-            val url = "${base.trimEnd('/')}/$fetchPath"
-            val response = runSuspendCatching {
-                httpClient.getBytes(url = url, headers = headers)
-            }.getOrNull() ?: continue
-            if (!response.isSuccess || response.bodyBytes.isEmpty()) continue
-
-            val stripped = YummyPlayerCrypto.stripBmpHeader(response.bodyBytes)
-            val xml = stripped.decodeToString()
-            if (xml.contains("<MPD", ignoreCase = true)) {
-                return xml
+        var lastReasons: Set<String> = emptySet()
+        repeat(MANIFEST_FETCH_MAX_PASSES) { pass ->
+            if (pass > 0) delay(MANIFEST_RETRY_DELAY_MS)
+            var allNotFound = bases.isNotEmpty()
+            var hasTransientFailure = false
+            val reasons = LinkedHashSet<String>()
+            for (base in bases) {
+                val url = "${base.trimEnd('/')}/$fetchPath"
+                val response = runSuspendCatching {
+                    httpClient.getBytes(url = url, headers = headers)
+                }.getOrElse { error ->
+                    allNotFound = false
+                    hasTransientFailure = true
+                    reasons += error.shortFailureReason()
+                    continue
+                }
+                if (!response.isSuccess) {
+                    if (response.statusCode != HTTP_NOT_FOUND) allNotFound = false
+                    if (response.statusCode >= HTTP_SERVER_ERROR_START) hasTransientFailure = true
+                    reasons += "HTTP ${response.statusCode}"
+                    continue
+                }
+                allNotFound = false
+                if (response.bodyBytes.isEmpty()) {
+                    hasTransientFailure = true
+                    reasons += "empty body"
+                    continue
+                }
+                val stripped = YummyPlayerCrypto.stripBmpHeader(response.bodyBytes)
+                val xml = stripped.decodeToString()
+                if (xml.contains("<MPD", ignoreCase = true)) {
+                    return ManifestFetchResult.Success(xml)
+                }
+                reasons += "invalid MPD"
+            }
+            if (allNotFound) return ManifestFetchResult.NotFound
+            lastReasons = reasons
+            if (!hasTransientFailure) {
+                return ManifestFetchResult.Failed(reasons.joinToString(", ").ifEmpty { "unknown" })
             }
         }
-        return null
+        return ManifestFetchResult.Failed(lastReasons.joinToString(", ").ifEmpty { "unknown" })
+    }
+
+    private sealed interface ManifestFetchResult {
+        data class Success(val xml: String) : ManifestFetchResult
+        data object NotFound : ManifestFetchResult
+        data class Failed(val summary: String) : ManifestFetchResult
     }
 
     private fun fail(
@@ -214,6 +254,15 @@ internal class YummyPlayerExtractor(
         private const val YUMMY_SITE_REFERER = "https://ru.yummyani.me/"
         private const val YUMMY_SITE_ORIGIN_ENCODED = "https%3A%2F%2Fru.yummyani.me"
         private const val HTTP_NOT_FOUND = 404
+        private const val HTTP_SERVER_ERROR_START = 500
+        private const val MANIFEST_FETCH_MAX_PASSES = 2
+        private const val MANIFEST_RETRY_DELAY_MS = 700L
+
+        private fun Throwable.shortFailureReason(): String {
+            val name = this::class.simpleName ?: "IOException"
+            val detail = message?.trim()?.take(40).orEmpty()
+            return if (detail.isNotEmpty() && !detail.startsWith(name)) "$name: $detail" else name
+        }
 
         private val PLAYER_URL_REGEX = Regex(
             """^https?://((?:test\.)?yummyplayer\.me)/player/([1-9]\d*)/(\d+(?:\.\d+)?)(?:\?([^#]*))?""",

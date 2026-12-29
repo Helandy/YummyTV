@@ -193,7 +193,7 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
 
         assertEquals(PlayerStreamLoadResult.RefreshSources(PlayerStreamResumeMode.SelectedSourceOnly), first)
         assertEquals("unavailable", (last as PlayerStreamLoadResult.State).state.playerError)
-        verify(exactly = 2) {
+        verify(exactly = 1) {
             analytics.eventStreamResolveFailed(any(), PlayerStreamResult.REASON_UNAVAILABLE, any(), any(), any(), any())
         }
     }

@@ -38,7 +38,9 @@ https://yummyplayer.me/player/{animeId}/{episode}?default_audio={studioId}&hide=
 3. **Загрузка манифеста** — относительный путь `manifestRelPath` вычисляется снятием префикса из
    `bases`
    (с фолбэком по `/{animeId}/{episode}/` на случай ротации хоста `url`). Манифест скачивается с
-   перебором зеркал через `PlayerHttpClient.getBytes(...)` (без лишних аллокаций `String`).
+   перебором зеркал через `PlayerHttpClient.getBytes(...)` (без лишних аллокаций `String`). При
+   временных сетевых или `5xx`-сбоях выполняется один повторный проход по `bases`; если все зеркала
+   ответили `404`, возвращается `Unavailable(VideoNotFound)`.
 4. **Озвучка и качества** (`YummyPlayerMpdUtils`):
     - Все озвучки серии лежат в одном MPEG-DASH `.mpd` как отдельные
       `<AdaptationSet contentType="audio">`
