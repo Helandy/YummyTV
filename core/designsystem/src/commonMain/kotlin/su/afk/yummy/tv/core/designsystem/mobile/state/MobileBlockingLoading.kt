@@ -8,7 +8,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import su.afk.yummy.tv.core.designsystem.mobile.ConfigureFullscreenDarkDialogWindow
+import su.afk.yummy.tv.core.designsystem.mobile.fullscreenDialogProperties
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalFullscreenLoader
 
 /**
@@ -20,12 +21,12 @@ import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalFullscreenLoader
 fun MobileBlockingLoading(modifier: Modifier = Modifier) {
     Dialog(
         onDismissRequest = {},
-        properties = DialogProperties(
+        properties = fullscreenDialogProperties(
             dismissOnBackPress = false,
             dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
         ),
     ) {
+        ConfigureFullscreenDarkDialogWindow()
         Box(
             modifier = modifier
                 .fillMaxSize()
