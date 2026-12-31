@@ -51,6 +51,9 @@ import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_done
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_done
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_empty
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_restart_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_log_recording_restart_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_logs_failed
@@ -59,6 +62,7 @@ import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsTvCategoryList
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsTvPanelHost
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsTvPickerPanel
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsTvValueRow
+import su.afk.yummy.tv.feature.settings.ui.tv.view.TvClearGuestDataConfirmationDialog
 import su.afk.yummy.tv.feature.settings.ui.tv.view.TvInterfaceModeConfirmationDialog
 import su.afk.yummy.tv.feature.settings.ui.tv.view.TvLogRecordingConfirmationDialog
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvPickerRow
@@ -149,6 +153,15 @@ fun SettingsTvScreen(
 
             SettingsState.Effect.CacheClearFailed ->
                 Toast.makeText(context, getString(Res.string.settings_clear_cache_failed), Toast.LENGTH_LONG).show()
+
+            SettingsState.Effect.GuestDataCleared ->
+                Toast.makeText(context, getString(Res.string.settings_clear_guest_data_done), Toast.LENGTH_SHORT).show()
+
+            SettingsState.Effect.GuestDataAlreadyEmpty ->
+                Toast.makeText(context, getString(Res.string.settings_clear_guest_data_empty), Toast.LENGTH_SHORT).show()
+
+            SettingsState.Effect.GuestDataClearFailed ->
+                Toast.makeText(context, getString(Res.string.settings_clear_guest_data_failed), Toast.LENGTH_LONG).show()
 
             else -> Unit
         }
@@ -257,6 +270,13 @@ fun SettingsTvScreen(
         TvLogRecordingConfirmationDialog(
             onConfirm = { onEvent(SettingsState.Event.AppLogRecordingEnableConfirmed) },
             onDismiss = { onEvent(SettingsState.Event.AppLogRecordingEnableDismissed) },
+        )
+    }
+
+    if (state.isGuestDataClearConfirmVisible) {
+        TvClearGuestDataConfirmationDialog(
+            onConfirm = { onEvent(SettingsState.Event.ClearGuestDataConfirmed) },
+            onDismiss = { onEvent(SettingsState.Event.ClearGuestDataDismissed) },
         )
     }
 

@@ -422,6 +422,14 @@ Search indexer: https://jac-red.ru or Jackett: https://github.com/jackett/jacket
     <string name="settings_list_transfer_hint">Transfer list files for Shikimori and MyAnimeList</string>
     <string name="settings_guest_transfer_title">Transfer local library</string>
     <string name="settings_guest_transfer_hint">Supplement your account with lists, progress and Watch later saved before signing in</string>
+    <string name="settings_clear_guest_data_title">Clear local library</string>
+    <string name="settings_clear_guest_data_hint">Delete lists, progress and Watch later saved before signing in</string>
+    <string name="settings_clear_guest_data_confirm_title">Clear guest library?</string>
+    <string name="settings_clear_guest_data_confirm_message">Lists, favorites, watch progress and Watch later saved before signing in will be removed from this device. Your account data will remain untouched.</string>
+    <string name="settings_clear_guest_data_confirm">Clear</string>
+    <string name="settings_clear_guest_data_done">Guest data cleared</string>
+    <string name="settings_clear_guest_data_empty">No guest data to clear</string>
+    <string name="settings_clear_guest_data_failed">Could not clear guest data</string>
     <string name="settings_mobile_navigation_bar_title">Bottom navigation</string>
     <string name="settings_mobile_navigation_bar_standard">Standard</string>
     <string name="settings_mobile_navigation_bar_floating">Floating</string>

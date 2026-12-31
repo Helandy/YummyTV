@@ -8,6 +8,7 @@ object GuestLocalDataStorageModule {
 
     internal fun provideGuestLocalDataStore(db: AppDatabase): GuestLocalDataStore =
         GuestLocalDataStore(
+            libraryDao = db.libraryDao(),
             watchProgressDao = db.watchProgressDao(),
             watchLaterDao = db.watchLaterDao(),
         )

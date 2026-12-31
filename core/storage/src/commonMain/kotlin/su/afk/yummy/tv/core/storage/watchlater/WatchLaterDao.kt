@@ -24,6 +24,9 @@ interface WatchLaterDao {
     @Query("DELETE FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId")
     suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
 
+    @Query("DELETE FROM watch_later WHERE ownerId = :ownerId")
+    suspend fun deleteByOwner(ownerId: Int)
+
     @Query("SELECT COUNT(*) FROM watch_later WHERE ownerId = :ownerId")
     suspend fun countByOwner(ownerId: Int = 0): Int
 

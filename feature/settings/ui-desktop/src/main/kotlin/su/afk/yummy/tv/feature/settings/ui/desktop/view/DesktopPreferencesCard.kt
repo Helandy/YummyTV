@@ -2,6 +2,7 @@ package su.afk.yummy.tv.feature.settings.ui.desktop.view
 
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -24,6 +25,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.action_record
 import su.afk.yummy.tv.core.designsystem.desktop.auto_folder
 import su.afk.yummy.tv.core.designsystem.desktop.batch_best
 import su.afk.yummy.tv.core.designsystem.desktop.contsize
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_cancel
 import su.afk.yummy.tv.core.designsystem.desktop.episode_labels
 import su.afk.yummy.tv.core.designsystem.desktop.episode_notices
 import su.afk.yummy.tv.core.designsystem.desktop.lang_content
@@ -52,6 +54,10 @@ import su.afk.yummy.tv.feature.settings.resources.settings_beta_updates_label
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_done
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_confirm
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_confirm_message
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_confirm_title
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_title
 import su.afk.yummy.tv.feature.settings.resources.settings_episode_push_label
 import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_library_episode_push_label
@@ -189,6 +195,27 @@ internal fun DesktopPreferencesCard(
                     onClick = { onEvent(SettingsState.Event.GuestLibraryTransferSelected) },
                     modifier = Modifier.testTag("settingsGuestTransfer"),
                 ) { Text(stringResource(Res.string.settings_guest_transfer_title)) }
+                TextButton(
+                    onClick = { onEvent(SettingsState.Event.ClearGuestDataRequested) },
+                    modifier = Modifier.testTag("settingsClearGuestData"),
+                ) { Text(stringResource(Res.string.settings_clear_guest_data_title)) }
+            }
+            if (state.isGuestDataClearConfirmVisible) {
+                AlertDialog(
+                    onDismissRequest = { onEvent(SettingsState.Event.ClearGuestDataDismissed) },
+                    title = { Text(stringResource(Res.string.settings_clear_guest_data_confirm_title)) },
+                    text = { Text(stringResource(Res.string.settings_clear_guest_data_confirm_message)) },
+                    confirmButton = {
+                        TextButton(onClick = { onEvent(SettingsState.Event.ClearGuestDataConfirmed) }) {
+                            Text(stringResource(Res.string.settings_clear_guest_data_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { onEvent(SettingsState.Event.ClearGuestDataDismissed) }) {
+                            Text(stringResource(DesktopRes.string.desktop_cancel))
+                        }
+                    },
+                )
             }
             var usage by remember { mutableStateOf("") }
             TextButton(onClick = { scope.launch { usage = cacheSize() } }, modifier = Modifier.testTag("cacheUsage")) {

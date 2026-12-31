@@ -209,11 +209,17 @@ interface WatchProgressDao {
     @Query("DELETE FROM continue_watching_suppressions WHERE ownerId = :ownerId AND animeId = :animeId")
     suspend fun deleteSuppression(animeId: Int, ownerId: Int = 0)
 
+    @Query("DELETE FROM continue_watching_suppressions WHERE ownerId = :ownerId")
+    suspend fun deleteSuppressionsByOwner(ownerId: Int)
+
     @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId AND episode = :episode")
     suspend fun delete(animeId: Int, episode: String, ownerId: Int = 0)
 
     @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId")
     suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
+
+    @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId")
+    suspend fun deleteByOwner(ownerId: Int)
 
     @Query("SELECT COUNT(*) FROM watch_progress WHERE ownerId = :ownerId")
     suspend fun countByOwner(ownerId: Int = 0): Int

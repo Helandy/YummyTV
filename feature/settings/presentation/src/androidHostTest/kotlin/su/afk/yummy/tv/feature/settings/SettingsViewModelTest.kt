@@ -169,6 +169,8 @@ class SettingsViewModelTest : BaseUnitTest() {
         getYaniDevApps: GetYaniDevAppsUseCase? = null,
         applyYaniDevApp: ApplyYaniDevAppUseCase? = null,
         deleteYaniDevApp: DeleteYaniDevAppUseCase? = null,
+        hasGuestData: suspend () -> Boolean = { false },
+        clearGuestData: suspend () -> Unit = {},
     ) = SettingsViewModel(
         errorHandler = errorHandler,
         retryStorage = retryStorage,
@@ -209,6 +211,8 @@ class SettingsViewModelTest : BaseUnitTest() {
         getYaniDevApps = getYaniDevApps,
         applyYaniDevApp = applyYaniDevApp,
         deleteYaniDevApp = deleteYaniDevApp,
+        hasGuestData = hasGuestData,
+        clearGuestData = clearGuestData,
     )
 
     private fun snapshot(
@@ -340,6 +344,75 @@ class SettingsViewModelTest : BaseUnitTest() {
 
         coVerify(exactly = 1) { imageCacheCleaner.clear() }
         assertFalse(vm.currentState.isCacheClearing)
+    }
+
+    @Test
+    fun `clear guest data request reports empty when guest storage has no data`() = runTest {
+        val vm = createViewModel(hasGuestData = { false })
+        val effects = collectEmissions(vm.effect)
+
+        vm.setEvent(Event.ClearGuestDataRequested)
+
+        assertFalse(vm.currentState.isGuestDataClearConfirmVisible)
+        assertEquals(listOf<Effect>(Effect.GuestDataAlreadyEmpty), effects)
+    }
+
+    @Test
+    fun `clear guest data request opens confirmation when guest storage has data`() {
+        val vm = createViewModel(hasGuestData = { true })
+
+        vm.setEvent(Event.ClearGuestDataRequested)
+
+        assertTrue(vm.currentState.isGuestDataClearConfirmVisible)
+    }
+
+    @Test
+    fun `clear guest data confirm deletes guest data and reports success`() = runTest {
+        var cleared = 0
+        val vm = createViewModel(
+            hasGuestData = { true },
+            clearGuestData = { cleared++ },
+        )
+        val effects = collectEmissions(vm.effect)
+
+        vm.setEvent(Event.ClearGuestDataRequested)
+        vm.setEvent(Event.ClearGuestDataConfirmed)
+
+        assertEquals(1, cleared)
+        assertFalse(vm.currentState.isGuestDataClearConfirmVisible)
+        assertFalse(vm.currentState.isGuestDataClearing)
+        assertEquals(listOf<Effect>(Effect.GuestDataCleared), effects)
+    }
+
+    @Test
+    fun `clear guest data confirm reports failure when cleanup throws`() = runTest {
+        val vm = createViewModel(
+            hasGuestData = { true },
+            clearGuestData = { throw IllegalStateException("disk error") },
+        )
+        val effects = collectEmissions(vm.effect)
+
+        vm.setEvent(Event.ClearGuestDataRequested)
+        vm.setEvent(Event.ClearGuestDataConfirmed)
+
+        assertFalse(vm.currentState.isGuestDataClearConfirmVisible)
+        assertFalse(vm.currentState.isGuestDataClearing)
+        assertEquals(listOf<Effect>(Effect.GuestDataClearFailed), effects)
+    }
+
+    @Test
+    fun `clear guest data dismiss closes dialog without deleting guest data`() {
+        var cleared = 0
+        val vm = createViewModel(
+            hasGuestData = { true },
+            clearGuestData = { cleared++ },
+        )
+
+        vm.setEvent(Event.ClearGuestDataRequested)
+        vm.setEvent(Event.ClearGuestDataDismissed)
+
+        assertEquals(0, cleared)
+        assertFalse(vm.currentState.isGuestDataClearConfirmVisible)
     }
 
     @Test

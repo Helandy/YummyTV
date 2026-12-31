@@ -18,6 +18,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_button_
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_title
 import su.afk.yummy.tv.feature.settings.resources.settings_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_title
@@ -100,6 +102,12 @@ internal fun SettingsMobileStorageContent(
                     value = "",
                     hint = stringResource(Res.string.settings_guest_transfer_hint),
                     onClick = { onEvent(SettingsState.Event.GuestLibraryTransferSelected) },
+                )
+                SettingsMobileOptionRow(
+                    label = stringResource(Res.string.settings_clear_guest_data_title),
+                    value = "",
+                    hint = stringResource(Res.string.settings_clear_guest_data_hint),
+                    onClick = { onEvent(SettingsState.Event.ClearGuestDataRequested) },
                 )
             }
         }

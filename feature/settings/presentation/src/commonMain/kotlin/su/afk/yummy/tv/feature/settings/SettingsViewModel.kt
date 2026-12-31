@@ -108,6 +108,8 @@ class SettingsViewModel internal constructor(
     private val refreshYaniQuota: RefreshYaniQuotaUseCase? = null,
     private val yaniQuotaTracker: YaniQuotaTracker? = null,
     private val guestLibraryTransferTrigger: GuestLibraryTransferPromptTrigger? = null,
+    private val hasGuestData: suspend () -> Boolean = { false },
+    private val clearGuestData: suspend () -> Unit = {},
 ) : BaseViewModel<SettingsState.State, SettingsState.Event, SettingsState.Effect>() {
 
     override fun createInitialState() = SettingsState.State(
@@ -121,7 +123,14 @@ class SettingsViewModel internal constructor(
         analytics.eventScreenOpened()
         yaniAuthPreferences.activeSession
             .map { it.token.isNotBlank() }
-            .onEach { signedIn -> setState { copy(isYaniSignedIn = signedIn) } }
+            .onEach { signedIn ->
+                setState {
+                    copy(
+                        isYaniSignedIn = signedIn,
+                        isGuestDataClearConfirmVisible = if (signedIn) isGuestDataClearConfirmVisible else false,
+                    )
+                }
+            }
             .launchIn(viewModelScope)
         yaniQuotaTracker?.quota
             ?.onEach { quota -> setState { copy(yaniApiQuota = quota) } }
@@ -290,6 +299,41 @@ class SettingsViewModel internal constructor(
                 if (results.all { it.isSuccess }) SettingsState.Effect.CacheCleared else SettingsState.Effect.CacheClearFailed,
             )
             loadCacheStorage()
+        }
+    }
+
+    private fun requestClearGuestData() {
+        if (!currentState.isYaniSignedIn || currentState.isGuestDataClearing) return
+        viewModelScope.launch {
+            val hasData = runSuspendCatching { hasGuestData() }
+                .onFailure { setEffect(SettingsState.Effect.GuestDataClearFailed) }
+                .getOrNull() ?: return@launch
+            if (!hasData) {
+                setEffect(SettingsState.Effect.GuestDataAlreadyEmpty)
+            } else {
+                setState { copy(isGuestDataClearConfirmVisible = true) }
+            }
+        }
+    }
+
+    private fun confirmClearGuestData() {
+        if (!currentState.isYaniSignedIn || currentState.isGuestDataClearing) return
+        setState {
+            copy(
+                isGuestDataClearConfirmVisible = false,
+                isGuestDataClearing = true,
+            )
+        }
+        viewModelScope.launch {
+            val result = runSuspendCatching { clearGuestData() }
+            setState { copy(isGuestDataClearing = false) }
+            setEffect(
+                if (result.isSuccess) {
+                    SettingsState.Effect.GuestDataCleared
+                } else {
+                    SettingsState.Effect.GuestDataClearFailed
+                },
+            )
         }
     }
 
@@ -716,6 +760,14 @@ class SettingsViewModel internal constructor(
 
             SettingsState.Event.GuestLibraryTransferSelected -> {
                 guestLibraryTransferTrigger?.requestPrompt()
+            }
+
+            SettingsState.Event.ClearGuestDataRequested -> requestClearGuestData()
+
+            SettingsState.Event.ClearGuestDataConfirmed -> confirmClearGuestData()
+
+            SettingsState.Event.ClearGuestDataDismissed -> {
+                setState { copy(isGuestDataClearConfirmVisible = false) }
             }
 
             SettingsState.Event.VideoExportDirectorySelected -> {

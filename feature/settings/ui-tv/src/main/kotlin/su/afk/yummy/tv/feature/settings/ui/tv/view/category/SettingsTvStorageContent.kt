@@ -18,6 +18,8 @@ import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_title
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_title
 import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_hint
@@ -70,6 +72,13 @@ internal fun SettingsTvStorageContent(
             label = stringResource(Res.string.settings_guest_transfer_title),
             hint = stringResource(Res.string.settings_guest_transfer_hint),
             onClick = { onEvent(SettingsState.Event.GuestLibraryTransferSelected) },
+            modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
+        )
+        SettingsDivider()
+        AboutRow(
+            label = stringResource(Res.string.settings_clear_guest_data_title),
+            hint = stringResource(Res.string.settings_clear_guest_data_hint),
+            onClick = { onEvent(SettingsState.Event.ClearGuestDataRequested) },
             modifier = Modifier.restoreCategoryFocusOnLeft(tabFocusRequester),
         )
     }

@@ -419,6 +419,14 @@
     <string name="settings_list_transfer_hint">Перенос файлов списков Shikimori и MyAnimeList</string>
     <string name="settings_guest_transfer_title">Перенести локальную библиотеку</string>
     <string name="settings_guest_transfer_hint">Дополнить аккаунт списками, прогрессом и «Отложенным просмотром», сохранёнными без входа</string>
+    <string name="settings_clear_guest_data_title">Очистить локальную библиотеку</string>
+    <string name="settings_clear_guest_data_hint">Удалить списки, прогресс и «Отложенный просмотр», сохранённые без входа</string>
+    <string name="settings_clear_guest_data_confirm_title">Очистить гостевую библиотеку?</string>
+    <string name="settings_clear_guest_data_confirm_message">Списки, избранное, прогресс просмотра и «Отложенный просмотр», сохранённые без входа в аккаунт, будут удалены с устройства. Данные вашего аккаунта останутся нетронутыми.</string>
+    <string name="settings_clear_guest_data_confirm">Очистить</string>
+    <string name="settings_clear_guest_data_done">Гостевые данные очищены</string>
+    <string name="settings_clear_guest_data_empty">Гостевых данных нет</string>
+    <string name="settings_clear_guest_data_failed">Не удалось очистить гостевые данные</string>
     <string name="settings_mobile_navigation_bar_title">Нижняя панель</string>
     <string name="settings_mobile_navigation_bar_standard">Стандартная</string>
     <string name="settings_mobile_navigation_bar_floating">Плавающая</string>

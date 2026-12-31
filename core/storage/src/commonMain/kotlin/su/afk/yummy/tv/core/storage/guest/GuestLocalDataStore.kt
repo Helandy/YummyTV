@@ -1,10 +1,12 @@
 package su.afk.yummy.tv.core.storage.guest
 
+import su.afk.yummy.tv.core.storage.library.LibraryDao
 import su.afk.yummy.tv.core.storage.watchlater.WatchLaterDao
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressDao
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStore
 
 internal class GuestLocalDataStore(
+    private val libraryDao: LibraryDao,
     private val watchProgressDao: WatchProgressDao,
     private val watchLaterDao: WatchLaterDao,
 ) : GuestLocalDataStorage {
@@ -41,6 +43,18 @@ internal class GuestLocalDataStore(
         )
         val after = watchLaterDao.countByOwner(ownerId = targetOwnerId)
         return (after - before).coerceAtLeast(0)
+    }
+
+    override suspend fun hasGuestData(): Boolean =
+        libraryDao.getAll(ownerId = GUEST_OWNER_ID).isNotEmpty() ||
+            watchProgressDao.countByOwner(ownerId = GUEST_OWNER_ID) > 0 ||
+            watchLaterDao.countByOwner(ownerId = GUEST_OWNER_ID) > 0
+
+    override suspend fun clearGuestData() {
+        libraryDao.deleteByOwner(ownerId = GUEST_OWNER_ID)
+        watchProgressDao.deleteByOwner(ownerId = GUEST_OWNER_ID)
+        watchProgressDao.deleteSuppressionsByOwner(ownerId = GUEST_OWNER_ID)
+        watchLaterDao.deleteByOwner(ownerId = GUEST_OWNER_ID)
     }
 
     private companion object {

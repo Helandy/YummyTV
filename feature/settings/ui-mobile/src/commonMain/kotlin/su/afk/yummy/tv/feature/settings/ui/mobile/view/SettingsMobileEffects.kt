@@ -10,6 +10,9 @@ import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_done
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_failed
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_done
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_empty
+import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_restart_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_log_recording_restart_failed
 import su.afk.yummy.tv.feature.settings.resources.settings_logs_failed
@@ -66,6 +69,15 @@ internal fun SettingsMobileEffects(
 
             SettingsState.Effect.CacheClearFailed ->
                 showToast(getString(Res.string.settings_clear_cache_failed))
+
+            SettingsState.Effect.GuestDataCleared ->
+                showToast(getString(Res.string.settings_clear_guest_data_done))
+
+            SettingsState.Effect.GuestDataAlreadyEmpty ->
+                showToast(getString(Res.string.settings_clear_guest_data_empty))
+
+            SettingsState.Effect.GuestDataClearFailed ->
+                showToast(getString(Res.string.settings_clear_guest_data_failed))
 
             SettingsState.Effect.VideoExportDirectorySelectionFailed ->
                 showToast(getString(Res.string.settings_video_export_directory_error))

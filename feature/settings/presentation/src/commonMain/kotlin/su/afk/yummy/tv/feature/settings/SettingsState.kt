@@ -126,6 +126,8 @@ class SettingsState {
         val cacheStorageTotalBytes: Long = 0L,
         val isCacheStorageLoading: Boolean = false,
         val isCacheClearing: Boolean = false,
+        val isGuestDataClearConfirmVisible: Boolean = false,
+        val isGuestDataClearing: Boolean = false,
         val saveLastSearchEnabled: Boolean = false,
         val updateCheck: UpdateCheckStatus = UpdateCheckStatus.Idle,
         val betaUpdatesEnabled: Boolean = false,
@@ -376,6 +378,15 @@ class SettingsState {
         data object ListTransferSelected : Event
         data object GuestLibraryTransferSelected : Event
 
+        /** Пользователь нажал «Очистить локальную библиотеку» (гостевые данные `ownerId = 0`). */
+        data object ClearGuestDataRequested : Event
+
+        /** Пользователь подтвердил удаление данных гостевой записи. */
+        data object ClearGuestDataConfirmed : Event
+
+        /** Пользователь отменил диалог очистки гостевой записи. */
+        data object ClearGuestDataDismissed : Event
+
         data object VideoExportDirectorySelected : Event
 
         /** Пользователь переключил автоматическую выгрузку серии после скачивания. */
@@ -457,5 +468,14 @@ class SettingsState {
 
         /** Кэш очистить не удалось. */
         data object CacheClearFailed : Effect
+
+        /** Локальные данные гостевой записи очищены. */
+        data object GuestDataCleared : Effect
+
+        /** В гостевой записи нет данных для очистки. */
+        data object GuestDataAlreadyEmpty : Effect
+
+        /** Не удалось очистить данные гостевой записи. */
+        data object GuestDataClearFailed : Effect
     }
 }

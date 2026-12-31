@@ -11,6 +11,7 @@ import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
+import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStorage
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.repository.UpdatePrefetchRepository
@@ -30,6 +31,7 @@ fun desktopPreferencesPresentationModule() = module {
     factory { SettingsAnalytics(tracker = get()) }
     factory {
         val settingsStore = get<SettingsStore>()
+        val guestLocalDataStorage = getOrNull<GuestLocalDataStorage>()
         val versionName = get<String>(named("appVersionName"))
         val noOpPrefetch = object : UpdatePrefetchRepository {
             override suspend fun cachedRelease(): AppRelease? = null
@@ -82,6 +84,8 @@ fun desktopPreferencesPresentationModule() = module {
             versionName = versionName,
             createYaniDevApp = getOrNull(),
             guestLibraryTransferTrigger = getOrNull(),
+            hasGuestData = { guestLocalDataStorage?.hasGuestData() ?: false },
+            clearGuestData = { guestLocalDataStorage?.clearGuestData() },
         )
     }
 }

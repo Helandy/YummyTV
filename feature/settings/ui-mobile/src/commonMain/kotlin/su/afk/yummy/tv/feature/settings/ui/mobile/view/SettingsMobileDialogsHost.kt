@@ -302,6 +302,13 @@ internal fun SettingsMobileDialogsHost(
         )
     }
 
+    if (state.isGuestDataClearConfirmVisible) {
+        MobileClearGuestDataConfirmationDialog(
+            onConfirm = { onEvent(SettingsState.Event.ClearGuestDataConfirmed) },
+            onDismiss = { onEvent(SettingsState.Event.ClearGuestDataDismissed) },
+        )
+    }
+
     dialogs.pendingInterfaceMode?.let { targetMode ->
         MobileInterfaceModeConfirmationDialog(
             targetModeLabel = targetMode.label(),

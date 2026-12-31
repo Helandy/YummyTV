@@ -10,6 +10,7 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStorage
 import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
@@ -32,6 +33,7 @@ val iosSettingsPresentationModule = module {
         val interfaceModePreferences = get<AppInterfaceModePreferences>()
         val interfaceLanguagePreferences = get<AppInterfaceLanguagePreferences>()
         val storageCleanup = get<StorageCleanup>()
+        val guestLocalDataStorage = get<GuestLocalDataStorage>()
         val imageCacheCleaner = get<ImageCacheCleaner>()
         SettingsViewModel(
             errorHandler = get(),
@@ -77,6 +79,8 @@ val iosSettingsPresentationModule = module {
             refreshYaniQuota = get(),
             yaniQuotaTracker = get(),
             guestLibraryTransferTrigger = getOrNull(),
+            hasGuestData = guestLocalDataStorage::hasGuestData,
+            clearGuestData = guestLocalDataStorage::clearGuestData,
         )
     }
     factory { SettingsNavigator() }
