@@ -29,6 +29,10 @@ internal object SettingsPreferenceKeys {
     val adaptiveVideoQualityEnabledKey =
         booleanPreferencesKey("adaptive_video_quality_enabled")
 
+    /** Автоматически отключать улучшение видео для разрешений выше 1080p. */
+    val disableVideoEnhancementOn1080pKey =
+        booleanPreferencesKey("disable_video_enhancement_on_1080p")
+
     /** Улучшение видео не отключается автоматически из-за дропа кадров. */
     val keepVideoEnhancementOnFrameDropsKey =
         booleanPreferencesKey("keep_video_enhancement_on_frame_drops")

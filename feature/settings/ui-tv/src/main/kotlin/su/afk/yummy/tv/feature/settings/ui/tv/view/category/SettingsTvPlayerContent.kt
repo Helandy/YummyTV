@@ -28,6 +28,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_audio_focus_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_audio_focus_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_audio_focus_label
 import su.afk.yummy.tv.feature.settings.resources.settings_browser_user_agent_title
+import su.afk.yummy.tv.feature.settings.resources.settings_disable_video_enhancement_on_1080p_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_disable_video_enhancement_on_1080p_title
 import su.afk.yummy.tv.feature.settings.resources.settings_keep_video_enhancement_on_drops_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_keep_video_enhancement_on_drops_title
 import su.afk.yummy.tv.feature.settings.resources.settings_mobile_section_player_advanced
@@ -189,6 +191,13 @@ internal fun SettingsTvPlayerContent(
         },
         modifier = Modifier
             .restoreCategoryFocusOnLeft(tabFocusRequester),
+    )
+    SettingsDivider()
+    ToggleRow(
+        label = stringResource(Res.string.settings_disable_video_enhancement_on_1080p_title),
+        hint = stringResource(Res.string.settings_disable_video_enhancement_on_1080p_hint),
+        enabled = state.disableVideoEnhancementOn1080p,
+        onClick = { onEvent(SettingsState.Event.DisableVideoEnhancementOn1080pToggled) },
     )
     SettingsDivider()
     ToggleRow(

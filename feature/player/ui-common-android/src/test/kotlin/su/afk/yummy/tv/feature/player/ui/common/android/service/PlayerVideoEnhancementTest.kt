@@ -13,12 +13,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.testing.BaseUnitTest
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.effectiveVideoEnhancementMode
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.isAbove1080p
 
 /**
  * Режимы улучшения видео без лишнего GL-конвейера: выключенный режим эффекты плееру не передаёт вовсе, включение
@@ -163,6 +168,98 @@ class PlayerVideoEnhancementTest : BaseUnitTest() {
         changeMode(VideoEnhancementMode.OFF)
 
         assertEquals(1, rebuildRequests)
+    }
+
+    @Test
+    fun `isAbove1080p matches strictly above 1080p and keeps 1080p inclusive enabled`() {
+        assertFalse(isAbove1080p(0, 0))
+        assertFalse(isAbove1080p(1280, 720))
+        assertFalse(isAbove1080p(1440, 1080))
+        assertFalse(isAbove1080p(1920, 800))
+        assertFalse(isAbove1080p(1920, 1080))
+        assertTrue(isAbove1080p(2560, 1080))
+        assertTrue(isAbove1080p(2560, 1440))
+        assertTrue(isAbove1080p(3840, 1600))
+        assertTrue(isAbove1080p(3840, 2160))
+    }
+
+    @Test
+    fun `effectiveVideoEnhancementMode suppresses sharpen and quality strictly above 1080p when enabled`() {
+        assertEquals(
+            VideoEnhancementMode.QUALITY,
+            effectiveVideoEnhancementMode(VideoEnhancementMode.QUALITY, disableOn1080p = true, 0, 0),
+        )
+        assertEquals(
+            VideoEnhancementMode.SHARPEN,
+            effectiveVideoEnhancementMode(VideoEnhancementMode.SHARPEN, disableOn1080p = true, 1920, 1080),
+        )
+        assertEquals(
+            VideoEnhancementMode.QUALITY,
+            effectiveVideoEnhancementMode(VideoEnhancementMode.QUALITY, disableOn1080p = true, 1920, 1080),
+        )
+        assertEquals(
+            VideoEnhancementMode.OFF,
+            effectiveVideoEnhancementMode(VideoEnhancementMode.SHARPEN, disableOn1080p = true, 2560, 1440),
+        )
+        assertEquals(
+            VideoEnhancementMode.OFF,
+            effectiveVideoEnhancementMode(VideoEnhancementMode.QUALITY, disableOn1080p = true, 3840, 2160),
+        )
+        assertEquals(
+            VideoEnhancementMode.QUALITY,
+            effectiveVideoEnhancementMode(VideoEnhancementMode.QUALITY, disableOn1080p = false, 3840, 2160),
+        )
+        assertEquals(
+            VideoEnhancementMode.OFF,
+            effectiveVideoEnhancementMode(VideoEnhancementMode.OFF, disableOn1080p = false, 1280, 720),
+        )
+    }
+
+    @Test
+    fun `auto disable above 1080p rebuilds player on 4k and re-enables enhancement on 1080p`() {
+        val rebuilt: ExoPlayer = mockk(relaxed = true)
+        stubPlaying(rebuilt)
+        val configuredMode = MutableStateFlow(VideoEnhancementMode.QUALITY)
+        val disableOn1080p = MutableStateFlow(true)
+        val resolution = MutableStateFlow(0 to 0)
+        val effectiveFlow = combine(configuredMode, disableOn1080p, resolution) { mode, disable, (w, h) ->
+            effectiveVideoEnhancementMode(mode, disable, w, h)
+        }
+        val enhancement = PlayerVideoEnhancement(
+            player = player,
+            pipelineReady = true,
+            effectsFor = { value ->
+                when (value) {
+                    VideoEnhancementMode.OFF -> emptyList()
+                    VideoEnhancementMode.SHARPEN -> sharpenEffects
+                    VideoEnhancementMode.QUALITY -> qualityEffects
+                }
+            },
+            rebuildPlayer = { rebuildRequests++ },
+        ).also { it.start(scope, effectiveFlow) }
+
+        // 1080p включительно оставляет улучшение без пересборки плеера.
+        resolution.value = 1920 to 1080
+        testScheduler.advanceTimeBy(APPLY_DEBOUNCE_MS + 1)
+        testScheduler.runCurrent()
+        verify(exactly = 1) { player.setVideoEffects(qualityEffects) }
+        assertEquals(0, rebuildRequests)
+        assertEquals(VideoEnhancementMode.QUALITY, enhancement.mode)
+
+        // Переход на 4K пересобирает плеер без эффектов.
+        resolution.value = 3840 to 2160
+        testScheduler.advanceTimeBy(APPLY_DEBOUNCE_MS + 1)
+        testScheduler.runCurrent()
+        assertEquals(1, rebuildRequests)
+        assertEquals(VideoEnhancementMode.OFF, enhancement.mode)
+        enhancement.attach(rebuilt, pipelineReady = false)
+
+        // Возврат на 1080p снова включает эффекты на пересобранном плеере.
+        resolution.value = 1920 to 1080
+        testScheduler.advanceTimeBy(APPLY_DEBOUNCE_MS + 1)
+        testScheduler.runCurrent()
+        verify(exactly = 1) { rebuilt.setVideoEffects(qualityEffects) }
+        assertEquals(VideoEnhancementMode.QUALITY, enhancement.mode)
     }
 
     private fun createEnhancement(pipelineReady: Boolean) = PlayerVideoEnhancement(

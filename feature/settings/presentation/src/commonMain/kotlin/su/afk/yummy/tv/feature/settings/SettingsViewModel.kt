@@ -173,6 +173,7 @@ class SettingsViewModel internal constructor(
                         advancedPlayerVolumeEnabled = snapshot.advancedPlayerVolumeEnabled,
                         volumeStabilizationEnabled = snapshot.volumeStabilizationEnabled,
                         videoEnhancementMode = snapshot.videoEnhancementMode,
+                        disableVideoEnhancementOn1080p = snapshot.disableVideoEnhancementOn1080p,
                         keepVideoEnhancementOnFrameDrops = snapshot.keepVideoEnhancementOnFrameDrops,
                         audioFocusDisabled = snapshot.audioFocusDisabled,
                         playerBufferProfile = snapshot.playerBufferProfile,
@@ -482,6 +483,10 @@ class SettingsViewModel internal constructor(
 
             SettingsState.Event.AdaptiveVideoQualityToggled -> viewModelScope.launch {
                 settingsStore.setAdaptiveVideoQualityEnabled(!currentState.adaptiveVideoQualityEnabled)
+            }
+
+            SettingsState.Event.DisableVideoEnhancementOn1080pToggled -> viewModelScope.launch {
+                settingsStore.setDisableVideoEnhancementOn1080p(!currentState.disableVideoEnhancementOn1080p)
             }
 
             SettingsState.Event.KeepVideoEnhancementOnFrameDropsToggled -> viewModelScope.launch {

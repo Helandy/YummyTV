@@ -71,6 +71,9 @@ interface PlayerSettingsStore {
     /** Улучшение картинки в плеере: выключено, резкость или апскейл. */
     val videoEnhancementMode: Flow<VideoEnhancementMode>
 
+    /** Автоматически отключать улучшение картинки на видео выше 1080p (1440p, 4K). */
+    val disableVideoEnhancementOn1080p: Flow<Boolean>
+
     /** Не отключать улучшение картинки автоматически при дропе кадров. */
     val keepVideoEnhancementOnFrameDrops: Flow<Boolean>
 
@@ -114,6 +117,7 @@ interface PlayerSettingsStore {
 
     /** Адаптивное качество: плеер сам понижает и повышает качество; предпочитаемое тогда не нужно. */
     suspend fun setAdaptiveVideoQualityEnabled(enabled: Boolean)
+    suspend fun setDisableVideoEnhancementOn1080p(enabled: Boolean)
     suspend fun setKeepVideoEnhancementOnFrameDrops(enabled: Boolean)
     suspend fun setAutoSkipOpeningsEndings(enabled: Boolean)
     suspend fun setAutoSkipDelaySeconds(seconds: Int)

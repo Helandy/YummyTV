@@ -120,6 +120,8 @@ class PlayerState {
         val volumeStabilizationEnabled: Boolean = false,
         /** Улучшение картинки: выключено, резкость или апскейл. */
         val videoEnhancementMode: VideoEnhancementMode = VideoEnhancementMode.OFF,
+        /** Автоматически отключать улучшение картинки на видео выше 1080p (1440p, 4K). */
+        val disableVideoEnhancementOn1080p: Boolean = true,
         /** Пользователь принимает дроп кадров: улучшение картинки автоматически не отключаем. */
         val keepVideoEnhancementOnFrameDrops: Boolean = false,
         /** DynamicsProcessing есть только с API 28 — ниже тумблер стабилизации не показываем. */

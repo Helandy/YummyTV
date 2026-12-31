@@ -41,6 +41,7 @@ class PlayerPreferencesBinderTest {
                 every { advancedPlayerVolumeEnabled } returns emptyFlow()
                 every { volumeStabilizationEnabled } returns emptyFlow()
                 every { videoEnhancementMode } returns emptyFlow()
+                every { disableVideoEnhancementOn1080p } returns emptyFlow()
                 every { keepVideoEnhancementOnFrameDrops } returns emptyFlow()
                 every { adaptiveVideoQualityEnabled } returns emptyFlow()
                 every { preferredVideoQuality } returns emptyFlow()

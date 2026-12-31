@@ -394,6 +394,7 @@ internal fun MobileNativePlayerAndroid(
         player = player,
         enabled = state.videoEnhancementMode != VideoEnhancementMode.OFF &&
             !state.keepVideoEnhancementOnFrameDrops,
+        disableOn1080p = state.disableVideoEnhancementOn1080p,
         onEvent = onEvent,
     )
 

@@ -6,6 +6,7 @@ import androidx.media3.cast.CastPlayer
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
@@ -14,6 +15,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -24,6 +27,7 @@ import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.preferences.settings.PlayerSettingsStore
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.PLAYER_SERVICE_LOG_TAG
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.createPlayerSessionActivityIntent
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.effectiveVideoEnhancementMode
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.isOutputSurfaceChangeFailure
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.isVideoEffectFailure
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.videoEffects
@@ -54,6 +58,7 @@ class PlayerMediaSessionService : MediaSessionService() {
     private var debugFrameReceiver: PlayerDebugFrameReceiver? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stopState = PlayerServiceStopState()
+    private val videoSizeFlow = MutableStateFlow(VideoSize.UNKNOWN)
 
     override fun onCreate() {
         super.onCreate()
@@ -73,12 +78,19 @@ class PlayerMediaSessionService : MediaSessionService() {
             initialAudioSessionId = bundle.exoPlayer.audioSessionId,
         )
         debugFrameReceiver = PlayerDebugFrameReceiver.registerIfDebuggable(this, { exoPlayer }, settingsStore)
+        val effectiveEnhancementModeFlow = combine(
+            settingsStore.videoEnhancementMode,
+            settingsStore.disableVideoEnhancementOn1080p,
+            videoSizeFlow,
+        ) { mode, disableOn1080p, size ->
+            effectiveVideoEnhancementMode(mode, disableOn1080p, size.width, size.height)
+        }
         videoEnhancement = PlayerVideoEnhancement(
             player = bundle.exoPlayer,
             pipelineReady = bundle.videoEffectsReady,
             effectsFor = { mode -> mode.videoEffects() },
             rebuildPlayer = ::rebuildPlayerWithoutEffects,
-        ).also { it.start(scope = serviceScope, modeFlow = settingsStore.videoEnhancementMode) }
+        ).also { it.start(scope = serviceScope, modeFlow = effectiveEnhancementModeFlow) }
         // Начальное значение уже учтено при сборке плеера; дальше смена настройки действует сразу.
         settingsStore.audioFocusDisabled
             .distinctUntilChanged()
@@ -116,6 +128,12 @@ class PlayerMediaSessionService : MediaSessionService() {
         )
         player.addListener(
             object : Player.Listener {
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    if (videoSize.width > 0 || videoSize.height > 0) {
+                        videoSizeFlow.value = videoSize
+                    }
+                }
+
                 override fun onPlayerError(error: PlaybackException) {
                     if (error.isVideoEffectFailure()) onVideoEnhancementFailed(error)
                     if (error.isOutputSurfaceChangeFailure()) onOutputSurfaceChangeFailed(error)

@@ -97,6 +97,7 @@ class SettingsState {
         val volumeStabilizationEnabled: Boolean = false,
         /** Улучшение картинки в плеере: выключено, резкость или апскейл. */
         val videoEnhancementMode: VideoEnhancementMode = VideoEnhancementMode.OFF,
+        val disableVideoEnhancementOn1080p: Boolean = true,
         val keepVideoEnhancementOnFrameDrops: Boolean = false,
         /** Аудиофокус плеера отключён пользователем. */
         val audioFocusDisabled: Boolean = false,
@@ -205,6 +206,9 @@ class SettingsState {
         data class PreferredVideoQualitySelected(val quality: PreferredVideoQuality) : Event
 
         data object AdaptiveVideoQualityToggled : Event
+
+        /** Автоматически отключать улучшение видео для разрешений выше 1080p. */
+        data object DisableVideoEnhancementOn1080pToggled : Event
 
         /** Улучшение видео не отключается автоматически при дропе кадров. */
         data object KeepVideoEnhancementOnFrameDropsToggled : Event

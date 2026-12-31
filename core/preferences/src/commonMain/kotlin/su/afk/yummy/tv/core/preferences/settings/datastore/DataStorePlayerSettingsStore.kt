@@ -30,6 +30,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.autoSkip
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.autoSkipOpeningsEndingsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.browserUserAgentProfileKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.deblurEnabledKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.disableVideoEnhancementOn1080pKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.holdToConfirmEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.keepVideoEnhancementOnFrameDropsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerBrightnessPercentKey
@@ -160,6 +161,9 @@ internal class DataStorePlayerSettingsStore(
     override val videoEnhancementMode: Flow<VideoEnhancementMode> =
         store.data.map { prefs -> prefs.videoEnhancementMode() }.distinctUntilChanged()
 
+    override val disableVideoEnhancementOn1080p: Flow<Boolean> =
+        store.boolean(disableVideoEnhancementOn1080pKey, true)
+
     override val keepVideoEnhancementOnFrameDrops: Flow<Boolean> =
         store.boolean(keepVideoEnhancementOnFrameDropsKey, false)
 
@@ -225,6 +229,9 @@ internal class DataStorePlayerSettingsStore(
 
     override suspend fun setAdaptiveVideoQualityEnabled(enabled: Boolean) =
         store.setBoolean(adaptiveVideoQualityEnabledKey, enabled)
+
+    override suspend fun setDisableVideoEnhancementOn1080p(enabled: Boolean) =
+        store.setBoolean(disableVideoEnhancementOn1080pKey, enabled)
 
     override suspend fun setKeepVideoEnhancementOnFrameDrops(enabled: Boolean) =
         store.setBoolean(keepVideoEnhancementOnFrameDropsKey, enabled)

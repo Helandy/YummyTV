@@ -383,6 +383,15 @@ class SettingsViewModelTest : BaseUnitTest() {
     }
 
     @Test
+    fun `disable video enhancement on 1080p toggle writes the opposite value to the store`() {
+        val vm = createViewModel()
+
+        vm.setEvent(Event.DisableVideoEnhancementOn1080pToggled)
+
+        coVerify(exactly = 1) { settingsStore.setDisableVideoEnhancementOn1080p(false) }
+    }
+
+    @Test
     fun `keep video enhancement on frame drops toggle writes the opposite value to the store`() {
         val vm = createViewModel()
 

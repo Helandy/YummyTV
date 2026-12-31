@@ -52,6 +52,7 @@ internal class PlayerPreferencesBinder(
             host.bind(advancedPlayerVolumeEnabled) { copy(advancedPlayerVolumeEnabled = it) }
             host.bind(volumeStabilizationEnabled) { copy(volumeStabilizationEnabled = it) }
             host.bind(videoEnhancementMode) { copy(videoEnhancementMode = it) }
+            host.bind(disableVideoEnhancementOn1080p) { copy(disableVideoEnhancementOn1080p = it) }
             host.bind(keepVideoEnhancementOnFrameDrops) { copy(keepVideoEnhancementOnFrameDrops = it) }
             host.bind(adaptiveVideoQualityEnabled) { copy(adaptiveQualityEnabled = it) }
             host.bind(preferredVideoQuality) {

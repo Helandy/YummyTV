@@ -33,6 +33,8 @@ internal class PlayerSettingsHandler(
     val advancedPlayerVolumeEnabled: Flow<Boolean> = settingsStore.advancedPlayerVolumeEnabled
     val volumeStabilizationEnabled: Flow<Boolean> = settingsStore.volumeStabilizationEnabled
     val videoEnhancementMode: Flow<VideoEnhancementMode> = settingsStore.videoEnhancementMode
+    val disableVideoEnhancementOn1080p: Flow<Boolean> =
+        settingsStore.disableVideoEnhancementOn1080p
     val keepVideoEnhancementOnFrameDrops: Flow<Boolean> =
         settingsStore.keepVideoEnhancementOnFrameDrops
     val adaptiveVideoQualityEnabled: Flow<Boolean> = settingsStore.adaptiveVideoQualityEnabled

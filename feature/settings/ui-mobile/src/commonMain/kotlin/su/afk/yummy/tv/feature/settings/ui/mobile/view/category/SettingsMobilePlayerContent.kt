@@ -28,6 +28,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_advanced_volume_disab
 import su.afk.yummy.tv.feature.settings.resources.settings_advanced_volume_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_advanced_volume_label
 import su.afk.yummy.tv.feature.settings.resources.settings_browser_user_agent_title
+import su.afk.yummy.tv.feature.settings.resources.settings_disable_video_enhancement_on_1080p_hint
+import su.afk.yummy.tv.feature.settings.resources.settings_disable_video_enhancement_on_1080p_title
 import su.afk.yummy.tv.feature.settings.resources.settings_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_keep_video_enhancement_on_drops_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_keep_video_enhancement_on_drops_title
@@ -150,6 +152,12 @@ internal fun SettingsMobilePlayerContent(
                 onValueCommitted = {
                     onEvent(SettingsState.Event.VideoEnhancementModeSelected(VideoEnhancementMode.entries[it]))
                 },
+            )
+            SettingsMobileToggleRow(
+                label = stringResource(Res.string.settings_disable_video_enhancement_on_1080p_title),
+                hint = stringResource(Res.string.settings_disable_video_enhancement_on_1080p_hint),
+                enabled = state.disableVideoEnhancementOn1080p,
+                onClick = { onEvent(SettingsState.Event.DisableVideoEnhancementOn1080pToggled) },
             )
             SettingsMobileToggleRow(
                 label = stringResource(Res.string.settings_keep_video_enhancement_on_drops_title),
