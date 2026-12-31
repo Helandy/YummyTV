@@ -19,6 +19,7 @@ import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
@@ -31,13 +32,12 @@ import su.afk.yummy.tv.domain.collection.repository.CollectionMutationRepository
 import su.afk.yummy.tv.domain.collection.repository.CollectionRepository
 import su.afk.yummy.tv.domain.collection.usecase.CreateCollectionUseCase
 import su.afk.yummy.tv.domain.collection.usecase.GetCollectionsUseCase
-import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.collection.resources.Res
-import su.afk.yummy.tv.feature.collection.resources.collection_create_auth_required
-import su.afk.yummy.tv.feature.collection.resources.collection_create_error
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogState.Effect
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogState.Event
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_create_auth_required
+import su.afk.yummy.tv.feature.collection.resources.collection_create_error
 
 class CollectionsCatalogViewModelTest : BaseUnitTest() {
 

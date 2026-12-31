@@ -86,9 +86,12 @@ class DesktopNavigationTest {
                 val path = request.url.encodedPath
                 if (path == "/anime/111") detailsRequests.incrementAndGet()
                 val body = when {
-                    "/comments/" in path -> """{"response":{"comments":[{"id":1,"user_id":42,"name":"Viewer","text":"Hello"}]}}"""
+                    "/comments/" in path ->
+                        """{"response":{"comments":[{"id":1,"user_id":42,"name":"Viewer","text":"Hello"}]}}"""
                     request.url.host == "api.github.com" -> "[]"
-                    path.endsWith("/anime/111") -> """{"response":{"anime_id":111,"title":"Naruto","year":2002,"description":"Ninja story"}}"""
+                    path.endsWith(
+                        "/anime/111",
+                    ) -> """{"response":{"anime_id":111,"title":"Naruto","year":2002,"description":"Ninja story"}}"""
                     path.endsWith("/anime/111/videos") -> """{"response":[$videos]}"""
                     else -> """{"response":[{"anime_id":111,"title":"Naruto","year":2002}]}"""
                 }
@@ -109,7 +112,9 @@ class DesktopNavigationTest {
                     downloadDirectory = dir.resolve("downloads").toFile(),
                     settingsPath = dir.resolve("settings.preferences_pb").toAbsolutePath().toString().toPath(),
                     dbFile = dir.resolve("cache.db").toFile(),
-                    searchHistoryPath = dir.resolve("search_history.preferences_pb").toAbsolutePath().toString().toPath(),
+                    searchHistoryPath = dir.resolve(
+                        "search_history.preferences_pb",
+                    ).toAbsolutePath().toString().toPath(),
                     appDirectories = AppDirectories(dir.resolve("app").toFile(), dir.resolve("cache").toFile()),
                     secretStore = InMemoryDesktopSecretStore(),
                     env = { null },
@@ -127,7 +132,11 @@ class DesktopNavigationTest {
                                 override suspend fun submit(request: VideoDownloadRequest) {
                                     val url = request.quality.url
                                     check(url == "https://127.0.0.1:${media.address.port}/1.mp4")
-                                    downloads.submit(request.copy(quality = request.quality.copy(url = url.replaceFirst("https:", "http:"))))
+                                    downloads.submit(
+                                        request.copy(
+                                            quality = request.quality.copy(url = url.replaceFirst("https:", "http:")),
+                                        ),
+                                    )
                                 }
                             }
                         }
@@ -306,7 +315,9 @@ class DesktopNavigationTest {
             }
             fun openEpisodes() {
                 compose.runOnIdle { nav.navigate(DetailsEpisodesDestination(111, "1")) }
-                compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("episode_0")).fetchSemanticsNodes().isNotEmpty() }
+                compose.waitUntil(10_000) {
+                    compose.onAllNodes(hasTestTag("episode_0")).fetchSemanticsNodes().isNotEmpty()
+                }
             }
             openEpisodes()
             click("download_0")
@@ -314,18 +325,25 @@ class DesktopNavigationTest {
             dialogClick("downloadVariant_1")
             dialogClick("downloadQuality_0")
             compose.waitUntil(10_000) {
-                dir.resolve("downloads").toFile().listFiles().orEmpty().any { it.extension == "mp4" && it.readText() == "video" }
+                dir.resolve("downloads").toFile().listFiles().orEmpty().any {
+                    it.extension == "mp4" &&
+                        it.readText() == "video"
+                }
             }
             compose.onNodeWithTag("downloadsTitle").assertExists()
             openEpisodes()
-            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("downloaded_0")).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasTestTag("downloaded_0")).fetchSemanticsNodes().isNotEmpty()
+            }
             click("downloaded_0")
             dialogClick("downloadAgain")
             dialogClick("downloadDismiss")
             click("downloaded_0")
             dialogClick("deleteEpisode")
             dialogClick("deleteEpisodeConfirm")
-            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("download_0")).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasTestTag("download_0")).fetchSemanticsNodes().isNotEmpty()
+            }
             click("download_0")
             dialogClick("clearDownloadPreset")
             dialogClick("downloadDismiss")

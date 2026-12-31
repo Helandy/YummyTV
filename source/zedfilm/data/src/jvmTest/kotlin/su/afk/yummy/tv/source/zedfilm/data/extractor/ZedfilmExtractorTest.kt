@@ -12,13 +12,13 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.FakePlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponseBytes
 import su.afk.yummy.tv.feature.player.extractor.testing.streamRequest
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import java.io.IOException
 
 /** Zedfilm разбирает только статическую страницу iframe: WebView-фолбэка нет, провал — это `Failed`. */
@@ -35,8 +35,7 @@ class ZedfilmExtractorTest : BaseUnitTest() {
 
     private fun extractor() = ZedfilmExtractor(http, analytics, userAgents)
 
-    private suspend fun extract(autoLabel: String = "auto") =
-        extractor().extract(streamRequest(PLAYER_URL, autoLabel))
+    private suspend fun extract(autoLabel: String = "auto") = extractor().extract(streamRequest(PLAYER_URL, autoLabel))
 
     private fun stubHtml(html: String) {
         http.get("zedfilm.ru", httpResponse(200, html))

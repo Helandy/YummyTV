@@ -5,5 +5,8 @@ import su.afk.yummy.tv.domain.posts.repository.PostsRepository
 
 /** Сохраняет реакцию текущего пользователя на выбранный пост. */
 class VotePostUseCase(private val repository: PostsRepository) {
-    suspend operator fun invoke(postId: Int, vote: PostVote) = repository.vote(postId, vote)
+    suspend operator fun invoke(
+        postId: Int,
+        vote: PostVote,
+    ) = repository.vote(postId, vote)
 }

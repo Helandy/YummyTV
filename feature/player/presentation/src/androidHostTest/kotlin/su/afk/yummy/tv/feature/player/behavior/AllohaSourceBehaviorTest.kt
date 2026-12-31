@@ -162,7 +162,15 @@ class AllohaSourceBehaviorTest : BaseUnitTest() {
             copy(
                 allohaAudioTracks = listOf(
                     AllohaAudioTrack("a", "A", true, linkedMapOf("720p" to "https://cdn/a720")),
-                    AllohaAudioTrack("b", "B", false, linkedMapOf("720p" to "https://cdn/b720", "1080p" to "https://cdn/b1080")),
+                    AllohaAudioTrack(
+                        "b",
+                        "B",
+                        false,
+                        linkedMapOf(
+                            "720p" to "https://cdn/b720",
+                            "1080p" to "https://cdn/b1080",
+                        ),
+                    ),
                 ),
                 selectedAllohaAudioId = "a",
             )

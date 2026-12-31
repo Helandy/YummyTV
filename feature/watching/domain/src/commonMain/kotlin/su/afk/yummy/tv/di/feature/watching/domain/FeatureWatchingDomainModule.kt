@@ -8,16 +8,20 @@ import su.afk.yummy.tv.domain.watching.usecase.ResolveRequestedPlaybackUseCase
 
 val featureWatchingDomainModule = module {
     factory { LoadContinueWatchingVideosUseCase(getAnimeVideos = get(), refreshAnimeVideos = get()) }
-    factory { ResolveContinueWatchingLaunchUseCase(
+    factory {
+        ResolveContinueWatchingLaunchUseCase(
             loadContinueWatchingVideos = get(),
             migrateContinueWatchingProgress = get(),
             resolveNextEpisodeLaunch = get(),
             findDownloadedEpisode = get(),
-        ) }
-    factory { ResolveNextEpisodeLaunchUseCase(
+        )
+    }
+    factory {
+        ResolveNextEpisodeLaunchUseCase(
             fetchAnimeVideos = get(),
             getCachedAnimeVideos = get(),
             removeCachedContinueWatching = get(),
-        ) }
+        )
+    }
     factory { ResolveRequestedPlaybackUseCase(loadContinueWatchingVideos = get(), getAnimeDetails = get()) }
 }

@@ -26,8 +26,7 @@ internal fun LibraryTab.tabColor(): Color = toLibraryTabKind().color()
 /** Иконка вкладки — общая с мобилкой и настройками порядка вкладок. */
 internal fun LibraryTab.tabIcon(): ImageVector = toLibraryTabKind().icon()
 
-internal fun HomeContinueWatchingItem.continueWatchingFocusKey(): String =
-    "$animeId:$videoId:$episode:$episodeUrl"
+internal fun HomeContinueWatchingItem.continueWatchingFocusKey(): String = "$animeId:$videoId:$episode:$episodeUrl"
 
 /**
  * Ключи восстановления фокуса в истории.

@@ -12,14 +12,11 @@ import su.afk.yummy.tv.domain.home.utils.watchedEpisodeNumbers
  * локальные отметки и серверные `watched` из кэша `/videos` — серия, досмотренная на другом
  * устройстве, считается просмотренной, как только деталка тайтла загрузила список видео.
  */
-class ObserveWatchedEpisodesUseCase(
-    private val repository: HomeFeedRepository,
-) {
-    operator fun invoke(): Flow<Map<Int, Set<Int>>> =
-        combine(
-            repository.observeWatchedEpisodes(),
-            repository.observeServerWatchProgress(),
-        ) { local, server ->
-            local.unionWatched(server.watchedEpisodeNumbers())
-        }.distinctUntilChanged()
+class ObserveWatchedEpisodesUseCase(private val repository: HomeFeedRepository) {
+    operator fun invoke(): Flow<Map<Int, Set<Int>>> = combine(
+        repository.observeWatchedEpisodes(),
+        repository.observeServerWatchProgress(),
+    ) { local, server ->
+        local.unionWatched(server.watchedEpisodeNumbers())
+    }.distinctUntilChanged()
 }

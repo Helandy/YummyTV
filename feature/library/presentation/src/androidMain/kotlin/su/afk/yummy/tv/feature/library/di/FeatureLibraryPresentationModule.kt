@@ -16,7 +16,10 @@ val featureLibraryPresentationModule = module {
         object : LibraryTabStateStorage {
             override fun read(key: String): String? = savedStateHandle.get<String>(key)
             override fun contains(key: String): Boolean = savedStateHandle.contains(key)
-            override fun save(key: String, value: String) {
+            override fun save(
+                key: String,
+                value: String,
+            ) {
                 savedStateHandle[key] = value
             }
         }

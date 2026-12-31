@@ -5,7 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-actual fun releaseDateText(nextEpisodeAtSeconds: Long?, nowEpochSeconds: Long): String? {
+actual fun releaseDateText(
+    nextEpisodeAtSeconds: Long?,
+    nowEpochSeconds: Long,
+): String? {
     val at = nextEpisodeAtSeconds?.takeIf { it > nowEpochSeconds } ?: return null
     val context = LocalContext.current
     return DateUtils.formatDateTime(

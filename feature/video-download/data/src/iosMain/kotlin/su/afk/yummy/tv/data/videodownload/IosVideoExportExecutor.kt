@@ -2,8 +2,6 @@
 
 package su.afk.yummy.tv.data.videodownload
 
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.ensureActive
@@ -17,13 +15,16 @@ import platform.Foundation.NSURL
 import su.afk.yummy.tv.core.storage.videodownload.VideoDownloadEntry
 import su.afk.yummy.tv.core.storage.videodownload.VideoDownloadStorage
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Clock
 
-internal class IosVideoExportExecutor(
-    private val store: VideoDownloadStorage,
-) {
+internal class IosVideoExportExecutor(private val store: VideoDownloadStorage) {
     private val fileSystem: FileSystem = FileSystem.SYSTEM
 
-    suspend fun execute(downloadId: Long, destinationDirUri: String) = withContext(Dispatchers.IO) {
+    suspend fun execute(
+        downloadId: Long,
+        destinationDirUri: String,
+    ) = withContext(Dispatchers.IO) {
         val entry = store.getById(downloadId) ?: return@withContext
         val sourcePath = IosVideoDownloadPaths.resolveLocalPath(entry.streamUrl).toPath()
         if (!fileSystem.exists(sourcePath)) {
@@ -91,7 +92,11 @@ internal class IosVideoExportExecutor(
         }
     }
 
-    private suspend fun copyFile(downloadId: Long, source: Path, target: Path) {
+    private suspend fun copyFile(
+        downloadId: Long,
+        source: Path,
+        target: Path,
+    ) {
         val total = (fileSystem.metadata(source).size ?: 1L).coerceAtLeast(1L)
         var copied = 0L
         fileSystem.source(source).buffer().use { input ->
@@ -115,7 +120,11 @@ internal class IosVideoExportExecutor(
         }
     }
 
-    private suspend fun exportHlsAsTs(downloadId: Long, playlistPath: Path, target: Path) {
+    private suspend fun exportHlsAsTs(
+        downloadId: Long,
+        playlistPath: Path,
+        target: Path,
+    ) {
         val parent = playlistPath.parent ?: error("Invalid playlist parent")
         val segments = fileSystem.read(playlistPath) { readUtf8() }
             .lines()
@@ -142,19 +151,25 @@ internal class IosVideoExportExecutor(
         }
     }
 
-    private fun uniqueTargetPath(dir: Path, baseName: String, ext: String): Path {
+    private fun uniqueTargetPath(
+        dir: Path,
+        baseName: String,
+        ext: String,
+    ): Path {
         val candidate = dir / "$baseName.$ext"
         if (!fileSystem.exists(candidate)) return candidate
         return dir / "${baseName}_${nowMs()}.$ext"
     }
 
-    private fun sanitizeFileName(raw: String): String =
-        raw.filter { it.isLetterOrDigit() || it in " .-_" }
-            .trim('.', ' ')
-            .take(64)
-            .ifBlank { "episode" }
+    private fun sanitizeFileName(raw: String): String = raw.filter { it.isLetterOrDigit() || it in " .-_" }
+        .trim('.', ' ')
+        .take(64)
+        .ifBlank { "episode" }
 
-    private suspend fun updateEntry(id: Long, transform: (VideoDownloadEntry) -> VideoDownloadEntry) {
+    private suspend fun updateEntry(
+        id: Long,
+        transform: (VideoDownloadEntry) -> VideoDownloadEntry,
+    ) {
         val current = store.getById(id) ?: return
         store.update(transform(current))
     }

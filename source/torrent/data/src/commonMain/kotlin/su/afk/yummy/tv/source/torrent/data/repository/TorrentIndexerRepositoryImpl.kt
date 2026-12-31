@@ -12,9 +12,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
-import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
+import kotlinx.io.IOException
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
+import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import su.afk.yummy.tv.core.model.settings.TorrentIndexer
 import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
@@ -27,7 +28,6 @@ import su.afk.yummy.tv.source.torrent.data.utils.normalizeBaseUrl
 import su.afk.yummy.tv.source.torrent.data.utils.torrentJson
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentResult
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrentIndexerRepository
-import kotlinx.io.IOException
 
 /** Ходит в JacRed (`/api/v1.0/torrents?search=`) и/или Jackett (`/api/v2.0/indexers/all/results`) — по тумблерам. */
 internal class TorrentIndexerRepositoryImpl(
@@ -73,27 +73,30 @@ internal class TorrentIndexerRepositoryImpl(
             }
     }
 
-    private suspend fun search(indexer: TorrentIndexer, settings: TorrentSettings, query: String): List<TorrentResult> =
-        when (indexer) {
-            TorrentIndexer.JACRED -> {
-                val base = normalizeBaseUrl(settings.effectiveJacRedUrl)
-                val body = client.get("$base/api/v1.0/torrents") {
-                    parameter("search", query)
-                    timeout { requestTimeoutMillis = SEARCH_TIMEOUT_MS }
-                }.requireBody()
-                torrentJson.decodeFromString<List<JacRedTorrentDto>>(body).toJacRedDomain()
-            }
-
-            TorrentIndexer.JACKETT -> {
-                val base = normalizeBaseUrl(settings.jackettUrl)
-                val body = client.get("$base/api/v2.0/indexers/all/results") {
-                    parameter("apikey", settings.jackettApiKey)
-                    parameter("Query", query)
-                    timeout { requestTimeoutMillis = SEARCH_TIMEOUT_MS }
-                }.requireBody()
-                torrentJson.decodeFromString<JackettResponseDto>(body).toDomain()
-            }
+    private suspend fun search(
+        indexer: TorrentIndexer,
+        settings: TorrentSettings,
+        query: String,
+    ): List<TorrentResult> = when (indexer) {
+        TorrentIndexer.JACRED -> {
+            val base = normalizeBaseUrl(settings.effectiveJacRedUrl)
+            val body = client.get("$base/api/v1.0/torrents") {
+                parameter("search", query)
+                timeout { requestTimeoutMillis = SEARCH_TIMEOUT_MS }
+            }.requireBody()
+            torrentJson.decodeFromString<List<JacRedTorrentDto>>(body).toJacRedDomain()
         }
+
+        TorrentIndexer.JACKETT -> {
+            val base = normalizeBaseUrl(settings.jackettUrl)
+            val body = client.get("$base/api/v2.0/indexers/all/results") {
+                parameter("apikey", settings.jackettApiKey)
+                parameter("Query", query)
+                timeout { requestTimeoutMillis = SEARCH_TIMEOUT_MS }
+            }.requireBody()
+            torrentJson.decodeFromString<JackettResponseDto>(body).toDomain()
+        }
+    }
 
     private companion object {
         const val LOG_TAG = PersistedLogTags.TORRENT

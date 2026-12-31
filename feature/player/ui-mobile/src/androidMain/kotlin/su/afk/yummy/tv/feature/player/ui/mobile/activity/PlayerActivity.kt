@@ -13,29 +13,31 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.core.net.toUri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import su.afk.yummy.tv.core.di.appViewModel
+import androidx.core.net.toUri
 import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogHost
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.feature.player.PlayerViewModel
 import su.afk.yummy.tv.feature.player.host.PlayerActivityHost
 import su.afk.yummy.tv.feature.player.host.PlayerHostNavigation
-import su.afk.yummy.tv.feature.player.ui.mobile.PlayerMobileScreen
-import su.afk.yummy.tv.feature.player.ui.mobile.pip.MobilePlayerPipController
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_CONTENT_KEY
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
+import su.afk.yummy.tv.feature.player.ui.mobile.PlayerMobileScreen
+import su.afk.yummy.tv.feature.player.ui.mobile.pip.MobilePlayerPipController
 
 /**
  * Мобильный плеер в отдельной Activity. Системный PiP сворачивает именно её окно, а
  * `MobileActivity` с вкладками остаётся под ним живой и доступной.
  */
 
-class PlayerActivity : ComponentActivity(), PlayerActivityHost {
+class PlayerActivity :
+    ComponentActivity(),
+    PlayerActivityHost {
 
     val hostNavigation: PlayerHostNavigation by lazy { org.koin.core.context.GlobalContext.get().get() }
 
@@ -121,11 +123,15 @@ class PlayerActivity : ComponentActivity(), PlayerActivityHost {
 
     // Android 12+: необработанный KEYCODE_CALL доходит до PhoneFallbackEventHandler, тот шлёт
     // CLOSE_SYSTEM_DIALOGS от имени приложения и система бросает SecurityException. Гасим клавишу.
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
-        keyCode == KeyEvent.KEYCODE_CALL || super.onKeyDown(keyCode, event)
+    override fun onKeyDown(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean = keyCode == KeyEvent.KEYCODE_CALL || super.onKeyDown(keyCode, event)
 
-    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
-        keyCode == KeyEvent.KEYCODE_CALL || super.onKeyUp(keyCode, event)
+    override fun onKeyUp(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean = keyCode == KeyEvent.KEYCODE_CALL || super.onKeyUp(keyCode, event)
 
     companion object {
         private const val EXTRA_DESTINATION = "su.afk.yummy.tv.feature.player.DESTINATION"
@@ -133,13 +139,15 @@ class PlayerActivity : ComponentActivity(), PlayerActivityHost {
 
         private val json = Json { ignoreUnknownKeys = true }
 
-        private fun encode(dest: PlayerDestination): String =
-            json.encodeToString(PlayerDestination.serializer(), dest)
+        private fun encode(dest: PlayerDestination): String = json.encodeToString(PlayerDestination.serializer(), dest)
 
         private fun decode(raw: String?): PlayerDestination? =
             raw?.let { runCatching { json.decodeFromString(PlayerDestination.serializer(), it) }.getOrNull() }
 
-        fun start(context: Context, destination: PlayerDestination) {
+        fun start(
+            context: Context,
+            destination: PlayerDestination,
+        ) {
             val intent = Intent(context, PlayerActivity::class.java)
                 .putExtra(EXTRA_DESTINATION, encode(destination))
             destination.localFileUri.takeIf { it.isNotBlank() }?.let { rawUri ->

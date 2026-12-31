@@ -34,8 +34,7 @@ import su.afk.yummy.tv.feature.account.resources.account_tv_error_local_auth_inv
 import su.afk.yummy.tv.feature.account.resources.account_tv_error_local_auth_scanner_unavailable
 import su.afk.yummy.tv.feature.account.resources.account_tv_error_local_auth_sign_in_failed
 @Composable
-internal fun AccountUiError?.accountErrorMessage(): String? =
-    this?.let { stringResource(it.messageRes) }
+internal fun AccountUiError?.accountErrorMessage(): String? = this?.let { stringResource(it.messageRes) }
 
 private val AccountUiError.messageRes: StringResource
     get() = when (this) {

@@ -7,9 +7,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Страница плеера `aser.pro/vod/{id}` и HLS-плейлисты; страницу тайтла и серии приложение берёт из общей ручки наличия на сервере. */
-internal class AmediaApi(
-    private val client: HttpClient,
-) {
+internal class AmediaApi(private val client: HttpClient) {
     suspend fun getVodPage(vodId: Long): String = getText("$VOD_URL/$vodId")
 
     suspend fun getPlaylist(url: String): String = getText(url)

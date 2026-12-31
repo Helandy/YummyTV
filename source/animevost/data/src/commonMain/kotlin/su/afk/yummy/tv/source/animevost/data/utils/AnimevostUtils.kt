@@ -16,13 +16,19 @@ private const val FAST_CDN_ORIGIN = "https://res.trn.su"
 private val URL_ORIGIN = Regex("""^https?://[^/]+""")
 
 /** Адрес страницы тайтла. */
-internal fun animevostPageUrl(typePath: String, slug: String): String = "$ANIMEVOST_BASE_URL/tip/$typePath/$slug.html"
+internal fun animevostPageUrl(
+    typePath: String,
+    slug: String,
+): String = "$ANIMEVOST_BASE_URL/tip/$typePath/$slug.html"
 
 /** Плеер серии со ссылками на mp4. */
 internal fun animevostFrameUrl(episodeId: String): String = "$ANIMEVOST_BASE_URL/frame5.php?play=$episodeId&old=1"
 
 /** Id серии [episode] из `var data = {"1 серия":"123",…}` на странице тайтла; `null`, если такой серии нет (первая метка с номером). */
-internal fun animevostEpisodeId(html: String, episode: Int): String? {
+internal fun animevostEpisodeId(
+    html: String,
+    episode: Int,
+): String? {
     val data = DATA.find(html)?.groupValues?.get(1) ?: return null
     return DATA_ITEM.findAll(data)
         .firstOrNull { EPISODE_LABEL.find(it.groupValues[1])?.groupValues?.get(1)?.toIntOrNull() == episode }

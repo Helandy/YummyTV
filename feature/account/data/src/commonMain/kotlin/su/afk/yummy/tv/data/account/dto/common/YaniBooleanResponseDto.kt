@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniBooleanResponseDto(
-    val response: Boolean = false,
-)
+data class YaniBooleanResponseDto(val response: Boolean = false)

@@ -47,6 +47,19 @@ jobs:
                     (yes || true) | sdkmanager --licenses >/dev/null
                     sdkmanager --install "platforms;android-$platform_version" "build-tools;$build_tools_version"
 
+            -   name: Code quality (ktlint + detekt)
+                id: code_quality
+                run: ./gradlew ktlintCheck detekt --stacktrace
+
+            -   name: Upload Detekt reports
+                if: failure() && steps.code_quality.outcome == 'failure'
+                uses: actions/upload-artifact@v7
+                with:
+                    name: detekt-reports
+                    path: build/reports/detekt/**
+                    if-no-files-found: ignore
+                    retention-days: 7
+
             -   name: Lint
                 id: lint
                 run: ./gradlew :app:lintDebug --stacktrace
@@ -71,6 +84,7 @@ jobs:
                       echo ""
                       echo "| Step | Result |"
                       echo "|---|---|"
+                      echo "| Code quality | ${{ steps.code_quality.outcome == 'success' && '✅ passed' || steps.code_quality.outcome == 'failure' && '❌ failed' || '⏭️ skipped' }} |"
                       echo "| Lint | ${{ steps.lint.outcome == 'success' && '✅ passed' || steps.lint.outcome == 'failure' && '❌ failed' || '⏭️ skipped' }} |"
                       echo "| Unit tests | ${{ steps.tests.outcome == 'success' && '✅ passed' || steps.tests.outcome == 'failure' && '❌ failed' || '⏭️ skipped' }} |"
                       echo "| Debug build | ${{ steps.build_debug.outcome == 'success' && '✅ passed' || steps.build_debug.outcome == 'failure' && '❌ failed' || '⏭️ skipped' }} |"

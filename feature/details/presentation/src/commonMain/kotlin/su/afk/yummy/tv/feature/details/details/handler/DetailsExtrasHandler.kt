@@ -28,12 +28,14 @@ internal class DetailsExtrasHandler(
     private val getAnimeEpisodeFrames: GetAnimeEpisodeFramesUseCase,
 ) {
     /** [trailersCount] — счётчик из деталей: при нуле запрос трейлеров пропускается, `null` — счётчик неизвестен. */
-    suspend fun loadTrailers(animeId: Int, trailersCount: Int?): List<AnimeTrailer> =
-        if (trailersCount == 0) {
-            emptyList()
-        } else {
-            runSuspendCatching { getAnimeTrailers(animeId) }.getOrDefault(emptyList())
-        }
+    suspend fun loadTrailers(
+        animeId: Int,
+        trailersCount: Int?,
+    ): List<AnimeTrailer> = if (trailersCount == 0) {
+        emptyList()
+    } else {
+        runSuspendCatching { getAnimeTrailers(animeId) }.getOrDefault(emptyList())
+    }
 
     suspend fun loadCollections(animeId: Int): DetailsCollections {
         val loaded = runSuspendCatching { getAnimeCollections(animeId, limit = COLLECTIONS_PAGE_LIMIT) }.getOrNull()
@@ -46,14 +48,21 @@ internal class DetailsExtrasHandler(
     suspend fun loadEpisodeFrames(animeId: Int): AnimeEpisodeFrames =
         runSuspendCatching { getAnimeEpisodeFrames(animeId) }.getOrDefault(AnimeEpisodeFrames())
 
-    suspend fun refreshTrailers(animeId: Int, trailersCount: Int?): Result<List<AnimeTrailer>> =
-        runSuspendCatching {
-            if (trailersCount == 0) emptyList() else getAnimeTrailers(animeId, forceRefresh = true)
-        }
+    suspend fun refreshTrailers(
+        animeId: Int,
+        trailersCount: Int?,
+    ): Result<List<AnimeTrailer>> = runSuspendCatching {
+        if (trailersCount == 0) emptyList() else getAnimeTrailers(animeId, forceRefresh = true)
+    }
 
     suspend fun refreshCollections(animeId: Int): Result<DetailsCollections> = runSuspendCatching {
         val items = getAnimeCollections(animeId, limit = COLLECTIONS_PAGE_LIMIT, forceRefresh = true)
-        DetailsCollections(badge = collectionsBadge(items.size, COLLECTIONS_PAGE_LIMIT), items = items.distinctBy { it.id })
+        DetailsCollections(
+            badge = collectionsBadge(items.size, COLLECTIONS_PAGE_LIMIT),
+            items = items.distinctBy {
+                it.id
+            },
+        )
     }
 
     suspend fun refreshEpisodeFrames(animeId: Int): Result<AnimeEpisodeFrames> =

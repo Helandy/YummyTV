@@ -35,7 +35,9 @@ internal fun notificationTypeLabel(type: String): String = when (type) {
     "comment" -> stringResource(Res.string.account_profile_social_comments)
     "animeupdate" -> stringResource(Res.string.account_notification_type_animeupdate)
     "review" -> stringResource(Res.string.account_profile_social_reviews)
-    "viewingorderupdate", "viewing_order_update" -> stringResource(Res.string.account_notification_type_viewing_order_update)
+    "viewingorderupdate", "viewing_order_update" -> stringResource(
+        Res.string.account_notification_type_viewing_order_update,
+    )
     "anime_episode" -> stringResource(Res.string.account_notification_type_anime_episode)
     "friend" -> stringResource(Res.string.account_profile_social_friends)
     "collection" -> stringResource(Res.string.account_profile_social_collections)

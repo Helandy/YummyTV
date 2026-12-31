@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class YaniCreateAppResponseDto(
-    val response: YaniCreatedAppIdDto? = null,
-)
+data class YaniCreateAppResponseDto(val response: YaniCreatedAppIdDto? = null)
 
 @Serializable
 data class YaniCreatedAppIdDto(

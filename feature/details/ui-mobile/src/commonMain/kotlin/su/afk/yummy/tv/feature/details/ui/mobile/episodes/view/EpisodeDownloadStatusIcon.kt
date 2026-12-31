@@ -60,7 +60,10 @@ internal fun EpisodeDownloadStatusIcon(
 }
 
 @Composable
-private fun StatusIcon(imageVector: ImageVector, tint: Color) {
+private fun StatusIcon(
+    imageVector: ImageVector,
+    tint: Color,
+) {
     Icon(
         imageVector = imageVector,
         contentDescription = null,

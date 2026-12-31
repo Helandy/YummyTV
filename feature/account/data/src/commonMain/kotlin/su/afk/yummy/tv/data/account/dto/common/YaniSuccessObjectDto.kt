@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniSuccessObjectDto(
-    val success: Boolean = false,
-)
+data class YaniSuccessObjectDto(val success: Boolean = false)

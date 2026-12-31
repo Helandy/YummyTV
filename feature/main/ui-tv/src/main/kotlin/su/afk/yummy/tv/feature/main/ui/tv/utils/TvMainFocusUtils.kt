@@ -14,9 +14,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private val ContentFocusRestoreTimeout = 900.milliseconds
 
-internal fun Modifier.moveFocusToContentOnKey(
-    onMoveToContent: (force: Boolean) -> Unit,
-): Modifier =
+internal fun Modifier.moveFocusToContentOnKey(onMoveToContent: (force: Boolean) -> Unit): Modifier =
     onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (event.key) {
@@ -27,7 +25,8 @@ internal fun Modifier.moveFocusToContentOnKey(
 
             Key.DirectionCenter,
             Key.Enter,
-            Key.NumPadEnter -> {
+            Key.NumPadEnter,
+            -> {
                 onMoveToContent(false)
                 true
             }
@@ -45,7 +44,8 @@ internal fun Modifier.moveFocusToContentOnKey(
 
                 Key.DirectionCenter,
                 Key.Enter,
-                Key.NumPadEnter -> {
+                Key.NumPadEnter,
+                -> {
                     onMoveToContent(false)
                     true
                 }
@@ -54,9 +54,7 @@ internal fun Modifier.moveFocusToContentOnKey(
             }
         }
 
-internal suspend fun requestFocusOnFrameBoundary(
-    requester: FocusRequester,
-): Boolean = requestFocusUntilTimeout(requester, ContentFocusRestoreTimeout)
+internal suspend fun requestFocusOnFrameBoundary(requester: FocusRequester): Boolean =
+    requestFocusUntilTimeout(requester, ContentFocusRestoreTimeout)
 
-internal fun Any?.isContentFocusKeyFor(root: RootTab): Boolean =
-    this == null || (this is Pair<*, *> && first == root)
+internal fun Any?.isContentFocusKeyFor(root: RootTab): Boolean = this == null || (this is Pair<*, *> && first == root)

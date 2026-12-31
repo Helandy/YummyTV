@@ -10,9 +10,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeVideoSkips
  * поэтому в `document_cache` кладётся эта копия и разворачивается обратно через [toDomain].
  */
 @Serializable
-internal data class ExtraVideosCachePayload(
-    val videos: List<ExtraVideoCacheItem> = emptyList(),
-) {
+internal data class ExtraVideosCachePayload(val videos: List<ExtraVideoCacheItem> = emptyList()) {
     fun toDomain(): List<AnimeVideo> = videos.map { it.toDomain() }
 }
 
@@ -74,5 +72,7 @@ private fun AnimeVideo.toExtraVideoCacheItem(): ExtraVideoCacheItem = ExtraVideo
     endingEndMs = skips.ending?.endMs,
 )
 
-private fun segment(startMs: Long?, endMs: Long?): AnimeVideoSkipSegment? =
-    if (startMs != null && endMs != null) AnimeVideoSkipSegment(startMs, endMs) else null
+private fun segment(
+    startMs: Long?,
+    endMs: Long?,
+): AnimeVideoSkipSegment? = if (startMs != null && endMs != null) AnimeVideoSkipSegment(startMs, endMs) else null

@@ -30,6 +30,7 @@ import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
+import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.usecase.GetCachedHomeFeedUseCase
 import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
@@ -41,7 +42,6 @@ import su.afk.yummy.tv.domain.library.usecase.GetWatchHistoryPageUseCase
 import su.afk.yummy.tv.domain.library.usecase.ObserveLibraryItemsUseCase
 import su.afk.yummy.tv.domain.library.usecase.RemoveLibraryItemUseCase
 import su.afk.yummy.tv.domain.library.usecase.SetLibraryFavoriteUseCase
-import su.afk.yummy.tv.domain.anime.usecase.GetMeaningfulAnimeProgressUseCase
 import su.afk.yummy.tv.domain.watching.usecase.ResolveContinueWatchingLaunchUseCase
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.library.LibraryState.Effect
@@ -88,7 +88,8 @@ class LibraryViewModelTest : BaseUnitTest() {
         every { observeContinueWatching() } returns continueWatching
         every { settingsStore.yaniUserId } returns userId
         every { settingsStore.yaniContentLanguage } returns emptyFlow()
-        every { settingsStore.libraryContinueWatchingCardSize } returns flowOf(LibraryContinueWatchingCardSize.entries.first())
+        every { settingsStore.libraryContinueWatchingCardSize } returns
+            flowOf(LibraryContinueWatchingCardSize.entries.first())
         every { settingsStore.showLibraryTitleYear } returns flowOf(true)
         every { settingsStore.librarySort } returns sort
         every { settingsStore.librarySortDirection } returns sortDirection
@@ -103,7 +104,10 @@ class LibraryViewModelTest : BaseUnitTest() {
         tabStorage = object : LibraryTabStateStorage {
             override fun read(key: String): String? = savedStateHandle[key]
             override fun contains(key: String): Boolean = savedStateHandle.contains(key)
-            override fun save(key: String, value: String) {
+            override fun save(
+                key: String,
+                value: String,
+            ) {
                 savedStateHandle[key] = value
             }
         },

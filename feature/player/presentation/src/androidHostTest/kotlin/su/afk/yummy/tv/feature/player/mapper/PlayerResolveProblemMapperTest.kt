@@ -25,7 +25,10 @@ class PlayerResolveProblemMapperTest {
         }
     }
 
-    private fun detail(code: Int? = null, error: String? = null) = ResolveDetail("kodik.info", code, error, 100)
+    private fun detail(
+        code: Int? = null,
+        error: String? = null,
+    ) = ResolveDetail("kodik.info", code, error, 100)
 
     @Test
     fun `server error code becomes http problem with host and code`() {
@@ -35,7 +38,12 @@ class PlayerResolveProblemMapperTest {
 
     @Test
     fun `timeout becomes network problem`() {
-        val text = resolveProblemText(strings, PlayerStreamResolveStatus.FetchingPage, listOf(detail(error = "SocketTimeoutException")))
+        val text =
+            resolveProblemText(
+                strings,
+                PlayerStreamResolveStatus.FetchingPage,
+                listOf(detail(error = "SocketTimeoutException")),
+            )
         assertEquals("res:${Res.string.player_problem_network_timeout.key}:[kodik.info]", text)
     }
 

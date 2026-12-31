@@ -8,5 +8,8 @@ interface TorrServerChecker {
     suspend fun check(settings: TorrentSettings): TorrServerCheckResult
 
     /** Доступность одного индексатора по адресу (и ключу для Jackett) из [settings]. */
-    suspend fun checkIndexer(settings: TorrentSettings, indexer: TorrentIndexer): TorrentIndexerCheckResult
+    suspend fun checkIndexer(
+        settings: TorrentSettings,
+        indexer: TorrentIndexer,
+    ): TorrentIndexerCheckResult
 }

@@ -7,7 +7,7 @@ internal fun interface TokenCipherFactory {
     fun create(mode: TokenStorageMode): TokenCipher
 }
 
-internal class DefaultTokenCipherFactory() : TokenCipherFactory {
+internal class DefaultTokenCipherFactory : TokenCipherFactory {
     override fun create(mode: TokenStorageMode): TokenCipher = when (mode) {
         TokenStorageMode.KEYSTORE -> KeystoreTokenCipher()
         TokenStorageMode.FALLBACK -> FallbackTokenCipher()

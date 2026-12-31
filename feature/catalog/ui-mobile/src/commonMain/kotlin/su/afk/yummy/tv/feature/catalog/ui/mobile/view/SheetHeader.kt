@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.catalog.ui.mobile.view
 
-import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
-
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -27,6 +22,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @Composable
 internal fun SheetHeader(

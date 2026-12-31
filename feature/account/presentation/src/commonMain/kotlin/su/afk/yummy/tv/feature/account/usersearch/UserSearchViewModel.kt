@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.feature.account.usersearch
 
 import androidx.paging.PagingData
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
@@ -13,6 +12,7 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.paging.pagingFlow
 import su.afk.yummy.tv.domain.account.usecase.SearchUsersUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
+import kotlin.time.Duration.Companion.milliseconds
 
 class UserSearchViewModel(
     override val errorHandler: ErrorHandler,

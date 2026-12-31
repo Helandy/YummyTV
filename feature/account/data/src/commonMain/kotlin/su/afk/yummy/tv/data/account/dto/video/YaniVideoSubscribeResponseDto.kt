@@ -8,6 +8,4 @@ import kotlinx.serialization.json.JsonElement
  * yani отдаёт объект `{"subscribed": true/false}` (раньше был boolean `true`).
  */
 @Serializable
-data class YaniVideoSubscribeResponseDto(
-    val response: JsonElement? = null,
-)
+data class YaniVideoSubscribeResponseDto(val response: JsonElement? = null)

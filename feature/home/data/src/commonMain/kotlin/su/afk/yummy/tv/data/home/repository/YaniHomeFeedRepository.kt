@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.home.repository
 
-import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
@@ -16,9 +15,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
+import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
-import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.home.HomeFeedCache
 import su.afk.yummy.tv.core.storage.home.HomeFeedStorage
@@ -34,6 +33,7 @@ import su.afk.yummy.tv.data.home.storage.mapper.toHomeFeedCache
 import su.afk.yummy.tv.domain.home.model.ContinueWatchingProgressMigration
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeed
+import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.repository.HomeFeedRepository
 import su.afk.yummy.tv.domain.home.utils.wholeEpisodeNumberOrNull
 import su.afk.yummy.tv.data.home.storage.mapper.toHomeFeed as toStoredHomeFeed
@@ -74,54 +74,50 @@ class YaniHomeFeedRepository(
         }
     }
 
-    override suspend fun getContinueWatchingVideoIds(animeId: Int): List<Int> =
-        withContext(Dispatchers.IO) {
-            watchProgressStore.continueWatching()
-                .filter { it.animeId == animeId }
-                .map { it.videoId }
-                .filter { it > 0 }
-                .distinct()
-        }
-
-    override suspend fun migrateContinueWatchingProgress(
-        migration: ContinueWatchingProgressMigration,
-    ) = withContext(Dispatchers.IO) {
-        watchProgressStore.save(
-            animeId = migration.animeId,
-            episode = migration.episode,
-            videoId = migration.videoId,
-            episodeUrl = migration.episodeUrl,
-            positionMs = migration.positionMs,
-            durationMs = migration.durationMs,
-            animeTitle = migration.animeTitle,
-            posterUrl = migration.posterUrl,
-            playerName = migration.playerName,
-            dubbing = migration.dubbing,
-            screenshotUrl = migration.screenshotUrl,
-        )
-        watchProgressStore.delete(migration.animeId, migration.previousEpisode)
+    override suspend fun getContinueWatchingVideoIds(animeId: Int): List<Int> = withContext(Dispatchers.IO) {
+        watchProgressStore.continueWatching()
+            .filter { it.animeId == animeId }
+            .map { it.videoId }
+            .filter { it > 0 }
+            .distinct()
     }
 
-    override fun observeWatchedEpisodes(): Flow<Map<Int, Set<Int>>> =
-        watchProgressStore.observeWatchedProgress()
-            .map { entries ->
-                entries
-                    .groupBy { it.animeId }
-                    .mapValues { (_, items) ->
-                        items.mapNotNullTo(mutableSetOf()) { it.episode.wholeEpisodeNumberOrNull() }
-                    }
-            }
-            .distinctUntilChanged()
+    override suspend fun migrateContinueWatchingProgress(migration: ContinueWatchingProgressMigration) =
+        withContext(Dispatchers.IO) {
+            watchProgressStore.save(
+                animeId = migration.animeId,
+                episode = migration.episode,
+                videoId = migration.videoId,
+                episodeUrl = migration.episodeUrl,
+                positionMs = migration.positionMs,
+                durationMs = migration.durationMs,
+                animeTitle = migration.animeTitle,
+                posterUrl = migration.posterUrl,
+                playerName = migration.playerName,
+                dubbing = migration.dubbing,
+                screenshotUrl = migration.screenshotUrl,
+            )
+            watchProgressStore.delete(migration.animeId, migration.previousEpisode)
+        }
+
+    override fun observeWatchedEpisodes(): Flow<Map<Int, Set<Int>>> = watchProgressStore.observeWatchedProgress()
+        .map { entries ->
+            entries
+                .groupBy { it.animeId }
+                .mapValues { (_, items) ->
+                    items.mapNotNullTo(mutableSetOf()) { it.episode.wholeEpisodeNumberOrNull() }
+                }
+        }
+        .distinctUntilChanged()
 
     override fun observeContinueWatching(): Flow<List<HomeContinueWatchingItem>> =
         watchProgressStore.observeContinueWatching()
             .map(::localContinueWatchingItems)
             .distinctUntilChanged()
 
-    override fun observeWatchHistory(): Flow<List<HomeContinueWatchingItem>> =
-        watchProgressStore.observeAll()
-            .map { entries -> entries.map { it.toHomeContinueWatchingItem() } }
-            .distinctUntilChanged()
+    override fun observeWatchHistory(): Flow<List<HomeContinueWatchingItem>> = watchProgressStore.observeAll()
+        .map { entries -> entries.map { it.toHomeContinueWatchingItem() } }
+        .distinctUntilChanged()
 
     override fun observeServerWatchProgress(): Flow<List<AnimeWatchProgress>> =
         flow { emitAll(animeStorage.observeServerWatchProgress(settingsStore.currentLanguageCode())) }
@@ -135,8 +131,7 @@ class YaniHomeFeedRepository(
         watchProgressStore.observeContinueWatchingSuppressionTimestamps()
             .distinctUntilChanged()
 
-    override fun observeSuggestNextEpisodeOnWatched(): Flow<Boolean> =
-        suggestNextEpisode.distinctUntilChanged()
+    override fun observeSuggestNextEpisodeOnWatched(): Flow<Boolean> = suggestNextEpisode.distinctUntilChanged()
 
     private suspend fun getHomeFeed(forceRefresh: Boolean): HomeFeed = withContext(Dispatchers.IO) {
         // Единый снимок на весь вызов: используется во всех трёх ветках (свежий кэш, сеть,

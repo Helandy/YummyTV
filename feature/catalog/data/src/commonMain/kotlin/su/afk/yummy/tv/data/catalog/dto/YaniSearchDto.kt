@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class YaniSearchResponseDto(
-    val response: List<YaniSearchItemDto> = emptyList(),
-)
+data class YaniSearchResponseDto(val response: List<YaniSearchItemDto> = emptyList())
 
 @Serializable
 data class YaniSearchItemDto(
@@ -19,9 +17,7 @@ data class YaniSearchItemDto(
 )
 
 @Serializable
-data class YaniSearchGenresResponseDto(
-    val response: YaniSearchGenresDto = YaniSearchGenresDto(),
-)
+data class YaniSearchGenresResponseDto(val response: YaniSearchGenresDto = YaniSearchGenresDto())
 
 @Serializable
 data class YaniSearchGenresDto(
@@ -52,6 +48,4 @@ data class YaniSearchPosterDto(
 )
 
 @Serializable
-data class YaniSearchRatingDto(
-    val average: Double? = null,
-)
+data class YaniSearchRatingDto(val average: Double? = null)

@@ -8,8 +8,8 @@ import kotlinx.coroutines.sync.withLock
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTmdbImagesUseCase
 
 /**
@@ -28,16 +28,28 @@ class TmdbEpisodePreviews(
     private val clock: AppClock,
 ) {
 
-    private class Entry(val previews: Deferred<AnimeTmdbImages>, val createdAtMs: Long)
+    private class Entry(
+        val previews: Deferred<AnimeTmdbImages>,
+        val createdAtMs: Long,
+    )
 
     private val mutex = Mutex()
     private val entries = mutableMapOf<Int, Entry>()
 
     /** Ссылка на кадр серии или `null`, если серия не опознана, кадра нет или он не загрузился. */
-    suspend fun previewUrl(animeId: Int, episode: String): String? {
+    suspend fun previewUrl(
+        animeId: Int,
+        episode: String,
+    ): String? {
         if (animeId <= 0 || episode.isBlank()) return null
         val url = previewsOf(animeId).episodePreviewUrls[episode.episodeGroupKey()] ?: return null
-        val size = if (interfaceModePreferences.selectedMode == AppInterfaceMode.TV) TV_SIZE_SEGMENT else MOBILE_SIZE_SEGMENT
+        val size = if (interfaceModePreferences.selectedMode ==
+            AppInterfaceMode.TV
+        ) {
+            TV_SIZE_SEGMENT
+        } else {
+            MOBILE_SIZE_SEGMENT
+        }
         return url.replace(SERVED_SIZE_SEGMENT, size)
     }
 
@@ -45,7 +57,10 @@ class TmdbEpisodePreviews(
      * Своя копия кадра серии в AVIF (хост YummyTV) или `null`, если API её не назвал. Файла на хосте может ещё не быть:
      * тогда загрузка вернёт 404, и берётся следующий источник цепочки.
      */
-    suspend fun mirrorUrl(animeId: Int, episode: String): String? {
+    suspend fun mirrorUrl(
+        animeId: Int,
+        episode: String,
+    ): String? {
         if (animeId <= 0 || episode.isBlank()) return null
         return previewsOf(animeId).episodeMirrorUrls[episode.episodeGroupKey()]
     }
@@ -63,8 +78,8 @@ class TmdbEpisodePreviews(
         return entry.previews.await()
     }
 
-    private fun Entry.isStaleEmpty(now: Long): Boolean =
-        previews.isCompleted && now - createdAtMs > EMPTY_TTL_MS && previews.getCompleted().let { it.episodePreviewUrls.isEmpty() && it.episodeMirrorUrls.isEmpty() }
+    private fun Entry.isStaleEmpty(now: Long): Boolean = previews.isCompleted && now - createdAtMs > EMPTY_TTL_MS &&
+        previews.getCompleted().let { it.episodePreviewUrls.isEmpty() && it.episodeMirrorUrls.isEmpty() }
 
     private companion object {
         const val EMPTY_TTL_MS = 60_000L

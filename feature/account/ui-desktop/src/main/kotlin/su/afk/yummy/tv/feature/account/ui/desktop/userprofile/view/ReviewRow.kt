@@ -17,10 +17,19 @@ import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_review
 
 @Composable
-internal fun ReviewRow(item: UserReviewSummary, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+internal fun ReviewRow(
+    item: UserReviewSummary,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Text(item.animeTitle, style = MaterialTheme.typography.titleMedium)
         Text(item.textPreview, maxLines = 3)
-        Text("${stringResource(Res.string.user_profile_review)} · ${item.likes} / ${item.dislikes}", style = MaterialTheme.typography.bodySmall)
+        Text(
+            "${stringResource(Res.string.user_profile_review)} · ${item.likes} / ${item.dislikes}",
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }

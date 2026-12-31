@@ -84,9 +84,7 @@ data class PlayerHttpResponse(
     }
 }
 
-internal class KtorPlayerHttpClient(
-    private val httpClient: HttpClient,
-) : PlayerHttpClient {
+internal class KtorPlayerHttpClient(private val httpClient: HttpClient) : PlayerHttpClient {
 
     override suspend fun getText(
         url: String,

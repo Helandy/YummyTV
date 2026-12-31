@@ -9,9 +9,7 @@ package su.afk.yummy.tv.external.s3mirror
  * При перезапуске приложения состояние сбрасывается и снова пробуется первое зеркало.
  * При изменении списка URL (например, обновление Varioqub) состояние сбрасывается автоматически.
  */
-class S3MirrorEndpointSelector(
-    private val configuredBaseUrlsProvider: () -> List<String>,
-) {
+class S3MirrorEndpointSelector(private val configuredBaseUrlsProvider: () -> List<String>) {
     private val lock = S3Lock()
     private var lastConfigured: List<String> = emptyList()
     private val demoted = LinkedHashSet<String>()

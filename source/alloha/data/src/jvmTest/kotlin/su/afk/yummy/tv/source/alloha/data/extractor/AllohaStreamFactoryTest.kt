@@ -10,8 +10,11 @@ import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 /** Поток, с которого стартует плеер: озвучка по умолчанию, её ладдер и ладдеры остальных озвучек. */
 class AllohaStreamFactoryTest : BaseUnitTest() {
 
-    private fun track(id: String, default: Boolean, vararg ladder: Pair<String, String>) =
-        AllohaAudioTrack(id, "Voice $id", default, linkedMapOf(*ladder))
+    private fun track(
+        id: String,
+        default: Boolean,
+        vararg ladder: Pair<String, String>,
+    ) = AllohaAudioTrack(id, "Voice $id", default, linkedMapOf(*ladder))
 
     private fun opened(vararg tracks: AllohaAudioTrack) = AllohaOpenedSession(
         sources = AllohaParsedSources(

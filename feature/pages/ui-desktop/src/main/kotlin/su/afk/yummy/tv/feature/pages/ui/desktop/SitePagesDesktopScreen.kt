@@ -145,7 +145,9 @@ fun SitePagesDesktopScreen(
             page != null -> Box(Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.widthIn(max = 880.dp).fillMaxSize().padding(end = 10.dp).testTag("sitePageText"),
+                    modifier = Modifier.widthIn(
+                        max = 880.dp,
+                    ).fillMaxSize().padding(end = 10.dp).testTag("sitePageText"),
                     contentPadding = PaddingValues(bottom = 28.dp),
                 ) {
                     item {

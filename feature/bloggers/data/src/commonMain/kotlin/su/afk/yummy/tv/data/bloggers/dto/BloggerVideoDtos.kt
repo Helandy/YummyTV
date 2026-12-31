@@ -30,13 +30,22 @@ data class BloggerVideoReactionDto(
 )
 
 @Serializable
-data class BloggerVideoDescriptionsDto(val small: String = "", val big: String = "")
+data class BloggerVideoDescriptionsDto(
+    val small: String = "",
+    val big: String = "",
+)
 
 @Serializable
-data class BloggerVideoPreviewsDto(val small: String? = null, val big: String? = null)
+data class BloggerVideoPreviewsDto(
+    val small: String? = null,
+    val big: String? = null,
+)
 
 @Serializable
-data class BloggerVideoCategoryDto(val id: String = "", val title: String = "")
+data class BloggerVideoCategoryDto(
+    val id: String = "",
+    val title: String = "",
+)
 
 @Serializable
 data class BloggerDto(
@@ -49,7 +58,7 @@ data class BloggerDto(
 data class BloggerAvatarsDto(
     val small: String? = null,
     val big: String? = null,
-    val full: String? = null
+    val full: String? = null,
 )
 
 @Serializable

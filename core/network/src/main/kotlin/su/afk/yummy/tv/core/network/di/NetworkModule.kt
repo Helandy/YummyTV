@@ -31,24 +31,25 @@ object NetworkModule {
         okHttpClient: OkHttpClient,
         json: Json,
         logRecordingSettings: AppLogRecordingSettings,
-    ): HttpClient =
-        SharedJvmHttpClients.provideUnauthenticatedJsonClient(
-            okHttpClient = okHttpClient,
-            json = json,
-            logger = Logger.ANDROID,
-            shouldLog = { BuildConfig.DEBUG || logRecordingSettings.isEnabled },
-        )
+    ): HttpClient = SharedJvmHttpClients.provideUnauthenticatedJsonClient(
+        okHttpClient = okHttpClient,
+        json = json,
+        logger = Logger.ANDROID,
+        shouldLog = { BuildConfig.DEBUG || logRecordingSettings.isEnabled },
+    )
 
     fun provideKodikHttpClient(okHttpClient: OkHttpClient): HttpClient =
         SharedJvmHttpClients.provideKodikHttpClient(okHttpClient)
 
-    fun provideTorrentHttpClient(okHttpClient: OkHttpClient, json: Json): HttpClient =
-        SharedJvmHttpClients.provideTorrentHttpClient(
-            okHttpClient = okHttpClient,
-            json = json,
-            logger = Logger.ANDROID,
-            shouldLog = { BuildConfig.DEBUG },
-        )
+    fun provideTorrentHttpClient(
+        okHttpClient: OkHttpClient,
+        json: Json,
+    ): HttpClient = SharedJvmHttpClients.provideTorrentHttpClient(
+        okHttpClient = okHttpClient,
+        json = json,
+        logger = Logger.ANDROID,
+        shouldLog = { BuildConfig.DEBUG },
+    )
 }
 
 interface StaticMirrorNetworkOptionalModule

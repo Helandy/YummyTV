@@ -4,6 +4,8 @@ import su.afk.yummy.tv.domain.account.repository.UserDirectoryRepository
 
 /** Загружает состояние дружбы между двумя пользователями. */
 class GetFriendshipUseCase(private val repository: UserDirectoryRepository) {
-    suspend operator fun invoke(userId: Int, friendId: Int) =
-        repository.getFriendship(userId, friendId)
+    suspend operator fun invoke(
+        userId: Int,
+        friendId: Int,
+    ) = repository.getFriendship(userId, friendId)
 }

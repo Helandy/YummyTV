@@ -61,9 +61,7 @@ data class YaniViewingOrderTranslationDto(
 )
 
 @Serializable
-data class YaniRemoteIdsDto(
-    @SerialName("myanimelist_id") val myAnimeListId: Int? = null,
-)
+data class YaniRemoteIdsDto(@SerialName("myanimelist_id") val myAnimeListId: Int? = null)
 
 @Serializable
 data class YaniAnimePosterDto(
@@ -147,7 +145,10 @@ data class YaniAgeRatingDto(
 )
 
 @Serializable
-data class YaniAliasTitleDto(val title: String? = null, val alias: String? = null)
+data class YaniAliasTitleDto(
+    val title: String? = null,
+    val alias: String? = null,
+)
 
 @Serializable
 data class YaniAnimeTypeDto(
@@ -187,7 +188,10 @@ data class YaniScreenshotDto(
 )
 
 @Serializable
-data class YaniScreenshotSizesDto(val small: String? = null, val full: String? = null)
+data class YaniScreenshotSizesDto(
+    val small: String? = null,
+    val full: String? = null,
+)
 
 @Serializable
 data class YaniAnimeVideosDto(val response: List<YaniAnimeVideoDto> = emptyList())
@@ -250,9 +254,7 @@ data class YaniRecommendationVoteDto(
 data class YaniRecommendationVoteBodyDto(val action: Int)
 
 @Serializable
-data class YaniRecommendationVoteResponseDto(
-    val response: YaniRecommendationVoteDto = YaniRecommendationVoteDto(),
-)
+data class YaniRecommendationVoteResponseDto(val response: YaniRecommendationVoteDto = YaniRecommendationVoteDto())
 
 @Serializable
 data class YaniRecommendationMutationResponseDto(val response: Boolean = false)

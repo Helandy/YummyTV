@@ -26,55 +26,68 @@ class YaniUserDirectoryRepository(
     private val settingsStore: YaniAccountSettingsStore,
     private val documentCache: DocumentCacheStorage,
 ) : UserDirectoryRepository {
-    override suspend fun search(query: String, limit: Int, offset: Int): List<UserSearchItem> =
-        withContext(Dispatchers.IO) {
-            val normalizedQuery = query.trim().lowercase()
-            documentCache.getOrFetchJson(
-                cacheKey = "user-search:$normalizedQuery:$limit:$offset",
-                ttlMs = ACCOUNT_USER_SEARCH_TTL_MS,
-            ) {
-                api.searchUsers(query, limit, offset)
-            }
-                .filter { it.id > 0 && it.nickname.isNotBlank() }
-                .map { it.toUserSearchItem() }
+    override suspend fun search(
+        query: String,
+        limit: Int,
+        offset: Int,
+    ): List<UserSearchItem> = withContext(Dispatchers.IO) {
+        val normalizedQuery = query.trim().lowercase()
+        documentCache.getOrFetchJson(
+            cacheKey = "user-search:$normalizedQuery:$limit:$offset",
+            ttlMs = ACCOUNT_USER_SEARCH_TTL_MS,
+        ) {
+            api.searchUsers(query, limit, offset)
         }
+            .filter { it.id > 0 && it.nickname.isNotBlank() }
+            .map { it.toUserSearchItem() }
+    }
 
-    override suspend fun getProfileByNickname(nickname: String): UserProfileSummary =
-        withContext(Dispatchers.IO) {
-            val language = settingsStore.currentLanguageCode()
-            offlineFirstCache(
-                read = { storage.getUserProfileSummaryByNickname(nickname, language) },
-                isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
-                toDomain = { it.toUserProfileSummary() },
-                fetchAndSave = {
-                    val profile = api.getUserProfileByNickname(nickname).response
-                    val cache = profile.toUserProfileSummaryCache(
-                        userId = profile.id,
-                        language = language,
-                        cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-                    )
-                    storage.saveUserProfileSummary(cache)
-                    cache
-                },
-            )
-        }
+    override suspend fun getProfileByNickname(nickname: String): UserProfileSummary = withContext(Dispatchers.IO) {
+        val language = settingsStore.currentLanguageCode()
+        offlineFirstCache(
+            read = { storage.getUserProfileSummaryByNickname(nickname, language) },
+            isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
+            toDomain = { it.toUserProfileSummary() },
+            fetchAndSave = {
+                val profile = api.getUserProfileByNickname(nickname).response
+                val cache = profile.toUserProfileSummaryCache(
+                    userId = profile.id,
+                    language = language,
+                    cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+                )
+                storage.saveUserProfileSummary(cache)
+                cache
+            },
+        )
+    }
 
-    override suspend fun getFriendship(userId: Int, friendId: Int): FriendshipStatus =
-        withContext(Dispatchers.IO) {
-            api.getFriendshipStatus(userId, friendId).toFriendshipStatus()
-        }
+    override suspend fun getFriendship(
+        userId: Int,
+        friendId: Int,
+    ): FriendshipStatus = withContext(Dispatchers.IO) {
+        api.getFriendshipStatus(userId, friendId).toFriendshipStatus()
+    }
 
-    override suspend fun addFriend(userId: Int, friendId: Int) = withContext(Dispatchers.IO) {
+    override suspend fun addFriend(
+        userId: Int,
+        friendId: Int,
+    ) = withContext(Dispatchers.IO) {
         api.addFriend(userId, friendId)
         invalidateFriendCaches(userId, friendId)
     }
 
-    override suspend fun removeFriend(userId: Int, friendId: Int) = withContext(Dispatchers.IO) {
+    override suspend fun removeFriend(
+        userId: Int,
+        friendId: Int,
+    ) = withContext(Dispatchers.IO) {
         api.removeFriend(userId, friendId)
         invalidateFriendCaches(userId, friendId)
     }
 
-    private suspend fun invalidateFriendCaches(userId: Int, friendId: Int) {
+    private suspend fun invalidateFriendCaches(
+        userId: Int,
+        friendId: Int,
+    ) {
         storage.deleteUserFriends(userId)
         storage.deleteUserFriends(friendId)
         storage.deleteUserProfileSummary(userId)

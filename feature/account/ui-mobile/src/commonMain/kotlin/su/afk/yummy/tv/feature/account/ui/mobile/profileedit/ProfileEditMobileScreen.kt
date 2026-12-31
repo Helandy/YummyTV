@@ -22,11 +22,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -34,11 +34,20 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
+import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.profile_delete_image_message
+import su.afk.yummy.tv.feature.account.resources.profile_delete_image_title
+import su.afk.yummy.tv.feature.account.resources.profile_edit_load_error
+import su.afk.yummy.tv.feature.account.resources.profile_edit_title
+import su.afk.yummy.tv.feature.account.resources.profile_image_prepare_failed
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_account
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_message
+import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_title
 import su.afk.yummy.tv.feature.account.ui.mobile.account.model.PasskeyCredentialOutcome
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.isPasskeySupportedOnDevice
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.label
@@ -53,16 +62,7 @@ import su.afk.yummy.tv.feature.account.ui.mobile.profileedit.view.ProfilePrivacy
 import su.afk.yummy.tv.feature.account.ui.mobile.profileedit.view.ProfileSaveButton
 import su.afk.yummy.tv.feature.account.ui.mobile.profileedit.view.rememberProfileImagePickerHost
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
-import su.afk.yummy.tv.feature.account.resources.Res
-import su.afk.yummy.tv.feature.account.resources.profile_delete_image_message
-import su.afk.yummy.tv.feature.account.resources.profile_delete_image_title
-import su.afk.yummy.tv.feature.account.resources.profile_edit_load_error
-import su.afk.yummy.tv.feature.account.resources.profile_edit_title
-import su.afk.yummy.tv.feature.account.resources.profile_image_prepare_failed
-import su.afk.yummy.tv.feature.account.resources.profile_unlink_account
-import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_message
-import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_title
-import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

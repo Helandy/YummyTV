@@ -155,7 +155,13 @@ class ChatViewModelTest : BaseUnitTest() {
         coEvery { messagesRepository.messages(PEER_ID, any(), any()) } returns listOf(
             chatMessage(1, from = PEER_ID, to = ME_ID, text = "original", isRead = true),
             chatMessage(2, from = ME_ID, to = PEER_ID, text = "reply", isRead = false).copy(
-                reply = MessageReply(messageId = 1, text = "original", userId = PEER_ID, nickname = "peer", avatarUrl = null),
+                reply = MessageReply(
+                    messageId = 1,
+                    text = "original",
+                    userId = PEER_ID,
+                    nickname = "peer",
+                    avatarUrl = null,
+                ),
             ),
         )
         val vm = createViewModel()
@@ -183,7 +189,8 @@ class ChatViewModelTest : BaseUnitTest() {
 
     @Test
     fun `send appends the message clears the draft and notifies`() {
-        coEvery { mutationHandler.send(PEER_ID, "hi", 0) } returns chatMessage(3, from = ME_ID, to = PEER_ID, text = "hi")
+        coEvery { mutationHandler.send(PEER_ID, "hi", 0) } returns
+            chatMessage(3, from = ME_ID, to = PEER_ID, text = "hi")
         val vm = createViewModel()
         vm.setEvent(Event.DraftChanged("  hi  "))
 

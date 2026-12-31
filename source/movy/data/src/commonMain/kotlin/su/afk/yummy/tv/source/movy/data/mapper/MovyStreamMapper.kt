@@ -8,17 +8,13 @@ import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 import su.afk.yummy.tv.source.movy.data.utils.movyHeaders
 
-private fun JsonArray?.objects(): List<JsonObject> =
-    this?.mapNotNull { it as? JsonObject }.orEmpty()
+private fun JsonArray?.objects(): List<JsonObject> = this?.mapNotNull { it as? JsonObject }.orEmpty()
 
-private fun JsonObject.optString(key: String): String =
-    (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
+private fun JsonObject.optString(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
 
-private fun JsonObject.optJsonObject(key: String): JsonObject? =
-    this[key] as? JsonObject
+private fun JsonObject.optJsonObject(key: String): JsonObject? = this[key] as? JsonObject
 
-private fun JsonObject.optJsonArray(key: String): JsonArray? =
-    this[key] as? JsonArray
+private fun JsonObject.optJsonArray(key: String): JsonArray? = this[key] as? JsonArray
 
 private fun JsonObject.httpsUrl() = optString("url").takeIf { it.startsWith("https://") }
 

@@ -14,9 +14,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * название) со своими сериями. Ссылок на файлы здесь нет: поток берётся из эмбеда при открытии плеера. Число серий приходит
  * с сервера уже без серии-заглушки (сервер читает анонс следующей серии со страницы animego).
  */
-internal class AniboomExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class AniboomExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

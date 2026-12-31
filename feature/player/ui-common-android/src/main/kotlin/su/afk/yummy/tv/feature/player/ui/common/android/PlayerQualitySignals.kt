@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
  * Сервис и UI живут в одном процессе, поэтому достаточно синглтона.
  */
 
-class PlayerQualitySignals() {
+class PlayerQualitySignals {
     internal val dashRoutes = MutableStateFlow<DashCdnRoutes?>(null)
 
     private val mutableEvents = MutableSharedFlow<Signal>(

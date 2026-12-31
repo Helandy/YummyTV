@@ -17,9 +17,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.lastSear
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.lastSearchTypesKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.saveLastSearchEnabledKey
 
-internal class DataStoreSearchSettingsStore(
-    private val store: SettingsDataStore,
-) : SearchSettingsStore {
+internal class DataStoreSearchSettingsStore(private val store: SettingsDataStore) : SearchSettingsStore {
 
     override val saveLastSearchEnabled: Flow<Boolean> =
         store.boolean(saveLastSearchEnabledKey, false)

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.catalog.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.padding
@@ -13,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 
 /**
  * Chip of a sort option. The selected one shows the order with a rotating arrow instead of

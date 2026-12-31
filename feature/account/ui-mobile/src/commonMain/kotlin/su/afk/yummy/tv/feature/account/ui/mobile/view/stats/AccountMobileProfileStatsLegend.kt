@@ -83,8 +83,10 @@ private fun rememberVerticalScrollGuard(): NestedScrollConnection = remember {
             source: NestedScrollSource,
         ): Offset = Offset(0f, available.y)
 
-        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
-            Velocity(0f, available.y)
+        override suspend fun onPostFling(
+            consumed: Velocity,
+            available: Velocity,
+        ): Velocity = Velocity(0f, available.y)
     }
 }
 

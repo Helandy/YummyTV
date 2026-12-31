@@ -15,12 +15,10 @@ internal fun AnimeVideo.toContinueWatchingPlaybackVideo() = ContinueWatchingPlay
     skips = skips,
 )
 
-internal fun HomeContinueWatchingItem.toContinueWatchingPlaybackVideo() =
-    ContinueWatchingPlaybackVideo(
-        id = videoId,
-        episode = episode,
-        dubbing = dubbing,
-        player = playerName,
-        iframeUrl = episodeUrl,
-    )
-
+internal fun HomeContinueWatchingItem.toContinueWatchingPlaybackVideo() = ContinueWatchingPlaybackVideo(
+    id = videoId,
+    episode = episode,
+    dubbing = dubbing,
+    player = playerName,
+    iframeUrl = episodeUrl,
+)

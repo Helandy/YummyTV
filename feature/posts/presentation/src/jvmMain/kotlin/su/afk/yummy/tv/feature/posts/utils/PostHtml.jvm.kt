@@ -24,7 +24,7 @@ private val postSafeList = Safelist.none()
         "ul",
         "ol",
         "li",
-        "blockquote"
+        "blockquote",
     )
     .addAttributes("a", "href")
     .addAttributes("img", "src", "alt")

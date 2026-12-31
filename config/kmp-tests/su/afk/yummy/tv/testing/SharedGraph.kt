@@ -1,10 +1,9 @@
 package su.afk.yummy.tv.testing
 
 import org.koin.core.Koin
-import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
-import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
-import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.model.mutation.PendingMutationFlusher
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
+import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.repository.AnimeExtrasRepository
@@ -31,6 +30,7 @@ import su.afk.yummy.tv.domain.home.repository.HomeFeedRepository
 import su.afk.yummy.tv.domain.home.repository.RemoteContinueWatchingRepository
 import su.afk.yummy.tv.domain.library.repository.LibraryRepository
 import su.afk.yummy.tv.domain.library.repository.WatchHistoryRepository
+import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
 import su.afk.yummy.tv.domain.reviews.repository.ReviewMutationRepository
 import su.afk.yummy.tv.domain.reviews.repository.ReviewsRepository
 import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
@@ -43,34 +43,60 @@ import su.afk.yummy.tv.feature.schedule.di.ScheduleTimelineBuilder
 /** Один набор ожиданий для фактически собранных графов обоих приложений. */
 fun Koin.checkSharedGraph(platformChecks: Koin.() -> Unit = {}) {
     platformChecks()
-    checkImplementation<AccountMutationErrorRepository>("su.afk.yummy.tv.data.account.repository.DefaultAccountMutationErrorNotifier")
+    checkImplementation<AccountMutationErrorRepository>(
+        "su.afk.yummy.tv.data.account.repository.DefaultAccountMutationErrorNotifier",
+    )
     checkImplementation<AccountRepository>("su.afk.yummy.tv.data.account.repository.YaniAccountRepository")
     checkImplementation<AnimeDetailsRepository>("su.afk.yummy.tv.data.details.repository.YaniAnimeDetailsRepository")
-    checkImplementation<AnimeEpisodeMetadataRepository>("su.afk.yummy.tv.data.details.repository.YaniAnimeEpisodeMetadataRepository")
+    checkImplementation<AnimeEpisodeMetadataRepository>(
+        "su.afk.yummy.tv.data.details.repository.YaniAnimeEpisodeMetadataRepository",
+    )
     checkImplementation<AnimeExtrasRepository>("su.afk.yummy.tv.data.account.repository.YaniAnimeExtrasRepository")
-    checkImplementation<AnimeRecommendationsRepository>("su.afk.yummy.tv.data.details.repository.YaniAnimeRecommendationsRepository")
+    checkImplementation<AnimeRecommendationsRepository>(
+        "su.afk.yummy.tv.data.details.repository.YaniAnimeRecommendationsRepository",
+    )
     checkImplementation<AnimeScheduleRepository>("su.afk.yummy.tv.data.schedule.repository.CachedScheduleRepository")
-    checkImplementation<AnimeTrailersRelationsRepository>("su.afk.yummy.tv.data.details.repository.YaniAnimeTrailersRelationsRepository")
+    checkImplementation<AnimeTrailersRelationsRepository>(
+        "su.afk.yummy.tv.data.details.repository.YaniAnimeTrailersRelationsRepository",
+    )
     checkImplementation<AnimeVideosRepository>("su.afk.yummy.tv.data.details.repository.YaniAnimeVideosRepository")
-    checkImplementation<AnimeWatchProgressRepository>("su.afk.yummy.tv.data.details.repository.DefaultAnimeWatchProgressRepository")
-    checkImplementation<ClientPreferencesRepository>("su.afk.yummy.tv.data.settings.repository.DefaultClientPreferencesRepository")
+    checkImplementation<AnimeWatchProgressRepository>(
+        "su.afk.yummy.tv.data.details.repository.DefaultAnimeWatchProgressRepository",
+    )
+    checkImplementation<ClientPreferencesRepository>(
+        "su.afk.yummy.tv.data.settings.repository.DefaultClientPreferencesRepository",
+    )
     checkImplementation<CommentsRepository>("su.afk.yummy.tv.data.comments.repository.YaniCommentsRepository")
     checkImplementation<HomeFeedRepository>("su.afk.yummy.tv.data.home.repository.YaniHomeFeedRepository")
     checkImplementation<LibraryRepository>("su.afk.yummy.tv.data.library.repository.DefaultLibraryRepository")
     checkImplementation<PendingMutationFlusher>("su.afk.yummy.tv.data.main.outbox.PendingMutationFlushRunner")
-    checkImplementation<ProfileNotificationsRepository>("su.afk.yummy.tv.data.account.repository.YaniProfileNotificationsRepository")
-    checkImplementation<ProfileSettingsRepository>("su.afk.yummy.tv.data.account.repository.YaniProfileSettingsRepository")
-    checkImplementation<RemoteContinueWatchingRepository>("su.afk.yummy.tv.data.home.repository.YaniRemoteContinueWatchingRepository")
-    checkImplementation<ReviewMutationRepository>("su.afk.yummy.tv.data.reviews.repository.DefaultReviewMutationRepository")
+    checkImplementation<ProfileNotificationsRepository>(
+        "su.afk.yummy.tv.data.account.repository.YaniProfileNotificationsRepository",
+    )
+    checkImplementation<ProfileSettingsRepository>(
+        "su.afk.yummy.tv.data.account.repository.YaniProfileSettingsRepository",
+    )
+    checkImplementation<RemoteContinueWatchingRepository>(
+        "su.afk.yummy.tv.data.home.repository.YaniRemoteContinueWatchingRepository",
+    )
+    checkImplementation<ReviewMutationRepository>(
+        "su.afk.yummy.tv.data.reviews.repository.DefaultReviewMutationRepository",
+    )
     checkImplementation<ReviewsRepository>("su.afk.yummy.tv.data.reviews.repository.YaniReviewsRepository")
-    checkImplementation<SearchHistoryRepository>("su.afk.yummy.tv.data.catalog.repository.DataStoreSearchHistoryRepository")
+    checkImplementation<SearchHistoryRepository>(
+        "su.afk.yummy.tv.data.catalog.repository.DataStoreSearchHistoryRepository",
+    )
     checkImplementation<SearchRepository>("su.afk.yummy.tv.data.catalog.repository.YaniSearchRepository")
     checkImplementation<UserDirectoryRepository>("su.afk.yummy.tv.data.account.repository.YaniUserDirectoryRepository")
     checkImplementation<UserListsRepository>("su.afk.yummy.tv.data.account.repository.YaniUserListsRepository")
-    checkImplementation<UserProfileContentRepository>("su.afk.yummy.tv.data.account.repository.YaniUserProfileContentRepository")
+    checkImplementation<UserProfileContentRepository>(
+        "su.afk.yummy.tv.data.account.repository.YaniUserProfileContentRepository",
+    )
     checkImplementation<UserProfileRepository>("su.afk.yummy.tv.data.account.repository.YaniUserProfileRepository")
     checkImplementation<UserStatsRepository>("su.afk.yummy.tv.data.account.repository.YaniUserStatsRepository")
-    checkImplementation<VideoSubscriptionRepository>("su.afk.yummy.tv.data.account.repository.YaniVideoSubscriptionRepository")
+    checkImplementation<VideoSubscriptionRepository>(
+        "su.afk.yummy.tv.data.account.repository.YaniVideoSubscriptionRepository",
+    )
     checkImplementation<VideoWatchesRepository>("su.afk.yummy.tv.data.account.repository.YaniVideoWatchesRepository")
     checkImplementation<WatchHistoryRepository>("su.afk.yummy.tv.data.library.repository.YaniWatchHistoryRepository")
     get<ResolveContinueWatchingLaunchUseCase>()

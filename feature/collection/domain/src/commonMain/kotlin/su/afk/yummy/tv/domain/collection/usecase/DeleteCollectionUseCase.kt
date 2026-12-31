@@ -8,8 +8,7 @@ class DeleteCollectionUseCase(
     private val repository: CollectionRepository,
     private val mutationNotifier: CollectionMutationRepository,
 ) {
-    suspend operator fun invoke(id: Int): Boolean =
-        repository.deleteCollection(id).also { deleted ->
-            if (deleted) mutationNotifier.notifyChanged()
-        }
+    suspend operator fun invoke(id: Int): Boolean = repository.deleteCollection(id).also { deleted ->
+        if (deleted) mutationNotifier.notifyChanged()
+    }
 }

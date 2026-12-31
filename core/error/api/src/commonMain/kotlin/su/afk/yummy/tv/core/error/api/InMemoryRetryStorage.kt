@@ -2,7 +2,10 @@ package su.afk.yummy.tv.core.error.api
 
 class InMemoryRetryStorage : RetryStorage {
     private val actions = LinkedHashMap<String, () -> Unit>()
-    override fun put(key: String, action: () -> Unit) {
+    override fun put(
+        key: String,
+        action: () -> Unit,
+    ) {
         actions[key] = action
     }
 

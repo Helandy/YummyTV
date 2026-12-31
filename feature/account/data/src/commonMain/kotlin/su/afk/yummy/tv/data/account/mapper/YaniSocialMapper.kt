@@ -19,7 +19,7 @@ internal fun YaniUserProfileDto.toUserSearchItem(): UserSearchItem = UserSearchI
     id = id,
     nickname = nickname,
     avatarUrl = avatars?.full?.toHttpsUrl() ?: avatars?.big?.toHttpsUrl()
-    ?: avatars?.small?.toHttpsUrl(),
+        ?: avatars?.small?.toHttpsUrl(),
     lastOnlineSeconds = lastOnline ?: 0L,
 )
 
@@ -27,7 +27,7 @@ internal fun YaniProfileDto.toEditableProfile(): EditableProfile = EditableProfi
     userId = id,
     nickname = nickname,
     avatarUrl = avatars?.full?.toHttpsUrl() ?: avatars?.big?.toHttpsUrl()
-    ?: avatars?.small?.toHttpsUrl(),
+        ?: avatars?.small?.toHttpsUrl(),
     bannerUrl = banner?.full?.toHttpsUrl() ?: banner?.cropped?.toHttpsUrl(),
     about = about,
     birthDateSeconds = birthDate ?: 0L,

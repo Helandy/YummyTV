@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniNotificationCountsResponseDto(
-    val response: List<YaniNotificationCountDto> = emptyList(),
-)
+data class YaniNotificationCountsResponseDto(val response: List<YaniNotificationCountDto> = emptyList())

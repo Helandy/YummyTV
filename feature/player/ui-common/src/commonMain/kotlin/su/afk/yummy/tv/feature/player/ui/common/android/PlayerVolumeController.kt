@@ -24,7 +24,6 @@ import kotlin.math.roundToInt
  * приложения, смену серий и переподключение плеера.
  */
 @OptIn(FlowPreview::class)
-
 class PlayerVolumeController(
     settingsStore: PlayerSettingsStore,
     private val scope: CoroutineScope,

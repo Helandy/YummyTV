@@ -29,18 +29,17 @@ class DefaultVideoDownloadExportRepository internal constructor(
 ) : VideoDownloadExportRepository {
     private val orphanReconciliationMutex = Mutex()
 
-    override fun observeDestination(): Flow<VideoExportDestination?> =
-        combine(
-            settingsStore.videoExportDirectoryUri,
-            settingsStore.videoExportDirectoryName,
-        ) { uri, name ->
-            uri.takeIf(String::isNotBlank)?.let {
-                VideoExportDestination(
-                    uri = it,
-                    displayName = name.ifBlank { files.fallbackName(it) },
-                )
-            }
-        }.onStart { reconcileOrphanedExports() }
+    override fun observeDestination(): Flow<VideoExportDestination?> = combine(
+        settingsStore.videoExportDirectoryUri,
+        settingsStore.videoExportDirectoryName,
+    ) { uri, name ->
+        uri.takeIf(String::isNotBlank)?.let {
+            VideoExportDestination(
+                uri = it,
+                displayName = name.ifBlank { files.fallbackName(it) },
+            )
+        }
+    }.onStart { reconcileOrphanedExports() }
 
     override suspend fun selectDestination(uri: String): VideoExportDestination {
         val name = files.select(uri, settingsStore.videoExportDirectoryUri.first())
@@ -124,7 +123,7 @@ class DefaultVideoDownloadExportRepository internal constructor(
                 },
                 exportErrorMessage = errorMessage,
                 updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-            )
+            ),
         )
     }
 

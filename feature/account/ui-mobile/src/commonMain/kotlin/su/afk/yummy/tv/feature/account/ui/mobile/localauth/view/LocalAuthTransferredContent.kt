@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.localauth.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_done
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_done
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_transferred_hint
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_transferred_title
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /** Сессия уже на ТВ — вводить больше нечего, показываем итог и выход. */
 @Composable

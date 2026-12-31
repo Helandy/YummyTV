@@ -17,7 +17,10 @@ class Anime4kSourceUrlsTest : BaseUnitTest() {
         val url = target.toSourceUrl()
 
         assertTrue(url.startsWith("source://anime4k/1735/1/01/"))
-        assertFalse("слэши внутри озвучки должны быть закодированы", url.removePrefix("source://anime4k/").count { it == '/' } > 3)
+        assertFalse(
+            "слэши внутри озвучки должны быть закодированы",
+            url.removePrefix("source://anime4k/").count { it == '/' } > 3,
+        )
         assertEquals(target, parseAnime4kSourceUrl(url))
     }
 

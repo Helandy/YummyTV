@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view.tutorial
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_thanks
-import su.afk.yummy.tv.feature.player.resources.player_tv_controls_tutorial_next
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_thanks
+import su.afk.yummy.tv.feature.player.resources.player_tv_controls_tutorial_next
 import su.afk.yummy.tv.feature.player.ui.mobile.model.GestureTutorialStep
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.text
 
@@ -88,7 +87,7 @@ internal fun GestureTutorialDetails(
                         Res.string.player_mobile_gesture_tutorial_thanks
                     } else {
                         Res.string.player_tv_controls_tutorial_next
-                    }
+                    },
                 ),
             )
         }

@@ -7,11 +7,14 @@ import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 
 internal fun List<AnimeVideo>.toDetailsVideosResult(
     pendingSubscriptionStates: Map<String, Boolean> = emptyMap(),
-): DetailsVideosResult =
-    DetailsVideosResult(
-        videos = this,
-        videosState = if (isEmpty()) VideosUiState.Empty else VideosUiState.Content(
-            this.toImmutableList()
-        ),
-        subscriptions = toSubscriptionOptions(pendingStates = pendingSubscriptionStates),
-    )
+): DetailsVideosResult = DetailsVideosResult(
+    videos = this,
+    videosState = if (isEmpty()) {
+        VideosUiState.Empty
+    } else {
+        VideosUiState.Content(
+            this.toImmutableList(),
+        )
+    },
+    subscriptions = toSubscriptionOptions(pendingStates = pendingSubscriptionStates),
+)

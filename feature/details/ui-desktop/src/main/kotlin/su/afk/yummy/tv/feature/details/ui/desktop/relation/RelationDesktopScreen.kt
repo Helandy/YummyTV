@@ -118,7 +118,12 @@ fun RelationDesktopScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 relation.subGenres.forEach { genre ->
-                                    val label = listOfNotNull(genre.title, genre.alias?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                                    val label = listOfNotNull(
+                                        genre.title,
+                                        genre.alias?.takeIf {
+                                            it.isNotBlank()
+                                        },
+                                    ).joinToString(" · ")
                                     DesktopFilterPill(
                                         text = label,
                                         selected = false,
@@ -143,7 +148,10 @@ fun RelationDesktopScreen(
                     }
                     if (relation.anime.isEmpty() && relation.subGenres.isEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            Text(stringResource(Res.string.desktop_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(Res.string.desktop_empty),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }

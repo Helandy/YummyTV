@@ -5,6 +5,8 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeRecommendationsRepository
 
 /** Загружает рекомендации для выбранного аниме. */
 class GetAnimeRecommendationsUseCase(private val repo: AnimeRecommendationsRepository) {
-    suspend operator fun invoke(animeId: Int, fromAi: Boolean): List<AnimeRecommendation> =
-        repo.getAnimeRecommendations(animeId, fromAi)
+    suspend operator fun invoke(
+        animeId: Int,
+        fromAi: Boolean,
+    ): List<AnimeRecommendation> = repo.getAnimeRecommendations(animeId, fromAi)
 }

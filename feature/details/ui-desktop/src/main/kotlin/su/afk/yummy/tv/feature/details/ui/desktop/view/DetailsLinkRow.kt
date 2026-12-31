@@ -60,7 +60,11 @@ internal fun DetailsLinkRow(
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
-        color = if (hovered) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+        color = if (hovered) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
         border = BorderStroke(if (hovered) 2.dp else 0.dp, borderColor),
     ) {
         Row(

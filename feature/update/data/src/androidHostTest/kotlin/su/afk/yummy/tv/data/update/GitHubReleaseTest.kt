@@ -4,8 +4,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
 import io.ktor.http.fullPath
+import io.ktor.http.headersOf
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
@@ -40,7 +40,10 @@ class GitHubReleaseTest {
         val release = requireNotNull(repository.latestRelease("1.31", false))
         assertEquals("1.33", release.version)
         assertEquals("• Добавлен новый источник Collaps\n• Добавлен новый источник Movy", release.changelog)
-        assertEquals("https://github.com/Helandy/YummyTV/releases/download/v1.33/YummyTV-1.33-release.apk", release.apkUrl)
+        assertEquals(
+            "https://github.com/Helandy/YummyTV/releases/download/v1.33/YummyTV-1.33-release.apk",
+            release.apkUrl,
+        )
         assertEquals(listOf("/latest", "/expanded_assets/v1.33"), requests)
     }
 
@@ -91,7 +94,8 @@ class GitHubReleaseTest {
             when (it) {
                 "/latest" -> stable
                 "/expanded_assets/v1.33" -> assets.substringAfter("</a>")
-                "" -> stable.substringBefore("<a rel=") + beta + stable.substringBefore("<a rel=").replace("1.33", "1.31")
+                "" -> stable.substringBefore("<a rel=") + beta +
+                    stable.substringBefore("<a rel=").replace("1.33", "1.31")
                 "/expanded_assets/v1.31" -> assets.replace("1.33", "1.31")
                 else -> error(it)
             }
@@ -117,7 +121,9 @@ class GitHubReleaseTest {
         every { flags.getString(FeatureFlags.updateFallbackApkUrl) } returns "https://example.com/app.apk"
         val repository = repository { "<html>Unavailable</html>" }
         assertEquals("2.0", runBlocking { repository.latestRelease("1.0", false) }?.version)
-        assertThrows(ReleasesUnavailableException::class.java) { runBlocking { repository.releaseHistory("1.0", true) } }
+        assertThrows(ReleasesUnavailableException::class.java) {
+            runBlocking { repository.releaseHistory("1.0", true) }
+        }
         assertThrows(IllegalArgumentException::class.java) { parser.apk("<html/>", "v1.33") }
         assertNull(parser.apk(assets.replace(".apk", ".txt"), "v1.33"))
     }
@@ -173,20 +179,22 @@ class GitHubReleaseTest {
     @Test
     fun apiUsesEmbeddedApkAndLinkHeader() = runBlocking {
         val requests = mutableListOf<String>()
-        val repository = fromEngine(MockEngine { request ->
-            assertEquals("api.github.com", request.url.host)
-            val path = request.url.fullPath.removePrefix("/repos/Helandy/YummyTV/releases")
-            requests.add(path)
-            when (path) {
-                "/latest" -> respond(apiRelease)
-                "?per_page=10&page=1" -> respond(
-                    "[$apiRelease]",
-                    headers = headersOf("Link", "<https://api.github.com/releases?page=2>; rel=\"next\""),
-                )
-                "?per_page=10&page=2" -> respond("[]")
-                else -> error(path)
-            }
-        })
+        val repository = fromEngine(
+            MockEngine { request ->
+                assertEquals("api.github.com", request.url.host)
+                val path = request.url.fullPath.removePrefix("/repos/Helandy/YummyTV/releases")
+                requests.add(path)
+                when (path) {
+                    "/latest" -> respond(apiRelease)
+                    "?per_page=10&page=1" -> respond(
+                        "[$apiRelease]",
+                        headers = headersOf("Link", "<https://api.github.com/releases?page=2>; rel=\"next\""),
+                    )
+                    "?per_page=10&page=2" -> respond("[]")
+                    else -> error(path)
+                }
+            },
+        )
         assertEquals("API notes", repository.latestRelease("1.32", false)?.changelog)
         assertEquals("1.33", repository.latestRelease("1.32", true)?.version)
         assertEquals(true, repository.releaseHistory("1.33", true).hasNext)
@@ -197,14 +205,16 @@ class GitHubReleaseTest {
     @Test
     fun exhaustedApiSwitchesToSameHtmlPageAndWaitsForReset() = runBlocking {
         val requests = mutableListOf<String>()
-        val repository = fromEngine(MockEngine { request ->
-            requests.add(request.url.fullPath)
-            if (request.url.host == "api.github.com") {
-                respond("{}", HttpStatusCode.Forbidden, headersOf("X-RateLimit-Remaining", "0"))
-            } else {
-                respond(beta)
-            }
-        })
+        val repository = fromEngine(
+            MockEngine { request ->
+                requests.add(request.url.fullPath)
+                if (request.url.host == "api.github.com") {
+                    respond("{}", HttpStatusCode.Forbidden, headersOf("X-RateLimit-Remaining", "0"))
+                } else {
+                    respond(beta)
+                }
+            },
+        )
         repeat(2) {
             assertEquals("1.32-beta", repository.releaseHistory("1.33", true, 2).items.single().version)
         }
@@ -220,36 +230,43 @@ class GitHubReleaseTest {
 
     @Test
     fun secondaryLimitUsesHtml() = runBlocking {
-        val repository = fromEngine(MockEngine { request ->
-            if (request.url.host == "api.github.com") {
-                respond("You have exceeded a secondary rate limit", HttpStatusCode.Forbidden)
-            } else {
-                respond(stable)
-            }
-        })
+        val repository = fromEngine(
+            MockEngine { request ->
+                if (request.url.host == "api.github.com") {
+                    respond("You have exceeded a secondary rate limit", HttpStatusCode.Forbidden)
+                } else {
+                    respond(stable)
+                }
+            },
+        )
         assertEquals("1.33", repository.releaseHistory("1.33", false).items.single().version)
     }
 
     @Test
     fun unrelatedForbiddenDoesNotUseHtml() {
-        val repository = fromEngine(MockEngine { request ->
-            assertEquals("api.github.com", request.url.host)
-            respond("Access denied", HttpStatusCode.Forbidden)
-        })
-        assertThrows(ReleasesUnavailableException::class.java) { runBlocking { repository.releaseHistory("1.33", true) } }
+        val repository = fromEngine(
+            MockEngine { request ->
+                assertEquals("api.github.com", request.url.host)
+                respond("Access denied", HttpStatusCode.Forbidden)
+            },
+        )
+        assertThrows(ReleasesUnavailableException::class.java) {
+            runBlocking { repository.releaseHistory("1.33", true) }
+        }
     }
 
     private fun fixture(name: String) = requireNotNull(javaClass.getResource("/github/$name.html")).readText()
 
-    private fun repository(html: (String) -> String): GitHubUpdateRepository =
-        fromEngine(MockEngine { request ->
+    private fun repository(html: (String) -> String): GitHubUpdateRepository = fromEngine(
+        MockEngine { request ->
             if (request.url.host == "api.github.com") {
                 respond("{}", HttpStatusCode.TooManyRequests)
             } else {
                 assertEquals("github.com", request.url.host)
                 respond(html(request.url.fullPath.removePrefix("/Helandy/YummyTV/releases")))
             }
-        })
+        },
+    )
 
     private fun fromEngine(engine: MockEngine): GitHubUpdateRepository {
         val source = GitHubReleaseSource(HttpClient(engine), parser, Json { ignoreUnknownKeys = true })

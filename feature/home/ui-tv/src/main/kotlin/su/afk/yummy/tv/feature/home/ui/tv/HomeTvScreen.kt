@@ -44,8 +44,6 @@ import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.feature.home.HomeState
 import su.afk.yummy.tv.feature.home.mapper.toHomeEventOrNull
-import su.afk.yummy.tv.feature.home.utils.hasInitialContent
-import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
 import su.afk.yummy.tv.feature.home.ui.tv.view.HomeAnnouncementDialog
 import su.afk.yummy.tv.feature.home.ui.tv.view.HomeBoostyPromptDialog
 import su.afk.yummy.tv.feature.home.ui.tv.view.HomeCommunityPromptDialog
@@ -56,19 +54,21 @@ import su.afk.yummy.tv.feature.home.ui.tv.view.HomeSupportPromptDialog
 import su.afk.yummy.tv.feature.home.ui.tv.view.HomeTvSkeleton
 import su.afk.yummy.tv.feature.home.ui.tv.view.TvContinueWatchingRemoveDialog
 import su.afk.yummy.tv.feature.home.ui.tv.view.TvRecommendationActionsDialog
+import su.afk.yummy.tv.feature.home.utils.hasInitialContent
+import su.afk.yummy.tv.feature.home.utils.isFirstScreenSettled
 import java.io.IOException
 
 @Preview(
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun HomeTvScreenDefaultPreview() = ScreenPreviewTheme {
     HomeTvScreen(
         HomeState.State(isLoading = false, isContinueWatchingLoaded = true),
-        emptyFlow()
+        emptyFlow(),
     ) {}
 }
 
@@ -77,7 +77,7 @@ private fun HomeTvScreenDefaultPreview() = ScreenPreviewTheme {
     name = "Loading",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 private fun HomeTvScreenLoadingPreview() = ScreenPreviewTheme {
     HomeTvScreen(HomeState.State(isLoading = true), emptyFlow()) {}
@@ -87,7 +87,7 @@ private fun HomeTvScreenLoadingPreview() = ScreenPreviewTheme {
     name = "Error",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun HomeTvScreenErrorPreview() = ScreenPreviewTheme {
@@ -95,8 +95,9 @@ private fun HomeTvScreenErrorPreview() = ScreenPreviewTheme {
         HomeState.State(
             isLoading = false,
             isContinueWatchingLoaded = true,
-            error = UiText.Failure(IOException())
-        ), emptyFlow()
+            error = UiText.Failure(IOException()),
+        ),
+        emptyFlow(),
     ) {}
 }
 
@@ -188,7 +189,7 @@ fun HomeTvScreen(
             else -> Box(
                 Modifier
                     .fillMaxSize()
-                    .stateChangeFade(contentFade)
+                    .stateChangeFade(contentFade),
             ) {
                 HomeDashboard(
                     feed = feed,

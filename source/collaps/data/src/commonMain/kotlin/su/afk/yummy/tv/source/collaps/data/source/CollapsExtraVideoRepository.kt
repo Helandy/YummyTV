@@ -13,9 +13,8 @@ import su.afk.yummy.tv.source.collaps.domain.model.CollapsTarget
  * Ключ ответа имеет формат `<kind>:<externalId>:<season>` (например `imdb:tt2560140:2` или `kp:370:0`).
  * Ссылки на потоки здесь не хранятся: свежий DASH/HLS поток и субтитры извлекаются при открытии плеера.
  */
-internal class CollapsExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class CollapsExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

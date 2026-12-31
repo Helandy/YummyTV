@@ -26,7 +26,10 @@ internal object CollapsManifestUtils {
      * Из DASH-манифеста Collaps собирает карту `"486p" -> data:application/dash+xml;base64,...`, `"720p" -> ...`, `"1080p" -> ...`,
      * оставляя в каждом варианте только выбранную аудиодорожку ([audioIndex]) и выбранное видеоразрешение.
      */
-    fun buildDashQualities(mpdXml: String, audioIndex: Int): LinkedHashMap<String, String> {
+    fun buildDashQualities(
+        mpdXml: String,
+        audioIndex: Int,
+    ): LinkedHashMap<String, String> {
         val matches = adaptationSetRegex.findAll(mpdXml).toList()
         if (matches.isEmpty()) return LinkedHashMap()
 
@@ -40,7 +43,9 @@ internal object CollapsManifestUtils {
         val videoSet = videoSets.first()
         val videoReps = representationRegex.findAll(videoSet.value).toList()
         val heights = videoReps
-            .mapNotNull { rep -> heightAttrRegex.find(rep.value)?.groupValues?.get(1)?.toIntOrNull()?.let { it to rep } }
+            .mapNotNull { rep ->
+                heightAttrRegex.find(rep.value)?.groupValues?.get(1)?.toIntOrNull()?.let { it to rep }
+            }
             .distinctBy { it.first }
             .sortedBy { it.first }
 
@@ -59,7 +64,10 @@ internal object CollapsManifestUtils {
      * Из HLS `master.m3u8` Collaps собирает карту `"360p" -> data:application/x-mpegURL;base64,...`, `"720p" -> ...`,
      * оставляя в каждом варианте только выбранную аудиодорожку ([audioIndex]) с `DEFAULT=YES,AUTOSELECT=YES`.
      */
-    fun buildHlsQualities(masterM3u8: String, audioIndex: Int): LinkedHashMap<String, String> {
+    fun buildHlsQualities(
+        masterM3u8: String,
+        audioIndex: Int,
+    ): LinkedHashMap<String, String> {
         val lines = masterM3u8.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val audioLinesByGroup = linkedMapOf<String, MutableList<String>>()
         val videoStreams = mutableListOf<HlsVideoVariant>()
@@ -128,7 +136,10 @@ internal object CollapsManifestUtils {
             block.contains("""mimeType="video/""", ignoreCase = true)
     }
 
-    private fun filterRepresentations(videoSetBlock: String, keepRep: String): String {
+    private fun filterRepresentations(
+        videoSetBlock: String,
+        keepRep: String,
+    ): String {
         val reps = representationRegex.findAll(videoSetBlock).toList()
         if (reps.size <= 1) return videoSetBlock
         val sb = StringBuilder(videoSetBlock.length)
@@ -169,10 +180,9 @@ internal object CollapsManifestUtils {
         return sb.toString()
     }
 
-    private fun forceDefaultAudio(mediaLine: String): String =
-        mediaLine
-            .replace("DEFAULT=NO", "DEFAULT=YES")
-            .replace("AUTOSELECT=NO", "AUTOSELECT=YES")
+    private fun forceDefaultAudio(mediaLine: String): String = mediaLine
+        .replace("DEFAULT=NO", "DEFAULT=YES")
+        .replace("AUTOSELECT=NO", "AUTOSELECT=YES")
 
     private data class HlsVideoVariant(
         val height: Int,

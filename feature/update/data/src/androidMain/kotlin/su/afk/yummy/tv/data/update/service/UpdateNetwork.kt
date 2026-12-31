@@ -35,7 +35,10 @@ internal class UpdateNetwork(context: Context) {
     suspend fun <T> whileAllowed(block: suspend () -> T): T? = supervisorScope {
         val task = async(start = CoroutineStart.LAZY) { if (allowed()) block() else null }
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+            override fun onCapabilitiesChanged(
+                network: Network,
+                caps: NetworkCapabilities,
+            ) {
                 if (!allowed()) task.cancel()
             }
 

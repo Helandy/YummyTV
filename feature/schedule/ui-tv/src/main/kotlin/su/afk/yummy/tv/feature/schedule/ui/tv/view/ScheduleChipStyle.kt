@@ -28,7 +28,10 @@ internal data class ScheduleChipColors(
  * в фокусе — мягкая подсветка `primary`, иначе нейтральная тональная заливка.
  */
 @Composable
-internal fun scheduleChipColors(selected: Boolean, focused: Boolean): ScheduleChipColors {
+internal fun scheduleChipColors(
+    selected: Boolean,
+    focused: Boolean,
+): ScheduleChipColors {
     val scheme = MaterialTheme.colorScheme
     val selectedFocused = selected && focused
     return ScheduleChipColors(

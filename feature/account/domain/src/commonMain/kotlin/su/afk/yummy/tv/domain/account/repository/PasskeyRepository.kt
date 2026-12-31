@@ -15,5 +15,8 @@ interface PasskeyRepository {
     suspend fun getLoginRequest(): PasskeyLoginRequest
 
     /** Завершает вход по passkey по JSON-ответу Credential Manager и активирует сессию пользователя. */
-    suspend fun loginWithPasskey(challengeId: Long, authenticationResponseJson: String): YaniAccount
+    suspend fun loginWithPasskey(
+        challengeId: Long,
+        authenticationResponseJson: String,
+    ): YaniAccount
 }

@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.LocalPlatformContext
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
@@ -79,7 +78,6 @@ import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsState
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
-import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_create
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_create_error
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_creating
@@ -96,8 +94,10 @@ import su.afk.yummy.tv.feature.settings.ui.desktop.view.DesktopPreferencesCard
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.Field
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsCard
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.WatchProgressPreferences
+import kotlin.math.roundToInt
 import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.resources.Res as ThemeRes
+import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -200,7 +200,10 @@ fun SettingsCategoryDesktopScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(stringResource(DesktopRes.string.settings_card_size), style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                stringResource(DesktopRes.string.settings_card_size),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                             Text(
                                 text = "${draft.cardSize} dp",
                                 style = MaterialTheme.typography.labelLarge,
@@ -225,7 +228,15 @@ fun SettingsCategoryDesktopScreen(
                         Choice(
                             items = ClientOptions.interfaceLanguages,
                             selected = draft.interfaceLanguage,
-                            labelOf = { if (it == "system") DesktopRes.string.desktop_theme_system else languageLabelRes(it) },
+                            labelOf = {
+                                if (it ==
+                                    "system"
+                                ) {
+                                    DesktopRes.string.desktop_theme_system
+                                } else {
+                                    languageLabelRes(it)
+                                }
+                            },
                             choose = { onEvent(ClientSettingsEvent.InterfaceLanguageChanged(it)) },
                             tagPrefix = "interfaceLanguage",
                         )
@@ -335,9 +346,19 @@ fun SettingsCategoryDesktopScreen(
                         state.result?.let { result ->
                             val isInvalid = result == ClientSettingsState.Result.Invalid
                             Text(
-                                text = stringResource(if (isInvalid) DesktopRes.string.settings_invalid else DesktopRes.string.settings_success),
+                                text = stringResource(
+                                    if (isInvalid) {
+                                        DesktopRes.string.settings_invalid
+                                    } else {
+                                        DesktopRes.string.settings_success
+                                    },
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                color = if (isInvalid) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                             )
                         }
                     }

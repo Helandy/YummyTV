@@ -23,9 +23,12 @@ internal fun MobileSimilarRecommendationVisibilityButton(
     ) {
         Text(
             stringResource(
-                if (ignored) Res.string.details_restore_recommendation
-                else Res.string.details_ignore_recommendation
-            )
+                if (ignored) {
+                    Res.string.details_restore_recommendation
+                } else {
+                    Res.string.details_ignore_recommendation
+                },
+            ),
         )
     }
 }

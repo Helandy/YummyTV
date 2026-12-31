@@ -8,15 +8,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.domain.account.model.ratingsByValue
 import su.afk.yummy.tv.domain.account.model.topGenres
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_stats_empty
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.EmptyText
 
 internal fun LazyListScope.statsTabItems(

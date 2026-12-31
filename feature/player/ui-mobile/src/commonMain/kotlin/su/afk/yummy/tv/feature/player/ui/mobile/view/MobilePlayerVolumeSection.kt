@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_volume_stabilization_hint
-import su.afk.yummy.tv.feature.player.resources.player_volume_stabilization_title
-import su.afk.yummy.tv.feature.player.resources.player_volume_title
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,10 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.tabularNumerals
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_volume_stabilization_hint
+import su.afk.yummy.tv.feature.player.resources.player_volume_stabilization_title
+import su.afk.yummy.tv.feature.player.resources.player_volume_title
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerVolumeController
 import kotlin.math.roundToInt
 

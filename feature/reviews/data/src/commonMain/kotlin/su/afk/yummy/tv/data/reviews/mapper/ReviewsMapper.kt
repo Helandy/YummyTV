@@ -20,12 +20,14 @@ internal fun YaniReviewDto.toSummaryOrNull(): AnimeReviewSummary? {
         id = reviewId,
         animeId = animeId,
         status = when (type) {
-            "waiting" -> ReviewStatus.WAITING; "declined" -> ReviewStatus.DECLINED; else -> ReviewStatus.APPROVED
+            "waiting" -> ReviewStatus.WAITING
+            "declined" -> ReviewStatus.DECLINED
+            else -> ReviewStatus.APPROVED
         },
         author = ReviewAuthor(
             author.id ?: userId ?: 0,
             author.nickname ?: nickname.orEmpty(),
-            author.avatars?.run { full ?: big ?: small }.toHttpsUrlOrNull()
+            author.avatars?.run { full ?: big ?: small }.toHttpsUrlOrNull(),
         ),
         createdAtSeconds = createDate,
         updatedAtSeconds = updateDate,
@@ -33,12 +35,14 @@ internal fun YaniReviewDto.toSummaryOrNull(): AnimeReviewSummary? {
         rating = rating?.let {
             ReviewRating(
                 (it.average as? JsonPrimitive)?.doubleOrNull?.toInt(),
-                it.category.orEmpty().map { (name, score) -> ReviewRatingCategory(name, score) })
+                it.category.orEmpty().map { (name, score) -> ReviewRatingCategory(name, score) },
+            )
         },
         reactions = ReviewReactions(
             likes.likes,
             likes.dislikes,
-            ReviewVote.entries.firstOrNull { it.apiValue == likes.vote } ?: ReviewVote.NONE),
+            ReviewVote.entries.firstOrNull { it.apiValue == likes.vote } ?: ReviewVote.NONE,
+        ),
         html = textHtml.ifBlank { textPreview },
         checkComment = checkComment,
         commentable = commentable,
@@ -47,8 +51,7 @@ internal fun YaniReviewDto.toSummaryOrNull(): AnimeReviewSummary? {
     )
 }
 
-internal fun List<YaniReviewDto>.toReviewPage(): ReviewPage =
-    ReviewPage(mapNotNull { it.toSummaryOrNull() })
+internal fun List<YaniReviewDto>.toReviewPage(): ReviewPage = ReviewPage(mapNotNull { it.toSummaryOrNull() })
 
 internal fun YaniReviewDto.toDetailsOrNull(): AnimeReviewDetails? {
     val summary = toSummaryOrNull() ?: return null

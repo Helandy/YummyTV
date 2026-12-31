@@ -26,35 +26,38 @@ import su.afk.yummy.tv.domain.update.utils.isVersionNewer
 private object IosNoOpReleaseHtmlParser : ReleaseHtmlParser {
     override fun latest(html: String): GitHubReleaseDto = error("HTML release fallback is not supported on iOS")
     override fun page(html: String): GitHubReleasePage = GitHubReleasePage(emptyList(), hasNext = false)
-    override fun apk(html: String, tag: String): GitHubReleaseDto.Asset? = null
+    override fun apk(
+        html: String,
+        tag: String,
+    ): GitHubReleaseDto.Asset? = null
 }
 
-private class IosGitHubUpdateRepository(
-    private val source: GitHubReleaseSource,
-) : UpdateRepository {
+private class IosGitHubUpdateRepository(private val source: GitHubReleaseSource) : UpdateRepository {
 
-    override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? =
-        withTimeoutOrNull(GITHUB_TIMEOUT_MS) {
-            if (!includePrerelease) {
-                val stable = githubOrNull { source.latest() }?.takeUnless { it.prerelease || it.draft }
-                if (stable != null) {
-                    val release = stable.toIosRelease()
-                    if (release != null) {
-                        val count = if (isVersionNewer(currentVersion, release.version)) 1 else 0
-                        return@withTimeoutOrNull release.copy(updatesCount = count)
-                    }
+    override suspend fun latestRelease(
+        currentVersion: String,
+        includePrerelease: Boolean,
+    ): AppRelease? = withTimeoutOrNull(GITHUB_TIMEOUT_MS) {
+        if (!includePrerelease) {
+            val stable = githubOrNull { source.latest() }?.takeUnless { it.prerelease || it.draft }
+            if (stable != null) {
+                val release = stable.toIosRelease()
+                if (release != null) {
+                    val count = if (isVersionNewer(currentVersion, release.version)) 1 else 0
+                    return@withTimeoutOrNull release.copy(updatesCount = count)
                 }
             }
-            githubOrNull {
-                val candidates = source.page(1).releases
-                    .filter { !it.draft && (includePrerelease || !it.prerelease) }
-                    .sortedWith { a, b -> compareVersions(b.domainVersion(), a.domainVersion()) }
-                val top = candidates.firstOrNull() ?: return@githubOrNull null
-                val release = top.toIosRelease() ?: return@githubOrNull null
-                val count = candidates.count { isVersionNewer(currentVersion, it.domainVersion()) }
-                release.copy(updatesCount = count)
-            }
         }
+        githubOrNull {
+            val candidates = source.page(1).releases
+                .filter { !it.draft && (includePrerelease || !it.prerelease) }
+                .sortedWith { a, b -> compareVersions(b.domainVersion(), a.domainVersion()) }
+            val top = candidates.firstOrNull() ?: return@githubOrNull null
+            val release = top.toIosRelease() ?: return@githubOrNull null
+            val count = candidates.count { isVersionNewer(currentVersion, it.domainVersion()) }
+            release.copy(updatesCount = count)
+        }
+    }
 
     override suspend fun releaseHistory(
         currentVersion: String,
@@ -102,7 +105,10 @@ private class IosGitHubUpdateRepository(
 
 private object IosNoOpUpdatePrefetchRepository : UpdatePrefetchRepository {
     override suspend fun cachedRelease(): AppRelease? = null
-    override suspend fun prepare(release: AppRelease, automatic: Boolean): Boolean = false
+    override suspend fun prepare(
+        release: AppRelease,
+        automatic: Boolean,
+    ): Boolean = false
     override suspend fun clear() = Unit
 }
 

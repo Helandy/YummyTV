@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.source.sameband.data.utils
 
-import su.afk.yummy.tv.source.sameband.data.mapper.toEpisodes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import su.afk.yummy.tv.source.sameband.data.mapper.toEpisodes
 
 class SamebandPlaylistUtilsTest {
 
@@ -22,7 +22,8 @@ class SamebandPlaylistUtilsTest {
 
     @Test
     fun `qualities are ascending with absolute urls`() {
-        val qualities = samebandQualities("[1080p]/v/a/0/index.m3u8,[480p]/v/a/2/index.m3u8,[720p]https://cdn/x/1/index.m3u8")
+        val qualities =
+            samebandQualities("[1080p]/v/a/0/index.m3u8,[480p]/v/a/2/index.m3u8,[720p]https://cdn/x/1/index.m3u8")
 
         assertEquals(listOf("480p", "720p", "1080p"), qualities.keys.toList())
         assertEquals("https://sameband.studio/v/a/2/index.m3u8", qualities["480p"])

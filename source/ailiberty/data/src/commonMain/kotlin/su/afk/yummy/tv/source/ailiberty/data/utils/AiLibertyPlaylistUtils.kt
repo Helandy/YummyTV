@@ -19,7 +19,10 @@ private val EPISODE_TITLE = Regex("""(\d{1,4})""")
 
 private val json = Json { ignoreUnknownKeys = true }
 
-private class PlaylistItem(val title: String, val file: String)
+private class PlaylistItem(
+    val title: String,
+    val file: String,
+)
 
 /** Адрес страницы релиза на сайте. */
 internal fun aiLibertyReleaseUrl(slug: String): String = "$AILIBERTY_BASE_URL/releases/$slug"
@@ -28,7 +31,10 @@ internal fun aiLibertyReleaseUrl(slug: String): String = "$AILIBERTY_BASE_URL/re
  * Качества серии [episode] со страницы релиза: качество → абсолютный адрес, по возрастанию качества. Серия ищется по числу в
  * названии («Эпизод 3»), без совпадения — по порядку в плейлисте. `null`, если в странице нет плейлиста или такой серии.
  */
-internal fun aiLibertyEpisodeQualities(html: String, episode: Int): Map<String, String>? {
+internal fun aiLibertyEpisodeQualities(
+    html: String,
+    episode: Int,
+): Map<String, String>? {
     val items = playlistItems(html)
     val item = items.firstOrNull { EPISODE_TITLE.find(it.title)?.groupValues?.get(1)?.toIntOrNull() == episode }
         ?: items.getOrNull(episode - 1)

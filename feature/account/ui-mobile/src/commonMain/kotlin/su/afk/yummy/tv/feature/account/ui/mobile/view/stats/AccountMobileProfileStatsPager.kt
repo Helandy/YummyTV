@@ -21,12 +21,18 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toPersistentList
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.asMobileTabTransition
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_profile_genres_other
+import su.afk.yummy.tv.feature.account.resources.account_profile_genres_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_list_duration_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_ratings_title
+import su.afk.yummy.tv.feature.account.resources.account_profile_watch_time_title
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.averageRatingLabel
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.genreAllSlices
 import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileProfileStatsChartType
@@ -35,12 +41,6 @@ import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileProf
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.listDurationSlices
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.ratingCountSlices
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.watchStatSlices
-import su.afk.yummy.tv.feature.account.resources.Res
-import su.afk.yummy.tv.feature.account.resources.account_profile_genres_other
-import su.afk.yummy.tv.feature.account.resources.account_profile_genres_title
-import su.afk.yummy.tv.feature.account.resources.account_profile_list_duration_title
-import su.afk.yummy.tv.feature.account.resources.account_profile_ratings_title
-import su.afk.yummy.tv.feature.account.resources.account_profile_watch_time_title
 @Composable
 internal fun AccountMobileProfileStatsPager(
     summary: UserProfileSummary,

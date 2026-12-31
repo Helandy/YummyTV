@@ -32,16 +32,13 @@ class YaniCollectionApi(
         limit: Int,
         offset: Int,
         sort: CollectionSort,
-    ): YaniCollectionListResponseDto =
-        clientProvider().get("$base/collection") {
-            parameter("limit", limit)
-            parameter("offset", offset)
-            parameter("sort", sort.apiValue)
-        }.body()
+    ): YaniCollectionListResponseDto = clientProvider().get("$base/collection") {
+        parameter("limit", limit)
+        parameter("offset", offset)
+        parameter("sort", sort.apiValue)
+    }.body()
 
-    suspend fun createCollection(
-        body: YaniCreateCollectionBodyDto,
-    ): YaniCreateCollectionResponseDto =
+    suspend fun createCollection(body: YaniCreateCollectionBodyDto): YaniCreateCollectionResponseDto =
         clientProvider().post("$base/collection") {
             contentType(ContentType.Application.Json)
             setBody(body)
@@ -50,11 +47,10 @@ class YaniCollectionApi(
     suspend fun updateCollection(
         id: Int,
         body: YaniUpdateCollectionBodyDto,
-    ): YaniCollectionMutationResponseDto =
-        clientProvider().patch("$base/collection/$id") {
-            contentType(ContentType.Application.Json)
-            setBody(body)
-        }.body()
+    ): YaniCollectionMutationResponseDto = clientProvider().patch("$base/collection/$id") {
+        contentType(ContentType.Application.Json)
+        setBody(body)
+    }.body()
 
     suspend fun deleteCollection(id: Int): YaniCollectionMutationResponseDto =
         clientProvider().delete("$base/collection/$id").body()
@@ -62,11 +58,10 @@ class YaniCollectionApi(
     suspend fun voteCollection(
         id: Int,
         body: YaniCollectionVoteBodyDto,
-    ): YaniCollectionVoteResponseDto =
-        clientProvider().put("$base/collection/$id/vote") {
-            contentType(ContentType.Application.Json)
-            setBody(body)
-        }.body()
+    ): YaniCollectionVoteResponseDto = clientProvider().put("$base/collection/$id/vote") {
+        contentType(ContentType.Application.Json)
+        setBody(body)
+    }.body()
 
     suspend fun removeCollectionVote(id: Int): YaniCollectionVoteResponseDto =
         clientProvider().delete("$base/collection/$id/vote").body()

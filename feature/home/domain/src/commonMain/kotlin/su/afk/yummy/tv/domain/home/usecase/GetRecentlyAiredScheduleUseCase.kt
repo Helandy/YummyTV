@@ -10,9 +10,7 @@ import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
  * от свежих к старым. Берёт кэшированное расписание (один запрос на всех), а не опрашивает тайтлы.
  * Анонсы без вышедших серий сюда не попадают: у них нет даты последней серии.
  */
-class GetRecentlyAiredScheduleUseCase(
-    private val getSchedule: GetAnimeScheduleUseCase,
-) {
+class GetRecentlyAiredScheduleUseCase(private val getSchedule: GetAnimeScheduleUseCase) {
     suspend operator fun invoke(nowSeconds: Long): List<HomeFeedItem> {
         val threshold = nowSeconds - RECENT_WINDOW_SECONDS
         return getSchedule()

@@ -11,7 +11,11 @@ import androidx.media3.common.VideoSize
 
 /** Размер на выходе декодера может быть ниже выбранного потолка ABR. */
 @Composable
-fun rememberRenderedQuality(player: Player, master: String?, selected: String?): String? {
+fun rememberRenderedQuality(
+    player: Player,
+    master: String?,
+    selected: String?,
+): String? {
     if (master == null) return selected
     var height by remember(player, master) { mutableStateOf(player.videoSize.height) }
     DisposableEffect(player, master) {

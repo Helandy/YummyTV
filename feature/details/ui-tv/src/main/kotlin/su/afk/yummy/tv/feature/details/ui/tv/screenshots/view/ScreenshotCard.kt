@@ -15,8 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusOverlay
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
@@ -42,7 +42,7 @@ internal fun ScreenshotCard(
             .tvFocusableClick(
                 onClick = onClick,
                 interactionSource = interactionSource,
-                shape = shape
+                shape = shape,
             ),
         shape = shape,
         colors = CardDefaults.cardColors(

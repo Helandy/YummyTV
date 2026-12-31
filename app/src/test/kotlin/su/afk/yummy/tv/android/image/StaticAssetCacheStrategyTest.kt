@@ -34,10 +34,27 @@ class StaticAssetCacheStrategyTest : BaseUnitTest() {
 
     @Test
     fun `ожидаемая длина берётся из Content-Length только для несжатого тела`() {
-        fun headers(vararg h: Pair<String, String>) = NetworkHeaders.Builder().apply { h.forEach { set(it.first, it.second) } }.build()
+        fun headers(vararg h: Pair<String, String>) =
+            NetworkHeaders.Builder().apply { h.forEach { set(it.first, it.second) } }.build()
         assertEquals(91539L, StaticAssetCacheStrategy.expectedBodyLength(headers("Content-Length" to "91539")))
-        assertEquals(10L, StaticAssetCacheStrategy.expectedBodyLength(headers("Content-Length" to "10", "Content-Encoding" to "identity")))
-        assertEquals(null, StaticAssetCacheStrategy.expectedBodyLength(headers("Content-Length" to "10", "Content-Encoding" to "gzip")))
+        assertEquals(
+            10L,
+            StaticAssetCacheStrategy.expectedBodyLength(
+                headers(
+                    "Content-Length" to "10",
+                    "Content-Encoding" to "identity",
+                ),
+            ),
+        )
+        assertEquals(
+            null,
+            StaticAssetCacheStrategy.expectedBodyLength(
+                headers(
+                    "Content-Length" to "10",
+                    "Content-Encoding" to "gzip",
+                ),
+            ),
+        )
         assertEquals(null, StaticAssetCacheStrategy.expectedBodyLength(headers()))
         assertEquals(null, StaticAssetCacheStrategy.expectedBodyLength(headers("Content-Length" to "abc")))
     }
@@ -60,12 +77,24 @@ class StaticAssetCacheStrategyTest : BaseUnitTest() {
     private val delegate: CacheStrategy = mockk()
     private val strategy = StaticAssetCacheStrategy({ listOf("https://x.io/static/") }, delegate) { now }
 
-    private fun cached(code: Int, type: String?, ageDays: Long): NetworkResponse {
+    private fun cached(
+        code: Int,
+        type: String?,
+        ageDays: Long,
+    ): NetworkResponse {
         val headers = NetworkHeaders.Builder().apply { if (type != null) set("Content-Type", type) }.build()
-        return NetworkResponse(code = code, requestMillis = 0, responseMillis = now - ageDays.days.inWholeMilliseconds, headers = headers)
+        return NetworkResponse(
+            code = code,
+            requestMillis = 0,
+            responseMillis = now - ageDays.days.inWholeMilliseconds,
+            headers = headers,
+        )
     }
 
-    private suspend fun read(response: NetworkResponse, url: String = "https://cdn.io/p.jpg"): CacheStrategy.ReadResult {
+    private suspend fun read(
+        response: NetworkResponse,
+        url: String = "https://cdn.io/p.jpg",
+    ): CacheStrategy.ReadResult {
         coEvery { delegate.read(any(), any(), any()) } returns delegated
         return strategy.read(response, NetworkRequest(url), options)
     }
@@ -113,7 +142,12 @@ class StaticAssetCacheStrategyTest : BaseUnitTest() {
     @Test
     fun `404 ответ не записывается в дисковый кэш`() = runTest {
         val networkResponse = cached(404, "text/html", ageDays = 0)
-        val result = strategy.write(null, NetworkRequest("https://static.yani.tv/posters/mega/1.jpg"), networkResponse, options)
+        val result = strategy.write(
+            null,
+            NetworkRequest("https://static.yani.tv/posters/mega/1.jpg"),
+            networkResponse,
+            options,
+        )
         assertSame(CacheStrategy.WriteResult.DISABLED, result)
     }
 }

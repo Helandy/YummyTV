@@ -9,10 +9,10 @@ import su.afk.yummy.tv.core.common.episode.releaseCountdown
 import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
+import su.afk.yummy.tv.core.utils.formatting.toCompactDecimal
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.WatchAction
 import su.afk.yummy.tv.feature.details.model.DetailsWatchRestart
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_aired_with_release
@@ -36,10 +36,10 @@ import su.afk.yummy.tv.feature.details.resources.details_watch
 import su.afk.yummy.tv.feature.details.resources.details_watch_again
 import su.afk.yummy.tv.feature.details.resources.details_watch_not_found
 import su.afk.yummy.tv.feature.details.resources.details_watch_restart
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.WatchAction
 import su.afk.yummy.tv.feature.details.utils.formatReleaseWeekdayTime
 import su.afk.yummy.tv.feature.details.utils.nextEpisodeNumber
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsContinueTarget
-import su.afk.yummy.tv.core.utils.formatting.toCompactDecimal
 import su.afk.yummy.tv.feature.details.utils.resolveDetailsWatchRestart
 
 internal fun Int.formatViews(): String = when {
@@ -129,9 +129,10 @@ internal fun DetailsState.State.watchAction(details: AnimeDetails): WatchAction 
 }
 
 @Composable
-internal fun DetailsState.State.libraryLabel(): String = when {
-    isInLibrary -> (libraryList ?: UserAnimeList.WATCHING).label()
-    else -> stringResource(Res.string.details_mobile_add_library)
+internal fun DetailsState.State.libraryLabel(): String = if (isInLibrary) {
+    (libraryList ?: UserAnimeList.WATCHING).label()
+} else {
+    stringResource(Res.string.details_mobile_add_library)
 }
 
 @Composable

@@ -20,22 +20,21 @@ internal class DesktopVideoDownloadRepository(
     private val settingsStore: VideoDownloadSettingsStore,
 ) : VideoDownloadRepository {
 
-    override fun observeDownloads(): Flow<List<VideoDownloadItem>> =
-        queue.tasks.map { list ->
-            list.map { task -> task.toVideoDownloadItem(queue.open(task.id)) }
-        }
+    override fun observeDownloads(): Flow<List<VideoDownloadItem>> = queue.tasks.map { list ->
+        list.map { task -> task.toVideoDownloadItem(queue.open(task.id)) }
+    }
 
-    override fun observeStatuses(animeId: Int): Flow<Map<String, VideoDownloadItem>> =
-        observeDownloads().map { items ->
-            items.asSequence()
-                .filter { it.animeId == animeId }
-                .associateBy { "${it.episode.episodeGroupKey()}|${it.dubbing.lowercase()}" }
-        }
+    override fun observeStatuses(animeId: Int): Flow<Map<String, VideoDownloadItem>> = observeDownloads().map { items ->
+        items.asSequence()
+            .filter { it.animeId == animeId }
+            .associateBy { "${it.episode.episodeGroupKey()}|${it.dubbing.lowercase()}" }
+    }
 
-    override suspend fun getDownload(id: Long): VideoDownloadItem? =
-        queue.tasks.value.firstOrNull { it.id == id }?.let { task ->
-            task.toVideoDownloadItem(queue.open(task.id))
-        }
+    override suspend fun getDownload(id: Long): VideoDownloadItem? = queue.tasks.value.firstOrNull {
+        it.id == id
+    }?.let { task ->
+        task.toVideoDownloadItem(queue.open(task.id))
+    }
 
     override suspend fun enqueue(request: VideoDownloadRequest): VideoDownloadItem = withContext(Dispatchers.IO) {
         submit(request)
@@ -74,11 +73,17 @@ internal class DesktopVideoDownloadRepository(
             .forEach { queue.resume(it.id) }
     }
 
-    override suspend fun restart(id: Long, stream: VideoDownloadRestartStream?) = withContext(Dispatchers.IO) {
+    override suspend fun restart(
+        id: Long,
+        stream: VideoDownloadRestartStream?,
+    ) = withContext(Dispatchers.IO) {
         queue.resume(id)
     }
 
-    override suspend fun updatePreparedStream(id: Long, stream: VideoDownloadRestartStream) = Unit
+    override suspend fun updatePreparedStream(
+        id: Long,
+        stream: VideoDownloadRestartStream,
+    ) = Unit
 
     override suspend fun updateStatus(
         id: Long,

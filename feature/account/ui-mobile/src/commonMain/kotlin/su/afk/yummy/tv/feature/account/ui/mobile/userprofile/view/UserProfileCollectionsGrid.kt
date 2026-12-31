@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,10 +8,10 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.uiMessage
@@ -22,12 +19,14 @@ import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileCollectionCard
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobilePosterGrid
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.account.model.AnimeCollectionSummary
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileEmptyText
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_section_empty
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileEmptyText
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /** Коллекции пользователя плоскими карточками — как в каталоге коллекций. */
 @Composable

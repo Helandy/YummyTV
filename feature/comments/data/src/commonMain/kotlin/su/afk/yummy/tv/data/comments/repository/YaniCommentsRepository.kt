@@ -124,12 +124,11 @@ class YaniCommentsRepository(
             }
     }
 
-    override suspend fun deleteComment(commentId: Int) =
-        withContext(dispatcher) {
-            api.deleteComment(commentId).response.also { success ->
-                if (success) commentsStorage.deleteComment(commentId)
-            }
+    override suspend fun deleteComment(commentId: Int) = withContext(dispatcher) {
+        api.deleteComment(commentId).response.also { success ->
+            if (success) commentsStorage.deleteComment(commentId)
         }
+    }
 
     override suspend fun voteComment(
         commentId: Int,
@@ -146,15 +145,14 @@ class YaniCommentsRepository(
             }
     }
 
-    override suspend fun removeCommentVote(commentId: Int) =
-        withContext(dispatcher) {
-            api.removeCommentVote(commentId).response.toCommentVoteResult()
-                .also { result ->
-                    if (result.success) {
-                        commentsStorage.deleteComment(commentId)
-                    }
+    override suspend fun removeCommentVote(commentId: Int) = withContext(dispatcher) {
+        api.removeCommentVote(commentId).response.toCommentVoteResult()
+            .also { result ->
+                if (result.success) {
+                    commentsStorage.deleteComment(commentId)
                 }
-        }
+            }
+    }
 
     override suspend fun reportComment(
         commentId: Int,
@@ -170,31 +168,27 @@ class YaniCommentsRepository(
         skip: Int,
         sort: CommentSort,
         cacheScopeType: String,
-    ): CommentsPageCache {
-        return savePage(
-            dto = api.getComments(targetType.apiValue, targetId, limit, skip, sort.apiValue),
-            scopeType = cacheScopeType,
-            ownerId = targetId,
-            sort = sort.apiValue,
-            limit = limit,
-            skip = skip,
-        )
-    }
+    ): CommentsPageCache = savePage(
+        dto = api.getComments(targetType.apiValue, targetId, limit, skip, sort.apiValue),
+        scopeType = cacheScopeType,
+        ownerId = targetId,
+        sort = sort.apiValue,
+        limit = limit,
+        skip = skip,
+    )
 
     private suspend fun fetchCommentChildrenFromNetwork(
         commentId: Int,
         skip: Int,
         cacheScopeType: String,
-    ): CommentsPageCache {
-        return savePage(
-            dto = api.getCommentChildren(commentId, skip),
-            scopeType = cacheScopeType,
-            ownerId = commentId,
-            sort = COMMENT_CHILDREN_SORT,
-            limit = COMMENT_CHILDREN_LIMIT,
-            skip = skip,
-        )
-    }
+    ): CommentsPageCache = savePage(
+        dto = api.getCommentChildren(commentId, skip),
+        scopeType = cacheScopeType,
+        ownerId = commentId,
+        sort = COMMENT_CHILDREN_SORT,
+        limit = COMMENT_CHILDREN_LIMIT,
+        skip = skip,
+    )
 
     private suspend fun savePage(
         dto: su.afk.yummy.tv.data.comments.dto.YaniCommentsResponseDto,

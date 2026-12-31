@@ -33,12 +33,16 @@ class PasswordResetViewModel(
 
             PasswordResetState.Event.SubmitSelected -> submit(null)
             is PasswordResetState.Event.CaptchaSolved -> {
-                if (event.token.isBlank()) setState { copy(captchaError = true) }
-                else submit(event.token)
+                if (event.token.isBlank()) {
+                    setState { copy(captchaError = true) }
+                } else {
+                    submit(event.token)
+                }
             }
 
             PasswordResetState.Event.CaptchaExpired,
-            PasswordResetState.Event.CaptchaFailed -> setState {
+            PasswordResetState.Event.CaptchaFailed,
+            -> setState {
                 copy(
                     isLoading = false,
                     captchaError = true,
@@ -61,7 +65,7 @@ class PasswordResetViewModel(
                     isLoading = true,
                     validationError = false,
                     requestError = false,
-                    captchaError = false
+                    captchaError = false,
                 )
             }
             runSuspendCatching { handler.request(email, captchaResponse) }

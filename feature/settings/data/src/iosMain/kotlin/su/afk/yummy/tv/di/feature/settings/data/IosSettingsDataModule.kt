@@ -19,9 +19,7 @@ import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.domain.settings.repository.TorrServerProbeRepository
 import kotlin.io.encoding.Base64
 
-private class IosTorrServerProbe(
-    private val httpClient: HttpClient,
-) : TorrServerProbeRepository {
+private class IosTorrServerProbe(private val httpClient: HttpClient) : TorrServerProbeRepository {
 
     override suspend fun check(address: String): TorrServerCheckResult =
         probe(TorrentSettings(torrServerUrl = address), index = null)
@@ -45,8 +43,9 @@ private class IosTorrServerProbe(
         val suffix = when (index) {
             null -> "/echo"
             TorrentIndexer.JACRED -> "/api/v1.0/torrents?search=naruto"
-            TorrentIndexer.JACKETT -> "/api/v2.0/indexers/all/results/torznab/api?t=caps&apikey=" +
-                settings.jackettApiKey.encodeURLParameter()
+            TorrentIndexer.JACKETT ->
+                "/api/v2.0/indexers/all/results/torznab/api?t=caps&apikey=" +
+                    settings.jackettApiKey.encodeURLParameter()
         }
         val response = runCatching {
             httpClient.get(address + suffix) {

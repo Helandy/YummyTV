@@ -224,13 +224,17 @@ class DefaultYaniRealtimeClient(
         }
     }
 
-    private fun openSocket(token: String, lang: String) {
+    private fun openSocket(
+        token: String,
+        lang: String,
+    ) {
         val host: String
         val listener: WebSocketListener
         synchronized(lock) {
             connectJob = null
             latestToken = token
-            if (subscriberCount <= 0 || token.isBlank() || deniedToken == token || activeSocket != null) {
+            val tokenBlocked = token.isBlank() || deniedToken == token
+            if (subscriberCount <= 0 || tokenBlocked || activeSocket != null) {
                 mutableConnectionState.value = YaniSocketConnectionState.DISCONNECTED
                 return
             }
@@ -294,7 +298,10 @@ class DefaultYaniRealtimeClient(
         return isActive
     }
 
-    private fun handleTextMessage(webSocket: WebSocket, text: String) {
+    private fun handleTextMessage(
+        webSocket: WebSocket,
+        text: String,
+    ) {
         val isCurrent = synchronized(lock) { activeSocket === webSocket }
         if (!isCurrent) return
         when (val parsed = YaniSocketProtocol.parseFrame(text)) {
@@ -304,7 +311,11 @@ class DefaultYaniRealtimeClient(
         }
     }
 
-    private fun handleDrop(webSocket: WebSocket, token: String, closeCode: Int?) {
+    private fun handleDrop(
+        webSocket: WebSocket,
+        token: String,
+        closeCode: Int?,
+    ) {
         val socketToCancel = synchronized(lock) {
             if (activeSocket !== webSocket) return
             val wasConnected = mutableConnectionState.value == YaniSocketConnectionState.CONNECTED
@@ -350,24 +361,42 @@ class DefaultYaniRealtimeClient(
     }
 
     private inner class SocketListener(private val token: String) : WebSocketListener() {
-        override fun onOpen(webSocket: WebSocket, response: Response) {
+        override fun onOpen(
+            webSocket: WebSocket,
+            response: Response,
+        ) {
             handleOpen(webSocket)
         }
 
-        override fun onMessage(webSocket: WebSocket, text: String) {
+        override fun onMessage(
+            webSocket: WebSocket,
+            text: String,
+        ) {
             handleTextMessage(webSocket, text)
         }
 
-        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+        override fun onClosing(
+            webSocket: WebSocket,
+            code: Int,
+            reason: String,
+        ) {
             webSocket.close(code, reason)
             handleDrop(webSocket, token, closeCode = code)
         }
 
-        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+        override fun onClosed(
+            webSocket: WebSocket,
+            code: Int,
+            reason: String,
+        ) {
             handleDrop(webSocket, token, closeCode = code)
         }
 
-        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+        override fun onFailure(
+            webSocket: WebSocket,
+            t: Throwable,
+            response: Response?,
+        ) {
             handleDrop(webSocket, token, closeCode = null)
         }
     }

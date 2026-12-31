@@ -5,9 +5,7 @@ import android.text.format.Formatter
 import su.afk.yummy.tv.core.designsystem.permissions.hasLocalNetworkAccess
 import su.afk.yummy.tv.source.torrent.data.R
 
-internal class AndroidTorrentMessages(
-    private val context: Context,
-) : TorrentMessages {
+internal class AndroidTorrentMessages(private val context: Context) : TorrentMessages {
     override val sourceName: String get() = context.getString(R.string.torrent_source_name)
     override val pickTorrentTitle: String get() = context.getString(R.string.torrent_pick_title)
     override val pickFileTitle: String get() = context.getString(R.string.torrent_pick_file_title)
@@ -24,23 +22,40 @@ internal class AndroidTorrentMessages(
     override val cancelled: String get() = context.getString(R.string.torrent_cancelled)
 
     /** Без доступа к локальной сети соединения с LAN-адресом висят до таймаута: подсказываем причину. */
-    private fun withLocalNetworkHint(message: String): String =
-        if (context.hasLocalNetworkAccess()) message else message + "\n" + context.getString(R.string.torrent_local_network_denied)
+    private fun withLocalNetworkHint(message: String): String = if (context.hasLocalNetworkAccess()) {
+        message
+    } else {
+        message + "\n" +
+            context.getString(R.string.torrent_local_network_denied)
+    }
 
     override val retry: String get() = context.getString(R.string.torrent_retry)
-    override fun stepFetchingFilesPeers(activePeers: Int, totalPeers: Int, trackerSeeders: Int): String =
-        context.getString(R.string.torrent_step_fetching_files_peers, activePeers, totalPeers, trackerSeeders)
+    override fun stepFetchingFilesPeers(
+        activePeers: Int,
+        totalPeers: Int,
+        trackerSeeders: Int,
+    ): String = context.getString(R.string.torrent_step_fetching_files_peers, activePeers, totalPeers, trackerSeeders)
 
     override val hevcUnsupportedWarning: String get() = context.getString(R.string.torrent_warning_hevc_unsupported)
     override val inTorrServerBadge: String get() = context.getString(R.string.torrent_badge_in_torrserver)
     override val subtitlesBadge: String get() = context.getString(R.string.torrent_badge_subtitles)
 
-    override fun sizeText(sizeBytes: Long): String =
-        if (sizeBytes > 0) Formatter.formatShortFileSize(context, sizeBytes) else ""
+    override fun sizeText(sizeBytes: Long): String = if (sizeBytes >
+        0
+    ) {
+        Formatter.formatShortFileSize(context, sizeBytes)
+    } else {
+        ""
+    }
 
     override fun seedersText(seeders: Int): String =
         context.resources.getQuantityString(R.plurals.torrent_seeders, seeders, seeders)
 
-    override fun fileSubtitle(sizeBytes: Long): String =
-        if (sizeBytes > 0) Formatter.formatShortFileSize(context, sizeBytes) else ""
+    override fun fileSubtitle(sizeBytes: Long): String = if (sizeBytes >
+        0
+    ) {
+        Formatter.formatShortFileSize(context, sizeBytes)
+    } else {
+        ""
+    }
 }

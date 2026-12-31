@@ -83,7 +83,10 @@ class UserProfileState {
         data class TabSelected(val tab: Tab) : Event
         data class ListFilterSelected(val filter: ListFilter) : Event
         data object RetryTabSelected : Event
-        data class AnimeSelected(val animeId: Int, val animeName: String? = null) : Event
+        data class AnimeSelected(
+            val animeId: Int,
+            val animeName: String? = null,
+        ) : Event
         data class CollectionSelected(val collectionId: Int) : Event
         data class PostSelected(val postId: Int) : Event
         data class ReviewSelected(val reviewId: Int) : Event

@@ -16,16 +16,25 @@ private val FILE = Regex("""\bfile\s*:\s*["'](https://[^"'\s]+\.m3u8[^"'\s]*)["'
 private val RESOLUTION = Regex("RESOLUTION=\\d+x(\\d+)", RegexOption.IGNORE_CASE)
 
 @Serializable
-private data class VideoEntry(val id: String = "", val link: String = "")
+private data class VideoEntry(
+    val id: String = "",
+    val link: String = "",
+)
 
 /** Адрес страницы тайтла на хосте [host]. */
-internal fun animebesstPageUrl(host: String, slug: String): String = "https://$host/anime1-online/$slug.html"
+internal fun animebesstPageUrl(
+    host: String,
+    slug: String,
+): String = "https://$host/anime1-online/$slug.html"
 
 /**
  * Страница плеера серии [episode] из `var videoList = [{"id":"1","link":"//host/vod/96032"},…]`; `null`, если списка или серии
  * нет, либо ссылка ведёт не на `/vod/{id}`. Метка `1-2` покрывает обе серии.
  */
-internal fun animebesstPlayerUrl(html: String, episode: Int): String? {
+internal fun animebesstPlayerUrl(
+    html: String,
+    episode: Int,
+): String? {
     val list = VIDEO_LIST.find(html)?.groupValues?.get(1) ?: return null
     val entries = runCatching { json.decodeFromString<List<VideoEntry>>(list) }.getOrNull() ?: return null
     val link = entries.firstOrNull { entry ->
@@ -45,7 +54,10 @@ internal fun animebesstMaster(html: String): String? = FILE.find(html)?.groupVal
  * Качества из мастера по возрастанию высоты, "720p" → адрес варианта. Адреса вариантов у плеера относительные
  * (`./1080/index.m3u8`) и считаются от адреса мастера.
  */
-internal fun animebesstQualities(master: String, masterUrl: String): LinkedHashMap<String, String> {
+internal fun animebesstQualities(
+    master: String,
+    masterUrl: String,
+): LinkedHashMap<String, String> {
     val lines = master.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
     if (lines.firstOrNull()?.startsWith("#EXTM3U") != true) return LinkedHashMap()
     val variants = lines.withIndex().mapNotNull { (i, line) ->
@@ -61,7 +73,10 @@ internal fun animebesstQualities(master: String, masterUrl: String): LinkedHashM
     return result
 }
 
-private fun resolveAnimebesstUrl(baseUrl: String, ref: String): String? {
+private fun resolveAnimebesstUrl(
+    baseUrl: String,
+    ref: String,
+): String? {
     if (ref.startsWith("https://", ignoreCase = true) || ref.startsWith("http://", ignoreCase = true)) return ref
     val base = runCatching { Url(baseUrl) }.getOrNull() ?: return null
     val portPart = if (base.specifiedPort != 0) ":${base.specifiedPort}" else ""

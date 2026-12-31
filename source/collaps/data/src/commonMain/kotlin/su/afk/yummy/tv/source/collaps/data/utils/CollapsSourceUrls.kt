@@ -17,8 +17,7 @@ internal fun CollapsTarget.toSourceUrl(): String {
     return "$COLLAPS_URL_PREFIX$kind/$externalId/$season/$encodedEp?$DUB_QUERY_PREFIX$encodedDub"
 }
 
-internal fun isCollapsSourceUrl(url: String): Boolean =
-    url.startsWith(COLLAPS_URL_PREFIX, ignoreCase = true)
+internal fun isCollapsSourceUrl(url: String): Boolean = url.startsWith(COLLAPS_URL_PREFIX, ignoreCase = true)
 
 internal fun parseCollapsSourceUrl(url: String): CollapsTarget? {
     if (!isCollapsSourceUrl(url)) return null
@@ -49,5 +48,6 @@ internal fun parseCollapsSourceUrl(url: String): CollapsTarget? {
     )
 }
 
-private fun decodeUtf8(value: String): String =
-    runCatching { value.decodeURLQueryComponent(plusIsSpace = true) }.getOrDefault(value)
+private fun decodeUtf8(value: String): String = runCatching {
+    value.decodeURLQueryComponent(plusIsSpace = true)
+}.getOrDefault(value)

@@ -18,10 +18,10 @@ import su.afk.yummy.tv.core.storage.account.isFresh
 import su.afk.yummy.tv.data.account.backup.AuthTokenBackup
 import su.afk.yummy.tv.data.account.dto.auth.YaniRegistrationBodyDto
 import su.afk.yummy.tv.data.account.mapper.toEditableProfile
-import su.afk.yummy.tv.data.account.network.verifiedSignIn
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
 import su.afk.yummy.tv.data.account.network.YaniAccountException
 import su.afk.yummy.tv.data.account.network.YaniCaptchaRequiredException
+import su.afk.yummy.tv.data.account.network.verifiedSignIn
 import su.afk.yummy.tv.data.account.repository.delegate.AccountProfileCacheDelegate
 import su.afk.yummy.tv.data.account.repository.delegate.AccountSessionsDelegate
 import su.afk.yummy.tv.domain.account.model.AccountCaptchaRequiredException
@@ -57,7 +57,7 @@ internal class YaniAccountRepository(
         } catch (_: YaniCaptchaRequiredException) {
             throw AccountCaptchaRequiredException()
         } catch (e: YaniAccountException) {
-            throw LoginException(e.message ?: "Could not sign in")
+            throw LoginException(e.message ?: "Could not sign in", e)
         }
         signInWithTokenInternal(token)
     }
@@ -67,20 +67,16 @@ internal class YaniAccountRepository(
     }
 
     /** Проверяет новый токен до смены выбранного пользователя. */
-    private suspend fun signInWithTokenInternal(token: String): YaniAccount {
-        return verifiedSignIn(token, { api.getProfile(it) }, { it.id }) { profile, key ->
+    private suspend fun signInWithTokenInternal(token: String): YaniAccount =
+        verifiedSignIn(token, { api.getProfile(it) }, { it.id }) { profile, key ->
             AccountSessionLock.mutex.withLock { sessionsDelegate.saveSignIn(profile, key) }
         }
-    }
 
-    override suspend fun getSavedAccounts(): List<YaniAccount> =
-        sessionsDelegate.getSavedAccounts()
+    override suspend fun getSavedAccounts(): List<YaniAccount> = sessionsDelegate.getSavedAccounts()
 
-    override suspend fun selectSavedAccount(userId: Int) =
-        sessionsDelegate.selectSavedAccount(userId)
+    override suspend fun selectSavedAccount(userId: Int) = sessionsDelegate.selectSavedAccount(userId)
 
-    override suspend fun isSavedAccountRejected(userId: Int): Boolean =
-        sessionsDelegate.isSavedAccountRejected(userId)
+    override suspend fun isSavedAccountRejected(userId: Int): Boolean = sessionsDelegate.isSavedAccountRejected(userId)
 
     override suspend fun register(registration: UserRegistration) = withContext(Dispatchers.IO) {
         try {
@@ -98,14 +94,13 @@ internal class YaniAccountRepository(
         } catch (_: YaniCaptchaRequiredException) {
             throw AccountCaptchaRequiredException()
         } catch (e: YaniAccountException) {
-            throw RegistrationException(e.message ?: "Could not register user")
+            throw RegistrationException(e.message ?: "Could not register user", e)
         }
     }
 
-    override suspend fun verifyRegistration(hash: String): YaniAccount =
-        withContext(Dispatchers.IO) {
-            signInWithTokenInternal(api.verifyRegistration(hash))
-        }
+    override suspend fun verifyRegistration(hash: String): YaniAccount = withContext(Dispatchers.IO) {
+        signInWithTokenInternal(api.verifyRegistration(hash))
+    }
 
     override suspend fun refreshToken(): YaniAccount? = withContext(Dispatchers.IO) {
         AccountSessionLock.mutex.withLock {
@@ -180,23 +175,20 @@ internal class YaniAccountRepository(
         }
     }
 
-    override suspend fun unlinkAccount(provider: LinkedAccountProvider): EditableProfile =
-        withContext(Dispatchers.IO) {
-            if (!api.unlinkAccount(provider)) throw AccountUnlinkRejectedException()
-            val profileDto = api.getProfile()
-            profileCache.saveProfile(profileDto)
-            profileDto.toEditableProfile()
-        }
+    override suspend fun unlinkAccount(provider: LinkedAccountProvider): EditableProfile = withContext(Dispatchers.IO) {
+        if (!api.unlinkAccount(provider)) throw AccountUnlinkRejectedException()
+        val profileDto = api.getProfile()
+        profileCache.saveProfile(profileDto)
+        profileDto.toEditableProfile()
+    }
 
     override suspend fun updateOnlineStatus(deviceHash: String) = withContext(Dispatchers.IO) {
         api.updateOnline(deviceHash)
     }
 
-    override suspend fun removeSavedAccount(userId: Int) =
-        sessionsDelegate.removeSavedAccount(userId)
+    override suspend fun removeSavedAccount(userId: Int) = sessionsDelegate.removeSavedAccount(userId)
 
-    override suspend fun logout() =
-        sessionsDelegate.logout()
+    override suspend fun logout() = sessionsDelegate.logout()
 
     private companion object {
         const val SESSION_RESTORED_EVENT = "account_session_restored_from_backup"

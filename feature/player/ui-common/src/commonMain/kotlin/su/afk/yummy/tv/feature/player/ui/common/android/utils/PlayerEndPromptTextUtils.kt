@@ -1,5 +1,10 @@
 package su.afk.yummy.tv.feature.player.ui.common.android.utils
 
+import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
+import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
+import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.resources.Res
 import su.afk.yummy.tv.feature.player.resources.player_manage_notifications
 import su.afk.yummy.tv.feature.player.resources.player_next_episode_available_here
@@ -15,36 +20,33 @@ import su.afk.yummy.tv.feature.player.resources.player_next_episode_prompt_count
 import su.afk.yummy.tv.feature.player.resources.player_next_episode_subscribe_prompt
 import su.afk.yummy.tv.feature.player.resources.player_rate_title
 import su.afk.yummy.tv.feature.player.resources.player_rate_title_prompt
-
-import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerEndPromptState
-import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
-import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 
 /** Заголовок промпта следующей серии: с отсчётом или обычный вопрос. */
 @Composable
-fun playerNextEpisodePromptTitle(prompt: PlayerEndPromptState): String = when (prompt) {
-    is PlayerEndPromptState.WithCountdown -> stringResource(
-        Res.string.player_next_episode_prompt_countdown,
-        prompt.seconds,
-    )
-
-    else -> stringResource(Res.string.player_next_episode_prompt)
-}
+fun playerNextEpisodePromptTitle(prompt: PlayerEndPromptState): String =
+    if (prompt is PlayerEndPromptState.WithCountdown) {
+        stringResource(
+            Res.string.player_next_episode_prompt_countdown,
+            prompt.seconds,
+        )
+    } else {
+        stringResource(Res.string.player_next_episode_prompt)
+    }
 
 /**
  * Заголовок промпта финального действия. Подписка предлагается, когда следующей серии нет нигде, —
  * текст тот же, что в диалоге по кнопке «следующая»: «Серии N пока нет…» + вопрос второй строкой.
  */
 @Composable
-fun playerFinalEpisodePromptTitle(action: PlayerFinalEpisodeAction?, activeEpisode: String): String =
-    if (action == PlayerFinalEpisodeAction.ManageSubscriptions) {
-        playerNextEpisodeNotReleasedTitle(activeEpisode.toIntOrNull()?.plus(1))
-    } else {
-        stringResource(Res.string.player_rate_title_prompt)
-    }
+fun playerFinalEpisodePromptTitle(
+    action: PlayerFinalEpisodeAction?,
+    activeEpisode: String,
+): String = if (action == PlayerFinalEpisodeAction.ManageSubscriptions) {
+    playerNextEpisodeNotReleasedTitle(activeEpisode.toIntOrNull()?.plus(1))
+} else {
+    stringResource(Res.string.player_rate_title_prompt)
+}
 
 /** Вторая строка промпта финального действия: вопрос о подписке. */
 @Composable
@@ -56,12 +58,11 @@ fun playerFinalEpisodePromptSubtitle(action: PlayerFinalEpisodeAction?): String?
     }
 
 @Composable
-private fun playerNextEpisodeNotReleasedTitle(episodeNumber: Int?): String =
-    if (episodeNumber != null) {
-        stringResource(Res.string.player_next_episode_not_released, episodeNumber)
-    } else {
-        stringResource(Res.string.player_next_episode_not_released_unknown)
-    }
+private fun playerNextEpisodeNotReleasedTitle(episodeNumber: Int?): String = if (episodeNumber != null) {
+    stringResource(Res.string.player_next_episode_not_released, episodeNumber)
+} else {
+    stringResource(Res.string.player_next_episode_not_released_unknown)
+}
 
 /** Подпись основной кнопки промпта финального действия. */
 @Composable

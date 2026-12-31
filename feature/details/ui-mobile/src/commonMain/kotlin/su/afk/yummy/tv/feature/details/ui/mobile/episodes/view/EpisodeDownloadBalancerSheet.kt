@@ -16,12 +16,12 @@ import su.afk.yummy.tv.core.designsystem.utils.balancerLogoRes
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
-import su.afk.yummy.tv.feature.details.ui.mobile.details.view.MobilePickerItems
-import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.blocksNewDownload
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_balancer_title
 import su.afk.yummy.tv.feature.details.resources.details_mobile_download_balancer_empty
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
+import su.afk.yummy.tv.feature.details.ui.mobile.details.view.MobilePickerItems
+import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.blocksNewDownload
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadBalancerSheet(

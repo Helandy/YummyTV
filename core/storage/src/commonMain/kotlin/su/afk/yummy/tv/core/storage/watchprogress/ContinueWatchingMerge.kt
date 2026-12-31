@@ -48,28 +48,30 @@ object ContinueWatchingMerge {
         other: WatchProgressEntry,
     ): Boolean {
         if (entry.animeId <= 0 || entry.animeId != other.animeId) return false
-
         val episodeNumber = entry.episode.episodeNumberOrNull()
         val otherEpisodeNumber = other.episode.episodeNumberOrNull()
-        if (episodeNumber != null && otherEpisodeNumber != null) {
-            val episodeComparison = episodeNumber.compareTo(otherEpisodeNumber)
-            if (episodeComparison != 0) return episodeComparison > 0
+        val episodeComparison = if (episodeNumber != null && otherEpisodeNumber != null) {
+            episodeNumber.compareTo(otherEpisodeNumber)
+        } else {
+            0
         }
-
-        val entryIsTarget = WatchProgressStore.isContinueTargetEntry(entry)
-        val otherIsTarget = WatchProgressStore.isContinueTargetEntry(other)
-        if (entryIsTarget != otherIsTarget) {
-            val updatedComparison = entry.updatedAt.compareTo(other.updatedAt)
-            if (updatedComparison != 0) return updatedComparison > 0
+        val targetComparison = if (
+            WatchProgressStore.isContinueTargetEntry(entry) != WatchProgressStore.isContinueTargetEntry(other)
+        ) {
+            entry.updatedAt.compareTo(other.updatedAt)
+        } else {
+            0
         }
-
         val progressComparison = entry.progressScore().compareTo(other.progressScore())
-        if (progressComparison != 0) return progressComparison > 0
-
         val positionComparison = entry.positionMs.compareTo(other.positionMs)
-        if (positionComparison != 0) return positionComparison > 0
-
-        return entry.updatedAt > other.updatedAt
+        val comparison = when {
+            episodeComparison != 0 -> episodeComparison
+            targetComparison != 0 -> targetComparison
+            progressComparison != 0 -> progressComparison
+            positionComparison != 0 -> positionComparison
+            else -> entry.updatedAt.compareTo(other.updatedAt)
+        }
+        return comparison > 0
     }
 
     fun filterDisplayable(entries: List<WatchProgressEntry>): List<WatchProgressEntry> {
@@ -78,13 +80,12 @@ object ContinueWatchingMerge {
             .groupBy { it.animeId }
         return entries.filterNot { entry ->
             WatchProgressStore.isWatchedProgressEntry(entry) ||
-                    watchedByAnime[entry.animeId].orEmpty().any { watched ->
-                        watched.updatedAt >= entry.updatedAt &&
-                                !isFurtherThan(entry, watched)
-                    }
+                watchedByAnime[entry.animeId].orEmpty().any { watched ->
+                    watched.updatedAt >= entry.updatedAt &&
+                        !isFurtherThan(entry, watched)
+                }
         }
     }
 
-    private fun WatchProgressEntry.progressScore(): Float =
-        WatchProgressStore.progress(positionMs, durationMs)
+    private fun WatchProgressEntry.progressScore(): Float = WatchProgressStore.progress(positionMs, durationMs)
 }

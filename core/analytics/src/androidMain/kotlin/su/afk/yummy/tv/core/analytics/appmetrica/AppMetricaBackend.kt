@@ -5,7 +5,10 @@ import su.afk.yummy.tv.core.analytics.backend.AnalyticsBackend
 
 internal object AppMetricaBackend : AnalyticsBackend {
 
-    override fun reportEvent(name: String, params: Map<String, String>) {
+    override fun reportEvent(
+        name: String,
+        params: Map<String, String>,
+    ) {
         if (params.isEmpty()) {
             AppMetrica.reportEvent(name)
         } else {

@@ -15,7 +15,10 @@ class StepSeekAccumulator(
     var totalOffsetMs = 0L
         private set
 
-    fun next(direction: StepSeekDirection, nowMs: Long): Long {
+    fun next(
+        direction: StepSeekDirection,
+        nowMs: Long,
+    ): Long {
         if (nowMs - lastSeekTimeMs > resetMs || lastDirection != direction) {
             stepCount = 0
             totalOffsetMs = 0L

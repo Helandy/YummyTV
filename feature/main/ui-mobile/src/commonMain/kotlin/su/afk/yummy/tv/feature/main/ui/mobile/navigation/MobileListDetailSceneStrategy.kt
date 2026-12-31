@@ -5,6 +5,4 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.SceneStrategy
 
 @Composable
-internal expect fun rememberMobileListDetailSceneStrategy(
-    currentDestination: NavKey?,
-): SceneStrategy<NavKey>
+internal expect fun rememberMobileListDetailSceneStrategy(currentDestination: NavKey?): SceneStrategy<NavKey>

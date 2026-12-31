@@ -28,11 +28,14 @@ fun rememberPlayerMediaReadyState(
         } else {
             fun syncReadyState() {
                 isReady = activePlayer.currentMediaItem?.mediaId == mediaItemKey &&
-                        activePlayer.playbackState == Player.STATE_READY
+                    activePlayer.playbackState == Player.STATE_READY
             }
 
             val listener = object : Player.Listener {
-                override fun onEvents(player: Player, events: Player.Events) {
+                override fun onEvents(
+                    player: Player,
+                    events: Player.Events,
+                ) {
                     syncReadyState()
                 }
             }

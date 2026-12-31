@@ -10,17 +10,26 @@ class YaniMembershipRepository(
     private val nowSeconds: () -> Long,
     private val send: suspend (String, HttpMethod, String?) -> Unit,
 ) {
-    suspend fun setList(animeId: Int, listId: Int?) {
+    suspend fun setList(
+        animeId: Int,
+        listId: Int?,
+    ) {
         val body = listId?.let { Json.encodeToString(YaniSetListBodyDto(it, nowSeconds())) }
         update("anime/$animeId/list", body)
     }
 
-    suspend fun setFavorite(animeId: Int, enabled: Boolean) {
+    suspend fun setFavorite(
+        animeId: Int,
+        enabled: Boolean,
+    ) {
         val body = if (enabled) Json.encodeToString(YaniSetFavoriteBodyDto(nowSeconds())) else null
         update("anime/$animeId/list/fav", body)
     }
 
-    private suspend fun update(path: String, body: String?) {
+    private suspend fun update(
+        path: String,
+        body: String?,
+    ) {
         send(path, if (body == null) HttpMethod.Delete else HttpMethod.Put, body)
     }
 }

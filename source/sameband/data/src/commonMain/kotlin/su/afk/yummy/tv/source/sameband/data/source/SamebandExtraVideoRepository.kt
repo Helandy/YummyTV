@@ -3,12 +3,12 @@ package su.afk.yummy.tv.source.sameband.data.source
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
+import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import su.afk.yummy.tv.source.sameband.data.utils.samebandSlugFromUrl
 import su.afk.yummy.tv.source.sameband.data.utils.toSourceUrl
 import su.afk.yummy.tv.source.sameband.domain.model.SamebandTarget
 import su.afk.yummy.tv.source.sameband.domain.usecase.ListSamebandEpisodesUseCase
-import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
-import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 
 /**
  * Добавляет балансер «Sameband» (дубляж). Наличие тайтла приходит из общей ручки наличия на сервере YummyTV, а число серий

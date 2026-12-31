@@ -10,7 +10,10 @@ private val RESOLUTION = Regex("RESOLUTION=\\d+x(\\d+)", RegexOption.IGNORE_CASE
  * лежит отдельной группой `#EXT-X-MEDIA`, поэтому голая ссылка на вариант осталась бы без звука.
  * Порядок — по возрастанию качества, пусто — если вариантов меньше двух.
  */
-internal fun aniboomQualities(master: String, masterUrl: String): LinkedHashMap<String, String> {
+internal fun aniboomQualities(
+    master: String,
+    masterUrl: String,
+): LinkedHashMap<String, String> {
     val lines = master.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
     if (lines.firstOrNull()?.startsWith("#EXTM3U") != true) return LinkedHashMap()
 

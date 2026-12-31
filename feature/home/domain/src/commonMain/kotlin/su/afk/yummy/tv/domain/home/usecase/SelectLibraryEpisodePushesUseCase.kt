@@ -17,7 +17,7 @@ import su.afk.yummy.tv.domain.home.utils.libraryEpisodeKey
  * Устаревшие серии молча помечаются известными, чтобы не всплыть при добавлении тайтла в список
  * или после долгого офлайна. Чистая функция: без сети и хранилищ.
  */
-class SelectLibraryEpisodePushesUseCase() {
+class SelectLibraryEpisodePushesUseCase {
 
     operator fun invoke(
         recentlyAired: List<HomeFeedItem>,

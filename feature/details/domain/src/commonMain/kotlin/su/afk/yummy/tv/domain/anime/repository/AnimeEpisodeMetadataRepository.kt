@@ -14,7 +14,10 @@ interface AnimeEpisodeMetadataRepository {
     suspend fun getAnimeTmdbImages(animeId: Int): AnimeTmdbImages
 
     /** Кадры серии 1 из TMDB для ряда «Скриншоты»; пустая модель, если данных нет. */
-    suspend fun getAnimeEpisodeFrames(animeId: Int, forceRefresh: Boolean = false): AnimeEpisodeFrames
+    suspend fun getAnimeEpisodeFrames(
+        animeId: Int,
+        forceRefresh: Boolean = false,
+    ): AnimeEpisodeFrames
 
     /**
      * Пометки филлер/рекап по номеру серии (MyAnimeList). У длинных тайтлов сначала приходит первая страница серий,

@@ -17,7 +17,10 @@ import coil3.compose.AsyncImage
 import su.afk.yummy.tv.feature.main.ui.mobile.model.MobileMenuItem
 
 @Composable
-internal fun <T> MobileMainNavigationIcon(item: MobileMenuItem<T>, selected: Boolean) {
+internal fun <T> MobileMainNavigationIcon(
+    item: MobileMenuItem<T>,
+    selected: Boolean,
+) {
     BadgedBox(
         badge = {
             if (item.badgeCount > 0) {
@@ -35,7 +38,13 @@ internal fun <T> MobileMainNavigationIcon(item: MobileMenuItem<T>, selected: Boo
                     .clip(CircleShape)
                     .border(
                         width = 2.dp,
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outline.copy(
+                                alpha = 0.4f,
+                            )
+                        },
                         shape = CircleShape,
                     ),
             )

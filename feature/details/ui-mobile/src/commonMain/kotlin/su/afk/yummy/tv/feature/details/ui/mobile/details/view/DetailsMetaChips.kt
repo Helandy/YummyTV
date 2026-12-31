@@ -25,7 +25,8 @@ internal fun DetailsMetaChips(details: AnimeDetails) {
     }
     val status = details.status?.takeIf { it.isNotBlank() }
     val ageRating = details.ageRating?.takeIf { it.isNotBlank() }
-    if (chips.isEmpty() && details.views == null && status == null && ageRating == null) return
+    val hasMeta = details.views != null || status != null || ageRating != null
+    if (chips.isEmpty() && !hasMeta) return
 
     FlowRow(
         modifier = Modifier.fillMaxWidth(),

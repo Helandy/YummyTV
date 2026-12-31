@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.details.mapper
 
-import su.afk.yummy.tv.core.utils.formatting.toShortAnimeTypeName
 import su.afk.yummy.tv.core.common.episode.normalizedEpisodeNumber
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
@@ -11,6 +10,7 @@ import su.afk.yummy.tv.core.model.anime.AnimeRating
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import su.afk.yummy.tv.core.model.anime.AnimeStudio
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
+import su.afk.yummy.tv.core.utils.formatting.toShortAnimeTypeName
 import su.afk.yummy.tv.core.utils.network.toHttpsUrl
 import su.afk.yummy.tv.data.details.dto.YaniAgeRatingDto
 import su.afk.yummy.tv.data.details.dto.YaniAnimeDetailsDto
@@ -32,59 +32,44 @@ internal fun YaniAnimeDetailsDto.applyLanguage(language: String): YaniAnimeDetai
     val tr = if (normalized == "ru") fallback else translations[normalized]
     val src = response
 
-    val resolvedTitle = tr?.title?.takeIf { it.isNotBlank() }
-        ?: fallback?.title?.takeIf { it.isNotBlank() }
-        ?: src.title
-    val resolvedDescription = tr?.description?.takeIf { it.isNotBlank() }
-        ?: fallback?.description?.takeIf { it.isNotBlank() }
-        ?: src.description
-    val resolvedStatusTitle = tr?.statusTitle?.takeIf { it.isNotBlank() }
-        ?: fallback?.statusTitle?.takeIf { it.isNotBlank() }
-        ?: src.animeStatus?.title
-    val resolvedTypeName = tr?.typeName?.takeIf { it.isNotBlank() }
-        ?: fallback?.typeName?.takeIf { it.isNotBlank() }
-        ?: src.type?.name
-    val resolvedTypeShortname = tr?.typeShortname?.takeIf { it.isNotBlank() }
-        ?: fallback?.typeShortname?.takeIf { it.isNotBlank() }
-        ?: src.type?.shortname
-    val resolvedMinAgeLong = tr?.minAgeTitleLong?.takeIf { it.isNotBlank() }
-        ?: fallback?.minAgeTitleLong?.takeIf { it.isNotBlank() }
-        ?: src.minAge?.titleLong
+    fun pick(
+        primary: String?,
+        fb: String?,
+        default: String?,
+    ): String? = primary?.takeIf { it.isNotBlank() } ?: fb?.takeIf { it.isNotBlank() } ?: default
 
     val resolvedGenres = src.genres.map { g ->
         val key = g.id?.toString()
-        val gTitle = key?.let { tr?.genres?.get(it)?.takeIf { t -> t.isNotBlank() } }
-            ?: key?.let { fallback?.genres?.get(it)?.takeIf { t -> t.isNotBlank() } }
-            ?: g.title
+        val gTitle = pick(key?.let { tr?.genres?.get(it) }, key?.let { fallback?.genres?.get(it) }, g.title).orEmpty()
         g.copy(title = gTitle)
     }
-
     val resolvedViewingOrder = src.viewingOrder.map { vo ->
         val key = vo.animeId?.toString()
         val voTr = key?.let { tr?.viewingOrder?.get(it) }
         val voFb = key?.let { fallback?.viewingOrder?.get(it) }
-        val voTitle = voTr?.title?.takeIf { it.isNotBlank() }
-            ?: voFb?.title?.takeIf { it.isNotBlank() }
-            ?: vo.title
-        val voTypeName = voTr?.typeName?.takeIf { it.isNotBlank() }
-            ?: voFb?.typeName?.takeIf { it.isNotBlank() }
-            ?: vo.type?.name
-        val voTypeShort = voTr?.typeShortname?.takeIf { it.isNotBlank() }
-            ?: voFb?.typeShortname?.takeIf { it.isNotBlank() }
-            ?: vo.type?.shortname
         vo.copy(
-            title = voTitle,
-            type = vo.type?.copy(name = voTypeName, shortname = voTypeShort),
+            title = pick(voTr?.title, voFb?.title, vo.title).orEmpty(),
+            type = vo.type?.copy(
+                name = pick(voTr?.typeName, voFb?.typeName, vo.type.name),
+                shortname = pick(voTr?.typeShortname, voFb?.typeShortname, vo.type.shortname),
+            ),
         )
     }
 
     return copy(
         response = src.copy(
-            title = resolvedTitle,
-            description = resolvedDescription,
-            animeStatus = src.animeStatus?.copy(title = resolvedStatusTitle),
-            type = src.type?.copy(name = resolvedTypeName, shortname = resolvedTypeShortname),
-            minAge = src.minAge?.copy(titleLong = resolvedMinAgeLong),
+            title = pick(tr?.title, fallback?.title, src.title).orEmpty(),
+            description = pick(tr?.description, fallback?.description, src.description).orEmpty(),
+            animeStatus = src.animeStatus?.copy(
+                title = pick(tr?.statusTitle, fallback?.statusTitle, src.animeStatus.title),
+            ),
+            type = src.type?.copy(
+                name = pick(tr?.typeName, fallback?.typeName, src.type.name),
+                shortname = pick(tr?.typeShortname, fallback?.typeShortname, src.type.shortname),
+            ),
+            minAge = src.minAge?.copy(
+                titleLong = pick(tr?.minAgeTitleLong, fallback?.minAgeTitleLong, src.minAge.titleLong),
+            ),
             genres = resolvedGenres,
             viewingOrder = resolvedViewingOrder,
         ),
@@ -113,7 +98,7 @@ internal fun YaniAnimeDetailsDto.toAnimeDetails(): AnimeDetails {
         viewingOrder = source.viewingOrder.mapNotNull {
             it.toViewingOrderItem(
                 currentAnimeId = source.animeId,
-                currentEpisodes = source.episodes
+                currentEpisodes = source.episodes,
             )
         },
         screenshots = source.randomScreenshots.toAnimeScreenshots(),
@@ -160,22 +145,19 @@ private fun Int?.toShortAgeRatingLabel(): String? = when (this) {
     else -> null
 }
 
-private fun String.toShortAgeRatingTitle(): String {
-    return when (val code = substringBefore("(").trim()) {
-        "G", "PG", "PG-13", "R+" -> code
-        "R-17", "R-17+" -> "R-17"
-        else -> this
-    }
+private fun String.toShortAgeRatingTitle(): String = when (val code = substringBefore("(").trim()) {
+    "G", "PG", "PG-13", "R+" -> code
+    "R-17", "R-17+" -> "R-17"
+    else -> this
 }
 
-private fun YaniNamedDto.toGenre(): AnimeGenre? =
-    title.knownText()?.let { AnimeGenre(id = id, title = it) }
+private fun YaniNamedDto.toGenre(): AnimeGenre? = title.knownText()?.let { AnimeGenre(id = id, title = it) }
 
-private fun YaniNamedDto.toPerson(): AnimePerson? =
-    title.knownText()?.let { AnimePerson(id = id, title = it) }
+private fun YaniNamedDto.toPerson(): AnimePerson? = title.knownText()?.let { AnimePerson(id = id, title = it) }
 
-private fun YaniNamedDto.toStudio(): AnimeStudio? =
-    title.knownText()?.let { AnimeStudio(id = id, title = it, url = url.knownText()) }
+private fun YaniNamedDto.toStudio(): AnimeStudio? = title.knownText()?.let {
+    AnimeStudio(id = id, title = it, url = url.knownText())
+}
 
 private fun YaniEpisodesDto.toAnimeEpisodes(): AnimeEpisodes = AnimeEpisodes(
     count = count?.takeIf { it > 0 },
@@ -226,5 +208,4 @@ private fun List<YaniScreenshotDto>.toAnimeScreenshots(): List<AnimeScreenshot> 
         }
 }
 
-private fun AnimeScreenshot.dedupeImageUrl(): String? =
-    url?.takeIf { it.isNotBlank() }
+private fun AnimeScreenshot.dedupeImageUrl(): String? = url?.takeIf { it.isNotBlank() }

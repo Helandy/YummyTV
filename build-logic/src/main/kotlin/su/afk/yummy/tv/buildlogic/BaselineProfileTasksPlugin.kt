@@ -23,6 +23,7 @@ private const val DEFAULT_AVDS = "37_Pixel_10_Pro_XL,14_Android_TV_1080p"
  */
 class BaselineProfileTasksPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
+        pluginManager.apply("yummytv.ktlint")
         val sdkDirectory = extensions.getByType<TestAndroidComponentsExtension>()
             .sdkComponents.sdkDirectory
         val script = isolated.rootProject.projectDirectory.file("scripts/profile-emulators.sh")

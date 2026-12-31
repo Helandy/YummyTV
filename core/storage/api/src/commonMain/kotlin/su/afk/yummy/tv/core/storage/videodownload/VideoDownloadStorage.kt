@@ -15,11 +15,21 @@ interface VideoDownloadStorage {
 
     suspend fun getUnfinishedExports(): List<VideoDownloadEntry>
 
-    suspend fun findEpisodeDownload(animeId: Int, episode: String): VideoDownloadEntry?
+    suspend fun findEpisodeDownload(
+        animeId: Int,
+        episode: String,
+    ): VideoDownloadEntry?
 
-    suspend fun getEpisodeDownloads(animeId: Int, episode: String): List<VideoDownloadEntry>
+    suspend fun getEpisodeDownloads(
+        animeId: Int,
+        episode: String,
+    ): List<VideoDownloadEntry>
 
-    suspend fun markEpisodeDeleted(animeId: Int, episode: String, updatedAt: Long)
+    suspend fun markEpisodeDeleted(
+        animeId: Int,
+        episode: String,
+        updatedAt: Long,
+    )
 
     suspend fun markOtherFailedEpisodeDownloadsDeleted(
         animeId: Int,

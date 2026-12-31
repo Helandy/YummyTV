@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_mobile_unlock
-import su.afk.yummy.tv.feature.player.resources.player_mobile_unlock_hint
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -41,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -49,6 +44,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_mobile_unlock
+import su.afk.yummy.tv.feature.player.resources.player_mobile_unlock_hint
 
 /**
  * Единственный элемент, доступный при заблокированном управлении. Снимается только удержанием,

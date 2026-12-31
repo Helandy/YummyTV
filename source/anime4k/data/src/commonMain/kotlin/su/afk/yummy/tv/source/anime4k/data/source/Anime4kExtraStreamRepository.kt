@@ -1,14 +1,14 @@
 package su.afk.yummy.tv.source.anime4k.data.source
 
 import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import su.afk.yummy.tv.source.anime4k.data.flag.Anime4kFeatureGate
 import su.afk.yummy.tv.source.anime4k.data.utils.isAnime4kSourceUrl
 import su.afk.yummy.tv.source.anime4k.data.utils.parseAnime4kSourceUrl
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kStreams
 import su.afk.yummy.tv.source.anime4k.domain.model.Anime4kStreamsResult
 import su.afk.yummy.tv.source.anime4k.domain.usecase.ResolveAnime4kStreamsUseCase
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import kotlin.concurrent.Volatile
 
 /**
@@ -21,13 +21,16 @@ internal class Anime4kExtraStreamRepository(
     private val messages: Anime4kMessages,
 ) : ExtraStreamRepository {
 
-    private data class Granted(val url: String, val result: PlayerStreamResolveResult.Stream, val atMs: Long)
+    private data class Granted(
+        val url: String,
+        val result: PlayerStreamResolveResult.Stream,
+        val atMs: Long,
+    )
 
     @Volatile
     private var last: Granted? = null
 
-    override fun supports(url: String): Boolean =
-        isAnime4kSourceUrl(url) && featureGate.isEnabled()
+    override fun supports(url: String): Boolean = isAnime4kSourceUrl(url) && featureGate.isEnabled()
 
     override suspend fun resolve(url: String): PlayerStreamResolveResult {
         val now = currentEpochMillis()

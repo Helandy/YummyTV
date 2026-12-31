@@ -25,19 +25,16 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
-import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.account.ui.tv.account.model.NotificationsTabState
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications
@@ -48,8 +45,11 @@ import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_message
 import su.afk.yummy.tv.feature.account.resources.account_mark_all_read_title
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
 import su.afk.yummy.tv.feature.account.resources.account_notifications_empty
+import su.afk.yummy.tv.feature.account.ui.tv.account.model.NotificationsTabState
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.AccountAction
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.EmptyText
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 internal fun LazyListScope.notificationsTabItems(
     notificationsState: NotificationsState.State,
@@ -87,97 +87,27 @@ internal fun LazyListScope.notificationsTabItems(
     }
 
     item(key = "notifications_subscriptions") {
-        val downTarget = firstBulkActionRequester ?: firstNotificationRequester
-        AccountAction(
-            label = stringResource(Res.string.account_my_subscriptions),
-            icon = Icons.Filled.Subscriptions,
-            onClick = { onNotificationsEvent(NotificationsState.Event.MySubscriptionsSelected) },
-            onDirectionLeft = { notificationsTabState.requestMainMenuFocus(mainMenuFocusRequester) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .tvWholeItemBringIntoView()
-                .focusRequester(notificationsTabState.focusRequesters.mySubscriptionsFocusRequester)
-                .focusProperties {
-                    up = topExitFocusRequester
-                    mainMenuFocusRequester?.let { left = it }
-                    downTarget?.let { down = it }
-                }
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionUp -> onTopExit() || notificationsTabState.requestFocusSafely(topExitFocusRequester)
-                        else -> false
-                    }
-                },
+        NotificationsSubscriptionsItem(
+            notificationsTabState = notificationsTabState,
+            mainMenuFocusRequester = mainMenuFocusRequester,
+            topExitFocusRequester = topExitFocusRequester,
+            downTarget = firstBulkActionRequester ?: firstNotificationRequester,
+            onTopExit = onTopExit,
+            onNotificationsEvent = onNotificationsEvent,
         )
     }
 
     if (hasCountsOrNotifications) {
         item(key = "notifications_actions") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .tvWholeItemBringIntoView(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (notificationsState.notificationCounts.any { it.count > 0 }) {
-                    NotificationTypeBadges(notificationsState.notificationCounts)
-                }
-                if (hasBulkButtons) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        if (onMarkAllRead != null) {
-                            AccountAction(
-                                label = stringResource(Res.string.account_mark_all_read),
-                                icon = Icons.Filled.DoneAll,
-                                onClick = { notificationsTabState.showReadAllConfirm = true },
-                                onDirectionLeft = {
-                                    notificationsTabState.requestMainMenuFocus(mainMenuFocusRequester)
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .focusRequester(notificationsTabState.focusRequesters.markAllReadFocusRequester)
-                                    .focusProperties {
-                                        up = notificationsTabState.focusRequesters.mySubscriptionsFocusRequester
-                                        mainMenuFocusRequester?.let { left = it }
-                                        if (notificationsState.notifications.isNotEmpty()) {
-                                            right = notificationsTabState.focusRequesters.deleteAllFocusRequester
-                                        }
-                                        firstNotificationRequester?.let { down = it }
-                                    },
-                                enabled = markAllReadEnabled,
-                            )
-                        }
-                        if (notificationsState.notifications.isNotEmpty()) {
-                            AccountAction(
-                                label = stringResource(Res.string.account_delete_all_notifications),
-                                icon = Icons.Filled.DeleteSweep,
-                                onClick = { notificationsTabState.showDeleteAllConfirm = true },
-                                onDirectionLeft = if (onMarkAllRead == null) {
-                                    { notificationsTabState.requestMainMenuFocus(mainMenuFocusRequester) }
-                                } else {
-                                    null
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .focusRequester(notificationsTabState.focusRequesters.deleteAllFocusRequester)
-                                    .focusProperties {
-                                        up = notificationsTabState.focusRequesters.mySubscriptionsFocusRequester
-                                        if (onMarkAllRead != null) {
-                                            left = notificationsTabState.focusRequesters.markAllReadFocusRequester
-                                        } else {
-                                            mainMenuFocusRequester?.let { left = it }
-                                        }
-                                        firstNotificationRequester?.let { down = it }
-                                    },
-                                enabled = !notificationsState.isNotificationsLoading,
-                            )
-                        }
-                    }
-                }
-            }
+            NotificationsBulkActionsItem(
+                notificationsState = notificationsState,
+                notificationsTabState = notificationsTabState,
+                hasBulkButtons = hasBulkButtons,
+                mainMenuFocusRequester = mainMenuFocusRequester,
+                firstNotificationRequester = firstNotificationRequester,
+                onMarkAllRead = onMarkAllRead,
+                markAllReadEnabled = markAllReadEnabled,
+            )
         }
     }
 
@@ -206,6 +136,117 @@ internal fun LazyListScope.notificationsTabItems(
                 aboveListItemIndex = aboveListItemIndex,
                 onEvent = onNotificationsEvent,
             )
+        }
+    }
+}
+
+@Composable
+private fun NotificationsSubscriptionsItem(
+    notificationsTabState: NotificationsTabState,
+    mainMenuFocusRequester: FocusRequester?,
+    topExitFocusRequester: FocusRequester,
+    downTarget: FocusRequester?,
+    onTopExit: () -> Boolean,
+    onNotificationsEvent: (NotificationsState.Event) -> Unit,
+) {
+    AccountAction(
+        label = stringResource(Res.string.account_my_subscriptions),
+        icon = Icons.Filled.Subscriptions,
+        onClick = { onNotificationsEvent(NotificationsState.Event.MySubscriptionsSelected) },
+        onDirectionLeft = { notificationsTabState.requestMainMenuFocus(mainMenuFocusRequester) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvWholeItemBringIntoView()
+            .focusRequester(notificationsTabState.focusRequesters.mySubscriptionsFocusRequester)
+            .focusProperties {
+                up = topExitFocusRequester
+                mainMenuFocusRequester?.let { left = it }
+                downTarget?.let { down = it }
+            }
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (event.key == Key.DirectionUp) {
+                    onTopExit() ||
+                        notificationsTabState.requestFocusSafely(topExitFocusRequester)
+                } else {
+                    false
+                }
+            },
+    )
+}
+
+@Composable
+private fun NotificationsBulkActionsItem(
+    notificationsState: NotificationsState.State,
+    notificationsTabState: NotificationsTabState,
+    hasBulkButtons: Boolean,
+    mainMenuFocusRequester: FocusRequester?,
+    firstNotificationRequester: FocusRequester?,
+    onMarkAllRead: (() -> Unit)?,
+    markAllReadEnabled: Boolean,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvWholeItemBringIntoView(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (notificationsState.notificationCounts.any { it.count > 0 }) {
+            NotificationTypeBadges(notificationsState.notificationCounts)
+        }
+        if (hasBulkButtons) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (onMarkAllRead != null) {
+                    AccountAction(
+                        label = stringResource(Res.string.account_mark_all_read),
+                        icon = Icons.Filled.DoneAll,
+                        onClick = { notificationsTabState.showReadAllConfirm = true },
+                        onDirectionLeft = {
+                            notificationsTabState.requestMainMenuFocus(mainMenuFocusRequester)
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(notificationsTabState.focusRequesters.markAllReadFocusRequester)
+                            .focusProperties {
+                                up = notificationsTabState.focusRequesters.mySubscriptionsFocusRequester
+                                mainMenuFocusRequester?.let { left = it }
+                                if (notificationsState.notifications.isNotEmpty()) {
+                                    right = notificationsTabState.focusRequesters.deleteAllFocusRequester
+                                }
+                                firstNotificationRequester?.let { down = it }
+                            },
+                        enabled = markAllReadEnabled,
+                    )
+                }
+                if (notificationsState.notifications.isNotEmpty()) {
+                    AccountAction(
+                        label = stringResource(Res.string.account_delete_all_notifications),
+                        icon = Icons.Filled.DeleteSweep,
+                        onClick = { notificationsTabState.showDeleteAllConfirm = true },
+                        onDirectionLeft = if (onMarkAllRead == null) {
+                            { notificationsTabState.requestMainMenuFocus(mainMenuFocusRequester) }
+                        } else {
+                            null
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(notificationsTabState.focusRequesters.deleteAllFocusRequester)
+                            .focusProperties {
+                                up = notificationsTabState.focusRequesters.mySubscriptionsFocusRequester
+                                if (onMarkAllRead != null) {
+                                    left = notificationsTabState.focusRequesters.markAllReadFocusRequester
+                                } else {
+                                    mainMenuFocusRequester?.let { left = it }
+                                }
+                                firstNotificationRequester?.let { down = it }
+                            },
+                        enabled = !notificationsState.isNotificationsLoading,
+                    )
+                }
+            }
         }
     }
 }

@@ -85,7 +85,11 @@ fun Modifier.seasonalSideMenuDecor(
     }
 }
 
-private fun DrawScope.drawHalloweenSideMenu(expandProgress: Float, topOffset: Float, pumpkinInset: Float?) {
+private fun DrawScope.drawHalloweenSideMenu(
+    expandProgress: Float,
+    topOffset: Float,
+    pumpkinInset: Float?,
+) {
     val web = minOf(size.width * 0.6f, 44.dp.toPx())
     drawCornerWeb(Offset(size.width, topOffset), -1f, web)
     if (pumpkinInset != null) {

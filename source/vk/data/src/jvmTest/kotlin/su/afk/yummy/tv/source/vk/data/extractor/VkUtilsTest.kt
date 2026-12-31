@@ -10,11 +10,10 @@ import java.nio.charset.Charset
 
 class VkUtilsTest : BaseUnitTest() {
 
-    private fun page(message: String): ByteArray =
-        """<center id="video_ext_wrap"><div id="video_ext_msg">
+    private fun page(message: String): ByteArray = """<center id="video_ext_wrap"><div id="video_ext_msg">
 $message
 </div><a id="video_ext_btn">VK</a></center>"""
-            .toByteArray(Charset.forName("windows-1251"))
+        .toByteArray(Charset.forName("windows-1251"))
 
     @Test
     fun `message is read from windows-1251 bytes`() {

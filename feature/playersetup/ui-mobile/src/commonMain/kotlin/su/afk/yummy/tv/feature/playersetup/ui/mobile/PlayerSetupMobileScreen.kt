@@ -1,33 +1,5 @@
 package su.afk.yummy.tv.feature.playersetup.ui.mobile
 
-import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.feature.playersetup.resources.Res
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_adaptive_quality_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_adaptive_quality_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_play_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_play_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_skip_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_skip_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_language_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_language_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_more_settings
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_orientation_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_orientation_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_pip_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_pip_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_episodes
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_general
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_playback
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_timings
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_opening_timeline_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_opening_timeline_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_quality_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_quality_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_subtitle
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_suggest_next_hint
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_suggest_next_label
-import su.afk.yummy.tv.feature.playersetup.resources.player_setup_title
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,12 +30,40 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_done
 import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.feature.playersetup.PlayerSetupState
+import su.afk.yummy.tv.feature.playersetup.resources.Res
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_adaptive_quality_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_adaptive_quality_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_play_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_play_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_skip_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_auto_skip_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_language_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_language_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_more_settings
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_orientation_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_orientation_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_pip_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_pip_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_episodes
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_general
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_playback
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_section_timings
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_opening_timeline_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_opening_timeline_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_quality_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_quality_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_subtitle
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_suggest_next_hint
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_suggest_next_label
+import su.afk.yummy.tv.feature.playersetup.resources.player_setup_title
 import su.afk.yummy.tv.feature.playersetup.ui.mobile.model.PlayerSetupMobilePicker
 import su.afk.yummy.tv.feature.playersetup.ui.mobile.model.PlayerSetupMobilePickerOption
 import su.afk.yummy.tv.feature.playersetup.ui.mobile.utils.setupHint
@@ -74,7 +74,6 @@ import su.afk.yummy.tv.feature.playersetup.ui.mobile.view.PlayerSetupMobilePicke
 import su.afk.yummy.tv.feature.playersetup.ui.mobile.view.PlayerSetupMobileSection
 import su.afk.yummy.tv.feature.playersetup.ui.mobile.view.PlayerSetupMobileToggleRow
 import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_done
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

@@ -23,8 +23,12 @@ val sourceCollapsDataModule = module {
     single<CollapsRepository> { CollapsRepositoryImpl(api = get(), codecSupport = get(), userAgents = get()) }
     factory { CollapsExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { CollapsExtraVideoRepository(findAvailability = get()) }
-    factory<ExtraVideoRepository>(named("SourceCollapsData.bindExtraVideoRepository")) { get<CollapsExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceCollapsData.bindExtraStreamRepository")) { get<CollapsExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceCollapsData.bindExtraVideoRepository")) {
+        get<CollapsExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceCollapsData.bindExtraStreamRepository")) {
+        get<CollapsExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

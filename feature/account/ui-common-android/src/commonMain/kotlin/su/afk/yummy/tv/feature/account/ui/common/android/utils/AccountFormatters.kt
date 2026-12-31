@@ -2,9 +2,9 @@ package su.afk.yummy.tv.feature.account.ui.common.android.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedDateSeconds
 import su.afk.yummy.tv.core.utils.formatting.formatLocalizedDateTimeSeconds
@@ -18,8 +18,6 @@ import su.afk.yummy.tv.domain.account.model.UserSocialCounts
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.domain.account.model.UserWatchTypeStat
 import su.afk.yummy.tv.domain.account.model.ratingsByValue
-import su.afk.yummy.tv.feature.account.ui.common.android.model.ProfileStatSlice
-import su.afk.yummy.tv.feature.account.ui.common.android.model.ProfileWatchSlice
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_profile_duration_hours
 import su.afk.yummy.tv.feature.account.resources.account_profile_duration_less_hour
@@ -31,10 +29,11 @@ import su.afk.yummy.tv.feature.account.resources.user_profile_last_seen_female
 import su.afk.yummy.tv.feature.account.resources.user_profile_last_seen_male
 import su.afk.yummy.tv.feature.account.resources.user_profile_last_seen_unknown
 import su.afk.yummy.tv.feature.account.resources.user_profile_online
+import su.afk.yummy.tv.feature.account.ui.common.android.model.ProfileStatSlice
+import su.afk.yummy.tv.feature.account.ui.common.android.model.ProfileWatchSlice
 import kotlin.math.round
 
-fun UserStats.isEmpty(): Boolean =
-    genres.isEmpty() && ratings.isEmpty() && lists.isEmpty() && types.isEmpty()
+fun UserStats.isEmpty(): Boolean = genres.isEmpty() && ratings.isEmpty() && lists.isEmpty() && types.isEmpty()
 
 fun Long.toDurationLabel(): String {
     val hours = this / 3600L
@@ -47,11 +46,9 @@ fun Long.toDurationLabel(): String {
     }
 }
 
-fun Long.formatDate(): String =
-    if (this <= 0L) "" else formatLocalizedDateTimeSeconds()
+fun Long.formatDate(): String = if (this <= 0L) "" else formatLocalizedDateTimeSeconds()
 
-fun Long.formatProfileDate(): String =
-    if (this <= 0L) "" else formatLocalizedShortDateSeconds()
+fun Long.formatProfileDate(): String = if (this <= 0L) "" else formatLocalizedShortDateSeconds()
 
 @Composable
 fun Long.toProfileHoursLabel(): String {
@@ -64,17 +61,15 @@ fun Long.toProfileHoursLabel(): String {
 }
 
 @Composable
-fun UserProfileSex.label(): String =
-    stringResource(
-        when (this) {
-            UserProfileSex.MALE -> Res.string.account_profile_sex_male
-            UserProfileSex.FEMALE -> Res.string.account_profile_sex_female
-            UserProfileSex.UNKNOWN -> Res.string.account_profile_unknown
-        },
-    )
+fun UserProfileSex.label(): String = stringResource(
+    when (this) {
+        UserProfileSex.MALE -> Res.string.account_profile_sex_male
+        UserProfileSex.FEMALE -> Res.string.account_profile_sex_female
+        UserProfileSex.UNKNOWN -> Res.string.account_profile_unknown
+    },
+)
 
-fun UserProfileSummary.totalWatchSeconds(): Long =
-    watchTypes.sumOf { it.spentSeconds }.coerceAtLeast(0L)
+fun UserProfileSummary.totalWatchSeconds(): Long = watchTypes.sumOf { it.spentSeconds }.coerceAtLeast(0L)
 
 @Composable
 fun UserProfileSummary.watchSlices(): List<ProfileWatchSlice> {
@@ -106,61 +101,55 @@ fun UserStats.averageRatingLabel(): String {
 }
 
 /** «950», «1.2k», «12k» — подпись над столбцом гистограммы. */
-fun Long.toCompactCountLabel(): String =
-    when {
-        this >= 10_000L -> "${this / 1_000L}k"
-        this >= 1_000L -> {
-            val tenths = round(this / 100.0).toLong()
-            "${tenths / 10L}.${tenths % 10L}k"
-        }
-        else -> toString()
+fun Long.toCompactCountLabel(): String = when {
+    this >= 10_000L -> "${this / 1_000L}k"
+    this >= 1_000L -> {
+        val tenths = round(this / 100.0).toLong()
+        "${tenths / 10L}.${tenths % 10L}k"
     }
+    else -> toString()
+}
 
-fun List<ProfileStatSlice>.positiveValueSum(): Long =
-    sumOf { it.value.coerceAtLeast(0L) }
+fun List<ProfileStatSlice>.positiveValueSum(): Long = sumOf { it.value.coerceAtLeast(0L) }
 
-fun UserSocialCounts.hasAny(): Boolean =
-    friends + reviews + comments + posts + collections > 0
+fun UserSocialCounts.hasAny(): Boolean = friends + reviews + comments + posts + collections > 0
 
-fun UserWatchTypeStat.profileColor(index: Int): Color =
-    when (alias) {
-        "tv" -> Color(0xFFA678E8)
-        "movie" -> Color(0xFFC84BD6)
-        "ona" -> Color(0xFFFF9E34)
-        "special" -> Color(0xFF8F939A)
-        "ova" -> Color(0xFFFF6B75)
-        "short-tv" -> Color(0xFFFF4D4D)
-        "short-movie" -> Color(0xFF63D2B6)
-        else -> fallbackProfileColors[index % fallbackProfileColors.size]
-    }
+fun UserWatchTypeStat.profileColor(index: Int): Color = when (alias) {
+    "tv" -> Color(0xFFA678E8)
+    "movie" -> Color(0xFFC84BD6)
+    "ona" -> Color(0xFFFF9E34)
+    "special" -> Color(0xFF8F939A)
+    "ova" -> Color(0xFFFF6B75)
+    "short-tv" -> Color(0xFFFF4D4D)
+    "short-movie" -> Color(0xFF63D2B6)
+    else -> fallbackProfileColors[index % fallbackProfileColors.size]
+}
 
-fun UserWatchTypeStat.profileShortName(movieLabel: String): String =
-    when (alias) {
-        "movie" -> movieLabel
-        else -> shortName.ifBlank { title.ifBlank { alias } }
-    }
+fun UserWatchTypeStat.profileShortName(movieLabel: String): String = if (alias == "movie") {
+    movieLabel
+} else {
+    shortName.ifBlank { title.ifBlank { alias } }
+}
 
-fun UserListWatchStat.listProfileColor(index: Int): Color =
-    when (id) {
-        0 -> YummySemanticColors.StatusWatching
-        1 -> YummySemanticColors.StatusPlanned
-        2 -> YummySemanticColors.StatusCompleted
-        3 -> YummySemanticColors.StatusDropped
-        4 -> YummySemanticColors.StatusPostponed
-        5 -> YummySemanticColors.StatusFavorite
-        else -> fallbackProfileColors[index % fallbackProfileColors.size]
-    }
+fun UserListWatchStat.listProfileColor(index: Int): Color = when (id) {
+    0 -> YummySemanticColors.StatusWatching
+    1 -> YummySemanticColors.StatusPlanned
+    2 -> YummySemanticColors.StatusCompleted
+    3 -> YummySemanticColors.StatusDropped
+    4 -> YummySemanticColors.StatusPostponed
+    5 -> YummySemanticColors.StatusFavorite
+    else -> fallbackProfileColors[index % fallbackProfileColors.size]
+}
 
-fun Int.profileRatingColor(): Color =
-    when (this) {
-        10, 9 -> Color(0xFF72C557)
-        8, 7 -> Color(0xFF8BC34A)
-        6, 5 -> Color(0xFFFFD234)
-        4 -> Color(0xFFFFB300)
-        3, 2 -> Color(0xFFFF7A5C)
-        1 -> Color(0xFFFF5C6C)
-        else -> Color(0xFF8F939A)
-    }
+fun Int.profileRatingColor(): Color = when (this) {
+    10, 9 -> Color(0xFF72C557)
+    8, 7 -> Color(0xFF8BC34A)
+    6, 5 -> Color(0xFFFFD234)
+    4 -> Color(0xFFFFB300)
+    3, 2 -> Color(0xFFFF7A5C)
+    1 -> Color(0xFFFF5C6C)
+    else -> Color(0xFF8F939A)
+}
 
 val fallbackProfileColors = listOf(
     Color(0xFF45D487),
@@ -181,12 +170,14 @@ const val SECONDS_IN_HOUR = 3600L
  */
 private const val ONLINE_WINDOW_SECONDS = 5 * 60L
 
-fun Long.isOnlineAt(nowEpochSeconds: Long): Boolean =
-    this > 0L && nowEpochSeconds - this < ONLINE_WINDOW_SECONDS
+fun Long.isOnlineAt(nowEpochSeconds: Long): Boolean = this > 0L && nowEpochSeconds - this < ONLINE_WINDOW_SECONDS
 
 /** «В сети» или «Был(а) в сети 5 мин. назад» с учётом пола; null, если время визита неизвестно. */
 @Composable
-fun Long.lastOnlineLabel(sex: UserProfileSex, nowEpochSeconds: Long): String? = when {
+fun Long.lastOnlineLabel(
+    sex: UserProfileSex,
+    nowEpochSeconds: Long,
+): String? = when {
     this <= 0L -> null
     isOnlineAt(nowEpochSeconds) -> stringResource(Res.string.user_profile_online)
     else -> stringResource(

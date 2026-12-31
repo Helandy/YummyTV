@@ -49,7 +49,10 @@ class DreamerscastResolver(
     }
 
     // Возвращаем исходный HLS master, чтобы движок мог менять качество на лету.
-    suspend fun resolve(pageUrl: String, episode: Int): String? {
+    suspend fun resolve(
+        pageUrl: String,
+        episode: Int,
+    ): String? {
         if (episode <= 0) return null
         val response = client.get(releasePage(pageUrl) ?: return null)
         if (!response.status.isSuccess()) return null

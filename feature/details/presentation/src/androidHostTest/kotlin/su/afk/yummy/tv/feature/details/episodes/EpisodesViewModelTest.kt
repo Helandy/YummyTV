@@ -158,7 +158,11 @@ class EpisodesViewModelTest : BaseUnitTest() {
         analytics = DetailsAnalytics(tracker),
     ).also { vm -> vm.awaitState { it.videosState !is VideosUiState.Loading } }
 
-    private fun video(id: Int, episode: String, dubbing: String) = AnimeVideo(
+    private fun video(
+        id: Int,
+        episode: String,
+        dubbing: String,
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = dubbing,
@@ -220,7 +224,10 @@ class EpisodesViewModelTest : BaseUnitTest() {
     fun `failed load is an error state and retry recovers`() {
         every { videosRepository.observeAnimeVideos(ANIME_ID) } returns flow { throw IllegalStateException("boom") }
         val vm = createViewModel()
-        assertEquals("boom", ((vm.currentState.videosState as VideosUiState.Error).message as UiText.Failure).cause.message)
+        assertEquals(
+            "boom",
+            ((vm.currentState.videosState as VideosUiState.Error).message as UiText.Failure).cause.message,
+        )
         every { videosRepository.observeAnimeVideos(ANIME_ID) } returns flowOf(listOf(v1))
 
         vm.setEvent(Event.RetryVideosSelected)
@@ -373,10 +380,15 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
     @Test
     fun `prepared download shows the quality picker and the chosen quality is enqueued`() {
-        val selection = EpisodesState.EpisodeDownloadQualitySelection(videoId = 1, episode = "1", options = persistentListOf())
+        val selection = EpisodesState.EpisodeDownloadQualitySelection(
+            videoId = 1,
+            episode = "1",
+            options = persistentListOf(),
+        )
         every { downloadHandler.downloadStatusKey(any()) } returns "key"
         coEvery { downloadHandler.prepare(v1) } returns EpisodeDownloadPrepareResult.Ready("key", selection)
-        coEvery { downloadHandler.enqueue(any(), any(), any(), any(), any()) } returns EpisodeDownloadEnqueueResult.Success
+        coEvery { downloadHandler.enqueue(any(), any(), any(), any(), any()) } returns
+            EpisodeDownloadEnqueueResult.Success
         val vm = createViewModel()
 
         vm.setEvent(Event.DownloadBalancerSelected(v1))
@@ -389,7 +401,11 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
     @Test
     fun `saved preset skips the pickers and goes straight to quality`() {
-        val selection = EpisodesState.EpisodeDownloadQualitySelection(videoId = 1, episode = "1", options = persistentListOf())
+        val selection = EpisodesState.EpisodeDownloadQualitySelection(
+            videoId = 1,
+            episode = "1",
+            options = persistentListOf(),
+        )
         coEvery { downloadHandler.findPresetVideo(any(), any(), any(), any()) } returns v1
         every { downloadHandler.presetLabel(v1) } returns "Anidub • Kodik"
         every { downloadHandler.downloadStatusKey(any()) } returns "key"
@@ -472,10 +488,15 @@ class EpisodesViewModelTest : BaseUnitTest() {
 
     @Test
     fun `failed enqueue stores inline error under episode`() = runTest {
-        val selection = EpisodesState.EpisodeDownloadQualitySelection(videoId = 1, episode = "1", options = persistentListOf())
+        val selection = EpisodesState.EpisodeDownloadQualitySelection(
+            videoId = 1,
+            episode = "1",
+            options = persistentListOf(),
+        )
         every { downloadHandler.downloadStatusKey(any()) } returns "key"
         coEvery { downloadHandler.prepare(v1) } returns EpisodeDownloadPrepareResult.Ready("key", selection)
-        coEvery { downloadHandler.enqueue(any(), any(), any(), any(), any()) } returns EpisodeDownloadEnqueueResult.EnqueueFailed
+        coEvery { downloadHandler.enqueue(any(), any(), any(), any(), any()) } returns
+            EpisodeDownloadEnqueueResult.EnqueueFailed
         val vm = createViewModel()
         vm.setEvent(Event.DownloadBalancerSelected(v1))
 

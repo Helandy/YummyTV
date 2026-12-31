@@ -27,7 +27,10 @@ private const val GCM_TAG_BYTES = 16
 private const val MAX_QUALITY = 1080
 
 /** Результат разбора плеера Moon: основной адрес и, если страница отдаёт список, карта качеств по возрастанию. */
-internal data class MoonManifest(val url: String, val qualities: LinkedHashMap<String, String>? = null)
+internal data class MoonManifest(
+    val url: String,
+    val qualities: LinkedHashMap<String, String>? = null,
+)
 
 /**
  * Распаковывает внешнюю обёртку страницы Moon: `<script type="application/octet-stream">` хранит
@@ -57,7 +60,12 @@ internal fun unwrapMoonPage(page: String): String {
         raw.copyInto(body, destinationOffset = 0, startIndex = 0, endIndex = start)
         raw.copyInto(body, destinationOffset = start, startIndex = end, endIndex = raw.size)
         val aesKey = ByteArray(KEY_SIZE) { i -> (raw[start + i].toInt() xor share2[i].toInt()).toByte() }
-        decryptMoonEnvelope(aesKey = aesKey, body = body, ivSize = GCM_IV_SIZE, tagBytes = GCM_TAG_BYTES).decodeToString()
+        decryptMoonEnvelope(
+            aesKey = aesKey,
+            body = body,
+            ivSize = GCM_IV_SIZE,
+            tagBytes = GCM_TAG_BYTES,
+        ).decodeToString()
     }.getOrDefault(page)
 }
 
@@ -116,7 +124,10 @@ private fun moonQuality(label: String): Int = DIGITS.find(label)?.value?.toIntOr
 private val PAGE = Regex("""^(https://moonanime\.(?:art|net|vip))/iframe/([A-Za-z0-9]{4,64})/?(?:[?#].*)?$""")
 
 /** Страница плеера Moon: [origin] — `https://moonanime.art` (или зеркало), [id] — id страницы. */
-internal data class MoonPage(val origin: String, val id: String) {
+internal data class MoonPage(
+    val origin: String,
+    val id: String,
+) {
     /** Адрес страницы без параметров: страница с `?player=…` отдаёт то же, а чистый адрес проверен. */
     val url: String get() = "$origin/iframe/$id/"
 }

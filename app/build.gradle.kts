@@ -373,7 +373,11 @@ val koinModules = buildList {
     add("su.afk.yummy.tv.di.core.storage.coreStorageModule")
     add("su.afk.yummy.tv.di.core.tv.coreTvModule")
     add("su.afk.yummy.tv.di.core.utils.coreUtilsModule")
-    if (findProject(":external:opensubtitles") != null) add("su.afk.yummy.tv.di.external.opensubtitles.externalOpensubtitlesModule")
+    if (findProject(":external:opensubtitles") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.external.opensubtitles.externalOpensubtitlesModule")
+    }
     if (findProject(":external:s3mirror") != null) add("su.afk.yummy.tv.di.external.s3mirror.externalS3mirrorModule")
     if (findProject(":external:tenrai") != null) add("su.afk.yummy.tv.di.external.tenrai.externalTenraiModule")
     add("su.afk.yummy.tv.di.feature.account.data.featureAccountDataModule")
@@ -478,57 +482,201 @@ val koinModules = buildList {
     add("su.afk.yummy.tv.feature.watchlater.di.featureWatchLaterPresentationModule")
     add("su.afk.yummy.tv.feature.watchlater.ui.mobile.di.featureWatchLaterUiMobileModule")
     add("su.afk.yummy.tv.di.feature.watching.domain.featureWatchingDomainModule")
-    if (findProject(":source:ailiberty:data") != null) add("su.afk.yummy.tv.di.source.ailiberty.data.sourceAilibertyDataModule")
-    if (findProject(":source:ailiberty:domain") != null) add("su.afk.yummy.tv.di.source.ailiberty.domain.sourceAilibertyDomainModule")
+    if (findProject(":source:ailiberty:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.ailiberty.data.sourceAilibertyDataModule")
+    }
+    if (findProject(":source:ailiberty:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.ailiberty.domain.sourceAilibertyDomainModule")
+    }
     if (findProject(":source:aksor:data") != null) add("su.afk.yummy.tv.di.source.aksor.data.sourceAksorDataModule")
     if (findProject(":source:alloha:data") != null) add("su.afk.yummy.tv.di.source.alloha.data.sourceAllohaDataModule")
     if (findProject(":source:amedia:data") != null) add("su.afk.yummy.tv.di.source.amedia.data.sourceAmediaDataModule")
-    if (findProject(":source:amedia:domain") != null) add("su.afk.yummy.tv.di.source.amedia.domain.sourceAmediaDomainModule")
-    if (findProject(":source:aniboom:data") != null) add("su.afk.yummy.tv.di.source.aniboom.data.sourceAniboomDataModule")
-    if (findProject(":source:aniboom:domain") != null) add("su.afk.yummy.tv.di.source.aniboom.domain.sourceAniboomDomainModule")
+    if (findProject(":source:amedia:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.amedia.domain.sourceAmediaDomainModule")
+    }
+    if (findProject(":source:aniboom:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.aniboom.data.sourceAniboomDataModule")
+    }
+    if (findProject(":source:aniboom:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.aniboom.domain.sourceAniboomDomainModule")
+    }
     if (findProject(":source:anidub:data") != null) add("su.afk.yummy.tv.di.source.anidub.data.sourceAnidubDataModule")
-    if (findProject(":source:anidub:domain") != null) add("su.afk.yummy.tv.di.source.anidub.domain.sourceAnidubDomainModule")
-    if (findProject(":source:anilibria:data") != null) add("su.afk.yummy.tv.di.source.anilibria.data.sourceAnilibriaDataModule")
-    if (findProject(":source:anilibria:domain") != null) add("su.afk.yummy.tv.di.source.anilibria.domain.sourceAnilibriaDomainModule")
-    if (findProject(":source:anime4k:data") != null) add("su.afk.yummy.tv.di.source.anime4k.data.sourceAnime4kDataModule")
-    if (findProject(":source:anime4k:domain") != null) add("su.afk.yummy.tv.di.source.anime4k.domain.sourceAnime4kDomainModule")
-    if (findProject(":source:animebesst:data") != null) add("su.afk.yummy.tv.di.source.animebesst.data.sourceAnimebesstDataModule")
-    if (findProject(":source:animebesst:domain") != null) add("su.afk.yummy.tv.di.source.animebesst.domain.sourceAnimebesstDomainModule")
-    if (findProject(":source:animeon:data") != null) add("su.afk.yummy.tv.di.source.animeon.data.sourceAnimeonDataModule")
-    if (findProject(":source:animeon:domain") != null) add("su.afk.yummy.tv.di.source.animeon.domain.sourceAnimeonDomainModule")
-    if (findProject(":source:animevost:data") != null) add("su.afk.yummy.tv.di.source.animevost.data.sourceAnimevostDataModule")
-    if (findProject(":source:animevost:domain") != null) add("su.afk.yummy.tv.di.source.animevost.domain.sourceAnimevostDomainModule")
-    if (findProject(":source:anistar:data") != null) add("su.afk.yummy.tv.di.source.anistar.data.sourceAnistarDataModule")
-    if (findProject(":source:anistar:domain") != null) add("su.afk.yummy.tv.di.source.anistar.domain.sourceAnistarDomainModule")
+    if (findProject(":source:anidub:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.anidub.domain.sourceAnidubDomainModule")
+    }
+    if (findProject(":source:anilibria:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.anilibria.data.sourceAnilibriaDataModule")
+    }
+    if (findProject(":source:anilibria:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.anilibria.domain.sourceAnilibriaDomainModule")
+    }
+    if (findProject(":source:anime4k:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.anime4k.data.sourceAnime4kDataModule")
+    }
+    if (findProject(":source:anime4k:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.anime4k.domain.sourceAnime4kDomainModule")
+    }
+    if (findProject(":source:animebesst:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.animebesst.data.sourceAnimebesstDataModule")
+    }
+    if (findProject(":source:animebesst:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.animebesst.domain.sourceAnimebesstDomainModule")
+    }
+    if (findProject(":source:animeon:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.animeon.data.sourceAnimeonDataModule")
+    }
+    if (findProject(":source:animeon:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.animeon.domain.sourceAnimeonDomainModule")
+    }
+    if (findProject(":source:animevost:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.animevost.data.sourceAnimevostDataModule")
+    }
+    if (findProject(":source:animevost:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.animevost.domain.sourceAnimevostDomainModule")
+    }
+    if (findProject(":source:anistar:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.anistar.data.sourceAnistarDataModule")
+    }
+    if (findProject(":source:anistar:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.anistar.domain.sourceAnistarDomainModule")
+    }
     if (findProject(":source:ashdi:data") != null) add("su.afk.yummy.tv.di.source.ashdi.data.sourceAshdiDataModule")
-    if (findProject(":source:ashdi:domain") != null) add("su.afk.yummy.tv.di.source.ashdi.domain.sourceAshdiDomainModule")
-    if (findProject(":source:availability:data") != null) add("su.afk.yummy.tv.di.source.availability.data.sourceAvailabilityDataModule")
-    if (findProject(":source:availability:domain") != null) add("su.afk.yummy.tv.di.source.availability.domain.sourceAvailabilityDomainModule")
-    if (findProject(":source:collaps:data") != null) add("su.afk.yummy.tv.di.source.collaps.data.sourceCollapsDataModule")
-    if (findProject(":source:collaps:domain") != null) add("su.afk.yummy.tv.di.source.collaps.domain.sourceCollapsDomainModule")
+    if (findProject(":source:ashdi:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.ashdi.domain.sourceAshdiDomainModule")
+    }
+    if (findProject(":source:availability:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.availability.data.sourceAvailabilityDataModule")
+    }
+    if (findProject(":source:availability:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.availability.domain.sourceAvailabilityDomainModule")
+    }
+    if (findProject(":source:collaps:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.collaps.data.sourceCollapsDataModule")
+    }
+    if (findProject(":source:collaps:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.collaps.domain.sourceCollapsDomainModule")
+    }
     if (findProject(":source:cvh:data") != null) add("su.afk.yummy.tv.di.source.cvh.data.sourceCvhDataModule")
-    if (findProject(":source:dreamerscast:data") != null) add("su.afk.yummy.tv.di.source.dreamerscast.data.sourceDreamerscastDataModule")
-    if (findProject(":source:dreamerscast:domain") != null) add("su.afk.yummy.tv.di.source.dreamerscast.domain.sourceDreamerscastDomainModule")
+    if (findProject(":source:dreamerscast:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.dreamerscast.data.sourceDreamerscastDataModule")
+    }
+    if (findProject(":source:dreamerscast:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.dreamerscast.domain.sourceDreamerscastDomainModule")
+    }
     if (findProject(":source:fenix:data") != null) add("su.afk.yummy.tv.di.source.fenix.data.sourceFenixDataModule")
-    if (findProject(":source:fenix:domain") != null) add("su.afk.yummy.tv.di.source.fenix.domain.sourceFenixDomainModule")
+    if (findProject(":source:fenix:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.fenix.domain.sourceFenixDomainModule")
+    }
     if (findProject(":source:kodik:data") != null) add("su.afk.yummy.tv.di.source.kodik.data.sourceKodikDataModule")
     if (findProject(":source:mikai:data") != null) add("su.afk.yummy.tv.di.source.mikai.data.sourceMikaiDataModule")
     if (findProject(":source:moon:data") != null) add("su.afk.yummy.tv.di.source.moon.data.sourceMoonDataModule")
     if (findProject(":source:moon:domain") != null) add("su.afk.yummy.tv.di.source.moon.domain.sourceMoonDomainModule")
     if (findProject(":source:movy:data") != null) add("su.afk.yummy.tv.di.source.movy.data.sourceMovyDataModule")
     if (findProject(":source:rutube:data") != null) add("su.afk.yummy.tv.di.source.rutube.data.sourceRutubeDataModule")
-    if (findProject(":source:sameband:data") != null) add("su.afk.yummy.tv.di.source.sameband.data.sourceSamebandDataModule")
-    if (findProject(":source:sameband:domain") != null) add("su.afk.yummy.tv.di.source.sameband.domain.sourceSamebandDomainModule")
+    if (findProject(":source:sameband:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.sameband.data.sourceSamebandDataModule")
+    }
+    if (findProject(":source:sameband:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.sameband.domain.sourceSamebandDomainModule")
+    }
     if (findProject(":source:sibnet:data") != null) add("su.afk.yummy.tv.di.source.sibnet.data.sourceSibnetDataModule")
-    if (findProject(":source:studiomir:data") != null) add("su.afk.yummy.tv.di.source.studiomir.data.sourceStudiomirDataModule")
-    if (findProject(":source:studiomir:domain") != null) add("su.afk.yummy.tv.di.source.studiomir.domain.sourceStudiomirDomainModule")
-    if (findProject(":source:torrent:data") != null) add("su.afk.yummy.tv.di.source.torrent.data.sourceTorrentDataModule")
-    if (findProject(":source:torrent:domain") != null) add("su.afk.yummy.tv.di.source.torrent.domain.sourceTorrentDomainModule")
+    if (findProject(":source:studiomir:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.studiomir.data.sourceStudiomirDataModule")
+    }
+    if (findProject(":source:studiomir:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.studiomir.domain.sourceStudiomirDomainModule")
+    }
+    if (findProject(":source:torrent:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.torrent.data.sourceTorrentDataModule")
+    }
+    if (findProject(":source:torrent:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.torrent.domain.sourceTorrentDomainModule")
+    }
     if (findProject(":source:vk:data") != null) add("su.afk.yummy.tv.di.source.vk.data.sourceVkDataModule")
-    if (findProject(":source:yummyplayer:data") != null) add("su.afk.yummy.tv.di.source.yummyplayer.data.sourceYummyplayerDataModule")
-    if (findProject(":source:zedfilm:data") != null) add("su.afk.yummy.tv.di.source.zedfilm.data.sourceZedfilmDataModule")
-    if (findProject(":source:zetflix:data") != null) add("su.afk.yummy.tv.di.source.zetflix.data.sourceZetflixDataModule")
-    if (findProject(":source:zetflix:domain") != null) add("su.afk.yummy.tv.di.source.zetflix.domain.sourceZetflixDomainModule")
+    if (findProject(":source:yummyplayer:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.yummyplayer.data.sourceYummyplayerDataModule")
+    }
+    if (findProject(":source:zedfilm:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.zedfilm.data.sourceZedfilmDataModule")
+    }
+    if (findProject(":source:zetflix:data") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.zetflix.data.sourceZetflixDataModule")
+    }
+    if (findProject(":source:zetflix:domain") !=
+        null
+    ) {
+        add("su.afk.yummy.tv.di.source.zetflix.domain.sourceZetflixDomainModule")
+    }
 }
 
 val generateKoinGraph = tasks.register<su.afk.yummy.tv.buildlogic.KoinGraphTask>("generateKoinGraph") {

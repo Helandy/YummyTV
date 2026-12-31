@@ -56,34 +56,40 @@ class CollapsRepositoryImplTest {
     @Test
     fun repeatedPlaybackRequestsFreshEmbed() = runTest {
         var requests = 0
-        val client = HttpClient(MockEngine { request ->
-            if (request.url.encodedPath.startsWith("/embed/")) {
-                requests++
-                respond(seriesHtml, HttpStatusCode.OK)
-            } else {
-                respond(sampleMpd, HttpStatusCode.OK)
-            }
-        })
+        val client = HttpClient(
+            MockEngine { request ->
+                if (request.url.encodedPath.startsWith("/embed/")) {
+                    requests++
+                    respond(seriesHtml, HttpStatusCode.OK)
+                } else {
+                    respond(sampleMpd, HttpStatusCode.OK)
+                }
+            },
+        )
         val repo = CollapsRepositoryImpl(
             api = CollapsApi(client),
             codecSupport = fakeCodecs(vp9 = true, av1 = false),
             userAgents = fakeUserAgents(),
         )
         repeat(2) {
-            assertTrue(repo.resolveStreams(CollapsTarget("imdb", "tt1", 1, "1", "KANSAI")) is CollapsStreamsResult.Success)
+            assertTrue(
+                repo.resolveStreams(CollapsTarget("imdb", "tt1", 1, "1", "KANSAI")) is CollapsStreamsResult.Success,
+            )
         }
         assertEquals(2, requests)
     }
 
     @Test
     fun `prefers HLS when available and passes subtitles and user agent`() = runTest {
-        val client = HttpClient(MockEngine { request ->
-            when (request.url.toString()) {
-                "https://api.luxembd.ws/embed/imdb/tt1" -> respond(seriesHtml, HttpStatusCode.OK)
-                "https://cdn/master.m3u8" -> respond(sampleM3u8, HttpStatusCode.OK)
-                else -> respond("not found", HttpStatusCode.NotFound)
-            }
-        })
+        val client = HttpClient(
+            MockEngine { request ->
+                when (request.url.toString()) {
+                    "https://api.luxembd.ws/embed/imdb/tt1" -> respond(seriesHtml, HttpStatusCode.OK)
+                    "https://cdn/master.m3u8" -> respond(sampleM3u8, HttpStatusCode.OK)
+                    else -> respond("not found", HttpStatusCode.NotFound)
+                }
+            },
+        )
         val repo = CollapsRepositoryImpl(
             api = CollapsApi(client),
             codecSupport = fakeCodecs(vp9 = true, av1 = false),
@@ -103,13 +109,19 @@ class CollapsRepositoryImplTest {
     @Test
     fun `uses DASH VP9 1080p when HLS is absent and passes subtitles and user agent`() = runTest {
         val dashOnlyHtml = seriesHtml.replace(""","hls":"https://cdn/master.m3u8"""", "")
-        val client = HttpClient(MockEngine { request ->
-            when (request.url.toString()) {
-                "https://api.luxembd.ws/embed/imdb/tt1" -> respond(dashOnlyHtml, HttpStatusCode.OK)
-                "https://cdn/vp9.mpd" -> respond(sampleMpd, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/dash+xml"))
-                else -> respond("not found", HttpStatusCode.NotFound)
-            }
-        })
+        val client = HttpClient(
+            MockEngine { request ->
+                when (request.url.toString()) {
+                    "https://api.luxembd.ws/embed/imdb/tt1" -> respond(dashOnlyHtml, HttpStatusCode.OK)
+                    "https://cdn/vp9.mpd" -> respond(
+                        sampleMpd,
+                        HttpStatusCode.OK,
+                        headersOf(HttpHeaders.ContentType, "application/dash+xml"),
+                    )
+                    else -> respond("not found", HttpStatusCode.NotFound)
+                }
+            },
+        )
         val repo = CollapsRepositoryImpl(
             api = CollapsApi(client),
             codecSupport = fakeCodecs(vp9 = true, av1 = false),
@@ -128,14 +140,16 @@ class CollapsRepositoryImplTest {
 
     @Test
     fun `falls back to HLS 720p when DASH fails or unsupported`() = runTest {
-        val client = HttpClient(MockEngine { request ->
-            when (request.url.toString()) {
-                "https://api.luxembd.ws/embed/imdb/tt1" -> respond(seriesHtml, HttpStatusCode.OK)
-                "https://cdn/vp9.mpd" -> respond("error", HttpStatusCode.InternalServerError)
-                "https://cdn/master.m3u8" -> respond(sampleM3u8, HttpStatusCode.OK)
-                else -> respond("not found", HttpStatusCode.NotFound)
-            }
-        })
+        val client = HttpClient(
+            MockEngine { request ->
+                when (request.url.toString()) {
+                    "https://api.luxembd.ws/embed/imdb/tt1" -> respond(seriesHtml, HttpStatusCode.OK)
+                    "https://cdn/vp9.mpd" -> respond("error", HttpStatusCode.InternalServerError)
+                    "https://cdn/master.m3u8" -> respond(sampleM3u8, HttpStatusCode.OK)
+                    else -> respond("not found", HttpStatusCode.NotFound)
+                }
+            },
+        )
         val repo = CollapsRepositoryImpl(
             api = CollapsApi(client),
             codecSupport = fakeCodecs(vp9 = true, av1 = false),
@@ -150,7 +164,10 @@ class CollapsRepositoryImplTest {
         assertEquals("test-collaps-ua", streams.headers["User-Agent"])
     }
 
-    private fun fakeCodecs(vp9: Boolean, av1: Boolean) = object : CollapsCodecSupport {
+    private fun fakeCodecs(
+        vp9: Boolean,
+        av1: Boolean,
+    ) = object : CollapsCodecSupport {
         override fun supportsVp9() = vp9
         override fun supportsAv1() = av1
     }

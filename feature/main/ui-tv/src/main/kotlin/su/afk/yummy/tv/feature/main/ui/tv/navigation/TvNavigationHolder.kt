@@ -3,6 +3,7 @@ package su.afk.yummy.tv.feature.main.ui.tv.navigation
 import su.afk.yummy.tv.core.navigation.registrar.NavRegistrar
 import su.afk.yummy.tv.feature.account.ITvAccountEntry
 import su.afk.yummy.tv.feature.bloggers.ITvBloggerVideosEntry
+import su.afk.yummy.tv.feature.catalog.ITvCatalogEntry
 import su.afk.yummy.tv.feature.collection.ITvCollectionEntry
 import su.afk.yummy.tv.feature.comments.ITvCommentsEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
@@ -15,7 +16,6 @@ import su.afk.yummy.tv.feature.playersetup.navigator.ITvPlayerSetupEntry
 import su.afk.yummy.tv.feature.posts.ITvPostsEntry
 import su.afk.yummy.tv.feature.reviews.ITvReviewsEntry
 import su.afk.yummy.tv.feature.schedule.ITvScheduleEntry
-import su.afk.yummy.tv.feature.catalog.ITvCatalogEntry
 import su.afk.yummy.tv.feature.settings.ITvSettingsEntry
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 

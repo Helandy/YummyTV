@@ -18,8 +18,12 @@ val sourceAnidubDataModule = module {
     factory { AniDubExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { AniDubExtraVideoRepository(findAvailability = get()) }
     single<AniDubRepository> { get<AniDubRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceAnidubData.bindExtraVideoRepository")) { get<AniDubExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAnidubData.bindExtraStreamRepository")) { get<AniDubExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAnidubData.bindExtraVideoRepository")) {
+        get<AniDubExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAnidubData.bindExtraStreamRepository")) {
+        get<AniDubExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

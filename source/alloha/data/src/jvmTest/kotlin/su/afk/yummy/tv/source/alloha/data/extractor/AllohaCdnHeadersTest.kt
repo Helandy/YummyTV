@@ -25,7 +25,7 @@ class AllohaCdnHeadersTest {
         val headers = allohaCdnHeaders("https://alloha.yani.tv", chromeMac)
 
         assertEquals(
-            "\"Chromium\";v=\"133\", \"Google Chrome\";v=\"133\", \"Not_A Brand\";v=\"24\"",
+            """"Chromium";v="133", "Google Chrome";v="133", "Not_A Brand";v="24"""",
             headers["sec-ch-ua"],
         )
         assertEquals("?0", headers["sec-ch-ua-mobile"])
@@ -43,7 +43,8 @@ class AllohaCdnHeadersTest {
 
     @Test
     fun `no client hints for a user agent that is not chrome`() {
-        val headers = allohaCdnHeaders("https://a", "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0")
+        val headers =
+            allohaCdnHeaders("https://a", "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0")
 
         assertFalse(headers.containsKey("sec-ch-ua"))
     }

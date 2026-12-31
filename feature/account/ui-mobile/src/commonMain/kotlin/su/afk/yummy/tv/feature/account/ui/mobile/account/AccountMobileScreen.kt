@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.account
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,11 +32,11 @@ import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.OfflineBanner
 import su.afk.yummy.tv.core.designsystem.locals.LocalIsOffline
@@ -49,10 +46,14 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
+import su.afk.yummy.tv.feature.account.resources.account_tab_stats
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.launchPasskeyLoginFlow
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.rememberPasskeyAuthenticator
 import su.afk.yummy.tv.feature.account.ui.mobile.account.view.AccountMobileHeader
@@ -63,10 +64,7 @@ import su.afk.yummy.tv.feature.account.ui.mobile.account.view.accountMobileQuick
 import su.afk.yummy.tv.feature.account.ui.mobile.view.auth.AccountMobileLoginCard
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.ui.mobile.view.stats.AccountMobileStatsTab
-import su.afk.yummy.tv.feature.account.resources.Res
-import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
-import su.afk.yummy.tv.feature.account.resources.account_tab_stats
-
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

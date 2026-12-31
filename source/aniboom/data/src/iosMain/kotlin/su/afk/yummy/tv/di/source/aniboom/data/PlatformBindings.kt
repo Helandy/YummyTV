@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.di.source.aniboom.data
 
 import org.koin.core.module.Module
-import su.afk.yummy.tv.source.aniboom.data.source.DesktopAniboomMessages
 import su.afk.yummy.tv.source.aniboom.data.source.AniboomMessages
+import su.afk.yummy.tv.source.aniboom.data.source.DesktopAniboomMessages
 
 internal actual fun Module.platformBindings() {
     factory { DesktopAniboomMessages() }

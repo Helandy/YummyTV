@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.domain.account.model
 
-
 data class UserSocialCounts(
     val friends: Int = 0,
     val reviews: Int = 0,

@@ -10,7 +10,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DesktopSecretStoreTest {
-    private fun script(dir: File, body: String) = File(dir, "secret-tool").apply {
+    private fun script(
+        dir: File,
+        body: String,
+    ) = File(dir, "secret-tool").apply {
         writeText("#!/bin/sh\n$body\n")
         setExecutable(true)
     }
@@ -20,21 +23,30 @@ class DesktopSecretStoreTest {
         if (!File("/bin/sh").canExecute()) return
         val dir = Files.createTempDirectory("yummy-keychain-test").toFile()
         try {
-            val tool = script(dir, """
+            val tool = script(
+                dir,
+                """
                 case "${'$'}1" in
                   lookup) echo b2xkLXRva2Vu; exit 0 ;;
                   store) cat >/dev/null; exit 2 ;;
                   clear) exit 2 ;;
                 esac
-            """.trimIndent())
+                """.trimIndent(),
+            )
             val secrets = File(dir, "secrets")
-            fun store() = OsKeychainSecretStore(fallback = FileDesktopSecretStore(secrets), osName = "Linux", secretTool = tool.absolutePath)
+            fun store() = OsKeychainSecretStore(
+                fallback = FileDesktopSecretStore(secrets),
+                osName = "Linux",
+                secretTool = tool.absolutePath,
+            )
             assertEquals("old-token", store().read("token"))
             store().write("token", "new-token")
             assertEquals("new-token", store().read("token"))
             store().delete("token")
             assertNull(store().read("token"))
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test
@@ -44,10 +56,17 @@ class DesktopSecretStoreTest {
         try {
             val tool = script(dir, "exec /bin/sleep 15")
             val start = System.nanoTime()
-            val store = OsKeychainSecretStore(fallback = InMemoryDesktopSecretStore(), osName = "Linux", secretTool = tool.absolutePath)
+            val store =
+                OsKeychainSecretStore(
+                    fallback = InMemoryDesktopSecretStore(),
+                    osName = "Linux",
+                    secretTool = tool.absolutePath,
+                )
             assertNull(store.read("token"))
             assertTrue((System.nanoTime() - start) / 1_000_000_000 < 9)
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test
@@ -60,6 +79,8 @@ class DesktopSecretStoreTest {
             val permissions = Files.getPosixFilePermissions(file)
             assertEquals(setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE), permissions)
             assertFalse(Files.readString(file).contains("secret"))
-        } finally { dir.toFile().deleteRecursively() }
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
     }
 }

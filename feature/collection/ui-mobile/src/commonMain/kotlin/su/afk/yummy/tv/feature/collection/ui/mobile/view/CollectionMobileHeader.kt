@@ -20,21 +20,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.core.designsystem.utils.toBbAnnotatedString
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
 import su.afk.yummy.tv.feature.collection.resources.Res
-import su.afk.yummy.tv.feature.collection.resources.collection_edit
 import su.afk.yummy.tv.feature.collection.resources.collection_description_less
 import su.afk.yummy.tv.feature.collection.resources.collection_description_mobile_more
+import su.afk.yummy.tv.feature.collection.resources.collection_edit
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 private const val COLLAPSED_DESCRIPTION_LINES = 8
 
 @Composable
@@ -75,7 +75,11 @@ internal fun CollectionMobileHeader(
             if (isOverflowing || expanded) {
                 Text(
                     text = stringResource(
-                        if (expanded) Res.string.collection_description_less else Res.string.collection_description_mobile_more,
+                        if (expanded) {
+                            Res.string.collection_description_less
+                        } else {
+                            Res.string.collection_description_mobile_more
+                        },
                     ),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,

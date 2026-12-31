@@ -1,17 +1,9 @@
 package su.afk.yummy.tv.feature.player.handler
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_audio_output_error
-import su.afk.yummy.tv.feature.player.resources.player_decoder_error
-import su.afk.yummy.tv.feature.player.resources.player_no_connection
-import su.afk.yummy.tv.feature.player.resources.player_quality_auto
-import su.afk.yummy.tv.feature.player.resources.player_stream_error
-import su.afk.yummy.tv.feature.player.resources.player_unsupported
-import org.jetbrains.compose.resources.StringResource
-
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.ResolveDetail
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -30,6 +22,13 @@ import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.mapper.failedStepTextRes
 import su.afk.yummy.tv.feature.player.mapper.resolveProblemText
 import su.afk.yummy.tv.feature.player.model.PlayerServers
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_audio_output_error
+import su.afk.yummy.tv.feature.player.resources.player_decoder_error
+import su.afk.yummy.tv.feature.player.resources.player_no_connection
+import su.afk.yummy.tv.feature.player.resources.player_quality_auto
+import su.afk.yummy.tv.feature.player.resources.player_stream_error
+import su.afk.yummy.tv.feature.player.resources.player_unsupported
 import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
 import su.afk.yummy.tv.feature.player.utils.activeDubbingName
 import su.afk.yummy.tv.feature.player.utils.activeEpisode
@@ -93,40 +92,22 @@ internal class PlayerStreamHandler(
         }
 
         val result = resolution.resolve(
-            iframeUrl, strings.getString(Res.string.player_quality_auto), forceRefresh,
-            onStatus, onDetail, positionMs, durationMs,
+            iframeUrl,
+            strings.getString(Res.string.player_quality_auto),
+            forceRefresh,
+            onStatus,
+            onDetail,
+            positionMs,
+            durationMs,
         )
         when (result) {
-            is PlayerStreamResolveResult.Stream -> {
-                val servers = if (result.serverQualities.isEmpty()) null else {
-                    val preferred = settingsStore.lastMovyServer.first()
-                    val selected = preferred?.takeIf { it in result.serverQualities }
-                        ?: result.serverQualities.entries.firstOrNull { it.value == result.qualities }?.key
-                        ?: result.serverQualities.keys.first()
-                    PlayerServers(result.serverQualities, selected)
-                }
-                val qualities = servers?.let { it.streams.getValue(it.selected) }
-                    ?: playbackQualities(result.url, result.qualities)
-                val selectedQuality = selectedQualityOverride
-                    ?.takeIf { quality -> qualities?.containsKey(quality) == true }
-                    ?: selectedQuality(qualities, preferredHeightAsync.await())
-                rememberAnime4kDubbing(state, iframeUrl)
-                PlayerStreamResult.Stream(
-                    url = servers?.let { it.streams.getValue(it.selected).values.last() } ?: result.url,
-                    headers = result.headers,
-                    servers = servers,
-                    qualities = qualities,
-                    selectedQuality = selectedQuality,
-                    resumeFromMs = resumeAsync.await() ?: 0L,
-                    consumedPendingResume = pendingResumeMs != null,
-                    allohaAudioTracks = result.allohaAudioTracks,
-                    selectedAllohaAudioId = result.selectedAllohaAudioId,
-                    allohaSubtitles = result.allohaSubtitles,
-                    defaultSubtitleIndex = result.defaultSubtitleIndex,
-                    failoverHost = result.failoverHost,
-                    sourceLabel = result.sourceLabel,
-                )
-            }
+            is PlayerStreamResolveResult.Stream -> buildResolvedStream(
+                state = state,
+                iframeUrl = iframeUrl,
+                result = result,
+                selectedQualityOverride = selectedQualityOverride,
+                resumeContext = Triple(preferredHeightAsync.await(), resumeAsync.await(), pendingResumeMs != null),
+            )
 
             is PlayerStreamResolveResult.KodikBlocked -> {
                 PlayerStreamResult.KodikBlocked(message = result.toMessage(strings))
@@ -157,8 +138,51 @@ internal class PlayerStreamHandler(
         }
     }
 
+    private suspend fun buildResolvedStream(
+        state: PlayerState.State,
+        iframeUrl: String,
+        result: PlayerStreamResolveResult.Stream,
+        selectedQualityOverride: String?,
+        resumeContext: Triple<Int?, Long?, Boolean>,
+    ): PlayerStreamResult.Stream {
+        val (preferredHeight, resumePosition, consumedPendingResume) = resumeContext
+        val servers = if (result.serverQualities.isEmpty()) {
+            null
+        } else {
+            val preferred = settingsStore.lastMovyServer.first()
+            val selected = preferred?.takeIf { it in result.serverQualities }
+                ?: result.serverQualities.entries.firstOrNull { it.value == result.qualities }?.key
+                ?: result.serverQualities.keys.first()
+            PlayerServers(result.serverQualities, selected)
+        }
+        val qualities = servers?.let { it.streams.getValue(it.selected) }
+            ?: playbackQualities(result.url, result.qualities)
+        val selectedQuality = selectedQualityOverride
+            ?.takeIf { quality -> qualities?.containsKey(quality) == true }
+            ?: selectedQuality(qualities, preferredHeight)
+        rememberAnime4kDubbing(state, iframeUrl)
+        return PlayerStreamResult.Stream(
+            url = servers?.let { it.streams.getValue(it.selected).values.last() } ?: result.url,
+            headers = result.headers,
+            servers = servers,
+            qualities = qualities,
+            selectedQuality = selectedQuality,
+            resumeFromMs = resumePosition ?: 0L,
+            consumedPendingResume = consumedPendingResume,
+            allohaAudioTracks = result.allohaAudioTracks,
+            selectedAllohaAudioId = result.selectedAllohaAudioId,
+            allohaSubtitles = result.allohaSubtitles,
+            defaultSubtitleIndex = result.defaultSubtitleIndex,
+            failoverHost = result.failoverHost,
+            sourceLabel = result.sourceLabel,
+        )
+    }
+
     /** Запоминает озвучку 4K у тайтла: следующий заход через этот источник начнётся с неё. */
-    private suspend fun rememberAnime4kDubbing(state: PlayerState.State, iframeUrl: String) {
+    private suspend fun rememberAnime4kDubbing(
+        state: PlayerState.State,
+        iframeUrl: String,
+    ) {
         if (state.animeId <= 0 || !iframeUrl.startsWith(ANIME4K_URL_PREFIX, ignoreCase = true)) return
         val dubbing = activeDubbingName(state).trim().takeIf { it.isNotEmpty() } ?: return
         settingsStore.setAnime4kDubbing(state.animeId, dubbing)
@@ -193,11 +217,16 @@ internal class PlayerStreamHandler(
             }
             // Последние запросы: по ним видно, какой хост молчит или отвечает ошибкой.
             details.takeLast(FAILED_STEP_DETAILS).forEach { append("\n").append(it.toText()) }
-            technicalReason?.trim()?.takeIf { it.isNotEmpty() }?.let { append("\n").append(it.take(TECHNICAL_REASON_MAX)) }
+            technicalReason?.trim()?.takeIf {
+                it.isNotEmpty()
+            }?.let { append("\n").append(it.take(TECHNICAL_REASON_MAX)) }
         }
     }
 
-    fun playbackErrorMessage(message: String, errorCode: String? = null): String {
+    fun playbackErrorMessage(
+        message: String,
+        errorCode: String? = null,
+    ): String {
         if (connectivity.isOffline.value) return strings.getString(Res.string.player_no_connection)
         val detail = message.trim().takeIf { it.isNotBlank() }
         val code = errorCode?.trim()?.takeIf { it.isNotBlank() && it != detail }
@@ -222,7 +251,10 @@ internal class PlayerStreamHandler(
         }
     }
 
-    private suspend fun loadResumePosition(animeId: Int, episode: String): Long? {
+    private suspend fun loadResumePosition(
+        animeId: Int,
+        episode: String,
+    ): Long? {
         val progress = getWatchProgress(animeId, episode) ?: return null
         return progress.positionMs.takeIf { progress.isContinueWatchingProgress() }
     }

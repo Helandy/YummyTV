@@ -54,9 +54,7 @@ class NotificationPermissionGateState internal constructor(
 expect fun rememberNotificationPermissionGranted(refreshKey: Any? = Unit): Boolean
 
 @Composable
-expect fun rememberNotificationPermissionGate(
-    runActionWhenDenied: Boolean = true,
-): NotificationPermissionGateState
+expect fun rememberNotificationPermissionGate(runActionWhenDenied: Boolean = true): NotificationPermissionGateState
 
 @Composable
 expect fun NotificationPermissionGateHost(

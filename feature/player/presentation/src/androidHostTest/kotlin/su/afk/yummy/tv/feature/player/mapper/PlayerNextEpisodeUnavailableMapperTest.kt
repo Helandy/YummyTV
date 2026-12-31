@@ -107,7 +107,11 @@ class PlayerNextEpisodeUnavailableMapperTest : BaseUnitTest() {
         ),
     )
 
-    private fun dubbing(name: String, episodes: Int, views: Int = 0) = PlayerSourceDubbing(
+    private fun dubbing(
+        name: String,
+        episodes: Int,
+        views: Int = 0,
+    ) = PlayerSourceDubbing(
         name = name,
         views = views,
         episodes = (1..episodes).map { number -> PlayerSourceEpisode(id = number, number = number.toString()) },

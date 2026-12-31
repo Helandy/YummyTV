@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view
 
-import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
-
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,18 +17,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSectionLabel
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_profile_social_comments
 import su.afk.yummy.tv.feature.account.resources.user_profile_comments_all
 import su.afk.yummy.tv.feature.account.resources.user_profile_comments_empty
 import su.afk.yummy.tv.feature.account.resources.user_profile_comments_error
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSectionLabel
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /** Свежие комментарии пользователя под тайтлами; тап открывает тайтл, полный список — по кнопке. */
 @Composable

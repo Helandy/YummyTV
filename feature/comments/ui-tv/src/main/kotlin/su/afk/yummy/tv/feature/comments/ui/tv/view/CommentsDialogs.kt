@@ -3,18 +3,17 @@ package su.afk.yummy.tv.feature.comments.ui.tv.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
-import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
-import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
+import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.domain.comments.model.Comment
@@ -27,7 +26,8 @@ import su.afk.yummy.tv.feature.comments.resources.comments_delete_title
 import su.afk.yummy.tv.feature.comments.resources.comments_report_message
 import su.afk.yummy.tv.feature.comments.resources.comments_report_title
 import su.afk.yummy.tv.feature.comments.utils.labelRes
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 internal fun CommentsDialogs(

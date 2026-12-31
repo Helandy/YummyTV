@@ -24,7 +24,11 @@ private val SpiderEyes = Color(0xFFFF3B3B)
 private val SnowColor = Color(0xF2FFFFFF)
 
 /** Паутина из угла [corner]: [direction] 1 — вправо от угла, -1 — влево. */
-internal fun DrawScope.drawCornerWeb(corner: Offset, direction: Float, radius: Float) {
+internal fun DrawScope.drawCornerWeb(
+    corner: Offset,
+    direction: Float,
+    radius: Float,
+) {
     val width = 1.3.dp.toPx()
     val rays = listOf(0f, 0.33f, 0.66f, 1f).map { r ->
         Offset(corner.x + direction * radius * (1f - r), corner.y + radius * r)
@@ -48,13 +52,24 @@ internal fun DrawScope.drawCornerWeb(corner: Offset, direction: Float, radius: F
 }
 
 /** Тыква: [base] — середина низа, [size] — высота, [alpha] — прозрачность всей тыквы. */
-internal fun DrawScope.drawPumpkin(base: Offset, size: Float, alpha: Float = 1f) {
+internal fun DrawScope.drawPumpkin(
+    base: Offset,
+    size: Float,
+    alpha: Float = 1f,
+) {
     val width = size * 1.25f
     val top = base.y - size
     val left = base.x - width / 2f
     drawOval(PumpkinDark.copy(alpha = alpha), Offset(left, top), Size(width, size))
     drawOval(PumpkinColor.copy(alpha = alpha), Offset(left + width * 0.2f, top), Size(width * 0.6f, size))
-    drawRect(StemColor.copy(alpha = alpha), Offset(base.x - size * 0.06f, top - size * 0.22f), Size(size * 0.12f, size * 0.26f))
+    drawRect(
+        StemColor.copy(alpha = alpha),
+        Offset(base.x - size * 0.06f, top - size * 0.22f),
+        Size(
+            size * 0.12f,
+            size * 0.26f,
+        ),
+    )
     val eye = size * 0.14f
     drawCircle(FaceColor.copy(alpha = alpha), eye, Offset(base.x - width * 0.18f, top + size * 0.4f))
     drawCircle(FaceColor.copy(alpha = alpha), eye, Offset(base.x + width * 0.18f, top + size * 0.4f))
@@ -69,7 +84,10 @@ internal fun DrawScope.drawPumpkin(base: Offset, size: Float, alpha: Float = 1f)
  * Снежный сугроб вдоль верхней кромки: к краям плавно сходит на нет, нижняя линия волнистая.
  * [inset] отступает от краёв (скруглённые углы кнопок).
  */
-internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f) {
+internal fun DrawScope.drawSnowCap(
+    capHeight: Float,
+    inset: Float = 0f,
+) {
     val width = size.width - inset * 2f
     if (width <= 0f) return
     val step = (capHeight * 0.75f).coerceAtLeast(1f)
@@ -93,7 +111,10 @@ internal fun DrawScope.drawSnowCap(capHeight: Float, inset: Float = 0f) {
 }
 
 /** Паук с телом радиуса [radius] в [center]. */
-internal fun DrawScope.drawSpider(center: Offset, radius: Float) {
+internal fun DrawScope.drawSpider(
+    center: Offset,
+    radius: Float,
+) {
     val leg = (0.9.dp.toPx()).coerceAtMost(radius * 0.35f)
     for (side in listOf(-1f, 1f)) {
         for (i in 0 until 3) {
@@ -112,7 +133,10 @@ internal fun DrawScope.drawSpider(center: Offset, radius: Float) {
 }
 
 /** Рисует [block] в отдельном слое с общей прозрачностью [alpha]: для составных рисунков. */
-internal inline fun DrawScope.withLayerAlpha(alpha: Float, block: DrawScope.() -> Unit) {
+internal inline fun DrawScope.withLayerAlpha(
+    alpha: Float,
+    block: DrawScope.() -> Unit,
+) {
     drawIntoCanvas { canvas ->
         canvas.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, size), Paint().apply { this.alpha = alpha })
         block()

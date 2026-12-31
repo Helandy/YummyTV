@@ -6,9 +6,7 @@ import su.afk.yummy.tv.core.deeplink.api.DeepLinkResolver
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
 /** Разбирает `yummytv://details/{animeId}` в экран деталей тайтла. */
-class DetailsDeepLinkResolver(
-    private val detailsNavigator: IDetailsNavigator,
-) : DeepLinkResolver {
+class DetailsDeepLinkResolver(private val detailsNavigator: IDetailsNavigator) : DeepLinkResolver {
 
     override fun resolve(link: DeepLinkReference): NavKey? {
         if (link.appLinkHost != "details") return null

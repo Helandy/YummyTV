@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.settings.ui.mobile.view.category
 
-import su.afk.yummy.tv.feature.settings.model.hint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,10 +16,7 @@ import su.afk.yummy.tv.core.utils.system.BOOSTY_URL
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_HANDLE
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.mobile.SettingsBuildInfo
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.ReleaseNotesMobileSheet
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileAboutRow
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.model.hint
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_analytics_id_copied
 import su.afk.yummy.tv.feature.settings.resources.settings_analytics_id_label
@@ -36,6 +32,10 @@ import su.afk.yummy.tv.feature.settings.resources.settings_session_storage_fallb
 import su.afk.yummy.tv.feature.settings.resources.settings_session_storage_label
 import su.afk.yummy.tv.feature.settings.resources.settings_update_check
 import su.afk.yummy.tv.feature.settings.resources.settings_version_label
+import su.afk.yummy.tv.feature.settings.ui.mobile.SettingsBuildInfo
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.ReleaseNotesMobileSheet
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileAboutRow
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
 @Composable
 internal fun SettingsMobileAboutContent(
     state: SettingsState.State,

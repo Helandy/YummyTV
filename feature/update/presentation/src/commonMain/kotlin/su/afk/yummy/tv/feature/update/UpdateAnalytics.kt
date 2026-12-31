@@ -23,23 +23,36 @@ internal class UpdateAnalytics(
         trackAction(ACTION_RETRY, version)
     }
 
-    fun eventDownloadError(version: String?, error: Throwable) {
+    fun eventDownloadError(
+        version: String?,
+        error: Throwable,
+    ) {
         trackError(PHASE_DOWNLOAD, version, error)
     }
 
-    fun eventInstallError(version: String?, error: Throwable) {
+    fun eventInstallError(
+        version: String?,
+        error: Throwable,
+    ) {
         trackError(PHASE_INSTALL, version, error)
     }
 
-    private fun trackAction(action: String, version: String?) {
+    private fun trackAction(
+        action: String,
+        version: String?,
+    ) {
         tracker.track(
             EVENT_UPDATE_ACTION,
             mapOf(PARAM_SCREEN to SCREEN_UPDATE, PARAM_ACTION to action) +
-                    analyticsParamsOf(PARAM_VERSION to version),
+                analyticsParamsOf(PARAM_VERSION to version),
         )
     }
 
-    private fun trackError(phase: String, version: String?, error: Throwable) {
+    private fun trackError(
+        phase: String,
+        version: String?,
+        error: Throwable,
+    ) {
         val params = errorParams(phase, version, error)
         tracker.track(EVENT_UPDATE_ERROR, mapOf(PARAM_SCREEN to SCREEN_UPDATE) + params)
         // Нет разрешения на установку из неизвестных источников или пользователь отменил
@@ -57,39 +70,36 @@ internal class UpdateAnalytics(
     private fun errorParams(
         phase: String,
         version: String?,
-        error: Throwable
-    ): Map<String, String> =
-        analyticsParamsOf(
-            PARAM_VERSION to version,
-            PARAM_PHASE to phase,
-            PARAM_SDK_INT to sdkInt,
-            PARAM_ERROR_TYPE to error.analyticsType(),
-            PARAM_ERROR_MESSAGE to error.analyticsMessage(),
-        )
+        error: Throwable,
+    ): Map<String, String> = analyticsParamsOf(
+        PARAM_VERSION to version,
+        PARAM_PHASE to phase,
+        PARAM_SDK_INT to sdkInt,
+        PARAM_ERROR_TYPE to error.analyticsType(),
+        PARAM_ERROR_MESSAGE to error.analyticsMessage(),
+    )
 
-    private fun errorReportMessage(params: Map<String, String>): String =
-        buildString {
-            append("Update failed")
-            listOf(PARAM_PHASE, PARAM_SDK_INT, PARAM_VERSION, PARAM_ERROR_TYPE).forEach { key ->
-                params[key]?.let { value ->
-                    append(", ")
-                    append(key)
-                    append("=")
-                    append(value)
-                }
+    private fun errorReportMessage(params: Map<String, String>): String = buildString {
+        append("Update failed")
+        listOf(PARAM_PHASE, PARAM_SDK_INT, PARAM_VERSION, PARAM_ERROR_TYPE).forEach { key ->
+            params[key]?.let { value ->
+                append(", ")
+                append(key)
+                append("=")
+                append(value)
             }
         }
+    }
 
     private fun Throwable.isExpectedUserOutcome(): Boolean =
         this is UpdatePermissionRequiredException || this is UpdateInstallCancelledException
 
-    private fun Throwable.analyticsMessage(): String? =
-        message
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
-            ?.lineSequence()
-            ?.joinToString(" ")
-            ?.take(MAX_ERROR_MESSAGE_LENGTH)
+    private fun Throwable.analyticsMessage(): String? = message
+        ?.trim()
+        ?.takeIf { it.isNotBlank() }
+        ?.lineSequence()
+        ?.joinToString(" ")
+        ?.take(MAX_ERROR_MESSAGE_LENGTH)
 
     private companion object {
         const val ACTION_CONFIRM = "confirm"

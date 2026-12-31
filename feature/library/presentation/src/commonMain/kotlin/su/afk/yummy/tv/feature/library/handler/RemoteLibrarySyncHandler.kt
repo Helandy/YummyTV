@@ -18,14 +18,16 @@ internal class RemoteLibrarySyncHandler(
         forceRefresh: Boolean = false,
     ): RemoteLibrarySyncResult = syncRemoteLibrary(userId, forceRefresh)
 
-    suspend fun removeRemoteEntry(animeId: Int, target: LibraryRemoveTarget): Result<Unit> =
-        runSuspendCatching {
-            when (target) {
-                LibraryRemoveTarget.LIST -> removeAnimeList(animeId)
-                LibraryRemoveTarget.FAVORITE -> setAnimeFavorite(animeId, false)
-            }
-            Result.success(Unit)
-        }.getOrElse { error ->
-            Result.failure(error)
+    suspend fun removeRemoteEntry(
+        animeId: Int,
+        target: LibraryRemoveTarget,
+    ): Result<Unit> = runSuspendCatching {
+        when (target) {
+            LibraryRemoveTarget.LIST -> removeAnimeList(animeId)
+            LibraryRemoveTarget.FAVORITE -> setAnimeFavorite(animeId, false)
         }
+        Result.success(Unit)
+    }.getOrElse { error ->
+        Result.failure(error)
+    }
 }

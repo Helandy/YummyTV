@@ -3,7 +3,8 @@ package su.afk.yummy.tv.domain.collection.model
 enum class CollectionVote(val apiValue: Int) {
     LIKE(1),
     NEUTRAL(0),
-    DISLIKE(-1);
+    DISLIKE(-1),
+    ;
 
     companion object {
         fun fromApi(value: Int?): CollectionVote = when (value) {

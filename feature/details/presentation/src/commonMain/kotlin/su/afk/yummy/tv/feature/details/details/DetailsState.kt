@@ -146,7 +146,10 @@ class DetailsState {
         data class GenreSelected(val id: Int) : Event
 
         /** Пользователь нажал на студию. */
-        data class StudioSelected(val id: Int, val url: String?) : Event
+        data class StudioSelected(
+            val id: Int,
+            val url: String?,
+        ) : Event
 
         /** Пользователь нажал на создателя. */
         data class DirectorSelected(val id: Int) : Event
@@ -263,6 +266,9 @@ class DetailsState {
 
     sealed interface Effect : UiEffect {
         /** Открыть системный шаринг со ссылкой [url] на тайтл [title]. */
-        data class ShareAnime(val title: String, val url: String) : Effect
+        data class ShareAnime(
+            val title: String,
+            val url: String,
+        ) : Effect
     }
 }

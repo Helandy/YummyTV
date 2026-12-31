@@ -21,9 +21,7 @@ import androidx.compose.ui.unit.dp
  * Ничего не потребляет, поэтому список под ним скроллится как обычно.
  */
 @Stable
-class MobileHideOnScrollState internal constructor(
-    private val thresholdPx: Float,
-) {
+class MobileHideOnScrollState internal constructor(private val thresholdPx: Float) {
     /** Должна ли шапка сейчас показываться. */
     var isVisible by mutableStateOf(true)
         private set
@@ -54,7 +52,10 @@ class MobileHideOnScrollState internal constructor(
     }
 
     val nestedScrollConnection: NestedScrollConnection = object : NestedScrollConnection {
-        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        override fun onPreScroll(
+            available: Offset,
+            source: NestedScrollSource,
+        ): Offset {
             onScroll(available.y)
             return Offset.Zero
         }

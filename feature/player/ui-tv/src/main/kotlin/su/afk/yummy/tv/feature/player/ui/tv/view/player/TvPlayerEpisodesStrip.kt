@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -47,16 +48,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.focus.FocusRequester
 import kotlinx.collections.immutable.ImmutableList
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.thumbnailModels
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeItem
-import su.afk.yummy.tv.feature.player.ui.tv.utils.timingLabel
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeProgress
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.thumbnailModels
+import su.afk.yummy.tv.feature.player.ui.tv.utils.timingLabel
 
 /** Высота ленты: она перекрывает ряд управления, видео остаётся на месте. */
 private val STRIP_HEIGHT = 212.dp
@@ -173,7 +173,13 @@ private fun EpisodeCard(
                 .clip(CARD_SHAPE)
                 .background(Color.White.copy(alpha = 0.10f))
                 .border(
-                    width = if (focused) 3.dp else if (selected) 2.dp else 0.dp,
+                    width = if (focused) {
+                        3.dp
+                    } else if (selected) {
+                        2.dp
+                    } else {
+                        0.dp
+                    },
                     color = if (focused) primary else Color.White.copy(alpha = 0.86f),
                     shape = CARD_SHAPE,
                 ),
@@ -187,15 +193,14 @@ private fun EpisodeCard(
                     modifier = Modifier.matchParentSize(),
                 )
             }
-            when (val progress = item.progress) {
-                is PlayerEpisodeProgress.InProgress -> LinearProgressIndicator(
+            val progress = item.progress
+            if (progress is PlayerEpisodeProgress.InProgress) {
+                LinearProgressIndicator(
                     progress = { progress.progress.coerceIn(0f, 1f) },
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
                     color = primary,
                     trackColor = Color.Black.copy(alpha = 0.5f),
                 )
-
-                else -> Unit
             }
             TvPlayerEpisodeBadges(
                 item = item,

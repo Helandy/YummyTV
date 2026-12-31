@@ -29,8 +29,13 @@ internal fun createDownloadStreamRefresher(
             is PlayerStreamResolveResult.Stream -> {
                 val strategy = strategyResolver.resolve(item)
                 DownloadStreamResolution.Stream(
-                    result.url, result.headers, result.qualities, result.qualityHeaders,
-                    strategy.numericQualitiesOnly, strategy.allowsQualityFallbackToHighest, strategy.reusesHeadersOnRefresh,
+                    result.url,
+                    result.headers,
+                    result.qualities,
+                    result.qualityHeaders,
+                    strategy.numericQualitiesOnly,
+                    strategy.allowsQualityFallbackToHighest,
+                    strategy.reusesHeadersOnRefresh,
                 )
             }
             is PlayerStreamResolveResult.KodikBlocked -> DownloadStreamResolution.Failure(

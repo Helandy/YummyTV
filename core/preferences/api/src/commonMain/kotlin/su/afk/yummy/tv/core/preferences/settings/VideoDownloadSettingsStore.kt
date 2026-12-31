@@ -15,5 +15,8 @@ interface VideoDownloadSettingsStore {
     fun videoDownloadPreset(animeId: Int): Flow<VideoDownloadPreset?>
 
     /** Сохраняет пресет источника тайтла; `null` сбрасывает его. */
-    suspend fun setVideoDownloadPreset(animeId: Int, preset: VideoDownloadPreset?)
+    suspend fun setVideoDownloadPreset(
+        animeId: Int,
+        preset: VideoDownloadPreset?,
+    )
 }

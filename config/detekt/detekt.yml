@@ -1,0 +1,176 @@
+# Конфигурация Detekt 2.0 для YummyTV (строгий режим поверх дефолтного набора, buildUponDefaultConfig = true).
+# Правила форматирования управляются ktlint (.editorconfig) и здесь не дублируются.
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  ComplexCondition:
+    active: true
+    allowedConditions: 3
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 25
+    excludes:
+      - '**/test/**'
+      - '**/*Test/**'
+  LargeClass:
+    active: true
+    allowedLines: 800
+    excludes:
+      - '**/test/**'
+      - '**/*Test/**'
+  LongMethod:
+    active: true
+    allowedLines: 120
+    excludes:
+      - '**/test/**'
+      - '**/*Test/**'
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 5
+    allowedConstructorParameters: 6
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+    ignoreAnnotated: ['Composable']
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 4
+  TooManyFunctions:
+    active: false
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+
+empty-blocks:
+  EmptyFunctionBlock:
+    active: true
+    ignoreOverridden: true
+
+exceptions:
+  NotImplementedDeclaration:
+    active: true
+    excludes:
+      - '**/test/**'
+      - '**/*Test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/androidHostTest/**'
+      - '**/iosTest/**'
+  TooGenericExceptionCaught:
+    active: false
+
+naming:
+  FunctionNaming:
+    active: true
+    excludes:
+      - '**/test/**'
+      - '**/*Test/**'
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    # Контролируется ktlint (standard:filename) без ложных срабатываний на Koin-модулях и top-level Composable
+    active: false
+  TopLevelPropertyNaming:
+    active: true
+    # Разрешает как SCREAMING_SNAKE_CASE, так и PascalCase (стандарт Compose для констант/размеров/цветов)
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
+
+performance:
+  UnnecessaryPartOfBinaryExpression:
+    active: true
+  UnnecessarySubjectlessWhen:
+    active: true
+
+potential-bugs:
+  EqualsWithHashCodeUseSameFields:
+    active: true
+  MissingPackageDeclaration:
+    active: true
+    excludes: ['**/*.kts']
+  PropertyUsedBeforeDeclaration:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+
+standard-library:
+  AlsoCouldBeApply:
+    active: true
+  UseIfEmptyOrIfBlank:
+    active: true
+
+style:
+  CollapsibleIfStatements:
+    active: true
+  DoubleNegativeExpression:
+    active: true
+  ForbiddenImport:
+    active: true
+    excludes:
+      - '**/test/**'
+      - '**/*Test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/androidHostTest/**'
+      - '**/iosTest/**'
+    allowedImports:
+      - 'androidx.compose.material.icons.*'
+    forbiddenImports:
+      - value: 'kotlinx.coroutines.GlobalScope'
+        reason: 'Используйте структурированный CoroutineScope вместо GlobalScope.'
+      - value: 'kotlinx.coroutines.runBlocking'
+        reason: 'Избегайте блокирующего runBlocking в прод-коде; используйте suspend-функции.'
+      - value: 'android.util.Log'
+        reason: 'Используйте проектный логгер (AppLog / core:analytics) вместо прямого android.util.Log.'
+      - value: 'java.util.Date'
+        reason: 'Устаревший API; используйте java.time или epoch millis.'
+      - value: 'java.text.SimpleDateFormat'
+        reason: 'Не потокобезопасен; используйте java.time.format.DateTimeFormatter.'
+      - value: 'org.mockito.*'
+        reason: 'В проекте используется MockK вместо Mockito.'
+      - value: 'androidx.compose.material.*'
+        reason: 'В проекте используется Material 3 (androidx.compose.material3.*).'
+  MagicNumber:
+    active: false
+  MandatoryBracesLoops:
+    active: true
+  MaxLineLength:
+    # Длина строки контролируется ktlint (max_line_length = 120 в .editorconfig)
+    active: false
+  OptionalUnit:
+    active: true
+  RedundantVisibilityModifier:
+    active: true
+  ReturnCount:
+    active: true
+    max: 3
+    excludeGuardClauses: true
+  StringShouldBeRawString:
+    active: false
+  UnnecessaryBackticks:
+    active: true
+  UnnecessaryInnerClass:
+    active: true
+  UnusedPrivateFunction:
+    active: true
+    ignoreAnnotated: ['Preview']
+  UnusedPrivateProperty:
+    active: true
+    ignoreAnnotated: ['Preview']
+  UseDataClass:
+    active: true
+  UseIfInsteadOfWhen:
+    active: true
+  WildcardImport:
+    # Контролируется ktlint (standard:no-wildcard-imports)
+    active: false

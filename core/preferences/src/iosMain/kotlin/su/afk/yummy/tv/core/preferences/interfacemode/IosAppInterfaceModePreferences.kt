@@ -1,8 +1,6 @@
 package su.afk.yummy.tv.core.preferences.interfacemode
 
 import platform.Foundation.NSUserDefaults
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 
 internal class IosAppInterfaceModePreferences(
     private val userDefaults: NSUserDefaults = NSUserDefaults.standardUserDefaults,

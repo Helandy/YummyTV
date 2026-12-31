@@ -19,11 +19,14 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * Если S3-зеркало не настроено, [findTitle] возвращает `null` без ошибок.
  */
 
-internal class AvailabilityAnime4kRepository(
-    private val findSourceAvailability: FindSourceAvailabilityUseCase,
-) : Anime4kRepository {
+internal class AvailabilityAnime4kRepository(private val findSourceAvailability: FindSourceAvailabilityUseCase) :
+    Anime4kRepository {
 
-    private data class StreamKey(val malId: Int, val episode: String, val team: String)
+    private data class StreamKey(
+        val malId: Int,
+        val episode: String,
+        val team: String,
+    )
 
     private val cacheMutex = Mutex()
     private val streamsCache = mutableMapOf<StreamKey, Anime4kStreams>()
@@ -62,7 +65,10 @@ internal class AvailabilityAnime4kRepository(
         return cacheMutex.withLock { streamsCache[key] } ?: throw Anime4kApiException.NotFound()
     }
 
-    private suspend fun indexAndMapTitle(malId: Int, source: SourceAvailability): Anime4kTitle? {
+    private suspend fun indexAndMapTitle(
+        malId: Int,
+        source: SourceAvailability,
+    ): Anime4kTitle? {
         if (source.variants.isEmpty()) return null
         val referer = source.url
         val dubbingsByEpisode = LinkedHashMap<String, MutableList<String>>()

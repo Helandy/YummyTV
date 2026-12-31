@@ -33,7 +33,8 @@ internal fun transferStatusLabel(status: UserAnimeList): String = stringResource
 internal fun resolveUiText(text: UiText): String = when (text) {
     is UiText.Plain -> text.value
     is UiText.ComposeRes -> stringResource(text.resource, *text.args.toTypedArray())
-    is UiText.Failure -> text.fallback?.let { resolveUiText(it) } ?: stringResource(Res.string.library_transfer_error_import_failed)
+    is UiText.Failure -> text.fallback?.let { resolveUiText(it) }
+        ?: stringResource(Res.string.library_transfer_error_import_failed)
     is UiText.Res -> stringResource(Res.string.library_transfer_error_import_failed)
 }
 

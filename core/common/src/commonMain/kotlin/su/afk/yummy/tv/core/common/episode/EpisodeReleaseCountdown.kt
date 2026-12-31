@@ -34,7 +34,7 @@ fun releaseCountdown(
 
         else -> {
             (secondsUntilRelease / SECONDS_PER_MINUTE).coerceAtLeast(1) to
-                    EpisodeReleaseCountdown.TimeUnit.MINUTES
+                EpisodeReleaseCountdown.TimeUnit.MINUTES
         }
     }
 

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.preferences.settings.datastore
 
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import su.afk.yummy.tv.core.model.settings.BoostyPromptSnapshot
@@ -24,6 +23,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.supportP
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.supportPromptFirstInstallTimeMsKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.tvViewerPickerOnStartKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchNextEnabledKey
+import kotlin.time.Clock
 
 internal class DataStoreAppLifecycleSettingsStore(
     private val store: SettingsDataStore,
@@ -82,11 +82,9 @@ internal class DataStoreAppLifecycleSettingsStore(
 
     override val onboardingToursSeen: Flow<Set<String>> = store.stringSet(onboardingToursSeenKey)
 
-    override suspend fun setWatchNextEnabled(enabled: Boolean) =
-        store.setBoolean(watchNextEnabledKey, enabled)
+    override suspend fun setWatchNextEnabled(enabled: Boolean) = store.setBoolean(watchNextEnabledKey, enabled)
 
-    override suspend fun setBetaUpdatesEnabled(enabled: Boolean) =
-        store.setBoolean(betaUpdatesEnabledKey, enabled)
+    override suspend fun setBetaUpdatesEnabled(enabled: Boolean) = store.setBoolean(betaUpdatesEnabledKey, enabled)
 
     override suspend fun setAppLogRecordingEnabled(enabled: Boolean) =
         store.setBoolean(appLogRecordingEnabledKey, enabled)
@@ -99,8 +97,7 @@ internal class DataStoreAppLifecycleSettingsStore(
         }
     }
 
-    override suspend fun dismissSupportPrompt() =
-        store.setBoolean(supportPromptDismissedKey, true)
+    override suspend fun dismissSupportPrompt() = store.setBoolean(supportPromptDismissedKey, true)
 
     override suspend fun ensureCommunityPromptFirstUseInitialized() {
         store.edit { prefs ->
@@ -110,11 +107,9 @@ internal class DataStoreAppLifecycleSettingsStore(
         }
     }
 
-    override suspend fun dismissCommunityPrompt() =
-        store.setBoolean(communityPromptDismissedKey, true)
+    override suspend fun dismissCommunityPrompt() = store.setBoolean(communityPromptDismissedKey, true)
 
-    override suspend fun dismissBoostyPrompt() =
-        store.setBoolean(boostyPromptDismissedKey, true)
+    override suspend fun dismissBoostyPrompt() = store.setBoolean(boostyPromptDismissedKey, true)
 
     override suspend fun markAnnouncementSeen(id: String) {
         store.edit { prefs -> prefs[lastSeenAnnouncementIdKey] = id }
@@ -123,17 +118,13 @@ internal class DataStoreAppLifecycleSettingsStore(
     override suspend fun markNotificationPermissionRequested() =
         store.setBoolean(notificationPermissionRequestedKey, true)
 
-    override suspend fun markEpisodePushPromptShown() =
-        store.setBoolean(episodePushPromptShownKey, true)
+    override suspend fun markEpisodePushPromptShown() = store.setBoolean(episodePushPromptShownKey, true)
 
-    override suspend fun markPreviewChannelPromptAnswered() =
-        store.setBoolean(previewChannelPromptAnsweredKey, true)
+    override suspend fun markPreviewChannelPromptAnswered() = store.setBoolean(previewChannelPromptAnsweredKey, true)
 
-    override suspend fun dismissContinueDubbingHint() =
-        store.setBoolean(continueDubbingHintDismissedKey, true)
+    override suspend fun dismissContinueDubbingHint() = store.setBoolean(continueDubbingHintDismissedKey, true)
 
-    override suspend fun dismissDetailsSectionsHint() =
-        store.setBoolean(detailsSectionsHintDismissedKey, true)
+    override suspend fun dismissDetailsSectionsHint() = store.setBoolean(detailsSectionsHintDismissedKey, true)
 
     override suspend fun markOnboardingTourSeen(tourId: String) {
         store.edit { prefs ->

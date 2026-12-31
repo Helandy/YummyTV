@@ -2,8 +2,6 @@
 
 package su.afk.yummy.tv.feature.player.ui.mobile.engine
 
-import kotlin.concurrent.AtomicInt
-import kotlin.io.encoding.Base64
 import kotlinx.cinterop.IntVar
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
@@ -61,6 +59,8 @@ import platform.posix.sockaddr_in
 import platform.posix.socket
 import platform.posix.socklen_tVar
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
+import kotlin.concurrent.AtomicInt
+import kotlin.io.encoding.Base64
 
 /**
  * Локальный loopback HTTP-прокси (`127.0.0.1:0`) для потоков HLS с динамическими или
@@ -162,17 +162,17 @@ internal class IosHlsProxyHttpServer(
             val clientFd = accept(serverFd, null, null)
             if (clientFd < 0) {
                 if (stopped.value != 0) break
-                continue
-            }
-            memScoped {
-                val one = alloc<IntVar>().apply { value = 1 }
-                setsockopt(clientFd, SOL_SOCKET, SO_NOSIGPIPE, one.ptr, sizeOf<IntVar>().convert())
-            }
-            scope.launch {
-                try {
-                    handleClient(clientFd)
-                } finally {
-                    close(clientFd)
+            } else {
+                memScoped {
+                    val one = alloc<IntVar>().apply { value = 1 }
+                    setsockopt(clientFd, SOL_SOCKET, SO_NOSIGPIPE, one.ptr, sizeOf<IntVar>().convert())
+                }
+                scope.launch {
+                    try {
+                        handleClient(clientFd)
+                    } finally {
+                        close(clientFd)
+                    }
                 }
             }
         }
@@ -230,7 +230,8 @@ internal class IosHlsProxyHttpServer(
             return
         }
 
-        if (isAlloha && !isPlaylist && upstream.statusCode in 200..299 && upstream.body.isNotEmpty()) {
+        val isSuccessfulMedia = !isPlaylist && upstream.statusCode in 200..299
+        if (isAlloha && isSuccessfulMedia && upstream.body.isNotEmpty()) {
             AllohaEdgeHash.bytesLoaded.addAndGet(upstream.body.size.toLong())
         }
 
@@ -240,7 +241,9 @@ internal class IosHlsProxyHttpServer(
             upstream.body.size.toLong()
         }
         val headerBlock = buildString {
-            append("HTTP/1.1 ").append(upstream.statusCode).append(' ').append(statusReason(upstream.statusCode)).append("\r\n")
+            append(
+                "HTTP/1.1 ",
+            ).append(upstream.statusCode).append(' ').append(statusReason(upstream.statusCode)).append("\r\n")
             val ct = upstream.contentType ?: contentTypeForUrl(finalUrl)
             append("Content-Type: ").append(ct).append("\r\n")
             append("Content-Length: ").append(contentLength).append("\r\n")
@@ -305,28 +308,30 @@ internal class IosHlsProxyHttpServer(
         }
     }
 
-    internal fun rewritePlaylist(playlistText: String, baseUrl: String): String =
-        playlistText.lines().joinToString("\n") { rawLine ->
-            val trimmed = rawLine.trim()
-            when {
-                trimmed.isEmpty() -> rawLine
-                trimmed.startsWith("#") -> {
-                    if (URI_ATTR_REGEX.containsMatchIn(trimmed)) {
-                        URI_ATTR_REGEX.replace(trimmed) { match ->
-                            val rawUri = match.groupValues[1]
-                            val resolved = resolveUrl(baseUrl, rawUri)
-                            """URI="${proxyUrlFor(resolved)}""""
-                        }
-                    } else {
-                        rawLine
+    internal fun rewritePlaylist(
+        playlistText: String,
+        baseUrl: String,
+    ): String = playlistText.lines().joinToString("\n") { rawLine ->
+        val trimmed = rawLine.trim()
+        when {
+            trimmed.isEmpty() -> rawLine
+            trimmed.startsWith("#") -> {
+                if (URI_ATTR_REGEX.containsMatchIn(trimmed)) {
+                    URI_ATTR_REGEX.replace(trimmed) { match ->
+                        val rawUri = match.groupValues[1]
+                        val resolved = resolveUrl(baseUrl, rawUri)
+                        """URI="${proxyUrlFor(resolved)}""""
                     }
-                }
-                else -> {
-                    val resolved = resolveUrl(baseUrl, trimmed)
-                    proxyUrlFor(resolved)
+                } else {
+                    rawLine
                 }
             }
+            else -> {
+                val resolved = resolveUrl(baseUrl, trimmed)
+                proxyUrlFor(resolved)
+            }
         }
+    }
 
     private fun extractTargetUrl(rawTarget: String): String? {
         val query = rawTarget.substringAfter('?', "")
@@ -345,7 +350,10 @@ internal class IosHlsProxyHttpServer(
         return decoded.takeIf { it.startsWith("http://") || it.startsWith("https://") }
     }
 
-    private fun resolveUrl(baseUrl: String, relative: String): String {
+    private fun resolveUrl(
+        baseUrl: String,
+        relative: String,
+    ): String {
         if (relative.startsWith("http://") || relative.startsWith("https://")) return relative
         if (relative.startsWith("//")) {
             val scheme = baseUrl.substringBefore("://", "https")
@@ -356,7 +364,10 @@ internal class IosHlsProxyHttpServer(
         return resolved?.absoluteString ?: relative
     }
 
-    private fun looksLikePlaylist(url: String, contentType: String?): Boolean {
+    private fun looksLikePlaylist(
+        url: String,
+        contentType: String?,
+    ): Boolean {
         val clean = url.substringBefore('?').substringBefore('#').lowercase()
         if (clean.endsWith(".m3u8") || clean.endsWith(".m3u")) return true
         val ct = contentType?.lowercase().orEmpty()
@@ -378,21 +389,21 @@ internal class IosHlsProxyHttpServer(
         }
     }
 
-    private fun contentTypeForUrl(url: String): String =
-        when (guessExtension(url)) {
-            "m3u8" -> "application/vnd.apple.mpegurl"
-            "ts" -> "video/mp2t"
-            "m4s", "mp4" -> "video/mp4"
-            "aac" -> "audio/aac"
-            "vtt" -> "text/vtt"
-            else -> "application/octet-stream"
-        }
+    private fun contentTypeForUrl(url: String): String = when (guessExtension(url)) {
+        "m3u8" -> "application/vnd.apple.mpegurl"
+        "ts" -> "video/mp2t"
+        "m4s", "mp4" -> "video/mp4"
+        "aac" -> "audio/aac"
+        "vtt" -> "text/vtt"
+        else -> "application/octet-stream"
+    }
 
     private fun readHttpHeaders(clientFd: Int): String? {
         val acc = ByteArray(MAX_HEADER_BYTES)
         var total = 0
         val chunk = ByteArray(1024)
-        while (total < MAX_HEADER_BYTES) {
+        var headerComplete = false
+        while (total < MAX_HEADER_BYTES && !headerComplete) {
             val n = chunk.usePinned { pinned ->
                 recv(clientFd, pinned.addressOf(0), chunk.size.convert(), 0).toInt()
             }
@@ -400,32 +411,41 @@ internal class IosHlsProxyHttpServer(
             val copyLen = n.coerceAtMost(MAX_HEADER_BYTES - total)
             chunk.copyInto(acc, destinationOffset = total, startIndex = 0, endIndex = copyLen)
             total += copyLen
-            if (containsHeaderTerminator(acc, total)) break
+            headerComplete = containsHeaderTerminator(acc, total)
         }
         if (total <= 0) return null
         return acc.decodeToString(startIndex = 0, endIndex = total)
     }
 
-    private fun containsHeaderTerminator(buf: ByteArray, len: Int): Boolean {
+    private fun containsHeaderTerminator(
+        buf: ByteArray,
+        len: Int,
+    ): Boolean {
         if (len < 4) return false
         for (i in 0..len - 4) {
-            if (buf[i] == '\r'.code.toByte() &&
-                buf[i + 1] == '\n'.code.toByte() &&
-                buf[i + 2] == '\r'.code.toByte() &&
-                buf[i + 3] == '\n'.code.toByte()
-            ) {
+            val isFirstCrlf = buf[i] == '\r'.code.toByte() && buf[i + 1] == '\n'.code.toByte()
+            val isSecondCrlf = buf[i + 2] == '\r'.code.toByte() && buf[i + 3] == '\n'.code.toByte()
+            if (isFirstCrlf && isSecondCrlf) {
                 return true
             }
         }
         return false
     }
 
-    private fun sendStatus(clientFd: Int, code: Int, reason: String) {
+    private fun sendStatus(
+        clientFd: Int,
+        code: Int,
+        reason: String,
+    ) {
         val response = "HTTP/1.1 $code $reason\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         sendAll(clientFd, response.encodeToByteArray())
     }
 
-    private fun sendAll(clientFd: Int, data: ByteArray, length: Int = data.size): Boolean {
+    private fun sendAll(
+        clientFd: Int,
+        data: ByteArray,
+        length: Int = data.size,
+    ): Boolean {
         var sentTotal = 0
         return data.usePinned { pinned ->
             while (sentTotal < length) {
@@ -465,7 +485,8 @@ internal class IosHlsProxyHttpServer(
     private class ProxyRedirectDelegate(
         private val baseHeaders: Map<String, String>,
         private val isAlloha: Boolean,
-    ) : NSObject(), NSURLSessionTaskDelegateProtocol {
+    ) : NSObject(),
+        NSURLSessionTaskDelegateProtocol {
         override fun URLSession(
             session: NSURLSession,
             task: NSURLSessionTask,

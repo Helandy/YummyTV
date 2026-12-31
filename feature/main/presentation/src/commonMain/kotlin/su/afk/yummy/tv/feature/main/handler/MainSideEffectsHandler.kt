@@ -31,23 +31,22 @@ internal class MainSideEffectsHandler(
     private val getGuestLibrarySummary: GetGuestLibrarySummaryUseCase? = null,
     private val transferGuestLibrary: TransferGuestLibraryToAccountUseCase? = null,
 ) {
-    suspend fun checkForUpdates(): MainUpdateCheckResult =
-        runSuspendCatching {
-            val isCurrentVersionSupported = versionSupportChecker.isCurrentVersionSupported()
-            val release = checkAppUpdate(
-                includePrerelease = settingsStore.betaUpdatesEnabled.first(),
-                required = !isCurrentVersionSupported,
-                manual = false,
-            ) ?: return@runSuspendCatching MainUpdateCheckResult.NotAvailable
-            MainUpdateCheckResult.Available(
-                version = release.version,
-                apkUrl = release.apkUrl,
-                changelog = release.changelog,
-                required = !isCurrentVersionSupported,
-                updatesCount = release.updatesCount,
-                isPrerelease = release.isPrerelease,
-            )
-        }.getOrDefault(MainUpdateCheckResult.NotAvailable)
+    suspend fun checkForUpdates(): MainUpdateCheckResult = runSuspendCatching {
+        val isCurrentVersionSupported = versionSupportChecker.isCurrentVersionSupported()
+        val release = checkAppUpdate(
+            includePrerelease = settingsStore.betaUpdatesEnabled.first(),
+            required = !isCurrentVersionSupported,
+            manual = false,
+        ) ?: return@runSuspendCatching MainUpdateCheckResult.NotAvailable
+        MainUpdateCheckResult.Available(
+            version = release.version,
+            apkUrl = release.apkUrl,
+            changelog = release.changelog,
+            required = !isCurrentVersionSupported,
+            updatesCount = release.updatesCount,
+            isPrerelease = release.isPrerelease,
+        )
+    }.getOrDefault(MainUpdateCheckResult.NotAvailable)
 
     suspend fun restoreAccountIfMissing() {
         runSuspendCatching { restoreAccountSession() }
@@ -117,7 +116,10 @@ internal class MainSideEffectsHandler(
     }
 
     /** Сохраняет флаг активного переноса для автопродолжения после возможного убийства процесса. */
-    suspend fun setGuestTransferInProgress(userId: Int, inProgress: Boolean) {
+    suspend fun setGuestTransferInProgress(
+        userId: Int,
+        inProgress: Boolean,
+    ) {
         if (userId <= 0) return
         runSuspendCatching { settingsStore.setGuestLibraryTransferInProgress(userId, inProgress) }
     }

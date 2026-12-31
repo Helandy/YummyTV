@@ -7,18 +7,17 @@ import su.afk.yummy.tv.core.common.player.isServerMirrorOfExtraSource
  * Серверный прогресс видео из `/videos` (`watched`), приведённый к [AnimeWatchProgress].
  * `null`, если сервер ничего не помнит про видео или не прислал длительность.
  */
-fun AnimeVideo.toServerWatchProgress(animeId: Int): AnimeWatchProgress? =
-    serverWatchProgressOf(
-        animeId = animeId,
-        episode = episode,
-        videoId = id,
-        episodeUrl = iframeUrl,
-        watchedEndTimeSeconds = watchedEndTimeSeconds,
-        watchedDateSeconds = watchedDateSeconds,
-        durationSeconds = durationSeconds,
-        playerName = player,
-        dubbing = dubbing,
-    )
+fun AnimeVideo.toServerWatchProgress(animeId: Int): AnimeWatchProgress? = serverWatchProgressOf(
+    animeId = animeId,
+    episode = episode,
+    videoId = id,
+    episodeUrl = iframeUrl,
+    watchedEndTimeSeconds = watchedEndTimeSeconds,
+    watchedDateSeconds = watchedDateSeconds,
+    durationSeconds = durationSeconds,
+    playerName = player,
+    dubbing = dubbing,
+)
 
 /** То же для сырых полей видео — когда [AnimeVideo] под рукой нет (кэш в Room). */
 fun serverWatchProgressOf(
@@ -66,7 +65,10 @@ fun mergeEpisodeProgress(
     return result.values.toList()
 }
 
-private fun newerOf(a: AnimeWatchProgress, b: AnimeWatchProgress): AnimeWatchProgress {
+private fun newerOf(
+    a: AnimeWatchProgress,
+    b: AnimeWatchProgress,
+): AnimeWatchProgress {
     val newer = if (b.updatedAt > a.updatedAt) b else a
     val older = if (newer === b) a else b
     val isMirror = isServerMirrorOfExtraSource(
@@ -78,10 +80,9 @@ private fun newerOf(a: AnimeWatchProgress, b: AnimeWatchProgress): AnimeWatchPro
     return if (isMirror) older.copy(updatedAt = newer.updatedAt) else newer
 }
 
-private fun AnimeWatchProgress.episodeMergeKey(): String =
-    when {
-        animeId > 0 && episode.isNotBlank() -> "$animeId:episode:${episode.episodeGroupKey()}"
-        videoId > 0 -> "video:$videoId"
-        episodeUrl.isNotBlank() -> "url:$episodeUrl"
-        else -> "entry:${hashCode()}"
-    }
+private fun AnimeWatchProgress.episodeMergeKey(): String = when {
+    animeId > 0 && episode.isNotBlank() -> "$animeId:episode:${episode.episodeGroupKey()}"
+    videoId > 0 -> "video:$videoId"
+    episodeUrl.isNotBlank() -> "url:$episodeUrl"
+    else -> "entry:${hashCode()}"
+}

@@ -36,7 +36,10 @@ import su.afk.yummy.tv.feature.account.resources.account_switch_failed
 import su.afk.yummy.tv.feature.account.resources.account_switch_viewer
 
 @Composable
-internal fun AccountSwitcher(state: AccountChooserState.State, send: (Event) -> Unit) {
+internal fun AccountSwitcher(
+    state: AccountChooserState.State,
+    send: (Event) -> Unit,
+) {
     var pending by remember { mutableStateOf<YaniAccount?>(null) }
     if (state.phase == Phase.OPEN && state.accounts.isNotEmpty()) {
         DesktopTonalPill(
@@ -119,7 +122,10 @@ internal fun AccountSwitcher(state: AccountChooserState.State, send: (Event) -> 
             text = { Text(stringResource(Res.string.account_remove_viewer_confirm_message, account.nickname)) },
             confirmButton = {
                 TextButton(
-                    onClick = { pending = null; send(Event.RemoveAccount(account.id)) },
+                    onClick = {
+                        pending = null
+                        send(Event.RemoveAccount(account.id))
+                    },
                     modifier = Modifier.testTag("confirmRemoveViewer"),
                 ) {
                     Text(

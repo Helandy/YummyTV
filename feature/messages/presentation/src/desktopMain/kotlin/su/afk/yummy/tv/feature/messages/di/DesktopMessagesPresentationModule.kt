@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.messages.di
 
-import java.util.concurrent.ConcurrentHashMap
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -9,6 +8,7 @@ import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.messages.chat.ChatViewModel
 import su.afk.yummy.tv.feature.messages.chat.handler.ChatMutationHandler
 import su.afk.yummy.tv.feature.messages.chat.handler.ChatUpdatesHandler
+import java.util.concurrent.ConcurrentHashMap
 
 fun desktopMessagesPresentationModule() = module {
     includes(sharedMessagesPresentationModule)

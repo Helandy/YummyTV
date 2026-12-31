@@ -22,9 +22,7 @@ import java.net.Socket
  * снимается, т.к. монитор живёт в [SingletonComponent] и переживает приложение целиком.
  */
 
-class AndroidNetworkConnectivityMonitor(
-    context: Context,
-) : NetworkConnectivityMonitor {
+class AndroidNetworkConnectivityMonitor(context: Context) : NetworkConnectivityMonitor {
 
     private val connectivityManager =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager

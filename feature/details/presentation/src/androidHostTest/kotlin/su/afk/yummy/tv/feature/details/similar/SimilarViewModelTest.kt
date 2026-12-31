@@ -9,10 +9,10 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,12 +35,12 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeRecommendationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRecommendationsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.SetAnimeRecommendationIgnoredUseCase
 import su.afk.yummy.tv.domain.anime.usecase.VoteAnimeRecommendationUseCase
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
-import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
+import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
 import su.afk.yummy.tv.feature.details.similar.SimilarState.Effect
 import su.afk.yummy.tv.feature.details.similar.SimilarState.Event
 
@@ -64,7 +64,8 @@ class SimilarViewModelTest : BaseUnitTest() {
         every { settingsStore.hiddenRecommendationIds } returns hiddenIds
         every { stringProvider.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
-        coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } returns listOf(recommendation(1), recommendation(2))
+        coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } returns
+            listOf(recommendation(1), recommendation(2))
         coEvery { repository.getAnimeRecommendations(ANIME_ID, true) } returns listOf(recommendation(3))
     }
 
@@ -81,8 +82,19 @@ class SimilarViewModelTest : BaseUnitTest() {
         analytics = DetailsAnalytics(tracker),
     )
 
-    private fun recommendation(id: Int, vote: AnimeRecommendationVote = AnimeRecommendationVote.NONE) =
-        AnimeRecommendation(animeId = id, title = "t$id", poster = null, rating = null, type = null, year = null, likes = 1, vote = vote)
+    private fun recommendation(
+        id: Int,
+        vote: AnimeRecommendationVote = AnimeRecommendationVote.NONE,
+    ) = AnimeRecommendation(
+        animeId = id,
+        title = "t$id",
+        poster = null,
+        rating = null,
+        type = null,
+        year = null,
+        likes = 1,
+        vote = vote,
+    )
 
     private fun SimilarState.State.items() = (similarState as SimilarUiState.Content).items
 
@@ -113,7 +125,10 @@ class SimilarViewModelTest : BaseUnitTest() {
     fun `failed load is an error state and retry recovers`() {
         coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } throws IllegalStateException("boom")
         val vm = createViewModel()
-        assertEquals("boom", ((vm.currentState.similarState as SimilarUiState.Error).message as UiText.Failure).cause.message)
+        assertEquals(
+            "boom",
+            ((vm.currentState.similarState as SimilarUiState.Error).message as UiText.Failure).cause.message,
+        )
         coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } returns listOf(recommendation(1))
 
         vm.setEvent(Event.RetrySelected)
@@ -140,8 +155,11 @@ class SimilarViewModelTest : BaseUnitTest() {
         val firstResult = CompletableDeferred<List<AnimeRecommendation>>()
         var siteCalls = 0
         coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } coAnswers {
-            if (++siteCalls == 1) withContext(NonCancellable) { firstResult.await() }
-            else listOf(recommendation(2))
+            if (++siteCalls == 1) {
+                withContext(NonCancellable) { firstResult.await() }
+            } else {
+                listOf(recommendation(2))
+            }
         }
         val vm = createViewModel()
         vm.setEvent(Event.SourceSelected(true))
@@ -280,7 +298,8 @@ class SimilarViewModelTest : BaseUnitTest() {
         coEvery { repository.voteAnimeRecommendation(ANIME_ID, 1, any()) } coAnswers { voteResult.await() }
         val vm = createViewModel()
         vm.setEvent(Event.VoteSelected(1, AnimeRecommendationVote.LIKE))
-        coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } returns listOf(recommendation(1).copy(title = "fresh"))
+        coEvery { repository.getAnimeRecommendations(ANIME_ID, false) } returns
+            listOf(recommendation(1).copy(title = "fresh"))
         vm.setEvent(Event.RetrySelected)
         voteResult.completeExceptionally(IllegalStateException("offline"))
         testScheduler.runCurrent()

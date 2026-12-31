@@ -86,7 +86,10 @@ class ErrorViewModelTest : BaseUnitTest() {
             store,
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = createViewModel() as T
+                override fun <T : ViewModel> create(
+                    modelClass: Class<T>,
+                    extras: CreationExtras,
+                ): T = createViewModel() as T
             },
         )[ErrorViewModel::class.java]
 

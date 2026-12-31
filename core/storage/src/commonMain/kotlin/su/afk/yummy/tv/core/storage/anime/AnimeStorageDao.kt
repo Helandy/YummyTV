@@ -11,7 +11,10 @@ import kotlinx.coroutines.flow.Flow
 abstract class AnimeStorageDao {
 
     @Query("SELECT * FROM anime_details WHERE animeId = :animeId AND language = :language LIMIT 1")
-    abstract suspend fun getDetailsEntry(animeId: Int, language: String): AnimeDetailsEntry?
+    abstract suspend fun getDetailsEntry(
+        animeId: Int,
+        language: String,
+    ): AnimeDetailsEntry?
 
     @Query(
         """
@@ -20,7 +23,10 @@ abstract class AnimeStorageDao {
         ORDER BY position
         """,
     )
-    abstract suspend fun getOtherTitles(animeId: Int, language: String): List<AnimeDetailTitleEntry>
+    abstract suspend fun getOtherTitles(
+        animeId: Int,
+        language: String,
+    ): List<AnimeDetailTitleEntry>
 
     @Query(
         """
@@ -54,10 +60,16 @@ abstract class AnimeStorageDao {
         ORDER BY position
         """,
     )
-    abstract suspend fun getScreenshots(animeId: Int, language: String): List<AnimeScreenshotEntry>
+    abstract suspend fun getScreenshots(
+        animeId: Int,
+        language: String,
+    ): List<AnimeScreenshotEntry>
 
     @Query("SELECT * FROM anime_video_caches WHERE animeId = :animeId AND language = :language LIMIT 1")
-    abstract suspend fun getVideoCacheEntry(animeId: Int, language: String): AnimeVideoCacheEntry?
+    abstract suspend fun getVideoCacheEntry(
+        animeId: Int,
+        language: String,
+    ): AnimeVideoCacheEntry?
 
     @Query(
         """
@@ -66,7 +78,10 @@ abstract class AnimeStorageDao {
         ORDER BY position
         """,
     )
-    abstract suspend fun getVideoEntries(animeId: Int, language: String): List<AnimeVideoEntry>
+    abstract suspend fun getVideoEntries(
+        animeId: Int,
+        language: String,
+    ): List<AnimeVideoEntry>
 
     /** Видео с серверным `watched` из неустаревших кэшей: после смены аккаунта кэш обнуляется. */
     @Query(
@@ -127,7 +142,10 @@ abstract class AnimeStorageDao {
         ORDER BY position
         """,
     )
-    abstract suspend fun getTrailerEntries(animeId: Int, language: String): List<AnimeTrailerEntry>
+    abstract suspend fun getTrailerEntries(
+        animeId: Int,
+        language: String,
+    ): List<AnimeTrailerEntry>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertDetails(entry: AnimeDetailsEntry)
@@ -163,7 +181,10 @@ abstract class AnimeStorageDao {
     abstract suspend fun insertTrailers(entries: List<AnimeTrailerEntry>)
 
     @Query("DELETE FROM anime_details WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteDetailsEntry(animeId: Int, language: String)
+    abstract suspend fun deleteDetailsEntry(
+        animeId: Int,
+        language: String,
+    )
 
     @Query("UPDATE anime_details SET cachedAt = 0")
     abstract suspend fun expireAllDetails()
@@ -181,22 +202,40 @@ abstract class AnimeStorageDao {
     abstract suspend fun clearCachedVideoUserState()
 
     @Query("DELETE FROM anime_detail_titles WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteOtherTitles(animeId: Int, language: String)
+    abstract suspend fun deleteOtherTitles(
+        animeId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM anime_detail_named_items WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteNamedItems(animeId: Int, language: String)
+    abstract suspend fun deleteNamedItems(
+        animeId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM anime_viewing_order WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteViewingOrder(animeId: Int, language: String)
+    abstract suspend fun deleteViewingOrder(
+        animeId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM anime_screenshots WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteScreenshots(animeId: Int, language: String)
+    abstract suspend fun deleteScreenshots(
+        animeId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM anime_video_caches WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteVideoCache(animeId: Int, language: String)
+    abstract suspend fun deleteVideoCache(
+        animeId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM anime_videos WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteVideos(animeId: Int, language: String)
+    abstract suspend fun deleteVideos(
+        animeId: Int,
+        language: String,
+    )
 
     @Query(
         """
@@ -204,7 +243,11 @@ abstract class AnimeStorageDao {
         WHERE animeId = :animeId AND language = :language AND fromAi = :fromAi
         """,
     )
-    abstract suspend fun deleteRecommendationCache(animeId: Int, language: String, fromAi: Boolean)
+    abstract suspend fun deleteRecommendationCache(
+        animeId: Int,
+        language: String,
+        fromAi: Boolean,
+    )
 
     @Query(
         """
@@ -212,16 +255,29 @@ abstract class AnimeStorageDao {
         WHERE animeId = :animeId AND language = :language AND fromAi = :fromAi
         """,
     )
-    abstract suspend fun deleteRecommendations(animeId: Int, language: String, fromAi: Boolean)
+    abstract suspend fun deleteRecommendations(
+        animeId: Int,
+        language: String,
+        fromAi: Boolean,
+    )
 
     @Query("DELETE FROM anime_trailer_caches WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteTrailerCache(animeId: Int, language: String)
+    abstract suspend fun deleteTrailerCache(
+        animeId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM anime_trailers WHERE animeId = :animeId AND language = :language")
-    abstract suspend fun deleteTrailers(animeId: Int, language: String)
+    abstract suspend fun deleteTrailers(
+        animeId: Int,
+        language: String,
+    )
 
     @Transaction
-    open suspend fun getDetails(animeId: Int, language: String): AnimeDetailsCache? {
+    open suspend fun getDetails(
+        animeId: Int,
+        language: String,
+    ): AnimeDetailsCache? {
         val entry = getDetailsEntry(animeId, language) ?: return null
         return AnimeDetailsCache(
             entry = entry,
@@ -235,7 +291,10 @@ abstract class AnimeStorageDao {
     }
 
     @Transaction
-    open suspend fun getVideos(animeId: Int, language: String): AnimeVideosCache? {
+    open suspend fun getVideos(
+        animeId: Int,
+        language: String,
+    ): AnimeVideosCache? {
         val entry = getVideoCacheEntry(animeId, language) ?: return null
         return AnimeVideosCache(
             entry = entry,
@@ -257,7 +316,10 @@ abstract class AnimeStorageDao {
     }
 
     @Transaction
-    open suspend fun getTrailers(animeId: Int, language: String): AnimeTrailersCache? {
+    open suspend fun getTrailers(
+        animeId: Int,
+        language: String,
+    ): AnimeTrailersCache? {
         val entry = getTrailerCacheEntry(animeId, language) ?: return null
         return AnimeTrailersCache(
             entry = entry,
@@ -286,7 +348,10 @@ abstract class AnimeStorageDao {
     }
 
     @Transaction
-    open suspend fun deleteDetails(animeId: Int, language: String) {
+    open suspend fun deleteDetails(
+        animeId: Int,
+        language: String,
+    ) {
         deleteDetailsEntry(animeId, language)
         deleteOtherTitles(animeId, language)
         deleteNamedItems(animeId, language)

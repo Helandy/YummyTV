@@ -14,12 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.feature.collection.resources.Res
-import su.afk.yummy.tv.feature.collection.resources.collection_comments
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionSelection
 import su.afk.yummy.tv.core.designsystem.mobile.MobileReactionsRow
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_comments
 
 @Composable
 internal fun CollectionEngagementPanel(

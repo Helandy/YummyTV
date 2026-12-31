@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.account.mapper
 
-import su.afk.yummy.tv.data.account.utils.extractPasskeyAttestationKeyData
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -19,6 +18,7 @@ import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyRpDto
 import su.afk.yummy.tv.data.account.dto.passkey.YaniPasskeyUserDto
 import su.afk.yummy.tv.data.account.utils.decodeBase64Flexible
 import su.afk.yummy.tv.data.account.utils.encodeBase64UrlNoPad
+import su.afk.yummy.tv.data.account.utils.extractPasskeyAttestationKeyData
 import java.io.ByteArrayOutputStream
 
 class YaniPasskeyMapperTest {
@@ -47,7 +47,10 @@ class YaniPasskeyMapperTest {
             "-_8B",
             json.getValue("excludeCredentials").jsonArray.single().jsonObject.getValue("id").jsonPrimitive.content,
         )
-        assertEquals(-7, json.getValue("pubKeyCredParams").jsonArray.single().jsonObject.getValue("alg").jsonPrimitive.int)
+        assertEquals(
+            -7,
+            json.getValue("pubKeyCredParams").jsonArray.single().jsonObject.getValue("alg").jsonPrimitive.int,
+        )
     }
 
     @Test
@@ -92,7 +95,7 @@ class YaniPasskeyMapperTest {
     }
 
     @Test
-    fun `toYaniCreatePasskeyBodyDto extracts P256 SPKI publicKey and authData from CBOR attestationObject when omitted`() {
+    fun `toYaniCreatePasskeyBodyDto extracts P256 SPKI key and authData from CBOR attestationObject`() {
         val x = ByteArray(32) { (it + 1).toByte() }
         val y = ByteArray(32) { (it + 33).toByte() }
         val attestationBase64Url = buildSampleP256AttestationObject(x = x, y = y)
@@ -151,14 +154,26 @@ class YaniPasskeyMapperTest {
     }
 
     /** Собирает валидный CBOR `attestationObject` (`{"fmt":"none","authData":<bytes>}`) с ключом COSE EC2 P-256 (`alg = -7`). */
-    private fun buildSampleP256AttestationObject(x: ByteArray, y: ByteArray): String {
+    private fun buildSampleP256AttestationObject(
+        x: ByteArray,
+        y: ByteArray,
+    ): String {
         val coseKey = ByteArrayOutputStream().apply {
             write(0xA5) // map(5)
-            write(0x01); write(0x02) // 1 (kty): 2 (EC2)
-            write(0x03); write(0x26) // 3 (alg): -7 (ES256 -> -1 - 6 = 0x26)
-            write(0x20); write(0x01) // -1 (crv): 1 (P-256)
-            write(0x21); write(0x58); write(32); write(x) // -2 (x): bytes(32)
-            write(0x22); write(0x58); write(32); write(y) // -3 (y): bytes(32)
+            write(0x01)
+            write(0x02) // 1 (kty): 2 (EC2)
+            write(0x03)
+            write(0x26) // 3 (alg): -7 (ES256 -> -1 - 6 = 0x26)
+            write(0x20)
+            write(0x01) // -1 (crv): 1 (P-256)
+            write(0x21)
+            write(0x58)
+            write(32)
+            write(x) // -2 (x): bytes(32)
+            write(0x22)
+            write(0x58)
+            write(32)
+            write(y) // -3 (y): bytes(32)
         }.toByteArray()
 
         val authData = ByteArrayOutputStream().apply {
@@ -166,17 +181,23 @@ class YaniPasskeyMapperTest {
             write(0x45) // flags: UP | UV | AT (0x40)
             write(ByteArray(4)) // signCount
             write(ByteArray(16)) // aaguid
-            write(0x00); write(0x04) // credIdLen = 4
+            write(0x00)
+            write(0x04) // credIdLen = 4
             write(byteArrayOf(1, 2, 3, 4)) // credId
             write(coseKey)
         }.toByteArray()
 
         val attestationCbor = ByteArrayOutputStream().apply {
             write(0xA2) // map(2)
-            write(0x63); write("fmt".encodeToByteArray())
-            write(0x64); write("none".encodeToByteArray())
-            write(0x68); write("authData".encodeToByteArray())
-            write(0x58); write(authData.size); write(authData)
+            write(0x63)
+            write("fmt".encodeToByteArray())
+            write(0x64)
+            write("none".encodeToByteArray())
+            write(0x68)
+            write("authData".encodeToByteArray())
+            write(0x58)
+            write(authData.size)
+            write(authData)
         }.toByteArray()
 
         return encodeBase64UrlNoPad(attestationCbor)

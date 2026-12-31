@@ -1,12 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_ending
-import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_ending_countdown
-import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_opening
-import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_opening_countdown
-import su.afk.yummy.tv.feature.player.resources.player_stay
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,12 +28,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
+import su.afk.yummy.tv.feature.player.model.PlayerSkipType
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_ending
+import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_ending_countdown
+import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_opening
+import su.afk.yummy.tv.feature.player.resources.player_mobile_skip_opening_countdown
+import su.afk.yummy.tv.feature.player.resources.player_stay
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerActiveSkip
 import su.afk.yummy.tv.feature.player.ui.common.android.view.autoSkipProgressFill
-import su.afk.yummy.tv.feature.player.model.PlayerSkipType
 
 /**
  * Плавающая кнопка ручного пропуска опенинга/эндинга: живёт весь сегмент
@@ -122,7 +121,7 @@ internal fun MobilePlayerSkipButton(
                             when (lastType) {
                                 PlayerSkipType.Opening -> Res.string.player_mobile_skip_opening
                                 PlayerSkipType.Ending -> Res.string.player_mobile_skip_ending
-                            }
+                            },
                         )
                     },
                     style = MaterialTheme.typography.titleSmall,

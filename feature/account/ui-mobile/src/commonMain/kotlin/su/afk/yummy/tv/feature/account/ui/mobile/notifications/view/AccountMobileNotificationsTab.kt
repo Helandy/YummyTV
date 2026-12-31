@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.notifications.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,10 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications
@@ -42,6 +40,7 @@ import su.afk.yummy.tv.feature.account.resources.account_notifications_load_more
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileEmptyText
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 internal fun AccountMobileNotificationsTab(
@@ -136,8 +135,8 @@ internal fun AccountMobileNotificationsTab(
                         onDelete = {
                             onEvent(
                                 NotificationsState.Event.NotificationDeleteSelected(
-                                    notification.id
-                                )
+                                    notification.id,
+                                ),
                             )
                         },
                     )
@@ -161,9 +160,9 @@ internal fun AccountMobileNotificationsTab(
             title = { Text(stringResource(Res.string.account_mark_all_read_title)) },
             confirmText = stringResource(Res.string.account_mark_all_read),
             onConfirm = {
-                    showReadAllConfirm = false
-                    onEvent(NotificationsState.Event.AllNotificationsReadSelected)
-                },
+                showReadAllConfirm = false
+                onEvent(NotificationsState.Event.AllNotificationsReadSelected)
+            },
             dismissText = stringResource(CoreRes.string.common_cancel),
             onDismiss = { showReadAllConfirm = false },
             content = { Text(stringResource(Res.string.account_mark_all_read_message)) },
@@ -175,9 +174,9 @@ internal fun AccountMobileNotificationsTab(
             title = { Text(stringResource(Res.string.account_delete_all_notifications_title)) },
             confirmText = stringResource(Res.string.account_delete_all_notifications),
             onConfirm = {
-                    showDeleteAllConfirm = false
-                    onEvent(NotificationsState.Event.AllNotificationsDeleteSelected)
-                },
+                showDeleteAllConfirm = false
+                onEvent(NotificationsState.Event.AllNotificationsDeleteSelected)
+            },
             dismissText = stringResource(CoreRes.string.common_cancel),
             onDismiss = { showDeleteAllConfirm = false },
             content = { Text(stringResource(Res.string.account_delete_all_notifications_message)) },

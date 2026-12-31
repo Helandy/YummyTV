@@ -6,11 +6,11 @@ import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.IosPlayerWindowBridge
 
 /** Точка входа для Xcode/SwiftUI (`UIViewControllerRepresentable`). */
-fun MainViewController(
-    bridges: IosPlatformBridges = IosPlatformBridges.NoOp,
-): UIViewController = ComposeUIViewController {
-    IosApp(bridges = bridges)
-}
+@Suppress("ktlint:standard:function-naming", "FunctionNaming")
+fun MainViewController(bridges: IosPlatformBridges = IosPlatformBridges.NoOp): UIViewController =
+    ComposeUIViewController {
+        IosApp(bridges = bridges)
+    }
 
 /**
  * Экспорт состояния окна плеера в Swift (`ContentView.swift`):

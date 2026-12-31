@@ -25,7 +25,5 @@ internal fun createImageViewViewModel(
 )
 
 internal fun interface ImageViewViewModelFactory {
-    fun create(
-        dest: CommonScreenDestination.ImageViewDest,
-    ): ImageViewViewModel
+    fun create(dest: CommonScreenDestination.ImageViewDest): ImageViewViewModel
 }

@@ -17,10 +17,9 @@ import su.afk.yummy.tv.feature.collection.ui.mobile.view.CollectionsSortSelector
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun CollectionMobileScreenDefaultPreview() =
-    ScreenPreviewTheme {
-        CollectionMobileScreen(CollectionState.State(isLoading = false), emptyFlow()) {}
-    }
+private fun CollectionMobileScreenDefaultPreview() = ScreenPreviewTheme {
+    CollectionMobileScreen(CollectionState.State(isLoading = false), emptyFlow()) {}
+}
 
 @Composable
 @Preview(name = "Loading", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
@@ -43,10 +42,9 @@ private fun CollectionMobileScreenErrorPreview() = ScreenPreviewTheme {
 @Preview(name = "Catalog Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun CollectionsCatalogMobileScreenDefaultPreview() =
-    ScreenPreviewTheme {
-        CollectionsCatalogMobileScreen(CollectionsCatalogState.State(), emptyFlow()) {}
-    }
+private fun CollectionsCatalogMobileScreenDefaultPreview() = ScreenPreviewTheme {
+    CollectionsCatalogMobileScreen(CollectionsCatalogState.State(), emptyFlow()) {}
+}
 
 @Preview(showBackground = true)
 @Composable

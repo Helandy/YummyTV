@@ -74,7 +74,10 @@ internal object YummyPlayerHlsConverter {
             }
         }
 
-        fun buildMediaPlaylist(trackId: String, isVideo: Boolean): String? {
+        fun buildMediaPlaylist(
+            trackId: String,
+            isVideo: Boolean,
+        ): String? {
             val list = if (isVideo) videoTracks else audioTracks
             val track = list.firstOrNull { it.id == trackId } ?: return null
             val targetDuration = max(1, ceil(track.segments.maxOfOrNull { it.durationSec } ?: 4.0).toInt())
@@ -135,50 +138,73 @@ internal object YummyPlayerHlsConverter {
             val headerBeforeFirstRep = block.substringBefore("<Representation", missingDelimiterValue = block)
             val sharedTemplate = SEGMENT_TEMPLATE_REGEX.find(headerBeforeFirstRep)?.value
 
+            val target = if (isVideo) videos else audios
+            val setContext = AdaptationSetContext(
+                sharedTemplate = sharedTemplate,
+                isVideo = isVideo,
+                codecs = asCodecs,
+                lang = asLang,
+                label = asLabel,
+                totalDurationSec = totalDurationSec,
+            )
             for (repMatch in REPRESENTATION_REGEX.findAll(block)) {
-                val repXml = repMatch.value
-                val repOpen = repXml.substringBefore('>')
-                val repId = attr(repOpen, "id") ?: continue
-                val repTemplate = SEGMENT_TEMPLATE_REGEX.find(repXml)?.value ?: sharedTemplate ?: continue
-                val templateOpen = repTemplate.substringBefore('>')
-
-                val initTemplate = attr(templateOpen, "initialization") ?: continue
-                val mediaTemplate = attr(templateOpen, "media") ?: continue
-                val timescale = attr(templateOpen, "timescale")?.toLongOrNull()?.takeIf { it > 0L } ?: 1L
-                val startNumber = attr(templateOpen, "startNumber")?.toLongOrNull() ?: 1L
-                val fixedDuration = attr(templateOpen, "duration")?.toLongOrNull()
-
-                val initPath = substituteTemplate(initTemplate, repId, number = 0L, time = 0L).trimStart('/')
-                val segments = buildSegments(
-                    templateXml = repTemplate,
-                    mediaTemplate = mediaTemplate,
-                    repId = repId,
-                    timescale = timescale,
-                    startNumber = startNumber,
-                    fixedDuration = fixedDuration,
-                    totalDurationSec = totalDurationSec,
-                )
-                if (segments.isEmpty()) continue
-
-                val track = HlsTrack(
-                    id = repId,
-                    isVideo = isVideo,
-                    bandwidth = attr(repOpen, "bandwidth")?.toLongOrNull() ?: if (isVideo) 2_000_000L else 128_000L,
-                    width = attr(repOpen, "width")?.toIntOrNull(),
-                    height = attr(repOpen, "height")?.toIntOrNull(),
-                    codecs = attr(repOpen, "codecs") ?: asCodecs,
-                    lang = asLang,
-                    label = asLabel,
-                    initPath = initPath,
-                    segments = segments,
-                )
-                if (isVideo) videos += track else audios += track
+                parseRepresentationTrack(repMatch.value, setContext)?.let { target += it }
             }
         }
 
         return HlsBundle(
             videoTracks = videos.sortedBy { it.height ?: 0 },
             audioTracks = audios,
+        )
+    }
+
+    private data class AdaptationSetContext(
+        val sharedTemplate: String?,
+        val isVideo: Boolean,
+        val codecs: String?,
+        val lang: String?,
+        val label: String?,
+        val totalDurationSec: Double,
+    )
+
+    private fun parseRepresentationTrack(
+        repXml: String,
+        context: AdaptationSetContext,
+    ): HlsTrack? {
+        val repOpen = repXml.substringBefore('>')
+        val repId = attr(repOpen, "id") ?: return null
+        val repTemplate = SEGMENT_TEMPLATE_REGEX.find(repXml)?.value ?: context.sharedTemplate ?: return null
+        val templateOpen = repTemplate.substringBefore('>')
+
+        val initTemplate = attr(templateOpen, "initialization") ?: return null
+        val mediaTemplate = attr(templateOpen, "media") ?: return null
+        val timescale = attr(templateOpen, "timescale")?.toLongOrNull()?.takeIf { it > 0L } ?: 1L
+        val startNumber = attr(templateOpen, "startNumber")?.toLongOrNull() ?: 1L
+        val fixedDuration = attr(templateOpen, "duration")?.toLongOrNull()
+
+        val initPath = substituteTemplate(initTemplate, repId, number = 0L, time = 0L).trimStart('/')
+        val segments = buildSegments(
+            templateXml = repTemplate,
+            mediaTemplate = mediaTemplate,
+            repId = repId,
+            timescale = timescale,
+            startNumber = startNumber,
+            fixedDuration = fixedDuration,
+            totalDurationSec = context.totalDurationSec,
+        )
+        if (segments.isEmpty()) return null
+
+        return HlsTrack(
+            id = repId,
+            isVideo = context.isVideo,
+            bandwidth = attr(repOpen, "bandwidth")?.toLongOrNull() ?: if (context.isVideo) 2_000_000L else 128_000L,
+            width = attr(repOpen, "width")?.toIntOrNull(),
+            height = attr(repOpen, "height")?.toIntOrNull(),
+            codecs = attr(repOpen, "codecs") ?: context.codecs,
+            lang = context.lang,
+            label = context.label,
+            initPath = initPath,
+            segments = segments,
         )
     }
 
@@ -230,7 +256,12 @@ internal object YummyPlayerHlsConverter {
         return emptyList()
     }
 
-    private fun substituteTemplate(template: String, repId: String, number: Long, time: Long): String {
+    private fun substituteTemplate(
+        template: String,
+        repId: String,
+        number: Long,
+        time: Long,
+    ): String {
         var result = template
             .replace("\$RepresentationID\$", repId)
             .replace("\$Time\$", time.toString())
@@ -250,7 +281,10 @@ internal object YummyPlayerHlsConverter {
         return h * 3600.0 + min * 60.0 + sec
     }
 
-    private fun attr(tag: String, name: String): String? {
+    private fun attr(
+        tag: String,
+        name: String,
+    ): String? {
         val regex = Regex("""\b$name="([^"]*)"""", RegexOption.IGNORE_CASE)
         return regex.find(tag)?.groupValues?.getOrNull(1)
     }

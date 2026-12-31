@@ -44,7 +44,10 @@ internal class MobilePlayerPipSession(
         callbacks = null
     }
 
-    fun setPlaying(isPlaying: Boolean, activity: Activity? = null) {
+    fun setPlaying(
+        isPlaying: Boolean,
+        activity: Activity? = null,
+    ) {
         playing = isPlaying
         if (activity != null && isInPictureInPictureMode()) {
             updateParams(activity)
@@ -60,7 +63,10 @@ internal class MobilePlayerPipSession(
         this.callbacks = callbacks
     }
 
-    fun setAspectRatio(width: Int, height: Int) {
+    fun setAspectRatio(
+        width: Int,
+        height: Int,
+    ) {
         aspectRatio = if (width > 0 && height > 0) {
             Rational(width, height).normalizedForPip()
         } else {
@@ -113,7 +119,7 @@ internal class MobilePlayerPipSession(
                     activity = activity,
                     aspectRatio = aspectRatio,
                     playing = playing,
-                )
+                ),
             )
         }
     }

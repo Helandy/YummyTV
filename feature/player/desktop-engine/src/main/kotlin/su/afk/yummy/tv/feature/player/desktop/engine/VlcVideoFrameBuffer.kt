@@ -26,11 +26,17 @@ internal fun interface CleanupFormat : Callback {
 }
 
 internal fun interface LockFrame : Callback {
-    fun lock(opaque: Pointer?, planes: Pointer): Pointer?
+    fun lock(
+        opaque: Pointer?,
+        planes: Pointer,
+    ): Pointer?
 }
 
 internal fun interface DisplayFrame : Callback {
-    fun display(opaque: Pointer?, picture: Pointer?)
+    fun display(
+        opaque: Pointer?,
+        picture: Pointer?,
+    )
 }
 
 /**
@@ -91,10 +97,11 @@ internal class VlcVideoFrameBuffer(
             val ptr = aligned
             val pair = buffers
             val size = byteCount
-            if (closed || ptr == null || pair == null || size <= 0) return@DisplayFrame
-            val dst = pair[backIndex]
+            val hasValidBuffer = ptr != null && pair != null && size > 0
+            if (closed || !hasValidBuffer) return@DisplayFrame
+            val dst = checkNotNull(pair)[backIndex]
             backIndex = 1 - backIndex
-            ptr.read(0, dst, 0, size)
+            checkNotNull(ptr).read(0, dst, 0, size)
             VideoFrame(
                 width = width,
                 height = height,
@@ -105,7 +112,10 @@ internal class VlcVideoFrameBuffer(
         _frames.value = frame
     }
 
-    fun attach(vlc: Vlc, handle: Pointer) {
+    fun attach(
+        vlc: Vlc,
+        handle: Pointer,
+    ) {
         vlc.libvlc_video_set_format_callbacks(handle, setupCallback, cleanupCallback)
         vlc.libvlc_video_set_callbacks(handle, lockCallback, null, displayCallback, null)
     }
@@ -128,8 +138,12 @@ internal class VlcVideoFrameBuffer(
         _frames.value = null
     }
 
-    private fun allocateLocked(targetW: Int, targetH: Int) {
-        if (width == targetW && height == targetH && nativeBuffer != null && buffers != null) return
+    private fun allocateLocked(
+        targetW: Int,
+        targetH: Int,
+    ) {
+        val sameSize = width == targetW && height == targetH
+        if (sameSize && nativeBuffer != null && buffers != null) return
         nativeBuffer?.close()
         val size = targetW * targetH * BYTES_PER_PIXEL
         val mem = Memory(size.toLong() + 32L)
@@ -155,7 +169,12 @@ internal class VlcVideoFrameBuffer(
             '2'.code.toByte(),
         )
 
-        internal fun clampDimensions(rawW: Int, rawH: Int, maxW: Int, maxH: Int): Pair<Int, Int> {
+        internal fun clampDimensions(
+            rawW: Int,
+            rawH: Int,
+            maxW: Int,
+            maxH: Int,
+        ): Pair<Int, Int> {
             if (rawW <= maxW && rawH <= maxH) return rawW to rawH
             val scale = minOf(maxW.toDouble() / rawW.toDouble(), maxH.toDouble() / rawH.toDouble())
             val w = (rawW * scale).toInt().coerceAtLeast(2).let { it and 1.inv() }

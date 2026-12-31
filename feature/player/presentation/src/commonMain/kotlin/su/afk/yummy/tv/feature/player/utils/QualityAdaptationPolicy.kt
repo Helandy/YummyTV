@@ -4,7 +4,10 @@ package su.afk.yummy.tv.feature.player.utils
 sealed interface QualityAdaptationDecision {
     data object Keep : QualityAdaptationDecision
 
-    data class Switch(val label: String, val isDowngrade: Boolean) : QualityAdaptationDecision
+    data class Switch(
+        val label: String,
+        val isDowngrade: Boolean,
+    ) : QualityAdaptationDecision
 }
 
 /**
@@ -59,7 +62,11 @@ class QualityAdaptationPolicy(
      * перемотки или замены item: короткая нормальна и в счётчик повторных не идёт, но затянувшаяся
      * (сервер не отдаёт нужный кусок) понижает качество так же, как обычная долгая остановка.
      */
-    fun onStallStarted(nowMs: Long, startup: Boolean = false, afterSeek: Boolean = false) {
+    fun onStallStarted(
+        nowMs: Long,
+        startup: Boolean = false,
+        afterSeek: Boolean = false,
+    ) {
         if (!master && !startup && !afterSeek) stallTimesMs.addLast(nowMs)
         stallStartedAtMs = nowMs
         stallAfterSeek = afterSeek && !startup
@@ -76,7 +83,10 @@ class QualityAdaptationPolicy(
     }
 
     /** Восстанавливает таймер при подключении к уже буферизующемуся плееру и после паузы. */
-    fun syncBuffering(buffering: Boolean, nowMs: Long) {
+    fun syncBuffering(
+        buffering: Boolean,
+        nowMs: Long,
+    ) {
         if (!buffering) {
             onStallEnded()
         } else if (stallStartedAtMs == null) {
@@ -91,7 +101,10 @@ class QualityAdaptationPolicy(
     }
 
     /** Отчёт декодера: [count] кадров пропущено с прошлого отчёта. */
-    fun onDroppedFrames(count: Int, nowMs: Long) {
+    fun onDroppedFrames(
+        count: Int,
+        nowMs: Long,
+    ) {
         if (count <= 0) return
         droppedFrames.addLast(nowMs to count)
         trim(nowMs)
@@ -160,24 +173,46 @@ class QualityAdaptationPolicy(
         // Одна затянувшаяся остановка — тот же сигнал, что и две короткие: второго захода в
         // буферизацию на очень медленной сети можно не дождаться.
         val networkStruggles = longStall || (!master && stallTimesMs.size >= NETWORK_STALLS_LIMIT)
-        if (deviceStruggles || networkStruggles) {
-            val lower = levels.filter { it.second < currentHeight }.maxByOrNull { it.second }
-                ?: return QualityAdaptationDecision.Keep
-            if (deviceStruggles) {
-                deviceLimitHeight = minOf(activeDeviceLimit(nowMs) ?: currentHeight, currentHeight)
-                deviceLimitUntilMs = nowMs + DEVICE_LIMIT_MS
-            } else {
-                val strikes = networkStrikes[currentHeight] ?: 0
-                networkStrikes[currentHeight] = strikes + 1
-                networkBanUntilMs[currentHeight] = nowMs + networkBanMs(strikes)
-            }
-            return QualityAdaptationDecision.Switch(lower.first, isDowngrade = true)
+        return if (deviceStruggles || networkStruggles) {
+            evaluateDowngrade(currentHeight, levels, deviceStruggles, nowMs)
+        } else {
+            evaluateUpgrade(currentHeight, levels, upTarget, bufferedAheadMs, nowMs)
         }
+    }
 
-        if (stallStartedAtMs != null) return QualityAdaptationDecision.Keep
-        if (nowMs - lastSwitchAtMs < MIN_SWITCH_INTERVAL_MS) return QualityAdaptationDecision.Keep
-        if (stallTimesMs.isNotEmpty() || droppedFrames.isNotEmpty()) return QualityAdaptationDecision.Keep
-        if (bufferedAheadMs < UP_MIN_BUFFER_MS) return QualityAdaptationDecision.Keep
+    private fun evaluateDowngrade(
+        currentHeight: Int,
+        levels: List<Pair<String, Int>>,
+        deviceStruggles: Boolean,
+        nowMs: Long,
+    ): QualityAdaptationDecision {
+        val lower = levels.filter { it.second < currentHeight }.maxByOrNull { it.second }
+            ?: return QualityAdaptationDecision.Keep
+        if (deviceStruggles) {
+            deviceLimitHeight = minOf(activeDeviceLimit(nowMs) ?: currentHeight, currentHeight)
+            deviceLimitUntilMs = nowMs + DEVICE_LIMIT_MS
+        } else {
+            val strikes = networkStrikes[currentHeight] ?: 0
+            networkStrikes[currentHeight] = strikes + 1
+            networkBanUntilMs[currentHeight] = nowMs + networkBanMs(strikes)
+        }
+        return QualityAdaptationDecision.Switch(lower.first, isDowngrade = true)
+    }
+
+    private fun evaluateUpgrade(
+        currentHeight: Int,
+        levels: List<Pair<String, Int>>,
+        upTarget: Int?,
+        bufferedAheadMs: Long,
+        nowMs: Long,
+    ): QualityAdaptationDecision {
+        val readyToUpgrade = stallStartedAtMs == null &&
+            nowMs - lastSwitchAtMs >= MIN_SWITCH_INTERVAL_MS &&
+            stallTimesMs.isEmpty() &&
+            droppedFrames.isEmpty() &&
+            bufferedAheadMs >= UP_MIN_BUFFER_MS
+        if (!readyToUpgrade) return QualityAdaptationDecision.Keep
+        val available = levels.map { it.first }
         val goodSince = goodBandwidthSinceMs
         val estimateCovers = goodSince != null && nowMs - goodSince >= UP_STABLE_MS
         val higher = when {
@@ -217,7 +252,12 @@ class QualityAdaptationPolicy(
      * Если долго играем без остановок и буфер большой — пробуем ступень выше; неудача даст
      * понижение и растущий бан этой высоты.
      */
-    private fun probeTarget(height: Int, available: List<String>, bufferedAheadMs: Long, nowMs: Long): Int? {
+    private fun probeTarget(
+        height: Int,
+        available: List<String>,
+        bufferedAheadMs: Long,
+        nowMs: Long,
+    ): Int? {
         if (stallStartedAtMs != null) return null
         if (bufferedAheadMs < UP_PROBE_BUFFER_MS) return null
         if (nowMs - lastSwitchAtMs < UP_PROBE_STABLE_MS) return null
@@ -225,7 +265,11 @@ class QualityAdaptationPolicy(
         return eligibleHeights(height, available, nowMs).minOrNull()
     }
 
-    private fun eligibleHeights(height: Int, available: List<String>, nowMs: Long): List<Int> {
+    private fun eligibleHeights(
+        height: Int,
+        available: List<String>,
+        nowMs: Long,
+    ): List<Int> {
         val deviceLimit = activeDeviceLimit(nowMs)
         return available
             .mapNotNull { it.qualityHeight() }
@@ -257,10 +301,13 @@ class QualityAdaptationPolicy(
      * Наивысшая высота выше [height], на которую хватает полосы с запасом: в пределах потолка, без
      * банов. Поднимаемся сразу на неё, а не по ступеньке, иначе возврат после падения затягивается.
      */
-    private fun upgradeTarget(height: Int, available: List<String>, nowMs: Long): Int? =
-        eligibleHeights(height, available, nowMs)
-            .filter { candidate -> lastBandwidthBps >= nominalBitrateBps(candidate) * UP_BANDWIDTH_FACTOR }
-            .maxOrNull()
+    private fun upgradeTarget(
+        height: Int,
+        available: List<String>,
+        nowMs: Long,
+    ): Int? = eligibleHeights(height, available, nowMs)
+        .filter { candidate -> lastBandwidthBps >= nominalBitrateBps(candidate) * UP_BANDWIDTH_FACTOR }
+        .maxOrNull()
 
     private fun trim(nowMs: Long) {
         while (stallTimesMs.isNotEmpty() && nowMs - stallTimesMs.first() > STALL_WINDOW_MS) {

@@ -10,8 +10,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.model.anime.AnimeTmdbImages
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTmdbImagesUseCase

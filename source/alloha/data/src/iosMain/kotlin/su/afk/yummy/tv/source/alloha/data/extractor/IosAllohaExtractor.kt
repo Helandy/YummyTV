@@ -1,4 +1,7 @@
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
+// Синхронный iOS callback-мост.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.source.alloha.data.extractor
 
 import io.ktor.http.Url
@@ -78,9 +81,7 @@ internal class IosAllohaExtractor(
         return true
     }
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult {
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult {
         val iframeUrl = request.iframeUrl
         request.onStatus(PlayerStreamResolveStatus.OpeningSession)
         val opened = try {
@@ -146,22 +147,17 @@ internal class IosAllohaExtractor(
             positionMs = positionMs,
         )
         val reporter = opened.viewTicket?.let { view ->
-            IosAllohaViewReporter(
-                httpClient = httpClient,
-                ticket = view,
-                iframeUrl = iframeUrl,
-                origin = origin,
-                userAgent = environment.userAgent,
-                profile = profile,
+            startViewReporter(
+                view = view,
                 stream = IosAllohaPlayedStream(
                     manifestUrl = manifestUrl,
                     audioLabel = track.label,
                     qualityHeight = resolution.toIntOrNull() ?: 0,
                 ),
-                positionMs = positionMs,
-                durationMs = durationMs,
-                analytics = analyticsTracker,
-            ).also { it.start() }
+                iframeUrl = iframeUrl,
+                origin = origin,
+                timing = positionMs to durationMs,
+            )
         }
         sessionLock.lock()
         try {
@@ -184,6 +180,25 @@ internal class IosAllohaExtractor(
         return opened.copy(headers = opened.headers + (AllohaEdgeHash.HEADER to token))
     }
 
+    private fun startViewReporter(
+        view: AllohaViewTicket,
+        stream: IosAllohaPlayedStream,
+        iframeUrl: String,
+        origin: String,
+        timing: Pair<() -> Long, () -> Long>,
+    ): IosAllohaViewReporter = IosAllohaViewReporter(
+        httpClient = httpClient,
+        ticket = view,
+        iframeUrl = iframeUrl,
+        origin = origin,
+        userAgent = environment.userAgent,
+        profile = environment.clientProfile,
+        stream = stream,
+        positionMs = timing.first,
+        durationMs = timing.second,
+        analytics = analyticsTracker,
+    ).apply { start() }
+
     private suspend fun openWithRetry(
         iframeUrl: String,
         onStatus: (PlayerStreamResolveStatus) -> Unit,
@@ -201,7 +216,9 @@ internal class IosAllohaExtractor(
                 throw error
             } catch (error: Exception) {
                 currentCoroutineContext().ensureActive()
-                analyticsTracker.log(LOG_TAG) { "ios open attempt ${attempt + 1}/$MAX_ATTEMPTS failed: ${error.message}" }
+                analyticsTracker.log(LOG_TAG) {
+                    "ios open attempt ${attempt + 1}/$MAX_ATTEMPTS failed: ${error.message}"
+                }
                 lastError = error
             }
         }
@@ -212,13 +229,16 @@ internal class IosAllohaExtractor(
         val userAgent = environment.userAgent
         val fingerprint = environment.clientProfile.fingerprint
         val page = fetchPage(iframeUrl, userAgent)
-        val viewporti = VIEWPORTI.find(page)?.groupValues?.get(1)
-            ?: throw IllegalStateException("Alloha: viewporti seed is missing")
+        val viewporti = checkNotNull(VIEWPORTI.find(page)?.groupValues?.get(1)) {
+            "Alloha: viewporti seed is missing"
+        }
         val parsedIframe = Url(iframeUrl)
-        val token = parsedIframe.parameters["token"]
-            ?: throw IllegalStateException("Alloha: token is missing in iframe url")
-        val activeId = parseActiveId(page)
-            ?: throw IllegalStateException("Alloha: active media id is missing")
+        val token = checkNotNull(parsedIframe.parameters["token"]) {
+            "Alloha: token is missing in iframe url"
+        }
+        val activeId = checkNotNull(parseActiveId(page)) {
+            "Alloha: active media id is missing"
+        }
         val origin = "${parsedIframe.protocol.name}://${parsedIframe.host.lowercase()}"
         val pageParams = parsePageParams(page)
         val authHeader = authorizationHeader(origin, page, iframeUrl, userAgent)
@@ -255,7 +275,10 @@ internal class IosAllohaExtractor(
         )
     }
 
-    private fun isMirrorReachable(url: String, headers: Map<String, String>): Boolean = runCatching {
+    private fun isMirrorReachable(
+        url: String,
+        headers: Map<String, String>,
+    ): Boolean = runCatching {
         runBlocking {
             withTimeoutOrNull(MIRROR_PROBE_TIMEOUT_MS) {
                 httpClient.getText(url = url, headers = headers).isSuccess
@@ -263,7 +286,10 @@ internal class IosAllohaExtractor(
         }
     }.getOrDefault(false)
 
-    private suspend fun fetchPage(iframeUrl: String, userAgent: String): String {
+    private suspend fun fetchPage(
+        iframeUrl: String,
+        userAgent: String,
+    ): String {
         val response = httpClient.getText(
             url = iframeUrl,
             headers = mapOf(
@@ -410,7 +436,7 @@ internal class IosAllohaExtractor(
         const val ACCEPT_LANGUAGE = "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7"
         val APP_SCRIPT = Regex("""<script[^>]+src=["']([^"']*/app\.[^"']*\.js[^"']*)["']""")
         val API_KEY = Regex("""['"]([a-zA-Z0-9]{340,420})['"]""")
-        val USER_PARAM = Regex("userParam\\s*=\\s*\\{[^}]*\\}")
+        val USER_PARAM = Regex("""userParam\s*=\s*\{[^}]*\}""")
         val PARAM_TOKEN = Regex("token:\\s*'([^']+)'")
         val PARAM_DOMAIN = Regex("domain:\\s*'([^']*)'")
         val PARAM_REF_TOKEN = Regex("refToken:\\s*'([^']*)'")

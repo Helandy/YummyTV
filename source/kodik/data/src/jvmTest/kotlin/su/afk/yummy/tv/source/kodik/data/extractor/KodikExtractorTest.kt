@@ -35,8 +35,7 @@ class KodikExtractorTest : BaseUnitTest() {
 
     private fun extractor(client: PlayerHttpClient = http) = KodikExtractor(client, analytics, userAgents)
 
-    private suspend fun extract(extractor: KodikExtractor = extractor()) =
-        extractor.extract(streamRequest(IFRAME_URL))
+    private suspend fun extract(extractor: KodikExtractor = extractor()) = extractor.extract(streamRequest(IFRAME_URL))
 
     private fun pageHtml(
         urlParams: String? = URL_PARAMS,
@@ -52,7 +51,10 @@ class KodikExtractorTest : BaseUnitTest() {
         script?.let { append(it) }
     }
 
-    private fun stubPage(html: String = pageHtml(), headers: Map<String, List<String>> = emptyMap()) {
+    private fun stubPage(
+        html: String = pageHtml(),
+        headers: Map<String, List<String>> = emptyMap(),
+    ) {
         http.get("kodik.info/serial", httpResponse(200, html, headers))
     }
 
@@ -64,7 +66,10 @@ class KodikExtractorTest : BaseUnitTest() {
         http.get("app.player_single", httpResponse(200, body))
     }
 
-    private fun stubEndpoint(json: String, status: Int = 200) {
+    private fun stubEndpoint(
+        json: String,
+        status: Int = 200,
+    ) {
         http.post("kodik.info/", httpResponse(status, json))
     }
 

@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.data.home.repository
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -41,15 +41,14 @@ class YaniRemoteContinueWatchingRepository(
     )
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeLastWatches(): Flow<List<HomeContinueWatchingItem>> =
-        settingsStore.yaniUserId
-            .map { it.coerceAtLeast(0) }
-            .distinctUntilChanged()
-            .flatMapLatest { userId ->
-                if (userId == 0) flowOf(emptyList()) else observeForUser(userId)
-            }
-            .distinctUntilChanged()
-            .flowOn(Dispatchers.IO)
+    override fun observeLastWatches(): Flow<List<HomeContinueWatchingItem>> = settingsStore.yaniUserId
+        .map { it.coerceAtLeast(0) }
+        .distinctUntilChanged()
+        .flatMapLatest { userId ->
+            if (userId == 0) flowOf(emptyList()) else observeForUser(userId)
+        }
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.IO)
 
     override fun requestRefresh() {
         refreshRequests.tryEmit(Unit)
@@ -65,16 +64,18 @@ class YaniRemoteContinueWatchingRepository(
     }
 
     /** null — ни сети, ни кэша: оставляем то, что уже показано. */
-    private suspend fun load(userId: Int, ttlMs: Long): List<HomeContinueWatchingItem>? =
-        runSuspendCatching {
-            documentCache.getOrFetchJson<YaniLastWatchesDto>(
-                cacheKey = cacheKey(userId),
-                ttlMs = ttlMs,
-                fetch = { api.getLastWatches() },
-            ).response.toHomeContinueWatchingItems()
-        }.onFailure { error ->
-            analyticsTracker.log(TAG, error) { "Last watches unavailable for user=$userId" }
-        }.getOrNull()
+    private suspend fun load(
+        userId: Int,
+        ttlMs: Long,
+    ): List<HomeContinueWatchingItem>? = runSuspendCatching {
+        documentCache.getOrFetchJson<YaniLastWatchesDto>(
+            cacheKey = cacheKey(userId),
+            ttlMs = ttlMs,
+            fetch = { api.getLastWatches() },
+        ).response.toHomeContinueWatchingItems()
+    }.onFailure { error ->
+        analyticsTracker.log(TAG, error) { "Last watches unavailable for user=$userId" }
+    }.getOrNull()
 
     private suspend fun cacheKey(userId: Int): String =
         "user:$userId:$LAST_WATCHES_CACHE_NAMESPACE:${settingsStore.currentLanguageCode()}"

@@ -5,7 +5,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +28,7 @@ import su.afk.yummy.tv.domain.player.usecase.ClearEpisodeWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 import su.afk.yummy.tv.feature.details.episodes.handler.createEpisodeWatchedHandler
+import java.io.IOException
 
 /**
  * Ручная отметка серии просмотренной: локально это позиция, равная длительности, на сервере —
@@ -99,10 +99,17 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
 
         assertTrue(succeeded)
         // Озвучка по умолчанию для тайтла, а не первая в списке.
-        coVerify(exactly = 1) { savedWith(progressRepository, videoId = 2, positionMs = 1_500_000L, durationMs = 1_500_000L) }
+        coVerify(exactly = 1) {
+            savedWith(progressRepository, videoId = 2, positionMs = 1_500_000L, durationMs = 1_500_000L)
+        }
         // Фактически серия не просматривалась, поэтому spent_time расти не должен (times пуст).
         coVerify(exactly = 1) {
-            watchesRepository.markWatched(videoId = 2, timeSeconds = 1_490, durationSeconds = 1_500, times = emptyList())
+            watchesRepository.markWatched(
+                videoId = 2,
+                timeSeconds = 1_490,
+                durationSeconds = 1_500,
+                times = emptyList(),
+            )
         }
     }
 
@@ -119,7 +126,9 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         )
 
         // Длительность известной записи важнее длительности из списка серий.
-        coVerify(exactly = 1) { savedWith(progressRepository, videoId = 1, positionMs = 1_320_000L, durationMs = 1_320_000L) }
+        coVerify(exactly = 1) {
+            savedWith(progressRepository, videoId = 1, positionMs = 1_320_000L, durationMs = 1_320_000L)
+        }
     }
 
     @Test
@@ -134,7 +143,15 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
             isSignedIn = true,
         )
 
-        coVerify(exactly = 1) { savedWith(progressRepository, videoId = 5, positionMs = any(), durationMs = 24 * 60 * 1_000L) }
+        coVerify(exactly = 1) {
+            savedWith(
+                progressRepository,
+                videoId = 5,
+                positionMs = any(),
+                durationMs =
+                24 * 60 * 1_000L,
+            )
+        }
     }
 
     @Test
@@ -232,7 +249,11 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         coVerify(exactly = 0) { watchesRepository.removeWatched(any()) }
     }
 
-    private fun video(id: Int, dubbing: String, durationSeconds: Int?) = AnimeVideo(
+    private fun video(
+        id: Int,
+        dubbing: String,
+        durationSeconds: Int?,
+    ) = AnimeVideo(
         id = id,
         episode = "3",
         dubbing = dubbing,
@@ -242,7 +263,10 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         durationSeconds = durationSeconds,
     )
 
-    private fun progress(videoId: Int, durationMs: Long) = AnimeWatchProgress(
+    private fun progress(
+        videoId: Int,
+        durationMs: Long,
+    ) = AnimeWatchProgress(
         animeId = 7,
         episode = "3",
         videoId = videoId,

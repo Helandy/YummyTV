@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.subscriptions
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-import su.afk.yummy.tv.core.designsystem.ui.resources.notification_permission_explanation_episode_push
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,23 +13,26 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.NotificationPermissionGateHost
-import su.afk.yummy.tv.core.designsystem.mobile.rememberNotificationPermissionGate
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
+import su.afk.yummy.tv.core.designsystem.mobile.rememberNotificationPermissionGate
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
+import su.afk.yummy.tv.core.designsystem.ui.resources.notification_permission_explanation_episode_push
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.details.ui.mobile.subscriptions.view.SubscriptionMobileRow
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 import su.afk.yummy.tv.feature.details.subscriptions.SubscriptionsState
+import su.afk.yummy.tv.feature.details.ui.mobile.subscriptions.view.SubscriptionMobileRow
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.core.designsystem.focus
 
 import androidx.compose.runtime.Composable
-import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -15,6 +14,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import kotlinx.coroutines.delay
+import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 
 private val ConfirmKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 

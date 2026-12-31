@@ -9,9 +9,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.videoDow
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.videoDownloadWifiOnlyKey
 import su.afk.yummy.tv.core.preferences.settings.VideoDownloadSettingsStore
 
-internal class DataStoreVideoDownloadSettingsStore(
-    private val store: SettingsDataStore,
-) : VideoDownloadSettingsStore {
+internal class DataStoreVideoDownloadSettingsStore(private val store: SettingsDataStore) : VideoDownloadSettingsStore {
 
     override val videoDownloadWifiOnly: Flow<Boolean> =
         store.boolean(videoDownloadWifiOnlyKey, false)
@@ -31,7 +29,10 @@ internal class DataStoreVideoDownloadSettingsStore(
             .distinctUntilChanged()
     }
 
-    override suspend fun setVideoDownloadPreset(animeId: Int, preset: VideoDownloadPreset?) {
+    override suspend fun setVideoDownloadPreset(
+        animeId: Int,
+        preset: VideoDownloadPreset?,
+    ) {
         val dubbingKey = videoDownloadPresetDubbingKey(animeId)
         val playerKey = videoDownloadPresetPlayerKey(animeId)
         store.edit { prefs ->

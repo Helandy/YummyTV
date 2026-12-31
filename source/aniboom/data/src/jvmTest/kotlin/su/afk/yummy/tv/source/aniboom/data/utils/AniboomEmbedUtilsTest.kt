@@ -27,14 +27,16 @@ class AniboomEmbedUtilsTest : BaseUnitTest() {
 
     @Test
     fun `non http link is rejected`() {
-        val html = """<video data-parameters="{&quot;hls&quot;:&quot;{\&quot;src\&quot;:\&quot;javascript:alert(1)\&quot;}&quot;}">"""
+        val html = """<video data-parameters="{&quot;hls&quot;:""" +
+            """&quot;{\&quot;src\&quot;:\&quot;javascript:alert(1)\&quot;}&quot;}">"""
 
         assertNull(parseAniboomHlsUrl(html))
     }
 
     @Test
     fun `sourceEndpoint is read from new embed format`() {
-        val html = """<video data-parameters="{&quot;id&quot;:&quot;x6ldxRl0MJn&quot;,&quot;sourceEndpoint&quot;:&quot;https:\/\/aniboom.one\/embed\/media\/x6ldxRl0MJn\/sources?_expiration=1&amp;_hash=abc&quot;}">"""
+        val html = """<video data-parameters="{&quot;id&quot;:&quot;x6ldxRl0MJn&quot;,&quot;sourceEndpoint&quot;:""" +
+            """&quot;https:\/\/aniboom.one\/embed\/media\/x6ldxRl0MJn\/sources?_expiration=1&amp;_hash=abc&quot;}">"""
 
         assertEquals(
             "https://aniboom.one/embed/media/x6ldxRl0MJn/sources?_expiration=1&_hash=abc",
@@ -44,10 +46,12 @@ class AniboomEmbedUtilsTest : BaseUnitTest() {
 
     @Test
     fun `sources json prefers hls then fallbackHls then dash`() {
-        val withHls = """{"dash":{"src":"https://cdn/a.mpd"},"hls":{"src":"https://cdn/master.m3u8"},"fallbackDash":null,"fallbackHls":null}"""
+        val withHls = """{"dash":{"src":"https://cdn/a.mpd"},"hls":{"src":"https://cdn/master.m3u8"},""" +
+            """"fallbackDash":null,"fallbackHls":null}"""
         assertEquals(AniboomMediaLink("https://cdn/master.m3u8", isHls = true), parseAniboomSourcesJson(withHls))
 
-        val withFallbackHls = """{"dash":{"src":"https://cdn/a.mpd"},"hls":null,"fallbackHls":{"src":"https://cdn/fb.m3u8"}}"""
+        val withFallbackHls = """{"dash":{"src":"https://cdn/a.mpd"},"hls":null,""" +
+            """"fallbackHls":{"src":"https://cdn/fb.m3u8"}}"""
         assertEquals(AniboomMediaLink("https://cdn/fb.m3u8", isHls = true), parseAniboomSourcesJson(withFallbackHls))
 
         val dashOnly = """{"dash":{"src":"https://cdn/a.mpd"},"hls":null,"fallbackHls":null}"""
@@ -61,7 +65,13 @@ class AniboomEmbedUtilsTest : BaseUnitTest() {
             diagnoseAniboomMissingMedia("<html><head><title>  Access Denied </title></head></html>"),
         )
         assertEquals("no data-parameters", diagnoseAniboomMissingMedia("<html><body>empty</body></html>"))
-        assertEquals("invalid data-parameters json", diagnoseAniboomMissingMedia("""<video data-parameters="broken">"""))
-        assertEquals("no hls/dash/sourceEndpoint", diagnoseAniboomMissingMedia("""<video data-parameters="{&quot;id&quot;:&quot;x&quot;}">"""))
+        assertEquals(
+            "invalid data-parameters json",
+            diagnoseAniboomMissingMedia("""<video data-parameters="broken">"""),
+        )
+        assertEquals(
+            "no hls/dash/sourceEndpoint",
+            diagnoseAniboomMissingMedia("""<video data-parameters="{&quot;id&quot;:&quot;x&quot;}">"""),
+        )
     }
 }

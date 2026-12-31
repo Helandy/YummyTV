@@ -15,9 +15,7 @@ object NavManagerDiModule {
         initialRoot: RootTab,
     ): NavigationManager = NavigationManager(roots = roots, initialRoot = initialRoot)
 
-    internal fun provideINavigationManager(navigationManager: NavigationManager): INavigationManager =
-        navigationManager
+    internal fun provideINavigationManager(navigationManager: NavigationManager): INavigationManager = navigationManager
 
-    internal fun provideBackStackHost(navigationManager: NavigationManager): BackStackHost =
-        navigationManager
+    internal fun provideBackStackHost(navigationManager: NavigationManager): BackStackHost = navigationManager
 }

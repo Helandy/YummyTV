@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.player.navigator
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 
-class PlayerNavigator() : IPlayerNavigator {
+class PlayerNavigator : IPlayerNavigator {
     override fun getPlayerDest(
         iframeUrl: String,
         animeTitle: String,
@@ -30,22 +30,26 @@ class PlayerNavigator() : IPlayerNavigator {
         resumeFromMs = resumeFromMs,
     )
 
-    override fun getDownloadedPlayerDest(downloadId: Long, resumeFromMs: Long): NavKey =
-        PlayerDestination(
-            iframeUrl = "",
-            animeTitle = "",
-            episode = "",
-            playerName = "",
-            downloadId = downloadId,
-            resumeFromMs = resumeFromMs,
-        )
+    override fun getDownloadedPlayerDest(
+        downloadId: Long,
+        resumeFromMs: Long,
+    ): NavKey = PlayerDestination(
+        iframeUrl = "",
+        animeTitle = "",
+        episode = "",
+        playerName = "",
+        downloadId = downloadId,
+        resumeFromMs = resumeFromMs,
+    )
 
-    override fun getLocalFilePlayerDest(uri: String, title: String): NavKey =
-        PlayerDestination(
-            iframeUrl = "",
-            animeTitle = title,
-            episode = "",
-            playerName = "",
-            localFileUri = uri,
-        )
+    override fun getLocalFilePlayerDest(
+        uri: String,
+        title: String,
+    ): NavKey = PlayerDestination(
+        iframeUrl = "",
+        animeTitle = title,
+        episode = "",
+        playerName = "",
+        localFileUri = uri,
+    )
 }

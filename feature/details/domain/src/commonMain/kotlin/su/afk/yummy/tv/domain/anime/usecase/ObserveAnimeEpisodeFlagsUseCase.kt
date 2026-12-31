@@ -9,9 +9,7 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
  * хотя бы с одной пометкой. У длинных тайтлов сначала приходят пометки первой страницы серий, затем полные;
  * пустая мапа, если у тайтла нет MAL id или данных нет.
  */
-class ObserveAnimeEpisodeFlagsUseCase(
-    private val animeRepository: AnimeEpisodeMetadataRepository,
-) {
+class ObserveAnimeEpisodeFlagsUseCase(private val animeRepository: AnimeEpisodeMetadataRepository) {
     operator fun invoke(animeId: Int): Flow<Map<String, EpisodeFlags>> =
         animeRepository.observeAnimeEpisodeFlags(animeId)
 }

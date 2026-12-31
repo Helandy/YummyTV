@@ -1,13 +1,11 @@
 package su.afk.yummy.tv.domain.comments.usecase
 
-import su.afk.yummy.tv.domain.comments.model.CommentSort
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
+import su.afk.yummy.tv.domain.comments.model.CommentSort
 import su.afk.yummy.tv.domain.comments.repository.CommentsRepository
 
 /** Загружает страницу комментариев выбранной сущности с сортировкой и управлением кешем. */
-class GetCommentsUseCase(
-    private val repository: CommentsRepository,
-) {
+class GetCommentsUseCase(private val repository: CommentsRepository) {
     suspend operator fun invoke(
         targetType: CommentTargetType,
         targetId: Int,

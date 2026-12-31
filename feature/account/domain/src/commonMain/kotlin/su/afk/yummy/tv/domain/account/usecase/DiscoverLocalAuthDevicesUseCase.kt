@@ -7,8 +7,6 @@ import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
 /**
  * Discovers TV devices on the local network for session transfer.
  */
-class DiscoverLocalAuthDevicesUseCase(
-    private val repository: LocalAuthRepository,
-) {
+class DiscoverLocalAuthDevicesUseCase(private val repository: LocalAuthRepository) {
     operator fun invoke(): Flow<List<DiscoveredDevice>> = repository.discoverDevices()
 }

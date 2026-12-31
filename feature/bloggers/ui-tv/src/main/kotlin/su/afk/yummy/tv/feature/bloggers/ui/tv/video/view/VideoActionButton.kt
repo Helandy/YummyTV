@@ -31,11 +31,17 @@ internal fun VideoActionButton(
 ) {
     val shape = RoundedCornerShape(8.dp)
     val bgColor =
-        if (filled) MaterialTheme.colorScheme.onSurface
-        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+        if (filled) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+        }
     val contentColor =
-        if (filled) MaterialTheme.colorScheme.surface
-        else MaterialTheme.colorScheme.onSurface
+        if (filled) {
+            MaterialTheme.colorScheme.surface
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -53,7 +59,7 @@ internal fun VideoActionButton(
                     icon,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(8.dp))
             }
@@ -61,4 +67,3 @@ internal fun VideoActionButton(
         }
     }
 }
-

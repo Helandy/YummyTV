@@ -38,7 +38,7 @@ internal val MIGRATION_10_11 = object : Migration(10, 11) {
                 isFavorite INTEGER NOT NULL,
                 PRIMARY KEY(animeId)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -66,7 +66,7 @@ internal val MIGRATION_10_11 = object : Migration(10, 11) {
                 listId,
                 isFavorite
             FROM library
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("DROP TABLE library")
         db.execSQL("ALTER TABLE library_new RENAME TO library")
@@ -116,7 +116,7 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(animeId, language)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS index_anime_details_cachedAt ON anime_details(cachedAt)")
 
@@ -129,13 +129,13 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
                 title TEXT NOT NULL,
                 PRIMARY KEY(animeId, language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_detail_titles_animeId_language
             ON anime_detail_titles(animeId, language)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -149,13 +149,13 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
                 title TEXT NOT NULL,
                 PRIMARY KEY(animeId, language, kind, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_detail_named_items_animeId_language_kind
             ON anime_detail_named_items(animeId, language, kind)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -178,13 +178,13 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
                 rating REAL,
                 PRIMARY KEY(animeId, language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_viewing_order_animeId_language
             ON anime_viewing_order(animeId, language)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -199,13 +199,13 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
                 fullUrl TEXT,
                 PRIMARY KEY(animeId, language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_screenshots_animeId_language
             ON anime_screenshots(animeId, language)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -216,10 +216,10 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(animeId, language)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
-            "CREATE INDEX IF NOT EXISTS index_anime_video_caches_cachedAt ON anime_video_caches(cachedAt)"
+            "CREATE INDEX IF NOT EXISTS index_anime_video_caches_cachedAt ON anime_video_caches(cachedAt)",
         )
 
         db.execSQL(
@@ -242,13 +242,13 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
                 endingEndMs INTEGER,
                 PRIMARY KEY(animeId, language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_videos_animeId_language
             ON anime_videos(animeId, language)
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -264,13 +264,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(animeId, language, fromAi)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_recommendation_caches_cachedAt
             ON anime_recommendation_caches(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -291,13 +291,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 year INTEGER,
                 PRIMARY KEY(animeId, language, fromAi, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_recommendations_animeId_language_fromAi
             ON anime_recommendations(animeId, language, fromAi)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -307,13 +307,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(animeId, language)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_trailer_caches_cachedAt
             ON anime_trailer_caches(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -324,13 +324,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 iframeUrl TEXT NOT NULL,
                 PRIMARY KEY(animeId, language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_trailers_animeId_language
             ON anime_trailers(animeId, language)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -340,13 +340,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(language)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_home_feed_caches_cachedAt
             ON home_feed_caches(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -367,13 +367,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 actionId INTEGER NOT NULL,
                 PRIMARY KEY(language, container, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_home_feed_items_language_container
             ON home_feed_items(language, container)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -387,13 +387,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(type, language, `limit`, `offset`)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_top_pages_cachedAt
             ON anime_top_pages(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -409,13 +409,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 rating REAL,
                 PRIMARY KEY(type, language, `limit`, `offset`, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_top_items_page
             ON anime_top_items(type, language, `limit`, `offset`)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -425,13 +425,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(language)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_schedule_caches_cachedAt
             ON anime_schedule_caches(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -447,13 +447,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 totalEpisodes INTEGER,
                 PRIMARY KEY(language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_anime_schedule_items_language
             ON anime_schedule_items(language)
-            """.trimIndent()
+            """.trimIndent(),
         )
 
         db.execSQL(
@@ -467,7 +467,7 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(pageKey)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS index_search_pages_language ON search_pages(language)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_search_pages_cachedAt ON search_pages(cachedAt)")
@@ -482,7 +482,7 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 rating REAL,
                 PRIMARY KEY(pageKey, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS index_search_items_pageKey ON search_items(pageKey)")
         db.execSQL(
@@ -492,13 +492,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(language)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_search_filter_options_cachedAt
             ON search_filter_options(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -509,13 +509,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 title TEXT NOT NULL,
                 PRIMARY KEY(language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_search_genre_groups_language
             ON search_genre_groups(language)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -527,7 +527,7 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 groupId INTEGER NOT NULL,
                 PRIMARY KEY(language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS index_search_genres_language ON search_genres(language)")
         db.execSQL(
@@ -539,7 +539,7 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 title TEXT NOT NULL,
                 PRIMARY KEY(language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS index_search_types_language ON search_types(language)")
 
@@ -555,13 +555,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(collectionId, language)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_collection_details_cachedAt
             ON collection_details(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -575,13 +575,13 @@ internal val MIGRATION_14_15 = object : Migration(14, 15) {
                 rating REAL,
                 PRIMARY KEY(collectionId, language, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_collection_anime_items_collectionId_language
             ON collection_anime_items(collectionId, language)
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }

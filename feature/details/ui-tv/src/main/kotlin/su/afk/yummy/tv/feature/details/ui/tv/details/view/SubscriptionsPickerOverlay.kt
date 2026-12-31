@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.tv.details.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -43,13 +42,15 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
@@ -63,7 +64,6 @@ import su.afk.yummy.tv.feature.details.resources.details_subscription_unsubscrib
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions_loading
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
 @Composable
 internal fun SubscriptionsPickerOverlay(
@@ -141,8 +141,12 @@ internal fun SubscriptionsPickerOverlay(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                     )
                     when {
-                        isLoading && subscriptions.isEmpty() -> SubscriptionMessage(stringResource(Res.string.details_subscriptions_loading))
-                        subscriptions.isEmpty() -> SubscriptionMessage(stringResource(Res.string.details_subscriptions_empty))
+                        isLoading && subscriptions.isEmpty() -> SubscriptionMessage(
+                            stringResource(Res.string.details_subscriptions_loading),
+                        )
+                        subscriptions.isEmpty() -> SubscriptionMessage(
+                            stringResource(Res.string.details_subscriptions_empty),
+                        )
                         else -> LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -151,10 +155,17 @@ internal fun SubscriptionsPickerOverlay(
                         ) {
                             itemsIndexed(
                                 subscriptions,
-                                key = { _, item -> item.key }) { index, option ->
+                                key = { _, item -> item.key },
+                            ) { index, option ->
                                 SubscriptionOptionItem(
                                     option = option,
-                                    focusRequester = if (index == 0) firstFocusRequester else itemFocusRequesters[index],
+                                    focusRequester = if (index ==
+                                        0
+                                    ) {
+                                        firstFocusRequester
+                                    } else {
+                                        itemFocusRequesters[index]
+                                    },
                                     onFocused = {
                                         focusedOptionIndex = index
                                         focusedOptionKey = option.key
@@ -243,8 +254,11 @@ private fun SubscriptionOptionItem(
         }
         Text(
             text = stringResource(
-                if (option.isSubscribed) Res.string.details_subscription_unsubscribe
-                else Res.string.details_subscription_subscribe,
+                if (option.isSubscribed) {
+                    Res.string.details_subscription_unsubscribe
+                } else {
+                    Res.string.details_subscription_subscribe
+                },
             ),
             style = MaterialTheme.typography.labelLarge,
             color = textColor,

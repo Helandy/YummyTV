@@ -7,7 +7,10 @@ import su.afk.yummy.tv.core.model.settings.TorrentSort
  * алфавиту без учёта регистра; [reversed] его переворачивает. При равенстве ключа сначала больше сидов,
  * чтобы выдача не «прыгала» между равными по размеру раздачами.
  */
-fun List<TorrentResult>.sortedFor(sort: TorrentSort, reversed: Boolean): List<TorrentResult> {
+fun List<TorrentResult>.sortedFor(
+    sort: TorrentSort,
+    reversed: Boolean,
+): List<TorrentResult> {
     val natural: Comparator<TorrentResult> = when (sort) {
         TorrentSort.SEEDERS -> compareByDescending<TorrentResult> { it.seeders }
         TorrentSort.SIZE -> compareByDescending<TorrentResult> { it.sizeBytes }

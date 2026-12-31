@@ -20,7 +20,6 @@ import su.afk.yummy.tv.core.designsystem.mobile.MobileSwipeableTabsPager
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.rememberMobileSwipeableTabsState
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.feature.schedule.ScheduleState
@@ -31,6 +30,7 @@ import su.afk.yummy.tv.feature.schedule.resources.schedule_mobile_title
 import su.afk.yummy.tv.feature.schedule.ui.mobile.view.ScheduleDayReleases
 import su.afk.yummy.tv.feature.schedule.ui.mobile.view.ScheduleMobileDateChips
 import su.afk.yummy.tv.feature.schedule.ui.mobile.view.ScheduleMobileLibraryFilterChip
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

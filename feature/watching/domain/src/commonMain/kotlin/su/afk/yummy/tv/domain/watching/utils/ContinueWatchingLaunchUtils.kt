@@ -3,12 +3,12 @@ package su.afk.yummy.tv.domain.watching.utils
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.common.player.isServerMirrorOfExtraSource
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
+import su.afk.yummy.tv.core.model.anime.defaultUrl
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingPlaybackVideo
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.domain.home.model.ContinueWatchingSource
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
-import su.afk.yummy.tv.core.model.anime.defaultUrl
 import su.afk.yummy.tv.domain.watching.model.ContinueWatchingLaunchResolution
 import su.afk.yummy.tv.domain.watching.model.ServerContinueProgress
 import kotlin.math.abs
@@ -182,8 +182,7 @@ private fun ContinueWatchingPlaybackVideo.isDifferentLaunchThan(
     other: ContinueWatchingPlaybackVideo,
     positionMs: Long,
     otherPositionMs: Long,
-): Boolean =
-    id.takeIf { it > 0 } != other.id.takeIf { it > 0 } ||
-        iframeUrl != other.iframeUrl ||
-        episode != other.episode ||
-        abs(positionMs - otherPositionMs) > REMOTE_PROGRESS_TOAST_POSITION_EPSILON_MS
+): Boolean = id.takeIf { it > 0 } != other.id.takeIf { it > 0 } ||
+    iframeUrl != other.iframeUrl ||
+    episode != other.episode ||
+    abs(positionMs - otherPositionMs) > REMOTE_PROGRESS_TOAST_POSITION_EPSILON_MS

@@ -1,23 +1,40 @@
 package su.afk.yummy.tv.feature.details.ui.desktop.view
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.batch_best
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
+import su.afk.yummy.tv.core.designsystem.desktop.downloads_cancel
+import su.afk.yummy.tv.core.designsystem.desktop.preset_clear
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState.Event
 import su.afk.yummy.tv.feature.details.episodes.utils.isActive
-import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
 import su.afk.yummy.tv.feature.details.resources.details_mobile_download_preset_remember
+import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 
 @Composable
-internal fun EpisodeDownloadDialog(state: EpisodesState.State, onEvent: (Event) -> Unit) {
+internal fun EpisodeDownloadDialog(
+    state: EpisodesState.State,
+    onEvent: (Event) -> Unit,
+) {
     val dubbing = state.pendingDownloadDubbingSelection
     val source = state.pendingDownloadBalancerSelection
     val quality = state.pendingDownloadQualitySelection

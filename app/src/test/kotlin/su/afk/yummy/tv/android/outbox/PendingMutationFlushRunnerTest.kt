@@ -51,8 +51,10 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
         voteReview = mockk<VoteReviewUseCase>(),
     )
 
-    private fun removeList(id: Long, attempts: Int = 0) =
-        PendingMutationEntry(id, PendingMutationTypes.REMOVE_LIST, "1", attemptCount = attempts, ownerId = 42)
+    private fun removeList(
+        id: Long,
+        attempts: Int = 0,
+    ) = PendingMutationEntry(id, PendingMutationTypes.REMOVE_LIST, "1", attemptCount = attempts, ownerId = 42)
 
     private fun responseError(code: Int): ResponseException {
         val response = mockk<HttpResponse> { every { status } returns HttpStatusCode.fromValue(code) }
@@ -149,7 +151,8 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
 
     @Test
     fun `секунды просмотра уходят вместе с позицией`() = runTest {
-        val payload = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1_400, times = listOf(1, 2, 3, 50))
+        val payload =
+            MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1_400, times = listOf(1, 2, 3, 50))
         coEvery { outbox.pending() } returns listOf(
             PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, payload.encode(), ownerId = 42),
         )
@@ -163,7 +166,8 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
     @Test
     fun `несколько MARK_WATCHED одного видео схлопываются в один PUT с суммарными секундами`() = runTest {
         val first = MarkWatchedPayload(videoId = 9, timeSeconds = 120, durationSeconds = 1_400, times = listOf(1, 2, 3))
-        val second = MarkWatchedPayload(videoId = 9, timeSeconds = 300, durationSeconds = 1_400, times = listOf(3, 4, 50))
+        val second =
+            MarkWatchedPayload(videoId = 9, timeSeconds = 300, durationSeconds = 1_400, times = listOf(3, 4, 50))
         val other = MarkWatchedPayload(videoId = 10, timeSeconds = 60, durationSeconds = 1_400, times = listOf(10))
         coEvery { outbox.pending() } returns listOf(
             PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, first.encode(), ownerId = 42),
@@ -187,7 +191,12 @@ class PendingMutationFlushRunnerTest : BaseUnitTest() {
         val after = MarkWatchedPayload(videoId = 9, timeSeconds = 200, durationSeconds = 1_400, times = listOf(3))
         coEvery { outbox.pending() } returns listOf(
             PendingMutationEntry(1, PendingMutationTypes.MARK_WATCHED, before.encode(), ownerId = 42),
-            PendingMutationEntry(2, PendingMutationTypes.REMOVE_WATCHED, RemoveWatchedPayload(listOf(9)).encode(), ownerId = 42),
+            PendingMutationEntry(
+                2,
+                PendingMutationTypes.REMOVE_WATCHED,
+                RemoveWatchedPayload(listOf(9)).encode(),
+                ownerId = 42,
+            ),
             PendingMutationEntry(3, PendingMutationTypes.MARK_WATCHED, after.encode(), ownerId = 42),
         )
         coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns true

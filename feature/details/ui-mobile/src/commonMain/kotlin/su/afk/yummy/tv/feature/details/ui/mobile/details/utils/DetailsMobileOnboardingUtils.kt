@@ -16,7 +16,11 @@ internal const val MOBILE_DETAILS_WATCH_TARGET = "details_watch"
 internal fun mobileDetailsActionTargetId(action: DetailsButtonAction): String = "details_action_$action"
 
 internal val mobileDetailsTourSteps: List<OnboardingStep> = listOf(
-    OnboardingStep(MOBILE_DETAILS_WATCH_TARGET, Res.string.details_onboarding_watch_title, Res.string.details_onboarding_watch_text),
+    OnboardingStep(
+        MOBILE_DETAILS_WATCH_TARGET,
+        Res.string.details_onboarding_watch_title,
+        Res.string.details_onboarding_watch_text,
+    ),
     OnboardingStep(
         mobileDetailsActionTargetId(DetailsButtonAction.EPISODES),
         Res.string.details_onboarding_episodes_title,

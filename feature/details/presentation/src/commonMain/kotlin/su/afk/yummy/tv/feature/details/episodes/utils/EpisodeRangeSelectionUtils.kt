@@ -53,7 +53,10 @@ private fun EpisodeGroup.episodeBlock(chunkSize: Int): Int {
     return if (whole <= 0) 0 else (whole - 1) / chunkSize
 }
 
-private fun List<EpisodeGroup>.toEpisodeRange(startIndex: Int, endIndex: Int): EpisodeRange {
+private fun List<EpisodeGroup>.toEpisodeRange(
+    startIndex: Int,
+    endIndex: Int,
+): EpisodeRange {
     val chunk = subList(startIndex, endIndex + 1)
     val first = chunk.firstOrNull { it.episode.isPlainEpisodeNumber() } ?: chunk.first()
     val last = chunk.lastOrNull { it.episode.isPlainEpisodeNumber() } ?: chunk.last()
@@ -99,5 +102,3 @@ fun List<EpisodeRange>.resolveVisibleRangeIndex(
     }
     return rangeIndexForEpisodeIndex(firstVisibleItemIndex)
 }
-
-/** Подпись чипа диапазона серий (`1–50`, либо одиночный номер на хвосте списка). */

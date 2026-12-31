@@ -28,5 +28,8 @@ object FlexibleBooleanSerializer : KSerializer<Boolean> {
         return primitive.content.equals("true", ignoreCase = true)
     }
 
-    override fun serialize(encoder: Encoder, value: Boolean) = encoder.encodeBoolean(value)
+    override fun serialize(
+        encoder: Encoder,
+        value: Boolean,
+    ) = encoder.encodeBoolean(value)
 }

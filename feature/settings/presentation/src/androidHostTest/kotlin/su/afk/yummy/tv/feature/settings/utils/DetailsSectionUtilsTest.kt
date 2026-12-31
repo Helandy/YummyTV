@@ -21,7 +21,10 @@ class DetailsSectionUtilsTest {
     @Test
     fun `move past the edge keeps the order`() {
         assertEquals(sections, sections.movedDetailsSection(DetailsSectionKind.INFO, DetailsButtonMoveDirection.UP))
-        assertEquals(sections, sections.movedDetailsSection(DetailsSectionKind.COMMENTS, DetailsButtonMoveDirection.DOWN))
+        assertEquals(
+            sections,
+            sections.movedDetailsSection(DetailsSectionKind.COMMENTS, DetailsButtonMoveDirection.DOWN),
+        )
     }
 
     @Test

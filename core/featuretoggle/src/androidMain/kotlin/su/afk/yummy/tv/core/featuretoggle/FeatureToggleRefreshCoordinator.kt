@@ -11,9 +11,8 @@ import su.afk.yummy.tv.core.utils.system.ProcessLifecycleCoordinator
  * A/B-эксперименты и флаги не протухали, пока пользователь долго держит приложение в фоне.
  */
 
-class FeatureToggleRefreshCoordinator(
-    private val featureToggleInitializer: FeatureToggleInitializer,
-) : ProcessLifecycleCoordinator() {
+class FeatureToggleRefreshCoordinator(private val featureToggleInitializer: FeatureToggleInitializer) :
+    ProcessLifecycleCoordinator() {
 
     override fun onStart(owner: LifecycleOwner) {
         featureToggleInitializer.refresh()

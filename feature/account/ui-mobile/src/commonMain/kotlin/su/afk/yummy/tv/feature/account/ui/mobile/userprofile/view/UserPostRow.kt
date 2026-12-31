@@ -11,7 +11,10 @@ import su.afk.yummy.tv.domain.account.model.UserPostSummary
 
 /** Новость пользователя — та же карточка, что в ленте новостей; автор не нужен, он и есть владелец профиля. */
 @Composable
-internal fun UserPostRow(item: UserPostSummary, onClick: () -> Unit) {
+internal fun UserPostRow(
+    item: UserPostSummary,
+    onClick: () -> Unit,
+) {
     MobileNewsCard(
         title = item.title,
         imageUrl = item.previewImageUrl,

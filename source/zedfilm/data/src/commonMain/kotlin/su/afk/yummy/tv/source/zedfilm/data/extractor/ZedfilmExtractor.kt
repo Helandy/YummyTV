@@ -33,28 +33,9 @@ internal class ZedfilmExtractor(
     private val userAgents: BrowserUserAgentProvider,
 ) : PlayerStreamExtractor {
 
-    private val ZEDFILM_ORIGIN = "https://zedfilm.ru"
-    private val HLAMER_ORIGIN = "https://hlamer.ru"
-    private val YANI_REFERER = "https://yani.tv/"
-
-    private val STREAM_URL_PATTERNS = listOf(
-        Regex("(?i)https?:\\\\?/\\\\?/[^\"'\\s<>]+\\.(?:mpd|m3u8|mp4)[^\"'\\s<>]*"),
-        Regex("(?i)//[^\"'\\s<>]+\\.(?:mpd|m3u8|mp4)[^\"'\\s<>]*"),
-        Regex("(?i)\\b(?:file|src|source|url|hls|dash)\\b\\s*[:=]\\s*['\"]([^'\"]+\\.(?:mpd|m3u8|mp4)[^'\"]*)['\"]"),
-        Regex("(?i)<source[^>]+src=['\"]([^'\"]+\\.(?:mpd|m3u8|mp4)[^'\"]*)['\"]"),
-    )
-
-    private val VIDEO_INIT_PATTERN = Regex("""(?i)video_Init\(\s*['"]([^'"]+)['"]""")
-    private val QUALITY_FROM_TEXT = Regex("(?i)(?<!\\d)(2160|1440|1080|720|480|360|240|144)(?!\\d)p?")
-    private val URL_ORIGIN_PATTERN = Regex("^(?:https?:)?//[^/?#]+")
-    private val AD_URL_TOKENS = setOf("ads", "ima")
-    private val AD_HOST_MARKERS = listOf("doubleclick", "yandex")
-
     override fun supports(url: String): Boolean = url.isZedfilmPlayerUrl()
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult =
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult =
         withContext(Dispatchers.IO) {
             extractStatic(normalizeUrl(request.iframeUrl), request.autoQualityLabel)
         }?.toResolveResult() ?: PlayerStreamResolveResult.Failed("Zedfilm: no stream found")
@@ -69,7 +50,7 @@ internal class ZedfilmExtractor(
                     "Zedfilm",
                     playerUrl,
                     "failed to load iframe page",
-                    it
+                    it,
                 )
                 return null
             }
@@ -78,7 +59,7 @@ internal class ZedfilmExtractor(
             analyticsTracker.logExtractorFailure(
                 "Zedfilm",
                 playerUrl,
-                "no stream URLs found in iframe page"
+                "no stream URLs found in iframe page",
             )
             return null
         }
@@ -92,7 +73,10 @@ internal class ZedfilmExtractor(
         )
     }
 
-    private fun collectCandidates(html: String, baseUrl: String): LinkedHashMap<String, String> {
+    private fun collectCandidates(
+        html: String,
+        baseUrl: String,
+    ): LinkedHashMap<String, String> {
         val candidates = LinkedHashMap<String, String>()
         val payload = normalizePayload(html)
         collectVideoInitCandidates(payload, baseUrl).forEach { (quality, url) ->
@@ -130,7 +114,7 @@ internal class ZedfilmExtractor(
                 "Zedfilm",
                 baseUrl,
                 "failed to decode video_Init payload",
-                it
+                it,
             )
             return linkedMapOf()
         }
@@ -139,7 +123,7 @@ internal class ZedfilmExtractor(
                 "Zedfilm",
                 baseUrl,
                 "failed to parse video_Init payload",
-                it
+                it,
             )
             return linkedMapOf()
         }
@@ -172,16 +156,17 @@ internal class ZedfilmExtractor(
             ?.let { "${it}p" }
             ?: "auto"
 
-    private fun normalizePayload(payload: String): String =
-        payload
-            .replace("\\/", "/")
-            .replace("&amp;", "&")
-            .replace("\\u0026", "&")
+    private fun normalizePayload(payload: String): String = payload
+        .replace("\\/", "/")
+        .replace("&amp;", "&")
+        .replace("\\u0026", "&")
 
-    private fun normalizeEscapedUrl(url: String): String =
-        normalizePayload(url).trim().trim('"').trim('\'')
+    private fun normalizeEscapedUrl(url: String): String = normalizePayload(url).trim().trim('"').trim('\'')
 
-    private fun normalizeUrl(url: String, baseUrl: String = ""): String {
+    private fun normalizeUrl(
+        url: String,
+        baseUrl: String = "",
+    ): String {
         val trimmed = normalizeEscapedUrl(url)
         if (trimmed.isBlank()) return ""
 
@@ -198,16 +183,34 @@ internal class ZedfilmExtractor(
         HttpHeaderNames.USER_AGENT to userAgents.userAgent,
     )
 
-    private suspend fun fetchIframeHtml(url: String): String =
-        httpClient.getText(
-            url = url,
-            headers = mapOf(
-                "Referer" to YANI_REFERER,
-                "Origin" to HLAMER_ORIGIN,
-                HttpHeaderNames.USER_AGENT to userAgents.userAgent,
-                "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language" to RU_ACCEPT_LANGUAGE,
-                "Accept-Encoding" to "gzip",
-            ),
-        ).body("windows-1251")
+    private suspend fun fetchIframeHtml(url: String): String = httpClient.getText(
+        url = url,
+        headers = mapOf(
+            "Referer" to YANI_REFERER,
+            "Origin" to HLAMER_ORIGIN,
+            HttpHeaderNames.USER_AGENT to userAgents.userAgent,
+            "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language" to RU_ACCEPT_LANGUAGE,
+            "Accept-Encoding" to "gzip",
+        ),
+    ).body("windows-1251")
+
+    private companion object {
+        const val ZEDFILM_ORIGIN = "https://zedfilm.ru"
+        const val HLAMER_ORIGIN = "https://hlamer.ru"
+        const val YANI_REFERER = "https://yani.tv/"
+
+        val STREAM_URL_PATTERNS = listOf(
+            Regex("""(?i)https?:\\?/\\?/[^"'\s<>]+\.(?:mpd|m3u8|mp4)[^"'\s<>]*"""),
+            Regex("""(?i)//[^"'\s<>]+\.(?:mpd|m3u8|mp4)[^"'\s<>]*"""),
+            Regex("""(?i)\b(?:file|src|source|url|hls|dash)\b\s*[:=]\s*['"]([^'"]+\.(?:mpd|m3u8|mp4)[^'"]*)['"]"""),
+            Regex("""(?i)<source[^>]+src=['"]([^'"]+\.(?:mpd|m3u8|mp4)[^'"]*)['"]"""),
+        )
+
+        val VIDEO_INIT_PATTERN = Regex("""(?i)video_Init\(\s*['"]([^'"]+)['"]""")
+        val QUALITY_FROM_TEXT = Regex("""(?i)(?<!\d)(2160|1440|1080|720|480|360|240|144)(?!\d)p?""")
+        val URL_ORIGIN_PATTERN = Regex("^(?:https?:)?//[^/?#]+")
+        val AD_URL_TOKENS = setOf("ads", "ima")
+        val AD_HOST_MARKERS = listOf("doubleclick", "yandex")
+    }
 }

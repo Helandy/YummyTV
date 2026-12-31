@@ -13,7 +13,10 @@ class PlayerLibraryAutoListUtilsTest : BaseUnitTest() {
     private val minute = 60_000L
     private val duration = 24 * minute
 
-    private fun progress(episode: String, positionMs: Long) = AnimeWatchProgress(
+    private fun progress(
+        episode: String,
+        positionMs: Long,
+    ) = AnimeWatchProgress(
         animeId = 1,
         episode = episode,
         episodeUrl = "url$episode",

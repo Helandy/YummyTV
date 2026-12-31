@@ -52,7 +52,7 @@ class BloggerVideoDetailsViewModel(
             BloggerVideoDetailsState.Event.RetrySelected -> load()
             BloggerVideoDetailsState.Event.WatchSelected -> currentState.video?.let {
                 setEffect(
-                    BloggerVideoDetailsState.Effect.OpenVideo(it.watchUrl)
+                    BloggerVideoDetailsState.Effect.OpenVideo(it.watchUrl),
                 )
             }
 
@@ -91,7 +91,9 @@ class BloggerVideoDetailsViewModel(
 
     private fun vote(selected: BloggerVideoVote) {
         if (currentState.currentUserId <= 0) {
-            setEffect(BloggerVideoDetailsState.Effect.ShowToast(stringProvider.getString(Res.string.bloggers_auth_required)))
+            setEffect(
+                BloggerVideoDetailsState.Effect.ShowToast(stringProvider.getString(Res.string.bloggers_auth_required)),
+            )
             return
         }
         val old = currentState.video ?: return
@@ -100,7 +102,7 @@ class BloggerVideoDetailsViewModel(
         setState {
             copy(
                 video = old.copy(reaction = old.reaction.optimistic(target)),
-                voting = true
+                voting = true,
             )
         }
         if (voteJob?.isActive == true) return
@@ -118,7 +120,7 @@ class BloggerVideoDetailsViewModel(
                     setState {
                         copy(
                             video = video?.copy(
-                                reaction = nextTarget?.let { reaction.optimistic(it) } ?: reaction
+                                reaction = nextTarget?.let { reaction.optimistic(it) } ?: reaction,
                             ),
                             voting = nextTarget != null,
                         )
@@ -133,7 +135,7 @@ class BloggerVideoDetailsViewModel(
                                 rollback?.let { confirmed ->
                                     currentVideo.copy(
                                         reaction = nextTarget?.let { confirmed.optimistic(it) }
-                                            ?: confirmed
+                                            ?: confirmed,
                                     )
                                 } ?: currentVideo
                             },
@@ -143,8 +145,8 @@ class BloggerVideoDetailsViewModel(
                     if (nextTarget == null) {
                         setEffect(
                             BloggerVideoDetailsState.Effect.ShowToast(
-                                errorHandler.parse(error, navigate = false).message
-                            )
+                                errorHandler.parse(error, navigate = false).message,
+                            ),
                         )
                     }
                 },

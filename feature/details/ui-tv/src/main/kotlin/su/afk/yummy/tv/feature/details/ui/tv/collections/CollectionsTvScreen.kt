@@ -16,26 +16,26 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.collections.CollectionsState
-import su.afk.yummy.tv.feature.details.ui.tv.collections.view.CollectionsGrid
-import su.afk.yummy.tv.feature.details.ui.tv.collections.view.CollectionsMessage
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_collections_empty
+import su.afk.yummy.tv.feature.details.ui.tv.collections.view.CollectionsGrid
+import su.afk.yummy.tv.feature.details.ui.tv.collections.view.CollectionsMessage
+import java.io.IOException
 @Preview(
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun CollectionsTvScreenDefaultPreview() = ScreenPreviewTheme {
@@ -47,7 +47,7 @@ private fun CollectionsTvScreenDefaultPreview() = ScreenPreviewTheme {
     name = "Loading",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 private fun CollectionsTvScreenLoadingPreview() = ScreenPreviewTheme {
     CollectionsTvScreen(CollectionsState.State(isLoading = true), emptyFlow()) {}
@@ -57,27 +57,26 @@ private fun CollectionsTvScreenLoadingPreview() = ScreenPreviewTheme {
     name = "Error",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun CollectionsTvScreenErrorPreview() = ScreenPreviewTheme {
     CollectionsTvScreen(
         CollectionsState.State(
             isLoading = false,
-            error = UiText.Failure(IOException())
-        ), emptyFlow()
+            error = UiText.Failure(IOException()),
+        ),
+        emptyFlow(),
     ) {}
 }
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun CollectionsTvScreen(
-
     state: CollectionsState.State,
     effect: Flow<CollectionsState.Effect>,
     onEvent: (CollectionsState.Event) -> Unit,
-
-    ) {
+) {
     fun handleBack() {
         onEvent(CollectionsState.Event.BackSelected)
     }

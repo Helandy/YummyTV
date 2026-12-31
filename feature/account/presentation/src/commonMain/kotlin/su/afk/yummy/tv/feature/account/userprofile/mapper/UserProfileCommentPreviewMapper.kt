@@ -5,15 +5,14 @@ import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPrevi
 import su.afk.yummy.tv.feature.account.userprofile.utils.commentReplyTo
 import su.afk.yummy.tv.feature.account.userprofile.utils.toCommentPreviewText
 
-internal fun Comment.toUserProfileCommentPreview(): UserProfileCommentPreview =
-    UserProfileCommentPreview(
-        id = id,
-        text = text.toCommentPreviewText(),
-        createdAtEpochSeconds = createdAtEpochSeconds,
-        likes = likes,
-        dislikes = dislikes,
-        replyTo = text.commentReplyTo(),
-        animeId = item?.animeId,
-        animeTitle = item?.title,
-        animePosterUrl = item?.posterUrl,
-    )
+internal fun Comment.toUserProfileCommentPreview(): UserProfileCommentPreview = UserProfileCommentPreview(
+    id = id,
+    text = text.toCommentPreviewText(),
+    createdAtEpochSeconds = createdAtEpochSeconds,
+    likes = likes,
+    dislikes = dislikes,
+    replyTo = text.commentReplyTo(),
+    animeId = item?.animeId,
+    animeTitle = item?.title,
+    animePosterUrl = item?.posterUrl,
+)

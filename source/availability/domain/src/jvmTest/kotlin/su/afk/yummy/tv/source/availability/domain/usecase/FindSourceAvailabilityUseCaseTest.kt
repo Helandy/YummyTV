@@ -24,7 +24,8 @@ class FindSourceAvailabilityUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `returns the answer of the requested source only`() = runTest {
-        coEvery { repository.find(lookup) } returns AvailabilityAnswer(listOf(found, found.copy(sourceId = "other")), emptySet())
+        coEvery { repository.find(lookup) } returns
+            AvailabilityAnswer(listOf(found, found.copy(sourceId = "other")), emptySet())
 
         assertEquals(found, createUseCase()("ailiberty", lookup))
     }
@@ -40,6 +41,8 @@ class FindSourceAvailabilityUseCaseTest : BaseUnitTest() {
     fun `source that did not answer is a failure and not an absence`() = runTest {
         coEvery { repository.find(lookup) } returns AvailabilityAnswer(emptyList(), setOf("ailiberty"))
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { createUseCase()("ailiberty", lookup) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { createUseCase()("ailiberty", lookup) }
+        }
     }
 }

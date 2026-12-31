@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.data.details.network
 
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
@@ -10,7 +11,6 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
-import io.ktor.client.HttpClient
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchQuery
 import su.afk.yummy.tv.data.details.dto.YaniAnimeDetailsDto
@@ -45,7 +45,10 @@ class YaniAnimeApi(
     )
 
     /** Общие рекомендации (`from_ai=true`) есть в копии; персональные (`from_ai=false`) только у yani. */
-    suspend fun getAnimeRecommendations(animeId: Int, fromAi: Boolean): YaniRecommendationsDto {
+    suspend fun getAnimeRecommendations(
+        animeId: Int,
+        fromAi: Boolean,
+    ): YaniRecommendationsDto {
         val primary: suspend () -> YaniRecommendationsDto = {
             clientProvider().get("$YANI_BASE_URL/anime/$animeId/recommendations") {
                 parameter("from_ai", fromAi)
@@ -147,19 +150,17 @@ class YaniAnimeApi(
         animeId: Int,
         similarAnimeId: Int,
         action: Int,
-    ): YaniRecommendationVoteResponseDto =
-        clientProvider().put(
-            "$YANI_BASE_URL/anime/$animeId/recommend/$similarAnimeId/vote"
-        ) {
-            contentType(ContentType.Application.Json)
-            setBody(YaniRecommendationVoteBodyDto(action))
-        }.body()
+    ): YaniRecommendationVoteResponseDto = clientProvider().put(
+        "$YANI_BASE_URL/anime/$animeId/recommend/$similarAnimeId/vote",
+    ) {
+        contentType(ContentType.Application.Json)
+        setBody(YaniRecommendationVoteBodyDto(action))
+    }.body()
 
     suspend fun deleteAnimeRecommendationVote(
         animeId: Int,
         similarAnimeId: Int,
-    ): YaniRecommendationVoteResponseDto =
-        clientProvider().delete(
-            "$YANI_BASE_URL/anime/$animeId/recommend/$similarAnimeId/vote"
-        ).body()
+    ): YaniRecommendationVoteResponseDto = clientProvider().delete(
+        "$YANI_BASE_URL/anime/$animeId/recommend/$similarAnimeId/vote",
+    ).body()
 }

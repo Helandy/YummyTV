@@ -14,10 +14,7 @@ import java.io.File
  * unbounded and reserved for user-initiated downloads.
  */
 @OptIn(UnstableApi::class)
-
-class PlayerStreamingCacheProvider(
-    context: Context,
-) {
+class PlayerStreamingCacheProvider(context: Context) {
     val cache: SimpleCache by lazy {
         SimpleCache(
             File(context.cacheDir, CACHE_DIR_NAME),

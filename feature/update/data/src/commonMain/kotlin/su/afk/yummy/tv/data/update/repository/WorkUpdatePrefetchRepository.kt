@@ -37,7 +37,10 @@ internal class WorkUpdatePrefetchRepository(
         lock.withLock { select(null) }
     }
 
-    override suspend fun prepare(release: AppRelease, automatic: Boolean): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun prepare(
+        release: AppRelease,
+        automatic: Boolean,
+    ): Boolean = withContext(Dispatchers.IO) {
         lock.withLock {
             select(release)
             val url = release.apkUrl

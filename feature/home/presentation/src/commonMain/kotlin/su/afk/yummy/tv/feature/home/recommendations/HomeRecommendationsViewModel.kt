@@ -6,9 +6,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
@@ -36,7 +36,9 @@ class HomeRecommendationsViewModel internal constructor(
 
     private var loadJob: Job? = null
 
-    init { load() }
+    init {
+        load()
+    }
 
     private fun load() {
         loadJob?.cancel()

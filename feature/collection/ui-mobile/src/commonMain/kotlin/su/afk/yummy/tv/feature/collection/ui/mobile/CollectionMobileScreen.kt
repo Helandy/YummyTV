@@ -29,7 +29,6 @@ import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileTitleRowCard
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.core.model.ErrorItem
 import su.afk.yummy.tv.core.model.anime.posterUrls
@@ -37,12 +36,13 @@ import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.collection.CollectionState
+import su.afk.yummy.tv.feature.collection.resources.Res
+import su.afk.yummy.tv.feature.collection.resources.collection_mobile_title
 import su.afk.yummy.tv.feature.collection.ui.mobile.view.CollectionEngagementPanel
 import su.afk.yummy.tv.feature.collection.ui.mobile.view.CollectionMobileHeader
 import su.afk.yummy.tv.feature.collection.ui.mobile.view.MobileCollectionEditDialog
 import su.afk.yummy.tv.feature.collection.ui.mobile.view.MobileDeleteCollectionDialog
-import su.afk.yummy.tv.feature.collection.resources.Res
-import su.afk.yummy.tv.feature.collection.resources.collection_mobile_title
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,30 +151,32 @@ fun CollectionMobileScreen(
                             animeId = item.id,
                             onClick = { onEvent(CollectionState.Event.AnimeSelected(item.id)) },
                         )
-                    } else MobilePosterCard(
-                        title = item.title,
-                        posterUrls = item.poster.posterUrls(),
-                        animeId = item.id,
-                        rating = item.rating,
-                        posterOverlay = {
-                            item.year?.let { year ->
-                                Text(
-                                    text = year.toString(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.inverseSurface,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(4.dp)
-                                        .background(
-                                            MaterialTheme.colorScheme.inverseOnSurface,
-                                            RoundedCornerShape(4.dp),
-                                        )
-                                        .padding(horizontal = 6.dp, vertical = 3.dp),
-                                )
-                            }
-                        },
-                        onClick = { onEvent(CollectionState.Event.AnimeSelected(item.id)) },
-                    )
+                    } else {
+                        MobilePosterCard(
+                            title = item.title,
+                            posterUrls = item.poster.posterUrls(),
+                            animeId = item.id,
+                            rating = item.rating,
+                            posterOverlay = {
+                                item.year?.let { year ->
+                                    Text(
+                                        text = year.toString(),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.inverseSurface,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .padding(4.dp)
+                                            .background(
+                                                MaterialTheme.colorScheme.inverseOnSurface,
+                                                RoundedCornerShape(4.dp),
+                                            )
+                                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                                    )
+                                }
+                            },
+                            onClick = { onEvent(CollectionState.Event.AnimeSelected(item.id)) },
+                        )
+                    }
                 }
             }
         }

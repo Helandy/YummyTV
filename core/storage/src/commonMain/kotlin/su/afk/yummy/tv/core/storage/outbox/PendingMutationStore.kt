@@ -11,8 +11,13 @@ internal class PendingMutationStore(
     private val owner: Flow<Int>,
 ) : PendingMutationOutbox {
 
-    override suspend fun enqueue(type: String, payloadJson: String) {
-        dao.insert(PendingMutationEntry(type = type, payloadJson = payloadJson, ownerId = owner.currentAccountDataOwner()))
+    override suspend fun enqueue(
+        type: String,
+        payloadJson: String,
+    ) {
+        dao.insert(
+            PendingMutationEntry(type = type, payloadJson = payloadJson, ownerId = owner.currentAccountDataOwner()),
+        )
     }
 
     override suspend fun pending(): List<PendingMutationEntry> = dao.all(owner.currentAccountDataOwner())

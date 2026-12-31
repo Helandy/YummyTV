@@ -93,7 +93,6 @@ import su.afk.yummy.tv.data.account.mapper.toSubscribeSuccess
 import su.afk.yummy.tv.data.account.repository.YaniMembershipRepository
 import su.afk.yummy.tv.domain.account.model.LinkedAccountProvider
 
-
 class YaniAccountApi(
     private val clientProvider: suspend () -> HttpClient,
     private val analyticsTracker: AnalyticsTracker,
@@ -108,7 +107,11 @@ class YaniAccountApi(
         return (response as? JsonPrimitive)?.booleanOrNull != false
     }
 
-    suspend fun login(login: String, password: String, captchaResponse: String? = null): String {
+    suspend fun login(
+        login: String,
+        password: String,
+        captchaResponse: String? = null,
+    ): String {
         analyticsTracker.log(TAG) { "POST /profile/login" }
         return YaniLoginRepository(clientProvider(), YaniApiJson, "$YANI_BASE_URL/profile")
             .login(login, password, captchaResponse) { status ->
@@ -166,28 +169,13 @@ class YaniAccountApi(
     }
 
     suspend fun loginWithPasskey(body: YaniPasskeyAuthBodyDto): String {
-        val response = try {
-            analyticsTracker.log(TAG) { "POST /profile/passkeys/auth" }
-            clientProvider().post("$YANI_BASE_URL/profile/passkeys/auth") {
-                expectSuccess = false
-                contentType(ContentType.Application.Json)
-                setBody(body)
-            }
-        } catch (e: ClientRequestException) {
-            analyticsTracker.log(TAG) { "POST /profile/passkeys/auth failed status=${e.response.status.value}" }
-            if (e.response.status.value == CAPTCHA_ERROR_CODE) throw YaniCaptchaRequiredException()
-            throw e
-        }
+        val response = postJsonExpectingCaptcha(
+            path = "/profile/passkeys/auth",
+            body = body,
+            logRequest = true,
+        )
         analyticsTracker.log(TAG) { "POST /profile/passkeys/auth status=${response.status.value}" }
-
-        if (!response.status.isSuccess()) {
-            val error = response.toYaniError()
-            if (error.isCaptchaRequired(response.status)) throw YaniCaptchaRequiredException()
-            throw YaniAccountException(
-                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not sign in with passkey" } },
-                code = error.errorCode,
-            )
-        }
+        ensureSuccessOrThrow(response, fallbackMessage = "Could not sign in with passkey")
 
         val result = response.body<YaniPasskeyAuthResponseDto>().response
         if (!result.success || result.token.isBlank()) {
@@ -197,28 +185,12 @@ class YaniAccountApi(
     }
 
     suspend fun register(body: YaniRegistrationBodyDto) {
-        val response = try {
-            analyticsTracker.log(TAG) { "POST /users" }
-            clientProvider().post("$YANI_BASE_URL/users") {
-                expectSuccess = false // статус и тело ошибки разбираются ниже
-                contentType(ContentType.Application.Json)
-                setBody(body)
-            }
-        } catch (error: ClientRequestException) {
-            if (error.response.status.value == CAPTCHA_ERROR_CODE) {
-                throw YaniCaptchaRequiredException()
-            }
-            throw error
-        }
-
-        if (!response.status.isSuccess()) {
-            val error = response.toYaniError()
-            if (error.isCaptchaRequired(response.status)) throw YaniCaptchaRequiredException()
-            throw YaniAccountException(
-                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not register user" } },
-                code = error.errorCode,
-            )
-        }
+        val response = postJsonExpectingCaptcha(
+            path = "/users",
+            body = body,
+            logRequest = true,
+        )
+        ensureSuccessOrThrow(response, fallbackMessage = "Could not register user")
 
         if (!response.body<YaniSuccessObjectResponseDto>().response.success) {
             throw YaniAccountException("Could not register user")
@@ -237,16 +209,14 @@ class YaniAccountApi(
         return result.token
     }
 
-    suspend fun refreshToken(): String =
-        clientProvider().get("$YANI_BASE_URL/profile/token")
-            .body<YaniTokenResponseDto>().response.token
+    suspend fun refreshToken(): String = clientProvider().get("$YANI_BASE_URL/profile/token")
+        .body<YaniTokenResponseDto>().response.token
 
-    suspend fun getProfile(token: String? = null): YaniProfileDto =
-        clientProvider().get("$YANI_BASE_URL/profile") {
-            if (!token.isNullOrBlank()) {
-                header(HttpHeaders.Authorization, YANI_AUTHORIZATION_PREFIX + token.trim())
-            }
-        }.body<YaniProfileResponseDto>().response
+    suspend fun getProfile(token: String? = null): YaniProfileDto = clientProvider().get("$YANI_BASE_URL/profile") {
+        if (!token.isNullOrBlank()) {
+            header(HttpHeaders.Authorization, YANI_AUTHORIZATION_PREFIX + token.trim())
+        }
+    }.body<YaniProfileResponseDto>().response
 
     suspend fun updateOnline(deviceHash: String) {
         analyticsTracker.log(TAG) { "POST /profile/online" }
@@ -262,34 +232,45 @@ class YaniAccountApi(
             parameter("need_counts", true)
         }.body()
 
-    suspend fun searchUsers(query: String, limit: Int, offset: Int) =
-        clientProvider().get("$YANI_BASE_URL/users") {
-            parameter("nickname", query)
-            parameter("order_by", "a_z")
-            parameter("limit", limit)
-            parameter("offset", offset)
-        }.body<YaniUsersResponseDto>().response.items
+    suspend fun searchUsers(
+        query: String,
+        limit: Int,
+        offset: Int,
+    ) = clientProvider().get("$YANI_BASE_URL/users") {
+        parameter("nickname", query)
+        parameter("order_by", "a_z")
+        parameter("limit", limit)
+        parameter("offset", offset)
+    }.body<YaniUsersResponseDto>().response.items
 
     suspend fun getUserProfileByNickname(nickname: String): YaniUserProfileResponseDto =
         clientProvider().get("$YANI_BASE_URL/users/$nickname") {
             parameter("need_counts", true)
         }.body()
 
-    suspend fun getFriendshipStatus(userId: Int, friendId: Int): String? =
-        try {
-            clientProvider().get("$YANI_BASE_URL/users/$userId/friends/$friendId")
-                .body<YaniFriendshipResponseDto>().response.status
-        } catch (error: ClientRequestException) {
-            if (error.response.status == HttpStatusCode.NotFound) null else throw error
-        }
+    suspend fun getFriendshipStatus(
+        userId: Int,
+        friendId: Int,
+    ): String? = try {
+        clientProvider().get("$YANI_BASE_URL/users/$userId/friends/$friendId")
+            .body<YaniFriendshipResponseDto>().response.status
+    } catch (error: ClientRequestException) {
+        if (error.response.status == HttpStatusCode.NotFound) null else throw error
+    }
 
-    suspend fun addFriend(userId: Int, friendId: Int) {
+    suspend fun addFriend(
+        userId: Int,
+        friendId: Int,
+    ) {
         val result = clientProvider().put("$YANI_BASE_URL/users/$userId/friends/$friendId")
             .body<YaniBooleanResponseDto>().response
         if (!result) throw YaniAccountException("Could not add friend")
     }
 
-    suspend fun removeFriend(userId: Int, friendId: Int) {
+    suspend fun removeFriend(
+        userId: Int,
+        friendId: Int,
+    ) {
         val result = clientProvider().delete("$YANI_BASE_URL/users/$userId/friends/$friendId")
             .body<YaniBooleanResponseDto>().response
         if (!result) throw YaniAccountException("Could not remove friend")
@@ -307,7 +288,10 @@ class YaniAccountApi(
         if (!result) throw YaniAccountException("Could not update profile")
     }
 
-    suspend fun uploadAvatar(userId: Int, bytes: ByteArray) {
+    suspend fun uploadAvatar(
+        userId: Int,
+        bytes: ByteArray,
+    ) {
         val result = clientProvider().put("$YANI_BASE_URL/users/$userId/avatar") {
             contentType(ContentType.Application.OctetStream)
             setBody(bytes)
@@ -321,7 +305,10 @@ class YaniAccountApi(
         if (!result) throw YaniAccountException("Could not delete avatar")
     }
 
-    suspend fun uploadBanner(userId: Int, bytes: ByteArray) {
+    suspend fun uploadBanner(
+        userId: Int,
+        bytes: ByteArray,
+    ) {
         val result = clientProvider().put("$YANI_BASE_URL/users/$userId/banner") {
             contentType(ContentType.Application.OctetStream)
             setBody(bytes)
@@ -335,7 +322,10 @@ class YaniAccountApi(
         if (!result) throw YaniAccountException("Could not delete banner")
     }
 
-    suspend fun changePassword(oldPassword: String, newPassword: String): String {
+    suspend fun changePassword(
+        oldPassword: String,
+        newPassword: String,
+    ): String {
         val response = clientProvider().patch("$YANI_BASE_URL/profile/password") {
             contentType(ContentType.Application.Json)
             setBody(YaniPasswordChangeBodyDto(oldPassword, newPassword))
@@ -346,67 +336,103 @@ class YaniAccountApi(
         return response.token
     }
 
-    suspend fun requestPasswordReset(email: String, captchaResponse: String?) {
-        val response = try {
-            clientProvider().post("$YANI_BASE_URL/profile/reset-password") {
-                expectSuccess = false // статус и тело ошибки разбираются ниже
-                contentType(ContentType.Application.Json)
-                setBody(YaniPasswordResetBodyDto(email, captchaResponse))
-            }
-        } catch (error: ClientRequestException) {
-            if (error.response.status.value == CAPTCHA_ERROR_CODE) throw YaniCaptchaRequiredException()
-            throw error
-        }
-        if (!response.status.isSuccess()) {
-            val error = response.toYaniError()
-            if (error.isCaptchaRequired(response.status)) throw YaniCaptchaRequiredException()
-            throw YaniAccountException(
-                message = error.error.ifBlank { error.errorTitle.ifBlank { "Could not request password reset" } },
-                code = error.errorCode,
-            )
-        }
+    suspend fun requestPasswordReset(
+        email: String,
+        captchaResponse: String?,
+    ) {
+        val response = postJsonExpectingCaptcha(
+            path = "/profile/reset-password",
+            body = YaniPasswordResetBodyDto(email, captchaResponse),
+        )
+        ensureSuccessOrThrow(response, fallbackMessage = "Could not request password reset")
         if (!response.body<YaniSuccessObjectResponseDto>().response.success) {
             throw YaniAccountException("Could not request password reset")
         }
     }
 
-    suspend fun getUserList(userId: Int, listId: Int): List<YaniUserAnimeDto> =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/lists/$listId")
-            .body<YaniUserListResponseDto>()
-            .response
+    private suspend inline fun <reified T> postJsonExpectingCaptcha(
+        path: String,
+        body: T,
+        logRequest: Boolean = false,
+    ): HttpResponse = try {
+        if (logRequest) analyticsTracker.log(TAG) { "POST $path" }
+        clientProvider().post("$YANI_BASE_URL$path") {
+            expectSuccess = false
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+    } catch (error: ClientRequestException) {
+        if (logRequest) {
+            analyticsTracker.log(TAG) { "POST $path failed status=${error.response.status.value}" }
+        }
+        if (error.response.status.value == CAPTCHA_ERROR_CODE) throw YaniCaptchaRequiredException()
+        throw error
+    }
+
+    private suspend fun ensureSuccessOrThrow(
+        response: HttpResponse,
+        fallbackMessage: String,
+    ) {
+        if (response.status.isSuccess()) return
+        val error = response.toYaniError()
+        if (error.isCaptchaRequired(response.status)) throw YaniCaptchaRequiredException()
+        throw YaniAccountException(
+            message = error.error.ifBlank { error.errorTitle.ifBlank { fallbackMessage } },
+            code = error.errorCode,
+        )
+    }
+
+    suspend fun getUserList(
+        userId: Int,
+        listId: Int,
+    ): List<YaniUserAnimeDto> = clientProvider().get("$YANI_BASE_URL/users/$userId/lists/$listId")
+        .body<YaniUserListResponseDto>()
+        .response
 
     suspend fun getAllUserLists(userId: Int): List<YaniUserAnimeDto> =
         clientProvider().get("$YANI_BASE_URL/users/$userId/lists")
             .body<YaniUserListResponseDto>()
             .response
 
-    suspend fun getUserFriends(userId: Int, limit: Int, offset: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/friends") {
-            parameter("limit", limit)
-            parameter("offset", offset)
-        }.body<YaniUserFriendsResponseDto>().response
+    suspend fun getUserFriends(
+        userId: Int,
+        limit: Int,
+        offset: Int,
+    ) = clientProvider().get("$YANI_BASE_URL/users/$userId/friends") {
+        parameter("limit", limit)
+        parameter("offset", offset)
+    }.body<YaniUserFriendsResponseDto>().response
 
-    suspend fun getUserReviews(userId: Int, limit: Int, offset: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/reviews") {
-            parameter("type", "approved")
-            parameter("limit", limit)
-            parameter("offset", offset)
-        }.body<YaniUserReviewsResponseDto>().response
+    suspend fun getUserReviews(
+        userId: Int,
+        limit: Int,
+        offset: Int,
+    ) = clientProvider().get("$YANI_BASE_URL/users/$userId/reviews") {
+        parameter("type", "approved")
+        parameter("limit", limit)
+        parameter("offset", offset)
+    }.body<YaniUserReviewsResponseDto>().response
 
-    suspend fun getUserPosts(userId: Int, limit: Int, offset: Int) =
-        clientProvider().get("$YANI_BASE_URL/posts") {
-            parameter("user_id", userId)
-            parameter("status", "published")
-            parameter("sort", "new")
-            parameter("limit", limit)
-            parameter("skip", offset)
-        }.body<YaniUserPostsResponseDto>().response
+    suspend fun getUserPosts(
+        userId: Int,
+        limit: Int,
+        offset: Int,
+    ) = clientProvider().get("$YANI_BASE_URL/posts") {
+        parameter("user_id", userId)
+        parameter("status", "published")
+        parameter("sort", "new")
+        parameter("limit", limit)
+        parameter("skip", offset)
+    }.body<YaniUserPostsResponseDto>().response
 
-    suspend fun getUserCollections(userId: Int, limit: Int, offset: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/collections") {
-            parameter("limit", limit)
-            parameter("offset", offset)
-        }.body<YaniUserCollectionsResponseDto>().response.orEmpty()
+    suspend fun getUserCollections(
+        userId: Int,
+        limit: Int,
+        offset: Int,
+    ) = clientProvider().get("$YANI_BASE_URL/users/$userId/collections") {
+        parameter("limit", limit)
+        parameter("offset", offset)
+    }.body<YaniUserCollectionsResponseDto>().response.orEmpty()
 
     suspend fun getAnimeListState(animeId: Int): YaniAnimeListStateDto =
         clientProvider().get("$YANI_BASE_URL/anime/$animeId/list")
@@ -423,7 +449,10 @@ class YaniAccountApi(
         }
     }
 
-    suspend fun setAnimeList(animeId: Int, listId: Int) = membership.setList(animeId, listId)
+    suspend fun setAnimeList(
+        animeId: Int,
+        listId: Int,
+    ) = membership.setList(animeId, listId)
 
     suspend fun removeAnimeList(animeId: Int) = membership.setList(animeId, null)
 
@@ -436,17 +465,16 @@ class YaniAccountApi(
         timeSeconds: Int,
         durationSeconds: Int,
         times: List<Int>,
-    ): Boolean =
-        clientProvider().put("$YANI_BASE_URL/video/$videoId") {
-            contentType(ContentType.Application.Json)
-            setBody(
-                YaniPutVideoBodyDto(
-                    time = timeSeconds,
-                    duration = durationSeconds,
-                    times = times,
-                ),
-            )
-        }.body<YaniBooleanResponseDto>().response
+    ): Boolean = clientProvider().put("$YANI_BASE_URL/video/$videoId") {
+        contentType(ContentType.Application.Json)
+        setBody(
+            YaniPutVideoBodyDto(
+                time = timeSeconds,
+                duration = durationSeconds,
+                times = times,
+            ),
+        )
+    }.body<YaniBooleanResponseDto>().response
 
     suspend fun syncWatched(videos: List<YaniPostVideoItemDto>): Boolean =
         clientProvider().post("$YANI_BASE_URL/video") {
@@ -454,11 +482,10 @@ class YaniAccountApi(
             setBody(YaniPostVideoBodyDto(videos))
         }.body<YaniBooleanResponseDto>().response
 
-    suspend fun removeWatched(videoIds: List<Int>): Boolean =
-        clientProvider().delete("$YANI_BASE_URL/video") {
-            contentType(ContentType.Application.Json)
-            setBody(YaniDeleteVideosBodyDto(videoIds))
-        }.body<YaniBooleanResponseDto>().response
+    suspend fun removeWatched(videoIds: List<Int>): Boolean = clientProvider().delete("$YANI_BASE_URL/video") {
+        contentType(ContentType.Application.Json)
+        setBody(YaniDeleteVideosBodyDto(videoIds))
+    }.body<YaniBooleanResponseDto>().response
 
     suspend fun getRatingBuckets(animeId: Int): List<YaniRatingBucketDto> =
         clientProvider().get("$YANI_BASE_URL/anime/$animeId/rates")
@@ -475,7 +502,10 @@ class YaniAccountApi(
             .body<YaniAnimeUserRatingResponseDto>()
             .response
 
-    suspend fun setRating(animeId: Int, rating: Int) {
+    suspend fun setRating(
+        animeId: Int,
+        rating: Int,
+    ) {
         clientProvider().put("$YANI_BASE_URL/anime/$animeId/rate") {
             contentType(ContentType.Application.Json)
             setBody(YaniRateBodyDto(rating.coerceIn(1, 10)))
@@ -490,63 +520,56 @@ class YaniAccountApi(
         animeId: Int,
         limit: Int,
         offset: Int,
-    ): List<YaniCollectionSummaryDto> =
-        clientProvider().get("$YANI_BASE_URL/anime/$animeId/collections") {
-            parameter("limit", limit)
-            parameter("offset", offset)
-        }.body<YaniCollectionsResponseDto>().response
+    ): List<YaniCollectionSummaryDto> = clientProvider().get("$YANI_BASE_URL/anime/$animeId/collections") {
+        parameter("limit", limit)
+        parameter("offset", offset)
+    }.body<YaniCollectionsResponseDto>().response
 
-    suspend fun setSubscribed(videoId: Int): Boolean =
-        clientProvider().put("$YANI_BASE_URL/video/$videoId/subscribe")
-            .body<YaniVideoSubscribeResponseDto>()
-            .toSubscribeSuccess(expectedSubscribed = true)
+    suspend fun setSubscribed(videoId: Int): Boolean = clientProvider().put("$YANI_BASE_URL/video/$videoId/subscribe")
+        .body<YaniVideoSubscribeResponseDto>()
+        .toSubscribeSuccess(expectedSubscribed = true)
 
     suspend fun removeSubscribed(videoId: Int): Boolean =
         clientProvider().delete("$YANI_BASE_URL/video/$videoId/subscribe")
             .body<YaniVideoSubscribeResponseDto>()
             .toSubscribeSuccess(expectedSubscribed = false)
 
-    suspend fun getSubscriptions(userId: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/lists/subs")
-            .body<YaniVideoSubscriptionsResponseDto>()
-            .response
+    suspend fun getSubscriptions(userId: Int) = clientProvider().get("$YANI_BASE_URL/users/$userId/lists/subs")
+        .body<YaniVideoSubscriptionsResponseDto>()
+        .response
 
-    suspend fun getUserStatsGenres(userId: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/stats/genres")
-            .body<YaniUserStatsGenresResponseDto>()
-            .response
+    suspend fun getUserStatsGenres(userId: Int) = clientProvider().get("$YANI_BASE_URL/users/$userId/stats/genres")
+        .body<YaniUserStatsGenresResponseDto>()
+        .response
 
-    suspend fun getUserStatsRatings(userId: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/stats/ratings")
-            .body<YaniUserStatsRatingsResponseDto>()
-            .response
+    suspend fun getUserStatsRatings(userId: Int) = clientProvider().get("$YANI_BASE_URL/users/$userId/stats/ratings")
+        .body<YaniUserStatsRatingsResponseDto>()
+        .response
 
-    suspend fun getUserStatsLists(userId: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/stats/lists")
-            .body<YaniUserStatsListsResponseDto>()
-            .response
+    suspend fun getUserStatsLists(userId: Int) = clientProvider().get("$YANI_BASE_URL/users/$userId/stats/lists")
+        .body<YaniUserStatsListsResponseDto>()
+        .response
 
-    suspend fun getUserStatsTypes(userId: Int) =
-        clientProvider().get("$YANI_BASE_URL/users/$userId/stats/types-v2")
-            .body<YaniUserStatsTypesResponseDto>()
-            .response
+    suspend fun getUserStatsTypes(userId: Int) = clientProvider().get("$YANI_BASE_URL/users/$userId/stats/types-v2")
+        .body<YaniUserStatsTypesResponseDto>()
+        .response
 
-    suspend fun getNotifications(limit: Int, offset: Int) =
-        clientProvider().get("$YANI_BASE_URL/profile/notifications") {
-            parameter("limit", limit)
-            parameter("offset", offset)
-        }.body<YaniNotificationsResponseDto>().response
+    suspend fun getNotifications(
+        limit: Int,
+        offset: Int,
+    ) = clientProvider().get("$YANI_BASE_URL/profile/notifications") {
+        parameter("limit", limit)
+        parameter("offset", offset)
+    }.body<YaniNotificationsResponseDto>().response
 
-    suspend fun getNotificationCounts() =
-        clientProvider().get("$YANI_BASE_URL/profile/notifications/counts")
-            .body<YaniNotificationCountsResponseDto>()
-            .response
+    suspend fun getNotificationCounts() = clientProvider().get("$YANI_BASE_URL/profile/notifications/counts")
+        .body<YaniNotificationCountsResponseDto>()
+        .response
 
-    suspend fun getNotificationAnimeId(slug: String): Int? =
-        clientProvider().get("$YANI_BASE_URL/anime/$slug")
-            .body<YaniNotificationAnimeResponseDto>()
-            .response
-            .animeId
+    suspend fun getNotificationAnimeId(slug: String): Int? = clientProvider().get("$YANI_BASE_URL/anime/$slug")
+        .body<YaniNotificationAnimeResponseDto>()
+        .response
+        .animeId
 
     suspend fun markNotificationRead(id: Int): Boolean =
         clientProvider().post("$YANI_BASE_URL/profile/notifications/$id/read")
@@ -566,12 +589,14 @@ class YaniAccountApi(
             .body<YaniBooleanResponseDto>()
             .response
 
-    suspend fun deleteAllNotifications(): Boolean =
-        clientProvider().delete("$YANI_BASE_URL/profile/notifications")
-            .body<YaniBooleanResponseDto>()
-            .response
+    suspend fun deleteAllNotifications(): Boolean = clientProvider().delete("$YANI_BASE_URL/profile/notifications")
+        .body<YaniBooleanResponseDto>()
+        .response
 
-    suspend fun getDevApps(limit: Int, offset: Int): List<YaniDevAppSummaryDto> {
+    suspend fun getDevApps(
+        limit: Int,
+        offset: Int,
+    ): List<YaniDevAppSummaryDto> {
         analyticsTracker.log(TAG) { "GET /apps limit=$limit offset=$offset" }
         val response = clientProvider().get("$YANI_BASE_URL/apps") {
             expectSuccess = false
@@ -659,11 +684,10 @@ class YaniAccountApi(
         const val TAG = "YaniAccountApi"
         const val YANI_AUTHORIZATION_PREFIX = "Bearer "
 
-        suspend fun HttpResponse.toYaniError(): YaniErrorResponseDto =
-            runSuspendCatching {
-                YaniApiJson.decodeFromString<YaniErrorResponseDto>(bodyAsText())
-            }.getOrElse {
-                YaniErrorResponseDto(error = status.description.ifBlank { "Could not sign in" })
-            }
+        suspend fun HttpResponse.toYaniError(): YaniErrorResponseDto = runSuspendCatching {
+            YaniApiJson.decodeFromString<YaniErrorResponseDto>(bodyAsText())
+        }.getOrElse {
+            YaniErrorResponseDto(error = status.description.ifBlank { "Could not sign in" })
+        }
     }
 }

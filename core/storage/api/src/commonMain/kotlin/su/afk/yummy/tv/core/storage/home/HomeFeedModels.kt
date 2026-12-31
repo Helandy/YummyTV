@@ -22,5 +22,4 @@ data class HomeFeedCache(
     val cachedAt: Long get() = entry.cachedAt
 }
 
-fun HomeFeedCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun HomeFeedCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)

@@ -6,8 +6,8 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.player.handler.PlayerPlaybackProgressHandler
-import su.afk.yummy.tv.feature.player.handler.PlayerProgressSaveRequest
 import su.afk.yummy.tv.feature.player.handler.PlayerProgressHandler
+import su.afk.yummy.tv.feature.player.handler.PlayerProgressSaveRequest
 import su.afk.yummy.tv.feature.player.host.PlayerHostNavigation
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
 
@@ -86,7 +86,10 @@ internal class PlayerNavigationDelegate(
         }
     }
 
-    private fun openChild(host: PlayerStateHost, childDestination: (Int) -> NavKey) {
+    private fun openChild(
+        host: PlayerStateHost,
+        childDestination: (Int) -> NavKey,
+    ) {
         val animeId = host.state.animeId
         if (animeId <= 0 || isNavigatingToChildScreen) return
         isNavigatingToChildScreen = true
@@ -95,7 +98,10 @@ internal class PlayerNavigationDelegate(
         }
     }
 
-    private fun navigateFromPlayerToChild(animeId: Int, childDestination: NavKey) {
+    private fun navigateFromPlayerToChild(
+        animeId: Int,
+        childDestination: NavKey,
+    ) {
         nav.openChild(detailsNavigator.getDetailsDest(animeId), childDestination)
     }
 
@@ -103,7 +109,10 @@ internal class PlayerNavigationDelegate(
      * Снимок прогресса берётся до навигации (после неё состояние уже не наше), сама отправка
      * идёт в [ioScope] и не блокирует уход даже при плохой сети.
      */
-    private fun navigateAndSaveProgress(host: PlayerStateHost, navigate: () -> Unit) {
+    private fun navigateAndSaveProgress(
+        host: PlayerStateHost,
+        navigate: () -> Unit,
+    ) {
         val request = progress.currentProgressSaveRequest(state = host.state)
         navigate()
         if (request == null) return

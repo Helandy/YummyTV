@@ -12,9 +12,7 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalFullscreenLoader
 
 @Composable
-fun TvLoadingScreen(
-    modifier: Modifier = Modifier,
-) {
+fun TvLoadingScreen(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()

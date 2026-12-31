@@ -19,9 +19,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerArtworkSource
 internal fun normalizedSourceSelection(state: PlayerState.State): PlayerSourceSelection =
     state.sourceSelection.normalizedFor(state.sourceGraph.balancers)
 
-internal fun PlayerState.State.withEpisodeSelection(
-    selection: PlayerSourceSelection,
-): PlayerState.State = copy(
+internal fun PlayerState.State.withEpisodeSelection(selection: PlayerSourceSelection): PlayerState.State = copy(
     sourceSelection = selection,
     servers = null,
     dubbingResumeMs = -1L,
@@ -34,16 +32,13 @@ internal fun PlayerState.State.withEpisodeSelection(
     selectedAllohaSubtitleIndex = null,
 )
 
-internal fun PlayerSourceSelection.toDubbingSource(): DubbingSource =
-    DubbingSource(
-        balancerIndex = balancerIndex,
-        dubbingIndex = dubbingIndex,
-        episodeIndex = episodeIndex,
-    )
+internal fun PlayerSourceSelection.toDubbingSource(): DubbingSource = DubbingSource(
+    balancerIndex = balancerIndex,
+    dubbingIndex = dubbingIndex,
+    episodeIndex = episodeIndex,
+)
 
-internal fun PlayerSourceSelection.normalizedFor(
-    balancers: List<PlayerSourceBalancer>,
-): PlayerSourceSelection {
+internal fun PlayerSourceSelection.normalizedFor(balancers: List<PlayerSourceBalancer>): PlayerSourceSelection {
     val balancer = balancerIndex.coerceIn(0, (balancers.size - 1).coerceAtLeast(0))
     val dubbings = balancers.getOrNull(balancer)?.dubbings.orEmpty()
     val dubbing = dubbingIndex.coerceIn(0, (dubbings.size - 1).coerceAtLeast(0))
@@ -92,85 +87,72 @@ internal fun activeEpisodeSource(state: PlayerState.State): PlayerSourceEpisode?
 internal fun activeDubbingEpisodes(state: PlayerState.State): List<PlayerSourceEpisode> =
     activeDubbing(state)?.episodes.orEmpty()
 
-internal fun activeIframeUrl(state: PlayerState.State): String =
-    activeEpisodeSource(state)?.iframeUrl.orEmpty()
+internal fun activeIframeUrl(state: PlayerState.State): String = activeEpisodeSource(state)?.iframeUrl.orEmpty()
 
 /** The Alloha subtitle file the user picked, or null when subtitles are off. */
 fun PlayerState.State.selectedAllohaSubtitle(): AllohaSubtitleTrack? =
     selectedAllohaSubtitleIndex?.let(allohaSubtitles::getOrNull)
 
-internal fun activeEpisode(state: PlayerState.State): String =
-    activeEpisodeSource(state)?.number.orEmpty()
+internal fun activeEpisode(state: PlayerState.State): String = activeEpisodeSource(state)?.number.orEmpty()
 
-internal fun activeVideoId(state: PlayerState.State): Int =
-    activeEpisodeSource(state)?.id ?: 0
+internal fun activeVideoId(state: PlayerState.State): Int = activeEpisodeSource(state)?.id ?: 0
 
-internal fun activePlayerId(state: PlayerState.State): Int? =
-    activeEpisodeSource(state)?.playerId
+internal fun activePlayerId(state: PlayerState.State): Int? = activeEpisodeSource(state)?.playerId
 
-internal fun activeScreenshotUrl(state: PlayerState.State): String =
-    activeEpisodeSource(state)?.screenshotUrl.orEmpty()
+internal fun activeScreenshotUrl(state: PlayerState.State): String = activeEpisodeSource(state)?.screenshotUrl.orEmpty()
 
-internal fun activeBalancerName(state: PlayerState.State): String =
-    activeBalancer(state)?.name.orEmpty()
+internal fun activeBalancerName(state: PlayerState.State): String = activeBalancer(state)?.name.orEmpty()
 
-internal fun activeDubbingName(state: PlayerState.State): String =
-    activeDubbing(state)?.name.orEmpty()
+internal fun activeDubbingName(state: PlayerState.State): String = activeDubbing(state)?.name.orEmpty()
 
-internal fun globalDubbingNames(state: PlayerState.State): List<String> =
-    state.sourceGraph.balancers
-        .flatMap { balancer -> balancer.dubbings.map { it.name } }
-        .distinct()
-        .sortedWith(
-            compareByDescending<String> { dubbingName ->
-                globalDubbingViews(state, dubbingName)
-            }.thenBy { it }
-        )
-        .starredFirst { it.isStarredDubbing(state.starredDubbings) }
+internal fun globalDubbingNames(state: PlayerState.State): List<String> = state.sourceGraph.balancers
+    .flatMap { balancer -> balancer.dubbings.map { it.name } }
+    .distinct()
+    .sortedWith(
+        compareByDescending<String> { dubbingName ->
+            globalDubbingViews(state, dubbingName)
+        }.thenBy { it },
+    )
+    .starredFirst { it.isStarredDubbing(state.starredDubbings) }
 
 internal fun globalDubbingEpisodeNumbers(
     state: PlayerState.State,
     dubbingName: String,
-): List<String> =
-    state.sourceGraph.balancers
-        .flatMap { balancer ->
-            balancer.dubbings
-                .filter { it.name == dubbingName }
-                .flatMap { dubbing -> dubbing.episodes.map { it.number } }
-        }
-        .distinct()
+): List<String> = state.sourceGraph.balancers
+    .flatMap { balancer ->
+        balancer.dubbings
+            .filter { it.name == dubbingName }
+            .flatMap { dubbing -> dubbing.episodes.map { it.number } }
+    }
+    .distinct()
 
 internal fun globalDubbingViews(
     state: PlayerState.State,
     dubbingName: String,
-): Int =
-    state.sourceGraph.balancers
-        .mapNotNull { balancer -> balancer.dubbings.firstOrNull { it.name == dubbingName }?.views }
-        .maxOrNull()
-        ?: 0
+): Int = state.sourceGraph.balancers
+    .mapNotNull { balancer -> balancer.dubbings.firstOrNull { it.name == dubbingName }?.views }
+    .maxOrNull()
+    ?: 0
 
 internal fun globalDubbingSourceNames(
     state: PlayerState.State,
     dubbingName: String,
     playerNamePrefix: String,
-): String =
-    state.sourceGraph.balancers
-        .filter { balancer -> balancer.dubbings.any { it.name == dubbingName } }
-        .map { it.name.removePrefix(playerNamePrefix).withoutPlayerPrefix() }
-        .joinToString(" • ")
+): String = state.sourceGraph.balancers
+    .filter { balancer -> balancer.dubbings.any { it.name == dubbingName } }
+    .map { it.name.removePrefix(playerNamePrefix).withoutPlayerPrefix() }
+    .joinToString(" • ")
 
 internal fun availableBalancerIndices(
     state: PlayerState.State,
     dubbingName: String,
-): List<Int> =
-    state.sourceGraph.balancers.mapIndexedNotNull { index, balancer ->
-        index.takeIf { balancer.dubbings.any { dubbing -> dubbing.name == dubbingName } }
-    }
+): List<Int> = state.sourceGraph.balancers.mapIndexedNotNull { index, balancer ->
+    index.takeIf { balancer.dubbings.any { dubbing -> dubbing.name == dubbingName } }
+}
 
 /** Доступные качества стрима: от экстрактора или выведенные из URL. */
-internal fun streamQualities(state: PlayerState.State): Map<String, String> =
-    state.streamQualityMap
-        ?: state.streamUrl?.takeIf(String::isNotBlank)?.let(::deriveQualityUrls).orEmpty()
+internal fun streamQualities(state: PlayerState.State): Map<String, String> = state.streamQualityMap
+    ?: state.streamUrl?.takeIf(String::isNotBlank)?.let(::deriveQualityUrls).orEmpty()
 
 /** Выбранное качество, а если его нет среди доступных — лучшее доступное. */
 internal fun activeQuality(state: PlayerState.State): String? {
@@ -317,8 +299,7 @@ internal fun nextEpisodeSourceOptions(state: PlayerState.State): List<DubbingSou
         }
     }
 
-    fun DubbingSource.dubbingName(): String =
-        state.sourceGraph.balancers[balancerIndex].dubbings[dubbingIndex].name
+    fun DubbingSource.dubbingName(): String = state.sourceGraph.balancers[balancerIndex].dubbings[dubbingIndex].name
 
     return candidates.sortedBy { source ->
         when {

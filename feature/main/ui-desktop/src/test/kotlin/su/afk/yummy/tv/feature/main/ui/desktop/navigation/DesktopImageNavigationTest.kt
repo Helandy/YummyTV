@@ -1,11 +1,11 @@
 package su.afk.yummy.tv.feature.main.ui.desktop.navigation
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.ImageViewNavigator
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class DesktopImageNavigationTest {
     private val navigator = ImageViewNavigator()

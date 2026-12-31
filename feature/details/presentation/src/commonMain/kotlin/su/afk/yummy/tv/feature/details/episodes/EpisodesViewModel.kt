@@ -46,40 +46,28 @@ import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.ObserveWatchLaterEpisodesUseCase
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_download_enqueue_error
-import su.afk.yummy.tv.feature.details.resources.details_download_replace_delete_error
-import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
-import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
-import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
-import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayback
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
-import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
-import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
-import su.afk.yummy.tv.feature.details.episodes.dubbings.isEpisodeDubbing
-import su.afk.yummy.tv.feature.details.episodes.dubbings.sameEpisodeDubbing
-import su.afk.yummy.tv.feature.details.episodes.dubbings.selectEpisodeDubbingLaunchVideo
-import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeDownloadEnqueueResult
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeDownloadHandler
-import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeDownloadPrepareResult
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchLaterHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchedHandler
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodesDownloadFlowHandler
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodesPlaybackSelectionHandler
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchStatus
 import su.afk.yummy.tv.feature.details.episodes.utils.buildEpisodeGroups
 import su.afk.yummy.tv.feature.details.episodes.utils.buildEpisodeRanges
 import su.afk.yummy.tv.feature.details.episodes.utils.filterEpisodeGroups
-import su.afk.yummy.tv.feature.details.episodes.utils.isActive
 import su.afk.yummy.tv.feature.details.episodes.utils.resolveDownloadStatuses
 import su.afk.yummy.tv.feature.details.episodes.utils.watchStatus
-import su.afk.yummy.tv.feature.details.mapper.episodeDubbingItems
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
-import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
+import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
+import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
 import su.afk.yummy.tv.feature.details.utils.mostWatchedDubbing
 import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
-import su.afk.yummy.tv.feature.details.utils.withStars
 
 class EpisodesViewModel internal constructor(
     private val animeId: Int,
@@ -104,7 +92,10 @@ class EpisodesViewModel internal constructor(
     private val downloadHandler: EpisodeDownloadHandler,
     private val watchedHandler: EpisodeWatchedHandler,
     private val watchLaterHandler: EpisodeWatchLaterHandler,
-    private val observeVideoDownloadStatuses: (Int, Flow<List<AnimeVideo>>) -> Flow<Map<String, EpisodesState.EpisodeDownloadUiState>>,
+    private val observeVideoDownloadStatuses: (
+        Int,
+        Flow<List<AnimeVideo>>,
+    ) -> Flow<Map<String, EpisodesState.EpisodeDownloadUiState>>,
     private val observeWatchLaterEpisodes: ObserveWatchLaterEpisodesUseCase,
     private val stringProvider: StringProvider,
     private val analytics: DetailsAnalytics,
@@ -113,7 +104,10 @@ class EpisodesViewModel internal constructor(
 ) : BaseViewModel<EpisodesState.State, EpisodesState.Event, EpisodesState.Effect>() {
 
     fun interface Factory {
-        fun create(animeId: Int, pendingEpisode: String?): EpisodesViewModel
+        fun create(
+            animeId: Int,
+            pendingEpisode: String?,
+        ): EpisodesViewModel
     }
 
     override fun createInitialState() = EpisodesState.State(
@@ -131,7 +125,6 @@ class EpisodesViewModel internal constructor(
     private var posterUrl = ""
     private var localWatchProgress: List<AnimeWatchProgress> = emptyList()
     private var isSignedIn = false
-    private var presetSources: List<AnimeVideo> = emptyList()
     private var pendingEpisodeHandled = false
     private var episodeFlagsJob: Job? = null
     private val episodeFlags by lazy {
@@ -141,12 +134,35 @@ class EpisodesViewModel internal constructor(
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
     }
 
-    private var starredDubbings: Set<String> = emptySet()
-    private var starredBalancers: Set<String> = emptySet()
+    private val downloadFlowHandler = EpisodesDownloadFlowHandler(
+        animeId = animeId,
+        scope = viewModelScope,
+        downloadHandler = downloadHandler,
+        playerNavigationHandler = playerNavigationHandler,
+        stringProvider = stringProvider,
+        navigateDownloads = navigateDownloads,
+        onDownloadQueued = onDownloadQueued,
+        animeMetaProvider = { EpisodeMeta(animeTitle = animeTitle, posterUrl = posterUrl) },
+        currentState = { currentState },
+        updateState = ::setState,
+        emitEffect = ::setEffect,
+    )
+
+    private val playbackSelectionHandler = EpisodesPlaybackSelectionHandler(
+        animeId = animeId,
+        scope = viewModelScope,
+        playerNavigationHandler = playerNavigationHandler,
+        sourceStars = sourceStars,
+        analytics = analytics,
+        anime4kDubbingState = anime4kDubbingState,
+        animeMetaProvider = { EpisodeMeta(animeTitle = animeTitle, posterUrl = posterUrl) },
+        currentState = { currentState },
+        updateState = ::setState,
+    )
 
     init {
         analytics.eventEpisodesScreenOpened(animeId, animeName = animeTitle)
-        observeSourceStars()
+        playbackSelectionHandler.observeSourceStars()
         appLifecycleSettingsStore.notificationPermissionRequested
             .onEach { requested -> setState { copy(notificationPermissionRequested = requested) } }
             .launchIn(viewModelScope)
@@ -162,7 +178,12 @@ class EpisodesViewModel internal constructor(
                 setState { copy(watchLaterEpisodes = episodes.toPersistentSet()) }
             }
             .launchIn(viewModelScope)
-        observeVideoDownloadStatuses(animeId, state.map { (it.videosState as? VideosUiState.Content)?.videos.orEmpty() }.distinctUntilChanged())
+        observeVideoDownloadStatuses(
+            animeId,
+            state.map {
+                (it.videosState as? VideosUiState.Content)?.videos.orEmpty()
+            }.distinctUntilChanged(),
+        )
             .onEach { statuses ->
                 val uiStatuses = statuses.toImmutableMap()
                 setState {
@@ -264,12 +285,12 @@ class EpisodesViewModel internal constructor(
 
             is EpisodesState.Event.EpisodeSelected -> {
                 analytics.eventEpisodesVideoSelected(animeId, event.video.id, animeName = animeTitle)
-                showEpisodeDubbingPicker(event.video, restrictToBalancer = false)
+                playbackSelectionHandler.showEpisodeDubbingPicker(event.video, restrictToBalancer = false)
             }
 
             is EpisodesState.Event.EpisodeDubbingSelected -> {
                 setState { copy(pendingEpisodeDubbingSelection = null) }
-                showBalancerPickerForDubbing(event.video)
+                playbackSelectionHandler.showBalancerPickerForDubbing(event.video)
             }
 
             is EpisodesState.Event.DubbingStarToggled ->
@@ -288,7 +309,7 @@ class EpisodesViewModel internal constructor(
 
             is EpisodesState.Event.PlaySelected -> {
                 analytics.eventEpisodesVideoSelected(animeId, event.video.id, animeName = animeTitle)
-                navigateToPlayer(event.video)
+                playbackSelectionHandler.navigateToPlayer(event.video)
             }
 
             is EpisodesState.Event.ToggleWatched -> {
@@ -338,138 +359,59 @@ class EpisodesViewModel internal constructor(
             is EpisodesState.Event.BalancerConfirmed -> {
                 analytics.eventEpisodesBalancerConfirmed(animeId, event.video, animeName = animeTitle)
                 setState { copy(pendingBalancerSelection = null) }
-                navigateToPlayer(event.video)
+                playbackSelectionHandler.navigateToPlayer(event.video)
             }
 
-            is EpisodesState.Event.EpisodeDownloadSelected -> {
-                downloadHandler.beginNewDownload()
-                startEpisodeDownload(event.videos)
-            }
+            is EpisodesState.Event.EpisodeDownloadSelected ->
+                downloadFlowHandler.startNewDownload(event.videos)
 
-            is EpisodesState.Event.DownloadedEpisodeSelected -> {
-                val downloadedDubbing = event.download.dubbing.ifBlank { return }
-                setState {
-                    copy(
-                        pendingDownloadedEpisodeAction = DownloadedEpisodeAction(
-                            downloadId = event.download.downloadId,
-                            episode = event.videos.firstOrNull()?.episode.orEmpty(),
-                            downloadedDubbing = downloadedDubbing,
-                            playerName = event.download.playerName,
-                            qualityLabel = event.download.qualityLabel,
-                            bytesDownloaded = event.download.bytesDownloaded,
-                            videos = event.videos.toImmutableList(),
-                            hasAlternativeDubbings = event.videos.any {
-                                downloadHandler.downloadDubbingName(it) != downloadedDubbing
-                            },
-                        ),
-                    )
-                }
-            }
+            is EpisodesState.Event.DownloadedEpisodeSelected ->
+                downloadFlowHandler.onDownloadedEpisodeSelected(event.videos, event.download)
 
-            EpisodesState.Event.PlayDownloadedEpisodeSelected -> {
-                val action = currentState.pendingDownloadedEpisodeAction ?: return
+            EpisodesState.Event.PlayDownloadedEpisodeSelected ->
+                downloadFlowHandler.playDownloadedEpisode()
+
+            EpisodesState.Event.DownloadAnotherCopySelected ->
+                downloadFlowHandler.downloadAnotherCopy()
+
+            EpisodesState.Event.RedownloadDubbingSelected ->
+                downloadFlowHandler.redownloadDubbing()
+
+            EpisodesState.Event.DeleteDownloadedEpisodeSelected ->
+                downloadFlowHandler.deleteDownloadedEpisode()
+
+            EpisodesState.Event.DownloadedEpisodeActionDismissed ->
                 setState { copy(pendingDownloadedEpisodeAction = null) }
-                playerNavigationHandler.openDownload(action.downloadId)
-            }
 
-            EpisodesState.Event.DownloadAnotherCopySelected -> {
-                val action = currentState.pendingDownloadedEpisodeAction ?: return
-                val source = action.videos.firstOrNull {
-                    currentState.downloadStatuses[downloadHandler.downloadStatusKey(it)]?.downloadId == action.downloadId
-                } ?: return
-                downloadHandler.beginNewDownload()
-                setState { copy(pendingDownloadedEpisodeAction = null) }
-                prepareEpisodeDownload(source, anotherCopy = true)
-            }
+            is EpisodesState.Event.DownloadDubbingSelected ->
+                downloadFlowHandler.onDownloadDubbingSelected(event.videos)
 
-            EpisodesState.Event.RedownloadDubbingSelected -> {
-                val action = currentState.pendingDownloadedEpisodeAction ?: return
-                downloadHandler.beginReplacement(action.downloadId)
-                setState { copy(pendingDownloadedEpisodeAction = null) }
-                showDownloadDubbingPicker(
-                    videos = action.videos,
-                    excludedDubbing = action.downloadedDubbing,
-                )
-            }
+            is EpisodesState.Event.DownloadBalancerSelected ->
+                downloadFlowHandler.onDownloadBalancerSelected(event.video, event.rememberAsPreset)
 
-            EpisodesState.Event.DeleteDownloadedEpisodeSelected -> {
-                val action = currentState.pendingDownloadedEpisodeAction ?: return
-                setState { copy(pendingDownloadedEpisodeAction = null) }
-                viewModelScope.launch {
-                    runSuspendCatching { downloadHandler.delete(action.downloadId) }
-                        .onFailure {
-                            setEffect(
-                                EpisodesState.Effect.ShowToast(
-                                    stringProvider.getString(Res.string.details_download_replace_delete_error),
-                                ),
-                            )
-                        }
-                }
-            }
+            EpisodesState.Event.DownloadPresetResetSelected ->
+                downloadFlowHandler.resetDownloadPreset()
 
-            EpisodesState.Event.DownloadedEpisodeActionDismissed -> {
-                setState { copy(pendingDownloadedEpisodeAction = null) }
-            }
+            EpisodesState.Event.DownloadDubbingPickerDismissed ->
+                downloadFlowHandler.dismissDownloadDubbingPicker()
 
-            is EpisodesState.Event.DownloadDubbingSelected -> {
-                setState { copy(pendingDownloadDubbingSelection = null) }
-                showDownloadBalancerPicker(event.videos)
-            }
+            EpisodesState.Event.DownloadBalancerPickerDismissed ->
+                downloadFlowHandler.dismissDownloadBalancerPicker()
 
-            is EpisodesState.Event.DownloadBalancerSelected -> {
-                setState { copy(pendingDownloadBalancerSelection = null) }
-                if (event.rememberAsPreset) {
-                    viewModelScope.launch { downloadHandler.savePreset(animeId, event.video) }
-                }
-                prepareEpisodeDownload(event.video)
-            }
+            is EpisodesState.Event.DownloadQualitySelected ->
+                downloadFlowHandler.enqueueSelectedDownload(event.option)
 
-            EpisodesState.Event.DownloadPresetResetSelected -> resetDownloadPreset()
-
-            EpisodesState.Event.DownloadDubbingPickerDismissed -> {
-                downloadHandler.dismissSourcePicker()
-                setState { copy(pendingDownloadDubbingSelection = null) }
-            }
-
-            EpisodesState.Event.DownloadBalancerPickerDismissed -> {
-                downloadHandler.dismissSourcePicker()
-                setState { copy(pendingDownloadBalancerSelection = null) }
-            }
-
-            is EpisodesState.Event.DownloadQualitySelected -> enqueueSelectedDownload(event.option)
-
-            EpisodesState.Event.DownloadQualityPickerDismissed -> {
-                downloadHandler.clearPending()
-                setState { copy(pendingDownloadQualitySelection = null) }
-            }
+            EpisodesState.Event.DownloadQualityPickerDismissed ->
+                downloadFlowHandler.dismissDownloadQualityPicker()
 
             EpisodesState.Event.BalancerPickerDismissed ->
                 setState { copy(pendingBalancerSelection = null) }
 
-            EpisodesState.Event.OpenDownloadsScreenSelected -> {
-                setState {
-                    copy(
-                        pendingDownloadedEpisodeAction = null,
-                        pendingDownloadQualitySelection = null,
-                        pendingDownloadBalancerSelection = null,
-                        pendingDownloadDubbingSelection = null,
-                    )
-                }
-                navigateDownloads()
-            }
+            EpisodesState.Event.OpenDownloadsScreenSelected ->
+                downloadFlowHandler.openDownloadsScreen()
 
-            is EpisodesState.Event.DownloadErrorDismissed -> {
-                val episodeKey = event.episode.episodeGroupKey()
-                val failedDownload = currentState.resolvedDownloadStatuses[event.episode]
-                    ?.takeIf {
-                        it.status == EpisodesState.EpisodeDownloadUiStatus.Failed &&
-                            !it.errorMessage.isNullOrBlank()
-                    }
-                setState { copy(downloadErrors = (downloadErrors - episodeKey).toImmutableMap()) }
-                if (failedDownload != null) {
-                    viewModelScope.launch { downloadHandler.clearError(failedDownload.downloadId) }
-                }
-            }
+            is EpisodesState.Event.DownloadErrorDismissed ->
+                downloadFlowHandler.dismissDownloadError(event.episode)
         }
     }
 
@@ -493,7 +435,10 @@ class EpisodesViewModel internal constructor(
      * Массовая отметка: выбранная серия и все предыдущие по порядку списка серий. Уже находящиеся
      * в нужном состоянии серии пропускаются; список серий с сервера перечитывается один раз.
      */
-    private suspend fun setEpisodesWatchedUpTo(action: EpisodesState.EpisodeAction, watched: Boolean) {
+    private suspend fun setEpisodesWatchedUpTo(
+        action: EpisodesState.EpisodeAction,
+        watched: Boolean,
+    ) {
         val succeeded = watchedHandler.setWatchedThrough(
             animeId = animeId,
             groups = currentState.episodeGroups,
@@ -515,28 +460,27 @@ class EpisodesViewModel internal constructor(
         episode: String,
         videos: List<AnimeVideo>,
         watched: Boolean,
-    ): Boolean =
-        if (!watched) {
-            watchedHandler.unmarkWatched(
-                animeId = animeId,
-                episode = episode,
-                videos = videos,
-                isSignedIn = isSignedIn,
-            )
-        } else {
-            watchedHandler.markWatched(
-                animeId = animeId,
-                episode = episode,
-                videos = videos,
-                bestDubbing = currentState.bestDubbing,
-                existing = currentState.watchProgress.bestFor(videos),
-                meta = EpisodeMeta(
-                    animeTitle = animeTitle,
-                    posterUrl = posterUrl,
-                ),
-                isSignedIn = isSignedIn,
-            )
-        }
+    ): Boolean = if (!watched) {
+        watchedHandler.unmarkWatched(
+            animeId = animeId,
+            episode = episode,
+            videos = videos,
+            isSignedIn = isSignedIn,
+        )
+    } else {
+        watchedHandler.markWatched(
+            animeId = animeId,
+            episode = episode,
+            videos = videos,
+            bestDubbing = currentState.bestDubbing,
+            existing = currentState.watchProgress.bestFor(videos),
+            meta = EpisodeMeta(
+                animeTitle = animeTitle,
+                posterUrl = posterUrl,
+            ),
+            isSignedIn = isSignedIn,
+        )
+    }
 
     private suspend fun finishWatchedChange(succeeded: Boolean) {
         if (!succeeded) {
@@ -617,9 +561,9 @@ class EpisodesViewModel internal constructor(
         val candidates = videos.filter { it.episode.episodeGroupKey() == target.episodeGroupKey() }
         val video = candidates.firstOrNull() ?: return
         if (candidates.size <= 1) {
-            navigateToPlayer(video)
+            playbackSelectionHandler.navigateToPlayer(video)
         } else {
-            showEpisodeDubbingPicker(video, restrictToBalancer = false)
+            playbackSelectionHandler.showEpisodeDubbingPicker(video, restrictToBalancer = false)
         }
     }
 
@@ -680,131 +624,17 @@ class EpisodesViewModel internal constructor(
     private fun buildWatchProgressIndex(
         videos: List<AnimeVideo>,
         localEntries: List<AnimeWatchProgress> = localWatchProgress,
-    ): DetailsWatchProgressIndex =
-        DetailsWatchProgressIndex.merge(
-            animeId = animeId,
-            localEntries = localEntries,
-            videos = videos,
-        )
+    ): DetailsWatchProgressIndex = DetailsWatchProgressIndex.merge(
+        animeId = animeId,
+        localEntries = localEntries,
+        videos = videos,
+    )
 
     private class VideosDerived(
         val groups: ImmutableList<EpisodesState.EpisodeGroup>,
         val progress: DetailsWatchProgressIndex,
         val bestDubbing: String,
     )
-
-    /**
-     * Старт скачивания серии: при сохранённом пресете сразу готовит качества у его источника,
-     * иначе открывает выбор озвучки.
-     */
-    private fun startEpisodeDownload(videos: List<AnimeVideo>) {
-        presetSources = videos
-        viewModelScope.launch {
-            val presetVideo = downloadHandler.findPresetVideo(
-                animeId = animeId,
-                videos = videos,
-                statuses = currentState.downloadStatuses,
-                resolvingKeys = currentState.resolvingDownloadKeys,
-            )
-            if (presetVideo == null) {
-                showDownloadDubbingPicker(videos)
-            } else {
-                prepareEpisodeDownload(
-                    video = presetVideo,
-                    presetLabel = downloadHandler.presetLabel(presetVideo),
-                    fallbackVideos = videos,
-                )
-            }
-        }
-    }
-
-    private fun resetDownloadPreset() {
-        val selection = currentState.pendingDownloadQualitySelection ?: return
-        val episodeVideos = presetSources.filter {
-            it.episode.episodeGroupKey() == selection.episode.episodeGroupKey()
-        }
-        downloadHandler.clearPending()
-        setState { copy(pendingDownloadQualitySelection = null) }
-        viewModelScope.launch { downloadHandler.clearPreset(animeId) }
-        showDownloadDubbingPicker(episodeVideos)
-    }
-
-    private fun showDownloadDubbingPicker(
-        videos: List<AnimeVideo>,
-        excludedDubbing: String? = null,
-    ) {
-        val selection = downloadHandler.dubbingSelection(
-            videos = videos,
-            statuses = currentState.downloadStatuses,
-            resolvingKeys = currentState.resolvingDownloadKeys,
-            excludedDubbing = excludedDubbing,
-            allVideos = (currentState.videosState as? VideosUiState.Content)?.videos ?: videos,
-        )
-        setState {
-            copy(pendingDownloadDubbingSelection = selection)
-        }
-    }
-
-    private fun showDownloadBalancerPicker(videos: List<AnimeVideo>) {
-        val selection = downloadHandler.balancerSelection(
-            videos = videos,
-            statuses = currentState.downloadStatuses,
-            resolvingKeys = currentState.resolvingDownloadKeys,
-            allVideos = (currentState.videosState as? VideosUiState.Content)?.videos ?: videos,
-        )
-        setState {
-            copy(pendingDownloadBalancerSelection = selection)
-        }
-    }
-
-    /**
-     * [presetLabel] задан, когда источник взят из пресета; [fallbackVideos] — видео серии, чтобы при
-     * неудаче показать обычный выбор озвучки, а не оставить пользователя без пути дальше.
-     */
-    private fun prepareEpisodeDownload(
-        video: AnimeVideo,
-        presetLabel: String? = null,
-        fallbackVideos: List<AnimeVideo>? = null,
-        anotherCopy: Boolean = false,
-    ) {
-        val key = downloadHandler.downloadStatusKey(video)
-        val episodeKey = video.episode.episodeGroupKey()
-        if ((!anotherCopy && currentState.downloadStatuses[key]?.status?.isActive == true) || key in currentState.resolvingDownloadKeys) {
-            return
-        }
-        viewModelScope.launch {
-            setState {
-                copy(
-                    resolvingDownloadKeys = resolvingDownloadKeys + key,
-                    downloadErrors = (downloadErrors - episodeKey).toImmutableMap(),
-                )
-            }
-            setEffect(
-                EpisodesState.Effect.ShowToast(
-                    stringProvider.getString(Res.string.details_download_resolving_quality),
-                ),
-            )
-            when (val result = downloadHandler.prepare(video)) {
-                is EpisodeDownloadPrepareResult.Ready -> setState {
-                    copy(
-                        resolvingDownloadKeys = resolvingDownloadKeys - result.key,
-                        pendingDownloadQualitySelection = result.selection.copy(presetLabel = presetLabel),
-                    )
-                }
-
-                is EpisodeDownloadPrepareResult.Failure -> {
-                    setState {
-                        copy(
-                            resolvingDownloadKeys = resolvingDownloadKeys - result.key,
-                            pendingDownloadQualitySelection = null,
-                            downloadErrors = (downloadErrors + (episodeKey to result.message)).toImmutableMap(),
-                        )
-                    }
-                    fallbackVideos?.let { showDownloadDubbingPicker(it) }
-                }
-            }
-        }
-    }
 
     /**
      * Kodik-iframe превью серии — тот же, что рисует сетка серий, чтобы в «Отложенных» была та же
@@ -817,166 +647,4 @@ class EpisodesViewModel internal constructor(
             .filter { it.episode.episodeGroupKey() == episode.episodeGroupKey() }
             .kodikThumbnailIframeUrl(currentState.bestDubbing)
             .orEmpty()
-
-    private fun enqueueSelectedDownload(option: EpisodesState.EpisodeDownloadQualityOption) {
-        val episode = currentState.pendingDownloadQualitySelection?.episode
-        val episodeKey = episode?.episodeGroupKey()
-        val episodeVideos = (currentState.videosState as? VideosUiState.Content)
-            ?.videos
-            .orEmpty()
-            .filter { it.episode == episode }
-        viewModelScope.launch {
-            when (
-                downloadHandler.enqueue(
-                    option = option,
-                    animeId = animeId,
-                    animeTitle = animeTitle,
-                    posterUrl = posterUrl,
-                    episodeVideos = episodeVideos,
-                )
-            ) {
-                EpisodeDownloadEnqueueResult.ReplacementDeleteFailed -> {
-                    val message = stringProvider.getString(Res.string.details_download_replace_delete_error)
-                    if (episodeKey != null) {
-                        setState {
-                            copy(downloadErrors = (downloadErrors + (episodeKey to message)).toImmutableMap())
-                        }
-                    } else {
-                        setEffect(EpisodesState.Effect.ShowToast(message))
-                    }
-                }
-
-                EpisodeDownloadEnqueueResult.EnqueueFailed -> {
-                    val message = stringProvider.getString(Res.string.details_download_enqueue_error)
-                    if (episodeKey != null) {
-                        setState {
-                            copy(
-                                pendingDownloadQualitySelection = null,
-                                downloadErrors = (downloadErrors + (episodeKey to message)).toImmutableMap(),
-                            )
-                        }
-                    } else {
-                        setEffect(EpisodesState.Effect.ShowToast(message))
-                        setState { copy(pendingDownloadQualitySelection = null) }
-                    }
-                }
-
-                EpisodeDownloadEnqueueResult.Success -> {
-                    setState {
-                        copy(
-                            pendingDownloadQualitySelection = null,
-                            downloadErrors = if (episodeKey != null) {
-                                (downloadErrors - episodeKey).toImmutableMap()
-                            } else {
-                                downloadErrors
-                            },
-                        )
-                    }
-
-                    onDownloadQueued()
-                }
-
-                EpisodeDownloadEnqueueResult.MissingCandidate -> Unit
-            }
-        }
-    }
-
-    private fun observeSourceStars() {
-        viewModelScope.launch {
-            sourceStars.starredDubbings.collect { starred ->
-                starredDubbings = starred
-                setState { copy(pendingEpisodeDubbingSelection = pendingEpisodeDubbingSelection?.withStars(starred)) }
-            }
-        }
-        viewModelScope.launch {
-            sourceStars.starredBalancers.collect { starred ->
-                starredBalancers = starred
-                setState { copy(pendingBalancerSelection = pendingBalancerSelection?.withStars(starred)) }
-            }
-        }
-    }
-
-    private fun showBalancerPickerForDubbing(video: AnimeVideo) {
-        val allVideos = (currentState.videosState as? VideosUiState.Content)?.videos ?: return
-        val dubbingVideos = allVideos.sameEpisodeDubbing(video)
-        when (
-            val selection = playerNavigationHandler.selectPlayer(
-                video = video,
-                allVideos = dubbingVideos,
-                rememberedAnime4kDubbing = anime4kDubbingState.value,
-            )
-        ) {
-            is DetailsPlayerSelection.Navigate -> navigateToPlayer(selection.video)
-            is DetailsPlayerSelection.ShowPicker -> {
-                reportUnsupportedPlayers(selection.picker)
-                setState { copy(pendingBalancerSelection = selection.picker.withStars(starredBalancers)) }
-            }
-        }
-    }
-
-    private fun showEpisodeDubbingPicker(
-        balancerVideo: AnimeVideo,
-        restrictToBalancer: Boolean = true,
-    ) {
-        val episode = balancerVideo.episode
-        val allVideos = (currentState.videosState as? VideosUiState.Content)?.videos ?: return
-        // Пользователь явно выбрал балансер в пикере — сужаем озвучки до него.
-        // Если балансер подставился тихо (по предпочтению) — показываем все озвучки со всех балансеров.
-        val candidateVideos = if (restrictToBalancer) {
-            allVideos.filter { it.player == balancerVideo.player }
-        } else {
-            allVideos
-        }
-        val options = candidateVideos.episodeDubbingItems(episode).mapNotNull { item ->
-            val video = if (restrictToBalancer) {
-                candidateVideos.firstOrNull { it.isEpisodeDubbing(episode, item.name) }
-            } else {
-                allVideos.selectEpisodeDubbingLaunchVideo(
-                    episode = episode,
-                    dubbingName = item.name,
-                )
-            }
-            video?.let { EpisodesState.EpisodeDubbingOption(video = it, item = item) }
-        }
-        if (options.isEmpty()) {
-            navigateToPlayer(balancerVideo)
-            return
-        }
-        val info = currentState.episodeInfo[episode]
-        setState {
-            copy(
-                pendingEpisodeDubbingSelection = EpisodesState.EpisodeDubbingSelection(
-                    episode = episode,
-                    options = options.toImmutableList(),
-                    episodeTitle = info?.title,
-                ).withStars(starredDubbings),
-            )
-        }
-    }
-
-    private fun reportUnsupportedPlayers(picker: BalancerPickerState) {
-        picker.options
-            .filter { !it.isSupported }
-            .forEach { option ->
-                analytics.eventEpisodesUnsupportedPlayerShown(
-                    animeId = animeId,
-                    animeName = animeTitle,
-                    episode = picker.episodeNumber,
-                    playerName = option.playerName,
-                )
-            }
-    }
-
-    private fun navigateToPlayer(video: AnimeVideo) {
-        viewModelScope.launch {
-            if (!playerNavigationHandler.confirmOpen(video)) return@launch
-            playerNavigationHandler.prepareNavigation(
-                video = video,
-                animeTitle = animeTitle,
-                animeId = animeId,
-                posterUrl = posterUrl,
-                resumeFromMs = currentState.watchProgress.resumeFromMsFor(video),
-            ).invoke()
-        }
-    }
 }

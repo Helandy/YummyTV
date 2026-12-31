@@ -1,9 +1,8 @@
 package su.afk.yummy.tv.core.storage.watchlater
 
-import kotlin.time.Clock
-
 import androidx.room.Entity
 import androidx.room.Index
+import kotlin.time.Clock
 
 /**
  * Серия, отложенная пользователем «на потом». Список чисто локальный — на сервере такого

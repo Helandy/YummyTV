@@ -15,7 +15,8 @@ import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerKeyAction
  * модификаторами не трогаем, чтобы не перехватывать системные и глобальные (Ctrl+F).
  */
 internal fun KeyEvent.toMobilePlayerKeyAction(): MobilePlayerKeyAction? {
-    if (type != KeyEventType.KeyDown || isCtrlPressed || isAltPressed || isMetaPressed) return null
+    val hasModifierKey = isCtrlPressed || isAltPressed || isMetaPressed
+    if (type != KeyEventType.KeyDown || hasModifierKey) return null
     return when (key) {
         Key.Spacebar, Key.K -> MobilePlayerKeyAction.PlayPause
         Key.DirectionLeft, Key.J -> MobilePlayerKeyAction.SeekBackward

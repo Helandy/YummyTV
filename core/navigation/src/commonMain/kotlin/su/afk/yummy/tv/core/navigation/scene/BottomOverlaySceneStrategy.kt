@@ -67,15 +67,13 @@ internal class BottomOverlayScene<T : Any>(
         other as BottomOverlayScene<*>
 
         return key == other.key &&
-                entry == other.entry &&
-                previousEntries == other.previousEntries &&
-                overlaidEntries == other.overlaidEntries
+            entry == other.entry &&
+            previousEntries == other.previousEntries &&
+            overlaidEntries == other.overlaidEntries
     }
 
-    override fun hashCode(): Int {
-        return key.hashCode() * 31 +
-                entry.hashCode() * 31 +
-                previousEntries.hashCode() * 31 +
-                overlaidEntries.hashCode() * 31
-    }
+    override fun hashCode(): Int = key.hashCode() * 31 +
+        entry.hashCode() * 31 +
+        previousEntries.hashCode() * 31 +
+        overlaidEntries.hashCode() * 31
 }

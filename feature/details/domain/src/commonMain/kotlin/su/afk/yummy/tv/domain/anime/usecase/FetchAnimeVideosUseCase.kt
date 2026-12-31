@@ -9,6 +9,5 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
  * результат — заведомо актуальный список с сервера.
  */
 class FetchAnimeVideosUseCase(private val repository: AnimeVideosRepository) {
-    suspend operator fun invoke(animeId: Int): List<AnimeVideo> =
-        repository.fetchAnimeVideos(animeId)
+    suspend operator fun invoke(animeId: Int): List<AnimeVideo> = repository.fetchAnimeVideos(animeId)
 }

@@ -8,10 +8,13 @@ import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
  * держит оба выбора в одной записи на (animeId, dubbing, player), поэтому запись идёт поверх
  * существующей, а не вместо неё.
  */
-class SaveAllohaAudioSelectionUseCase(
-    private val repository: AllohaTrackPreferenceRepository,
-) {
-    suspend operator fun invoke(animeId: Int, dubbing: String, player: String, audioLabel: String) {
+class SaveAllohaAudioSelectionUseCase(private val repository: AllohaTrackPreferenceRepository) {
+    suspend operator fun invoke(
+        animeId: Int,
+        dubbing: String,
+        player: String,
+        audioLabel: String,
+    ) {
         if (animeId <= 0 || dubbing.isBlank() || player.isBlank()) return
         val existing = repository.get(animeId, dubbing, player)
         repository.save(

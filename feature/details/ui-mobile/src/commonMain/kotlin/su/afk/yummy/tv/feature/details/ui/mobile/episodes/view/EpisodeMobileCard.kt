@@ -35,9 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileExpandableErrorBanner
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
@@ -46,9 +46,6 @@ import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchStatus
 import su.afk.yummy.tv.feature.details.episodes.utils.durationLabel
-import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.isDownloadBusy
-import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.isPaused
-import su.afk.yummy.tv.feature.details.ui.mobile.view.DetailsMediaCard
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
 import su.afk.yummy.tv.feature.details.resources.details_episode_number
@@ -66,6 +63,9 @@ import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download
 import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_download_restart_action
 import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_downloaded_action
 import su.afk.yummy.tv.feature.details.resources.details_mobile_episode_open_downloads_action
+import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.isDownloadBusy
+import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.isPaused
+import su.afk.yummy.tv.feature.details.ui.mobile.view.DetailsMediaCard
 import kotlin.math.roundToInt
 
 private val InProgressColor = YummySemanticColors.InProgress
@@ -385,9 +385,7 @@ private fun EpisodeMobileWatchLaterIndicator() {
 }
 
 @Composable
-private fun EpisodeMobileWatchIndicator(
-    watchStatus: EpisodeWatchStatus,
-) {
+private fun EpisodeMobileWatchIndicator(watchStatus: EpisodeWatchStatus) {
     when (watchStatus) {
         EpisodeWatchStatus.None -> Unit
         is EpisodeWatchStatus.InProgress -> Box(

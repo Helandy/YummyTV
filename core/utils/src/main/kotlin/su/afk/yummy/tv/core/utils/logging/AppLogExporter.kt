@@ -9,8 +9,8 @@ import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** Собирает дамп логов в один файл и отдаёт его для передачи: Share-ссылкой или копией в память. */
@@ -25,7 +25,7 @@ class AppLogExporter(
             deleteRecursively()
             mkdirs()
         }
-        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+        val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.US).format(ZonedDateTime.now())
         File(exportDir, "yummytv-logs-$stamp.txt").also { dump ->
             dump.outputStream().use { out ->
                 store.files.forEach { file -> file.inputStream().use { it.copyTo(out) } }

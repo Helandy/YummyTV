@@ -3,10 +3,10 @@ package su.afk.yummy.tv.feature.details.ui.mobile.details.view
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
-import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.label
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_library_picker_title
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.label
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
 

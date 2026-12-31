@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.comments.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.mobile.input.rememberToggleHaptic
-import su.afk.yummy.tv.core.designsystem.mobile.input.popOnSelect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -20,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.mobile.input.popOnSelect
+import su.afk.yummy.tv.core.designsystem.mobile.input.rememberToggleHaptic
 
 @Composable
 internal fun VoteButton(

@@ -103,7 +103,11 @@ internal class IosAllohaPlaybackSocket(
     @Volatile
     private var lastTokenAtMs = 0L
 
-    suspend fun open(ticket: AllohaSocketTicket, resolution: String, audioId: String): String? {
+    suspend fun open(
+        ticket: AllohaSocketTicket,
+        resolution: String,
+        audioId: String,
+    ): String? {
         this.ticket = ticket
         this.resolution = resolution
         this.audioId = audioId
@@ -141,7 +145,10 @@ internal class IosAllohaPlaybackSocket(
         return withTimeoutOrNull(FIRST_HASH_TIMEOUT_MS) { firstEdgeHash.await() }
     }
 
-    fun updateTrack(newResolution: String?, newAudioId: String?) {
+    fun updateTrack(
+        newResolution: String?,
+        newAudioId: String?,
+    ) {
         if (closed) return
         val normalizedRes = newResolution?.filter(Char::isDigit)?.takeIf(String::isNotBlank)
         val normalizedAudio = newAudioId?.takeIf(String::isNotBlank)
@@ -152,7 +159,9 @@ internal class IosAllohaPlaybackSocket(
         if (normalizedAudio != null) audioId = normalizedAudio
         AllohaEdgeHash.playlistHash = null
         AllohaEdgeHash.advanceManifestCursor()
-        analytics.log(LOG_TAG) { "ios ws track update resolution=$resolution audioId=$audioId pos=${positionSeconds()}s" }
+        analytics.log(LOG_TAG) {
+            "ios ws track update resolution=$resolution audioId=$audioId pos=${positionSeconds()}s"
+        }
         send("playback_start", positionSeconds())
     }
 
@@ -239,12 +248,17 @@ internal class IosAllohaPlaybackSocket(
         receiveNext(task, gen)
     }
 
-    private fun receiveNext(task: NSURLSessionWebSocketTask, gen: Int) {
+    private fun receiveNext(
+        task: NSURLSessionWebSocketTask,
+        gen: Int,
+    ) {
         task.receiveMessageWithCompletionHandler { message, error ->
             if (error != null) {
                 if (!closed && connectionGen.value == gen) {
                     AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_FAILED
-                    analytics.log(LOG_TAG) { "ios ws receive failed at ${elapsedSeconds()}s: ${error.localizedDescription}" }
+                    analytics.log(LOG_TAG) {
+                        "ios ws receive failed at ${elapsedSeconds()}s: ${error.localizedDescription}"
+                    }
                     if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
                     scheduleReconnect()
                 }
@@ -303,7 +317,10 @@ internal class IosAllohaPlaybackSocket(
         }
     }
 
-    private fun send(type: String, timeSec: Long) {
+    private fun send(
+        type: String,
+        timeSec: Long,
+    ) {
         val task = activeTask
         if (task == null) {
             scheduleReconnect()
@@ -316,13 +333,15 @@ internal class IosAllohaPlaybackSocket(
         }
     }
 
-    private fun payload(type: String, timeSec: Long): String =
-        """{"type":"$type","current_time":$timeSec,"resolution":"$resolution","track_id":"$audioId",""" +
-            """"speed":1,"subtitle":-1,"ts":${currentEpochMillis()}}"""
+    private fun payload(
+        type: String,
+        timeSec: Long,
+    ): String = """{"type":"$type","current_time":$timeSec,"resolution":"$resolution","track_id":"$audioId",""" +
+        """"speed":1,"subtitle":-1,"ts":${currentEpochMillis()}}"""
 
-    private inner class SocketDelegate(
-        private val gen: Int,
-    ) : NSObject(), NSURLSessionWebSocketDelegateProtocol {
+    private inner class SocketDelegate(private val gen: Int) :
+        NSObject(),
+        NSURLSessionWebSocketDelegateProtocol {
         override fun URLSession(
             session: NSURLSession,
             webSocketTask: NSURLSessionWebSocketTask,
@@ -356,7 +375,9 @@ internal class IosAllohaPlaybackSocket(
             if (closed || connectionGen.value != gen) return
             if (didCompleteWithError != null) {
                 AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_FAILED
-                analytics.log(LOG_TAG) { "ios ws failure at ${elapsedSeconds()}s: ${didCompleteWithError.localizedDescription}" }
+                analytics.log(LOG_TAG) {
+                    "ios ws failure at ${elapsedSeconds()}s: ${didCompleteWithError.localizedDescription}"
+                }
                 if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
                 scheduleReconnect()
             }

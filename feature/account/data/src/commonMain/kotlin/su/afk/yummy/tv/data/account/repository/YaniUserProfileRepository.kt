@@ -22,34 +22,32 @@ class YaniUserProfileRepository(
 ) : UserProfileRepository {
     private val fetchLocks = KeyedMutex<Int>()
 
-    override suspend fun getUserProfileSummary(userId: Int): UserProfileSummary =
-        withContext(Dispatchers.IO) {
-            val languageCode = settingsStore.currentLanguageCode()
-            val cached = accountStorage.getUserProfileSummary(userId, languageCode)
-            if (cached != null && cached.isFresh(ACCOUNT_MEDIUM_TTL_MS)) {
-                return@withContext cached.toUserProfileSummary()
-            }
-            fetchLocks.withLock(userId) {
-                offlineFirstCache(
-                    read = { accountStorage.getUserProfileSummary(userId, languageCode) },
-                    isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
-                    toDomain = { it.toUserProfileSummary() },
-                    fetchAndSave = {
-                        val cache = api.getUserProfile(userId).response.toUserProfileSummaryCache(
-                            userId = userId,
-                            language = languageCode,
-                            cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-                        )
-                        accountStorage.saveUserProfileSummary(cache)
-                        cache
-                    },
-                )
-            }
+    override suspend fun getUserProfileSummary(userId: Int): UserProfileSummary = withContext(Dispatchers.IO) {
+        val languageCode = settingsStore.currentLanguageCode()
+        val cached = accountStorage.getUserProfileSummary(userId, languageCode)
+        if (cached != null && cached.isFresh(ACCOUNT_MEDIUM_TTL_MS)) {
+            return@withContext cached.toUserProfileSummary()
         }
+        fetchLocks.withLock(userId) {
+            offlineFirstCache(
+                read = { accountStorage.getUserProfileSummary(userId, languageCode) },
+                isFresh = { it.isFresh(ACCOUNT_MEDIUM_TTL_MS) },
+                toDomain = { it.toUserProfileSummary() },
+                fetchAndSave = {
+                    val cache = api.getUserProfile(userId).response.toUserProfileSummaryCache(
+                        userId = userId,
+                        language = languageCode,
+                        cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+                    )
+                    accountStorage.saveUserProfileSummary(cache)
+                    cache
+                },
+            )
+        }
+    }
 
-    override suspend fun getCachedUserProfileSummary(userId: Int): UserProfileSummary? =
-        withContext(Dispatchers.IO) {
-            accountStorage.getUserProfileSummary(userId, settingsStore.currentLanguageCode())
-                ?.toUserProfileSummary()
-        }
+    override suspend fun getCachedUserProfileSummary(userId: Int): UserProfileSummary? = withContext(Dispatchers.IO) {
+        accountStorage.getUserProfileSummary(userId, settingsStore.currentLanguageCode())
+            ?.toUserProfileSummary()
+    }
 }

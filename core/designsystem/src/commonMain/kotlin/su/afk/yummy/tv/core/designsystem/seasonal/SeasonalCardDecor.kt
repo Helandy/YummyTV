@@ -22,13 +22,21 @@ fun Modifier.seasonalCardDecor(itemId: Int): Modifier {
     val lastDigit = abs(itemId % 10)
     return when (theme) {
         SeasonalTheme.NONE -> this
-        SeasonalTheme.HALLOWEEN -> if (lastDigit !in CobwebLastDigits) this else drawWithContent {
-            drawContent()
-            drawCornerWeb(Offset.Zero, 1f, size.width * CobwebToCardWidth)
+        SeasonalTheme.HALLOWEEN -> if (lastDigit !in CobwebLastDigits) {
+            this
+        } else {
+            drawWithContent {
+                drawContent()
+                drawCornerWeb(Offset.Zero, 1f, size.width * CobwebToCardWidth)
+            }
         }
-        SeasonalTheme.NEW_YEAR -> if (lastDigit !in SnowCapLastDigits) this else drawWithContent {
-            drawContent()
-            drawSnowCap(capHeight = 4.dp.toPx())
+        SeasonalTheme.NEW_YEAR -> if (lastDigit !in SnowCapLastDigits) {
+            this
+        } else {
+            drawWithContent {
+                drawContent()
+                drawSnowCap(capHeight = 4.dp.toPx())
+            }
         }
     }
 }

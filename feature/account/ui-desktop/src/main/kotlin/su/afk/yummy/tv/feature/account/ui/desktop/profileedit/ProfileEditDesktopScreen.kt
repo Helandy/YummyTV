@@ -31,17 +31,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
 import su.afk.yummy.tv.domain.account.model.ProfileListPrivacy
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
-import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.chooseProfileImage
-import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.messageResource
-import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.privacyLabel
-import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.providerLabel
-import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.sexLabel
-import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.view.ToggleRow
 import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_change_password
@@ -79,6 +72,13 @@ import su.afk.yummy.tv.feature.account.resources.profile_password_validation_err
 import su.afk.yummy.tv.feature.account.resources.profile_unlink_account
 import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_message
 import su.afk.yummy.tv.feature.account.resources.profile_unlink_confirm_title
+import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.chooseProfileImage
+import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.messageResource
+import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.privacyLabel
+import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.providerLabel
+import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils.sexLabel
+import su.afk.yummy.tv.feature.account.ui.desktop.profileedit.view.ToggleRow
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun ProfileEditDesktopScreen(
@@ -98,14 +98,26 @@ fun ProfileEditDesktopScreen(
     state.pendingUnlinkAccount?.let { provider ->
         AlertDialog(
             onDismissRequest = { onEvent(ProfileEditState.Event.UnlinkAccountDismissed) },
-            title = { Text(stringResource(Res.string.profile_unlink_confirm_title, stringResource(providerLabel(provider)))) },
+            title = {
+                Text(stringResource(Res.string.profile_unlink_confirm_title, stringResource(providerLabel(provider))))
+            },
             text = { Text(stringResource(Res.string.profile_unlink_confirm_message)) },
             confirmButton = {
-                TextButton(onClick = { onEvent(ProfileEditState.Event.UnlinkAccountConfirmed) }, enabled = state.unlinkingAccount == null) {
+                TextButton(
+                    onClick = { onEvent(ProfileEditState.Event.UnlinkAccountConfirmed) },
+                    enabled =
+                    state.unlinkingAccount == null,
+                ) {
                     Text(stringResource(Res.string.profile_unlink_account))
                 }
             },
-            dismissButton = { TextButton(onClick = { onEvent(ProfileEditState.Event.UnlinkAccountDismissed) }, enabled = state.unlinkingAccount == null) { Text(stringResource(Res.string.profile_edit_cancel)) } },
+            dismissButton = {
+                TextButton(
+                    onClick = { onEvent(ProfileEditState.Event.UnlinkAccountDismissed) },
+                    enabled =
+                    state.unlinkingAccount == null,
+                ) { Text(stringResource(Res.string.profile_edit_cancel)) }
+            },
         )
     }
     imageToDelete?.let { kind ->
@@ -119,7 +131,9 @@ fun ProfileEditDesktopScreen(
                     imageToDelete = null
                 }) { Text(stringResource(Res.string.profile_delete_image_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { imageToDelete = null }) { Text(stringResource(Res.string.profile_edit_cancel)) } },
+            dismissButton = {
+                TextButton(onClick = { imageToDelete = null }) { Text(stringResource(Res.string.profile_edit_cancel)) }
+            },
         )
     }
     BaseDesktopScreen(
@@ -128,9 +142,15 @@ fun ProfileEditDesktopScreen(
         error = if (state.hasLoadError) stringResource(Res.string.profile_edit_load_error) else null,
         onRetry = { onEvent(ProfileEditState.Event.RetrySelected) },
         topBar = {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { onEvent(ProfileEditState.Event.BackSelected) }, modifier = Modifier.testTag("profileEditBack")) {
+                    TextButton(onClick = {
+                        onEvent(ProfileEditState.Event.BackSelected)
+                    }, modifier = Modifier.testTag("profileEditBack")) {
                         Text(stringResource(DesktopRes.string.desktop_back))
                     }
                     Text(stringResource(Res.string.profile_edit_title), style = MaterialTheme.typography.headlineSmall)
@@ -139,28 +159,55 @@ fun ProfileEditDesktopScreen(
             }
         },
     ) {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(
+            Modifier.fillMaxSize().padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             item {
                 Text(stringResource(Res.string.profile_edit_main), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(Res.string.profile_edit_images), style = MaterialTheme.typography.titleMedium)
                 val avatarPreview = state.pendingAvatarPreview ?: state.avatarUrl
-                avatarPreview?.let { AsyncImage(model = it, contentDescription = null, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) }
+                avatarPreview?.let {
+                    AsyncImage(
+                        model = it,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { chooseProfileImage(ProfileImageKind.AVATAR, onEvent, imageDialogTitle, imageFilter) }, enabled = !state.isImageLoading) {
+                    Button(onClick = {
+                        chooseProfileImage(ProfileImageKind.AVATAR, onEvent, imageDialogTitle, imageFilter)
+                    }, enabled = !state.isImageLoading) {
                         Text(stringResource(Res.string.profile_edit_choose_avatar))
                     }
-                    if (state.avatarUrl != null) OutlinedButton(onClick = { imageToDelete = ProfileImageKind.AVATAR }, enabled = !state.isImageLoading) {
-                        Text(stringResource(Res.string.profile_delete_image_confirm))
+                    if (state.avatarUrl != null) {
+                        OutlinedButton(onClick = {
+                            imageToDelete = ProfileImageKind.AVATAR
+                        }, enabled = !state.isImageLoading) {
+                            Text(stringResource(Res.string.profile_delete_image_confirm))
+                        }
                     }
                 }
                 val bannerPreview = state.pendingBannerPreview ?: state.bannerUrl
-                bannerPreview?.let { AsyncImage(model = it, contentDescription = null, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) }
+                bannerPreview?.let {
+                    AsyncImage(
+                        model = it,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { chooseProfileImage(ProfileImageKind.BANNER, onEvent, imageDialogTitle, imageFilter) }, enabled = !state.isImageLoading) {
+                    Button(onClick = {
+                        chooseProfileImage(ProfileImageKind.BANNER, onEvent, imageDialogTitle, imageFilter)
+                    }, enabled = !state.isImageLoading) {
                         Text(stringResource(Res.string.profile_edit_choose_banner))
                     }
-                    if (state.bannerUrl != null) OutlinedButton(onClick = { imageToDelete = ProfileImageKind.BANNER }, enabled = !state.isImageLoading) {
-                        Text(stringResource(Res.string.profile_delete_image_confirm))
+                    if (state.bannerUrl != null) {
+                        OutlinedButton(onClick = {
+                            imageToDelete = ProfileImageKind.BANNER
+                        }, enabled = !state.isImageLoading) {
+                            Text(stringResource(Res.string.profile_delete_image_confirm))
+                        }
                     }
                 }
                 if (state.isImageLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -200,41 +247,84 @@ fun ProfileEditDesktopScreen(
             }
             item {
                 Text(stringResource(Res.string.profile_edit_visibility), style = MaterialTheme.typography.titleLarge)
-                ToggleRow(stringResource(Res.string.profile_edit_show_shikimori), state.showShikimori) { onEvent(ProfileEditState.Event.ShowShikimoriChanged(it)) }
-                ToggleRow(stringResource(Res.string.profile_edit_show_telegram), state.showTelegram) { onEvent(ProfileEditState.Event.ShowTelegramChanged(it)) }
-                ToggleRow(stringResource(Res.string.profile_edit_show_vk), state.showVk) { onEvent(ProfileEditState.Event.ShowVkChanged(it)) }
-                ToggleRow(stringResource(Res.string.profile_edit_show_discord), state.showDiscord) { onEvent(ProfileEditState.Event.ShowDiscordChanged(it)) }
-                Text(stringResource(Res.string.profile_edit_notifications), style = MaterialTheme.typography.titleMedium)
-                ToggleRow(stringResource(Res.string.profile_edit_notify_telegram), state.notifyTelegram) { onEvent(ProfileEditState.Event.NotifyTelegramChanged(it)) }
-                ToggleRow(stringResource(Res.string.profile_edit_notify_vk), state.notifyVk) { onEvent(ProfileEditState.Event.NotifyVkChanged(it)) }
+                ToggleRow(stringResource(Res.string.profile_edit_show_shikimori), state.showShikimori) {
+                    onEvent(ProfileEditState.Event.ShowShikimoriChanged(it))
+                }
+                ToggleRow(stringResource(Res.string.profile_edit_show_telegram), state.showTelegram) {
+                    onEvent(ProfileEditState.Event.ShowTelegramChanged(it))
+                }
+                ToggleRow(stringResource(Res.string.profile_edit_show_vk), state.showVk) {
+                    onEvent(ProfileEditState.Event.ShowVkChanged(it))
+                }
+                ToggleRow(stringResource(Res.string.profile_edit_show_discord), state.showDiscord) {
+                    onEvent(ProfileEditState.Event.ShowDiscordChanged(it))
+                }
+                Text(
+                    stringResource(Res.string.profile_edit_notifications),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                ToggleRow(stringResource(Res.string.profile_edit_notify_telegram), state.notifyTelegram) {
+                    onEvent(ProfileEditState.Event.NotifyTelegramChanged(it))
+                }
+                ToggleRow(stringResource(Res.string.profile_edit_notify_vk), state.notifyVk) {
+                    onEvent(ProfileEditState.Event.NotifyVkChanged(it))
+                }
             }
             item {
-                Button(onClick = { onEvent(ProfileEditState.Event.SaveSelected) }, enabled = state.hasChanges && !state.isSaving, modifier = Modifier.testTag("saveProfileEdit")) {
+                Button(onClick = {
+                    onEvent(ProfileEditState.Event.SaveSelected)
+                }, enabled = state.hasChanges && !state.isSaving, modifier = Modifier.testTag("saveProfileEdit")) {
                     Text(stringResource(Res.string.profile_edit_save))
                 }
                 if (state.isSaving) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             item {
                 Text(stringResource(Res.string.profile_edit_password), style = MaterialTheme.typography.titleLarge)
-                OutlinedTextField(value = state.oldPassword, onValueChange = { onEvent(ProfileEditState.Event.OldPasswordChanged(it)) }, label = { Text(stringResource(Res.string.profile_old_password)) }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                OutlinedTextField(value = state.newPassword, onValueChange = { onEvent(ProfileEditState.Event.NewPasswordChanged(it)) }, label = { Text(stringResource(Res.string.profile_new_password)) }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                OutlinedTextField(value = state.confirmPassword, onValueChange = { onEvent(ProfileEditState.Event.ConfirmPasswordChanged(it)) }, label = { Text(stringResource(Res.string.profile_confirm_password)) }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                if (state.passwordValidationError) Text(stringResource(Res.string.profile_password_validation_error), color = MaterialTheme.colorScheme.error)
-                Button(onClick = { onEvent(ProfileEditState.Event.ChangePasswordSelected) }, enabled = !state.isPasswordSaving, modifier = Modifier.testTag("changeProfilePassword")) {
+                OutlinedTextField(value = state.oldPassword, onValueChange = {
+                    onEvent(ProfileEditState.Event.OldPasswordChanged(it))
+                }, label = {
+                    Text(stringResource(Res.string.profile_old_password))
+                }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                OutlinedTextField(value = state.newPassword, onValueChange = {
+                    onEvent(ProfileEditState.Event.NewPasswordChanged(it))
+                }, label = {
+                    Text(stringResource(Res.string.profile_new_password))
+                }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                OutlinedTextField(value = state.confirmPassword, onValueChange = {
+                    onEvent(ProfileEditState.Event.ConfirmPasswordChanged(it))
+                }, label = {
+                    Text(stringResource(Res.string.profile_confirm_password))
+                }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                if (state.passwordValidationError) {
+                    Text(
+                        stringResource(Res.string.profile_password_validation_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                Button(onClick = {
+                    onEvent(ProfileEditState.Event.ChangePasswordSelected)
+                }, enabled = !state.isPasswordSaving, modifier = Modifier.testTag("changeProfilePassword")) {
                     Text(stringResource(Res.string.profile_change_password))
                 }
             }
             item {
                 Text(stringResource(Res.string.profile_linked_accounts), style = MaterialTheme.typography.titleLarge)
-                if (state.linkedAccounts.isEmpty()) Text(stringResource(Res.string.profile_linked_accounts_empty))
-                else state.linkedAccounts.forEach { provider ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stringResource(providerLabel(provider)))
-                        OutlinedButton(
-                            onClick = { onEvent(ProfileEditState.Event.UnlinkAccountSelected(provider)) },
-                            enabled = state.unlinkingAccount == null,
-                            modifier = Modifier.testTag("unlink-${provider.apiValue}"),
-                        ) { Text(stringResource(Res.string.profile_unlink_account)) }
+                if (state.linkedAccounts.isEmpty()) {
+                    Text(stringResource(Res.string.profile_linked_accounts_empty))
+                } else {
+                    state.linkedAccounts.forEach { provider ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(stringResource(providerLabel(provider)))
+                            OutlinedButton(
+                                onClick = { onEvent(ProfileEditState.Event.UnlinkAccountSelected(provider)) },
+                                enabled = state.unlinkingAccount == null,
+                                modifier = Modifier.testTag("unlink-${provider.apiValue}"),
+                            ) { Text(stringResource(Res.string.profile_unlink_account)) }
+                        }
                     }
                 }
             }

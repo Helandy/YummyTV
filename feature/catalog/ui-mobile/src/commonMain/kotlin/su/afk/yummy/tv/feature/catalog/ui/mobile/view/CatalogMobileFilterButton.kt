@@ -13,10 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.catalog.resources.Res
 import su.afk.yummy.tv.feature.catalog.resources.search_filters
 @Composable
@@ -53,9 +53,7 @@ internal fun CatalogMobileFilterButton(
 }
 
 @Composable
-private fun CatalogMobileFilterIcon(
-    modifier: Modifier = Modifier,
-) {
+private fun CatalogMobileFilterIcon(modifier: Modifier = Modifier) {
     val color = LocalContentColor.current
     Canvas(modifier = modifier.size(24.dp)) {
         val strokeWidth = 2.dp.toPx()

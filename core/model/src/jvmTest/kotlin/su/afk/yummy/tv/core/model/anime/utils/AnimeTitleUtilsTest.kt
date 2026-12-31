@@ -11,11 +11,20 @@ class AnimeTitleUtilsTest : BaseUnitTest() {
     fun `latin titles go first then cyrillic then others and limit applies after sorting`() {
         val result = prioritizeAnimeTitles(
             title = "Фрирен",
-            otherTitles = listOf("葬送のフリーレン", "Провожающая в последний путь Фрирен", " Sousou no Frieren ", "Frieren: Beyond Journey's End", "фрирен"),
+            otherTitles = listOf(
+                "葬送のフリーレン",
+                "Провожающая в последний путь Фрирен",
+                " Sousou no Frieren ",
+                "Frieren: Beyond Journey's End",
+                "фрирен",
+            ),
             limit = 3,
         )
 
-        assertEquals(listOf("Sousou no Frieren", "Frieren: Beyond Journey's End", "Провожающая в последний путь Фрирен"), result)
+        assertEquals(
+            listOf("Sousou no Frieren", "Frieren: Beyond Journey's End", "Провожающая в последний путь Фрирен"),
+            result,
+        )
     }
 
     @Test

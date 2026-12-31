@@ -24,14 +24,21 @@ internal object YummyPlayerTestData {
         return header + payload
     }
 
-    fun encryptSegment(plaintext: ByteArray, aesKey: ByteArray, ivSeed: Int = 0x20): ByteArray {
+    fun encryptSegment(
+        plaintext: ByteArray,
+        aesKey: ByteArray,
+        ivSeed: Int = 0x20,
+    ): ByteArray {
         val iv = ByteArray(16) { i -> (ivSeed + i).toByte() }
         val cipher = Cipher.getInstance("AES/CTR/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(aesKey, "AES"), IvParameterSpec(iv))
         return iv + cipher.doFinal(plaintext)
     }
 
-    fun binaryResponse(bytes: ByteArray, statusCode: Int = 200): PlayerHttpResponse =
+    fun binaryResponse(
+        bytes: ByteArray,
+        statusCode: Int = 200,
+    ): PlayerHttpResponse =
         PlayerHttpResponse(statusCode = statusCode, body = "", headers = emptyMap(), bodyBytes = bytes)
 
     data class LocalHttpResult(

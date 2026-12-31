@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.data.account.repository
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -40,99 +40,94 @@ class YaniProfileNotificationsRepository(
     private val firstPageMutex = Mutex()
     private val invalidationVersion = MutableStateFlow(0L)
 
-    override suspend fun getNotifications(limit: Int, offset: Int): List<ProfileNotification> =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            val languageCode = settingsStore.currentLanguageCode()
-            if (userId > 0 && offset == 0 && limit == FIRST_PAGE_SIZE) {
-                val cached = accountStorage.getNotifications(userId, languageCode, limit, offset)
-                if (cached != null && cached.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS)) {
-                    return@withContext cached.toNotifications()
-                }
-                firstPageMutex.withLock {
-                    offlineFirstCache(
-                        read = { accountStorage.getNotifications(userId, languageCode, limit, offset) },
-                        isFresh = { it.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS) },
-                        toDomain = { it.toNotifications() },
-                        fetchAndSave = { fetchFirstPageAndCounts(userId, languageCode).first },
-                    )
-                }
-            } else {
-                getNotificationsPage(userId, languageCode, limit, offset)
-            }
-        }
-
-    override suspend fun getCachedNotifications(limit: Int): List<ProfileNotification>? =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            if (userId <= 0) return@withContext null
-            accountStorage.getNotifications(userId, settingsStore.currentLanguageCode(), limit, 0)
-                ?.toNotifications()
-        }
-
-    override suspend fun getNotificationCounts(): List<NotificationCount> =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            if (userId <= 0) return@withContext emptyList()
-            val cached = accountStorage.getNotificationCounts(userId)
+    override suspend fun getNotifications(
+        limit: Int,
+        offset: Int,
+    ): List<ProfileNotification> = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        val languageCode = settingsStore.currentLanguageCode()
+        if (userId > 0 && offset == 0 && limit == FIRST_PAGE_SIZE) {
+            val cached = accountStorage.getNotifications(userId, languageCode, limit, offset)
             if (cached != null && cached.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS)) {
-                return@withContext cached.toNotificationCounts()
+                return@withContext cached.toNotifications()
             }
-            val languageCode = settingsStore.currentLanguageCode()
             firstPageMutex.withLock {
                 offlineFirstCache(
-                    read = { accountStorage.getNotificationCounts(userId) },
+                    read = { accountStorage.getNotifications(userId, languageCode, limit, offset) },
                     isFresh = { it.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS) },
-                    toDomain = { it.toNotificationCounts() },
-                    fetchAndSave = { fetchFirstPageAndCounts(userId, languageCode).second },
+                    toDomain = { it.toNotifications() },
+                    fetchAndSave = { fetchFirstPageAndCounts(userId, languageCode).first },
                 )
             }
+        } else {
+            getNotificationsPage(userId, languageCode, limit, offset)
         }
+    }
 
-    override suspend fun resolveAnimeIdBySlug(slug: String): Int? =
-        withContext(Dispatchers.IO) {
+    override suspend fun getCachedNotifications(limit: Int): List<ProfileNotification>? = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        if (userId <= 0) return@withContext null
+        accountStorage.getNotifications(userId, settingsStore.currentLanguageCode(), limit, 0)
+            ?.toNotifications()
+    }
+
+    override suspend fun getNotificationCounts(): List<NotificationCount> = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        if (userId <= 0) return@withContext emptyList()
+        val cached = accountStorage.getNotificationCounts(userId)
+        if (cached != null && cached.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS)) {
+            return@withContext cached.toNotificationCounts()
+        }
+        val languageCode = settingsStore.currentLanguageCode()
+        firstPageMutex.withLock {
             offlineFirstCache(
-                read = { accountStorage.getNotificationAnime(slug) },
-                isFresh = { entry ->
-                    val ttl = if (entry.animeId != null) NOTIFICATION_SLUG_TTL_MS else ACCOUNT_LONG_TTL_MS
-                    entry.isFresh(ttl)
-                },
-                toDomain = { it.animeId },
-                fetchAndSave = { fetchNotificationAnime(slug) },
+                read = { accountStorage.getNotificationCounts(userId) },
+                isFresh = { it.isFresh(ACCOUNT_NOTIFICATIONS_TTL_MS) },
+                toDomain = { it.toNotificationCounts() },
+                fetchAndSave = { fetchFirstPageAndCounts(userId, languageCode).second },
             )
         }
+    }
 
-    override suspend fun markNotificationRead(id: Int): Boolean =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            api.markNotificationRead(id).also {
-                invalidateNotifications(userId)
-            }
-        }
+    override suspend fun resolveAnimeIdBySlug(slug: String): Int? = withContext(Dispatchers.IO) {
+        offlineFirstCache(
+            read = { accountStorage.getNotificationAnime(slug) },
+            isFresh = { entry ->
+                val ttl = if (entry.animeId != null) NOTIFICATION_SLUG_TTL_MS else ACCOUNT_LONG_TTL_MS
+                entry.isFresh(ttl)
+            },
+            toDomain = { it.animeId },
+            fetchAndSave = { fetchNotificationAnime(slug) },
+        )
+    }
 
-    override suspend fun markAllNotificationsRead(): Boolean =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            api.markAllNotificationsRead().also {
-                invalidateNotifications(userId)
-            }
+    override suspend fun markNotificationRead(id: Int): Boolean = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        api.markNotificationRead(id).also {
+            invalidateNotifications(userId)
         }
+    }
 
-    override suspend fun deleteNotification(id: Int): Boolean =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            api.deleteNotification(id).also {
-                invalidateNotifications(userId)
-            }
+    override suspend fun markAllNotificationsRead(): Boolean = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        api.markAllNotificationsRead().also {
+            invalidateNotifications(userId)
         }
+    }
 
-    override suspend fun deleteAllNotifications(): Boolean =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            api.deleteAllNotifications().also {
-                invalidateNotifications(userId)
-            }
+    override suspend fun deleteNotification(id: Int): Boolean = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        api.deleteNotification(id).also {
+            invalidateNotifications(userId)
         }
+    }
+
+    override suspend fun deleteAllNotifications(): Boolean = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        api.deleteAllNotifications().also {
+            invalidateNotifications(userId)
+        }
+    }
 
     private suspend fun getNotificationsPage(
         userId: Int,

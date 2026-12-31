@@ -14,21 +14,23 @@ import su.afk.yummy.tv.feature.account.resources.user_profile_remove_friend
 import su.afk.yummy.tv.feature.account.resources.user_profile_tab_lists
 import su.afk.yummy.tv.feature.account.resources.user_profile_tab_overview
 import su.afk.yummy.tv.feature.account.resources.user_profile_tab_posts
-import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 
 @Composable
 internal fun FriendshipStatus.friendshipActionLabel(): String = stringResource(
     when (this) {
         FriendshipStatus.NONE -> Res.string.user_profile_add_friend
         FriendshipStatus.FOLLOWERS,
-        FriendshipStatus.REQUESTS -> Res.string.user_profile_accept_friend
+        FriendshipStatus.REQUESTS,
+        -> Res.string.user_profile_accept_friend
 
         FriendshipStatus.FOLLOWING,
-        FriendshipStatus.SENT_REQUESTS -> Res.string.user_profile_cancel_friend_request
+        FriendshipStatus.SENT_REQUESTS,
+        -> Res.string.user_profile_cancel_friend_request
 
         FriendshipStatus.FRIENDS -> Res.string.user_profile_remove_friend
-    }
+    },
 )
 
 @Composable

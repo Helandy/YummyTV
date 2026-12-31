@@ -17,7 +17,10 @@ import su.afk.yummy.tv.feature.main.resources.main_tab_home
 import su.afk.yummy.tv.feature.main.resources.main_tab_library
 /** Вкладки мобильной навигации (бар или рейка) в порядке показа. */
 @Composable
-internal fun mobileMenuItems(unreadNotificationsCount: Int, avatarUrl: String): List<MobileMenuItem<RootTab>> = listOf(
+internal fun mobileMenuItems(
+    unreadNotificationsCount: Int,
+    avatarUrl: String,
+): List<MobileMenuItem<RootTab>> = listOf(
     MobileMenuItem(
         stringResource(Res.string.main_tab_community),
         RootTab.COMMUNITY,

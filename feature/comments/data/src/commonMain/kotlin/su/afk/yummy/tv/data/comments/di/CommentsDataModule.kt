@@ -21,12 +21,11 @@ object CommentsDataModule {
         api: YaniCommentsApi,
         commentsStorage: CommentsStorage,
         settingsStore: YaniAccountSettingsStore,
-    ): CommentsRepository =
-        YaniCommentsRepository(
-            api = api,
-            commentsStorage = commentsStorage,
-            userId = { settingsStore.yaniUserId.first() },
-            languageCode = settingsStore::currentLanguageCode,
-            dispatcher = Dispatchers.IO,
-        )
+    ): CommentsRepository = YaniCommentsRepository(
+        api = api,
+        commentsStorage = commentsStorage,
+        userId = { settingsStore.yaniUserId.first() },
+        languageCode = settingsStore::currentLanguageCode,
+        dispatcher = Dispatchers.IO,
+    )
 }

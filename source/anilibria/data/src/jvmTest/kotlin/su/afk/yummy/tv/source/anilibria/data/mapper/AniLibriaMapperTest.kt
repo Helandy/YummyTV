@@ -15,11 +15,11 @@ class AniLibriaMapperTest : BaseUnitTest() {
         val dto = AniLibriaReleaseDto(
             id = 1,
             episodes = listOf(
-                AniLibriaEpisodeDto(ordinal = 2.0, hls_720 = "b"),
-                AniLibriaEpisodeDto(ordinal = 1.0, hls_480 = "a", opening = AniLibriaSkipDto(1.0, 89.0)),
-                AniLibriaEpisodeDto(ordinal = 1.5, hls_480 = "x"),
+                AniLibriaEpisodeDto(ordinal = 2.0, hls720 = "b"),
+                AniLibriaEpisodeDto(ordinal = 1.0, hls480 = "a", opening = AniLibriaSkipDto(1.0, 89.0)),
+                AniLibriaEpisodeDto(ordinal = 1.5, hls480 = "x"),
                 AniLibriaEpisodeDto(ordinal = 3.0),
-                AniLibriaEpisodeDto(ordinal = null, hls_480 = "y"),
+                AniLibriaEpisodeDto(ordinal = null, hls480 = "y"),
             ),
         )
         val release = AniLibriaMapper.toRelease(52991, dto)
@@ -33,7 +33,9 @@ class AniLibriaMapperTest : BaseUnitTest() {
     fun `invalid skip is ignored`() {
         val dto = AniLibriaReleaseDto(
             id = 1,
-            episodes = listOf(AniLibriaEpisodeDto(ordinal = 1.0, hls_480 = "a", opening = AniLibriaSkipDto(50.0, 10.0))),
+            episodes = listOf(
+                AniLibriaEpisodeDto(ordinal = 1.0, hls480 = "a", opening = AniLibriaSkipDto(50.0, 10.0)),
+            ),
         )
         assertNull(AniLibriaMapper.toRelease(1, dto).episodes[0].opening)
     }

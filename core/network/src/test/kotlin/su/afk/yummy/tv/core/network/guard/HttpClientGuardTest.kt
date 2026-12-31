@@ -38,7 +38,8 @@ class HttpClientGuardTest : BaseUnitTest() {
             .toList()
 
         assertTrue(
-            "User-Agent задан вне известных мест (профиль настроек, Alloha, Moon, Zetflix iOS; заголовок берите из HttpHeaderNames):\n" +
+            "User-Agent задан вне известных мест (профиль настроек, Alloha, Moon, Zetflix iOS; " +
+                "заголовок берите из HttpHeaderNames):\n" +
                 violations.joinToString("\n") { "  ${it.path}: ${it.rule}" },
             violations.isEmpty(),
         )
@@ -78,14 +79,29 @@ class HttpClientGuardTest : BaseUnitTest() {
         samples.forEach { (code, rule) ->
             assertTrue("Не поймано: $code", RULES.any { it.first == rule && it.second.containsMatchIn(code) })
         }
-        assertTrue("PlayerHttpClient — не клиент", RULES.none { it.second.containsMatchIn("class KtorPlayerHttpClient(") })
+        assertTrue(
+            "PlayerHttpClient — не клиент",
+            RULES.none {
+                it.second.containsMatchIn("class KtorPlayerHttpClient(")
+            },
+        )
     }
 
-    private class Violation(val path: String, val rule: String)
+    private class Violation(
+        val path: String,
+        val rule: String,
+    )
 
-    private class Allowed(val pathSuffix: String, val rule: String, val reason: String)
+    private class Allowed(
+        val pathSuffix: String,
+        val rule: String,
+        val reason: String,
+    )
 
-    private fun violationsIn(file: File, rules: List<Pair<String, Regex>>): List<Violation> {
+    private fun violationsIn(
+        file: File,
+        rules: List<Pair<String, Regex>>,
+    ): List<Violation> {
         val code = file.readText().withoutComments()
         return rules.filter { (_, regex) -> regex.containsMatchIn(code) }
             .map { (rule, _) -> Violation(file.invariantPath(), rule) }
@@ -104,8 +120,7 @@ class HttpClientGuardTest : BaseUnitTest() {
 
     private fun File.invariantPath(): String = path.replace(File.separatorChar, '/')
 
-    private fun String.withoutComments(): String =
-        replace(BLOCK_COMMENT, "").replace(LINE_COMMENT, "")
+    private fun String.withoutComments(): String = replace(BLOCK_COMMENT, "").replace(LINE_COMMENT, "")
 
     private companion object {
         val PRODUCTION_SOURCE = Regex("/src/(main|[^/]+Main)/")
@@ -130,32 +145,38 @@ class HttpClientGuardTest : BaseUnitTest() {
 
         val USER_AGENT_ALLOWED: List<Allowed> = listOf(
             Allowed(
-                pathSuffix = "core/model/src/commonMain/kotlin/su/afk/yummy/tv/core/model/settings/BrowserUserAgentProfile.kt",
+                pathSuffix = "core/model/src/commonMain/kotlin/su/afk/yummy/tv/" +
+                    "core/model/settings/BrowserUserAgentProfile.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
                 reason = "Закрытый список проверенных профилей: okcdn принимает не любой UA",
             ),
             Allowed(
-                pathSuffix = "source/moon/data/src/commonMain/kotlin/su/afk/yummy/tv/source/moon/data/network/MoonApi.kt",
+                pathSuffix = "source/moon/data/src/commonMain/kotlin/su/afk/yummy/tv/" +
+                    "source/moon/data/network/MoonApi.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
                 reason = "Moon: CDN принимает только набор UA + client hints страницы плеера Mikai",
             ),
             Allowed(
-                pathSuffix = "source/zetflix/data/src/iosMain/kotlin/su/afk/yummy/tv/source/zetflix/data/network/IosZetflixBrowser.kt",
+                pathSuffix = "source/zetflix/data/src/iosMain/kotlin/su/afk/yummy/tv/" +
+                    "source/zetflix/data/network/IosZetflixBrowser.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
                 reason = "Zetflix iOS: desktop Safari UA для WKWebView и проверки m3u8-манифеста",
             ),
             Allowed(
-                pathSuffix = "source/alloha/data/src/androidMain/kotlin/su/afk/yummy/tv/source/alloha/data/extractor/AndroidAllohaPlatformEnvironment.kt",
+                pathSuffix = "source/alloha/data/src/androidMain/kotlin/su/afk/yummy/tv/" +
+                    "source/alloha/data/extractor/AndroidAllohaPlatformEnvironment.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
                 reason = "Alloha: системный Android WebView UA без запуска Chromium (и запасной UA)",
             ),
             Allowed(
-                pathSuffix = "source/alloha/data/src/desktopMain/kotlin/su/afk/yummy/tv/source/alloha/data/extractor/DesktopAllohaPlatformEnvironment.kt",
+                pathSuffix = "source/alloha/data/src/desktopMain/kotlin/su/afk/yummy/tv/" +
+                    "source/alloha/data/extractor/DesktopAllohaPlatformEnvironment.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
                 reason = "Alloha: отпечаток браузера Desktop с версией Chrome и платформой ОС",
             ),
             Allowed(
-                pathSuffix = "source/alloha/data/src/iosMain/kotlin/su/afk/yummy/tv/source/alloha/data/extractor/IosAllohaPlatformEnvironment.kt",
+                pathSuffix = "source/alloha/data/src/iosMain/kotlin/su/afk/yummy/tv/" +
+                    "source/alloha/data/extractor/IosAllohaPlatformEnvironment.kt",
                 rule = "браузерный UA (Mozilla/5.0)",
                 reason = "Alloha: отпечаток браузера iOS с версией Chrome",
             ),

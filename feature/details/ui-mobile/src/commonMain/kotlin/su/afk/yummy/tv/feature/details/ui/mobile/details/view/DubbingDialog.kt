@@ -9,9 +9,9 @@ import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
 import su.afk.yummy.tv.feature.details.details.model.DubbingOption
 import su.afk.yummy.tv.feature.details.details.model.DubbingPickerState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_episode_number
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
 @Composable
 internal fun DubbingDialog(
     picker: DubbingPickerState,

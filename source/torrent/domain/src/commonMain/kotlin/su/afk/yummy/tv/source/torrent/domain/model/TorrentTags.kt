@@ -27,8 +27,12 @@ private val SUBTITLES_REGEX = Regex(
 fun parseTorrentTags(title: String): TorrentTags {
     val lower = title.lowercase()
     val resolution = RESOLUTION_REGEX.find(title)?.groupValues?.get(1)?.let { if (it == "2160") "4K" else "${it}p" }
-        ?: if (FOUR_K_REGEX.containsMatchIn(title)) "4K" else null
-        ?: if (FULL_HD_REGEX.containsMatchIn(title)) "1080p" else null
+        ?: if (FOUR_K_REGEX.containsMatchIn(title)) {
+            "4K"
+        } else {
+            null
+                ?: if (FULL_HD_REGEX.containsMatchIn(title)) "1080p" else null
+        }
     val source = when {
         "remux" in lower -> "BD Remux"
         Regex("""bd[\s\-]?rip|blu[\s\-]?ray|(?<![a-z])bd(?![a-z])""").containsMatchIn(lower) -> "BDRip"

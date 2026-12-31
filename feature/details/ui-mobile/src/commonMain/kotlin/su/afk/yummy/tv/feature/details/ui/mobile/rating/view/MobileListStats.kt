@@ -17,12 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.domain.account.model.AnimeListStats
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
-import su.afk.yummy.tv.feature.details.ui.mobile.rating.utils.count
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_library_list_completed
 import su.afk.yummy.tv.feature.details.resources.details_library_list_dropped
@@ -31,7 +31,7 @@ import su.afk.yummy.tv.feature.details.resources.details_library_list_postponed
 import su.afk.yummy.tv.feature.details.resources.details_library_list_watching
 import su.afk.yummy.tv.feature.details.resources.details_list_stat_item
 import su.afk.yummy.tv.feature.details.resources.details_mobile_list_stats
-import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
+import su.afk.yummy.tv.feature.details.ui.mobile.rating.utils.count
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
 
@@ -44,27 +44,27 @@ internal fun MobileListStats(
         Triple(
             UserAnimeList.WATCHING,
             Res.string.details_library_list_watching,
-            listStats.count(UserAnimeList.WATCHING)
+            listStats.count(UserAnimeList.WATCHING),
         ),
         Triple(
             UserAnimeList.PLANNED,
             Res.string.details_library_list_planned,
-            listStats.count(UserAnimeList.PLANNED)
+            listStats.count(UserAnimeList.PLANNED),
         ),
         Triple(
             UserAnimeList.COMPLETED,
             Res.string.details_library_list_completed,
-            listStats.count(UserAnimeList.COMPLETED)
+            listStats.count(UserAnimeList.COMPLETED),
         ),
         Triple(
             UserAnimeList.POSTPONED,
             Res.string.details_library_list_postponed,
-            listStats.count(UserAnimeList.POSTPONED)
+            listStats.count(UserAnimeList.POSTPONED),
         ),
         Triple(
             UserAnimeList.DROPPED,
             Res.string.details_library_list_dropped,
-            listStats.count(UserAnimeList.DROPPED)
+            listStats.count(UserAnimeList.DROPPED),
         ),
     ).filter { it.third > 0 }
     if (items.isEmpty()) return
@@ -77,7 +77,7 @@ internal fun MobileListStats(
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items.forEach { (status, labelRes, count) ->
                 val color = status.statusColor()
@@ -102,7 +102,7 @@ internal fun MobileListStats(
                                 Res.string.details_list_stat_item,
                                 stringResource(labelRes),
                                 count.toGroupedCount(),
-                            )
+                            ),
                         )
                     },
                 )

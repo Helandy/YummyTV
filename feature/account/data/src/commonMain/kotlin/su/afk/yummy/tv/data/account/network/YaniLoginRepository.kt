@@ -55,18 +55,25 @@ internal class YaniLoginRepository(
         onStatus(response.status.value)
         val raw = response.bodyAsText()
         if (!response.status.isSuccess()) {
-            val failure = try {
-                json.decodeFromString<YaniErrorResponseDto>(raw)
-            } catch (_: SerializationException) {
-                YaniErrorResponseDto(error = response.status.description)
-            }
-            if (failure.isCaptchaRequired(response.status)) throw YaniCaptchaRequiredException()
-            throw YaniAccountException(
-                failure.error.ifBlank { failure.errorTitle.ifBlank { "Could not sign in" } },
-                failure.errorCode,
-            )
+            throwLoginFailure(response.status, raw)
         }
         return json.decodeFromString<YaniLoginResponseDto>(raw).response.token
+    }
+
+    private fun throwLoginFailure(
+        status: HttpStatusCode,
+        raw: String,
+    ): Nothing {
+        val failure = try {
+            json.decodeFromString<YaniErrorResponseDto>(raw)
+        } catch (_: SerializationException) {
+            YaniErrorResponseDto(error = status.description)
+        }
+        if (failure.isCaptchaRequired(status)) throw YaniCaptchaRequiredException()
+        throw YaniAccountException(
+            failure.error.ifBlank { failure.errorTitle.ifBlank { "Could not sign in" } },
+            failure.errorCode,
+        )
     }
 }
 

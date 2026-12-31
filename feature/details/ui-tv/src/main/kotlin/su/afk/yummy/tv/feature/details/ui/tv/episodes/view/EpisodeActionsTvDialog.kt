@@ -15,11 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.collections.immutable.persistentListOf
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.TvRetryButton
 import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
@@ -32,6 +31,7 @@ import su.afk.yummy.tv.feature.details.resources.details_mark_episode_watched
 import su.afk.yummy.tv.feature.details.resources.details_mark_episodes_up_to_watched
 import su.afk.yummy.tv.feature.details.resources.details_tv_unmark_episode_watched
 import su.afk.yummy.tv.feature.details.resources.details_unmark_episodes_up_to_watched
+import androidx.compose.ui.res.stringResource as androidStringResource
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /** Действия над серией по удержанию OK на карточке: пока это только отметка о просмотре. */

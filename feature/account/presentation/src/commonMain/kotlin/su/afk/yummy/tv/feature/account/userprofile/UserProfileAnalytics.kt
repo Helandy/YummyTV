@@ -4,9 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.analyticsType
 
-internal class UserProfileAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class UserProfileAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл публичный профиль.
      *
@@ -30,7 +28,10 @@ internal class UserProfileAnalytics(
      *
      * Параметры: user_id, tab.
      */
-    fun eventTabSelected(userId: Int, tab: UserProfileState.Tab) {
+    fun eventTabSelected(
+        userId: Int,
+        tab: UserProfileState.Tab,
+    ) {
         tracker.track(
             EVENT_TAB_SELECTED,
             userParams(userId) + analyticsParamsOf(PARAM_TAB to tab.analyticsValue()),
@@ -42,7 +43,10 @@ internal class UserProfileAnalytics(
      *
      * Параметры: user_id, filter.
      */
-    fun eventListFilterSelected(userId: Int, filter: UserProfileState.ListFilter) {
+    fun eventListFilterSelected(
+        userId: Int,
+        filter: UserProfileState.ListFilter,
+    ) {
         tracker.track(
             EVENT_LIST_FILTER_SELECTED,
             userParams(userId) + analyticsParamsOf(PARAM_FILTER to filter.analyticsValue()),
@@ -54,7 +58,10 @@ internal class UserProfileAnalytics(
      *
      * Параметры: user_id, tab.
      */
-    fun eventRetryTabSelected(userId: Int, tab: UserProfileState.Tab) {
+    fun eventRetryTabSelected(
+        userId: Int,
+        tab: UserProfileState.Tab,
+    ) {
         tracker.track(
             EVENT_RETRY_TAB_SELECTED,
             userParams(userId) + analyticsParamsOf(PARAM_TAB to tab.analyticsValue()),
@@ -66,7 +73,11 @@ internal class UserProfileAnalytics(
      *
      * Параметры: user_id, anime_id, anime_name.
      */
-    fun eventAnimeSelected(userId: Int, animeId: Int, animeName: String? = null) {
+    fun eventAnimeSelected(
+        userId: Int,
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_ANIME_SELECTED,
             userParams(userId) + analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),
@@ -78,7 +89,10 @@ internal class UserProfileAnalytics(
      *
      * Параметры: user_id, target_user_id.
      */
-    fun eventFriendSelected(userId: Int, targetUserId: Int) {
+    fun eventFriendSelected(
+        userId: Int,
+        targetUserId: Int,
+    ) {
         tracker.track(
             EVENT_FRIEND_SELECTED,
             userParams(userId) + analyticsParamsOf(PARAM_TARGET_USER_ID to targetUserId),
@@ -88,11 +102,14 @@ internal class UserProfileAnalytics(
     /**
      * Ошибка загрузки обзора публичного профиля.
      */
-    fun eventOverviewLoadError(userId: Int, throwable: Throwable) {
+    fun eventOverviewLoadError(
+        userId: Int,
+        throwable: Throwable,
+    ) {
         tracker.reportError(
             groupIdentifier = ERROR_OVERVIEW_LOAD,
             message = "$ERROR_OVERVIEW_LOAD_MESSAGE_PREFIX ($PARAM_USER_ID=$userId): " +
-                    throwable.analyticsType(),
+                throwable.analyticsType(),
             throwable = throwable,
         )
     }
@@ -100,21 +117,27 @@ internal class UserProfileAnalytics(
     /**
      * Ошибка загрузки вкладки публичного профиля.
      */
-    fun eventTabLoadError(userId: Int, tab: UserProfileState.Tab, throwable: Throwable) {
+    fun eventTabLoadError(
+        userId: Int,
+        tab: UserProfileState.Tab,
+        throwable: Throwable,
+    ) {
         tracker.reportError(
             groupIdentifier = ERROR_TAB_LOAD,
             message = "$ERROR_TAB_LOAD_MESSAGE_PREFIX ($PARAM_USER_ID=$userId, " +
-                    "$PARAM_TAB=${tab.analyticsValue()}): ${throwable.analyticsType()}",
+                "$PARAM_TAB=${tab.analyticsValue()}): ${throwable.analyticsType()}",
             throwable = throwable,
         )
     }
 
-    private fun eventWithUser(eventName: String, userId: Int) {
+    private fun eventWithUser(
+        eventName: String,
+        userId: Int,
+    ) {
         tracker.track(eventName, userParams(userId))
     }
 
-    private fun userParams(userId: Int): Map<String, String> =
-        analyticsParamsOf(PARAM_USER_ID to userId)
+    private fun userParams(userId: Int): Map<String, String> = analyticsParamsOf(PARAM_USER_ID to userId)
 
     private fun UserProfileState.Tab.analyticsValue(): String = name.lowercase()
 

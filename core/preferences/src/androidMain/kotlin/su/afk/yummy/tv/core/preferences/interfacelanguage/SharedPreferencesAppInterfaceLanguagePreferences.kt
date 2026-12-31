@@ -3,9 +3,8 @@ package su.afk.yummy.tv.core.preferences.interfacelanguage
 import android.content.Context
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 
-internal class SharedPreferencesAppInterfaceLanguagePreferences(
-    private val context: Context,
-) : AppInterfaceLanguagePreferences {
+internal class SharedPreferencesAppInterfaceLanguagePreferences(private val context: Context) :
+    AppInterfaceLanguagePreferences {
 
     override val selectedLanguage: AppInterfaceLanguage
         get() = AppInterfaceLanguageContext.read(context)

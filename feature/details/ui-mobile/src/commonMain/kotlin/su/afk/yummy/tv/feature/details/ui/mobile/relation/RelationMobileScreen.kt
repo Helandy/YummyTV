@@ -11,10 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -27,13 +27,13 @@ import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationItem
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationSubGenre
-import su.afk.yummy.tv.feature.details.ui.mobile.relation.view.RelationMobileHeaderCard
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_related_anime_count
-import su.afk.yummy.tv.feature.details.resources.details_related_empty
 import su.afk.yummy.tv.feature.details.relation.RelationState
 import su.afk.yummy.tv.feature.details.relation.model.RelationType
 import su.afk.yummy.tv.feature.details.relation.utils.labelRes
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_related_anime_count
+import su.afk.yummy.tv.feature.details.resources.details_related_empty
+import su.afk.yummy.tv.feature.details.ui.mobile.relation.view.RelationMobileHeaderCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

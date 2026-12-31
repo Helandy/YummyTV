@@ -12,9 +12,8 @@ import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
 
 /** Очищает кэш онлайн-воспроизведения ([PlayerStreamingCacheProvider]) целиком. */
 @OptIn(UnstableApi::class)
-class DefaultPlayerPlaybackCacheRepository(
-    private val cacheProvider: PlayerStreamingCacheProvider,
-) : PlayerPlaybackCacheRepository {
+class DefaultPlayerPlaybackCacheRepository(private val cacheProvider: PlayerStreamingCacheProvider) :
+    PlayerPlaybackCacheRepository {
 
     override suspend fun purge(): PlayerCachePurgeResult = withContext(Dispatchers.IO) {
         val cache = cacheProvider.cache

@@ -74,7 +74,11 @@ internal fun DetailsCommentsRow(
                 .testTag("detailsSearch")
                 .clickable(interactionSource = searchInteraction, indication = null, onClick = onSearchClick),
             shape = MaterialTheme.shapes.medium,
-            color = if (searchHovered) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+            color = if (searchHovered) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
             border = BorderStroke(if (searchHovered) 2.dp else 0.dp, searchBorder),
         ) {
             Row(

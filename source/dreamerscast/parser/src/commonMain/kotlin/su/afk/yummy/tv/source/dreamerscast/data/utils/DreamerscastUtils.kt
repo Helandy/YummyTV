@@ -20,7 +20,10 @@ private const val JUNK_LENGTH = 90
 private data class PlayerPlaylist(val file: List<PlayerEpisode> = emptyList())
 
 @Serializable
-private data class PlayerEpisode(val title: String = "", val file: String = "")
+private data class PlayerEpisode(
+    val title: String = "",
+    val file: String = "",
+)
 
 /** Адрес страницы релиза. */
 fun dreamerscastPageUrl(slug: String): String = "$DREAMERSCAST_BASE_URL/home/release/$slug"
@@ -33,6 +36,17 @@ fun dreamerscastPageUrl(slug: String): String = "$DREAMERSCAST_BASE_URL/home/rel
  */
 fun dreamerscastPlaylist(html: String): List<Pair<String, String>>? {
     val encoded = PLAYERJS.find(html)?.groupValues?.get(1)?.substring(2) ?: return null
+    val raw = stripPlayerJsJunk(encoded) ?: return null
+    val text =
+        runCatching { Base64.Default.decode(raw.padEnd((raw.length + 3) / 4 * 4, '=')).decodeToString() }.getOrNull()
+            ?: return null
+    return runCatching { json.decodeFromString<PlayerPlaylist>(text) }
+        .getOrNull()
+        ?.file
+        ?.map { it.title to it.file }
+}
+
+private fun stripPlayerJsJunk(encoded: String): String? {
     val sb = StringBuilder(encoded)
     while (true) {
         val end = sb.indexOf("==")
@@ -41,17 +55,17 @@ fun dreamerscastPlaylist(html: String): List<Pair<String, String>>? {
         if (start < 0 || sb[start] != '/' || sb[start + 1] != '/') return null
         sb.deleteRange(start, end + 2)
     }
-    val raw = sb.toString().trimEnd('=')
-    val text = runCatching { Base64.Default.decode(raw.padEnd((raw.length + 3) / 4 * 4, '=')).decodeToString() }.getOrNull() ?: return null
-    val playlist = runCatching { json.decodeFromString<PlayerPlaylist>(text) }.getOrNull() ?: return null
-    return playlist.file.map { it.title to it.file }
+    return sb.toString().trimEnd('=')
 }
 
 /**
  * Файл серии [episode]: по числу в названии («Серия 5»), а если числа нет (фильм, OVA) — по порядку. В поле `file` лежит
  * `«…/manifest.mpd or …/master.m3u8»`: берётся HLS-мастер. `null`, если серии нет или HLS-ссылки в ней нет.
  */
-fun dreamerscastHls(playlist: List<Pair<String, String>>, episode: Int): String? {
+fun dreamerscastHls(
+    playlist: List<Pair<String, String>>,
+    episode: Int,
+): String? {
     val entry = playlist.firstOrNull { (title, _) -> FIRST_NUMBER.find(title)?.value?.toIntOrNull() == episode }
         ?: playlist.getOrNull(episode - 1)?.takeIf { (title, _) -> FIRST_NUMBER.find(title) == null }
         ?: return null

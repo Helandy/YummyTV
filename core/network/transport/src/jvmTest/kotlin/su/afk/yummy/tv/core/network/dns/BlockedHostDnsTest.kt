@@ -19,8 +19,10 @@ class BlockedHostDnsTest {
         real
     }
 
-    private fun dns(system: Dns, fallback: Dns = fallback()) =
-        BlockedHostDns(setOf(HOST), fallback, system) { now }
+    private fun dns(
+        system: Dns,
+        fallback: Dns = fallback(),
+    ) = BlockedHostDns(setOf(HOST), fallback, system) { now }
 
     @Test
     fun `normal system answer is used without the fallback`() {
@@ -73,7 +75,10 @@ class BlockedHostDnsTest {
     @Test
     fun `failed fallback is remembered so later images do not wait for the timeout again`() {
         var calls = 0
-        val dns = dns(system = { loopback }, fallback = { calls++; throw UnknownHostException("doh down") })
+        val dns = dns(system = { loopback }, fallback = {
+            calls++
+            throw UnknownHostException("doh down")
+        })
 
         repeat(3) { assertThrows(UnknownHostException::class.java) { dns.lookup(HOST) } }
         assertEquals(1, calls)
@@ -108,7 +113,7 @@ class BlockedHostDnsTest {
             },
         )
         val results = java.util.Collections.synchronizedList(mutableListOf<List<InetAddress>>())
-        val threads = List(6) { Thread { results += dns.lookup(HOST) }.also { it.start() } }
+        val threads = List(6) { Thread { results += dns.lookup(HOST) }.apply { start() } }
 
         Thread.sleep(100)
         started.countDown()

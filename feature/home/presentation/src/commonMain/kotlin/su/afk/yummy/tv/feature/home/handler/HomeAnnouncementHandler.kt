@@ -30,8 +30,7 @@ internal class HomeAnnouncementHandler(
     }
 
     /** Доп. строка-сообщение с сервера; `null` — не показывается. */
-    fun statusMessage(): String? =
-        featureToggleProvider.getString(FeatureFlags.statusMessage).trim().ifBlank { null }
+    fun statusMessage(): String? = featureToggleProvider.getString(FeatureFlags.statusMessage).trim().ifBlank { null }
 
     /** Берёт объявление из фичефлагов: показывать его или нет. */
     suspend fun resolve(): HomeAnnouncementResult {
@@ -42,9 +41,8 @@ internal class HomeAnnouncementHandler(
             parseTargetedAnnouncement(targetedConfig, appVersionName)
         }
 
-        if (announcement == null || announcement.id.isBlank() ||
-            announcement.id == "0" || announcement.message.isBlank()
-        ) {
+        val hasValidId = announcement?.id?.let { it.isNotBlank() && it != "0" } == true
+        if (announcement == null || !hasValidId || announcement.message.isBlank()) {
             analyticsTracker.log(TAG_ANNOUNCEMENT) { "Skipped: disabled, invalid or outside the target version" }
             return HomeAnnouncementResult.Disabled
         }

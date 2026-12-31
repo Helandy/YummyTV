@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
@@ -28,8 +28,8 @@ internal fun FullRatingRow(details: AnimeDetails) {
             add(
                 stringResource(
                     Res.string.details_mal_rating,
-                    it.formatRating()
-                )
+                    it.formatRating(),
+                ),
             )
         }
         details.rating.kinopoisk?.let { add(stringResource(Res.string.details_kinopoisk_rating, it.formatRating())) }
@@ -37,8 +37,8 @@ internal fun FullRatingRow(details: AnimeDetails) {
             add(
                 stringResource(
                     Res.string.details_shikimori_rating,
-                    it.formatRating()
-                )
+                    it.formatRating(),
+                ),
             )
         }
     }

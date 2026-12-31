@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.multiplatform)
+    id("yummytv.ktlint")
 }
 
 kotlin {

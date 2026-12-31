@@ -1,13 +1,13 @@
 package su.afk.yummy.tv.data.account.dto.social
 
-import su.afk.yummy.tv.data.account.dto.notifications.YaniApprovedCountDto
-import su.afk.yummy.tv.data.account.dto.profile.YaniAvatarDto
-import su.afk.yummy.tv.data.account.dto.profile.YaniUserBannerDto
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import su.afk.yummy.tv.data.account.dto.notifications.YaniApprovedCountDto
+import su.afk.yummy.tv.data.account.dto.profile.YaniAvatarDto
+import su.afk.yummy.tv.data.account.dto.profile.YaniUserBannerDto
 
 @Serializable
 data class YaniUserProfileDto(

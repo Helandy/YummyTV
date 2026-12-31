@@ -39,10 +39,10 @@ internal enum class Section(
     Downloads(RootTab.DOWNLOADS, "downloads", Res.string.desktop_downloads, DesktopIcons.Downloads),
     Player(RootTab.PLAYER, "playback", Res.string.desktop_playback, DesktopIcons.Player, showInSidebar = false),
     Account(RootTab.ACCOUNT, "account", Res.string.desktop_account, DesktopIcons.Account, showInSidebar = false),
-    Settings(RootTab.SETTINGS, "settings", Res.string.desktop_settings, DesktopIcons.Settings, footer = true);
+    Settings(RootTab.SETTINGS, "settings", Res.string.desktop_settings, DesktopIcons.Settings, footer = true),
+    ;
 
     companion object {
-        fun fromRootTab(tab: RootTab): Section =
-            entries.firstOrNull { it.rootTab == tab } ?: Home
+        fun fromRootTab(tab: RootTab): Section = entries.firstOrNull { it.rootTab == tab } ?: Home
     }
 }

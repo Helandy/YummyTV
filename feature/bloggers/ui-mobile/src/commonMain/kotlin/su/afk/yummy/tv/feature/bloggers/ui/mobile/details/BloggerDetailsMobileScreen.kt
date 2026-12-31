@@ -1,14 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.mobile.details
 
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_details_title
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribe
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribers
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_unsubscribe
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_count
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_section
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,10 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -42,11 +33,20 @@ import su.afk.yummy.tv.core.designsystem.mobile.state.MobileSectionLoading
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.bloggers.details.BloggerDetailsState
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_details_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribers
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_unsubscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_count
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_section
 import su.afk.yummy.tv.feature.bloggers.ui.mobile.view.BloggerVideoMobileCard
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

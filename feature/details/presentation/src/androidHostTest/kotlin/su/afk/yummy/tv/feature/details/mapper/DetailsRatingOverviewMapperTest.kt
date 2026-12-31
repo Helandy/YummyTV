@@ -19,7 +19,11 @@ class DetailsRatingOverviewMapperTest : BaseUnitTest() {
                 distribution = listOf(AnimeRatingBucket(10, 3), AnimeRatingBucket(6, 1)),
             ),
             listStats = AnimeListStats(
-                counts = mapOf(UserAnimeList.COMPLETED.id to 5, UserAnimeList.WATCHING.id to 2, UserAnimeList.DROPPED.id to 0),
+                counts = mapOf(
+                    UserAnimeList.COMPLETED.id to 5,
+                    UserAnimeList.WATCHING.id to 2,
+                    UserAnimeList.DROPPED.id to 0,
+                ),
             ),
         )
 

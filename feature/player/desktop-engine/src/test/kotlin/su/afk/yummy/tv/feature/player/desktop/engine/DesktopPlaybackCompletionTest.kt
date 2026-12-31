@@ -25,13 +25,38 @@ class DesktopPlaybackCompletionTest {
         val lengthMs = AtomicLong(100_000L)
         val addedOptions = mutableListOf<String>()
 
-        override fun libvlc_video_set_format_callbacks(player: Pointer, setup: SetupFormat, cleanup: CleanupFormat?) = Unit
-        override fun libvlc_video_set_callbacks(player: Pointer, lock: LockFrame, unlock: Pointer?, display: DisplayFrame, opaque: Pointer?) = Unit
-        override fun libvlc_video_set_format(player: Pointer, chroma: String, width: Int, height: Int, pitch: Int) = Unit
-        override fun libvlc_new(argc: Int, argv: StringArray): Pointer = instancePtr
+        override fun libvlc_video_set_format_callbacks(
+            player: Pointer,
+            setup: SetupFormat,
+            cleanup: CleanupFormat?,
+        ) = Unit
+        override fun libvlc_video_set_callbacks(
+            player: Pointer,
+            lock: LockFrame,
+            unlock: Pointer?,
+            display: DisplayFrame,
+            opaque: Pointer?,
+        ) = Unit
+        override fun libvlc_video_set_format(
+            player: Pointer,
+            chroma: String,
+            width: Int,
+            height: Int,
+            pitch: Int,
+        ) = Unit
+        override fun libvlc_new(
+            argc: Int,
+            argv: StringArray,
+        ): Pointer = instancePtr
         override fun libvlc_release(instance: Pointer) = Unit
-        override fun libvlc_media_new_location(instance: Pointer, url: String): Pointer = mediaPtr
-        override fun libvlc_media_add_option(media: Pointer, option: String) {
+        override fun libvlc_media_new_location(
+            instance: Pointer,
+            url: String,
+        ): Pointer = mediaPtr
+        override fun libvlc_media_add_option(
+            media: Pointer,
+            option: String,
+        ) {
             addedOptions += option
         }
 
@@ -44,16 +69,33 @@ class DesktopPlaybackCompletionTest {
         override fun libvlc_media_player_get_state(player: Pointer): Int = stateCode.get()
         override fun libvlc_media_player_get_time(player: Pointer): Long = timeMs.get()
         override fun libvlc_media_player_get_length(player: Pointer): Long = lengthMs.get()
-        override fun libvlc_media_player_set_time(player: Pointer, time: Long) {
+        override fun libvlc_media_player_set_time(
+            player: Pointer,
+            time: Long,
+        ) {
             timeMs.set(time)
         }
 
-        override fun libvlc_media_player_set_rate(player: Pointer, speed: Float): Int = 0
-        override fun libvlc_audio_set_volume(player: Pointer, volume: Int): Int = 0
-        override fun libvlc_media_player_add_slave(player: Pointer, type: Int, uri: String, select: Byte): Int = 0
+        override fun libvlc_media_player_set_rate(
+            player: Pointer,
+            speed: Float,
+        ): Int = 0
+        override fun libvlc_audio_set_volume(
+            player: Pointer,
+            volume: Int,
+        ): Int = 0
+        override fun libvlc_media_player_add_slave(
+            player: Pointer,
+            type: Int,
+            uri: String,
+            select: Byte,
+        ): Int = 0
     }
 
-    private suspend fun ready(engine: DesktopPlaybackEngine, fake: FakeVlc) {
+    private suspend fun ready(
+        engine: DesktopPlaybackEngine,
+        fake: FakeVlc,
+    ) {
         fake.stateCode.set(3)
         engine.open("https://example.org/video", sessionId = 42)
         withTimeout(3_000) { engine.state.first { it.ready && it.durationSeconds == 100.0 } }

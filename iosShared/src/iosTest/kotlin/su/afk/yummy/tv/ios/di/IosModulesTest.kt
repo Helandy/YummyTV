@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.ios.di
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
 import kotlinx.coroutines.runBlocking
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
@@ -31,37 +27,29 @@ import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorTmdbMetadataSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
 import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import su.afk.yummy.tv.core.utils.system.StorageInspector
-import su.afk.yummy.tv.ios.episodepush.IosEpisodePushRunner
-import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
+import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
 import su.afk.yummy.tv.domain.player.repository.OpenSubtitlesRepository
+import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
+import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
+import su.afk.yummy.tv.feature.account.account.AccountViewModel
+import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.collection.navigator.CollectionDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsEpisodesDestination
 import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
-import su.afk.yummy.tv.feature.home.navigator.HomeDestination
-import su.afk.yummy.tv.feature.videodownload.navigator.VideoDownloadDestination
-import su.afk.yummy.tv.ios.IosPlatformBridges
-import su.afk.yummy.tv.ios.parseIosDeepLink
-import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import su.afk.yummy.tv.feature.account.account.AccountViewModel
-import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.home.HomeViewModel
+import su.afk.yummy.tv.feature.home.navigator.HomeDestination
 import su.afk.yummy.tv.feature.library.LibraryViewModel
 import su.afk.yummy.tv.feature.main.MainViewModel
-import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
-import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
-import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 import su.afk.yummy.tv.feature.main.ui.mobile.MobileMainGraph
 import su.afk.yummy.tv.feature.main.ui.mobile.navigation.MobileNavigationHolder
 import su.afk.yummy.tv.feature.player.PlayerViewModel
@@ -70,7 +58,19 @@ import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
 import su.afk.yummy.tv.feature.settings.SettingsViewModel
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
+import su.afk.yummy.tv.feature.videodownload.navigator.VideoDownloadDestination
+import su.afk.yummy.tv.ios.IosPlatformBridges
+import su.afk.yummy.tv.ios.episodepush.IosEpisodePushRunner
+import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
+import su.afk.yummy.tv.ios.parseIosDeepLink
 import su.afk.yummy.tv.ios.update.IosUpdateEntry
+import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityRepository
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class IosModulesTest {
     @Test
@@ -171,8 +171,14 @@ class IosModulesTest {
         assertEquals(DetailsEpisodesDestination(animeId = 42), parseIosDeepLink("yummytv://episodes/42"))
         assertEquals(CollectionDestination(collectionId = 7), parseIosDeepLink("yummytv://collection/7"))
         assertEquals(VideoDownloadDestination, parseIosDeepLink("yummytv://downloads"))
-        assertEquals(DetailsSiteLinkDestination(slug = "frieren"), parseIosDeepLink("https://yani.tv/catalog/item/frieren"))
-        assertEquals(CollectionDestination(collectionId = 15), parseIosDeepLink("https://yummyani.me/catalog/collection/15"))
+        assertEquals(
+            DetailsSiteLinkDestination(slug = "frieren"),
+            parseIosDeepLink("https://yani.tv/catalog/item/frieren"),
+        )
+        assertEquals(
+            CollectionDestination(collectionId = 15),
+            parseIosDeepLink("https://yummyani.me/catalog/collection/15"),
+        )
         assertNull(parseIosDeepLink("https://example.com/catalog/item/test"))
     }
 
@@ -258,11 +264,18 @@ class IosModulesTest {
             activatedKey = apiKey
         }
 
-        override fun reportEvent(name: String, params: Map<String, String>) {
+        override fun reportEvent(
+            name: String,
+            params: Map<String, String>,
+        ) {
             events += name to params
         }
 
-        override fun reportError(identifier: String, message: String, stackTrace: String) = Unit
+        override fun reportError(
+            identifier: String,
+            message: String,
+            stackTrace: String,
+        ) = Unit
 
         override fun sendEventsBuffer() = Unit
 
@@ -292,12 +305,19 @@ class IosModulesTest {
 
         override fun activateConfig(onComplete: () -> Unit) = onComplete()
 
-        override fun fetchConfig(onSuccess: () -> Unit, onError: (String) -> Unit) = onSuccess()
+        override fun fetchConfig(
+            onSuccess: () -> Unit,
+            onError: (String) -> Unit,
+        ) = onSuccess()
 
-        override fun getBoolean(key: String, defaultValue: Boolean): Boolean =
-            booleans[key] ?: defaultValue
+        override fun getBoolean(
+            key: String,
+            defaultValue: Boolean,
+        ): Boolean = booleans[key] ?: defaultValue
 
-        override fun getString(key: String, defaultValue: String): String =
-            strings[key] ?: defaultValue
+        override fun getString(
+            key: String,
+            defaultValue: String,
+        ): String = strings[key] ?: defaultValue
     }
 }

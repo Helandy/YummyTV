@@ -5,6 +5,5 @@ import su.afk.yummy.tv.domain.account.repository.AccountRepository
 
 /** Reads the current Yani authorization state without exposing stored credentials. */
 class GetAccountSessionUseCase(private val repository: AccountRepository) {
-    suspend operator fun invoke(): AccountSession =
-        repository.getSession()
+    suspend operator fun invoke(): AccountSession = repository.getSession()
 }

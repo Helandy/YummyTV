@@ -10,9 +10,13 @@ interface AllohaTrackPreferenceDao {
 
     @Query(
         "SELECT * FROM alloha_track_preference " +
-                "WHERE animeId = :animeId AND dubbing = :dubbing AND player = :player"
+            "WHERE animeId = :animeId AND dubbing = :dubbing AND player = :player",
     )
-    suspend fun get(animeId: Int, dubbing: String, player: String): AllohaTrackPreferenceEntry?
+    suspend fun get(
+        animeId: Int,
+        dubbing: String,
+        player: String,
+    ): AllohaTrackPreferenceEntry?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(entry: AllohaTrackPreferenceEntry)

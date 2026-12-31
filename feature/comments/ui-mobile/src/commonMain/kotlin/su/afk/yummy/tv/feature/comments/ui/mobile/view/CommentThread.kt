@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.comments.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_loading
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,15 +11,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_loading
 import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.feature.comments.CommentsState
 import su.afk.yummy.tv.feature.comments.resources.Res
 import su.afk.yummy.tv.feature.comments.resources.comments_load_more_replies
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun CommentThread(
     item: CommentsState.CommentUi,

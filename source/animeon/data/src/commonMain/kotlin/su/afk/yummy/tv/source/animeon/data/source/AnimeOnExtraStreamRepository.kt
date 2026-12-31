@@ -32,6 +32,10 @@ internal class AnimeOnExtraStreamRepository(
     private fun AnimeOnStreams.toStream(): PlayerStreamResolveResult.Stream {
         if (qualities.isEmpty()) return PlayerStreamResolveResult.Stream(url = masterUrl, headers = headers)
         // Конвенция плеера: карта идёт по возрастанию качества, последнее считается лучшим.
-        return PlayerStreamResolveResult.Stream(url = qualities.values.last(), headers = headers, qualities = LinkedHashMap(qualities))
+        return PlayerStreamResolveResult.Stream(
+            url = qualities.values.last(),
+            headers = headers,
+            qualities = LinkedHashMap(qualities),
+        )
     }
 }

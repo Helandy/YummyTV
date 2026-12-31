@@ -9,10 +9,7 @@ import androidx.media3.datasource.cache.SimpleCache
 import java.io.File
 
 @OptIn(UnstableApi::class)
-
-class VideoDownloadCacheProvider(
-    context: Context,
-) {
+class VideoDownloadCacheProvider(context: Context) {
     val cache: SimpleCache by lazy {
         SimpleCache(
             File(context.filesDir, CACHE_DIR_NAME),

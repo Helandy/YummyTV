@@ -17,12 +17,28 @@ interface BloggerVideosRepository {
         forceRefresh: Boolean = false,
     ): List<BloggerVideo>
 
-    suspend fun cachedVideos(category: String, bloggerId: Int?, sort: BloggerVideoSort, limit: Int, offset: Int): List<BloggerVideo>?
+    suspend fun cachedVideos(
+        category: String,
+        bloggerId: Int?,
+        sort: BloggerVideoSort,
+        limit: Int,
+        offset: Int,
+    ): List<BloggerVideo>?
 
-    suspend fun getAnimeVideos(animeId: Int, limit: Int = 24, offset: Int = 0): List<BloggerVideo>
+    suspend fun getAnimeVideos(
+        animeId: Int,
+        limit: Int = 24,
+        offset: Int = 0,
+    ): List<BloggerVideo>
     suspend fun getDirectory(limit: Int = 40): BloggerDirectory
     suspend fun getBlogger(id: Int): BloggerDetails
     suspend fun getVideo(id: Int): BloggerVideo
-    suspend fun setSubscribed(id: Int, subscribed: Boolean): Int
-    suspend fun setVideoVote(id: Int, vote: BloggerVideoVote): BloggerVideoReaction
+    suspend fun setSubscribed(
+        id: Int,
+        subscribed: Boolean,
+    ): Int
+    suspend fun setVideoVote(
+        id: Int,
+        vote: BloggerVideoVote,
+    ): BloggerVideoReaction
 }

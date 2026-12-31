@@ -1,11 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view.tutorial
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_heading
-import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_illustration
-import su.afk.yummy.tv.feature.player.resources.player_tv_controls_tutorial_step
-
-import su.afk.yummy.tv.feature.player.ui.mobile.PlatformBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -31,12 +25,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_heading
+import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_illustration
+import su.afk.yummy.tv.feature.player.resources.player_tv_controls_tutorial_step
+import su.afk.yummy.tv.feature.player.ui.mobile.PlatformBackHandler
 import su.afk.yummy.tv.feature.player.ui.mobile.model.GestureTutorialStep
 
 @Composable

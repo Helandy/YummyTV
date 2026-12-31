@@ -6,14 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
+import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
+import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerEndPromptState
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerEpisodeEndOutcome
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.downgradedCountdown
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.isVisible
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerEndPromptFor
-import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
-import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
-import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 
 /**
  * Сценарий конца серии, общий для ТВ и мобилки: промпт следующей серии, промпт финального
@@ -37,7 +37,7 @@ class PlayerEndFlowState {
 
     val anyVisible: Boolean
         get() = nextEpisodePrompt.isVisible || finalEpisodeActionPrompt != null ||
-                nextEpisodeUnavailable != null
+            nextEpisodeUnavailable != null
 
     // Конец серии приходит из нескольких источников (STATE_ENDED, перемотка в конец, поллинг по
     // позиции раз в секунду) — отрабатываем его один раз, пока пользователь не уйдёт от конца.
@@ -69,20 +69,24 @@ class PlayerEndFlowState {
         ended = true
         completionTracker.onEpisodeEnd(positionMs = positionMs, durationMs = durationMs)
         if (suppressPrompts) return PlayerEpisodeEndOutcome.None
-        if (playback.hasNextEpisode) {
-            if (nextEpisodePromptDismissed) return PlayerEpisodeEndOutcome.None
-            nextEpisodePrompt = playerEndPromptFor(autoPlayNextEpisode, nextEpisodeDelaySeconds)
-            return PlayerEpisodeEndOutcome.PromptShown
+        return when {
+            playback.hasNextEpisode -> {
+                if (nextEpisodePromptDismissed) {
+                    PlayerEpisodeEndOutcome.None
+                } else {
+                    nextEpisodePrompt = playerEndPromptFor(autoPlayNextEpisode, nextEpisodeDelaySeconds)
+                    PlayerEpisodeEndOutcome.PromptShown
+                }
+            }
+            // Серия есть только в другой озвучке или на другом балансере: тот же диалог со списком,
+            // что и по кнопке «следующая», — источник выбирает пользователь.
+            playback.nextEpisodeDubbing != null -> PlayerEpisodeEndOutcome.SourcesRequested
+            playback.finalEpisodeAction.isPromptable() -> {
+                finalEpisodeActionPrompt = playback.finalEpisodeAction
+                PlayerEpisodeEndOutcome.PromptShown
+            }
+            else -> PlayerEpisodeEndOutcome.None
         }
-        // Серия есть только в другой озвучке или на другом балансере: тот же диалог со списком,
-        // что и по кнопке «следующая», — источник выбирает пользователь.
-        if (playback.nextEpisodeDubbing != null) return PlayerEpisodeEndOutcome.SourcesRequested
-        val action = playback.finalEpisodeAction
-        if (!action.isPromptable()) {
-            return PlayerEpisodeEndOutcome.None
-        }
-        finalEpisodeActionPrompt = action
-        return PlayerEpisodeEndOutcome.PromptShown
     }
 
     /**
@@ -145,9 +149,8 @@ class PlayerEndFlowState {
     }
 }
 
-private fun PlayerFinalEpisodeAction.isPromptable(): Boolean =
-    this == PlayerFinalEpisodeAction.RateTitle ||
-        this == PlayerFinalEpisodeAction.ManageSubscriptions
+private fun PlayerFinalEpisodeAction.isPromptable(): Boolean = this == PlayerFinalEpisodeAction.RateTitle ||
+    this == PlayerFinalEpisodeAction.ManageSubscriptions
 
 @Composable
 fun rememberPlayerEndFlowState(

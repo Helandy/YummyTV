@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.core.preferences.auth
 
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
@@ -15,13 +13,13 @@ import su.afk.yummy.tv.core.preferences.api.SavedYaniSessions
 import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.api.YaniSessionSnapshot
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 /**
  * Реализация [YaniAuthPreferences] для iOS поверх [IosKeychainSecretStore].
  */
-class IosYaniAuthPreferences(
-    private val secretStore: IosKeychainSecretStore,
-) : YaniAuthPreferences {
+class IosYaniAuthPreferences(private val secretStore: IosKeychainSecretStore) : YaniAuthPreferences {
 
     private val mutex = Mutex()
     private val initialSessions: SavedYaniSessions? = decodeSessions(secretStore.read(ACCOUNT_SAVED_SESSIONS))
@@ -30,7 +28,7 @@ class IosYaniAuthPreferences(
             initialSessions?.activeUserId?.let { initialSessions.tokensByUserId[it] }.orEmpty()
         }
 
-    private val _session = MutableStateFlow(
+    private val _activeSession = MutableStateFlow(
         YaniSessionSnapshot(
             userId = initialSessions?.activeUserId?.takeIf { initialToken.isNotBlank() },
             token = initialToken,
@@ -38,8 +36,8 @@ class IosYaniAuthPreferences(
     )
     private val _storageMode = MutableStateFlow(secretStore.storageMode)
 
-    override val refreshToken: Flow<String> = _session.map { it.token }
-    override val activeSession: Flow<YaniSessionSnapshot> = _session.asStateFlow()
+    override val refreshToken: Flow<String> = _activeSession.map { it.token }
+    override val activeSession: Flow<YaniSessionSnapshot> = _activeSession.asStateFlow()
     override val storageMode: Flow<TokenStorageMode> = _storageMode.asStateFlow()
 
     override suspend fun setRefreshToken(token: String) = withContext(Dispatchers.IO) {
@@ -47,10 +45,10 @@ class IosYaniAuthPreferences(
             val trimmed = token.trim()
             if (trimmed.isEmpty()) {
                 secretStore.delete(ACCOUNT_REFRESH_TOKEN)
-                _session.value = YaniSessionSnapshot(null, "")
+                _activeSession.value = YaniSessionSnapshot(null, "")
             } else {
                 secretStore.write(ACCOUNT_REFRESH_TOKEN, trimmed)
-                _session.value = YaniSessionSnapshot(_session.value.userId, trimmed)
+                _activeSession.value = YaniSessionSnapshot(_activeSession.value.userId, trimmed)
             }
             _storageMode.value = secretStore.storageMode
         }
@@ -68,10 +66,10 @@ class IosYaniAuthPreferences(
             val activeToken = sessions.activeUserId?.let { sessions.tokensByUserId[it] }.orEmpty()
             if (activeToken.isNotBlank()) {
                 secretStore.write(ACCOUNT_REFRESH_TOKEN, activeToken)
-                _session.value = YaniSessionSnapshot(sessions.activeUserId, activeToken)
+                _activeSession.value = YaniSessionSnapshot(sessions.activeUserId, activeToken)
             } else {
                 secretStore.delete(ACCOUNT_REFRESH_TOKEN)
-                _session.value = YaniSessionSnapshot(null, "")
+                _activeSession.value = YaniSessionSnapshot(null, "")
             }
             _storageMode.value = secretStore.storageMode
         }
@@ -80,14 +78,14 @@ class IosYaniAuthPreferences(
     override suspend fun clearRefreshToken() = withContext(Dispatchers.IO) {
         mutex.withLock {
             secretStore.delete(ACCOUNT_REFRESH_TOKEN)
-            _session.value = YaniSessionSnapshot(null, "")
+            _activeSession.value = YaniSessionSnapshot(null, "")
             _storageMode.value = secretStore.storageMode
         }
     }
 
     companion object {
         private const val ACCOUNT_REFRESH_TOKEN = "yani_refresh_token"
-        private const val ACCOUNT_SAVED_SESSIONS = "yani_saved_sessions"
+        private const val ACCOUNT_SAVED_SESSIONS = "yani_saved_activeSessions"
 
         @OptIn(ExperimentalEncodingApi::class)
         internal fun encodeSessions(sessions: SavedYaniSessions): String {

@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.player.ui.common.android.utils
 
-import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerProgressSource
 import su.afk.yummy.tv.feature.player.model.PlayerProgressSnapshot
+import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerProgressSource
 
 fun PlayerProgressSource.buildProgressSnapshot(
     positionMs: Long,

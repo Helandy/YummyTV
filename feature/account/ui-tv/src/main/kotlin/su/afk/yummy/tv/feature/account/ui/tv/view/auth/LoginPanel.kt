@@ -35,13 +35,11 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
 import su.afk.yummy.tv.core.designsystem.components.InlineError
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
@@ -53,9 +51,11 @@ import su.afk.yummy.tv.feature.account.resources.account_login_hint
 import su.afk.yummy.tv.feature.account.resources.account_login_placeholder
 import su.afk.yummy.tv.feature.account.resources.account_password_placeholder
 import su.afk.yummy.tv.feature.account.resources.account_tv_register_hint
-import su.afk.yummy.tv.feature.account.ui.tv.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.tv.utils.accountErrorMessage
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.AccountAction
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 internal fun LoginPanel(
@@ -257,7 +257,7 @@ private fun Modifier.editableTextFieldKeyEvents(
         Key.DirectionCenter,
         Key.Enter,
         Key.NumPadEnter,
-            -> {
+        -> {
             if (!isEditing) {
                 onStartEditing()
                 true

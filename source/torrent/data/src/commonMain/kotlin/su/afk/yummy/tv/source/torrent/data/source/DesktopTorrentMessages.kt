@@ -12,15 +12,21 @@ internal class DesktopTorrentMessages : TorrentMessages {
     override val searchFailed = "Search failed. Check the indexer address and your connection"
     override val serverFailed = "TorrServer did not respond. Check its address and that it is running"
     override val noVideoFiles = "No video files in this torrent"
-    override val noPeers = "TorrServer could not find anyone sharing this torrent, so the file list did not arrive. Retry or pick another torrent (the tracker may show seeders that are unreachable)."
-    override val streamNotStarting = "The torrent did not start loading: no reachable peers. Try another torrent or retry later."
+    override val noPeers = "TorrServer could not find anyone sharing this torrent, so the file list did not arrive. " +
+        "Retry or pick another torrent (the tracker may show seeders that are unreachable)."
+    override val streamNotStarting = "The torrent did not start loading: no reachable peers. " +
+        "Try another torrent or retry later."
     override val cancelled = "Torrent not chosen"
     override val retry = "Retry"
     override val hevcUnsupportedWarning = "No HEVC decoder on this device"
     override val inTorrServerBadge = "In TorrServer"
     override val subtitlesBadge = "Sub"
 
-    override fun stepFetchingFilesPeers(activePeers: Int, totalPeers: Int, trackerSeeders: Int) =
+    override fun stepFetchingFilesPeers(
+        activePeers: Int,
+        totalPeers: Int,
+        trackerSeeders: Int,
+    ) =
         "TorrServer is fetching the file list…\nConnected: $activePeers of $totalPeers known peers\nPer tracker: $trackerSeeders seeders"
 
     override fun seedersText(seeders: Int) = if (seeders == 1) "1 seed" else "$seeders seeds"

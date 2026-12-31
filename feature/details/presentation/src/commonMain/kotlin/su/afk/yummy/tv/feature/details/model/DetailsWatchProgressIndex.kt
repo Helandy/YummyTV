@@ -9,11 +9,8 @@ import su.afk.yummy.tv.core.model.anime.isMeaningfulProgress
 import su.afk.yummy.tv.core.model.anime.mergeEpisodeProgress
 import su.afk.yummy.tv.core.model.anime.toServerWatchProgress
 
-data class DetailsWatchProgressIndex(
-    val entries: List<AnimeWatchProgress> = emptyList(),
-) {
-    fun resumeFromMsFor(video: AnimeVideo): Long =
-        bestFor(listOf(video)).resumeFromMs()
+data class DetailsWatchProgressIndex(val entries: List<AnimeWatchProgress> = emptyList()) {
+    fun resumeFromMsFor(video: AnimeVideo): Long = bestFor(listOf(video)).resumeFromMs()
 
     fun bestFor(videos: List<AnimeVideo>): AnimeWatchProgress? {
         val matched = videos.flatMap { video ->
@@ -30,24 +27,24 @@ data class DetailsWatchProgressIndex(
         videoId: Int,
         episodeUrl: String,
         episode: String,
-    ): List<AnimeWatchProgress> =
-        listOfNotNull(
-            entries.firstOrNull { episodeUrl.isExtraSourceUrl() && it.episodeUrl == episodeUrl },
-            entries.firstOrNull { videoId > 0 && it.videoId == videoId },
-            entries.firstOrNull { episodeUrl.isNotBlank() && it.episodeUrl == episodeUrl },
-            entries.firstOrNull {
-                it.episode.episodeGroupKey() == episode.episodeGroupKey()
-            },
-        )
+    ): List<AnimeWatchProgress> = listOfNotNull(
+        entries.firstOrNull { episodeUrl.isExtraSourceUrl() && it.episodeUrl == episodeUrl },
+        entries.firstOrNull { videoId > 0 && it.videoId == videoId },
+        entries.firstOrNull { episodeUrl.isNotBlank() && it.episodeUrl == episodeUrl },
+        entries.firstOrNull {
+            it.episode.episodeGroupKey() == episode.episodeGroupKey()
+        },
+    )
 
-    private fun List<AnimeWatchProgress>.bestMeaningful(): AnimeWatchProgress? =
-        distinct()
-            .filter { it.isMeaningfulProgress() }
-            .maxWithOrNull(compareBy<AnimeWatchProgress> {
+    private fun List<AnimeWatchProgress>.bestMeaningful(): AnimeWatchProgress? = distinct()
+        .filter { it.isMeaningfulProgress() }
+        .maxWithOrNull(
+            compareBy<AnimeWatchProgress> {
                 it.updatedAt
             }.thenBy {
                 it.positionMs
-            })
+            },
+        )
 
     fun latestMeaningful(animeId: Int): AnimeWatchProgress? {
         val meaningful = entries.filter { it.animeId == animeId && it.isMeaningfulProgress() }
@@ -65,15 +62,13 @@ data class DetailsWatchProgressIndex(
             animeId: Int,
             localEntries: List<AnimeWatchProgress>,
             videos: List<AnimeVideo>,
-        ): DetailsWatchProgressIndex =
-            DetailsWatchProgressIndex(
-                mergeEpisodeProgress(
-                    serverEntries = videos.mapNotNull { it.toServerWatchProgress(animeId) },
-                    localEntries = localEntries,
-                ),
-            )
+        ): DetailsWatchProgressIndex = DetailsWatchProgressIndex(
+            mergeEpisodeProgress(
+                serverEntries = videos.mapNotNull { it.toServerWatchProgress(animeId) },
+                localEntries = localEntries,
+            ),
+        )
     }
 }
 
-private fun AnimeWatchProgress?.resumeFromMs(): Long =
-    this?.positionMs?.takeIf { isContinueWatchingProgress() } ?: 0L
+private fun AnimeWatchProgress?.resumeFromMs(): Long = this?.positionMs?.takeIf { isContinueWatchingProgress() } ?: 0L

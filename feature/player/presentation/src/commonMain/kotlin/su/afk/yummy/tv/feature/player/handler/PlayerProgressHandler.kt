@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.concurrent.Volatile
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.isMeaningfulProgress
 import su.afk.yummy.tv.core.model.anime.isWatchedProgress
@@ -19,6 +18,7 @@ import su.afk.yummy.tv.domain.player.usecase.SaveWatchProgressUseCase
 import su.afk.yummy.tv.domain.player.usecase.SuppressContinueWatchingDisplayUseCase
 import su.afk.yummy.tv.feature.player.model.PlayerProgressSnapshot
 import su.afk.yummy.tv.feature.player.utils.withFullTimingIfWatched
+import kotlin.concurrent.Volatile
 
 /**
  * Плановая отправка прогресса на сервер. Частые PUT не дают радиомодулю уснуть между загрузками
@@ -87,7 +87,11 @@ internal class PlayerProgressHandler(
     private var lastRemoteSnapshot: Pair<Int, PlayerProgressSnapshot>? = null
 
     /** Копит реально проигранную секунду (вызывается по тику ~1с из плеера). */
-    fun recordWatchedSecond(videoId: Int, positionMs: Long, durationMs: Long) {
+    fun recordWatchedSecond(
+        videoId: Int,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         if (videoId <= 0 || durationMs <= 0) return
         val maxSecond = ((durationMs / 1000L).toInt() - WATCH_END_TOLERANCE_SECONDS)
             .coerceAtLeast(0)
@@ -175,8 +179,7 @@ internal class PlayerProgressHandler(
             suppressContinueWatchingDisplayUseCase(context.animeId)
         }
 
-    suspend fun shouldSuggestNextEpisodeOnWatched(): Boolean =
-        settingsStore.suggestNextEpisodeOnWatched.first()
+    suspend fun shouldSuggestNextEpisodeOnWatched(): Boolean = settingsStore.suggestNextEpisodeOnWatched.first()
 
     /**
      * [durable] — уход с плеера или из приложения: прогресс кладём в очередь мутаций (Room + WorkManager),
@@ -297,7 +300,10 @@ internal class PlayerProgressHandler(
         return true
     }
 
-    private fun isRemoteSyncDue(videoId: Int, now: Long): Boolean {
+    private fun isRemoteSyncDue(
+        videoId: Int,
+        now: Long,
+    ): Boolean {
         val lastAttempt = lastRemoteSyncAttemptAt[videoId]
         if (lastAttempt == null) {
             lastRemoteSyncAttemptAt[videoId] = now

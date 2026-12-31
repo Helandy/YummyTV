@@ -27,7 +27,10 @@ class VideoDownloadEpisodeFlagsHandlerTest : BaseUnitTest() {
 
     @Test
     fun `flags are keyed by anime id and normalized episode number`() = runTest {
-        val flags = handler(enabled = true).observe(flowOf(setOf(7))).first { it.isNotEmpty() && it.getValue(7).isNotEmpty() }
+        val flags = handler(enabled = true).observe(flowOf(setOf(7))).first {
+            it.isNotEmpty() &&
+                it.getValue(7).isNotEmpty()
+        }
 
         assertEquals(EpisodeFlags(filler = true, recap = false), flags.getValue(7)["1"])
     }

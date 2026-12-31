@@ -9,12 +9,12 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
-import su.afk.yummy.tv.feature.details.ui.mobile.details.view.MobilePickerItems
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_mobile_download_quality_empty
 import su.afk.yummy.tv.feature.details.resources.details_mobile_download_quality_prompt
 import su.afk.yummy.tv.feature.details.resources.details_mobile_download_quality_title
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
+import su.afk.yummy.tv.feature.details.ui.mobile.details.view.MobilePickerItems
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadQualitySheet(

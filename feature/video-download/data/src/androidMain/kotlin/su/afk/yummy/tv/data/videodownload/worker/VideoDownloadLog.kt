@@ -18,29 +18,28 @@ internal fun AnalyticsTracker.logDownloadInfo(message: () -> String) {
 
 internal fun AnalyticsTracker.logDownloadWarning(
     throwable: Throwable? = null,
-    message: () -> String
+    message: () -> String,
 ) {
     log(VIDEO_DOWNLOAD_TAG, throwable, message)
 }
 
-internal fun String.safeDownloadUrlForLog(): String =
-    runCatching {
-        val uri = URI(this)
-        val fileName = uri.path
-            ?.substringAfterLast('/')
-            ?.takeIf { it.isNotBlank() }
-        buildString {
-            append(uri.scheme ?: "https")
-            append("://")
-            append(uri.host ?: this@safeDownloadUrlForLog.substringBefore('/'))
-            if (fileName != null) {
-                append("/.../")
-                append(fileName)
-            }
+internal fun String.safeDownloadUrlForLog(): String = runCatching {
+    val uri = URI(this)
+    val fileName = uri.path
+        ?.substringAfterLast('/')
+        ?.takeIf { it.isNotBlank() }
+    buildString {
+        append(uri.scheme ?: "https")
+        append("://")
+        append(uri.host ?: this@safeDownloadUrlForLog.substringBefore('/'))
+        if (fileName != null) {
+            append("/.../")
+            append(fileName)
         }
-    }.getOrElse {
-        substringBefore('?').substringBefore('#')
     }
+}.getOrElse {
+    substringBefore('?').substringBefore('#')
+}
 
 @OptIn(UnstableApi::class)
 internal fun Throwable.downloadFailureDetails(): String {

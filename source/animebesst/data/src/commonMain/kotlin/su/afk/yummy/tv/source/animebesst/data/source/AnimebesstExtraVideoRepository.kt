@@ -15,9 +15,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * при воспроизведении страницу можно было открыть через зеркало. Ссылок на файлы здесь нет: поток берётся со страницы плеера
  * при открытии.
  */
-internal class AnimebesstExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class AnimebesstExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

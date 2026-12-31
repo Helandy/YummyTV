@@ -19,9 +19,7 @@ import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
  *
  * Не потокобезопасен: все вызовы ожидаются с потока плеер-сервиса (main).
  */
-class PlayerLoudnessNormalizer(
-    private val analyticsTracker: AnalyticsTracker,
-) {
+class PlayerLoudnessNormalizer(private val analyticsTracker: AnalyticsTracker) {
 
     private var effect: DynamicsProcessing? = null
     private var attachedSessionId: Int = C.AUDIO_SESSION_ID_UNSET
@@ -33,7 +31,10 @@ class PlayerLoudnessNormalizer(
      * Приводит эффект к желаемому состоянию для сессии [audioSessionId]. Идемпотентно: повторный
      * вызов с той же сессией и тем же [enabled] ничего не пересоздаёт.
      */
-    fun apply(audioSessionId: Int, enabled: Boolean) {
+    fun apply(
+        audioSessionId: Int,
+        enabled: Boolean,
+    ) {
         if (!isSupported || !enabled || audioSessionId == C.AUDIO_SESSION_ID_UNSET) {
             release()
             return
@@ -47,44 +48,76 @@ class PlayerLoudnessNormalizer(
     private fun attach(audioSessionId: Int) {
         try {
             val mbc =
-                DynamicsProcessing.Mbc(/* inUse = */ true, /* enabled = */ true, BAND_COUNT).apply {
+                DynamicsProcessing.Mbc(
+                    /* inUse = */
+                    true,
+                    /* enabled = */
+                    true,
+                    BAND_COUNT,
+                ).apply {
                     setBand(
                         0,
                         DynamicsProcessing.MbcBand(
-                            /* enabled = */ true,
-                            /* cutoffFrequency = */ BAND_CUTOFF_HZ,
-                            /* attackTime = */ COMP_ATTACK_MS,
-                            /* releaseTime = */ COMP_RELEASE_MS,
-                            /* ratio = */ COMP_RATIO,
-                            /* threshold = */ COMP_THRESHOLD_DB,
-                            /* kneeWidth = */ COMP_KNEE_DB,
-                            /* noiseGateThreshold = */ NOISE_GATE_DB,
-                            /* expanderRatio = */ NO_EXPANSION_RATIO,
-                            /* preGain = */ 0f,
-                            /* postGain = */ COMP_MAKEUP_GAIN_DB,
+                            /* enabled = */
+                            true,
+                            /* cutoffFrequency = */
+                            BAND_CUTOFF_HZ,
+                            /* attackTime = */
+                            COMP_ATTACK_MS,
+                            /* releaseTime = */
+                            COMP_RELEASE_MS,
+                            /* ratio = */
+                            COMP_RATIO,
+                            /* threshold = */
+                            COMP_THRESHOLD_DB,
+                            /* kneeWidth = */
+                            COMP_KNEE_DB,
+                            /* noiseGateThreshold = */
+                            NOISE_GATE_DB,
+                            /* expanderRatio = */
+                            NO_EXPANSION_RATIO,
+                            /* preGain = */
+                            0f,
+                            /* postGain = */
+                            COMP_MAKEUP_GAIN_DB,
                         ),
                     )
                 }
             val limiter = DynamicsProcessing.Limiter(
-                /* inUse = */ true,
-                /* enabled = */ true,
-                /* linkGroup = */ 0,
-                /* attackTime = */ LIMITER_ATTACK_MS,
-                /* releaseTime = */ LIMITER_RELEASE_MS,
-                /* ratio = */ LIMITER_RATIO,
-                /* threshold = */ LIMITER_THRESHOLD_DB,
-                /* postGain = */ 0f,
+                /* inUse = */
+                true,
+                /* enabled = */
+                true,
+                /* linkGroup = */
+                0,
+                /* attackTime = */
+                LIMITER_ATTACK_MS,
+                /* releaseTime = */
+                LIMITER_RELEASE_MS,
+                /* ratio = */
+                LIMITER_RATIO,
+                /* threshold = */
+                LIMITER_THRESHOLD_DB,
+                /* postGain = */
+                0f,
             )
             val config = DynamicsProcessing.Config.Builder(
                 DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
                 CHANNEL_COUNT,
-                /* preEqInUse = */ false,
-                /* preEqBandCount = */ 0,
-                /* mbcInUse = */ true,
-                /* mbcBandCount = */ BAND_COUNT,
-                /* postEqInUse = */ false,
-                /* postEqBandCount = */ 0,
-                /* limiterInUse = */ true,
+                /* preEqInUse = */
+                false,
+                /* preEqBandCount = */
+                0,
+                /* mbcInUse = */
+                true,
+                /* mbcBandCount = */
+                BAND_COUNT,
+                /* postEqInUse = */
+                false,
+                /* postEqBandCount = */
+                0,
+                /* limiterInUse = */
+                true,
             )
                 .setMbcAllChannelsTo(mbc)
                 .setLimiterAllChannelsTo(limiter)

@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.account.utils
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
 
 private const val MIN_PASSWORD_LENGTH = 6
-private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+private val EMAIL_REGEX = Regex("""^[^@\s]+@[^@\s]+\.[^@\s]+$""")
 
 /** Проверяет форму регистрации до запроса; `null` — всё заполнено корректно. */
 internal fun validateRegistrationForm(

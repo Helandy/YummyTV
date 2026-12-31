@@ -20,8 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,7 +86,7 @@ fun OnboardingSpotlightOverlay(
             .onGloballyPositioned {
                 overlayOrigin = it.positionInRoot()
                 overlaySize = it.size
-            }
+            },
     ) {
         if (target == null) return@Box
         val padPx = with(density) { SPOTLIGHT_PADDING.toPx() }
@@ -176,7 +176,9 @@ fun OnboardingSpotlightOverlay(
                         )
                     }
                     OnboardingButton(
-                        text = stringResource(if (tour.isLast) Res.string.onboarding_done else Res.string.onboarding_next),
+                        text = stringResource(
+                            if (tour.isLast) Res.string.onboarding_done else Res.string.onboarding_next,
+                        ),
                         accent = true,
                         onClick = controller::next,
                     )

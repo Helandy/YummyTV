@@ -1,3 +1,6 @@
+// Синхронный Android BackupAgent: требует runBlocking.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.core.storage.watchprogress
 
 import android.app.backup.BackupAgent
@@ -5,7 +8,6 @@ import android.app.backup.BackupDataInput
 import android.app.backup.BackupDataOutput
 import android.app.backup.FullBackupDataOutput
 import android.os.ParcelFileDescriptor
-import android.util.Log
 import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -44,10 +46,10 @@ class WatchProgressBackupAgent : BackupAgent() {
                     legacyOwnerId = { readBackupProjectedUserId(this@WatchProgressBackupAgent) },
                 )
             }
-        } catch (error: SerializationException) {
-            Log.w(TAG, "Invalid watch progress snapshot", error)
-        } catch (error: IllegalArgumentException) {
-            Log.w(TAG, "Invalid watch progress snapshot", error)
+        } catch (_: SerializationException) {
+            Unit
+        } catch (_: IllegalArgumentException) {
+            Unit
         } finally {
             file.delete()
         }
@@ -66,11 +68,15 @@ class WatchProgressBackupAgent : BackupAgent() {
     }
 
     // При fullBackupOnly Android использует файловые колбэки агента.
-    override fun onBackup(oldState: ParcelFileDescriptor?, data: BackupDataOutput, newState: ParcelFileDescriptor) = Unit
+    override fun onBackup(
+        oldState: ParcelFileDescriptor?,
+        data: BackupDataOutput,
+        newState: ParcelFileDescriptor,
+    ) = Unit
 
-    override fun onRestore(data: BackupDataInput, appVersionCode: Int, newState: ParcelFileDescriptor) = Unit
-
-    private companion object {
-        const val TAG = "WatchProgressBackup"
-    }
+    override fun onRestore(
+        data: BackupDataInput,
+        appVersionCode: Int,
+        newState: ParcelFileDescriptor,
+    ) = Unit
 }

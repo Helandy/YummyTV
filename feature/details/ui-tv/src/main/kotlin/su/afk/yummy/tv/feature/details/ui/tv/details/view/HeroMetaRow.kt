@@ -31,7 +31,8 @@ internal fun HeroMetaRow(details: AnimeDetails) {
     val status = details.status?.takeIf { it.isNotBlank() }
     val ageRating = details.ageRating?.takeIf { it.isNotBlank() }
     val viewsLabel = details.views?.formatViews()
-    if (items.isEmpty() && status == null && ageRating == null && viewsLabel == null) return
+    val hasMeta = status != null || ageRating != null || viewsLabel != null
+    if (items.isEmpty() && !hasMeta) return
     val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
     val style = MaterialTheme.typography.bodyMedium
     val dotColor = textColor.copy(alpha = 0.5f)

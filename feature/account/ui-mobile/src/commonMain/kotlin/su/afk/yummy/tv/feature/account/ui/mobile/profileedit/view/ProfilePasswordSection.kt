@@ -9,9 +9,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_change_password
 import su.afk.yummy.tv.feature.account.resources.profile_confirm_password
@@ -38,7 +38,7 @@ internal fun ProfilePasswordSection(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 stringResource(Res.string.profile_edit_password),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
             OutlinedTextField(
                 shape = MaterialTheme.shapes.large,
@@ -72,7 +72,9 @@ internal fun ProfilePasswordSection(
                 isError = validationError,
                 supportingText = if (validationError) {
                     { Text(stringResource(Res.string.profile_password_validation_error)) }
-                } else null,
+                } else {
+                    null
+                },
             )
             Button(onClick = onSave, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.profile_change_password))

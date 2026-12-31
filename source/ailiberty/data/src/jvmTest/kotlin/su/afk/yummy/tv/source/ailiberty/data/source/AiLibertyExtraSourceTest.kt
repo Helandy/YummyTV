@@ -31,18 +31,35 @@ class AiLibertyExtraSourceTest : BaseUnitTest() {
     private fun details(malId: Int?) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2023, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(28, 12, null, null), otherTitles = listOf("Frieren"),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            28,
+            12,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Frieren"),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+        malId = malId,
     )
 
     private val availability = SourceAvailability(
-        sourceId = "ailiberty", key = "sousou-no-frieren", url = "https://ailiberty.top/releases/sousou-no-frieren",
-        episodesAvailable = 3, episodesTotal = 28, ongoing = true, qualities = listOf("480p", "1080p"),
+        sourceId = "ailiberty",
+        key = "sousou-no-frieren",
+        url = "https://ailiberty.top/releases/sousou-no-frieren",
+        episodesAvailable = 3,
+        episodesTotal = 28,
+        ongoing = true,
+        qualities = listOf("480p", "1080p"),
     )
 
     private fun videoRepository() = AiLibertyExtraVideoRepository(findAvailability)
 
-    private fun streamRepository() = AiLibertyExtraStreamRepository(ResolveAiLibertyStreamsUseCase(repository), messages)
+    private fun streamRepository() =
+        AiLibertyExtraStreamRepository(ResolveAiLibertyStreamsUseCase(repository), messages)
 
     @Test
     fun `videos are built per available episode and lookup carries the app data`() = runTest {
@@ -60,7 +77,10 @@ class AiLibertyExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `title is looked up without mal id too`() = runTest {
-        coEvery { findAvailability("ailiberty", AvailabilityLookup(null, "Фрирен", listOf("Frieren"), 2023, "tv", 28)) } returns availability
+        coEvery {
+            findAvailability("ailiberty", AvailabilityLookup(null, "Фрирен", listOf("Frieren"), 2023, "tv", 28))
+        } returns
+            availability
 
         assertEquals(3, videoRepository().videos(details(null)).size)
     }

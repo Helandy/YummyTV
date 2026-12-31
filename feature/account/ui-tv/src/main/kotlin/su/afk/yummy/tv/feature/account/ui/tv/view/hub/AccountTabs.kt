@@ -19,9 +19,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.feature.account.account.AccountState
@@ -102,7 +102,9 @@ internal fun AccountTabs(
                 modifier = Modifier
                     .focusRequester(notificationsFocusRequester)
                     .then(
-                        if (selected == AccountState.AccountTab.NOTIFICATIONS && selectedTabAliasFocusRequester != null) {
+                        if (selected == AccountState.AccountTab.NOTIFICATIONS &&
+                            selectedTabAliasFocusRequester != null
+                        ) {
                             Modifier.focusRequester(selectedTabAliasFocusRequester)
                         } else {
                             Modifier

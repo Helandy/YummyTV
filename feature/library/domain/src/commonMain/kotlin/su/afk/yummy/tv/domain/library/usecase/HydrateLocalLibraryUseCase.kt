@@ -23,55 +23,74 @@ internal class HydrateLocalLibraryUseCase(
         pruneMissingLocalEntries: Boolean,
         remoteFetchedAt: Long,
     ) {
-        val now = clock.nowMillis()
-        val localByAnimeId = libraryRepository.getAll()
-            .associateBy(LibraryItem::animeId)
-            .toMutableMap()
-        val remoteAnimeIds = mutableSetOf<Int>()
-        val remotePrimaryAnimeIds = remote.lists.values.flatten()
-            .mapTo(mutableSetOf(), UserAnimeListItem::animeId)
-        val remoteFavoritesByAnimeId = remote.favorites.associateBy(UserAnimeListItem::animeId)
-        val remoteFavoriteAnimeIds = remote.lists.values
-            .flatten()
-            .filter(UserAnimeListItem::isFavorite)
-            .mapTo(mutableSetOf(), UserAnimeListItem::animeId)
-            .apply { addAll(remoteFavoritesByAnimeId.keys) }
+        val state = HydrationState(
+            now = clock.nowMillis(),
+            remoteFetchedAt = remoteFetchedAt,
+            pruneMissingLocalEntries = pruneMissingLocalEntries,
+            localByAnimeId = libraryRepository.getAll().associateBy(LibraryItem::animeId).toMutableMap(),
+            remoteAnimeIds = mutableSetOf(),
+            remotePrimaryAnimeIds = remote.lists.values.flatten().mapTo(mutableSetOf(), UserAnimeListItem::animeId),
+            remoteFavoritesByAnimeId = remote.favorites.associateBy(UserAnimeListItem::animeId),
+            remoteFavoriteAnimeIds = remote.lists.values.flatten()
+                .filter(UserAnimeListItem::isFavorite)
+                .mapTo(mutableSetOf(), UserAnimeListItem::animeId)
+                .apply { addAll(remote.favorites.map(UserAnimeListItem::animeId)) },
+        )
 
+        hydrateLists(remote, state)
+        hydrateFavorites(remote, state)
+
+        if (pruneMissingLocalEntries) {
+            state.localByAnimeId.keys
+                .filterNot(state.remoteAnimeIds::contains)
+                .forEach { animeId -> libraryRepository.delete(animeId) }
+        }
+    }
+
+    private suspend fun hydrateLists(
+        remote: RemoteLibrarySnapshot,
+        state: HydrationState,
+    ) {
         remote.lists.forEach { (list, items) ->
             items.forEach { remoteItem ->
-                remoteAnimeIds += remoteItem.animeId
-                val current = localByAnimeId[remoteItem.animeId]
+                state.remoteAnimeIds += remoteItem.animeId
+                val current = state.localByAnimeId[remoteItem.animeId]
                 val merged = remoteItem.toLibraryItem(
                     current = current,
-                    now = now,
+                    now = state.now,
                     listId = remoteItem.list?.id ?: list.id,
-                    isFavorite = if (pruneMissingLocalEntries) {
-                        remoteItem.animeId in remoteFavoriteAnimeIds
+                    isFavorite = if (state.pruneMissingLocalEntries) {
+                        remoteItem.animeId in state.remoteFavoriteAnimeIds
                     } else {
                         current?.isFavorite == true || remoteItem.isFavorite
                     },
-                    listUpdatedAt = remoteItem.updatedAtMillis(remoteFetchedAt),
-                    favoriteUpdatedAt = remoteFavoritesByAnimeId[remoteItem.animeId]
-                        ?.updatedAtMillis(remoteFetchedAt)
+                    listUpdatedAt = remoteItem.updatedAtMillis(state.remoteFetchedAt),
+                    favoriteUpdatedAt = state.remoteFavoritesByAnimeId[remoteItem.animeId]
+                        ?.updatedAtMillis(state.remoteFetchedAt)
                         ?: remoteItem.takeIf(UserAnimeListItem::isFavorite)
-                            ?.updatedAtMillis(remoteFetchedAt)
+                            ?.updatedAtMillis(state.remoteFetchedAt)
                         ?: current?.favoriteUpdatedAt
                         ?: 0L,
                 )
-                localByAnimeId[remoteItem.animeId] = merged
+                state.localByAnimeId[remoteItem.animeId] = merged
                 libraryRepository.add(merged)
             }
         }
+    }
 
+    private suspend fun hydrateFavorites(
+        remote: RemoteLibrarySnapshot,
+        state: HydrationState,
+    ) {
         remote.favorites.forEach { remoteFavorite ->
-            remoteAnimeIds += remoteFavorite.animeId
-            val current = localByAnimeId[remoteFavorite.animeId]
+            state.remoteAnimeIds += remoteFavorite.animeId
+            val current = state.localByAnimeId[remoteFavorite.animeId]
             val merged = remoteFavorite.toLibraryItem(
                 current = current,
-                now = now,
+                now = state.now,
                 listId = if (
-                    pruneMissingLocalEntries &&
-                    remoteFavorite.animeId !in remotePrimaryAnimeIds
+                    state.pruneMissingLocalEntries &&
+                    remoteFavorite.animeId !in state.remotePrimaryAnimeIds
                 ) {
                     FAVORITE_ONLY_LIBRARY_LIST_ID
                 } else {
@@ -79,17 +98,22 @@ internal class HydrateLocalLibraryUseCase(
                 },
                 isFavorite = true,
                 listUpdatedAt = current?.listUpdatedAt
-                    ?: remoteFavorite.updatedAtMillis(remoteFetchedAt),
-                favoriteUpdatedAt = remoteFavorite.updatedAtMillis(remoteFetchedAt),
+                    ?: remoteFavorite.updatedAtMillis(state.remoteFetchedAt),
+                favoriteUpdatedAt = remoteFavorite.updatedAtMillis(state.remoteFetchedAt),
             )
-            localByAnimeId[remoteFavorite.animeId] = merged
+            state.localByAnimeId[remoteFavorite.animeId] = merged
             libraryRepository.add(merged)
         }
-
-        if (pruneMissingLocalEntries) {
-            localByAnimeId.keys
-                .filterNot(remoteAnimeIds::contains)
-                .forEach { animeId -> libraryRepository.delete(animeId) }
-        }
     }
+
+    private data class HydrationState(
+        val now: Long,
+        val remoteFetchedAt: Long,
+        val pruneMissingLocalEntries: Boolean,
+        val localByAnimeId: MutableMap<Int, LibraryItem>,
+        val remoteAnimeIds: MutableSet<Int>,
+        val remotePrimaryAnimeIds: Set<Int>,
+        val remoteFavoritesByAnimeId: Map<Int, UserAnimeListItem>,
+        val remoteFavoriteAnimeIds: Set<Int>,
+    )
 }

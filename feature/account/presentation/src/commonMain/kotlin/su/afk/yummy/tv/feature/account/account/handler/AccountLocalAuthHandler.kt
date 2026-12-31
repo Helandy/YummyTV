@@ -72,7 +72,10 @@ internal class AccountLocalAuthHandler(
         discoveryJob = null
     }
 
-    suspend fun transferSession(device: DiscoveredDevice, pin: String) {
+    suspend fun transferSession(
+        device: DiscoveredDevice,
+        pin: String,
+    ) {
         val token = authPreferences.refreshToken.first()
         check(token.isNotBlank()) { "Not signed in" }
         transferSessionUseCase(device, pin, token)

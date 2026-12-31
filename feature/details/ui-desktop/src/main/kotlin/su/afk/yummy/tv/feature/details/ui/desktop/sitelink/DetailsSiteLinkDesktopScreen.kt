@@ -11,7 +11,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_error
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_title
 import su.afk.yummy.tv.feature.details.sitelink.DetailsSiteLinkState
 
 @Composable
@@ -27,7 +31,9 @@ fun DetailsSiteLinkDesktopScreen(
         retryTag = "siteLinkRetry",
         topBar = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = { onEvent(DetailsSiteLinkState.Event.BackSelected) }, modifier = Modifier.testTag("siteLinkBack")) { Text(stringResource(Res.string.desktop_back)) }
+                TextButton(onClick = {
+                    onEvent(DetailsSiteLinkState.Event.BackSelected)
+                }, modifier = Modifier.testTag("siteLinkBack")) { Text(stringResource(Res.string.desktop_back)) }
                 Text(stringResource(Res.string.desktop_site_link_title), style = MaterialTheme.typography.headlineSmall)
             }
         },

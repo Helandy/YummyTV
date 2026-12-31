@@ -38,8 +38,7 @@ internal fun Map<String, String>.withDownloadRequestHeaders(
     }
 }
 
-internal fun Map<String, String>.safeHeaderNames(): List<String> =
-    safeHttpHeaderNames()
+internal fun Map<String, String>.safeHeaderNames(): List<String> = safeHttpHeaderNames()
 
 private const val REFERER_HEADER = "Referer"
 private const val ORIGIN_HEADER = "Origin"

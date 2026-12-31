@@ -35,7 +35,10 @@ internal fun HeroBackdrop(details: AnimeDetails) {
 }
 
 @Composable
-private fun HeroBackdropImage(backdropUrls: List<String>, surface: Color) {
+private fun HeroBackdropImage(
+    backdropUrls: List<String>,
+    surface: Color,
+) {
     FallbackAsyncImage(
         models = backdropUrls,
         contentDescription = null,

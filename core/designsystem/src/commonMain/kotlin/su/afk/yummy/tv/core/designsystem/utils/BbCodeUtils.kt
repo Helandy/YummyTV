@@ -22,7 +22,10 @@ private fun Set<BbStyle>.toSpanStyle(): SpanStyle = SpanStyle(
  * пустые строки целиком (для свёрнутого текста, где они съедали бы строки лимита); иначе подряд
  * идущие пустые строки схлопываются до одной.
  */
-fun String.toBbAnnotatedString(linkStyle: SpanStyle? = null, compact: Boolean = false): AnnotatedString {
+fun String.toBbAnnotatedString(
+    linkStyle: SpanStyle? = null,
+    compact: Boolean = false,
+): AnnotatedString {
     val spans = parseBbCode(this.squeezeBlankLines(compact))
     return buildAnnotatedString {
         spans.forEach { span ->
@@ -54,7 +57,7 @@ fun AnnotatedString.splitParagraphs(): List<AnnotatedString> {
 }
 
 private val manyNewlinesRegex = Regex("\\n{3,}")
-private val anyBlankLinesRegex = Regex("\\n\\s*\\n+")
+private val anyBlankLinesRegex = Regex("""\n\s*\n+""")
 
 private fun String.squeezeBlankLines(compact: Boolean): String =
     if (compact) replace(anyBlankLinesRegex, "\n") else replace(manyNewlinesRegex, "\n\n")

@@ -96,7 +96,10 @@ internal class DataStoreYaniAccountSettingsStore(
         return store.data.first()[yaniDevAppsOffsetKey(userId)]?.coerceAtLeast(0) ?: 0
     }
 
-    override suspend fun setYaniDevAppsOffset(userId: Int, offset: Int) {
+    override suspend fun setYaniDevAppsOffset(
+        userId: Int,
+        offset: Int,
+    ) {
         if (userId <= 0) return
         store.edit { prefs ->
             val sanitized = offset.coerceAtLeast(0)
@@ -113,7 +116,10 @@ internal class DataStoreYaniAccountSettingsStore(
         return store.data.first()[yaniOnlinePingAtMsKey(userId)]?.coerceAtLeast(0L) ?: 0L
     }
 
-    override suspend fun setYaniOnlinePingAtMs(userId: Int, timestampMs: Long) {
+    override suspend fun setYaniOnlinePingAtMs(
+        userId: Int,
+        timestampMs: Long,
+    ) {
         if (userId <= 0) return
         store.edit { prefs ->
             val sanitized = timestampMs.coerceAtLeast(0L)
@@ -130,7 +136,10 @@ internal class DataStoreYaniAccountSettingsStore(
         return store.data.first()[guestLibraryTransferHandledKey(userId)] ?: false
     }
 
-    override suspend fun setGuestLibraryTransferHandled(userId: Int, handled: Boolean) {
+    override suspend fun setGuestLibraryTransferHandled(
+        userId: Int,
+        handled: Boolean,
+    ) {
         if (userId <= 0) return
         store.edit { prefs ->
             if (handled) {
@@ -146,7 +155,10 @@ internal class DataStoreYaniAccountSettingsStore(
         return store.data.first()[guestLibraryTransferInProgressKey(userId)] ?: false
     }
 
-    override suspend fun setGuestLibraryTransferInProgress(userId: Int, inProgress: Boolean) {
+    override suspend fun setGuestLibraryTransferInProgress(
+        userId: Int,
+        inProgress: Boolean,
+    ) {
         if (userId <= 0) return
         store.edit { prefs ->
             if (inProgress) {
@@ -192,7 +204,10 @@ internal class DataStoreYaniAccountSettingsStore(
         store.edit { prefs -> prefs.remove(yaniAccessTokenKey) }
     }
 
-    override suspend fun setRecommendationHidden(animeId: Int, hidden: Boolean) {
+    override suspend fun setRecommendationHidden(
+        animeId: Int,
+        hidden: Boolean,
+    ) {
         val ownerId = yaniUserId.first()
         store.edit { prefs ->
             val key = hiddenRecommendationIdsKey.forAccountOwner(ownerId)

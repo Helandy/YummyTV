@@ -20,10 +20,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.catalog.resources.Res
 import su.afk.yummy.tv.feature.catalog.resources.search_filters
 /** Высота совпадает с полем поиска (минимум OutlinedTextField), чтобы ряд шапки был ровным. */

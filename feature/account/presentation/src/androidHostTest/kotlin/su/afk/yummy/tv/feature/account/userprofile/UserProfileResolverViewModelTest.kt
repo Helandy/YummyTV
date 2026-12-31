@@ -30,7 +30,8 @@ class UserProfileResolverViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns
+            ErrorItem(title = "title", message = "parsed message")
         every { accountNavigator.getUserProfileDest(any()) } returns profileKey
     }
 

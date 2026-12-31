@@ -54,7 +54,12 @@ class EpisodeFilterUtilsTest {
         ),
     )
 
-    private fun entry(videoId: Int, episode: String, positionMs: Long, durationMs: Long) = AnimeWatchProgress(
+    private fun entry(
+        videoId: Int,
+        episode: String,
+        positionMs: Long,
+        durationMs: Long,
+    ) = AnimeWatchProgress(
         animeId = 1,
         episode = episode,
         videoId = videoId,

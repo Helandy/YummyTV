@@ -18,7 +18,10 @@ internal class VarioqubFeatureToggleInitializer(
     private val isDebug: Boolean,
 ) : FeatureToggleInitializer {
 
-    override fun initialize(context: Context, clientId: String) {
+    override fun initialize(
+        context: Context,
+        clientId: String,
+    ) {
         val normalizedClientId = clientId.trim()
         if (normalizedClientId.isEmpty()) {
             featureToggleState.markNotInitialized()
@@ -82,7 +85,10 @@ internal class VarioqubFeatureToggleInitializer(
                 activateConfig()
             }
 
-            override fun onError(message: String, error: FetchError) {
+            override fun onError(
+                message: String,
+                error: FetchError,
+            ) {
                 analyticsTracker.log(TAG) { "Failed to fetch feature toggles: $error $message" }
             }
         })

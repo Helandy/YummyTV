@@ -24,8 +24,8 @@ internal fun List<CommentUi>.updateCommentUi(
         item.children.isNotEmpty() -> item.copy(
             children = item.children.updateCommentUi(
                 commentId,
-                transform
-            )
+                transform,
+            ),
         )
 
         else -> item
@@ -35,39 +35,37 @@ internal fun List<CommentUi>.updateCommentUi(
 internal fun List<CommentUi>.replaceComment(comment: Comment): ImmutableList<CommentUi> =
     updateCommentUi(comment.id) { copy(comment = comment) }
 
-internal fun List<CommentUi>.removeComment(commentId: Int): ImmutableList<CommentUi> =
-    mapNotNull { item ->
-        when {
-            item.comment.id == commentId -> null
-            item.children.isNotEmpty() -> {
-                val newChildren = item.children.removeComment(commentId)
-                item.copy(
-                    children = newChildren,
-                    comment = item.comment.copy(
-                        childrenCount = (item.comment.childrenCount - (item.children.size - newChildren.size))
-                            .coerceAtLeast(0),
-                    ),
-                )
-            }
-
-            else -> item
+internal fun List<CommentUi>.removeComment(commentId: Int): ImmutableList<CommentUi> = mapNotNull { item ->
+    when {
+        item.comment.id == commentId -> null
+        item.children.isNotEmpty() -> {
+            val newChildren = item.children.removeComment(commentId)
+            item.copy(
+                children = newChildren,
+                comment = item.comment.copy(
+                    childrenCount = (item.comment.childrenCount - (item.children.size - newChildren.size))
+                        .coerceAtLeast(0),
+                ),
+            )
         }
-    }.toImmutableList()
+
+        else -> item
+    }
+}.toImmutableList()
 
 internal fun List<CommentUi>.updateVote(
     commentId: Int,
     result: CommentVoteResult,
     vote: CommentVote,
-): ImmutableList<CommentUi> =
-    updateCommentUi(commentId) {
-        copy(
-            comment = comment.copy(
-                likes = result.likes,
-                dislikes = result.dislikes,
-                vote = vote,
-            ),
-        )
-    }
+): ImmutableList<CommentUi> = updateCommentUi(commentId) {
+    copy(
+        comment = comment.copy(
+            likes = result.likes,
+            dislikes = result.dislikes,
+            vote = vote,
+        ),
+    )
+}
 
 /**
  * Накладывает локальные правки (голоса, редактирования) из [overlays] на дерево и скрывает
@@ -76,9 +74,8 @@ internal fun List<CommentUi>.updateVote(
 internal fun List<CommentUi>.withOverlays(
     overlays: Map<Int, CommentUi>,
     deletedIds: Set<Int>,
-): List<CommentUi> =
-    filterNot { it.comment.id in deletedIds }
-        .map { it.withOverlays(overlays, deletedIds) }
+): List<CommentUi> = filterNot { it.comment.id in deletedIds }
+    .map { it.withOverlays(overlays, deletedIds) }
 
 private fun CommentUi.withOverlays(
     overlays: Map<Int, CommentUi>,

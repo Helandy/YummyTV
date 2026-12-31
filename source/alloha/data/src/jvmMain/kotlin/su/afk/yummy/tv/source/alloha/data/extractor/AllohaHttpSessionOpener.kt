@@ -34,16 +34,18 @@ internal class AllohaHttpSessionOpener(
     fun open(iframeUrl: String): AllohaOpenedSession {
         val page = fetchPage(iframeUrl)
         val viewporti = VIEWPORTI.find(page)?.groupValues?.get(1)
-            ?: throw IOException("Alloha: viewporti seed is missing")
+            .orThrowIo("Alloha: viewporti seed is missing")
         val token = iframeUrl.toHttpUrl().queryParameter("token")
-            ?: throw IOException("Alloha: token is missing in iframe url")
+            .orThrowIo("Alloha: token is missing in iframe url")
         val activeId = parseActiveId(page)
-            ?: throw IOException("Alloha: active media id is missing")
+            .orThrowIo("Alloha: active media id is missing")
 
         val origin = originOf(iframeUrl)
         val pageParams = parsePageParams(page)
         val authHeader = authorizationHeader(origin, page, iframeUrl)
-        val packageHeader = appPackageName?.takeIf(String::isNotBlank)?.let { mapOf("x-requested-with" to it) }.orEmpty()
+        val packageHeader = appPackageName?.takeIf(String::isNotBlank)?.let {
+            mapOf("x-requested-with" to it)
+        }.orEmpty()
         val headers = allohaCdnHeaders(origin, userAgent) + authHeader + packageHeader
         val bnsi = fetchBnsi(
             origin = origin,
@@ -64,7 +66,9 @@ internal class AllohaHttpSessionOpener(
                 picker.pick(mirrors).also { picked ->
                     val pickedIdx = mirrors.indexOf(picked).coerceAtLeast(0)
                     pickedMirrorSummary = "${pickedIdx + 1}/${mirrors.size}"
-                    analytics.log(LOG_TAG) { "mirrors=${mirrors.map { it.hostOf() }} picked=${picked.hostOf()} ($pickedMirrorSummary)" }
+                    analytics.log(LOG_TAG) {
+                        "mirrors=${mirrors.map { it.hostOf() }} picked=${picked.hostOf()} ($pickedMirrorSummary)"
+                    }
                 }
             }
         } catch (error: Exception) {
@@ -86,7 +90,10 @@ internal class AllohaHttpSessionOpener(
      * hundred bytes and only the status is read, so a mirror that answers 403 or does not answer
      * within [MIRROR_PROBE_TIMEOUT_MS] is skipped.
      */
-    private fun isReachable(url: String, headers: Map<String, String>): Boolean = try {
+    private fun isReachable(
+        url: String,
+        headers: Map<String, String>,
+    ): Boolean = try {
         val request = Request.Builder().url(url).apply {
             headers.forEach { (name, value) -> header(name, value) }
         }.build()
@@ -113,7 +120,11 @@ internal class AllohaHttpSessionOpener(
      * `Authorizations: Bearer <key>` on every media request, next to `Accepts-Controls`. The script
      * name carries a content hash, so the key is read once per script.
      */
-    private fun authorizationHeader(origin: String, page: String, iframeUrl: String): Map<String, String> {
+    private fun authorizationHeader(
+        origin: String,
+        page: String,
+        iframeUrl: String,
+    ): Map<String, String> {
         val path = APP_SCRIPT.find(page)?.groupValues?.get(1)
         if (path == null) {
             analytics.log(LOG_TAG) { "authorization key missing reason=script_not_found" }
@@ -278,7 +289,7 @@ internal class AllohaHttpSessionOpener(
         // The page is served only to a visitor that arrives from the site that embeds it.
         const val PAGE_REFERER = "https://ru.yummyani.me/"
         const val ACCEPT_LANGUAGE = "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7"
-        val USER_PARAM = Regex("userParam\\s*=\\s*\\{[^}]*\\}")
+        val USER_PARAM = Regex("""userParam\s*=\s*\{[^}]*\}""")
         val PARAM_TOKEN = Regex("token:\\s*'([^']+)'")
         val PARAM_DOMAIN = Regex("domain:\\s*'([^']*)'")
         val PARAM_REF_TOKEN = Regex("refToken:\\s*'([^']*)'")
@@ -288,5 +299,7 @@ internal class AllohaHttpSessionOpener(
             """const\s+fileList\s*=\s*JSON\.parse\(\s*(["'`])(.*?)\1\s*\)""",
             RegexOption.DOT_MATCHES_ALL,
         )
+
+        fun <T> T?.orThrowIo(message: String): T = this ?: throw IOException(message)
     }
 }

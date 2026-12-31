@@ -6,9 +6,7 @@ import su.afk.yummy.tv.domain.library.model.AnimeListImportResult
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat
 import su.afk.yummy.tv.domain.library.model.ImportConflictPolicy
 
-internal class ListTransferAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class ListTransferAnalytics(private val tracker: AnalyticsTracker) {
     /** Пользователь открыл экран импорта и экспорта списка аниме. */
     fun eventScreenOpened() {
         tracker.track(EVENT_SCREEN_OPENED)
@@ -19,7 +17,10 @@ internal class ListTransferAnalytics(
      *
      * Параметры: format, total_count.
      */
-    fun eventImportFileParsed(format: ExternalListFormat, totalCount: Int) {
+    fun eventImportFileParsed(
+        format: ExternalListFormat,
+        totalCount: Int,
+    ) {
         tracker.track(
             EVENT_IMPORT_FILE_PARSED,
             analyticsParamsOf(

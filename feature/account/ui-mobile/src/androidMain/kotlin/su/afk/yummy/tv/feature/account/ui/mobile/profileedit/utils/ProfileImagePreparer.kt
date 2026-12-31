@@ -30,9 +30,9 @@ internal suspend fun prepareProfileImage(
     BitmapFactory.decodeByteArray(sourceBytes, 0, sourceBytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
     val swapsDimensions = orientation == ExifInterface.ORIENTATION_TRANSPOSE ||
-            orientation == ExifInterface.ORIENTATION_ROTATE_90 ||
-            orientation == ExifInterface.ORIENTATION_TRANSVERSE ||
-            orientation == ExifInterface.ORIENTATION_ROTATE_270
+        orientation == ExifInterface.ORIENTATION_ROTATE_90 ||
+        orientation == ExifInterface.ORIENTATION_TRANSVERSE ||
+        orientation == ExifInterface.ORIENTATION_ROTATE_270
     val sourceWidth = if (swapsDimensions) bounds.outHeight else bounds.outWidth
     val sourceHeight = if (swapsDimensions) bounds.outWidth else bounds.outHeight
     val regionWidth = sourceWidth * (crop?.width() ?: 1f)
@@ -66,13 +66,12 @@ internal suspend fun prepareProfileImage(
     output.takeIf { it.size <= maxBytes }
 }
 
-private fun ByteArray.exifOrientation(): Int =
-    runCatching {
-        ExifInterface(ByteArrayInputStream(this)).getAttributeInt(
-            ExifInterface.TAG_ORIENTATION,
-            ExifInterface.ORIENTATION_NORMAL,
-        )
-    }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+private fun ByteArray.exifOrientation(): Int = runCatching {
+    ExifInterface(ByteArrayInputStream(this)).getAttributeInt(
+        ExifInterface.TAG_ORIENTATION,
+        ExifInterface.ORIENTATION_NORMAL,
+    )
+}.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
 
 private fun Bitmap.applyExifOrientation(orientation: Int): Bitmap {
     val matrix = Matrix().apply {
@@ -102,7 +101,10 @@ private fun Bitmap.applyExifOrientation(orientation: Int): Bitmap {
     return Bitmap.createBitmap(this, 0, 0, width, height, matrix, true)
 }
 
-private fun Bitmap.centerCrop(targetWidth: Int, targetHeight: Int): Bitmap {
+private fun Bitmap.centerCrop(
+    targetWidth: Int,
+    targetHeight: Int,
+): Bitmap {
     val scale = maxOf(targetWidth.toFloat() / width, targetHeight.toFloat() / height)
     val scaledWidth = (width * scale).toInt().coerceAtLeast(targetWidth)
     val scaledHeight = (height * scale).toInt().coerceAtLeast(targetHeight)

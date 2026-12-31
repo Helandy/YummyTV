@@ -18,14 +18,10 @@ import org.junit.Test
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
-import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
-import su.afk.yummy.tv.feature.main.resources.Res
-import su.afk.yummy.tv.feature.main.resources.main_mutation_error_toast
-import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
-import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
+import su.afk.yummy.tv.core.model.seasonal.seasonalAnnouncementKey
+import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.MainSettingsSnapshot
@@ -37,7 +33,7 @@ import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.network.yani.MirrorState
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
@@ -61,7 +57,11 @@ import su.afk.yummy.tv.feature.main.MainState.Effect
 import su.afk.yummy.tv.feature.main.MainState.Event
 import su.afk.yummy.tv.feature.main.handler.MainSideEffectsHandler
 import su.afk.yummy.tv.feature.main.handler.MainUpdateCheckResult
+import su.afk.yummy.tv.feature.main.resources.Res
+import su.afk.yummy.tv.feature.main.resources.main_mutation_error_toast
 import su.afk.yummy.tv.feature.main.utils.MAIN_ONBOARDING_TOUR_ID
+import su.afk.yummy.tv.feature.playersetup.navigator.PlayerSetupDestination
+import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 
 class MainViewModelTest : BaseUnitTest() {
 
@@ -155,7 +155,10 @@ class MainViewModelTest : BaseUnitTest() {
         )
     }
 
-    private fun snapshot(nickname: String, unread: Int) = MainSettingsSnapshot(
+    private fun snapshot(
+        nickname: String,
+        unread: Int,
+    ) = MainSettingsSnapshot(
         appTheme = AppTheme.entries.first(),
         backgroundStyle = BackgroundStyle.entries.first(),
         posterCardSize = PosterCardSize.entries.first(),

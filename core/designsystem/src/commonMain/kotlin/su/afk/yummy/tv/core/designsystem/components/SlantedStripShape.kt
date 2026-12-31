@@ -20,7 +20,11 @@ class SlantedStripShape(
     private val flatRight: Boolean = false,
 ) : Shape {
 
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
         val shift = with(density) { slant.toPx() }
         val path = Path().apply {
             moveTo(if (flatLeft) 0f else shift, 0f)

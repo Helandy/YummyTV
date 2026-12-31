@@ -10,11 +10,11 @@ import su.afk.yummy.tv.feature.library.mapper.toLibraryTabKind
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.library.utils.isLocalLoading
 
-internal fun LibraryTab.toLibraryMobilePage(tabs: List<LibraryTab>): Int =
-    tabs.indexOf(this).coerceAtLeast(0)
+internal fun LibraryTab.toLibraryMobilePage(tabs: List<LibraryTab>): Int = tabs.indexOf(this).coerceAtLeast(0)
 
-internal fun Int.toLibraryMobileTab(tabs: List<LibraryTab>): LibraryTab =
-    tabs.getOrElse(this) { LibraryTab.CONTINUE_WATCHING }
+internal fun Int.toLibraryMobileTab(tabs: List<LibraryTab>): LibraryTab = tabs.getOrElse(this) {
+    LibraryTab.CONTINUE_WATCHING
+}
 
 internal fun LibraryState.State.shouldShowRemoteLoader(tab: LibraryTab): Boolean {
     if (isLocalLoading(tab)) return true
@@ -26,7 +26,8 @@ internal fun LibraryState.State.shouldShowRemoteLoader(tab: LibraryTab): Boolean
         LibraryTab.PLANNED,
         LibraryTab.COMPLETED,
         LibraryTab.POSTPONED,
-        LibraryTab.DROPPED -> mobileTabItemCount(tab) == 0
+        LibraryTab.DROPPED,
+        -> mobileTabItemCount(tab) == 0
     }
 }
 

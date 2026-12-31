@@ -14,7 +14,10 @@ internal class LoadContinueWatchingVideosUseCase(
     private val refreshAnimeVideos: RefreshAnimeVideosUseCase,
 ) {
 
-    suspend operator fun invoke(animeId: Int, refresh: Boolean): List<AnimeVideo> {
+    suspend operator fun invoke(
+        animeId: Int,
+        refresh: Boolean,
+    ): List<AnimeVideo> {
         if (animeId == 0) return emptyList()
         return if (refresh) loadRefreshedOrCached(animeId) else loadCached(animeId)
     }

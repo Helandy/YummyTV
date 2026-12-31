@@ -120,7 +120,11 @@ fun SimilarDesktopScreen(
                     )
                     DesktopTonalPill(
                         text = stringResource(
-                            if (state.isRecommendationIgnored) Res.string.desktop_similar_restore else Res.string.desktop_similar_hide,
+                            if (state.isRecommendationIgnored) {
+                                Res.string.desktop_similar_restore
+                            } else {
+                                Res.string.desktop_similar_hide
+                            },
                         ),
                         enabled = !state.isRecommendationMutationPending,
                         onClick = { onEvent(SimilarState.Event.RecommendationVisibilityToggled) },
@@ -130,7 +134,10 @@ fun SimilarDesktopScreen(
                 }
             }
             notice?.let { message ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(message, color = MaterialTheme.colorScheme.error)
                     TextButton(onClick = { notice = null }) { Text(stringResource(Res.string.desktop_similar_dismiss)) }
                 }
@@ -140,10 +147,16 @@ fun SimilarDesktopScreen(
         when (val content = state.similarState) {
             SimilarUiState.Loading -> DesktopPosterGridSkeleton(cardSize)
             SimilarUiState.Empty -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(stringResource(Res.string.desktop_similar_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(Res.string.desktop_similar_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             is SimilarUiState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Text(stringResource(Res.string.desktop_error), color = MaterialTheme.colorScheme.error)
                     DesktopPrimaryPill(
                         text = stringResource(Res.string.desktop_retry),
@@ -184,18 +197,56 @@ fun SimilarDesktopScreen(
                                     DesktopTonalPill(
                                         text = "↑ ${item.likes}",
                                         enabled = enabled,
-                                        containerColor = if (item.vote == AnimeRecommendationVote.LIKE) YummySemanticColors.Like.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceContainer,
-                                        contentColor = if (item.vote == AnimeRecommendationVote.LIKE) YummySemanticColors.Like else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        onClick = { onEvent(SimilarState.Event.VoteSelected(item.animeId, AnimeRecommendationVote.LIKE)) },
+                                        containerColor = if (item.vote ==
+                                            AnimeRecommendationVote.LIKE
+                                        ) {
+                                            YummySemanticColors.Like.copy(alpha = 0.22f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainer
+                                        },
+                                        contentColor = if (item.vote ==
+                                            AnimeRecommendationVote.LIKE
+                                        ) {
+                                            YummySemanticColors.Like
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        onClick = {
+                                            onEvent(
+                                                SimilarState.Event.VoteSelected(
+                                                    item.animeId,
+                                                    AnimeRecommendationVote.LIKE,
+                                                ),
+                                            )
+                                        },
                                         height = 32.dp,
                                         modifier = Modifier.weight(1f).testTag("similarLike_${item.animeId}"),
                                     )
                                     DesktopTonalPill(
                                         text = "↓ ${item.dislikes}",
                                         enabled = enabled,
-                                        containerColor = if (item.vote == AnimeRecommendationVote.DISLIKE) YummySemanticColors.Dislike.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceContainer,
-                                        contentColor = if (item.vote == AnimeRecommendationVote.DISLIKE) YummySemanticColors.Dislike else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        onClick = { onEvent(SimilarState.Event.VoteSelected(item.animeId, AnimeRecommendationVote.DISLIKE)) },
+                                        containerColor = if (item.vote ==
+                                            AnimeRecommendationVote.DISLIKE
+                                        ) {
+                                            YummySemanticColors.Dislike.copy(alpha = 0.22f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainer
+                                        },
+                                        contentColor = if (item.vote ==
+                                            AnimeRecommendationVote.DISLIKE
+                                        ) {
+                                            YummySemanticColors.Dislike
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        onClick = {
+                                            onEvent(
+                                                SimilarState.Event.VoteSelected(
+                                                    item.animeId,
+                                                    AnimeRecommendationVote.DISLIKE,
+                                                ),
+                                            )
+                                        },
                                         height = 32.dp,
                                         modifier = Modifier.weight(1f).testTag("similarDislike_${item.animeId}"),
                                     )

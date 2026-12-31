@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.multiplatform)
+    id("yummytv.ktlint")
 }
 
 kotlin {

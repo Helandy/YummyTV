@@ -23,7 +23,10 @@ object IosPlayerWindowBridge {
     /** Колбэк из Swift (`PlayerContainerViewController`) для немедленного обновления геометрии и баров. */
     var onWindowPolicyChanged: (() -> Unit)? = null
 
-    fun enterPlayer(mode: PlayerOrientationMode, hideBars: Boolean) {
+    fun enterPlayer(
+        mode: PlayerOrientationMode,
+        hideBars: Boolean,
+    ) {
         isPlayerActive = true
         orientationMode = mode
         hideSystemBars = hideBars

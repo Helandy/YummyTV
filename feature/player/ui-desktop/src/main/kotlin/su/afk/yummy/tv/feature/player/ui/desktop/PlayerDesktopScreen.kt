@@ -27,7 +27,6 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import java.util.prefs.Preferences
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
@@ -47,6 +46,7 @@ import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.ui.desktop.view.DesktopVlcPlayerBinder
 import su.afk.yummy.tv.feature.player.ui.desktop.view.PlayerVideoOverlay
 import su.afk.yummy.tv.feature.player.ui.desktop.view.VlcVideoSurface
+import java.util.prefs.Preferences
 
 /**
  * Полноразмерный кинотеатральный плеер Desktop (паритет с TV `player.webp`):

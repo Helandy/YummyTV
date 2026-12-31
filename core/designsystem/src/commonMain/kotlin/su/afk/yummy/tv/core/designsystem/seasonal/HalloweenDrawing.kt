@@ -51,7 +51,11 @@ internal fun DrawScope.drawWitchHat(size: Float) {
 }
 
 /** Призрак: [center] — середина тела, [size] — высота; [alpha] — общая прозрачность. */
-internal fun DrawScope.drawGhost(center: Offset, size: Float, alpha: Float) {
+internal fun DrawScope.drawGhost(
+    center: Offset,
+    size: Float,
+    alpha: Float,
+) {
     val width = size * 0.78f
     val left = center.x - width / 2f
     val right = center.x + width / 2f
@@ -90,7 +94,11 @@ internal fun DrawScope.drawGhost(center: Offset, size: Float, alpha: Float) {
 }
 
 /** Надгробие: [base] — середина низа, [height] — высота; [cross] — крест вместо скруглённого верха. */
-internal fun DrawScope.drawTombstone(base: Offset, height: Float, cross: Boolean = false) {
+internal fun DrawScope.drawTombstone(
+    base: Offset,
+    height: Float,
+    cross: Boolean = false,
+) {
     if (cross) {
         val bar = height * 0.16f
         drawRoundRect(StoneColor, Offset(base.x - bar / 2f, base.y - height), Size(bar, height), CornerRadius(bar / 3f))
@@ -120,8 +128,17 @@ internal fun DrawScope.drawTombstone(base: Offset, height: Float, cross: Boolean
 }
 
 /** Голое дерево: [base] — середина корня, [height] — высота; ветви разветвляются детерминированно. */
-internal fun DrawScope.drawDeadTree(base: Offset, height: Float) {
-    fun branch(start: Offset, angleDeg: Float, length: Float, widthPx: Float, depth: Int) {
+internal fun DrawScope.drawDeadTree(
+    base: Offset,
+    height: Float,
+) {
+    fun branch(
+        start: Offset,
+        angleDeg: Float,
+        length: Float,
+        widthPx: Float,
+        depth: Int,
+    ) {
         val rad = angleDeg * PI.toFloat() / 180f
         val end = Offset(start.x + cos(rad) * length, start.y - sin(rad) * length)
         drawLine(TreeColor, start, end, strokeWidth = widthPx, cap = StrokeCap.Round)
@@ -137,13 +154,27 @@ internal fun DrawScope.drawDeadTree(base: Offset, height: Float) {
 }
 
 /** Ведьмин котёл с булькающим зельем: [base] — середина низа, [size] — высота; [phase] 0..1 — пузыри. */
-internal fun DrawScope.drawCauldron(base: Offset, size: Float, phase: Float) {
+internal fun DrawScope.drawCauldron(
+    base: Offset,
+    size: Float,
+    phase: Float,
+) {
     val width = size * 1.25f
     val left = base.x - width / 2f
     val top = base.y - size
     val rimHeight = size * 0.26f
-    drawRoundRect(PotColor, Offset(left + width * 0.12f, base.y - size * 0.18f), Size(width * 0.14f, size * 0.18f), CornerRadius(size * 0.04f))
-    drawRoundRect(PotColor, Offset(left + width * 0.74f, base.y - size * 0.18f), Size(width * 0.14f, size * 0.18f), CornerRadius(size * 0.04f))
+    drawRoundRect(
+        PotColor,
+        Offset(left + width * 0.12f, base.y - size * 0.18f),
+        Size(width * 0.14f, size * 0.18f),
+        CornerRadius(size * 0.04f),
+    )
+    drawRoundRect(
+        PotColor,
+        Offset(left + width * 0.74f, base.y - size * 0.18f),
+        Size(width * 0.14f, size * 0.18f),
+        CornerRadius(size * 0.04f),
+    )
     val body = Path().apply {
         moveTo(left, top + rimHeight / 2f)
         quadraticTo(left - width * 0.04f, base.y - size * 0.1f, left + width * 0.2f, base.y - size * 0.06f)
@@ -154,7 +185,14 @@ internal fun DrawScope.drawCauldron(base: Offset, size: Float, phase: Float) {
     drawPath(body, PotColor)
     drawOval(PotLight, Offset(left, top), Size(width, rimHeight))
     drawOval(BrewColor, Offset(left + width * 0.06f, top + rimHeight * 0.14f), Size(width * 0.88f, rimHeight * 0.72f))
-    drawOval(BrewLight.copy(alpha = 0.6f), Offset(left + width * 0.2f, top + rimHeight * 0.26f), Size(width * 0.3f, rimHeight * 0.26f))
+    drawOval(
+        BrewLight.copy(alpha = 0.6f),
+        Offset(left + width * 0.2f, top + rimHeight * 0.26f),
+        Size(
+            width * 0.3f,
+            rimHeight * 0.26f,
+        ),
+    )
     for (i in 0 until 3) {
         val t = (phase + i / 3f) % 1f
         val x = base.x + (i - 1) * width * 0.22f + sin(t * 2f * PI.toFloat() + i) * size * 0.05f

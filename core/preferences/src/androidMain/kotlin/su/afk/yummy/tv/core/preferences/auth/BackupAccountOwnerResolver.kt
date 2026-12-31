@@ -17,18 +17,17 @@ private const val KEY_SAVED_ACCOUNTS = "saved_accounts"
  * Читает `yani_user_id` из `app_settings` без Koin — для [android.app.backup.BackupAgent],
  * который Android может запускать без `Application.onCreate`.
  */
-suspend fun readBackupProjectedUserId(context: Context): Int =
-    context.applicationContext.dataStore.data
-        .catch { cause ->
-            if (cause is IOException || cause is CorruptionException) {
-                emit(emptyPreferences())
-            } else {
-                throw cause
-            }
+suspend fun readBackupProjectedUserId(context: Context): Int = context.applicationContext.dataStore.data
+    .catch { cause ->
+        if (cause is IOException || cause is CorruptionException) {
+            emit(emptyPreferences())
+        } else {
+            throw cause
         }
-        .first()[yaniUserIdKey]
-        ?.coerceAtLeast(0)
-        ?: 0
+    }
+    .first()[yaniUserIdKey]
+    ?.coerceAtLeast(0)
+    ?: 0
 
 /**
  * Возвращает владельца БД для миграции 71→72 из `BackupAgent`: берёт `yani_user_id`,

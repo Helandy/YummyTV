@@ -7,9 +7,7 @@ import su.afk.yummy.tv.core.model.anime.progress
 import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchStatus
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 
-fun List<AnimeVideo>.watchStatus(
-    watchProgress: DetailsWatchProgressIndex,
-): EpisodeWatchStatus {
+fun List<AnimeVideo>.watchStatus(watchProgress: DetailsWatchProgressIndex): EpisodeWatchStatus {
     val best = watchProgress.bestFor(this)
         ?: return EpisodeWatchStatus.None
 
@@ -31,5 +29,3 @@ fun List<AnimeVideo>.watchStatus(
         )
     }
 }
-
-/** Тайминг серии: «24:00» без прогресса и у досмотренных, «11:24 / 24:00» — у начатых. */

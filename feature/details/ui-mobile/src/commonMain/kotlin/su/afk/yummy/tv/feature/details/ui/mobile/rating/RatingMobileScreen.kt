@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.rating
 
-import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-
-import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,26 +10,28 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileListStats
-import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileRatingDistribution
-import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileRatingOverview
-import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileRatingPicker
+import su.afk.yummy.tv.core.model.text.effectText
+import su.afk.yummy.tv.feature.details.rating.RatingState
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.feature.details.resources.details_rating_button
 import su.afk.yummy.tv.feature.details.resources.details_rating_delete
-import su.afk.yummy.tv.feature.details.rating.RatingState
+import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileListStats
+import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileRatingDistribution
+import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileRatingOverview
+import su.afk.yummy.tv.feature.details.ui.mobile.rating.view.MobileRatingPicker
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,8 +88,8 @@ fun RatingMobileScreen(
                         onRatingSelected = { rating ->
                             onEvent(
                                 RatingState.Event.RatingSelected(
-                                    rating
-                                )
+                                    rating,
+                                ),
                             )
                         },
                     )

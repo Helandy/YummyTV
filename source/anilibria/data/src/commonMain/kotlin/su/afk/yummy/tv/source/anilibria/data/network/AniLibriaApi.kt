@@ -6,13 +6,11 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
-import su.afk.yummy.tv.source.anilibria.data.dto.AniLibriaReleaseDto
 import kotlinx.io.IOException
+import su.afk.yummy.tv.source.anilibria.data.dto.AniLibriaReleaseDto
 
 /** Публичный API AniLibria (`aniliberty.top`): серии с HLS-ссылками, только при запуске серии. Релизы тайтла приходят от сервера YummyTV через общий модуль наличия. */
-internal class AniLibriaApi(
-    private val client: HttpClient,
-) {
+internal class AniLibriaApi(private val client: HttpClient) {
     /** `null` при 404: релиза нет. */
     suspend fun getRelease(releaseId: Int): AniLibriaReleaseDto? {
         val response = client.get("$BASE/anime/releases/$releaseId") {

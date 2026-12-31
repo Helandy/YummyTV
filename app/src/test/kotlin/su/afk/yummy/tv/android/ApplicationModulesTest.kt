@@ -87,7 +87,10 @@ class ApplicationModulesTest {
                 every { context.cacheDir } returns temporaryFolder.newFolder("cache")
                 every { context.applicationContext } returns context
                 declare(context, allowOverride = true)
-                declare<su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings>(mockk(relaxed = true), allowOverride = true)
+                declare<su.afk.yummy.tv.core.utils.logging.AppLogRecordingSettings>(
+                    mockk(relaxed = true),
+                    allowOverride = true,
+                )
                 declare<StringProvider>(mockk(relaxed = true), allowOverride = true)
                 declare<PlayerSettingsStore>(mockk(relaxed = true), allowOverride = true)
                 declare<AppearanceSettingsStore>(mockk(relaxed = true), allowOverride = true)

@@ -67,28 +67,27 @@ class ResolveKodikThumbnailUrlUseCase(
         }
     }
 
-    private class CacheEntry(val url: String?, val resolvedAtMs: Long)
+    private class CacheEntry(
+        val url: String?,
+        val resolvedAtMs: Long,
+    )
 
-    private fun CacheEntry.isFresh(): Boolean =
-        url != null || clock.nowMillis() - resolvedAtMs < FAILURE_TTL_MS
+    private fun CacheEntry.isFresh(): Boolean = url != null || clock.nowMillis() - resolvedAtMs < FAILURE_TTL_MS
 
-    private suspend fun resolve(normalizedUrl: String): String? {
-        return runSuspendCatching {
-            val html = fetchHtml(normalizedUrl)
-            parsePosterUrl(html)?.let(::toHttpsUrl)
-        }.getOrNull()
-    }
+    private suspend fun resolve(normalizedUrl: String): String? = runSuspendCatching {
+        val html = fetchHtml(normalizedUrl)
+        parsePosterUrl(html)?.let(::toHttpsUrl)
+    }.getOrNull()
 
-    private suspend fun fetchHtml(url: String): String =
-        httpClient.get(url) {
-            header("Referer", "https://yani.tv/")
-            header(HttpHeaderNames.USER_AGENT, userAgents.userAgent)
-            header("Accept-Language", RU_ACCEPT_LANGUAGE)
-            timeout {
-                connectTimeoutMillis = CONNECT_TIMEOUT_MS
-                requestTimeoutMillis = READ_TIMEOUT_MS
-            }
-        }.bodyAsText()
+    private suspend fun fetchHtml(url: String): String = httpClient.get(url) {
+        header("Referer", "https://yani.tv/")
+        header(HttpHeaderNames.USER_AGENT, userAgents.userAgent)
+        header("Accept-Language", RU_ACCEPT_LANGUAGE)
+        timeout {
+            connectTimeoutMillis = CONNECT_TIMEOUT_MS
+            requestTimeoutMillis = READ_TIMEOUT_MS
+        }
+    }.bodyAsText()
 
     private companion object {
         const val CONNECT_TIMEOUT_MS = 8_000L
@@ -103,6 +102,5 @@ private fun toHttpsUrl(url: String): String = when {
     else -> url
 }
 
-private fun parsePosterUrl(html: String): String? =
-    Regex("""['"]((https?:)?//[^'" ]*thumb001\.[a-z]+)['"]""")
-        .find(html)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+private fun parsePosterUrl(html: String): String? = Regex("""['"]((https?:)?//[^'" ]*thumb001\.[a-z]+)['"]""")
+    .find(html)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }

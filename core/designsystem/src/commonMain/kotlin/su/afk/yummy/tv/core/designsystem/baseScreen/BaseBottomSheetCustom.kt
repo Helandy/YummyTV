@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.designsystem.baseScreen
 
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalPanelDecor
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +18,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalPanelDecor
 
 /**
  * Гасит остаточный scroll/fling, когда список внутри шторки короче её максимальной высоты и
@@ -35,8 +35,10 @@ private fun rememberBottomOverscrollGuard(): NestedScrollConnection = remember {
             source: NestedScrollSource,
         ): Offset = if (available.y < 0f) available else Offset.Zero
 
-        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
-            if (available.y < 0f) available else Velocity.Zero
+        override suspend fun onPostFling(
+            consumed: Velocity,
+            available: Velocity,
+        ): Velocity = if (available.y < 0f) available else Velocity.Zero
     }
 }
 

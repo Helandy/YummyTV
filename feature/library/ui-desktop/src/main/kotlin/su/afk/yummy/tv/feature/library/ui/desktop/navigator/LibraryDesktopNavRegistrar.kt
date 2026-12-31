@@ -13,39 +13,44 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.library.IDesktopLibraryEntry
 import su.afk.yummy.tv.feature.library.LibraryState
 import su.afk.yummy.tv.feature.library.LibraryViewModel
-import su.afk.yummy.tv.feature.library.ui.desktop.LibraryDesktopScreen
-import su.afk.yummy.tv.feature.library.ui.desktop.transfer.ListTransferDesktopScreen
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.library.navigator.LibraryDestination
 import su.afk.yummy.tv.feature.library.navigator.LibraryHistoryDestination
 import su.afk.yummy.tv.feature.library.navigator.LibraryListTransferDestination
 import su.afk.yummy.tv.feature.library.transfer.ListTransferViewModel
+import su.afk.yummy.tv.feature.library.ui.desktop.LibraryDesktopScreen
+import su.afk.yummy.tv.feature.library.ui.desktop.transfer.ListTransferDesktopScreen
 
 class LibraryDesktopNavRegistrar : IDesktopLibraryEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<LibraryDestination> {
-                LibraryEntry(nav, history = false)
-            }
-            entry<LibraryHistoryDestination> {
-                LibraryEntry(nav, history = true)
-            }
-            entry<LibraryListTransferDestination> {
-                val viewModel = appViewModelWithParams<ListTransferViewModel> {
-                    parametersOf({ nav.back() })
-                }
-                val state by viewModel.state.collectAsState()
-                ListTransferDesktopScreen(
-                    state = state,
-                    effect = viewModel.effect,
-                    onEvent = viewModel::setEvent,
-                )
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<LibraryDestination> {
+            LibraryEntry(nav, history = false)
         }
+        entry<LibraryHistoryDestination> {
+            LibraryEntry(nav, history = true)
+        }
+        entry<LibraryListTransferDestination> {
+            val viewModel = appViewModelWithParams<ListTransferViewModel> {
+                parametersOf({ nav.back() })
+            }
+            val state by viewModel.state.collectAsState()
+            ListTransferDesktopScreen(
+                state = state,
+                effect = viewModel.effect,
+                onEvent = viewModel::setEvent,
+            )
+        }
+    }
 }
 
 @Composable
-private fun LibraryEntry(nav: INavigationManager, history: Boolean) {
+private fun LibraryEntry(
+    nav: INavigationManager,
+    history: Boolean,
+) {
     val viewModel = appViewModel<LibraryViewModel>(key = if (history) "library-history" else "library")
     LaunchedEffect(viewModel) {
         if (history) viewModel.setEvent(LibraryState.Event.TabSelected(LibraryTab.HISTORY))

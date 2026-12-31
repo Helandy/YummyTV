@@ -137,7 +137,10 @@ class DefaultEpisodeThumbnailResolverTest : BaseUnitTest() {
         }
     }
 
-    private fun video(episode: String, iframe: String) = mockk<AnimeVideo>(relaxed = true) {
+    private fun video(
+        episode: String,
+        iframe: String,
+    ) = mockk<AnimeVideo>(relaxed = true) {
         coEvery { this@mockk.episode } returns episode
         coEvery { iframeUrl } returns iframe
         coEvery { player } returns "Плеер Kodik"

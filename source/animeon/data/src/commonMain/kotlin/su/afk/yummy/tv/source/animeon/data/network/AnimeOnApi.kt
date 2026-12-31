@@ -8,9 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** API сайта animeon.club и страницы его плееров. Заголовков не нужно: плеер Ashdi и его CDN отвечают без Referer. */
-internal class AnimeOnApi(
-    private val client: HttpClient,
-) {
+internal class AnimeOnApi(private val client: HttpClient) {
     /** Текст ответа; `null` при 404: серии или страницы там нет. */
     suspend fun getText(url: String): String? {
         val response = client.get(url)

@@ -14,7 +14,7 @@ abstract class HomeFeedDao {
         SELECT * FROM home_feed_caches
         WHERE language = :language AND watchSignature = :watchSignature
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getCacheEntry(
         language: String,
@@ -26,7 +26,7 @@ abstract class HomeFeedDao {
         SELECT * FROM home_feed_items
         WHERE language = :language AND watchSignature = :watchSignature
         ORDER BY container, position
-        """
+        """,
     )
     abstract suspend fun getItems(
         language: String,
@@ -43,7 +43,7 @@ abstract class HomeFeedDao {
         """
         DELETE FROM home_feed_caches
         WHERE language = :language AND watchSignature = :watchSignature
-        """
+        """,
     )
     abstract suspend fun deleteCache(
         language: String,
@@ -54,7 +54,7 @@ abstract class HomeFeedDao {
         """
         DELETE FROM home_feed_items
         WHERE language = :language AND watchSignature = :watchSignature
-        """
+        """,
     )
     abstract suspend fun deleteItems(
         language: String,
@@ -65,7 +65,7 @@ abstract class HomeFeedDao {
         """
         DELETE FROM home_feed_items
         WHERE container = :container AND itemId = :itemId
-        """
+        """,
     )
     abstract suspend fun deleteItemsByContainerAndItemId(
         container: String,

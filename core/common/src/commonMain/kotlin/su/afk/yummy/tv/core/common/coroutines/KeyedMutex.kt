@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.core.common.coroutines
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 
@@ -24,7 +24,10 @@ class KeyedMutex<K : Any> {
         private set
 
     /** Регистрируем ожидающего до захвата ключа и снимаем регистрацию даже при отмене. */
-    suspend fun <T> withLock(key: K, action: suspend () -> T): T {
+    suspend fun <T> withLock(
+        key: K,
+        action: suspend () -> T,
+    ): T {
         val entry = guard.withLock {
             entries.getOrPut(key) { Entry() }.also {
                 it.users++

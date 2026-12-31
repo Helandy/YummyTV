@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.library.ui.mobile.transfer.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,12 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.feature.library.resources.Res
 import su.afk.yummy.tv.feature.library.resources.library_transfer_dismiss
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @Composable
 internal fun ListTransferMobileSectionCard(

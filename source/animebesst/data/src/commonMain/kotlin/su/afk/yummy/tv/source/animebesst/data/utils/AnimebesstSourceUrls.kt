@@ -7,7 +7,8 @@ private const val PREFIX = "source://animebesst/"
 /** Slug страницы тайтла: `957-kikansha-no-mahou-wa-tokubetsu-desu-2nd-season`; у старых тайтлов оканчивается на `-m.9`. */
 private val SLUG = Regex("^\\d{1,7}-[A-Za-z0-9_.-]{1,300}$")
 private val HOST = Regex("^[a-z0-9][a-z0-9.-]{2,100}$")
-private val PAGE_URL = Regex("""^https://([a-z0-9][a-z0-9.-]{2,100})/anime1-online/(\d{1,7}-[A-Za-z0-9_.-]{1,300})\.html$""")
+private val PAGE_URL =
+    Regex("""^https://([a-z0-9][a-z0-9.-]{2,100})/anime1-online/(\d{1,7}-[A-Za-z0-9_.-]{1,300})\.html$""")
 
 internal fun isAnimebesstSourceUrl(url: String): Boolean = url.startsWith(PREFIX, ignoreCase = true)
 
@@ -31,7 +32,10 @@ internal fun parseAnimebesstSourceUrl(url: String): AnimebesstTarget? {
  * Slug и хосты из адреса страницы тайтла и её зеркал (`https://anime1.best/anime1-online/{slug}.html`): основной хост первым,
  * повторы убраны. `null`, если основной адрес не похож на страницу тайтла; негодные зеркала пропускаются.
  */
-internal fun animebesstTitleRef(pageUrl: String, mirrors: List<String>): Pair<String, List<String>>? {
+internal fun animebesstTitleRef(
+    pageUrl: String,
+    mirrors: List<String>,
+): Pair<String, List<String>>? {
     val main = PAGE_URL.find(pageUrl) ?: return null
     val slug = main.groupValues[2]
     val hosts = (

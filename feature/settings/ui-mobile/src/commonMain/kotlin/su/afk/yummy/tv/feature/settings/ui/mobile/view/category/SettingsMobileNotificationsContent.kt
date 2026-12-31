@@ -7,23 +7,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.NotificationPermissionGateHost
 import su.afk.yummy.tv.core.designsystem.mobile.NotificationPermissionGateState
 import su.afk.yummy.tv.core.designsystem.mobile.rememberNotificationPermissionGate
 import su.afk.yummy.tv.core.designsystem.mobile.rememberNotificationPermissionGranted
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.notification_permission_explanation_episode_push
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_episode_push_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_episode_push_label
 import su.afk.yummy.tv.feature.settings.resources.settings_library_episode_push_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_library_episode_push_label
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 internal fun SettingsMobileNotificationsContent(

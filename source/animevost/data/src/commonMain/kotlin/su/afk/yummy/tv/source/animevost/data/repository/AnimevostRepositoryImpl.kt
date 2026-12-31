@@ -11,9 +11,7 @@ import su.afk.yummy.tv.source.animevost.domain.model.AnimevostStreams
 import su.afk.yummy.tv.source.animevost.domain.model.AnimevostTarget
 import su.afk.yummy.tv.source.animevost.domain.repository.AnimevostRepository
 
-internal class AnimevostRepositoryImpl(
-    private val api: AnimevostApi,
-) : AnimevostRepository {
+internal class AnimevostRepositoryImpl(private val api: AnimevostApi) : AnimevostRepository {
 
     /**
      * Цепочка: страница тайтла → `var data` с id серий → плеер `frame5.php` → прямые mp4 480p/720p. Ссылки подписаны (`md5`,
@@ -23,14 +21,19 @@ internal class AnimevostRepositoryImpl(
     override suspend fun getStreams(target: AnimevostTarget): AnimevostStreams? {
         val page = api.getText(animevostPageUrl(target.typePath, target.slug)) ?: return null
         reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
-        val episodeId = animevostEpisodeId(page, target.episode) ?: run { reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound); return null }
+        val episodeId = animevostEpisodeId(page, target.episode)
+        if (episodeId == null) {
+            reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound)
+            return null
+        }
         reportResolveStep(PlayerStreamResolveStatus.ExtractingLink)
         val frame = api.getText(animevostFrameUrl(episodeId)) ?: return null
         val qualities = animevostQualities(frame)
-        if (qualities.isEmpty()) {
+        return if (qualities.isEmpty()) {
             reportResolveStep(PlayerStreamResolveStatus.LinkNotFound)
-            return null
+            null
+        } else {
+            AnimevostStreams(qualities)
         }
-        return AnimevostStreams(qualities)
     }
 }

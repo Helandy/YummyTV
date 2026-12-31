@@ -19,11 +19,12 @@ import su.afk.yummy.tv.domain.home.model.LibraryEpisodePush
  * плеер (без записи «продолжить» резолвер сам откроет детали), «Подробнее» — в детали тайтла.
  * Без id тайтла пуш просто открывает главную и кнопок не имеет.
  */
-class NewEpisodePushNotificationService(
-    private val context: Context,
-) {
+class NewEpisodePushNotificationService(private val context: Context) {
 
-    fun showNewEpisode(notification: ProfileNotification, animeId: Int?) {
+    fun showNewEpisode(
+        notification: ProfileNotification,
+        animeId: Int?,
+    ) {
         show(
             channel = Channel.PROFILE,
             notificationId = NOTIFICATION_ID_BASE + notification.id,
@@ -47,7 +48,13 @@ class NewEpisodePushNotificationService(
         )
     }
 
-    private fun show(channel: Channel, notificationId: Int, title: String, text: String, animeId: Int?) {
+    private fun show(
+        channel: Channel,
+        notificationId: Int,
+        title: String,
+        text: String,
+        animeId: Int?,
+    ) {
         ensureChannel(channel)
         val builder = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(R.drawable.ic_notification_app)
@@ -77,7 +84,10 @@ class NewEpisodePushNotificationService(
             .notify(notificationId, builder.build())
     }
 
-    private fun deepLinkIntent(deepLink: String, notificationId: Int): PendingIntent {
+    private fun deepLinkIntent(
+        deepLink: String,
+        notificationId: Int,
+    ): PendingIntent {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLink)).apply {
             setPackage(context.packageName)
             putExtra(EXTRA_EPISODE_PUSH_NOTIFICATION_ID, notificationId)
@@ -106,7 +116,10 @@ class NewEpisodePushNotificationService(
     }
 
     /** Два канала, чтобы пуши профиля и локальные пуши настраивались в системе отдельно. */
-    private enum class Channel(val id: String, @StringRes val nameRes: Int) {
+    private enum class Channel(
+        val id: String,
+        @StringRes val nameRes: Int,
+    ) {
         /** Серверные пуши по ленте уведомлений профиля; id канала остался прежним. */
         PROFILE("new_episodes", R.string.episode_push_notification_channel),
 

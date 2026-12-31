@@ -11,9 +11,7 @@ data class YaniReviewsPageResponseDto(val response: YaniReviewsPageDto = YaniRev
 data class YaniReviewsFeedResponseDto(val response: List<YaniReviewDto> = emptyList())
 
 @Serializable
-data class YaniReviewsPageDto(
-    val reviews: List<YaniReviewDto> = emptyList(),
-)
+data class YaniReviewsPageDto(val reviews: List<YaniReviewDto> = emptyList())
 
 @Serializable
 data class YaniReviewResponseDto(val response: YaniReviewDto = YaniReviewDto())
@@ -50,7 +48,7 @@ data class YaniReviewAuthorDto(
 data class YaniReviewAvatarDto(
     val small: String? = null,
     val big: String? = null,
-    val full: String? = null
+    val full: String? = null,
 )
 
 @Serializable
@@ -60,7 +58,11 @@ data class YaniReviewRatingDto(
 )
 
 @Serializable
-data class YaniReviewLikesDto(val likes: Int = 0, val dislikes: Int = 0, val vote: Int = 0)
+data class YaniReviewLikesDto(
+    val likes: Int = 0,
+    val dislikes: Int = 0,
+    val vote: Int = 0,
+)
 
 @Serializable
 data class YaniReviewAnimeDto(
@@ -75,7 +77,7 @@ data class YaniReviewPosterDto(
     val medium: String? = null,
     val big: String? = null,
     val huge: String? = null,
-    val mega: String? = null
+    val mega: String? = null,
 )
 
 @Serializable
@@ -88,5 +90,5 @@ data class YaniReviewVoteResponseDto(val response: YaniReviewVoteResultDto = Yan
 data class YaniReviewVoteResultDto(
     val likes: Int = 0,
     val dislikes: Int = 0,
-    val success: Boolean = false
+    val success: Boolean = false,
 )

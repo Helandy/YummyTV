@@ -55,7 +55,10 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
         analytics = DetailsAnalytics(tracker),
     )
 
-    private fun screenshot(id: Int, url: String?) = AnimeScreenshot(id, null, url)
+    private fun screenshot(
+        id: Int,
+        url: String?,
+    ) = AnimeScreenshot(id, null, url)
 
     @Test
     fun `loads the title and its screenshots`() {
@@ -127,7 +130,8 @@ class ScreenshotsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `unknown index is ignored`() {
-        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns animeDetails(screenshots = listOf(screenshot(1, "a")))
+        coEvery { detailsRepository.getAnimeDetails(ANIME_ID) } returns
+            animeDetails(screenshots = listOf(screenshot(1, "a")))
         val vm = createViewModel()
 
         vm.setEvent(Event.ScreenshotSelected(5))

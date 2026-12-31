@@ -42,16 +42,9 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.api.YaniSessionSnapshot
-import su.afk.yummy.tv.domain.account.model.YaniDevAppDetails
-import su.afk.yummy.tv.domain.account.model.YaniDevAppSummary
-import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
-import su.afk.yummy.tv.domain.account.usecase.ApplyYaniDevAppUseCase
-import su.afk.yummy.tv.domain.account.usecase.CreateYaniDevAppUseCase
-import su.afk.yummy.tv.domain.account.usecase.DeleteYaniDevAppUseCase
-import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
 import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
@@ -63,6 +56,13 @@ import su.afk.yummy.tv.core.utils.logging.AppLogExporter
 import su.afk.yummy.tv.core.utils.system.CacheStorageInspector
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
 import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
+import su.afk.yummy.tv.domain.account.model.YaniDevAppDetails
+import su.afk.yummy.tv.domain.account.model.YaniDevAppSummary
+import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
+import su.afk.yummy.tv.domain.account.usecase.ApplyYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.CreateYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.DeleteYaniDevAppUseCase
+import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
 import su.afk.yummy.tv.domain.settings.repository.ClientPreferencesRepository
 import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
@@ -148,12 +148,14 @@ class SettingsViewModelTest : BaseUnitTest() {
         every { settingsStore.appLogRecordingEnabled } returns MutableStateFlow(false)
         every { settingsStore.playerDiagnosticsOverlayEnabled } returns playerDiagnosticsOverlay
         every { yaniAuthPreferences.storageMode } returns storageMode
-        every { yaniAuthPreferences.activeSession } returns MutableStateFlow(YaniSessionSnapshot(userId = 1, token = "user-token"))
+        every { yaniAuthPreferences.activeSession } returns
+            MutableStateFlow(YaniSessionSnapshot(userId = 1, token = "user-token"))
         every { tvIntegration.previewChannelBrowsable } returns MutableStateFlow(true)
         every { exportRepository.observeDestination() } returns exportDestination
         every { interfaceModePreferences.selectedMode } returns AppInterfaceMode.MOBILE
         every { interfaceLanguagePreferences.selectedLanguage } returns AppInterfaceLanguage.SYSTEM
-        coEvery { cacheStorageInspector.inspect() } returns CacheStorageReport(entries = emptyList(), totalBytes = 1_024L)
+        coEvery { cacheStorageInspector.inspect() } returns
+            CacheStorageReport(entries = emptyList(), totalBytes = 1_024L)
         coEvery { analyticsDeviceIdProvider.deviceId() } returns "abcdefgh"
         every { settingsStore.torrentSettings } returns torrentSettings
         coEvery { torrServerChecker.check(any()) } returns TorrServerCheckResult.Ok("MatriX.136")
@@ -215,9 +217,7 @@ class SettingsViewModelTest : BaseUnitTest() {
         clearGuestData = clearGuestData,
     )
 
-    private fun snapshot(
-        autoPlay: Boolean = false,
-    ) = SettingsSnapshot(
+    private fun snapshot(autoPlay: Boolean = false) = SettingsSnapshot(
         appTheme = AppTheme.entries.first(),
         backgroundStyle = BackgroundStyle.entries.first(),
         posterCardSize = PosterCardSize.entries.first(),

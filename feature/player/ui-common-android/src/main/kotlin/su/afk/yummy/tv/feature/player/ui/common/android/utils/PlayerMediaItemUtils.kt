@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.MimeTypes
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.ui.common.android.buildPlayerPlaybackKey
 import su.afk.yummy.tv.feature.player.ui.common.android.mediaMimeType
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerMediaItemMeta
@@ -11,8 +13,6 @@ import su.afk.yummy.tv.feature.player.ui.common.android.playerAudioTrackPolicyFo
 import su.afk.yummy.tv.feature.player.ui.common.android.playerSilentReconnectEnabled
 import su.afk.yummy.tv.feature.player.ui.common.android.playerUseRotatingHlsCacheKeys
 import su.afk.yummy.tv.feature.player.ui.common.android.service.PlayerMediaItemConfig
-import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
-import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.utils.selectedAllohaSubtitle
 
 @Composable
@@ -20,15 +20,14 @@ fun playerMediaItemMeta(ui: PlayerPlaybackUiState): PlayerMediaItemMeta {
     val subtitle = ui.activeEpisode.takeIf { it.isNotBlank() }?.let {
         stringResource(R.string.player_episode_number, it)
     }
-    val description = when {
-        ui.activeBalancerName.isNotBlank() && ui.activeDubbing.isNotBlank() ->
-            stringResource(
-                R.string.player_notification_details,
-                ui.activeDubbing,
-                ui.activeBalancerName,
-            )
-
-        else -> ui.activeBalancerName.ifBlank { ui.activeDubbing }.takeIf { it.isNotBlank() }
+    val description = if (ui.activeBalancerName.isNotBlank() && ui.activeDubbing.isNotBlank()) {
+        stringResource(
+            R.string.player_notification_details,
+            ui.activeDubbing,
+            ui.activeBalancerName,
+        )
+    } else {
+        ui.activeBalancerName.ifBlank { ui.activeDubbing }.takeIf { it.isNotBlank() }
     }
     val contentText = listOfNotNull(
         subtitle,
@@ -43,16 +42,18 @@ fun playerMediaItemMeta(ui: PlayerPlaybackUiState): PlayerMediaItemMeta {
 }
 
 /** Ключ, при смене которого плеер заново готовит media item. */
-fun playerPlaybackKey(state: PlayerState.State, url: String): String =
-    buildPlayerPlaybackKey(
-        url = url,
-        retryKey = state.retryKey,
-        headers = state.streamHeaders,
-        // Side-loaded subtitles live on the MediaItem itself, so a different pick must produce a
-        // different playback key for the player to re-prepare with it.
-        offlineCacheKeySegment = state.offlineCacheKey.orEmpty() +
-            "|sub=${state.activeExternalSubtitle?.localFileUri ?: state.selectedAllohaSubtitle()?.url.orEmpty()}",
-    )
+fun playerPlaybackKey(
+    state: PlayerState.State,
+    url: String,
+): String = buildPlayerPlaybackKey(
+    url = url,
+    retryKey = state.retryKey,
+    headers = state.streamHeaders,
+    // Side-loaded subtitles live on the MediaItem itself, so a different pick must produce a
+    // different playback key for the player to re-prepare with it.
+    offlineCacheKeySegment = state.offlineCacheKey.orEmpty() +
+        "|sub=${state.activeExternalSubtitle?.localFileUri ?: state.selectedAllohaSubtitle()?.url.orEmpty()}",
+)
 
 /** Ключ метаданных: их смена обновляет media item без переподготовки плеера. */
 fun buildPlayerMediaItemKey(

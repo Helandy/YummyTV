@@ -213,7 +213,8 @@ class ChatViewModel(
 
     private fun loadOlder() {
         val state = currentState
-        if (!state.isAuthorized || state.isLoadingOlder || !state.canLoadOlder || state.messages.isEmpty()) return
+        val canRequestOlder = state.isAuthorized && state.canLoadOlder && !state.isLoadingOlder
+        if (!canRequestOlder || state.messages.isEmpty()) return
         val cursor = state.messages.minOf { it.id }
         viewModelScope.launch {
             setState { copy(isLoadingOlder = true) }
@@ -292,10 +293,8 @@ class ChatViewModel(
 
     private fun send() {
         val text = currentState.draft.trim()
-        if (
-            text.isBlank() || currentState.isMutating || !currentState.isAuthorized ||
-            currentState.peer?.isBanned == true
-        ) {
+        val canSend = currentState.isAuthorized && !currentState.isMutating && currentState.peer?.isBanned != true
+        if (text.isBlank() || !canSend) {
             return
         }
         val answerMessageId = currentState.replyingTo?.id ?: 0
@@ -332,10 +331,8 @@ class ChatViewModel(
         val messageId = currentState.editingMessageId ?: return
         val text = currentState.editingText.trim()
         val original = currentState.messages.firstOrNull { it.id == messageId } ?: return
-        if (
-            text.isBlank() || currentState.isMutating || original.isDeleted ||
-            original.fromUserId != currentState.currentUserId
-        ) {
+        val canEditOriginal = !original.isDeleted && original.fromUserId == currentState.currentUserId
+        if (text.isBlank() || currentState.isMutating || !canEditOriginal) {
             return
         }
         viewModelScope.launch {
@@ -495,10 +492,8 @@ class ChatViewModel(
 
     private fun markIncomingReadIfNeeded() {
         val state = currentState
-        if (
-            readJob?.isActive == true || state.currentUserId <= 0 ||
-            state.messages.none { !it.isRead && it.toUserId == state.currentUserId }
-        ) {
+        val hasUnreadIncoming = state.messages.any { !it.isRead && it.toUserId == state.currentUserId }
+        if (readJob?.isActive == true || state.currentUserId <= 0 || !hasUnreadIncoming) {
             return
         }
         readJob = viewModelScope.launch {

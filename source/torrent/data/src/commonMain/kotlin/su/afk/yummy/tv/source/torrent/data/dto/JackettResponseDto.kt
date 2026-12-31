@@ -5,9 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** Ответ Jackett `/api/v2.0/indexers/all/results`. */
 @Serializable
-internal data class JackettResponseDto(
-    @SerialName("Results") val results: List<JackettResultDto> = emptyList(),
-)
+internal data class JackettResponseDto(@SerialName("Results") val results: List<JackettResultDto> = emptyList())
 
 @Serializable
 internal data class JackettResultDto(

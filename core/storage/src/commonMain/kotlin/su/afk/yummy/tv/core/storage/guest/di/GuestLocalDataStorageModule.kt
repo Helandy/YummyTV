@@ -6,13 +6,11 @@ import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStore
 
 object GuestLocalDataStorageModule {
 
-    internal fun provideGuestLocalDataStore(db: AppDatabase): GuestLocalDataStore =
-        GuestLocalDataStore(
-            libraryDao = db.libraryDao(),
-            watchProgressDao = db.watchProgressDao(),
-            watchLaterDao = db.watchLaterDao(),
-        )
+    internal fun provideGuestLocalDataStore(db: AppDatabase): GuestLocalDataStore = GuestLocalDataStore(
+        libraryDao = db.libraryDao(),
+        watchProgressDao = db.watchProgressDao(),
+        watchLaterDao = db.watchLaterDao(),
+    )
 
-    internal fun provideGuestLocalDataStorage(store: GuestLocalDataStore): GuestLocalDataStorage =
-        store
+    internal fun provideGuestLocalDataStorage(store: GuestLocalDataStore): GuestLocalDataStorage = store
 }

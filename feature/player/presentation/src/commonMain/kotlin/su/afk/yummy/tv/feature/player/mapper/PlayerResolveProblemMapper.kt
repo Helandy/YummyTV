@@ -1,5 +1,9 @@
 package su.afk.yummy.tv.feature.player.mapper
 
+import org.jetbrains.compose.resources.StringResource
+import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
+import su.afk.yummy.tv.core.common.player.ResolveDetail
+import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.feature.player.resources.Res
 import su.afk.yummy.tv.feature.player.resources.player_problem_ad
 import su.afk.yummy.tv.feature.player.resources.player_problem_dubbing_missing
@@ -19,11 +23,6 @@ import su.afk.yummy.tv.feature.player.resources.player_problem_parse
 import su.afk.yummy.tv.feature.player.resources.player_problem_player_not_found
 import su.afk.yummy.tv.feature.player.resources.player_problem_session
 import su.afk.yummy.tv.feature.player.resources.player_problem_stream_not_found
-import org.jetbrains.compose.resources.StringResource
-
-import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
-import su.afk.yummy.tv.core.common.player.ResolveDetail
-import su.afk.yummy.tv.core.error.api.StringProvider
 
 private const val HTTP_FORBIDDEN = 403
 private const val HTTP_NOT_FOUND = 404
@@ -44,7 +43,11 @@ fun resolveProblemText(
     val code = last?.httpCode
     val error = last?.error
     return when {
-        last != null && code != null && code >= HTTP_FORBIDDEN -> strings.getString(httpProblemRes(code), last.host, code)
+        last != null && code != null && code >= HTTP_FORBIDDEN -> strings.getString(
+            httpProblemRes(code),
+            last.host,
+            code,
+        )
         last != null && error != null -> strings.getString(networkProblemRes(error), last.host)
         else -> stepProblemRes(step)?.let { strings.getString(it) }
     }
@@ -72,18 +75,18 @@ private fun stepProblemRes(step: PlayerStreamResolveStatus?): StringResource? = 
     PlayerStreamResolveStatus.ParsingPage,
     PlayerStreamResolveStatus.LoadingPlayerScript,
     PlayerStreamResolveStatus.DecodingLinks,
-        -> Res.string.player_problem_parse
+    -> Res.string.player_problem_parse
 
     PlayerStreamResolveStatus.SelectingDubbing -> Res.string.player_problem_dubbing_missing
     PlayerStreamResolveStatus.EpisodeNotFound -> Res.string.player_problem_episode_not_found
     PlayerStreamResolveStatus.PlayerNotFound -> Res.string.player_problem_player_not_found
     PlayerStreamResolveStatus.LinkNotFound,
     PlayerStreamResolveStatus.ExtractingLink,
-        -> Res.string.player_problem_link_not_found
+    -> Res.string.player_problem_link_not_found
 
     PlayerStreamResolveStatus.RequestingStream,
     PlayerStreamResolveStatus.CheckingQualities,
-        -> Res.string.player_problem_stream_not_found
+    -> Res.string.player_problem_stream_not_found
 
     PlayerStreamResolveStatus.OpeningSession -> Res.string.player_problem_session
     PlayerStreamResolveStatus.WaitingForAd -> Res.string.player_problem_ad

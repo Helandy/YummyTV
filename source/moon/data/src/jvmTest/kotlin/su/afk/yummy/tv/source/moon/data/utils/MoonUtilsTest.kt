@@ -26,7 +26,8 @@ class MoonUtilsTest {
 
     @Test
     fun `labeled list plays the best quality up to 1080 and keeps the map ascending`() {
-        val result = manifest(MoonTestPage.page("[1080p]https://c/1080.mp4,[480p]https://c/480.mp4,[2160p]https://c/2160.mp4"))
+        val result =
+            manifest(MoonTestPage.page("[1080p]https://c/1080.mp4,[480p]https://c/480.mp4,[2160p]https://c/2160.mp4"))
 
         assertEquals("https://c/1080.mp4", result?.url)
         assertEquals(listOf("480p", "1080p", "2160p"), result?.qualities?.keys?.toList())
@@ -48,9 +49,18 @@ class MoonUtilsTest {
     @Test
     fun `page links are validated, the mirror host is kept and the query is dropped`() {
         assertEquals(MoonPage("https://moonanime.art", "abcd1234"), moonPage("https://moonanime.art/iframe/abcd1234/"))
-        assertEquals(MoonPage("https://moonanime.art", "abcd1234"), moonPage("https://moonanime.art/iframe/abcd1234/?player=animeon.club&api=1"))
-        assertEquals(MoonPage("https://moonanime.net", "28e91vdh5vgo"), moonPage("https://moonanime.net/iframe/28e91vdh5vgo/?player=animeon.club&api=1"))
-        assertEquals("https://moonanime.net/iframe/28e91vdh5vgo/", moonPage("https://moonanime.net/iframe/28e91vdh5vgo/?x=1")?.url)
+        assertEquals(
+            MoonPage("https://moonanime.art", "abcd1234"),
+            moonPage("https://moonanime.art/iframe/abcd1234/?player=animeon.club&api=1"),
+        )
+        assertEquals(
+            MoonPage("https://moonanime.net", "28e91vdh5vgo"),
+            moonPage("https://moonanime.net/iframe/28e91vdh5vgo/?player=animeon.club&api=1"),
+        )
+        assertEquals(
+            "https://moonanime.net/iframe/28e91vdh5vgo/",
+            moonPage("https://moonanime.net/iframe/28e91vdh5vgo/?x=1")?.url,
+        )
         assertNull(moonPage("https://evil.example/iframe/abcd1234/"))
         assertNull(moonPage("https://moonanime.art.evil.example/iframe/abcd1234/"))
         assertNull(moonPage("https://moonanime.art/iframe/../x"))

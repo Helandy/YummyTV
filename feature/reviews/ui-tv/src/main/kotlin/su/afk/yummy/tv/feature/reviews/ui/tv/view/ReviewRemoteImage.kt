@@ -25,21 +25,25 @@ import coil3.compose.SubcomposeAsyncImageContent
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 
 @Composable
-internal fun ReviewRemoteImage(url: String, alt: String) {
+internal fun ReviewRemoteImage(
+    url: String,
+    alt: String,
+) {
     SubcomposeAsyncImage(
         model = url,
         contentDescription = alt,
         contentScale = ContentScale.FillWidth,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 160.dp)
+            .heightIn(min = 160.dp),
     ) {
         val state by painter.state.collectAsStateWithLifecycle()
         when (state) {
             is AsyncImagePainter.State.Loading -> Box(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 160.dp), contentAlignment = Alignment.Center
+                    .heightIn(min = 160.dp),
+                contentAlignment = Alignment.Center,
             ) { YummyLoadingIndicator() }
 
             is AsyncImagePainter.State.Error -> Column(

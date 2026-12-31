@@ -14,8 +14,17 @@ package su.afk.yummy.tv.core.utils.lazylist
  *
  * @param index нужен только для плейсхолдеров пагинации; у списков без них его можно не указывать.
  */
-fun lazyKey(prefix: String, id: Any?, index: Int = -1): String =
-    if (id == null) "$prefix:placeholder:$index" else "$prefix:$id"
+fun lazyKey(
+    prefix: String,
+    id: Any?,
+    index: Int = -1,
+): String = if (id ==
+    null
+) {
+    "$prefix:placeholder:$index"
+} else {
+    "$prefix:$id"
+}
 
 /**
  * Ключ элемента lazy-списка поверх Paging, который не бросает при устаревшем индексе.

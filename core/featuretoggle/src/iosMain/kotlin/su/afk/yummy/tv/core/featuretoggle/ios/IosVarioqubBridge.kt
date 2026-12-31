@@ -19,7 +19,13 @@ interface IosVarioqubBridge {
         onError: (String) -> Unit,
     )
 
-    fun getBoolean(key: String, defaultValue: Boolean): Boolean
+    fun getBoolean(
+        key: String,
+        defaultValue: Boolean,
+    ): Boolean
 
-    fun getString(key: String, defaultValue: String): String
+    fun getString(
+        key: String,
+        defaultValue: String,
+    ): String
 }

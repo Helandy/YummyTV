@@ -34,13 +34,7 @@ private val ShikimoriListSerializer = ListSerializer(ShikimoriListEntryDto.seria
 
 /** Разбирает JSON-экспорт списка аниме Shikimori (`*_animes.json`). */
 internal fun parseShikimoriJsonAnimeList(json: String): ParsedExternalList {
-    val rawItems = try {
-        ShikimoriImportJson.decodeFromString(ShikimoriListSerializer, json)
-    } catch (error: SerializationException) {
-        throw ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT, error)
-    } catch (error: IllegalArgumentException) {
-        throw ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT, error)
-    }
+    val rawItems = decodeShikimoriItems(json)
 
     var skippedNonAnime = 0
     var skippedInvalid = 0
@@ -72,9 +66,16 @@ internal fun parseShikimoriJsonAnimeList(json: String): ParsedExternalList {
     )
 }
 
+private fun decodeShikimoriItems(json: String): List<ShikimoriListEntryDto> = try {
+    ShikimoriImportJson.decodeFromString(ShikimoriListSerializer, json)
+} catch (error: SerializationException) {
+    throw ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT, error)
+} catch (error: IllegalArgumentException) {
+    throw ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT, error)
+}
+
 /** Сериализует список в канонический JSON-формат экспорта Shikimori. */
-fun formatShikimoriJsonAnimeList(entries: List<ExternalListEntry>): String =
-    ShikimoriExportJson.encodeToString(
-        ShikimoriListSerializer,
-        entries.map(ExternalListEntry::toShikimoriDto),
-    ) + "\n"
+fun formatShikimoriJsonAnimeList(entries: List<ExternalListEntry>): String = ShikimoriExportJson.encodeToString(
+    ShikimoriListSerializer,
+    entries.map(ExternalListEntry::toShikimoriDto),
+) + "\n"

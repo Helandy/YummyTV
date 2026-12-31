@@ -131,10 +131,13 @@ internal class DataStoreSettingsStore(
             showOpeningOnTimeline = prefs[showOpeningOnTimelineKey] ?: false,
             autoPlayNextEpisode = prefs[autoPlayNextEpisodeKey] ?: false,
             nextEpisodeSwitchDelaySeconds =
-                (prefs[nextEpisodeSwitchDelaySecondsKey] ?: 10).coerceIn(0, 30),
+            (prefs[nextEpisodeSwitchDelaySecondsKey] ?: 10).coerceIn(0, 30),
             playerControlsAutoHideSeconds =
-                (prefs[playerControlsAutoHideSecondsKey] ?: DataStorePlayerSettingsStore.defaultControlsAutoHideSeconds(store.isDebugBuild))
-                    .coerceIn(1, 30000),
+            (
+                prefs[playerControlsAutoHideSecondsKey]
+                    ?: DataStorePlayerSettingsStore.defaultControlsAutoHideSeconds(store.isDebugBuild)
+                )
+                .coerceIn(1, 30000),
             pictureInPictureEnabled = prefs[pictureInPictureEnabledKey] ?: true,
             holdToConfirmEnabled = prefs[holdToConfirmEnabledKey] ?: true,
             playerOrientationMode = prefs.enum(

@@ -171,9 +171,7 @@ class MobileSwipeableTabsStateTest {
         assertEquals(MobileTabTransition.settled(2), state.tabTransition)
     }
 
-    private fun TestScope.createState(
-        pager: FakeTabPagerAdapter,
-    ): MobileSwipeableTabsState {
+    private fun TestScope.createState(pager: FakeTabPagerAdapter): MobileSwipeableTabsState {
         val clock = TestMonotonicFrameClock(testScheduler)
         val stateScope = CoroutineScope(
             SupervisorJob(backgroundScope.coroutineContext.job) +

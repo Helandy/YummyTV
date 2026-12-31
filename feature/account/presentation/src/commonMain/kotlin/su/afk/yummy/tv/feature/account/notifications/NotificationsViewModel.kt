@@ -183,18 +183,20 @@ class NotificationsViewModel internal constructor(
 
     private fun openNotification(id: Int) {
         val notification = currentState.notifications.firstOrNull { it.id == id } ?: return
-        when (val target = notification.commentTarget) {
-            null -> {
-                if (!notification.isNewEpisode) return
-                val slug = notification.animeSlug ?: return
-                openNotificationAnime(notification, slug)
-            }
-
-            else -> openNotificationComments(notification, target)
+        val target = notification.commentTarget
+        if (target == null) {
+            if (!notification.isNewEpisode) return
+            val slug = notification.animeSlug ?: return
+            openNotificationAnime(notification, slug)
+        } else {
+            openNotificationComments(notification, target)
         }
     }
 
-    private fun openNotificationLink(notificationId: Int, slug: String) {
+    private fun openNotificationLink(
+        notificationId: Int,
+        slug: String,
+    ) {
         val notification = currentState.notifications.firstOrNull { it.id == notificationId } ?: return
         openNotificationAnime(notification, slug)
     }
@@ -222,7 +224,15 @@ class NotificationsViewModel internal constructor(
         when (target) {
             is NotificationCommentTarget.Post -> openComments(
                 notification,
-                { nav.navigate(commentsNavigator.getCommentsDest(CommentTargetType.POST, target.postId, showDetailsAction = true)) },
+                {
+                    nav.navigate(
+                        commentsNavigator.getCommentsDest(
+                            CommentTargetType.POST,
+                            target.postId,
+                            showDetailsAction = true,
+                        ),
+                    )
+                },
             )
 
             is NotificationCommentTarget.Anime -> openComments(notification, animeCommentsDest(target.animeId))
@@ -232,12 +242,18 @@ class NotificationsViewModel internal constructor(
     private fun animeCommentsDest(animeId: Int) =
         { nav.navigate(commentsNavigator.getAnimeCommentsDest(animeId, showDetailsAction = true)) }
 
-    private fun openComments(notification: ProfileNotification, destination: () -> Unit) {
+    private fun openComments(
+        notification: ProfileNotification,
+        destination: () -> Unit,
+    ) {
         if (!notification.viewed) markNotificationReadOptimistically(notification.id)
         destination()
     }
 
-    private fun openNotificationAnime(notification: ProfileNotification, slug: String) {
+    private fun openNotificationAnime(
+        notification: ProfileNotification,
+        slug: String,
+    ) {
         if (currentState.isNotificationOpening) return
         viewModelScope.launch {
             setState { copy(isNotificationOpening = true, error = null) }

@@ -33,7 +33,10 @@ internal class IosEpisodeNotificationService {
             }
     }
 
-    fun showNewEpisode(notification: ProfileNotification, animeId: Int?) {
+    fun showNewEpisode(
+        notification: ProfileNotification,
+        animeId: Int?,
+    ) {
         val deepLink = if (animeId != null) "yummytv://continue/$animeId" else "yummytv://home"
         scheduleLocalNotification(
             identifier = "yummytv.profile.episode.${notification.id}",

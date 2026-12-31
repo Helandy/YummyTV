@@ -156,7 +156,12 @@ internal fun AccountMobileProfileHero(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = bannerHeight - (AvatarSize + AvatarRing * 2) / 3, bottom = 20.dp),
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = bannerHeight - (AvatarSize + AvatarRing * 2) / 3,
+                    bottom = 20.dp,
+                ),
         ) {
             // На очень узком экране аватар и текст важнее украшения; ни один элемент не накладывается на другой.
             val season = rememberSeasonalTheme()
@@ -173,9 +178,14 @@ internal fun AccountMobileProfileHero(
                     modifier = Modifier
                         .weight(1f)
                         .then(
-                            if (showTree) Modifier.alignBy { measured ->
-                                measured[RegistrationBottomLine].takeIf { it != AlignmentLine.Unspecified } ?: fallbackLine
-                            } else Modifier,
+                            if (showTree) {
+                                Modifier.alignBy { measured ->
+                                    measured[RegistrationBottomLine].takeIf { it != AlignmentLine.Unspecified }
+                                        ?: fallbackLine
+                                }
+                            } else {
+                                Modifier
+                            },
                         )
                         .testTag("mobile_profile_identity_column"),
                     verticalArrangement = Arrangement.spacedBy(6.dp),

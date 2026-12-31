@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniCollectionsResponseDto(
-    val response: List<YaniCollectionSummaryDto> = emptyList(),
-)
+data class YaniCollectionsResponseDto(val response: List<YaniCollectionSummaryDto> = emptyList())

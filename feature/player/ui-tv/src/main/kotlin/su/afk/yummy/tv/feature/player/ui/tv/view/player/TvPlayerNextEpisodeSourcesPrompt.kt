@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.formatCompactCount
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSourceOption
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.formatCompactCount
 
 /**
  * Диалог «в этом плеере серии нет»: озвучки, где она есть, строками как в панели выбора озвучки.

@@ -12,8 +12,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_title
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_cache_hint
@@ -25,6 +23,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_guest_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_list_transfer_title
 import su.afk.yummy.tv.feature.settings.resources.settings_section_anime_list
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.AboutRow
 import su.afk.yummy.tv.feature.settings.ui.tv.view.CacheStorageTvDialog

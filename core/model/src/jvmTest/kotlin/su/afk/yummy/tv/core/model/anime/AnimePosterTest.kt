@@ -49,7 +49,8 @@ class AnimePosterTest : BaseUnitTest() {
 
     @Test
     fun `without s3 mirror configured, yani mega avif returns only yani url`() {
-        val avif = AnimePoster(null, null, null, null, "https://static.yani.tv/posters/mega/1636989985.avif?v=431865090")
+        val avif =
+            AnimePoster(null, null, null, null, "https://static.yani.tv/posters/mega/1636989985.avif?v=431865090")
 
         assertEquals(
             listOf("https://static.yani.tv/posters/mega/1636989985.avif?v=431865090"),

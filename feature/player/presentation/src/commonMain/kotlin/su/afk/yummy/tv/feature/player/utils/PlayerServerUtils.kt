@@ -8,7 +8,10 @@ internal fun PlayerState.Event.PlaybackError.isServerTimeout(): Boolean =
         generateSequence(throwable) { it.cause }.take(12).any { it.isSocketTimeout() }
 
 /** Автопереход сохраняет качество. Вручную можно выбрать и сервер с другим набором разрешений. */
-internal fun PlayerState.State.switchServer(server: String?, positionMs: Long): PlayerState.State? {
+internal fun PlayerState.State.switchServer(
+    server: String?,
+    positionMs: Long,
+): PlayerState.State? {
     val current = servers ?: return null
     if (isOfflinePlayback || streamUrl == null || server == current.selected) return null
     val quality = activeQuality(this) ?: return null

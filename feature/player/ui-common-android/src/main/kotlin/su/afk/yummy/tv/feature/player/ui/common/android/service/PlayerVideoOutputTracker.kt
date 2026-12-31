@@ -59,7 +59,9 @@ internal class PlayerVideoOutputTracker(player: Player) : ForwardingPlayer(playe
         surface = null
         return when {
             holder != null -> VideoOutput.Holder(holder).also { wrappedPlayer.clearVideoSurfaceHolder(holder) }
-            plainSurface != null -> VideoOutput.Plain(plainSurface).also { wrappedPlayer.clearVideoSurface(plainSurface) }
+            plainSurface != null -> VideoOutput.Plain(plainSurface).also {
+                wrappedPlayer.clearVideoSurface(plainSurface)
+            }
             else -> null
         }
     }

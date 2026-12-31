@@ -4,6 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.CreatePublicKeyCredentialRequest
 import androidx.credentials.CreatePublicKeyCredentialResponse
 import androidx.credentials.CredentialManager
@@ -21,16 +24,12 @@ import androidx.credentials.exceptions.domerrors.InvalidStateError
 import androidx.credentials.exceptions.domerrors.SecurityError
 import androidx.credentials.exceptions.publickeycredential.CreatePublicKeyCredentialDomException
 import androidx.credentials.exceptions.publickeycredential.GetPublicKeyCredentialDomException
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.feature.account.account.model.PasskeyClientError
 import su.afk.yummy.tv.feature.account.ui.mobile.account.model.PasskeyCredentialOutcome
 
 /** Passkey через Android Credential Manager и Google Play Services поддерживаются начиная с Android 9 (API 28). */
-internal actual fun isPasskeySupportedOnDevice(): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+internal actual fun isPasskeySupportedOnDevice(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 
 @Composable
 internal actual fun rememberPasskeyAuthenticator(): suspend (requestJson: String) -> PasskeyCredentialOutcome {
@@ -74,9 +73,10 @@ internal suspend fun requestPasskeyAuthentication(
     } catch (_: NoCredentialException) {
         PasskeyCredentialOutcome.Failed(PasskeyClientError.NO_CREDENTIALS)
     } catch (e: GetPublicKeyCredentialDomException) {
-        val error = when (e.domError) {
-            is SecurityError -> PasskeyClientError.ORIGIN_NOT_VERIFIED
-            else -> PasskeyClientError.FAILED
+        val error = if (e.domError is SecurityError) {
+            PasskeyClientError.ORIGIN_NOT_VERIFIED
+        } else {
+            PasskeyClientError.FAILED
         }
         PasskeyCredentialOutcome.Failed(error)
     } catch (_: GetCredentialUnsupportedException) {

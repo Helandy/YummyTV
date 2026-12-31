@@ -5,5 +5,9 @@ sealed interface ReleaseCheck {
     data object Loading : ReleaseCheck
     data object Current : ReleaseCheck
     data object Failed : ReleaseCheck
-    data class Available(val version: String, val url: String, val installer: Boolean) : ReleaseCheck
+    data class Available(
+        val version: String,
+        val url: String,
+        val installer: Boolean,
+    ) : ReleaseCheck
 }

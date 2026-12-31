@@ -14,7 +14,7 @@ abstract class AccountVideoSubscriptionsDao {
         SELECT * FROM account_video_subscription_caches
         WHERE userId = :userId AND language = :language
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getVideoSubscriptionCacheEntry(
         userId: Int,
@@ -26,11 +26,11 @@ abstract class AccountVideoSubscriptionsDao {
         SELECT * FROM account_video_subscriptions
         WHERE userId = :userId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getVideoSubscriptionEntries(
         userId: Int,
-        language: String
+        language: String,
     ): List<AccountVideoSubscriptionEntry>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -49,17 +49,23 @@ abstract class AccountVideoSubscriptionsDao {
         """
         DELETE FROM account_video_subscription_caches
         WHERE userId = :userId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteVideoSubscriptionCache(userId: Int, language: String)
+    abstract suspend fun deleteVideoSubscriptionCache(
+        userId: Int,
+        language: String,
+    )
 
     @Query(
         """
         DELETE FROM account_video_subscriptions
         WHERE userId = :userId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteVideoSubscriptionItems(userId: Int, language: String)
+    abstract suspend fun deleteVideoSubscriptionItems(
+        userId: Int,
+        language: String,
+    )
 
     @Transaction
     open suspend fun getVideoSubscriptions(

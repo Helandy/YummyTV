@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
-import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.feature.playersetup.PlayerSetupState
 import su.afk.yummy.tv.feature.playersetup.presentation.R
 import su.afk.yummy.tv.feature.playersetup.ui.tv.utils.next
@@ -36,6 +35,7 @@ import su.afk.yummy.tv.feature.playersetup.ui.tv.utils.setupLabel
 import su.afk.yummy.tv.feature.playersetup.ui.tv.view.PlayerSetupTvButton
 import su.afk.yummy.tv.feature.playersetup.ui.tv.view.PlayerSetupTvChoiceRow
 import su.afk.yummy.tv.feature.playersetup.ui.tv.view.PlayerSetupTvToggleRow
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 fun PlayerSetupTvScreen(

@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
@@ -20,10 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.label
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_edit_about
 import su.afk.yummy.tv.feature.account.resources.profile_edit_birth_date
@@ -31,6 +30,7 @@ import su.afk.yummy.tv.feature.account.resources.profile_edit_main
 import su.afk.yummy.tv.feature.account.resources.profile_edit_sex
 import su.afk.yummy.tv.feature.account.resources.user_search_hint
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.label
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,7 +49,7 @@ internal fun ProfileMainSection(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 stringResource(Res.string.profile_edit_main),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
             OutlinedTextField(
                 shape = MaterialTheme.shapes.large,
@@ -88,7 +88,8 @@ internal fun ProfileMainSection(
             var expanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = { if (enabled) expanded = it }) {
+                onExpandedChange = { if (enabled) expanded = it },
+            ) {
                 OutlinedTextField(
                     shape = MaterialTheme.shapes.large,
                     value = sex.label(),
@@ -105,7 +106,10 @@ internal fun ProfileMainSection(
                     UserProfileSex.entries.forEach { value ->
                         DropdownMenuItem(
                             text = { Text(value.label()) },
-                            onClick = { expanded = false; onSexChanged(value) },
+                            onClick = {
+                                expanded = false
+                                onSexChanged(value)
+                            },
                         )
                     }
                 }

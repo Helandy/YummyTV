@@ -53,18 +53,26 @@ fun TimelineNodeBadge(
 
 private fun AnimeTypeKind?.timelineNodeShape(): Shape = when (this) {
     AnimeTypeKind.TV, AnimeTypeKind.SHORT_TV, AnimeTypeKind.MOVIE, null -> CircleShape
-    AnimeTypeKind.SHORT_MOVIE, AnimeTypeKind.OVA, AnimeTypeKind.ONA, AnimeTypeKind.SPECIAL, AnimeTypeKind.OTHER -> DiamondShape
+    AnimeTypeKind.SHORT_MOVIE,
+    AnimeTypeKind.OVA,
+    AnimeTypeKind.ONA,
+    AnimeTypeKind.SPECIAL,
+    AnimeTypeKind.OTHER,
+    -> DiamondShape
 }
 
 private object DiamondShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Generic(
-            Path().apply {
-                moveTo(size.width / 2f, 0f)
-                lineTo(size.width, size.height / 2f)
-                lineTo(size.width / 2f, size.height)
-                lineTo(0f, size.height / 2f)
-                close()
-            },
-        )
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline = Outline.Generic(
+        Path().apply {
+            moveTo(size.width / 2f, 0f)
+            lineTo(size.width, size.height / 2f)
+            lineTo(size.width / 2f, size.height)
+            lineTo(0f, size.height / 2f)
+            close()
+        },
+    )
 }

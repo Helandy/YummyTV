@@ -33,7 +33,11 @@ class HostFailureMemoryInterceptorTest {
         Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").build()
 
     /** Выполняет [url] через интерцептор; [result] имитирует сеть: ответ или исключение. Возвращает исключение или null. */
-    private fun call(url: String, canceled: Boolean = false, result: (Request) -> Response): IOException? {
+    private fun call(
+        url: String,
+        canceled: Boolean = false,
+        result: (Request) -> Response,
+    ): IOException? {
         val request = request(url)
         val callMock = mockk<Call>()
         every { callMock.isCanceled() } returns canceled
@@ -66,7 +70,10 @@ class HostFailureMemoryInterceptorTest {
         timeout(dead)
 
         var reachedNetwork = false
-        val error = call(dead) { reachedNetwork = true; ok(it) }
+        val error = call(dead) {
+            reachedNetwork = true
+            ok(it)
+        }
 
         assertTrue(error is HostTemporarilyDownException)
         assertFalse(reachedNetwork)
@@ -136,10 +143,8 @@ class HostFailureMemoryInterceptorTest {
 
     @Test
     fun `connection abort and canceled calls do not count`() {
-        call(dead) { throw SocketException("Software caused connection abort") }
-        call(dead) { throw SocketException("Software caused connection abort") }
-        call(dead, canceled = true) { throw SocketTimeoutException("timeout") }
-        call(dead, canceled = true) { throw SocketTimeoutException("timeout") }
+        repeat(2) { call(dead) { throw SocketException("Software caused connection abort") } }
+        repeat(2) { call(dead, canceled = true) { throw SocketTimeoutException("timeout") } }
 
         assertEquals(null, success(dead))
     }

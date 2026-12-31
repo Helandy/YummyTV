@@ -7,8 +7,6 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeEpisodeMetadataRepository
  * Картинки тайтла из TMDB: задники для шапки деталки, кадры серии 1 для скриншотов и кадры всех серий для превью.
  * Пустая модель, если у тайтла нет соответствия в TMDB или сервер недоступен.
  */
-class GetAnimeTmdbImagesUseCase(
-    private val animeRepository: AnimeEpisodeMetadataRepository,
-) {
+class GetAnimeTmdbImagesUseCase(private val animeRepository: AnimeEpisodeMetadataRepository) {
     suspend operator fun invoke(animeId: Int): AnimeTmdbImages = animeRepository.getAnimeTmdbImages(animeId)
 }

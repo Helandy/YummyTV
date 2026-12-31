@@ -23,17 +23,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.feature.library.resources.Res
 import su.afk.yummy.tv.feature.library.resources.library_details
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 @Composable
-internal fun LibraryDeleteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LibraryDeleteButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LibraryActionButton(
         label = androidStringResource(CoreR.string.common_delete),
         icon = Icons.Filled.Delete,
@@ -46,7 +49,10 @@ internal fun LibraryDeleteButton(onClick: () -> Unit, modifier: Modifier = Modif
 }
 
 @Composable
-internal fun LibraryDetailsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LibraryDetailsButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LibraryActionButton(
         label = stringResource(Res.string.library_details),
         icon = Icons.Filled.Info,

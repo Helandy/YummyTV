@@ -10,12 +10,6 @@ import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.enabledHint
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.icon
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
-import su.afk.yummy.tv.feature.settings.ui.common.android.view.rememberSeasonalThemePicker
-import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_library_continue_watching_card_size_title
@@ -33,6 +27,12 @@ import su.afk.yummy.tv.feature.settings.resources.settings_show_catalog_title_ye
 import su.afk.yummy.tv.feature.settings.resources.settings_show_episode_flags
 import su.afk.yummy.tv.feature.settings.resources.settings_show_library_title_year
 import su.afk.yummy.tv.feature.settings.resources.settings_title_card_layout_title
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.enabledHint
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.icon
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.common.android.view.rememberSeasonalThemePicker
+import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsBlockGap
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsDivider

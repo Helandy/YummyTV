@@ -48,5 +48,7 @@ val featureCollectionPresentationModule = module {
     factory { CollectionDeepLinkResolver(collectionNavigator = get()) }
     factory { CollectionNavigator() }
     single<ICollectionNavigator> { get<CollectionNavigator>() }
-    factory<DeepLinkResolver>(named("FeatureCollectionPresentation.bindCollectionDeepLinkResolver")) { get<CollectionDeepLinkResolver>() }
+    factory<DeepLinkResolver>(named("FeatureCollectionPresentation.bindCollectionDeepLinkResolver")) {
+        get<CollectionDeepLinkResolver>()
+    }
 }

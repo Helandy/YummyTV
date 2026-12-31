@@ -20,7 +20,6 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.pages.model.SitePageType
 import su.afk.yummy.tv.feature.pages.SitePagesState
@@ -29,6 +28,7 @@ import su.afk.yummy.tv.feature.pages.ui.mobile.resources.site_page_fallback
 import su.afk.yummy.tv.feature.pages.ui.mobile.resources.site_pages_title
 import su.afk.yummy.tv.feature.pages.ui.mobile.utils.title
 import su.afk.yummy.tv.feature.pages.ui.mobile.view.SitePageRow
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

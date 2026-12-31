@@ -19,8 +19,12 @@ val sourceMikaiDataModule = module {
         )
     }
     factory { MikaiExtraVideoRepository(findAvailability = get(), messages = get()) }
-    factory<ExtraVideoRepository>(named("SourceMikaiData.bindExtraVideoRepository")) { get<MikaiExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceMikaiData.bindExtraStreamRepository")) { get<MikaiExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceMikaiData.bindExtraVideoRepository")) {
+        get<MikaiExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceMikaiData.bindExtraStreamRepository")) {
+        get<MikaiExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

@@ -55,8 +55,8 @@ import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
 import su.afk.yummy.tv.feature.reviews.resources.reviews_error
 import su.afk.yummy.tv.feature.reviews.resources.reviews_title
-import su.afk.yummy.tv.feature.reviews.utils.labelRes
 import su.afk.yummy.tv.feature.reviews.ui.tv.view.ReviewTvCard
+import su.afk.yummy.tv.feature.reviews.utils.labelRes
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -157,7 +157,8 @@ fun ReviewsListTvScreen(
                     ) {
                         items(
                             reviews.itemCount,
-                            key = reviews.safeItemKey("review") { it.id }) { index ->
+                            key = reviews.safeItemKey("review") { it.id },
+                        ) { index ->
                             reviews.getOrNull(index)?.let { review ->
                                 ReviewTvCard(
                                     review = review,

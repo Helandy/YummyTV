@@ -81,7 +81,10 @@ class CommentsState {
         data class ReportSelected(val commentId: Int) : Event
         data class ReportConfirmed(val reason: CommentReportReason) : Event
         data object ReportDismissed : Event
-        data class VoteSelected(val commentId: Int, val vote: CommentVote) : Event
+        data class VoteSelected(
+            val commentId: Int,
+            val vote: CommentVote,
+        ) : Event
         data class ChildrenToggleSelected(val commentId: Int) : Event
         data class LoadMoreChildrenSelected(val commentId: Int) : Event
         data class AuthorSelected(val userId: Int) : Event

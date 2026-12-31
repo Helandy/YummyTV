@@ -15,13 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_loading
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_loading
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_empty
@@ -29,6 +28,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_error
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_label
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_more
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /** Шторка «Что нового»: история изменений установленной и предыдущих версий. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +102,10 @@ internal fun ReleaseNotesMobileSheet(
 }
 
 @Composable
-private fun ReleaseNotesMessage(text: String, modifier: Modifier = Modifier) {
+private fun ReleaseNotesMessage(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,

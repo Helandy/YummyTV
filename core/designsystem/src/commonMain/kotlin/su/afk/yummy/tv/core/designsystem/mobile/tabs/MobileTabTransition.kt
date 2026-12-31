@@ -143,10 +143,10 @@ internal fun resolvePagerTabTransition(
         val safeFrom = jump.fromIndex.coerceIn(0, maxIndex)
         val safeTo = jump.toIndex.coerceIn(0, maxIndex)
         val fraction = jump.fraction
-        return when {
-            safeFrom == safeTo || fraction >= 1f - TAB_TRANSITION_EPSILON ->
-                MobileTabTransition.settled(safeTo)
-            else -> MobileTabTransition(fromIndex = safeFrom, toIndex = safeTo, fraction = fraction)
+        return if (safeFrom == safeTo || fraction >= 1f - TAB_TRANSITION_EPSILON) {
+            MobileTabTransition.settled(safeTo)
+        } else {
+            MobileTabTransition(fromIndex = safeFrom, toIndex = safeTo, fraction = fraction)
         }
     }
     val position = calculatePagerPosition(currentPage, currentPageOffsetFraction, pageCount)

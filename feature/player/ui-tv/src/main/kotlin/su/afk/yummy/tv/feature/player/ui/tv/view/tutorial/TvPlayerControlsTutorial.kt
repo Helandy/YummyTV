@@ -40,8 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
-import su.afk.yummy.tv.feature.player.ui.tv.model.TvControlsTutorialStep
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.tv.model.TvControlsTutorialStep
 import su.afk.yummy.tv.feature.player.ui.tv.view.player.TvControlButton
 
 /** Полноэкранное одноразовое обучение управлению ТВ-плеером с пульта. */
@@ -204,7 +204,7 @@ private fun TvControlsTutorialDetails(
                         R.string.player_tv_controls_tutorial_got_it
                     } else {
                         R.string.player_tv_controls_tutorial_next
-                    }
+                    },
                 ),
                 color = color,
                 style = MaterialTheme.typography.titleMedium,

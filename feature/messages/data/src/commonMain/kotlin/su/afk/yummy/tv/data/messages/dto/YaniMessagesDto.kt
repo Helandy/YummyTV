@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class YaniDialogsResponseDto(
-    val response: YaniDialogsPayloadDto = YaniDialogsPayloadDto(),
-)
+data class YaniDialogsResponseDto(val response: YaniDialogsPayloadDto = YaniDialogsPayloadDto())
 
 @Serializable
 data class YaniDialogsPayloadDto(val dialogs: List<YaniDialogDto> = emptyList())
@@ -77,9 +75,7 @@ data class YaniEditMessageBodyDto(
 )
 
 @Serializable
-data class YaniReadMessagesResponseDto(
-    val response: YaniReadMessagesPayloadDto = YaniReadMessagesPayloadDto(),
-)
+data class YaniReadMessagesResponseDto(val response: YaniReadMessagesPayloadDto = YaniReadMessagesPayloadDto())
 
 @Serializable
 data class YaniReadMessagesPayloadDto(val ok: Boolean = false)
@@ -88,9 +84,7 @@ data class YaniReadMessagesPayloadDto(val ok: Boolean = false)
 data class YaniDeleteMessageBodyDto(val reason: String = "")
 
 @Serializable
-data class YaniMessageHistoryResponseDto(
-    val response: List<YaniMessageHistoryEntryDto> = emptyList(),
-)
+data class YaniMessageHistoryResponseDto(val response: List<YaniMessageHistoryEntryDto> = emptyList())
 
 @Serializable
 data class YaniMessageHistoryEntryDto(

@@ -52,7 +52,10 @@ class NextEpisodeReleaseUtilsTest {
         assertEquals("16 окт, 18:00", formatted)
     }
 
-    private fun episodes(aired: Int?, count: Int?) = AnimeEpisodes(
+    private fun episodes(
+        aired: Int?,
+        count: Int?,
+    ) = AnimeEpisodes(
         count = count,
         aired = aired,
         nextDateEpochSeconds = null,

@@ -22,7 +22,10 @@ internal class PlayerEpisodeFlagsHandler(
     private var job: Job? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observe(host: PlayerStateHost, animeId: Int) {
+    fun observe(
+        host: PlayerStateHost,
+        animeId: Int,
+    ) {
         job?.cancel()
         if (animeId <= 0) return
         job = appearanceSettings.showEpisodeFlags

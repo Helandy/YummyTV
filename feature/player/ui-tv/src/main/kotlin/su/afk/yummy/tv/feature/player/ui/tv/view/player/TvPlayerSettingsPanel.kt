@@ -106,15 +106,14 @@ internal fun TvPlayerSettingsPanel(
             if (current != null) {
                 requestFocusUntilTimeout(optionFocus)
             } else {
-                val target = when {
-                    returnPage == TvPlayerSettingsPage.SubtitleTrack && subtitleTrackNames.isEmpty() ->
-                        if (openSubtitlesAvailable) {
-                            TvPlayerSettingsPage.OpenSubtitles
-                        } else {
-                            TvPlayerSettingsPage.SubtitleSize
-                        }
-
-                    else -> returnPage
+                val target = if (returnPage == TvPlayerSettingsPage.SubtitleTrack && subtitleTrackNames.isEmpty()) {
+                    if (openSubtitlesAvailable) {
+                        TvPlayerSettingsPage.OpenSubtitles
+                    } else {
+                        TvPlayerSettingsPage.SubtitleSize
+                    }
+                } else {
+                    returnPage
                 }
                 target?.let { requestFocusUntilTimeout(rowFocus.getValue(it)) }
             }

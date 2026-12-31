@@ -24,9 +24,7 @@ data class YaniLastWatchDto(
 )
 
 @Serializable
-data class YaniLastWatchScreenshotDto(
-    val sizes: YaniLastWatchScreenshotSizesDto? = null,
-)
+data class YaniLastWatchScreenshotDto(val sizes: YaniLastWatchScreenshotSizesDto? = null)
 
 @Serializable
 data class YaniLastWatchScreenshotSizesDto(

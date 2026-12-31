@@ -21,5 +21,4 @@ actual fun listPaneSceneMetadata(
 )
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-actual fun detailPaneSceneMetadata(sceneKey: Any): Map<String, Any> =
-    ListDetailSceneStrategy.detailPane(sceneKey)
+actual fun detailPaneSceneMetadata(sceneKey: Any): Map<String, Any> = ListDetailSceneStrategy.detailPane(sceneKey)

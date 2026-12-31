@@ -13,10 +13,11 @@ import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
 import okhttp3.OkHttpClient
+import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.network.okHttpKtorClient
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailFetcher
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailKeyer
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
@@ -38,6 +39,7 @@ class CoilImageLoaderInstaller(
     private val episodeThumbnailResolver: EpisodeThumbnailResolver,
     private val kodikThumbnailCacheIO: KodikThumbnailCacheIO,
     private val logRecordingSettings: AppLogRecordingSettings,
+    private val analyticsTracker: AnalyticsTracker,
 ) {
 
     @OptIn(ExperimentalCoilApi::class)
@@ -53,7 +55,7 @@ class CoilImageLoaderInstaller(
             // приставках, а при DPAD-скролле её всё равно не видно.
             val isTvInterface = interfaceModePreferences.selectedMode == AppInterfaceMode.TV
             ImageLoader.Builder(it)
-                .logger(CoilErrorLogger(logRecordingSettings))
+                .logger(CoilErrorLogger(logRecordingSettings, analyticsTracker))
                 .crossfade(!isTvInterface)
                 .memoryCache {
                     MemoryCache.Builder()
@@ -75,7 +77,9 @@ class CoilImageLoaderInstaller(
                             httpClient = { imageHttpClient },
                             cacheStrategy = {
                                 StaticAssetCacheStrategy(
-                                    staticPrefixes = { StaticMirrorAuthConfig.baseUrls.map { base -> "${base.trimEnd('/')}/static/" } },
+                                    staticPrefixes = {
+                                        StaticMirrorAuthConfig.baseUrls.map { base -> "${base.trimEnd('/')}/static/" }
+                                    },
                                 )
                             },
                         ),

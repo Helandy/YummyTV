@@ -37,7 +37,6 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.videoEffects
  * остановку; сборка плеера, подмена дорожек Alloha, стабилизация громкости и Cast вынесены.
  */
 @OptIn(UnstableApi::class)
-
 class PlayerMediaSessionService : MediaSessionService() {
     internal val playbackConfig: PlayerPlaybackConfig by lazy { org.koin.core.context.GlobalContext.get().get() }
 
@@ -90,7 +89,7 @@ class PlayerMediaSessionService : MediaSessionService() {
             pipelineReady = bundle.videoEffectsReady,
             effectsFor = { mode -> mode.videoEffects() },
             rebuildPlayer = ::rebuildPlayerWithoutEffects,
-        ).also { it.start(scope = serviceScope, modeFlow = effectiveEnhancementModeFlow) }
+        ).apply { start(scope = serviceScope, modeFlow = effectiveEnhancementModeFlow) }
         // Начальное значение уже учтено при сборке плеера; дальше смена настройки действует сразу.
         settingsStore.audioFocusDisabled
             .distinctUntilChanged()
@@ -116,8 +115,7 @@ class PlayerMediaSessionService : MediaSessionService() {
             .build()
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
-        mediaSession
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
     /** Подключает слушателей сервиса к собранному ExoPlayer и оборачивает его в плеер для сессии. */
     private fun wrapForSession(bundle: PlayerExoPlayerBundle): PlayerVideoOutputTracker {
@@ -205,7 +203,11 @@ class PlayerMediaSessionService : MediaSessionService() {
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+    ): Int {
         analyticsTracker.log(PLAYER_SERVICE_LOG_TAG) {
             "Service onStartCommand startId=$startId action=${intent?.action} " +
                 "stopping=${stopState.isStopping}"
@@ -226,7 +228,10 @@ class PlayerMediaSessionService : MediaSessionService() {
      * «обязан выйти в foreground», а startForeground() старого экземпляра игнорирует — процесс
      * падает с RemoteServiceException. Поэтому после начала остановки уведомление не обновляем.
      */
-    override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+    override fun onUpdateNotification(
+        session: MediaSession,
+        startInForegroundRequired: Boolean,
+    ) {
         if (stopState.isStopping) {
             analyticsTracker.log(PLAYER_SERVICE_LOG_TAG) {
                 "Notification update skipped while stopping foreground=$startInForegroundRequired"

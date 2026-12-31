@@ -11,25 +11,23 @@ import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProg
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPositionSnapshot
 import kotlin.time.Duration.Companion.seconds
 
-fun Player.positionSnapshot(fallbackDurationMs: Long): PlayerPositionSnapshot =
-    PlayerPositionSnapshot(
-        positionMs = currentPosition.coerceAtLeast(0L),
-        durationMs = duration.takeIf { it > 0 } ?: fallbackDurationMs,
-    )
+fun Player.positionSnapshot(fallbackDurationMs: Long): PlayerPositionSnapshot = PlayerPositionSnapshot(
+    positionMs = currentPosition.coerceAtLeast(0L),
+    durationMs = duration.takeIf { it > 0 } ?: fallbackDurationMs,
+)
 
 /**
  * Тип ошибки плеера для аналитики. Имя класса самого исключения в release обфусцировано (`t15`) и
  * группировать по нему нечем, поэтому берём первое необфусцированное (JDK/Android) исключение из
  * цепочки причин, иначе общее «PlaybackException». Конкретный код — в `error_code`.
  */
-fun PlaybackException.analyticsType(): String =
-    generateSequence(cause) { it.cause }
-        .take(CAUSE_SUMMARY_DEPTH)
-        .map { it.javaClass }
-        .firstOrNull { it.name.startsWith("java.") || it.name.startsWith("android.") }
-        ?.simpleName
-        ?.takeIf { it.isNotBlank() }
-        ?: "PlaybackException"
+fun PlaybackException.analyticsType(): String = generateSequence(cause) { it.cause }
+    .take(CAUSE_SUMMARY_DEPTH)
+    .map { it.javaClass }
+    .firstOrNull { it.name.startsWith("java.") || it.name.startsWith("android.") }
+    ?.simpleName
+    ?.takeIf { it.isNotBlank() }
+    ?: "PlaybackException"
 
 /**
  * Цепочка причин ошибки плеера для аналитики.
@@ -39,12 +37,11 @@ fun PlaybackException.analyticsType(): String =
  * чтения (позиция/длина запроса). Прочие исключения — по имени, если оно из JDK/Android.
  */
 @OptIn(UnstableApi::class)
-fun PlaybackException.causeSummary(): String? =
-    generateSequence(cause) { it.cause }
-        .take(CAUSE_SUMMARY_DEPTH)
-        .joinToString(" <- ") { it.describeCause() }
-        .takeIf { it.isNotBlank() }
-        ?.take(CAUSE_SUMMARY_MAX_LENGTH)
+fun PlaybackException.causeSummary(): String? = generateSequence(cause) { it.cause }
+    .take(CAUSE_SUMMARY_DEPTH)
+    .joinToString(" <- ") { it.describeCause() }
+    .takeIf { it.isNotBlank() }
+    ?.take(CAUSE_SUMMARY_MAX_LENGTH)
 
 /**
  * HTTP-код нестандартного ответа из цепочки причин, или null — ошибка пришла не от HTTP-источника.
@@ -52,35 +49,35 @@ fun PlaybackException.causeSummary(): String? =
  * Та же глубина, что у [causeSummary], поэтому код и текст причины всегда описывают одну ошибку.
  */
 @OptIn(UnstableApi::class)
-fun PlaybackException.httpStatusCode(): Int? =
-    generateSequence(cause) { it.cause }
-        .take(CAUSE_SUMMARY_DEPTH)
-        .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
-        .firstOrNull()
-        ?.responseCode
+fun PlaybackException.httpStatusCode(): Int? = generateSequence(cause) { it.cause }
+    .take(CAUSE_SUMMARY_DEPTH)
+    .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+    .firstOrNull()
+    ?.responseCode
 
 /**
  * Заголовок `X-VD` из HTTP-ответа CDN (например `session_blocked`, `client_blocked`, `token_decrypt`),
  * или null — если ошибка не от HTTP-источника или заголовка нет.
  */
 @OptIn(UnstableApi::class)
-fun PlaybackException.xVdHeader(): String? =
-    generateSequence(cause) { it.cause }
-        .take(CAUSE_SUMMARY_DEPTH)
-        .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
-        .firstOrNull()
-        ?.headerFields
-        ?.entries
-        ?.firstOrNull { it.key.equals("X-VD", ignoreCase = true) }
-        ?.value
-        ?.firstOrNull()
-        ?.trim()
-        ?.takeIf { it.isNotBlank() }
+fun PlaybackException.xVdHeader(): String? = generateSequence(cause) { it.cause }
+    .take(CAUSE_SUMMARY_DEPTH)
+    .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+    .firstOrNull()
+    ?.headerFields
+    ?.entries
+    ?.firstOrNull { it.key.equals("X-VD", ignoreCase = true) }
+    ?.value
+    ?.firstOrNull()
+    ?.trim()
+    ?.takeIf { it.isNotBlank() }
 
 @OptIn(UnstableApi::class)
 private fun Throwable.describeCause(): String = when (this) {
     is ParserException ->
-        "ParserException(malformed=$contentIsMalformed, dataType=$dataType, msg=${message.orEmpty().take(PARSER_MESSAGE_LENGTH)})"
+        "ParserException(malformed=$contentIsMalformed, dataType=$dataType, msg=${message.orEmpty().take(
+            PARSER_MESSAGE_LENGTH,
+        )})"
 
     is HttpDataSource.InvalidResponseCodeException -> {
         val contentType = headerFields.entries
@@ -99,10 +96,11 @@ private fun Throwable.describeCause(): String = when (this) {
     is HttpDataSource.HttpDataSourceException ->
         "HttpDataSource(type=$type, position=${dataSpec.position}, length=${dataSpec.length})"
 
-    else -> javaClass.name
-        .takeIf { it.startsWith("java.") || it.startsWith("android.") }
-        ?.substringAfterLast('.')
-        ?: "other"
+    else ->
+        javaClass.name
+            .takeIf { it.startsWith("java.") || it.startsWith("android.") }
+            ?.substringAfterLast('.')
+            ?: "other"
 }
 
 private const val CAUSE_SUMMARY_DEPTH = 4
@@ -150,7 +148,10 @@ fun Player.isPlaybackActive(): Boolean =
 suspend fun Player.awaitNextEvent() {
     val signal = CompletableDeferred<Unit>()
     val listener = object : Player.Listener {
-        override fun onEvents(player: Player, events: Player.Events) {
+        override fun onEvents(
+            player: Player,
+            events: Player.Events,
+        ) {
             signal.complete(Unit)
         }
     }

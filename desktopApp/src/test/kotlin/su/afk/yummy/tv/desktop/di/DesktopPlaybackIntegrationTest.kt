@@ -137,7 +137,7 @@ class DesktopPlaybackIntegrationTest {
                     engine.open(result.url, result.headers, sessionId = sessionId)
                     val state = withTimeoutOrNull(15_000) {
                         engine.state.first {
-                            it.sessionId == sessionId && (it.error != null || it.playing && it.positionSeconds > 1)
+                            it.sessionId == sessionId && (it.error != null || (it.playing && it.positionSeconds > 1))
                         }
                     }
                     println("Playback: $state")

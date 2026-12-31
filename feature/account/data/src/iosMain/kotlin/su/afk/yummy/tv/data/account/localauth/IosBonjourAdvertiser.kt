@@ -35,7 +35,10 @@ internal class IosBonjourAdvertiser {
                 onRegistered(sender.name)
             }
 
-            override fun netService(sender: NSNetService, didNotPublish: Map<Any?, *>) {
+            override fun netService(
+                sender: NSNetService,
+                didNotPublish: Map<Any?, *>,
+            ) {
                 onFailure()
             }
         }

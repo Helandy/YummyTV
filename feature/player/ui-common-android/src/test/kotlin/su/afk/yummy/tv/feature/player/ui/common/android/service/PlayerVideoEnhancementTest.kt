@@ -236,7 +236,7 @@ class PlayerVideoEnhancementTest : BaseUnitTest() {
                 }
             },
             rebuildPlayer = { rebuildRequests++ },
-        ).also { it.start(scope, effectiveFlow) }
+        ).apply { start(scope, effectiveFlow) }
 
         // 1080p включительно оставляет улучшение без пересборки плеера.
         resolution.value = 1920 to 1080
@@ -273,7 +273,7 @@ class PlayerVideoEnhancementTest : BaseUnitTest() {
             }
         },
         rebuildPlayer = { rebuildRequests++ },
-    ).also { it.start(scope, mode) }
+    ).apply { start(scope, this@PlayerVideoEnhancementTest.mode) }
 
     /** Меняет режим и проматывает паузу перед применением (debounce в [PlayerVideoEnhancement]). */
     private fun changeMode(value: VideoEnhancementMode) {

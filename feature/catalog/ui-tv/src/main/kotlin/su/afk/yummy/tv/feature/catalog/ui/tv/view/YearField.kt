@@ -80,7 +80,7 @@ internal fun YearField(
                     Key.DirectionCenter,
                     Key.Enter,
                     Key.NumPadEnter,
-                        -> {
+                    -> {
                         if (!editing) {
                             editing = true
                             keyboardController?.show()

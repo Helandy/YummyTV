@@ -23,8 +23,9 @@ internal fun PlayerState.State.remoteVideoId(pickSeed: Int = processPickSeed): I
     val episodeKey = activeEpisode(this).takeIf { it.isNotBlank() }?.episodeGroupKey() ?: return 0
     val dubbingName = activeDubbingName(this)
     val dubbings = sourceGraph.balancers.flatMap { it.dubbings }
-    fun List<PlayerSourceEpisode>.matches(): List<Int> =
-        filter { it.id > 0 && it.number.episodeGroupKey() == episodeKey }.map { it.id }
+    fun List<PlayerSourceEpisode>.matches(): List<Int> = filter {
+        it.id > 0 && it.number.episodeGroupKey() == episodeKey
+    }.map { it.id }
 
     val sameDubbing = dubbings.filter { it.name == dubbingName }.flatMap { it.episodes.matches() }
     val candidates = sameDubbing.ifEmpty { dubbings.flatMap { it.episodes.matches() } }.distinct()

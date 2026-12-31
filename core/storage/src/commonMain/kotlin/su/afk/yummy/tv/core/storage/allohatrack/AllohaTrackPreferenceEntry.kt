@@ -1,8 +1,7 @@
 package su.afk.yummy.tv.core.storage.allohatrack
 
-import kotlin.time.Clock
-
 import androidx.room.Entity
+import kotlin.time.Clock
 
 /**
  * Запоминает выбор пользователя внутри Alloha-плеера (альтернативная аудиодорожка/субтитры)

@@ -8,5 +8,6 @@ import platform.Foundation.NSProcessInfo
 import platform.Foundation.isLowPowerModeEnabled
 
 @Composable
-actual fun rememberPowerSaveMode(): State<Boolean> =
-    remember { mutableStateOf(NSProcessInfo.processInfo.isLowPowerModeEnabled()) }
+actual fun rememberPowerSaveMode(): State<Boolean> = remember {
+    mutableStateOf(NSProcessInfo.processInfo.isLowPowerModeEnabled())
+}

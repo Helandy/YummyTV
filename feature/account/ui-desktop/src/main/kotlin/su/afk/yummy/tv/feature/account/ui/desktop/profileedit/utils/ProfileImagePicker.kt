@@ -2,12 +2,12 @@ package su.afk.yummy.tv.feature.account.ui.desktop.profileedit.utils
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import su.afk.yummy.tv.domain.account.model.ProfileImageKind
+import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 import java.io.File
 import java.util.Base64
 import javax.swing.JFileChooser
 import javax.swing.filechooser.FileNameExtensionFilter
-import su.afk.yummy.tv.domain.account.model.ProfileImageKind
-import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 
 internal fun chooseProfileImage(
     kind: ProfileImageKind,

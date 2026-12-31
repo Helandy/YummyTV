@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.settings.ui.tv.view.category
 
-import su.afk.yummy.tv.feature.settings.model.hint
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,8 +18,8 @@ import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_HANDLE
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.core.utils.system.copyToClipboard
 import su.afk.yummy.tv.core.utils.system.openExternalUri
-import su.afk.yummy.tv.feature.settings.ui.tv.BuildConfig
 import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.model.hint
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_analytics_id_copied
 import su.afk.yummy.tv.feature.settings.resources.settings_analytics_id_label
@@ -36,12 +35,13 @@ import su.afk.yummy.tv.feature.settings.resources.settings_session_storage_fallb
 import su.afk.yummy.tv.feature.settings.resources.settings_session_storage_label
 import su.afk.yummy.tv.feature.settings.resources.settings_update_check
 import su.afk.yummy.tv.feature.settings.resources.settings_version_label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.tv.BuildConfig
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.AboutRow
 import su.afk.yummy.tv.feature.settings.ui.tv.view.ReleaseNotesTvDialog
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsDivider
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 
 @Composable
 internal fun SettingsTvAboutContent(

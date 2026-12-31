@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_playback
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_update_open_releases
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_updates_title
@@ -32,7 +31,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.settings_app
 import su.afk.yummy.tv.core.designsystem.desktop.settings_title
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
-import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
 import su.afk.yummy.tv.feature.settings.resources.settings_category_storage
 import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_title
 import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_title
@@ -42,6 +40,8 @@ import su.afk.yummy.tv.feature.settings.ui.desktop.utils.desktopIcon
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.desktopLabel
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsCard
 import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsListRow
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
+import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
 
 @Composable
 fun SettingsDesktopScreen(

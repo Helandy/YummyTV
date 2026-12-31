@@ -8,6 +8,4 @@ import kotlinx.serialization.Serializable
  * @property response Полезная нагрузка с параметрами WebAuthn для создания ключа.
  */
 @Serializable
-data class YaniPasskeyGenResponseDto(
-    val response: YaniPasskeyGenDto = YaniPasskeyGenDto(),
-)
+data class YaniPasskeyGenResponseDto(val response: YaniPasskeyGenDto = YaniPasskeyGenDto())

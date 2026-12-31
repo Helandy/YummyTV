@@ -9,9 +9,7 @@ import su.afk.yummy.tv.domain.player.utils.toFallbackVideo
 import su.afk.yummy.tv.domain.player.utils.toPlayerSourceGraph
 
 /** Собирает граф доступных источников плеера из навигационных данных и списка видео. */
-class GetPlayerSourceGraphUseCase(
-    private val repository: PlayerSourceRepository,
-) {
+class GetPlayerSourceGraphUseCase(private val repository: PlayerSourceRepository) {
     suspend operator fun invoke(
         request: PlayerSourceRequest,
         forceRefreshVideos: Boolean = false,

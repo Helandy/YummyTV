@@ -42,10 +42,9 @@ class YaniUserListKindStatusParsingTest : BaseUnitTest() {
         assertEquals(4, items.size)
     }
 
-    private fun cachedItems() =
-        YaniApiJson.decodeFromString<YaniUserListResponseDto>(USER_LIST_JSON).response
-            .toUserListCache(userId = 1, listId = 1, language = "ru", cachedAt = 0L)
-            .items
+    private fun cachedItems() = YaniApiJson.decodeFromString<YaniUserListResponseDto>(USER_LIST_JSON).response
+        .toUserListCache(userId = 1, listId = 1, language = "ru", cachedAt = 0L)
+        .items
 
     private companion object {
         val USER_LIST_JSON = """

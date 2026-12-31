@@ -35,7 +35,12 @@ class DesktopPlaybackEngine internal constructor(
     }
 
     // Отдельная сессия libVLC на каждый поток исключает утечку заголовков и опций между сериями.
-    override fun open(url: String, headers: Map<String, String>, startSeconds: Double, sessionId: Long) = enqueue {
+    override fun open(
+        url: String,
+        headers: Map<String, String>,
+        startSeconds: Double,
+        sessionId: Long,
+    ) = enqueue {
         val keepFullscreen = current.value.fullscreen
         release(keepFullscreen = keepFullscreen)
         current.value = PlaybackState(sessionId = sessionId, fullscreen = keepFullscreen)
@@ -103,7 +108,10 @@ class DesktopPlaybackEngine internal constructor(
         current.value = PlaybackState(error = code, sessionId = current.value.sessionId)
     }
 
-    private fun release(finalState: PlaybackState? = null, keepFullscreen: Boolean = false) {
+    private fun release(
+        finalState: PlaybackState? = null,
+        keepFullscreen: Boolean = false,
+    ) {
         polling?.cancel(false)
         polling = null
         vlc?.close()

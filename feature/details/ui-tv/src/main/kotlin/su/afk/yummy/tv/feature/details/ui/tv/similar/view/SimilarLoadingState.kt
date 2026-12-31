@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import su.afk.yummy.tv.core.designsystem.dimensions.currentTvTitleCardDimensions
-import su.afk.yummy.tv.core.designsystem.dimensions.TITLE_POSTER_ASPECT_RATIO
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -29,8 +27,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.dimensions.TITLE_POSTER_ASPECT_RATIO
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
-
+import su.afk.yummy.tv.core.designsystem.dimensions.currentTvTitleCardDimensions
 
 @Composable
 internal fun SimilarLoadingState(modifier: Modifier = Modifier) {
@@ -71,7 +70,10 @@ internal fun SimilarLoadingState(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SimilarSkeletonCard(alpha: Float, color: Color) {
+private fun SimilarSkeletonCard(
+    alpha: Float,
+    color: Color,
+) {
     // Ширина и пропорции постера — как у TvTitleCard, под постером название в две строки (bodyLarge, 24dp).
     Column(modifier = Modifier.width(currentTvTitleCardDimensions().width)) {
         SkeletonBlock(

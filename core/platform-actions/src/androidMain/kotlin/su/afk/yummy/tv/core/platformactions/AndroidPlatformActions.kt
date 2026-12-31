@@ -7,9 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 
-class AndroidPlatformActions(
-    private val context: Context,
-) : PlatformActions {
+class AndroidPlatformActions(private val context: Context) : PlatformActions {
 
     override fun openUrl(url: String) {
         val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
@@ -19,7 +17,10 @@ class AndroidPlatformActions(
         runCatching { context.startActivity(intent) }
     }
 
-    override fun shareText(text: String, title: String?) {
+    override fun shareText(
+        text: String,
+        title: String?,
+    ) {
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
@@ -30,7 +31,10 @@ class AndroidPlatformActions(
         runCatching { context.startActivity(chooser) }
     }
 
-    override fun copyToClipboard(text: String, label: String?) {
+    override fun copyToClipboard(
+        text: String,
+        label: String?,
+    ) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         clipboard.setPrimaryClip(ClipData.newPlainText(label.orEmpty(), text))
     }

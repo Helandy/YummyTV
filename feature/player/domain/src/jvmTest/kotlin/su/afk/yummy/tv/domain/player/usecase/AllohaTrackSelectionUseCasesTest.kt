@@ -50,7 +50,9 @@ class AllohaTrackSelectionUseCasesTest : BaseUnitTest() {
         SaveAllohaAudioSelectionUseCase(repository)(ANIME_ID, DUBBING, PLAYER, "Русский")
 
         coVerify {
-            repository.save(AllohaTrackPreference(ANIME_ID, DUBBING, PLAYER, "Русский", null, null, subtitleOff = false))
+            repository.save(
+                AllohaTrackPreference(ANIME_ID, DUBBING, PLAYER, "Русский", null, null, subtitleOff = false),
+            )
         }
     }
 

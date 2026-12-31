@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.domain.account.usecase
 
-import su.afk.yummy.tv.domain.account.utils.notifyBooleanMutationFailure
 import su.afk.yummy.tv.domain.account.model.AccountMutationAction
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.VideoSubscriptionRepository
+import su.afk.yummy.tv.domain.account.utils.notifyBooleanMutationFailure
 
 /**
  * Переключает подписку на новые серии выбранной озвучки.
@@ -15,15 +15,17 @@ class SetVideoSubscriptionUseCase(
     private val repository: VideoSubscriptionRepository,
     private val mutationErrorNotifier: AccountMutationErrorRepository,
 ) {
-    suspend operator fun invoke(videoId: Int, subscribed: Boolean): Boolean =
-        notifyBooleanMutationFailure(
-            mutationErrorNotifier,
-            if (subscribed) {
-                AccountMutationAction.SET_VIDEO_SUBSCRIPTION
-            } else {
-                AccountMutationAction.REMOVE_VIDEO_SUBSCRIPTION
-            },
-        ) {
-            repository.setSubscribed(videoId, subscribed)
-        }
+    suspend operator fun invoke(
+        videoId: Int,
+        subscribed: Boolean,
+    ): Boolean = notifyBooleanMutationFailure(
+        mutationErrorNotifier,
+        if (subscribed) {
+            AccountMutationAction.SET_VIDEO_SUBSCRIPTION
+        } else {
+            AccountMutationAction.REMOVE_VIDEO_SUBSCRIPTION
+        },
+    ) {
+        repository.setSubscribed(videoId, subscribed)
+    }
 }

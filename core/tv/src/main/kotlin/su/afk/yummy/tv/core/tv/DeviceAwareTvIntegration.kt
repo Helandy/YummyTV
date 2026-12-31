@@ -29,7 +29,7 @@ internal class DeviceAwareTvIntegration(
 
     private val isTelevision: Boolean
         get() = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK ==
-                Configuration.UI_MODE_TYPE_TELEVISION
+            Configuration.UI_MODE_TYPE_TELEVISION
 
     override val isSupported: Boolean
         get() = isTelevision

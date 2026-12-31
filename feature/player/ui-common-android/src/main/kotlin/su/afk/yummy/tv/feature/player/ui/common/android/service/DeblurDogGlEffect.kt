@@ -25,8 +25,10 @@ import androidx.media3.effect.GlShaderProgram
  */
 @OptIn(UnstableApi::class)
 internal class DeblurDogGlEffect : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram =
-        DeblurDogShaderProgram(useHdr)
+    override fun toGlShaderProgram(
+        context: Context,
+        useHdr: Boolean,
+    ): GlShaderProgram = DeblurDogShaderProgram(useHdr)
 }
 
 @OptIn(UnstableApi::class)
@@ -40,7 +42,10 @@ private class DeblurDogShaderProgram(useHdr: Boolean) : BaseGlShaderProgram(useH
     private val textures = IntArray(2)
     private val framebuffers = IntArray(2)
 
-    override fun configure(inputWidth: Int, inputHeight: Int): Size {
+    override fun configure(
+        inputWidth: Int,
+        inputHeight: Int,
+    ): Size {
         if (width == inputWidth && height == inputHeight && textures[0] != 0) return Size(inputWidth, inputHeight)
         try {
             deleteBuffers()
@@ -58,7 +63,10 @@ private class DeblurDogShaderProgram(useHdr: Boolean) : BaseGlShaderProgram(useH
         return Size(inputWidth, inputHeight)
     }
 
-    override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
+    override fun drawFrame(
+        inputTexId: Int,
+        presentationTimeUs: Long,
+    ) {
         // Выходной кадр базовый класс уже привязал: запоминаем его, чтобы вернуться после промежуточных проходов.
         val outputFramebuffer = IntArray(1)
         GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, outputFramebuffer, 0)
@@ -71,7 +79,11 @@ private class DeblurDogShaderProgram(useHdr: Boolean) : BaseGlShaderProgram(useH
         }
     }
 
-    private fun draw(program: GlProgram, framebuffer: Int, vararg samplers: Pair<String, Int>) {
+    private fun draw(
+        program: GlProgram,
+        framebuffer: Int,
+        vararg samplers: Pair<String, Int>,
+    ) {
         GlUtil.focusFramebufferUsingCurrentContext(framebuffer, width, height)
         program.use()
         samplers.forEachIndexed { unit, (name, texture) -> program.setSamplerTexIdUniform(name, texture, unit) }

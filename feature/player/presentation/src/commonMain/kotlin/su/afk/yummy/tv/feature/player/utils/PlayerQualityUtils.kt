@@ -25,7 +25,10 @@ internal fun adaptiveQualityActive(state: PlayerState.State): Boolean =
  * Метка, до которой доходит адаптация при потолке [ceilingHeight]: самая высокая не выше потолка.
  * Если все качества выше потолка, берётся лучшее из доступных — так же выбирает старт потока.
  */
-internal fun adaptiveLimitLabel(labels: Collection<String>, ceilingHeight: Int): String? {
+internal fun adaptiveLimitLabel(
+    labels: Collection<String>,
+    ceilingHeight: Int,
+): String? {
     val levels = labels.mapNotNull { label -> label.qualityHeight()?.let { label to it } }
     return levels.filter { it.second <= ceilingHeight }.maxByOrNull { it.second }?.first
         ?: levels.maxByOrNull { it.second }?.first
@@ -41,7 +44,10 @@ internal fun preferredQualityForLabel(label: String): PreferredVideoQuality? {
 }
 
 /** Ближайшая метка качества ниже [active] (1080p → 720p) или `null`, если ниже ничего нет. */
-internal fun lowerQualityLabel(labels: Collection<String>, active: String?): String? {
+internal fun lowerQualityLabel(
+    labels: Collection<String>,
+    active: String?,
+): String? {
     val activeHeight = active?.qualityHeight() ?: return null
     return labels
         .mapNotNull { label -> label.qualityHeight()?.let { label to it } }
@@ -51,9 +57,8 @@ internal fun lowerQualityLabel(labels: Collection<String>, active: String?): Str
 }
 
 /** У DreamersCast аудиогруппа и реальные битрейты доступны только через исходный HLS master. */
-fun String?.isDreamerscastMaster(): Boolean =
-    this != null && startsWith("https://play.dreamerscast.com/") &&
-        substringBefore('?').endsWith("/master.m3u8")
+fun String?.isDreamerscastMaster(): Boolean = this != null && startsWith("https://play.dreamerscast.com/") &&
+    substringBefore('?').endsWith("/master.m3u8")
 
 /** Для онлайн-плеера кодируем высоту как у Aniboom. Загрузчику оставляем отдельные ссылки из репозитория. */
 internal fun playbackQualities(

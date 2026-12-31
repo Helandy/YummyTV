@@ -31,9 +31,7 @@ private data class PlayerAnalyticsSource(
     val dubbing: String,
 )
 
-internal class PlayerAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class PlayerAnalytics(private val tracker: AnalyticsTracker) {
     // Silent retries (Alloha recovery, playback retry) re-resolve the same episode/dubbing/player
     // repeatedly, calling eventStreamResolveFailed on every attempt. Without this, a source that
     // stays broken floods non-fatal reporting with identical reports. Only the first failure per
@@ -55,7 +53,10 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_SCREEN_OPENED, playerParams(animeId, animeName))
     }
 
@@ -64,7 +65,10 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRetryStream(animeId: Int, animeName: String? = null) {
+    fun eventRetryStream(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_RETRY_STREAM_SELECTED, playerParams(animeId, animeName))
     }
 
@@ -73,12 +77,18 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRateTitle(animeId: Int, animeName: String? = null) {
+    fun eventRateTitle(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_RATE_TITLE_SELECTED, playerParams(animeId, animeName))
     }
 
     /** Пользователь открыл управление уведомлениями о новых сериях из плеера. */
-    fun eventManageSubscriptions(animeId: Int, animeName: String? = null) {
+    fun eventManageSubscriptions(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_MANAGE_SUBSCRIPTIONS_SELECTED, playerParams(animeId, animeName))
     }
 
@@ -87,7 +97,10 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventOpenDetails(animeId: Int, animeName: String? = null) {
+    fun eventOpenDetails(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_DETAILS_SELECTED, playerParams(animeId, animeName))
     }
 
@@ -96,7 +109,10 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventPrevEpisode(animeId: Int, animeName: String? = null) {
+    fun eventPrevEpisode(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_PREVIOUS_EPISODE_SELECTED, playerParams(animeId, animeName))
     }
 
@@ -105,7 +121,10 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, source.
      */
-    fun eventNextEpisode(state: PlayerState.State, source: PlayerNextEpisodeSource) {
+    fun eventNextEpisode(
+        state: PlayerState.State,
+        source: PlayerNextEpisodeSource,
+    ) {
         tracker.track(
             EVENT_NEXT_EPISODE_SELECTED,
             sourceParams(state.analyticsSource()) + analyticsParamsOf(
@@ -120,7 +139,11 @@ internal class PlayerAnalytics(
      * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, position_ms,
      * duration_ms, has_next_episode.
      */
-    fun eventEpisodeCompleted(state: PlayerState.State, positionMs: Long, durationMs: Long) {
+    fun eventEpisodeCompleted(
+        state: PlayerState.State,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         tracker.track(
             EVENT_EPISODE_COMPLETED,
             sourceParams(state.analyticsSource()) + analyticsParamsOf(
@@ -137,7 +160,11 @@ internal class PlayerAnalytics(
      * Параметры: anime_id, anime_name, video_id, player_id, episode, player, dubbing, position_ms,
      * duration_ms, has_next_episode.
      */
-    fun eventEpisodeFullyCompleted(state: PlayerState.State, positionMs: Long, durationMs: Long) {
+    fun eventEpisodeFullyCompleted(
+        state: PlayerState.State,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         tracker.track(
             EVENT_EPISODE_FULLY_COMPLETED,
             sourceParams(state.analyticsSource()) + analyticsParamsOf(
@@ -153,7 +180,11 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id, episode, player, dubbing, index, position_ms.
      */
-    fun eventDubbingSelected(state: PlayerState.State, index: Int, positionMs: Long) {
+    fun eventDubbingSelected(
+        state: PlayerState.State,
+        index: Int,
+        positionMs: Long,
+    ) {
         tracker.track(
             EVENT_DUBBING_SELECTED,
             sourceParams(state.analyticsSource()) + analyticsParamsOf(
@@ -168,7 +199,11 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id, episode, player, dubbing, index, position_ms.
      */
-    fun eventBalancerSelected(state: PlayerState.State, index: Int, positionMs: Long) {
+    fun eventBalancerSelected(
+        state: PlayerState.State,
+        index: Int,
+        positionMs: Long,
+    ) {
         tracker.track(
             EVENT_BALANCER_SELECTED,
             sourceParams(state.analyticsSource()) + analyticsParamsOf(
@@ -183,7 +218,11 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, quality.
      */
-    fun eventQualitySelected(animeId: Int, quality: String, animeName: String? = null) {
+    fun eventQualitySelected(
+        animeId: Int,
+        quality: String,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_QUALITY_SELECTED,
             playerParams(animeId, animeName) + analyticsParamsOf(PARAM_QUALITY to quality),
@@ -195,7 +234,11 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, speed.
      */
-    fun eventSpeedSelected(animeId: Int, speed: Float, animeName: String? = null) {
+    fun eventSpeedSelected(
+        animeId: Int,
+        speed: Float,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_SPEED_SELECTED,
             playerParams(animeId, animeName) + analyticsParamsOf(PARAM_SPEED to speed),
@@ -207,7 +250,11 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, mode.
      */
-    fun eventResizeModeSelected(animeId: Int, mode: PlayerResizeMode, animeName: String? = null) {
+    fun eventResizeModeSelected(
+        animeId: Int,
+        mode: PlayerResizeMode,
+        animeName: String? = null,
+    ) {
         tracker.track(
             eventName = EVENT_RESIZE_MODE_SELECTED,
             params = playerParams(animeId, animeName) + analyticsParamsOf(PARAM_MODE to mode.name.lowercase()),
@@ -219,7 +266,11 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, level.
      */
-    fun eventZoomLevelSelected(animeId: Int, level: PlayerZoomLevel, animeName: String? = null) {
+    fun eventZoomLevelSelected(
+        animeId: Int,
+        level: PlayerZoomLevel,
+        animeName: String? = null,
+    ) {
         tracker.track(
             eventName = EVENT_ZOOM_LEVEL_SELECTED,
             params = playerParams(animeId, animeName) + analyticsParamsOf(PARAM_LEVEL to level.name.lowercase()),
@@ -447,7 +498,12 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, quality (выбранное), from_quality.
      */
-    fun eventDecoderQualityChanged(animeId: Int, fromQuality: String?, quality: String, animeName: String? = null) {
+    fun eventDecoderQualityChanged(
+        animeId: Int,
+        fromQuality: String?,
+        quality: String,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_DECODER_QUALITY_CHANGED,
             playerParams(animeId, animeName) + analyticsParamsOf(
@@ -462,7 +518,12 @@ internal class PlayerAnalytics(
      *
      * Параметры: anime_id, anime_name, quality (новое), from_quality.
      */
-    fun eventQualityAutoFallback(animeId: Int, fromQuality: String?, quality: String, animeName: String? = null) {
+    fun eventQualityAutoFallback(
+        animeId: Int,
+        fromQuality: String?,
+        quality: String,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_QUALITY_AUTO_FALLBACK,
             playerParams(animeId, animeName) + analyticsParamsOf(
@@ -561,33 +622,33 @@ internal class PlayerAnalytics(
         )
     }
 
-    private fun playerParams(animeId: Int, animeName: String?): Map<String, String> =
-        analyticsParamsOf(
-            PARAM_ANIME_ID to animeId.takeIf { it > 0 },
-            PARAM_ANIME_NAME to animeName.takeIf { animeId > 0 },
-        )
+    private fun playerParams(
+        animeId: Int,
+        animeName: String?,
+    ): Map<String, String> = analyticsParamsOf(
+        PARAM_ANIME_ID to animeId.takeIf { it > 0 },
+        PARAM_ANIME_NAME to animeName.takeIf { animeId > 0 },
+    )
 
-    private fun PlayerState.State.analyticsSource(): PlayerAnalyticsSource =
-        PlayerAnalyticsSource(
-            animeId = animeId,
-            animeName = animeTitle,
-            videoId = activeVideoId(this),
-            playerId = activePlayerId(this),
-            episode = activeEpisode(this),
-            balancer = activeBalancerName(this),
-            dubbing = activeDubbingName(this),
-        )
+    private fun PlayerState.State.analyticsSource(): PlayerAnalyticsSource = PlayerAnalyticsSource(
+        animeId = animeId,
+        animeName = animeTitle,
+        videoId = activeVideoId(this),
+        playerId = activePlayerId(this),
+        episode = activeEpisode(this),
+        balancer = activeBalancerName(this),
+        dubbing = activeDubbingName(this),
+    )
 
-    private fun sourceParams(source: PlayerAnalyticsSource): Map<String, String> =
-        analyticsParamsOf(
-            PARAM_ANIME_ID to source.animeId.takeIf { it > 0 },
-            PARAM_ANIME_NAME to source.animeName.takeIf { source.animeId > 0 },
-            PARAM_VIDEO_ID to source.videoId.takeIf { it > 0 },
-            PARAM_PLAYER_ID to source.playerId,
-            PARAM_EPISODE to source.episode,
-            PARAM_PLAYER to source.balancer,
-            PARAM_DUBBING to source.dubbing,
-        )
+    private fun sourceParams(source: PlayerAnalyticsSource): Map<String, String> = analyticsParamsOf(
+        PARAM_ANIME_ID to source.animeId.takeIf { it > 0 },
+        PARAM_ANIME_NAME to source.animeName.takeIf { source.animeId > 0 },
+        PARAM_VIDEO_ID to source.videoId.takeIf { it > 0 },
+        PARAM_PLAYER_ID to source.playerId,
+        PARAM_EPISODE to source.episode,
+        PARAM_PLAYER to source.balancer,
+        PARAM_DUBBING to source.dubbing,
+    )
 
     private fun playerErrorReportMessage(
         eventName: String,
@@ -619,38 +680,36 @@ internal class PlayerAnalytics(
         }
     }
 
-    private fun syntheticPlayerError(eventName: String, message: String): Throwable =
-        IllegalStateException("$eventName: ${message.analyticsMessage() ?: "unknown"}")
+    private fun syntheticPlayerError(
+        eventName: String,
+        message: String,
+    ): Throwable = IllegalStateException("$eventName: ${message.analyticsMessage() ?: "unknown"}")
 
     private fun PlayerState.State.hasNextEpisode(): Boolean {
         val selection = normalizedSourceSelection(this)
         return selection.episodeIndex < activeDubbingEpisodes(this).lastIndex
     }
 
-    private fun Throwable.analyticsMessage(): String? =
-        (message ?: message)
-            ?.analyticsMessage()
+    private fun Throwable.analyticsMessage(): String? = (message ?: message)
+        ?.analyticsMessage()
 
-    private fun String.analyticsMessage(): String? =
-        trim()
-            .takeIf { it.isNotBlank() }
-            ?.lineSequence()
-            ?.joinToString(" ")
-            ?.take(MAX_ERROR_MESSAGE_LENGTH)
+    private fun String.analyticsMessage(): String? = trim()
+        .takeIf { it.isNotBlank() }
+        ?.lineSequence()
+        ?.joinToString(" ")
+        ?.take(MAX_ERROR_MESSAGE_LENGTH)
 
-    private fun PlayerSkipType.analyticsValue(): String =
-        when (this) {
-            PlayerSkipType.Opening -> "opening"
-            PlayerSkipType.Ending -> "ending"
-        }
+    private fun PlayerSkipType.analyticsValue(): String = when (this) {
+        PlayerSkipType.Opening -> "opening"
+        PlayerSkipType.Ending -> "ending"
+    }
 
-    private fun PlayerNextEpisodeSource.analyticsValue(): String =
-        when (this) {
-            PlayerNextEpisodeSource.Controls -> "controls"
-            PlayerNextEpisodeSource.EndPrompt -> "end_prompt"
-            PlayerNextEpisodeSource.EpisodeEnd -> "episode_end"
-            PlayerNextEpisodeSource.UnavailableDialog -> "unavailable_dialog"
-        }
+    private fun PlayerNextEpisodeSource.analyticsValue(): String = when (this) {
+        PlayerNextEpisodeSource.Controls -> "controls"
+        PlayerNextEpisodeSource.EndPrompt -> "end_prompt"
+        PlayerNextEpisodeSource.EpisodeEnd -> "episode_end"
+        PlayerNextEpisodeSource.UnavailableDialog -> "unavailable_dialog"
+    }
 
     internal companion object {
         private const val DEBUG_LOG_TAG = PersistedLogTags.PLAYER_VIEW_MODEL

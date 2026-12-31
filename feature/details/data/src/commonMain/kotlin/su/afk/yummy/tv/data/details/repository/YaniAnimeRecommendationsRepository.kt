@@ -79,21 +79,23 @@ internal class YaniAnimeRecommendationsRepository(
         }
     }
 
-    override suspend fun setAnimeRecommendationIgnored(animeId: Int, ignored: Boolean): Boolean =
-        withContext(Dispatchers.IO) {
-            val response = if (ignored) {
-                api.ignoreAnimeRecommendation(animeId)
-            } else {
-                api.restoreAnimeRecommendation(animeId)
-            }
-            response.response.also { updated ->
-                if (updated) {
-                    invalidateRecommendationCache()
-                    // Единая точка правды для всех экранов: главная фильтрует ленту по этому набору.
-                    settingsStore.setRecommendationHidden(animeId, ignored)
-                }
+    override suspend fun setAnimeRecommendationIgnored(
+        animeId: Int,
+        ignored: Boolean,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val response = if (ignored) {
+            api.ignoreAnimeRecommendation(animeId)
+        } else {
+            api.restoreAnimeRecommendation(animeId)
+        }
+        response.response.also { updated ->
+            if (updated) {
+                invalidateRecommendationCache()
+                // Единая точка правды для всех экранов: главная фильтрует ленту по этому набору.
+                settingsStore.setRecommendationHidden(animeId, ignored)
             }
         }
+    }
 
     override suspend fun voteAnimeRecommendation(
         animeId: Int,

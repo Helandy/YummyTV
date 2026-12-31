@@ -48,8 +48,7 @@ class S3AvailabilitySourceImpl(
         return httpClient.fetchText("availability/${shardOf(malId)}/$malId.json").getOrNull()
     }
 
-    override suspend fun fetchMirrors(): Map<String, List<String>> =
-        mirrorsCache.get().orEmpty()
+    override suspend fun fetchMirrors(): Map<String, List<String>> = mirrorsCache.get().orEmpty()
 
     internal companion object {
         private const val ONGOING_PATH = "availability/ongoing.json"

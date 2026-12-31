@@ -8,15 +8,12 @@ import su.afk.yummy.tv.source.moon.domain.repository.MoonRepository
  * Превращает страницу плеера Moon в поток: ссылка на файл зашита в скрипт страницы, поэтому она читается в момент воспроизведения.
  * Отсутствие страницы — [MoonStreamsResult.NotFound], сбой сети и изменившаяся страница — [MoonStreamsResult.Failed].
  */
-class ResolveMoonStreamsUseCase(
-    private val repository: MoonRepository,
-) {
-    suspend operator fun invoke(pageUrl: String): MoonStreamsResult =
-        try {
-            repository.getStreams(pageUrl)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            MoonStreamsResult.Failed(error.message)
-        }
+class ResolveMoonStreamsUseCase(private val repository: MoonRepository) {
+    suspend operator fun invoke(pageUrl: String): MoonStreamsResult = try {
+        repository.getStreams(pageUrl)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        MoonStreamsResult.Failed(error.message)
+    }
 }

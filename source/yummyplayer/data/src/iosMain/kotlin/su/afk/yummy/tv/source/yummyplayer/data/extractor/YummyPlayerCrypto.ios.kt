@@ -1,6 +1,7 @@
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
+
 package su.afk.yummy.tv.source.yummyplayer.data.extractor
 
 import kotlinx.cinterop.addressOf
@@ -38,7 +39,11 @@ internal actual fun sha256(bytes: ByteArray): ByteArray {
     return digest
 }
 
-internal actual fun aes128CtrDecrypt(ciphertext: ByteArray, key: ByteArray, iv: ByteArray): ByteArray {
+internal actual fun aes128CtrDecrypt(
+    ciphertext: ByteArray,
+    key: ByteArray,
+    iv: ByteArray,
+): ByteArray {
     if (ciphertext.isEmpty()) return ByteArray(0)
     val output = ByteArray(ciphertext.size)
     memScoped {

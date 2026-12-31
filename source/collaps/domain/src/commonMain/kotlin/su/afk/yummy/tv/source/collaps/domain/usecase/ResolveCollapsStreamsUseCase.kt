@@ -5,9 +5,6 @@ import su.afk.yummy.tv.source.collaps.domain.model.CollapsTarget
 import su.afk.yummy.tv.source.collaps.domain.repository.CollapsRepository
 
 /** Разрешает актуальный видеопоток (DASH/HLS), качества и субтитры серии в эмбеде Collaps. */
-class ResolveCollapsStreamsUseCase(
-    private val repository: CollapsRepository,
-) {
-    suspend operator fun invoke(target: CollapsTarget): CollapsStreamsResult =
-        repository.resolveStreams(target)
+class ResolveCollapsStreamsUseCase(private val repository: CollapsRepository) {
+    suspend operator fun invoke(target: CollapsTarget): CollapsStreamsResult = repository.resolveStreams(target)
 }

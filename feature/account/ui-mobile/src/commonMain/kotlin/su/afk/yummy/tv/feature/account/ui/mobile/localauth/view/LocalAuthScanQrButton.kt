@@ -16,8 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_manual_hint
@@ -56,7 +56,11 @@ internal fun LocalAuthScanQrButton(
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 stringResource(
-                    if (isPreparing) Res.string.account_local_auth_scanner_loading else Res.string.account_local_auth_scan_qr,
+                    if (isPreparing) {
+                        Res.string.account_local_auth_scanner_loading
+                    } else {
+                        Res.string.account_local_auth_scan_qr
+                    },
                 ),
             )
         }

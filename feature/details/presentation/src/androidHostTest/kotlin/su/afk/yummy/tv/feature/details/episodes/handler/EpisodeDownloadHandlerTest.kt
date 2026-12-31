@@ -46,7 +46,8 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
 
     private val kodik = video(id = 1, dubbing = "AniLibria", player = "Kodik", views = 10, url = KODIK_URL)
     private val alloha = video(id = 2, dubbing = "AniLibria", player = "Alloha", views = 5, url = ALLOHA_URL)
-    private val dream = video(id = 3, dubbing = "Dream Cast", player = "Kodik", views = 40, url = "https://kodik.info/3")
+    private val dream =
+        video(id = 3, dubbing = "Dream Cast", player = "Kodik", views = 40, url = "https://kodik.info/3")
 
     @Before
     fun setUp() {
@@ -83,7 +84,11 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
     @Test
     fun `dubbing status is shown only when all its sources agree`() {
         val handler = createHandler()
-        val done = mapOf(key(kodik) to status(EpisodeDownloadUiStatus.Downloaded), key(alloha) to status(EpisodeDownloadUiStatus.Downloaded))
+        val done =
+            mapOf(
+                key(kodik) to status(EpisodeDownloadUiStatus.Downloaded),
+                key(alloha) to status(EpisodeDownloadUiStatus.Downloaded),
+            )
         val mixed = mapOf(key(kodik) to status(EpisodeDownloadUiStatus.Downloaded))
 
         val agreed = handler.dubbingSelection(listOf(kodik, alloha), done, emptySet()).options.single()
@@ -138,7 +143,8 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
 
     @Test
     fun `preset picks the source with the saved dubbing and player`() = runTest {
-        every { downloadSettings.videoDownloadPreset(ANIME_ID) } returns flowOf(VideoDownloadPreset("AniLibria", "Alloha"))
+        every { downloadSettings.videoDownloadPreset(ANIME_ID) } returns
+            flowOf(VideoDownloadPreset("AniLibria", "Alloha"))
 
         val found = createHandler().findPresetVideo(ANIME_ID, listOf(kodik, alloha, dream), emptyMap(), emptySet())
 
@@ -151,13 +157,15 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
         every { downloadSettings.videoDownloadPreset(ANIME_ID) } returns flowOf(null)
         assertNull(handler.findPresetVideo(ANIME_ID, listOf(kodik, alloha), emptyMap(), emptySet()))
 
-        every { downloadSettings.videoDownloadPreset(ANIME_ID) } returns flowOf(VideoDownloadPreset("Dream Cast", "Alloha"))
+        every { downloadSettings.videoDownloadPreset(ANIME_ID) } returns
+            flowOf(VideoDownloadPreset("Dream Cast", "Alloha"))
         assertNull(handler.findPresetVideo(ANIME_ID, listOf(kodik, alloha, dream), emptyMap(), emptySet()))
     }
 
     @Test
     fun `preset source that is already downloading or resolving falls back to the pickers`() = runTest {
-        every { downloadSettings.videoDownloadPreset(ANIME_ID) } returns flowOf(VideoDownloadPreset("AniLibria", "Kodik"))
+        every { downloadSettings.videoDownloadPreset(ANIME_ID) } returns
+            flowOf(VideoDownloadPreset("AniLibria", "Kodik"))
         val handler = createHandler()
 
         val busy = mapOf(key(kodik) to status(EpisodeDownloadUiStatus.Downloading))
@@ -199,7 +207,10 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
 
         val result = createHandler().prepare(alloha)
 
-        assertEquals(EpisodeDownloadPrepareResult.Failure(key(alloha), "res${Res.string.details_download_resolve_error}"), result)
+        assertEquals(
+            EpisodeDownloadPrepareResult.Failure(key(alloha), "res${Res.string.details_download_resolve_error}"),
+            result,
+        )
     }
 
     @Test
@@ -289,7 +300,10 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
         assertEquals(EpisodeDownloadEnqueueResult.EnqueueFailed, enqueue(handler, "1080p"))
     }
 
-    private suspend fun enqueue(handler: EpisodeDownloadHandler, label: String) = handler.enqueue(
+    private suspend fun enqueue(
+        handler: EpisodeDownloadHandler,
+        label: String,
+    ) = handler.enqueue(
         option = EpisodesState.EpisodeDownloadQualityOption(label, "https://cdn/$label.m3u8"),
         animeId = ANIME_ID,
         animeTitle = "Title",
@@ -316,7 +330,13 @@ class EpisodeDownloadHandlerTest : BaseUnitTest() {
 
     private fun key(video: AnimeVideo) = "${video.id}|${video.iframeUrl}"
 
-    private fun video(id: Int, dubbing: String, player: String, views: Int, url: String) = AnimeVideo(
+    private fun video(
+        id: Int,
+        dubbing: String,
+        player: String,
+        views: Int,
+        url: String,
+    ) = AnimeVideo(
         id = id,
         episode = "3",
         dubbing = dubbing,

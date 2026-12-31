@@ -1,13 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_balancer_external_meta
-import su.afk.yummy.tv.feature.player.resources.player_balancer_meta
-import su.afk.yummy.tv.feature.player.resources.player_episode_unavailable
-import su.afk.yummy.tv.feature.player.resources.player_name_prefix
-
-import androidx.compose.foundation.lazy.rememberLazyListState
-import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,15 +25,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheetCustom
 import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
 import su.afk.yummy.tv.core.designsystem.components.LogoBadge
+import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
 import su.afk.yummy.tv.core.designsystem.utils.balancerFallbackIcon
 import su.afk.yummy.tv.core.designsystem.utils.balancerLogoRes
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_balancer_external_meta
+import su.afk.yummy.tv.feature.player.resources.player_balancer_meta
+import su.afk.yummy.tv.feature.player.resources.player_episode_unavailable
+import su.afk.yummy.tv.feature.player.resources.player_name_prefix
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +51,6 @@ internal fun MobilePlayerBalancerSheet(
     onBalancerSelected: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-
     val listState = rememberLazyListState()
     ScrollToTopOnChange(order = balancerNames, state = listState)
     BaseBottomSheetCustom(onDismissRequest = onDismiss) { maxHeight ->

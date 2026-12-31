@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class YaniMessageSocketEnvelopeDto(
-    val message: YaniMessageDto? = null,
-)
+internal data class YaniMessageSocketEnvelopeDto(val message: YaniMessageDto? = null)
 
 @Serializable
 internal data class YaniMessageReadSocketDto(

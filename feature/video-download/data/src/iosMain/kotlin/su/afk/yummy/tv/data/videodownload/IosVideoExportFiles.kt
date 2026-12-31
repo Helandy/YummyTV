@@ -10,7 +10,10 @@ import platform.Foundation.NSURL
 import su.afk.yummy.tv.data.videodownload.repository.VideoExportFiles
 
 internal class IosVideoExportFiles : VideoExportFiles {
-    override fun select(uri: String, previousUri: String): String = fallbackName(uri)
+    override fun select(
+        uri: String,
+        previousUri: String,
+    ): String = fallbackName(uri)
 
     override fun fallbackName(uri: String): String {
         val path = IosVideoDownloadPaths.resolveLocalPath(uri).trimEnd('/')
@@ -39,10 +42,9 @@ internal class IosVideoExportFiles : VideoExportFiles {
         }
     }
 
-    private fun resolveUrl(uri: String): NSURL =
-        if (uri.startsWith("file://")) {
-            NSURL.URLWithString(uri) ?: NSURL.fileURLWithPath(uri.removePrefix("file://"))
-        } else {
-            NSURL.fileURLWithPath(uri)
-        }
+    private fun resolveUrl(uri: String): NSURL = if (uri.startsWith("file://")) {
+        NSURL.URLWithString(uri) ?: NSURL.fileURLWithPath(uri.removePrefix("file://"))
+    } else {
+        NSURL.fileURLWithPath(uri)
+    }
 }

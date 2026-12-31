@@ -34,12 +34,15 @@ import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_browser
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
-internal fun TrailerRow(trailer: AnimeTrailer, open: () -> Unit) {
+internal fun TrailerRow(
+    trailer: AnimeTrailer,
+    open: () -> Unit,
+) {
     val previewUrl = trailer.youtubeVideoId?.let { "https://img.youtube.com/vi/$it/hqdefault.jpg" }
     Surface(
         modifier = Modifier

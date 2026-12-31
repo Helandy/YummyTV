@@ -13,16 +13,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.domain.catalog.model.SearchGenre
 import su.afk.yummy.tv.feature.catalog.resources.Res
 import su.afk.yummy.tv.feature.catalog.resources.search_filter_genre_screen_title
 import su.afk.yummy.tv.feature.catalog.resources.search_filter_selected_count
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 @Composable
 internal fun GenresSection(
     title: String,

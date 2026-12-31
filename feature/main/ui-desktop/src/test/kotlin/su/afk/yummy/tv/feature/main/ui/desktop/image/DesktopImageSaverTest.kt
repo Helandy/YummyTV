@@ -39,13 +39,20 @@ class DesktopImageSaverTest {
             assertContentEquals(byteArrayOf(1, 2, 3, 4), Files.readAllBytes(saved))
             assertContentEquals(byteArrayOf(8), Files.readAllBytes(existing))
             assertEquals(2L, Files.list(directory).use { it.count() })
-        } finally { client.close(); server.stop(0); directory.toFile().deleteRecursively() }
+        } finally {
+            client.close()
+            server.stop(0)
+            directory.toFile().deleteRecursively()
+        }
     }
 
     @Test fun rejectsErrorHtmlAndOversizedWithoutLeavingPartialFiles() = runBlocking {
         val directory = Files.createTempDirectory("image-reject-test")
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/missing") { it.sendResponseHeaders(404, -1); it.close() }
+        server.createContext("/missing") {
+            it.sendResponseHeaders(404, -1)
+            it.close()
+        }
         server.createContext("/html") { exchange ->
             val bytes = "<html>not image</html>".toByteArray()
             exchange.responseHeaders.add("Content-Type", "text/html")
@@ -61,7 +68,9 @@ class DesktopImageSaverTest {
         server.createContext("/chunked") { exchange ->
             exchange.responseHeaders.add("Content-Type", "image/png")
             exchange.sendResponseHeaders(200, 0)
-            try { exchange.responseBody.use { it.write(ByteArray(10)) } } catch (_: Exception) { }
+            try {
+                exchange.responseBody.use { it.write(ByteArray(10)) }
+            } catch (_: Exception) { }
         }
         server.start()
         val client = HttpClient(CIO)
@@ -74,7 +83,11 @@ class DesktopImageSaverTest {
             }
             assertFailsWith<IllegalArgumentException> { saver.save("file:///tmp/file.png", directory) }
             Unit
-        } finally { client.close(); server.stop(0); directory.toFile().deleteRecursively() }
+        } finally {
+            client.close()
+            server.stop(0)
+            directory.toFile().deleteRecursively()
+        }
     }
 
     @Test fun cancellationRemovesPartialFile() = runBlocking {
@@ -88,11 +101,14 @@ class DesktopImageSaverTest {
                 exchange.responseHeaders.add("Content-Type", "image/png")
                 exchange.sendResponseHeaders(200, 0)
                 exchange.responseBody.use { body ->
-                    body.write(byteArrayOf(1)); body.flush()
+                    body.write(byteArrayOf(1))
+                    body.flush()
                     started.countDown()
                     release.await(5, TimeUnit.SECONDS)
                 }
-            } catch (_: Exception) { } finally { exchange.close() }
+            } catch (_: Exception) { } finally {
+                exchange.close()
+            }
         }
         server.start()
         val client = HttpClient(CIO)
@@ -105,7 +121,11 @@ class DesktopImageSaverTest {
             job.cancelAndJoin()
             assertEquals(0L, Files.list(directory).use { it.count() })
         } finally {
-            release.countDown(); client.close(); server.stop(0); executor.shutdownNow(); directory.toFile().deleteRecursively()
+            release.countDown()
+            client.close()
+            server.stop(0)
+            executor.shutdownNow()
+            directory.toFile().deleteRecursively()
         }
     }
 }

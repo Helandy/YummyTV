@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class YaniFeedDto(
-    val response: YaniFeedResponseDto = YaniFeedResponseDto(),
-)
+data class YaniFeedDto(val response: YaniFeedResponseDto = YaniFeedResponseDto())
 
 @Serializable
 data class YaniFeedResponseDto(
@@ -21,9 +19,7 @@ data class YaniFeedResponseDto(
 )
 
 @Serializable
-data class YaniCarouselDto(
-    val items: List<YaniAnimeDto> = emptyList(),
-)
+data class YaniCarouselDto(val items: List<YaniAnimeDto> = emptyList())
 
 @Serializable
 data class YaniAnimeDto(
@@ -37,9 +33,7 @@ data class YaniAnimeDto(
 )
 
 @Serializable
-data class YaniRatingDto(
-    val average: Double? = null,
-)
+data class YaniRatingDto(val average: Double? = null)
 
 @Serializable
 data class YaniVideoDto(
@@ -65,9 +59,7 @@ data class YaniCollectionDto(
 )
 
 @Serializable
-data class YaniCollectionLikesDto(
-    val likes: Int = 0,
-)
+data class YaniCollectionLikesDto(val likes: Int = 0)
 
 @Serializable
 data class YaniPosterDto(
@@ -79,9 +71,7 @@ data class YaniPosterDto(
 )
 
 @Serializable
-data class YaniPostsDto(
-    val items: List<YaniPostDto> = emptyList(),
-)
+data class YaniPostsDto(val items: List<YaniPostDto> = emptyList())
 
 @Serializable
 data class YaniPostDto(
@@ -90,14 +80,10 @@ data class YaniPostDto(
 )
 
 @Serializable
-data class YaniBloggerDto(
-    val videos: YaniBloggerVideosDto = YaniBloggerVideosDto(),
-)
+data class YaniBloggerDto(val videos: YaniBloggerVideosDto = YaniBloggerVideosDto())
 
 @Serializable
-data class YaniBloggerVideosDto(
-    val items: List<YaniBloggerVideoDto> = emptyList(),
-)
+data class YaniBloggerVideosDto(val items: List<YaniBloggerVideoDto> = emptyList())
 
 @Serializable
 data class YaniBloggerVideoDto(

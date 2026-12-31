@@ -10,15 +10,29 @@ import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 class DetailsUtilsTest : BaseUnitTest() {
 
     private val kodik = AnimeVideo(
-        id = 10, episode = "3", dubbing = "AniLibria", player = "Kodik", playerId = 1,
-        iframeUrl = "https://kodik.example/seria/10", durationSeconds = 1_400,
+        id = 10,
+        episode = "3",
+        dubbing = "AniLibria",
+        player = "Kodik",
+        playerId = 1,
+        iframeUrl = "https://kodik.example/seria/10",
+        durationSeconds = 1_400,
     )
     private val dreamCast = AnimeVideo(
-        id = -500, episode = "3", dubbing = "Dream Cast", player = "Dream Cast", playerId = null,
-        iframeUrl = DREAM_CAST_URL, durationSeconds = null,
+        id = -500,
+        episode = "3",
+        dubbing = "Dream Cast",
+        player = "Dream Cast",
+        playerId = null,
+        iframeUrl = DREAM_CAST_URL,
+        durationSeconds = null,
     )
 
-    private fun progress(videoId: Int, episodeUrl: String, playerName: String) = AnimeWatchProgress(
+    private fun progress(
+        videoId: Int,
+        episodeUrl: String,
+        playerName: String,
+    ) = AnimeWatchProgress(
         animeId = ANIME_ID,
         episode = "3",
         videoId = videoId,

@@ -67,7 +67,10 @@ internal object OpenSubtitlesLanguageUtils {
     }
 
     /** Проверяет, подходит ли код языка дорожки под разобранный фильтр ([filter] пустой -> подходит любой). */
-    fun matchesFilter(trackLanguage: String, filter: Set<String>): Boolean {
+    fun matchesFilter(
+        trackLanguage: String,
+        filter: Set<String>,
+    ): Boolean {
         if (filter.isEmpty()) return true
         val normalized = trackLanguage.trim().lowercase()
         if (normalized.isEmpty()) return false

@@ -9,8 +9,8 @@ import su.afk.yummy.tv.core.preferences.auth.SecureYaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.auth.TokenCipherFactory
 import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguagePreferences
 import su.afk.yummy.tv.core.preferences.interfacelanguage.SharedPreferencesAppInterfaceLanguagePreferences
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
-import su.afk.yummy.tv.core.preferences.interface_mode.SharedPreferencesAppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.SharedPreferencesAppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
@@ -52,14 +52,17 @@ val corePreferencesModule = module {
     factory { DefaultTokenCipherFactory() }
     factory { SharedPreferencesAppInterfaceLanguagePreferences(context = get()) }
     factory { SharedPreferencesAppInterfaceModePreferences(context = get()) }
-    single { DataStoreAppLifecycleSettingsStore(store = get(), installTimeProvider = androidInstallTimeProvider(get())) }
+    single {
+        DataStoreAppLifecycleSettingsStore(store = get(), installTimeProvider = androidInstallTimeProvider(get()))
+    }
     single { DataStoreAppLogRecordingSettings(settingsStore = get(), scope = get(named("IoApplicationScope"))) }
     single { DataStoreAppearanceSettingsStore(store = get()) }
     single { DataStoreBrowserUserAgentProvider(settingsStore = get(), scope = get(named("IoApplicationScope"))) }
     single { DataStoreEpisodePushSettingsStore(store = get()) }
     single { DataStorePlayerSettingsStore(store = get()) }
     single { DataStoreSearchSettingsStore(store = get()) }
-    single { DataStoreSettingsStore(
+    single {
+        DataStoreSettingsStore(
             store = get(),
             appearance = get(),
             player = get(),
@@ -69,7 +72,8 @@ val corePreferencesModule = module {
             appLifecycle = get(),
             search = get(),
             torrent = get(),
-        ) }
+        )
+    }
     single { DataStoreSourceStarsSettingsStore(store = get()) }
     single { DataStoreTorrentSettingsStore(store = get()) }
     single { DataStoreVideoDownloadSettingsStore(store = get()) }

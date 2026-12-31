@@ -36,5 +36,8 @@ class EpisodeThumbnailFetcher(
 /** Даёт Coil стабильный memory-cache key, не зависящий от конечного URL картинки. */
 class EpisodeThumbnailKeyer : Keyer<EpisodeThumbnail> {
 
-    override fun key(data: EpisodeThumbnail, options: Options): String = data.cacheKey
+    override fun key(
+        data: EpisodeThumbnail,
+        options: Options,
+    ): String = data.cacheKey
 }

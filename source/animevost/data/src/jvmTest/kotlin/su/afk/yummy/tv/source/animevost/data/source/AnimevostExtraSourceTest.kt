@@ -31,22 +31,38 @@ class AnimevostExtraSourceTest : BaseUnitTest() {
     private fun details() = AnimeDetails(
         id = 1, animeUrl = "u", title = "Кикансha", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2024, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(12, 4, null, null), otherTitles = listOf("Kikansha"),
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            12,
+            4,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Kikansha"),
         creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = 7,
     )
 
     private val availability = SourceAvailability(
-        sourceId = "animevost", key = "4004-kikansha", url = "https://animevost.org/tip/tv/4004-kikansha.html",
-        episodesAvailable = 3, episodesTotal = 12, ongoing = true, qualities = emptyList(),
+        sourceId = "animevost",
+        key = "4004-kikansha",
+        url = "https://animevost.org/tip/tv/4004-kikansha.html",
+        episodesAvailable = 3,
+        episodesTotal = 12,
+        ongoing = true,
+        qualities = emptyList(),
     )
 
     private fun videoRepository() = AnimevostExtraVideoRepository(findAvailability)
 
-    private fun streamRepository() = AnimevostExtraStreamRepository(ResolveAnimevostStreamsUseCase(repository), messages)
+    private fun streamRepository() =
+        AnimevostExtraStreamRepository(ResolveAnimevostStreamsUseCase(repository), messages)
 
     @Test
     fun `videos are built per available episode from the page url`() = runTest {
-        coEvery { findAvailability("animevost", AvailabilityLookup(7, "Кикансha", listOf("Kikansha"), 2024, "tv", 12)) } returns availability
+        coEvery {
+            findAvailability("animevost", AvailabilityLookup(7, "Кикансha", listOf("Kikansha"), 2024, "tv", 12))
+        } returns
+            availability
 
         val videos = videoRepository().videos(details())
 
@@ -70,7 +86,9 @@ class AnimevostExtraSourceTest : BaseUnitTest() {
         coEvery { repository.getStreams(AnimevostTarget("tv", "4004-kikansha", 2)) } returns
             AnimevostStreams(linkedMapOf("480p" to "https://a/480.mp4", "720p" to "https://a/720.mp4"))
 
-        val result = streamRepository().resolve("source://animevost/tv/4004-kikansha/2") as PlayerStreamResolveResult.Stream
+        val result = streamRepository().resolve(
+            "source://animevost/tv/4004-kikansha/2",
+        ) as PlayerStreamResolveResult.Stream
 
         assertEquals("https://a/720.mp4", result.url)
         assertEquals(listOf("480p", "720p"), result.qualities?.keys?.toList())
@@ -83,7 +101,9 @@ class AnimevostExtraSourceTest : BaseUnitTest() {
         assertEquals("nf-text", (unavailable as PlayerStreamResolveResult.Unavailable).message)
 
         coEvery { repository.getStreams(any()) } throws IOException("down")
-        assertTrue(streamRepository().resolve("source://animevost/tv/4004-kikansha/1") is PlayerStreamResolveResult.Failed)
+        assertTrue(
+            streamRepository().resolve("source://animevost/tv/4004-kikansha/1") is PlayerStreamResolveResult.Failed,
+        )
         assertTrue(streamRepository().resolve("source://animevost/x") is PlayerStreamResolveResult.Failed)
     }
 

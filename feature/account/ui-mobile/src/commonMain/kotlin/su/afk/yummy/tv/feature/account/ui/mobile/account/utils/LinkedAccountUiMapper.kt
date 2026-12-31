@@ -17,5 +17,5 @@ internal fun LinkedAccountProvider.label(): String = stringResource(
         LinkedAccountProvider.TELEGRAM -> Res.string.profile_linked_telegram
         LinkedAccountProvider.DISCORD -> Res.string.profile_linked_discord
         LinkedAccountProvider.SHIKIMORI -> Res.string.profile_linked_shikimori
-    }
+    },
 )

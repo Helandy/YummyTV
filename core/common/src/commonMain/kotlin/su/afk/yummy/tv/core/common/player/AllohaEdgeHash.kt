@@ -93,19 +93,22 @@ object AllohaEdgeHash {
     @Volatile
     var reporterRestricted: Boolean = false
 
-    fun tokenForRequest(url: String): String? {
-        if (isManifestUrl(url)) {
-            playlistHash?.let { return it }
-            val pool = manifestTokens
-            if (pool.isNotEmpty()) {
-                val raw = manifestTokenCursor.getAndIncrement()
-                val index = ((raw % pool.size) + pool.size) % pool.size
-                return pool[index]
-            }
-            return fingerprintFallback ?: current
-        }
+    fun tokenForRequest(url: String): String? = if (isManifestUrl(url)) {
+        manifestToken()
+    } else {
         awaitStreamToken?.invoke()
-        return current ?: fingerprintFallback
+        current ?: fingerprintFallback
+    }
+
+    private fun manifestToken(): String? {
+        playlistHash?.let { return it }
+        val pool = manifestTokens
+        if (pool.isNotEmpty()) {
+            val raw = manifestTokenCursor.getAndIncrement()
+            val index = ((raw % pool.size) + pool.size) % pool.size
+            return pool[index]
+        }
+        return fingerprintFallback ?: current
     }
 
     fun advanceManifestCursor() {

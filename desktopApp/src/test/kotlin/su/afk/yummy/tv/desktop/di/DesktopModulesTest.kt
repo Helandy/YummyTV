@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.desktop.di
 
-import java.nio.file.Files
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNotSame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -96,6 +91,11 @@ import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
 import su.afk.yummy.tv.feature.settings.SettingsViewModel
 import su.afk.yummy.tv.feature.watchlater.WatchLaterViewModel
 import su.afk.yummy.tv.testing.checkSharedGraph
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 
 class DesktopModulesTest {
 
@@ -109,7 +109,9 @@ class DesktopModulesTest {
                     downloadDirectory = dir.resolve("downloads").toFile(),
                     settingsPath = dir.resolve("app_settings.preferences_pb").toAbsolutePath().toString().toPath(),
                     dbFile = dir.resolve("cache.db").toFile(),
-                    searchHistoryPath = dir.resolve("search_history.preferences_pb").toAbsolutePath().toString().toPath(),
+                    searchHistoryPath = dir.resolve(
+                        "search_history.preferences_pb",
+                    ).toAbsolutePath().toString().toPath(),
                     appDirectories = AppDirectories(dir.resolve("app").toFile(), dir.resolve("cache").toFile()),
                     secretStore = InMemoryDesktopSecretStore(),
                     env = { null },
@@ -193,11 +195,17 @@ class DesktopModulesTest {
             assertNotNull(app.koin.get<RelationViewModel.Factory>())
             val holder = app.koin.get<DesktopNavigationHolder>()
             assertEquals(23, holder.registrars.size)
-            assertEquals(DetailsRelationDestination(DetailsRelationKind.STUDIO, 7, "studio"), app.koin.get<IDetailsNavigator>().getRelationDest(DetailsRelationKind.STUDIO, 7, "studio"))
+            assertEquals(
+                DetailsRelationDestination(DetailsRelationKind.STUDIO, 7, "studio"),
+                app.koin.get<IDetailsNavigator>().getRelationDest(DetailsRelationKind.STUDIO, 7, "studio"),
+            )
             assertNotNull(app.koin.get<DetailsSiteLinkViewModel.Factory>())
             assertEquals(DetailsSimilarDestination(42), app.koin.get<IDetailsNavigator>().getSimilarDest(42))
             assertEquals(DetailsViewingOrderDestination(42), app.koin.get<IDetailsNavigator>().getViewingOrderDest(42))
-            assertEquals(DetailsSubscriptionsDestination(42), app.koin.get<IDetailsNavigator>().getSubscriptionsDest(42))
+            assertEquals(
+                DetailsSubscriptionsDestination(42),
+                app.koin.get<IDetailsNavigator>().getSubscriptionsDest(42),
+            )
             assertEquals(DetailsScreenshotsDestination(42), app.koin.get<IDetailsNavigator>().getScreenshotsDest(42))
             assertNotNull(app.koin.get<CommentsViewModel.Factory>())
             assertNotNull(app.koin.get<ReviewsListViewModel.Factory>())

@@ -42,7 +42,10 @@ fun buildYaniHttpClient(
                         headerCache.imageAccept()?.let { request.headers.append(HttpHeaders.Accept, it) }
                         headerCache.applyTo(request)
                         // Подмена адреса после проверки хоста выше: заголовки нужны только API yani.
-                        apiConfig.override?.let { request.url.host = it.host; request.url.port = it.port }
+                        apiConfig.override?.let {
+                            request.url.host = it.host
+                            request.url.port = it.port
+                        }
                     }
                 }
             },

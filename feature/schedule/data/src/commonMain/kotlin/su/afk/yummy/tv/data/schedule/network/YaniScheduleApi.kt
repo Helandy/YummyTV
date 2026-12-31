@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.data.schedule.network
 
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
-import io.ktor.client.HttpClient
 import su.afk.yummy.tv.core.network.yani.YaniMirrorFallback
 import su.afk.yummy.tv.data.schedule.dto.YaniScheduleResponseDto
 

@@ -12,9 +12,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * Добавляет балансер «CVH» (CdnVideoHub) из статического `availability` (`sourceId = "cdnvideohub"`).
  * Если у пары (озвучка, серия) уже есть видео CVH от Yani, оно имеет приоритет ([dropDuplicatesInBase] = `true`).
  */
-internal class CvhExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class CvhExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

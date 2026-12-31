@@ -9,7 +9,10 @@ import su.afk.yummy.tv.feature.library.handler.RemoteLibrarySyncHandler
 interface LibraryTabStateStorage {
     fun read(key: String): String?
     fun contains(key: String): Boolean
-    fun save(key: String, value: String)
+    fun save(
+        key: String,
+        value: String,
+    )
 }
 
 val featureLibraryCommonPresentationModule = module {

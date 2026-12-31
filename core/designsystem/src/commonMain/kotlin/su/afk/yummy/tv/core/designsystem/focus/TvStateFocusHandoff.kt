@@ -99,17 +99,16 @@ fun rememberTvStateFocusHandoff(
 fun Modifier.tvStateFocusTracking(
     handoff: TvStateFocusHandoff,
     kind: TvStatePlaceholder,
-): Modifier =
-    onFocusChanged {
-        if (it.hasFocus) {
-            handoff.focusedPlaceholder = kind
-            handoff.holdsFocus = true
-        } else if (handoff.focusedPlaceholder == kind && handoff.placeholder == kind) {
-            // Только настоящая потеря фокуса этим же плейсхолдером. Стартовое Inactive
-            // у только что появившейся ошибки сюда не попадает.
-            handoff.holdsFocus = false
-        }
+): Modifier = onFocusChanged {
+    if (it.hasFocus) {
+        handoff.focusedPlaceholder = kind
+        handoff.holdsFocus = true
+    } else if (handoff.focusedPlaceholder == kind && handoff.placeholder == kind) {
+        // Только настоящая потеря фокуса этим же плейсхолдером. Стартовое Inactive
+        // у только что появившейся ошибки сюда не попадает.
+        handoff.holdsFocus = false
     }
+}
 
 /** Фокусируемый лоадер, который держит фокус до появления контента. */
 fun Modifier.tvFocusablePlaceholder(handoff: TvStateFocusHandoff): Modifier =

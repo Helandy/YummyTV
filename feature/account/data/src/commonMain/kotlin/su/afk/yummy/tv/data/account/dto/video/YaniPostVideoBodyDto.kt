@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniPostVideoBodyDto(
-    val videos: List<YaniPostVideoItemDto>,
-)
+data class YaniPostVideoBodyDto(val videos: List<YaniPostVideoItemDto>)

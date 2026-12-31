@@ -8,7 +8,9 @@ import su.afk.yummy.tv.core.model.anime.utils.StillMirrorConfig
 
 class ScreenshotSourcesMapperTest {
 
-    private fun yani(vararg urls: String) = urls.mapIndexed { i, url -> AnimeScreenshot(id = i + 100, episode = null, url = url) }
+    private fun yani(vararg urls: String) = urls.mapIndexed { i, url ->
+        AnimeScreenshot(id = i + 100, episode = null, url = url)
+    }
 
     @Test
     fun `without frames the yani screenshots stay as they are`() {

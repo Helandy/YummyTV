@@ -7,9 +7,7 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.feature.catalog.ICatalogSearchOpener
 
-internal class CatalogSearchOpener(
-    private val nav: INavigationManager,
-) : ICatalogSearchOpener {
+internal class CatalogSearchOpener(private val nav: INavigationManager) : ICatalogSearchOpener {
     private val pending = MutableStateFlow(false)
 
     override val isSearchFocusPending: StateFlow<Boolean> = pending.asStateFlow()

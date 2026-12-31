@@ -19,8 +19,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.PersistentList
 import su.afk.yummy.tv.feature.account.ui.common.android.model.ProfileStatSlice
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.toCompactCountLabel
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
 
 private val LabelHeight = 14.dp
 private val MinBarHeight = 3.dp
@@ -92,7 +92,7 @@ private fun RatingBar(
                                 (BarAreaHeight * fraction).coerceAtLeast(MinBarHeight)
                             } else {
                                 MinBarHeight
-                            }
+                            },
                         )
                         .background(
                             color = if (hasValue) {

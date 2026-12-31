@@ -65,7 +65,10 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
 
         assertEquals(PlayerSourceGraphLoadResult.Ignore, handler.loadSourceGraph(state()))
         assertEquals(
-            PlayerSourceGraphLoadResult.LoadStream(PlayerStreamResumeMode.PreserveCurrent, refreshSourcesOnFailure = true),
+            PlayerSourceGraphLoadResult.LoadStream(
+                PlayerStreamResumeMode.PreserveCurrent,
+                refreshSourcesOnFailure = true,
+            ),
             handler.loadSourceGraph(state(), loadStreamOnFailure = true),
         )
 
@@ -80,7 +83,10 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
 
         assertEquals(PlayerSourceGraphLoadResult.Ignore, handler.loadSourceGraph(local))
         assertEquals(
-            PlayerSourceGraphLoadResult.LoadStream(PlayerStreamResumeMode.PreserveCurrent, refreshSourcesOnFailure = true),
+            PlayerSourceGraphLoadResult.LoadStream(
+                PlayerStreamResumeMode.PreserveCurrent,
+                refreshSourcesOnFailure = true,
+            ),
             handler.loadSourceGraph(local, loadStreamAfterRefresh = true),
         )
     }
@@ -152,16 +158,17 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
 
     @Test
     fun `resolved stream is merged into the state`() = runTest {
-        coEvery { streamHandler.resolve(any(), 20_000L, any(), any(), any(), any(), any(), any()) } returns PlayerStreamResult.Stream(
-            url = STREAM,
-            headers = mapOf("Referer" to "r"),
-            qualities = linkedMapOf("720p" to "u"),
-            selectedQuality = "720p",
-            resumeFromMs = 20_000L,
-            consumedPendingResume = true,
-            failoverHost = "cdn2",
-            sourceLabel = "Frieren [WEBRip 1080p]",
-        )
+        coEvery { streamHandler.resolve(any(), 20_000L, any(), any(), any(), any(), any(), any()) } returns
+            PlayerStreamResult.Stream(
+                url = STREAM,
+                headers = mapOf("Referer" to "r"),
+                qualities = linkedMapOf("720p" to "u"),
+                selectedQuality = "720p",
+                resumeFromMs = 20_000L,
+                consumedPendingResume = true,
+                failoverHost = "cdn2",
+                sourceLabel = "Frieren [WEBRip 1080p]",
+            )
         val state = state().copy(dubbingResumeMs = 20_000L)
 
         val result = createHandler().resolveStream(
@@ -188,8 +195,20 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
             PlayerStreamResult.PlayerError(message = "unavailable", reason = PlayerStreamResult.REASON_UNAVAILABLE)
         val handler = createHandler()
 
-        val first = handler.resolveStream(state(), null, null, PlayerStreamResumeMode.SelectedSourceOnly, refreshSourcesOnFailure = true)
-        val last = handler.resolveStream(state(), null, null, PlayerStreamResumeMode.SelectedSourceOnly, refreshSourcesOnFailure = false)
+        val first = handler.resolveStream(
+            state(),
+            null,
+            null,
+            PlayerStreamResumeMode.SelectedSourceOnly,
+            refreshSourcesOnFailure = true,
+        )
+        val last = handler.resolveStream(
+            state(),
+            null,
+            null,
+            PlayerStreamResumeMode.SelectedSourceOnly,
+            refreshSourcesOnFailure = false,
+        )
 
         assertEquals(PlayerStreamLoadResult.RefreshSources(PlayerStreamResumeMode.SelectedSourceOnly), first)
         assertEquals("unavailable", (last as PlayerStreamLoadResult.State).state.playerError)
@@ -200,10 +219,15 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
 
     @Test
     fun `kodik block is shown in its own error`() = runTest {
-        coEvery { streamHandler.resolve(any(), any(), any(), any(), any(), any(), any(), any()) } returns PlayerStreamResult.KodikBlocked("blocked")
+        coEvery { streamHandler.resolve(any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            PlayerStreamResult.KodikBlocked("blocked")
 
         val result = createHandler().resolveStream(
-            state(), null, null, PlayerStreamResumeMode.PreserveCurrent, refreshSourcesOnFailure = false,
+            state(),
+            null,
+            null,
+            PlayerStreamResumeMode.PreserveCurrent,
+            refreshSourcesOnFailure = false,
         ) as PlayerStreamLoadResult.State
 
         assertEquals("blocked", result.state.kodikBlockedError)
@@ -212,10 +236,15 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
 
     @Test
     fun `crash while resolving becomes a stream error`() = runTest {
-        coEvery { streamHandler.resolve(any(), any(), any(), any(), any(), any(), any(), any()) } throws IllegalStateException("boom")
+        coEvery { streamHandler.resolve(any(), any(), any(), any(), any(), any(), any(), any()) } throws
+            IllegalStateException("boom")
 
         val result = createHandler().resolveStream(
-            state().copy(streamUrl = STREAM), null, null, PlayerStreamResumeMode.PreserveCurrent, refreshSourcesOnFailure = false,
+            state().copy(streamUrl = STREAM),
+            null,
+            null,
+            PlayerStreamResumeMode.PreserveCurrent,
+            refreshSourcesOnFailure = false,
         ) as PlayerStreamLoadResult.State
 
         assertEquals("error: boom", result.state.playerError)
@@ -253,7 +282,10 @@ class PlayerSourceStreamHandlerTest : BaseUnitTest() {
             DomainBalancer(
                 name = "Kodik",
                 dubbings = listOf(
-                    DomainDubbing(name = "AniLibria", episodes = listOf(DomainEpisode(id = 1, number = "1", iframeUrl = "u"))),
+                    DomainDubbing(
+                        name = "AniLibria",
+                        episodes = listOf(DomainEpisode(id = 1, number = "1", iframeUrl = "u")),
+                    ),
                 ),
             ),
         ),

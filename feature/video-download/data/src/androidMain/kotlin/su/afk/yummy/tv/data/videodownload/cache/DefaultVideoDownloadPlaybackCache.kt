@@ -8,10 +8,8 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadCacheKeyScheme
 import su.afk.yummy.tv.feature.videodownload.playback.VideoDownloadPlaybackCache
 
 @OptIn(UnstableApi::class)
-
-class DefaultVideoDownloadPlaybackCache(
-    private val cacheProvider: VideoDownloadCacheProvider,
-) : VideoDownloadPlaybackCache {
+class DefaultVideoDownloadPlaybackCache(private val cacheProvider: VideoDownloadCacheProvider) :
+    VideoDownloadPlaybackCache {
 
     override val cache: Cache
         get() = cacheProvider.cache

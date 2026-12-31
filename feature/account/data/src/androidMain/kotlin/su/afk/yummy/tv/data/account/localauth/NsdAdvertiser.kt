@@ -5,18 +5,26 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 
 /** Анонс ТВ в локальной сети по NSD. */
-internal class NsdAdvertiser(
-    private val context: Context,
-) {
+internal class NsdAdvertiser(private val context: Context) {
     private val nsdManager by lazy { context.getSystemService(Context.NSD_SERVICE) as NsdManager }
 
-    fun register(port: Int, onRegistered: (serviceName: String) -> Unit, onFailed: () -> Unit): Registration {
+    fun register(
+        port: Int,
+        onRegistered: (serviceName: String) -> Unit,
+        onFailed: () -> Unit,
+    ): Registration {
         val listener = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(serviceInfo: NsdServiceInfo) =
                 onRegistered(serviceInfo.serviceName ?: LocalAuthContract.deviceServiceName())
-            override fun onRegistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = onFailed()
+            override fun onRegistrationFailed(
+                serviceInfo: NsdServiceInfo,
+                errorCode: Int,
+            ) = onFailed()
             override fun onServiceUnregistered(serviceInfo: NsdServiceInfo) = Unit
-            override fun onUnregistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = Unit
+            override fun onUnregistrationFailed(
+                serviceInfo: NsdServiceInfo,
+                errorCode: Int,
+            ) = Unit
         }
 
         val serviceInfo = NsdServiceInfo().apply {

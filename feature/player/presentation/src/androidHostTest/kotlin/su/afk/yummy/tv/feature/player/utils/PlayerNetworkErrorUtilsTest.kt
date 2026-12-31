@@ -111,8 +111,15 @@ class PlayerNetworkErrorUtilsTest {
     fun `parsing failure and 4xx are not network failures`() {
         assertFalse(isNetworkResolveFailure(null, "missing anime_id"))
         assertFalse(isNetworkResolveFailure(null, "YummyPlayer: episode metadata HTTP 401"))
-        assertFalse(isNetworkResolveFailure(null, "YummyPlayer: failed to fetch DASH manifest from all CDN bases (HTTP 403)"))
-        assertFalse(isNetworkResolveFailure(null, "YummyPlayer: failed to fetch DASH manifest from all CDN bases (invalid MPD)"))
+        assertFalse(
+            isNetworkResolveFailure(null, "YummyPlayer: failed to fetch DASH manifest from all CDN bases (HTTP 403)"),
+        )
+        assertFalse(
+            isNetworkResolveFailure(
+                null,
+                "YummyPlayer: failed to fetch DASH manifest from all CDN bases (invalid MPD)",
+            ),
+        )
         assertFalse(isNetworkResolveFailure(IllegalStateException("boom"), null))
     }
 }

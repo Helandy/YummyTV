@@ -10,10 +10,20 @@ repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
 cd "$repo_root"
 
 # ---------------------------------------------------------------------------
-# Android Lint
+# Code quality (ktlint, detekt) + Android Lint
 # ---------------------------------------------------------------------------
-echo "Running :app:lintDebug before push..."
-./gradlew :app:lintDebug --stacktrace
+tasks=""
+if [ "${SKIP_KTLINT:-0}" != "1" ]; then
+  tasks="$tasks ktlintCheck"
+fi
+if [ "${SKIP_DETEKT:-0}" != "1" ]; then
+  tasks="$tasks detekt"
+fi
+tasks="$tasks :app:lintDebug"
+
+echo "Running ./gradlew$tasks before push..."
+# shellcheck disable=SC2086
+./gradlew $tasks --stacktrace
 status=$?
 
 lintxml="app/build/reports/lint-results-debug.xml"
@@ -26,7 +36,7 @@ fi
 if [ "$status" -ne 0 ]; then
   cat >&2 <<'EOF'
 
-Lint failed. Push blocked.
+Pre-push checks failed (ktlint / detekt / Android Lint). Push blocked.
 Fix the errors above, or bypass this check with:
   git push --no-verify
 EOF

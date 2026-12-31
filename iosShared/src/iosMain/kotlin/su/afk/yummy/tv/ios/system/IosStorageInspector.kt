@@ -32,13 +32,13 @@ internal class IosStorageInspector : StorageInspector {
         val entries = buildList {
             for (root in roots) {
                 val children = fm.contentsOfDirectoryAtPath(root, error = null) ?: continue
-                for (childObj in children) {
-                    val name = childObj as? String ?: continue
+                for (name in children.filterIsInstance<String>()) {
                     val fullPath = "$root/$name"
-                    if (!seenPaths.add(fullPath)) continue
-                    val size = calculateSizeRecursive(fm, fullPath)
-                    if (size > 0L) {
-                        add(CacheStorageEntry(id = name, sizeBytes = size))
+                    if (seenPaths.add(fullPath)) {
+                        val size = calculateSizeRecursive(fm, fullPath)
+                        if (size > 0L) {
+                            add(CacheStorageEntry(id = name, sizeBytes = size))
+                        }
                     }
                 }
             }
@@ -50,16 +50,21 @@ internal class IosStorageInspector : StorageInspector {
         )
     }
 
-    private fun directoryPath(fm: NSFileManager, directory: ULong): String? =
-        fm.URLForDirectory(
-            directory = directory,
-            inDomain = NSUserDomainMask,
-            appropriateForURL = null,
-            create = false,
-            error = null,
-        )?.path
+    private fun directoryPath(
+        fm: NSFileManager,
+        directory: ULong,
+    ): String? = fm.URLForDirectory(
+        directory = directory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = false,
+        error = null,
+    )?.path
 
-    private fun calculateSizeRecursive(fm: NSFileManager, path: String): Long {
+    private fun calculateSizeRecursive(
+        fm: NSFileManager,
+        path: String,
+    ): Long {
         val attrs = fm.attributesOfItemAtPath(path, error = null) ?: return 0L
         val fileType = attrs[NSFileType] as? String
         if (fileType != NSFileTypeDirectory) {
@@ -67,12 +72,14 @@ internal class IosStorageInspector : StorageInspector {
         }
         val enumerator = fm.enumeratorAtPath(path) ?: return 0L
         var total = 0L
-        while (true) {
-            val rel = enumerator.nextObject() as? String ?: break
+        var rel = enumerator.nextObject() as? String
+        while (rel != null) {
             val childPath = "$path/$rel"
-            val childAttrs = fm.attributesOfItemAtPath(childPath, error = null) ?: continue
-            if ((childAttrs[NSFileType] as? String) == NSFileTypeDirectory) continue
-            total += (childAttrs[NSFileSize] as? NSNumber)?.longLongValue ?: 0L
+            val childAttrs = fm.attributesOfItemAtPath(childPath, error = null)
+            if (childAttrs != null && (childAttrs[NSFileType] as? String) != NSFileTypeDirectory) {
+                total += (childAttrs[NSFileSize] as? NSNumber)?.longLongValue ?: 0L
+            }
+            rel = enumerator.nextObject() as? String
         }
         return total
     }

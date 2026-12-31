@@ -24,7 +24,10 @@ internal class GitHubUpdateRepository(
 ) : UpdateRepository {
 
     // Общий бюджет на GitHub оставляет время для обновления из флагов.
-    override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? {
+    override suspend fun latestRelease(
+        currentVersion: String,
+        includePrerelease: Boolean,
+    ): AppRelease? {
         val github = withTimeoutOrNull(GITHUB_TIMEOUT_MS) {
             var missingApkTag: String? = null
             if (!includePrerelease) {
@@ -70,30 +73,35 @@ internal class GitHubUpdateRepository(
         return copy(assets = listOf(apk)).toDomain()
     }
 
-    override suspend fun releaseHistory(currentVersion: String, includePrerelease: Boolean, page: Int): AppReleaseHistoryPage =
-        try {
-            val result = source.page(page)
-            val items = result.releases
-                .mapNotNull { it.toReleaseNotes() }
-                .filter { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
-                .sortedWith { a, b -> compareVersions(b.version, a.version) }
-            AppReleaseHistoryPage(items, result.hasNext)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            throw ReleasesUnavailableException(e)
-        }
+    override suspend fun releaseHistory(
+        currentVersion: String,
+        includePrerelease: Boolean,
+        page: Int,
+    ): AppReleaseHistoryPage = try {
+        val result = source.page(page)
+        val items = result.releases
+            .mapNotNull { it.toReleaseNotes() }
+            .filter { (includePrerelease || !it.isPrerelease) && !isVersionNewer(currentVersion, it.version) }
+            .sortedWith { a, b -> compareVersions(b.version, a.version) }
+        AppReleaseHistoryPage(items, result.hasNext)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw ReleasesUnavailableException(e)
+    }
 
-    private suspend fun <T> githubOrNull(block: suspend () -> T): T? =
-        try {
-            block()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
-        }
+    private suspend fun <T> githubOrNull(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
 
-    private fun fallbackRelease(currentVersion: String, includePrerelease: Boolean): AppRelease? {
+    private fun fallbackRelease(
+        currentVersion: String,
+        includePrerelease: Boolean,
+    ): AppRelease? {
         val stable = readFlagRelease(
             urlFlag = FeatureFlags.updateFallbackApkUrl,
             versionFlag = FeatureFlags.updateFallbackVersion,
@@ -135,7 +143,10 @@ internal class GitHubUpdateRepository(
         )
     }
 
-    private fun pickNewer(primary: AppRelease?, candidate: AppRelease?): AppRelease? = when {
+    private fun pickNewer(
+        primary: AppRelease?,
+        candidate: AppRelease?,
+    ): AppRelease? = when {
         primary == null -> candidate
         candidate == null -> primary
         compareVersions(candidate.version, primary.version) > 0 -> candidate

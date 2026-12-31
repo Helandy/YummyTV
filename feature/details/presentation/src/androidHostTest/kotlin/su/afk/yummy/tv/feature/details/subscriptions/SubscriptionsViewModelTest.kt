@@ -38,7 +38,10 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
     private val subscriptionHandler: DetailsSubscriptionHandler = mockk()
     private val tracker: AnalyticsTracker = mockk(relaxed = true)
 
-    private fun option(key: String, subscribed: Boolean = false) = SubscriptionOption(
+    private fun option(
+        key: String,
+        subscribed: Boolean = false,
+    ) = SubscriptionOption(
         key = key,
         playerId = 1,
         player = "Kodik",
@@ -73,7 +76,8 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `signed out user sees no subscriptions`() {
-        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns ScreenSubscriptionBaseResult.SignedOut
+        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns
+            ScreenSubscriptionBaseResult.SignedOut
 
         val state = createViewModel().currentState
 
@@ -129,7 +133,8 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
         coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns content(option("a"), option("b"))
         val gate = CompletableDeferred<Boolean>()
         coEvery { subscriptionHandler.commitSubscriptionChange(ANIME_ID, any(), true) } coAnswers { gate.await() }
-        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns Result.success(listOf(option("a", true), option("b")))
+        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns
+            Result.success(listOf(option("a", true), option("b")))
         val vm = createViewModel()
 
         vm.setEvent(Event.SubscriptionToggled("a"))
@@ -148,7 +153,8 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
     fun `failed refresh is reported and retry reloads authoritative state`() {
         coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns content(option("a"))
         coEvery { subscriptionHandler.commitSubscriptionChange(ANIME_ID, any(), true) } returns true
-        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns Result.failure(IllegalStateException("offline"))
+        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns
+            Result.failure(IllegalStateException("offline"))
         val vm = createViewModel()
         vm.setEvent(Event.SubscriptionToggled("a"))
         assertTrue(vm.currentState.mutationFailed)
@@ -171,7 +177,8 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `back leaves the screen`() {
-        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns ScreenSubscriptionBaseResult.SignedOut
+        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns
+            ScreenSubscriptionBaseResult.SignedOut
 
         createViewModel().setEvent(Event.BackSelected)
 
@@ -180,7 +187,8 @@ class SubscriptionsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `permission request flag is mirrored and remembered`() {
-        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns ScreenSubscriptionBaseResult.SignedOut
+        coEvery { subscriptionHandler.loadScreenSubscriptionBase(ANIME_ID) } returns
+            ScreenSubscriptionBaseResult.SignedOut
         val vm = createViewModel()
         assertFalse(vm.currentState.notificationPermissionRequested)
 

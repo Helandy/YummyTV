@@ -10,23 +10,27 @@ import su.afk.yummy.tv.feature.messages.chat.handler.ChatUpdatesHandler
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsViewModel
 
 internal val sharedMessagesPresentationModule = module {
-    factory { ChatMutationHandler(
-        sendMessage = get(),
-        markMessagesRead = get(),
-        editMessage = get(),
-        deleteMessage = get(),
-        restoreMessage = get(),
-        getMessageHistory = get(),
-        claimMessage = get(),
-        setDialogUserBanned = get(),
-    ) }
+    factory {
+        ChatMutationHandler(
+            sendMessage = get(),
+            markMessagesRead = get(),
+            editMessage = get(),
+            deleteMessage = get(),
+            restoreMessage = get(),
+            getMessageHistory = get(),
+            claimMessage = get(),
+            setDialogUserBanned = get(),
+        )
+    }
     factory { ChatPollingHandler(getMessages = get()) }
-    factory { ChatUpdatesHandler(
-        observeChatRealtime = get(),
-        observeRealtimeState = get(),
-        pollingHandler = get(),
-        getMessages = get(),
-    ) }
+    factory {
+        ChatUpdatesHandler(
+            observeChatRealtime = get(),
+            observeRealtimeState = get(),
+            pollingHandler = get(),
+            getMessages = get(),
+        )
+    }
     factory {
         DialogsViewModel(
             errorHandler = get(),

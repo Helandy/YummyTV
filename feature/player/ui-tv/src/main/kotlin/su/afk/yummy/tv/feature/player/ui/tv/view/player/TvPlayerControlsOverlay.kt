@@ -27,11 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerActiveSkip
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
-import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerFocusRequesters
-import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerActiveSkip
+import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProgressState
+import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerFocusRequesters
 
 /** Нижний блок контролов: кнопка пропуска, прогресс и ряд эпизода/настроек. */
 @Composable

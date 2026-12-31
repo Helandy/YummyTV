@@ -1,14 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_balancer_external_meta
-import su.afk.yummy.tv.feature.player.resources.player_balancer_meta
-import su.afk.yummy.tv.feature.player.resources.player_dubbing_title
-import su.afk.yummy.tv.feature.player.resources.player_episode_unavailable
-import su.afk.yummy.tv.feature.player.resources.player_mobile_track_settings_title
-import su.afk.yummy.tv.feature.player.resources.player_name_prefix
-
-import su.afk.yummy.tv.feature.player.ui.mobile.isLandscapeOrientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,11 +27,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheetCustom
 import su.afk.yummy.tv.core.designsystem.baseScreen.HideSheetWindowSystemBars
 import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
@@ -49,6 +40,14 @@ import su.afk.yummy.tv.core.designsystem.utils.balancerFallbackIcon
 import su.afk.yummy.tv.core.designsystem.utils.balancerLogoRes
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_balancer_external_meta
+import su.afk.yummy.tv.feature.player.resources.player_balancer_meta
+import su.afk.yummy.tv.feature.player.resources.player_dubbing_title
+import su.afk.yummy.tv.feature.player.resources.player_episode_unavailable
+import su.afk.yummy.tv.feature.player.resources.player_mobile_track_settings_title
+import su.afk.yummy.tv.feature.player.resources.player_name_prefix
+import su.afk.yummy.tv.feature.player.ui.mobile.isLandscapeOrientation
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerTrackSettingsTab
 import kotlin.math.abs
 
@@ -113,7 +112,9 @@ internal fun MobilePlayerSettingsSheet(
                     },
                     onTabSelected = { tab ->
                         val target = trackTabs.indexOf(tab)
-                        if (trackPagerState.currentPage != target || abs(trackPagerState.currentPageOffsetFraction) > 0.001f) {
+                        if (trackPagerState.currentPage != target ||
+                            abs(trackPagerState.currentPageOffsetFraction) > 0.001f
+                        ) {
                             scope.launch { trackPagerState.animateScrollToPage(target) }
                         }
                     },
@@ -151,7 +152,13 @@ internal fun MobilePlayerSettingsSheet(
             ) { page ->
                 val listState = rememberLazyListState()
                 ScrollToTopOnChange(
-                    order = if (trackTabs[page] == MobilePlayerTrackSettingsTab.Dubbing) dubbingNames else balancerNames,
+                    order = if (trackTabs[page] ==
+                        MobilePlayerTrackSettingsTab.Dubbing
+                    ) {
+                        dubbingNames
+                    } else {
+                        balancerNames
+                    },
                     state = listState,
                 )
                 LazyColumn(

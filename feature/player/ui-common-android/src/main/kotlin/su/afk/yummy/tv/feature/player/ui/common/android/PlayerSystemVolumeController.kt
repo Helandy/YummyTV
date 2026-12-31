@@ -25,8 +25,7 @@ class PlayerSystemVolumeController(private val audioManager: AudioManager?) {
 
     fun currentFraction(): Float = (currentIndex.toFloat() / maxIndex).coerceIn(0f, 1f)
 
-    fun setFraction(fraction: Float): Float =
-        applyIndex((fraction.coerceIn(0f, 1f) * maxIndex).roundToInt())
+    fun setFraction(fraction: Float): Float = applyIndex((fraction.coerceIn(0f, 1f) * maxIndex).roundToInt())
 
     /**
      * Сдвиг громкости на долю шкалы. Если после округления индекс не изменился

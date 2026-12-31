@@ -44,7 +44,6 @@ import kotlin.math.roundToInt
  * балансера и пишет прогресс в хранилище. Ретраи и перерезолв потока решает воркер.
  */
 @OptIn(UnstableApi::class)
-
 internal class VideoDownloadExecutor(
     private val repository: VideoDownloadRepository,
     private val cacheProvider: VideoDownloadCacheProvider,
@@ -68,7 +67,7 @@ internal class VideoDownloadExecutor(
         analyticsTracker.logDownloadInfo {
             "Starting download id=$id animeId=${item.animeId} videoId=${item.videoId} " +
                 "player=${item.playerName} quality=${item.qualityLabel} " +
-                "kind=$streamKind throttle=${streamKind.throttleLabel()} " +
+                "kind=$streamKind throttle=${streamKind.throttleLabel} " +
                 "rateLimit=${strategy.downloadBytesPerSecond?.let { "${it / (1024 * 1024)}MB/s" } ?: "off"} " +
                 "retryUsed=$retriedAfterForbidden " +
                 "url=${item.streamUrl.safeDownloadUrlForLog()}"

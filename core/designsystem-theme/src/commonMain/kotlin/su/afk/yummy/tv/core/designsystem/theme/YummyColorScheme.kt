@@ -300,33 +300,33 @@ private val AppTheme.palette: YummyTvPalette
     }
 
 /** Общая цветовая схема YummyTV для всех платформ (Android, Desktop, iOS). */
-fun AppTheme.toColorScheme(darkTheme: Boolean, amoled: Boolean = false): ColorScheme =
-    if (darkTheme) palette.toDarkColorScheme().withAmoled(amoled) else palette.toLightColorScheme()
+fun AppTheme.toColorScheme(
+    darkTheme: Boolean,
+    amoled: Boolean = false,
+): ColorScheme = if (darkTheme) palette.toDarkColorScheme().withAmoled(amoled) else palette.toLightColorScheme()
 
 /** Акцентный цвет палитры для превью в списке выбора темы. */
-fun AppTheme.accentColor(darkSurface: Boolean): Color =
-    if (darkSurface) palette.primary else palette.primaryLight
+fun AppTheme.accentColor(darkSurface: Boolean): Color = if (darkSurface) palette.primary else palette.primaryLight
 
 /**
  * AMOLED: фон и самые тёмные контейнеры — чистый чёрный, ближайшие поверхности чуть выше,
  * чтобы карточки и шторки не сливались с фоном.
  */
-fun ColorScheme.withAmoled(enabled: Boolean): ColorScheme =
-    if (!enabled) {
-        this
-    } else {
-        copy(
-            background = Color.Black,
-            surface = Color.Black,
-            surfaceDim = Color.Black,
-            surfaceContainerLowest = Color.Black,
-            surfaceContainerLow = AmoledSurfaceLow,
-            surfaceContainer = AmoledSurface,
-            surfaceContainerHigh = lerp(AmoledSurface, surfaceVariant, 0.6f),
-            surfaceVariant = lerp(AmoledSurface, surfaceVariant, 0.8f),
-            surfaceContainerHighest = surfaceVariant,
-        )
-    }
+fun ColorScheme.withAmoled(enabled: Boolean): ColorScheme = if (!enabled) {
+    this
+} else {
+    copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceContainerLowest = Color.Black,
+        surfaceContainerLow = AmoledSurfaceLow,
+        surfaceContainer = AmoledSurface,
+        surfaceContainerHigh = lerp(AmoledSurface, surfaceVariant, 0.6f),
+        surfaceVariant = lerp(AmoledSurface, surfaceVariant, 0.8f),
+        surfaceContainerHighest = surfaceVariant,
+    )
+}
 
 private val AmoledSurfaceLow = Color(0xFF070707)
 private val AmoledSurface = Color(0xFF0E0E0E)

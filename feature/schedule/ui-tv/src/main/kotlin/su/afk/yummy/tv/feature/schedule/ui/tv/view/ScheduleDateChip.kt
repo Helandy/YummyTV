@@ -84,7 +84,7 @@ internal fun ScheduleDateChip(
             .tvFocusableClick(
                 onClick = onSelected,
                 interactionSource = interactionSource,
-                shape = shape
+                shape = shape,
             ),
     ) {
         Column(
@@ -113,8 +113,11 @@ internal fun ScheduleDateChip(
                 .size(20.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(
-                    color = if (selectedFocused) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
-                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                    color = if (selectedFocused) {
+                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+                    } else {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+                    },
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -131,7 +134,12 @@ internal fun ScheduleDateChip(
                     .align(Alignment.TopStart)
                     .padding(6.dp)
                     .size(7.dp)
-                    .background(MaterialTheme.colorScheme.let { if (selectedFocused) it.onPrimary else it.primary }, CircleShape),
+                    .background(
+                        MaterialTheme.colorScheme.let {
+                            if (selectedFocused) it.onPrimary else it.primary
+                        },
+                        CircleShape,
+                    ),
             )
         }
         if (selectedIdle) {

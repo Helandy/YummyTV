@@ -66,7 +66,11 @@ class ObserveWatchedEpisodesUseCaseTest : BaseUnitTest() {
 
     private fun createUseCase() = ObserveWatchedEpisodesUseCase(repository)
 
-    private fun progress(animeId: Int, episode: String, positionMs: Long) = AnimeWatchProgress(
+    private fun progress(
+        animeId: Int,
+        episode: String,
+        positionMs: Long,
+    ) = AnimeWatchProgress(
         animeId = animeId,
         episode = episode,
         videoId = 100,

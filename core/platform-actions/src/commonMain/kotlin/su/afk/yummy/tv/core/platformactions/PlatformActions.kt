@@ -5,7 +5,13 @@ package su.afk.yummy.tv.core.platformactions
  */
 interface PlatformActions {
     fun openUrl(url: String)
-    fun shareText(text: String, title: String? = null)
-    fun copyToClipboard(text: String, label: String? = null)
+    fun shareText(
+        text: String,
+        title: String? = null,
+    )
+    fun copyToClipboard(
+        text: String,
+        label: String? = null,
+    )
     fun showToast(message: String)
 }

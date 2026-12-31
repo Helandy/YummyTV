@@ -5,9 +5,7 @@ import su.afk.yummy.tv.android.startup.metrics.utils.toStartupDurationBucket
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 
-class StartupAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+class StartupAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Холодный старт до первого кадра (TTID) и до отрисованной главной (TTFD) у реального
      * пользователя. Шлётся не больше раза на процесс, фоновые подъёмы процесса не репортятся.

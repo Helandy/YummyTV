@@ -2,13 +2,13 @@ package su.afk.yummy.tv.feature.catalog.ui.desktop.utils
 
 import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_rating_count
+import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_title
+import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_year
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_order_latest
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_order_popular
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_order_rating
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_order_top
-import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_title
-import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_year
-import su.afk.yummy.tv.core.designsystem.desktop.catalog_sort_rating_count
 import su.afk.yummy.tv.domain.catalog.model.SearchSort
 
 internal fun SearchSort.labelRes(): StringResource = when (this) {

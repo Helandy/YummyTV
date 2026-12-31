@@ -16,16 +16,14 @@ internal fun String.withoutDubbingTitlePrefix(title: String): String {
     return withoutTitle.ifBlank { trimmed }
 }
 
-internal fun PanelReturnFocusTarget.toPlayerControlFocusTarget(): PlayerControlFocusTarget =
-    when (this) {
-        PanelReturnFocusTarget.Quality -> PlayerControlFocusTarget.Quality
-        PanelReturnFocusTarget.Dubbing -> PlayerControlFocusTarget.Dubbing
-        PanelReturnFocusTarget.Balancer -> PlayerControlFocusTarget.Balancer
-        PanelReturnFocusTarget.Episodes -> PlayerControlFocusTarget.Episodes
-        PanelReturnFocusTarget.PlayerSettings -> PlayerControlFocusTarget.PlayerSettings
-        PanelReturnFocusTarget.Alloha -> PlayerControlFocusTarget.Alloha
-        PanelReturnFocusTarget.NextEpisode -> PlayerControlFocusTarget.NextEpisode
-    }
+internal fun PanelReturnFocusTarget.toPlayerControlFocusTarget(): PlayerControlFocusTarget = when (this) {
+    PanelReturnFocusTarget.Quality -> PlayerControlFocusTarget.Quality
+    PanelReturnFocusTarget.Dubbing -> PlayerControlFocusTarget.Dubbing
+    PanelReturnFocusTarget.Balancer -> PlayerControlFocusTarget.Balancer
+    PanelReturnFocusTarget.Episodes -> PlayerControlFocusTarget.Episodes
+    PanelReturnFocusTarget.PlayerSettings -> PlayerControlFocusTarget.PlayerSettings
+    PanelReturnFocusTarget.Alloha -> PlayerControlFocusTarget.Alloha
+    PanelReturnFocusTarget.NextEpisode -> PlayerControlFocusTarget.NextEpisode
+}
 
-internal fun Float.speedLabel(): String =
-    if (this % 1f == 0f) "${toInt()}x" else "${this}x"
+internal fun Float.speedLabel(): String = if (this % 1f == 0f) "${toInt()}x" else "${this}x"

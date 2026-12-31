@@ -11,9 +11,7 @@ import su.afk.yummy.tv.source.ashdi.domain.model.AshdiStreams
 import su.afk.yummy.tv.source.ashdi.domain.model.AshdiStreamsResult
 import su.afk.yummy.tv.source.ashdi.domain.repository.AshdiRepository
 
-internal class AshdiRepositoryImpl(
-    private val api: AshdiApi,
-) : AshdiRepository {
+internal class AshdiRepositoryImpl(private val api: AshdiApi) : AshdiRepository {
 
     /**
      * Страница серии → `file:` в её Playerjs → HLS-мастер. Ссылки CDN не подписаны. Ashdi закрыт для части стран (RU, BY):

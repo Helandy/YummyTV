@@ -42,7 +42,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSectionHeader
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
 import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
@@ -60,6 +59,7 @@ import su.afk.yummy.tv.feature.glossary.resources.glossary_title
 import su.afk.yummy.tv.feature.glossary.utils.GLOSSARY_ENTRIES
 import su.afk.yummy.tv.feature.glossary.utils.filterByQuery
 import su.afk.yummy.tv.feature.glossary.utils.groupByCategory
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun GlossaryDesktopScreen(
@@ -69,7 +69,13 @@ fun GlossaryDesktopScreen(
 ) {
     val listState = rememberLazyListState()
     val texts = GLOSSARY_ENTRIES.map { entry ->
-        GlossaryEntryText(entry.key, entry.category, stringResource(entry.term), stringResource(entry.aliases), stringResource(entry.definition))
+        GlossaryEntryText(
+            entry.key,
+            entry.category,
+            stringResource(entry.term),
+            stringResource(entry.aliases),
+            stringResource(entry.definition),
+        )
     }
     val groups = texts.filterByQuery(state.query).groupByCategory()
     val uri = LocalUriHandler.current
@@ -141,7 +147,11 @@ fun GlossaryDesktopScreen(
                                 ) {
                                     Text(
                                         text = stringResource(
-                                            if (collapsed) Res.string.glossary_category_expand else Res.string.glossary_category_collapse,
+                                            if (collapsed) {
+                                                Res.string.glossary_category_expand
+                                            } else {
+                                                Res.string.glossary_category_collapse
+                                            },
                                         ),
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -205,7 +215,10 @@ fun GlossaryDesktopScreen(
                             modifier = Modifier.testTag("glossarySuggest"),
                         )
                         if (openFailed) {
-                            Text(stringResource(DesktopRes.string.desktop_error), color = MaterialTheme.colorScheme.error)
+                            Text(
+                                stringResource(DesktopRes.string.desktop_error),
+                                color = MaterialTheme.colorScheme.error,
+                            )
                         }
                     }
                 }

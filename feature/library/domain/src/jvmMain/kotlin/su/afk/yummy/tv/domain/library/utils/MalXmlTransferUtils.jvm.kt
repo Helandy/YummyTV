@@ -2,7 +2,6 @@ package su.afk.yummy.tv.domain.library.utils
 
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
-import org.xml.sax.SAXException
 import org.xml.sax.helpers.DefaultHandler
 import su.afk.yummy.tv.domain.library.model.ExternalListEntry
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat
@@ -34,14 +33,16 @@ actual fun parseMalXmlAnimeList(xml: String): ParsedExternalList {
         val reader = factory.newSAXParser().xmlReader
         reader.contentHandler = handler
         reader.parse(InputSource(StringReader(xml)))
-    } catch (error: SAXException) {
-        throw ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT, error)
     } catch (error: ExternalListParseException) {
         throw error
     } catch (error: Exception) {
         throw ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT, error)
     }
 
+    return finalizeParsedMalXml(handler)
+}
+
+private fun finalizeParsedMalXml(handler: MalAnimeListSaxHandler): ParsedExternalList {
     if (!handler.sawRootElement) {
         throw ExternalListParseException(ExternalListParseError.UNSUPPORTED_FORMAT)
     }
@@ -59,18 +60,20 @@ actual fun parseMalXmlAnimeList(xml: String): ParsedExternalList {
     )
 }
 
-private fun createSafeSaxParserFactory(): SAXParserFactory =
-    SAXParserFactory.newInstance().apply {
-        isNamespaceAware = false
-        isValidating = false
-        setFeatureSafely(XMLConstants.FEATURE_SECURE_PROCESSING, true)
-        setFeatureSafely("http://apache.org/xml/features/disallow-doctype-decl", true)
-        setFeatureSafely("http://xml.org/sax/features/external-general-entities", false)
-        setFeatureSafely("http://xml.org/sax/features/external-parameter-entities", false)
-        setFeatureSafely("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
-    }
+private fun createSafeSaxParserFactory(): SAXParserFactory = SAXParserFactory.newInstance().apply {
+    isNamespaceAware = false
+    isValidating = false
+    setFeatureSafely(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+    setFeatureSafely("http://apache.org/xml/features/disallow-doctype-decl", true)
+    setFeatureSafely("http://xml.org/sax/features/external-general-entities", false)
+    setFeatureSafely("http://xml.org/sax/features/external-parameter-entities", false)
+    setFeatureSafely("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+}
 
-private fun SAXParserFactory.setFeatureSafely(name: String, value: Boolean) {
+private fun SAXParserFactory.setFeatureSafely(
+    name: String,
+    value: Boolean,
+) {
     runCatching { setFeature(name, value) }
 }
 
@@ -119,13 +122,21 @@ private class MalAnimeListSaxHandler : DefaultHandler() {
         }
     }
 
-    override fun characters(ch: CharArray, start: Int, length: Int) {
+    override fun characters(
+        ch: CharArray,
+        start: Int,
+        length: Int,
+    ) {
         if (insideAnime && depth == 3) {
             textBuffer.append(ch, start, length)
         }
     }
 
-    override fun endElement(uri: String?, localName: String?, qName: String?) {
+    override fun endElement(
+        uri: String?,
+        localName: String?,
+        qName: String?,
+    ) {
         val tag = elementTag(localName, qName)
         if (insideAnime && depth == 3) {
             val value = textBuffer.toString().trim()
@@ -179,6 +190,8 @@ private class MalAnimeListSaxHandler : DefaultHandler() {
         shikiStatus = ""
     }
 
-    private fun elementTag(localName: String?, qName: String?): String =
-        (qName?.takeIf { it.isNotBlank() } ?: localName.orEmpty()).lowercase(Locale.ROOT)
+    private fun elementTag(
+        localName: String?,
+        qName: String?,
+    ): String = (qName?.takeIf { it.isNotBlank() } ?: localName.orEmpty()).lowercase(Locale.ROOT)
 }

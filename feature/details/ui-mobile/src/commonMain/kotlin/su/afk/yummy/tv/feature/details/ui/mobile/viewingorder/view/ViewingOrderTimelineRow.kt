@@ -25,12 +25,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.TimelineNodeBadge
 import su.afk.yummy.tv.core.designsystem.dimensions.TITLE_POSTER_ASPECT_RATIO
@@ -38,9 +38,9 @@ import su.afk.yummy.tv.core.designsystem.mobile.cards.MobilePosterType
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileRatingBadge
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
 import su.afk.yummy.tv.core.model.anime.posterUrls
-import su.afk.yummy.tv.feature.details.ui.mobile.details.view.drawSegment
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_universe_you_are_here
+import su.afk.yummy.tv.feature.details.ui.mobile.details.view.drawSegment
 /**
  * Строка вертикального таймлайна франшизы: слева нода с номером и линия (сплошная до текущего тайтла, дальше
  * пунктир), справа горизонтальная карточка. Линия продолжается на половину [gap] вверх и вниз, чтобы соседние
@@ -72,12 +72,28 @@ internal fun ViewingOrderTimelineRow(
                     val cx = NodeColumnWidth.toPx() / 2f
                     val cy = NodeTopPadding.toPx() + NodeSize.toPx() / 2f
                     if (index > 0) {
-                        drawSegment(index - 1, currentIndex, Offset(cx, -half), Offset(cx, cy), primary, passed, upcoming)
+                        drawSegment(
+                            index - 1,
+                            currentIndex,
+                            Offset(cx, -half),
+                            Offset(cx, cy),
+                            primary,
+                            passed,
+                            upcoming,
+                        )
                     }
                     if (index < count - 1) {
                         // Под нодой стоит год: линия продолжается ниже подписи.
                         val start = if (item.year != null) cy + NodeSize.toPx() / 2f + YearLabelHeight.toPx() else cy
-                        drawSegment(index, currentIndex, Offset(cx, start), Offset(cx, size.height + half), primary, passed, upcoming)
+                        drawSegment(
+                            index,
+                            currentIndex,
+                            Offset(cx, start),
+                            Offset(cx, size.height + half),
+                            primary,
+                            passed,
+                            upcoming,
+                        )
                     }
                 },
             contentAlignment = Alignment.TopStart,
@@ -85,7 +101,8 @@ internal fun ViewingOrderTimelineRow(
             // Нода и год имеют фиксированные размеры, поэтому масштаб шрифта в колонке ограничен.
             val density = LocalDensity.current
             CompositionLocalProvider(
-                LocalDensity provides Density(density.density, fontScale = density.fontScale.coerceAtMost(MaxGutterFontScale)),
+                LocalDensity provides
+                    Density(density.density, fontScale = density.fontScale.coerceAtMost(MaxGutterFontScale)),
             ) {
                 Column(
                     modifier = Modifier.width(NodeColumnWidth).padding(top = NodeTopPadding),
@@ -128,7 +145,9 @@ internal fun ViewingOrderTimelineRow(
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     contentScale = ContentScale.Crop,
                 )
-                item.rating?.let { MobileRatingBadge(rating = it, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)) }
+                item.rating?.let {
+                    MobileRatingBadge(rating = it, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
+                }
                 item.type?.takeIf { it.isNotBlank() }?.let { MobilePosterType(it) }
             }
             Column(

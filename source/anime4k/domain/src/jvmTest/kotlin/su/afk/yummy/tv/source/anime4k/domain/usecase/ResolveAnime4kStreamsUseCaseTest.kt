@@ -21,7 +21,8 @@ class ResolveAnime4kStreamsUseCaseTest : BaseUnitTest() {
     private val repository: Anime4kRepository = mockk()
 
     private val target = Anime4kTarget(malId = 1735, season = "1", episode = "1", team = "AlexFilm")
-    private val streams = Anime4kStreams("https://example.org/", listOf(Anime4kFile(2160, 7500, "https://v/x_2160.mp4")))
+    private val streams =
+        Anime4kStreams("https://example.org/", listOf(Anime4kFile(2160, 7500, "https://v/x_2160.mp4")))
 
     private fun createUseCase() = ResolveAnime4kStreamsUseCase(repository)
 

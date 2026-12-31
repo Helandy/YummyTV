@@ -27,7 +27,10 @@ internal fun MobilePlayerPipEffect(
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            override fun onPlayWhenReadyChanged(
+                playWhenReady: Boolean,
+                reason: Int,
+            ) {
                 pipSession.setPlaying(playWhenReady, activity)
             }
 
@@ -41,7 +44,7 @@ internal fun MobilePlayerPipEffect(
             MobilePlayerPipCallbacks(
                 onSeekBackward = {
                     currentSeekController.seekTo(
-                        player.currentPosition - MOBILE_PLAYER_PIP_SEEK_STEP_MS
+                        player.currentPosition - MOBILE_PLAYER_PIP_SEEK_STEP_MS,
                     )
                 },
                 onPlayPause = {
@@ -49,10 +52,10 @@ internal fun MobilePlayerPipEffect(
                 },
                 onSeekForward = {
                     currentSeekController.seekTo(
-                        player.currentPosition + MOBILE_PLAYER_PIP_SEEK_STEP_MS
+                        player.currentPosition + MOBILE_PLAYER_PIP_SEEK_STEP_MS,
                     )
                 },
-            )
+            ),
         )
         onDispose {
             pipSession.setPlaying(false, activity)

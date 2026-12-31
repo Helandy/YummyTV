@@ -1,15 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_episodes_list_title
-import su.afk.yummy.tv.feature.player.resources.player_mobile_lock
-import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation
-import su.afk.yummy.tv.feature.player.resources.player_mobile_settings_title
-import su.afk.yummy.tv.feature.player.resources.player_mobile_track_settings_title
-import su.afk.yummy.tv.feature.player.resources.player_quality_title
-import su.afk.yummy.tv.feature.player.resources.player_speed_title
-
-import su.afk.yummy.tv.feature.player.ui.mobile.isCompactPortraitScreen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -44,9 +34,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_episodes_list_title
+import su.afk.yummy.tv.feature.player.resources.player_mobile_lock
+import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation
+import su.afk.yummy.tv.feature.player.resources.player_mobile_settings_title
+import su.afk.yummy.tv.feature.player.resources.player_mobile_track_settings_title
+import su.afk.yummy.tv.feature.player.resources.player_quality_title
+import su.afk.yummy.tv.feature.player.resources.player_speed_title
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProgressState
+import su.afk.yummy.tv.feature.player.ui.mobile.isCompactPortraitScreen
 
 @Composable
 internal fun MobilePlayerOverlay(

@@ -14,7 +14,13 @@ class DetailsPlayerNavigationHandlerTest : BaseUnitTest() {
 
     private val navigator: IPlayerNavigator = mockk()
     private val video = AnimeVideo(
-        id = 1, episode = "1", dubbing = "d", player = "p", playerId = null, iframeUrl = "u", durationSeconds = null,
+        id = 1,
+        episode = "1",
+        dubbing = "d",
+        player = "p",
+        playerId = null,
+        iframeUrl = "u",
+        durationSeconds = null,
     )
 
     private fun extra(answer: Boolean): VideoOpenConfirmation = mockk<VideoOpenConfirmation>().also {

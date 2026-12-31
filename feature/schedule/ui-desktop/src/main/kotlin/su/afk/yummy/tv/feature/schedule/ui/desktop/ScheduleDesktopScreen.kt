@@ -254,7 +254,11 @@ private fun ScheduleLibraryChip(
                 text = stringResource(Res.string.schedule_only_in_library),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
     }
@@ -317,13 +321,23 @@ private fun ScheduleDayCard(
                 Text(
                     text = day.weekdayLabel,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
                 Text(
                     text = day.dayOfMonth.toString(),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = 0.85f,
+                        )
+                    },
                 )
             }
             if (selected) {
@@ -405,7 +419,11 @@ private fun ScheduleReleaseRow(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (aired) YummySemanticColors.StatusCompleted else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (aired) {
+                            YummySemanticColors.StatusCompleted
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -416,7 +434,11 @@ private fun ScheduleReleaseRow(
                     text = timeLabel,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (aired) YummySemanticColors.StatusCompleted else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (aired) {
+                        YummySemanticColors.StatusCompleted
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     modifier = Modifier.padding(end = 6.dp),
                 )
             }

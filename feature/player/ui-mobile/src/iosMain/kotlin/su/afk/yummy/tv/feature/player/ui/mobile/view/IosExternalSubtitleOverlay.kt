@@ -15,9 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -78,9 +78,10 @@ internal fun IosExternalSubtitleOverlay(
         val fontSizeSp = (18f * (style.textSize.coerceIn(50, 200) / 100f)).sp
         val textColor = Color(style.textColor.argb)
         val bgColor = Color(style.background.argb)
-        val shadow = when (style.edge) {
-            PlayerSubtitleEdge.NONE -> null
-            else -> Shadow(
+        val shadow = if (style.edge == PlayerSubtitleEdge.NONE) {
+            null
+        } else {
+            Shadow(
                 color = Color.Black,
                 offset = Offset(1.5f, 1.5f),
                 blurRadius = 3f,
@@ -126,52 +127,34 @@ internal fun parseSrtOrVtt(raw: String): List<IosSubtitleCue> {
         .removePrefix("\uFEFF")
         .replace("\r\n", "\n")
         .replace('\r', '\n')
-    val blocks = normalized.split(Regex("\n{2,}"))
-    val result = ArrayList<IosSubtitleCue>(blocks.size)
-    for (block in blocks) {
-        val lines = block.lines().map { it.trim() }.filter { it.isNotEmpty() }
-        if (lines.isEmpty()) continue
-        val timeLineIndex = lines.indexOfFirst { "-->" in it }
-        if (timeLineIndex < 0) continue
-        val timeParts = lines[timeLineIndex].split("-->")
-        if (timeParts.size < 2) continue
-        val startMs = parseTimestampMs(timeParts[0].trim()) ?: continue
-        val endMs = parseTimestampMs(timeParts[1].trim().substringBefore(' ')) ?: continue
-        if (endMs <= startMs) continue
-        val body = lines.drop(timeLineIndex + 1)
-            .joinToString("\n")
-            .replace(HTML_TAG_REGEX, "")
-            .trim()
-        if (body.isNotEmpty()) {
-            result += IosSubtitleCue(startMs = startMs, endMs = endMs, text = body)
-        }
-    }
-    return result
+    return normalized.split(Regex("\n{2,}")).mapNotNull(::parseSubtitleBlock)
+}
+
+private fun parseSubtitleBlock(block: String): IosSubtitleCue? {
+    val lines = block.lines().map { it.trim() }.filter { it.isNotEmpty() }
+    val timeLineIndex = lines.indexOfFirst { "-->" in it }
+    if (timeLineIndex < 0) return null
+    val timeParts = lines[timeLineIndex].split("-->")
+    if (timeParts.size < 2) return null
+    val startMs = parseTimestampMs(timeParts[0].trim()) ?: return null
+    val endMs = parseTimestampMs(timeParts[1].trim().substringBefore(' ')) ?: return null
+    if (endMs <= startMs) return null
+    val body = lines.drop(timeLineIndex + 1)
+        .joinToString("\n")
+        .replace(HTML_TAG_REGEX, "")
+        .trim()
+    return body.takeIf { it.isNotEmpty() }?.let { IosSubtitleCue(startMs = startMs, endMs = endMs, text = it) }
 }
 
 private fun parseTimestampMs(value: String): Long? {
-    val clean = value.replace(',', '.')
-    val parts = clean.split(':')
-    return when (parts.size) {
-        3 -> {
-            val h = parts[0].toLongOrNull() ?: return null
-            val m = parts[1].toLongOrNull() ?: return null
-            val secParts = parts[2].split('.')
-            val s = secParts[0].toLongOrNull() ?: return null
-            val ms = secParts.getOrNull(1)?.padEnd(3, '0')?.take(3)?.toLongOrNull() ?: 0L
-            ((h * 3600L) + (m * 60L) + s) * 1000L + ms
-        }
-
-        2 -> {
-            val m = parts[0].toLongOrNull() ?: return null
-            val secParts = parts[1].split('.')
-            val s = secParts[0].toLongOrNull() ?: return null
-            val ms = secParts.getOrNull(1)?.padEnd(3, '0')?.take(3)?.toLongOrNull() ?: 0L
-            ((m * 60L) + s) * 1000L + ms
-        }
-
-        else -> null
-    }
+    val parts = value.replace(',', '.').split(':')
+    if (parts.size !in 2..3) return null
+    val hours = if (parts.size == 3) parts[0].toLongOrNull() ?: return null else 0L
+    val minutes = parts[parts.size - 2].toLongOrNull() ?: return null
+    val secParts = parts.last().split('.')
+    val seconds = secParts[0].toLongOrNull() ?: return null
+    val millis = secParts.getOrNull(1)?.padEnd(3, '0')?.take(3)?.toLongOrNull() ?: 0L
+    return ((hours * 3600L) + (minutes * 60L) + seconds) * 1000L + millis
 }
 
 private val HTML_TAG_REGEX = Regex("<[^>]+>")

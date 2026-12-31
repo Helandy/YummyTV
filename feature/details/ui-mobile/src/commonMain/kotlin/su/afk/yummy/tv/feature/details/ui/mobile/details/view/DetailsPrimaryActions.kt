@@ -27,10 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.input.popOnSelect
 import su.afk.yummy.tv.core.designsystem.mobile.input.rememberToggleHaptic
 import su.afk.yummy.tv.core.designsystem.onboarding.onboardingTarget
@@ -39,12 +39,12 @@ import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.MOBILE_DETAILS_WATCH_TARGET
-import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.libraryLabel
-import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.watchAction
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_add_favorite
 import su.afk.yummy.tv.feature.details.resources.details_continue_dubbing_hint
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.MOBILE_DETAILS_WATCH_TARGET
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.libraryLabel
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.watchAction
 import su.afk.yummy.tv.feature.details.utils.statusColor
 import su.afk.yummy.tv.feature.details.utils.statusIcon
 

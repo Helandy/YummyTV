@@ -14,7 +14,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.io.File
 import org.junit.rules.TemporaryFolder
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
@@ -26,6 +25,7 @@ import su.afk.yummy.tv.feature.update.UpdateState.Event
 import su.afk.yummy.tv.feature.update.UpdateState.State.Status
 import su.afk.yummy.tv.feature.update.handler.UpdateInstallHandler
 import su.afk.yummy.tv.feature.update.handler.UpdateInstallResult
+import java.io.File
 
 class UpdateViewModelTest : BaseUnitTest() {
 

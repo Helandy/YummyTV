@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.feature.details.screenshots.utils
 
+import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 
 class ScreenshotGalleryTest {
     @Test fun preservesSelectionAndFallbacksWhenPrimaryUrlsRepeat() {

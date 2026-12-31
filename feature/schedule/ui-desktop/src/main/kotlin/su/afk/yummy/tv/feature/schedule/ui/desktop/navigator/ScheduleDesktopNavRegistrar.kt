@@ -8,20 +8,22 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.schedule.IDesktopScheduleEntry
 import su.afk.yummy.tv.feature.schedule.ScheduleViewModel
-import su.afk.yummy.tv.feature.schedule.ui.desktop.ScheduleDesktopScreen
 import su.afk.yummy.tv.feature.schedule.navigator.ScheduleDestination
+import su.afk.yummy.tv.feature.schedule.ui.desktop.ScheduleDesktopScreen
 
 class ScheduleDesktopNavRegistrar : IDesktopScheduleEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<ScheduleDestination> {
-                val viewModel = appViewModel<ScheduleViewModel>()
-                val state by viewModel.state.collectAsState()
-                ScheduleDesktopScreen(
-                    state = state,
-                    effect = viewModel.effect,
-                    onEvent = viewModel::setEvent,
-                )
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<ScheduleDestination> {
+            val viewModel = appViewModel<ScheduleViewModel>()
+            val state by viewModel.state.collectAsState()
+            ScheduleDesktopScreen(
+                state = state,
+                effect = viewModel.effect,
+                onEvent = viewModel::setEvent,
+            )
         }
+    }
 }

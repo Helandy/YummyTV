@@ -11,7 +11,8 @@ package su.afk.yummy.tv.domain.videodownload.model
 enum class VideoDownloadCacheKeyScheme(val storageValue: Int) {
     Legacy(0),
     Namespaced(1),
-    NamespacedRotating(2);
+    NamespacedRotating(2),
+    ;
 
     companion object {
         fun fromStorageValue(value: Int): VideoDownloadCacheKeyScheme =

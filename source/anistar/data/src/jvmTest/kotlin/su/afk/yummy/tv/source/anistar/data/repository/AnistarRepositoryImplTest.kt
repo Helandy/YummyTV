@@ -17,7 +17,9 @@ import java.io.IOException
 class AnistarRepositoryImplTest : BaseUnitTest() {
 
     private val api: AnistarApi = mockk()
-    private val playlist = requireNotNull(javaClass.getResourceAsStream("/anistar-playlist.html")).readBytes().decodeToString()
+    private val playlist = requireNotNull(
+        javaClass.getResourceAsStream("/anistar-playlist.html"),
+    ).readBytes().decodeToString()
 
     private fun createRepository() = AnistarRepositoryImpl(api)
 

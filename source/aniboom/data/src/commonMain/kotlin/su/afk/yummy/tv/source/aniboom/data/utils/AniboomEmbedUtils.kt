@@ -8,14 +8,17 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-private val DATA_PARAMETERS = Regex("data-parameters=\"([^\"]*)\"")
+private val DATA_PARAMETERS = Regex("""data-parameters="([^"]*)"""")
 private val HTML_TITLE = Regex("<title[^>]*>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
 private val parser = Json { ignoreUnknownKeys = true }
 private const val MAX_TITLE_DIAGNOSTIC_LENGTH = 60
 
 /** Адрес эмбеда серии; `parent` не нужен, а `Referer: https://animego.me/` обязателен (без него 404). */
-internal fun aniboomEmbedUrl(aniboomId: String, episode: Int, translation: Int): String =
-    "https://aniboom.one/embed/$aniboomId?episode=$episode&translation=$translation&episodes=1"
+internal fun aniboomEmbedUrl(
+    aniboomId: String,
+    episode: Int,
+    translation: Int,
+): String = "https://aniboom.one/embed/$aniboomId?episode=$episode&translation=$translation&episodes=1"
 
 internal const val ANIBOOM_REFERER = "https://animego.me/"
 
@@ -28,8 +31,7 @@ internal data class AniboomMediaLink(
  * Мастер-плейлист HLS из страницы эмбеда: `<video data-parameters="{…,&quot;hls&quot;:&quot;{\"src\":…}&quot;}">`.
  * Поле `hls` — JSON, вложенный строкой (или объект). `null`, если разметка не та или ссылки нет.
  */
-internal fun parseAniboomHlsUrl(html: String): String? =
-    parseAniboomEmbedMedia(html)?.takeIf { it.isHls }?.url
+internal fun parseAniboomHlsUrl(html: String): String? = parseAniboomEmbedMedia(html)?.takeIf { it.isHls }?.url
 
 /**
  * Извлекает ссылку на поток напрямую из `data-parameters` (старый формат эмбеда).
@@ -83,13 +85,11 @@ private fun parseDataParameters(html: String): JsonObject? {
     return runCatching { parser.parseToJsonElement(unescapeHtml(raw)).jsonObject }.getOrNull()
 }
 
-private fun extractMediaLink(root: JsonObject): AniboomMediaLink? {
-    extractMediaSrc(root["hls"])?.let { return AniboomMediaLink(it, isHls = true) }
-    extractMediaSrc(root["fallbackHls"])?.let { return AniboomMediaLink(it, isHls = true) }
-    extractMediaSrc(root["dash"])?.let { return AniboomMediaLink(it, isHls = false) }
-    extractMediaSrc(root["fallbackDash"])?.let { return AniboomMediaLink(it, isHls = false) }
-    return null
-}
+private fun extractMediaLink(root: JsonObject): AniboomMediaLink? =
+    extractMediaSrc(root["hls"])?.let { AniboomMediaLink(it, isHls = true) }
+        ?: extractMediaSrc(root["fallbackHls"])?.let { AniboomMediaLink(it, isHls = true) }
+        ?: extractMediaSrc(root["dash"])?.let { AniboomMediaLink(it, isHls = false) }
+        ?: extractMediaSrc(root["fallbackDash"])?.let { AniboomMediaLink(it, isHls = false) }
 
 private fun extractMediaSrc(element: JsonElement?): String? {
     val obj = when (element) {

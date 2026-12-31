@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.mobile.view
 
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler_short
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -24,11 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler_short
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
 
 @Composable
 internal fun BloggerVideoHero(
@@ -85,12 +85,18 @@ internal fun BloggerVideoHero(
 }
 
 @Composable
-private fun HeroBadge(label: String, isError: Boolean) {
+private fun HeroBadge(
+    label: String,
+    isError: Boolean,
+) {
     val color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     Surface(
         color = color.copy(alpha = 0.92f),
-        contentColor = if (isError) MaterialTheme.colorScheme.onError
-        else MaterialTheme.colorScheme.onPrimary,
+        contentColor = if (isError) {
+            MaterialTheme.colorScheme.onError
+        } else {
+            MaterialTheme.colorScheme.onPrimary
+        },
         shape = RoundedCornerShape(50),
     ) {
         Text(

@@ -68,7 +68,8 @@ internal fun DetailsMediaCard(
     onLongClick: (() -> Unit)? = null,
 ) {
     val contentWeight = 1f - mediaWeight
-    val hasBottomTexts = !subtitle.isNullOrBlank() || !footerText.isNullOrBlank() || !secondaryFooterText.isNullOrBlank()
+    val hasBottomTexts =
+        !subtitle.isNullOrBlank() || !footerText.isNullOrBlank() || !secondaryFooterText.isNullOrBlank()
     val resolvedMediaProgressColor = if (mediaProgressColor == Color.Unspecified) {
         MaterialTheme.colorScheme.primary
     } else {

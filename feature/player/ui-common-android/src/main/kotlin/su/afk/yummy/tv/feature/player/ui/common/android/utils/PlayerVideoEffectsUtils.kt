@@ -14,9 +14,11 @@ internal const val VIDEO_ENHANCEMENT_AUTO_DISABLE_MAX_WIDTH = 1920
  * Считает кадр строго выше 1080p (например, 1440p, 4K, широкоформатный 2560×1080):
  * 1080p включительно (1920×1080, 1920×800, 1440×1080) остаётся с улучшением.
  */
-internal fun isAbove1080p(width: Int, height: Int): Boolean =
-    height > VIDEO_ENHANCEMENT_AUTO_DISABLE_MAX_HEIGHT ||
-        width > VIDEO_ENHANCEMENT_AUTO_DISABLE_MAX_WIDTH
+internal fun isAbove1080p(
+    width: Int,
+    height: Int,
+): Boolean = height > VIDEO_ENHANCEMENT_AUTO_DISABLE_MAX_HEIGHT ||
+    width > VIDEO_ENHANCEMENT_AUTO_DISABLE_MAX_WIDTH
 
 /**
  * Эффективный режим улучшения для текущего кадра. При включённом [disableOn1080p] видео строго

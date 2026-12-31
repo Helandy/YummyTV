@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
-import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
 import su.afk.yummy.tv.feature.settings.resources.settings_category_api
 import su.afk.yummy.tv.feature.settings.resources.settings_category_appearance
 import su.afk.yummy.tv.feature.settings.resources.settings_category_general
@@ -16,6 +15,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_category_subtitles
 import su.afk.yummy.tv.feature.settings.resources.settings_category_watch_progress
 import su.afk.yummy.tv.feature.settings.resources.settings_section_about
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_title
+import su.afk.yummy.tv.feature.settings.resources.Res as SettingsRes
 
 internal fun SettingsCategory.desktopLabel(): StringResource = when (this) {
     SettingsCategory.GENERAL -> SettingsRes.string.settings_category_general

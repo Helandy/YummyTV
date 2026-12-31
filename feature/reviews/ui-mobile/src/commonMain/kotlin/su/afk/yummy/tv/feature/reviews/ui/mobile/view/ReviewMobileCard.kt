@@ -21,9 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.reviews.model.AnimeReviewSummary
 import su.afk.yummy.tv.domain.reviews.model.ReviewAuthor
@@ -108,7 +108,7 @@ internal fun ReviewMobileCard(
                     selected = reactions.vote == ReviewVote.LIKE,
                     onClick = {
                         onVote(
-                            if (reactions.vote == ReviewVote.LIKE) ReviewVote.NONE else ReviewVote.LIKE
+                            if (reactions.vote == ReviewVote.LIKE) ReviewVote.NONE else ReviewVote.LIKE,
                         )
                     },
                 )
@@ -120,7 +120,7 @@ internal fun ReviewMobileCard(
                     selected = reactions.vote == ReviewVote.DISLIKE,
                     onClick = {
                         onVote(
-                            if (reactions.vote == ReviewVote.DISLIKE) ReviewVote.NONE else ReviewVote.DISLIKE
+                            if (reactions.vote == ReviewVote.DISLIKE) ReviewVote.NONE else ReviewVote.DISLIKE,
                         )
                     },
                 )

@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class CinemetaCatalogResponseDto(
-    val metas: List<CinemetaMetaDto> = emptyList(),
-)
+internal data class CinemetaCatalogResponseDto(val metas: List<CinemetaMetaDto> = emptyList())
 
 @Serializable
 internal data class CinemetaMetaDto(

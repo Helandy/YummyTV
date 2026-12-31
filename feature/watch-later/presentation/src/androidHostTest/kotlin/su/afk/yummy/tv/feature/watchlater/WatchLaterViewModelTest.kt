@@ -40,7 +40,8 @@ class WatchLaterViewModelTest : BaseUnitTest() {
         with(repository) {
             every { observeAll() } returns items
             coEvery { remove(any(), any()) } coAnswers {
-                items.value = items.value.filterNot { it.animeId == firstArg<Int>() && it.episode == secondArg<String>() }
+                items.value =
+                    items.value.filterNot { it.animeId == firstArg<Int>() && it.episode == secondArg<String>() }
             }
         }
         with(detailsNavigator) {
@@ -94,7 +95,10 @@ class WatchLaterViewModelTest : BaseUnitTest() {
         verify(exactly = 1) { nav.back() }
     }
 
-    private fun item(animeId: Int, episode: String) = WatchLaterItem(
+    private fun item(
+        animeId: Int,
+        episode: String,
+    ) = WatchLaterItem(
         animeId = animeId,
         episode = episode,
         animeTitle = "title $animeId",
@@ -103,5 +107,8 @@ class WatchLaterViewModelTest : BaseUnitTest() {
         addedAt = 0L,
     )
 
-    private data class EpisodesKey(val animeId: Int, val episode: String?) : NavKey
+    private data class EpisodesKey(
+        val animeId: Int,
+        val episode: String?,
+    ) : NavKey
 }

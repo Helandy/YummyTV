@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.account.model.YaniDevAppSummary
@@ -53,6 +52,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_yani_dev_apps_empty
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_dev_apps_error_fallback
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_dev_apps_refresh
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_dev_apps_title
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /** Раскрывающийся список developer-приложений пользователя с действиями «Применить» и «Удалить». */
 @Composable

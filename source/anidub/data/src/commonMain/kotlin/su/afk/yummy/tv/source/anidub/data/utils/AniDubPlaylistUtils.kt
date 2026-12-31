@@ -4,7 +4,10 @@ package su.afk.yummy.tv.source.anidub.data.utils
 internal const val ANIDUB_BASE_URL = "https://online.anidub.com"
 
 /** Плеер, встроенный в страницу тайтла: его хост меняется (`player26.ladonyvesna2005.info`), `hash` вида `s10/87925c…`. */
-internal data class AniDubPlayerRef(val host: String, val hash: String)
+internal data class AniDubPlayerRef(
+    val host: String,
+    val hash: String,
+)
 
 private val IFRAME_PLAYER = Regex(
     """<iframe[^>]+src="(https?://[\w.-]+(?::\d+)?)/index\.php\?v=/(s\d{1,4}/[A-Za-z0-9]{8,64})""",
@@ -51,7 +54,11 @@ internal fun AniDubPlayerRef.masterUrl(episodeHash: String): String = "$host/vid
  * Хэш серии [episode] из плейлиста плеера. Плейлиста нет (одиночное видео) — серия единственная, и это хэш самого плеера.
  * Единственная запись плейлиста — серия 1 при любой подписи (у фильма она «0 серия»). `null`, если такой серии в плейлисте нет.
  */
-internal fun aniDubEpisodeHash(playlist: String?, episode: Int, playerHash: String): String? {
+internal fun aniDubEpisodeHash(
+    playlist: String?,
+    episode: Int,
+    playerHash: String,
+): String? {
     if (playlist == null) return playerHash.takeIf { episode == 1 }
     val links = EPISODE_JSON.findAll(playlist).map { it.groupValues[2].toInt() to it.groupValues[1] }.toList()
         .ifEmpty { EPISODE_SPAN.findAll(playlist).map { it.groupValues[2].toInt() to it.groupValues[1] }.toList() }
@@ -63,8 +70,9 @@ internal fun aniDubEpisodeHash(playlist: String?, episode: Int, playerHash: Stri
 }
 
 /** Высота релиза по имени файла в плейлисте (`HD1080p` → 1080); `null`, если плейлиста или имени нет. */
-internal fun aniDubReleaseHeight(playlist: String?): Int? =
-    playlist?.let { EVENT_FILENAME.find(it)?.groupValues?.get(1) }?.let { RELEASE_HEIGHT.find(it)?.groupValues?.get(1)?.toInt() }
+internal fun aniDubReleaseHeight(playlist: String?): Int? = playlist?.let {
+    EVENT_FILENAME.find(it)?.groupValues?.get(1)
+}?.let { RELEASE_HEIGHT.find(it)?.groupValues?.get(1)?.toInt() }
 
 /**
  * Качества из HLS-мастера: «1080p» → адрес плейлиста, по возрастанию высоты. Поле `RESOLUTION` в манифесте врёт (`fhd` описан как
@@ -72,7 +80,10 @@ internal fun aniDubReleaseHeight(playlist: String?): Int? =
  * релиза ([releaseHeight], по умолчанию 1080p), `hd` — 720p, `sd` — 480p; прочие варианты пропускаются. Если разные имена дают одну высоту,
  * остаётся старший вариант (`fhd`). Пусто, если вариантов нет.
  */
-internal fun aniDubQualities(master: String, releaseHeight: Int?): Map<String, String> {
+internal fun aniDubQualities(
+    master: String,
+    releaseHeight: Int?,
+): Map<String, String> {
     val variants = VARIANT_URL.findAll(master).mapNotNull { match ->
         val url = match.groupValues[1]
         when {

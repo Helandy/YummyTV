@@ -16,7 +16,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.desktop.*
+import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
+import su.afk.yummy.tv.core.designsystem.desktop.Res
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_hint
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_invalid
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_label
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_open
+import su.afk.yummy.tv.core.designsystem.desktop.desktop_site_link_title
 import su.afk.yummy.tv.feature.details.sitelink.SiteLinkInputState
 
 @Composable
@@ -28,7 +35,9 @@ fun DetailsSiteLinkInputDesktopScreen(
     val (link, invalid) = state
     BaseDesktopScreen(topBar = {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = { onEvent(SiteLinkInputState.Event.BackSelected) }, modifier = Modifier.testTag("siteLinkInputBack")) { Text(stringResource(Res.string.desktop_back)) }
+            TextButton(onClick = {
+                onEvent(SiteLinkInputState.Event.BackSelected)
+            }, modifier = Modifier.testTag("siteLinkInputBack")) { Text(stringResource(Res.string.desktop_back)) }
             Text(stringResource(Res.string.desktop_site_link_title), style = MaterialTheme.typography.headlineSmall)
         }
     }) {
@@ -42,7 +51,13 @@ fun DetailsSiteLinkInputDesktopScreen(
                 singleLine = true,
                 isError = invalid,
             )
-            if (invalid) Text(stringResource(Res.string.desktop_site_link_invalid), modifier = Modifier.testTag("siteLinkInvalid"), color = MaterialTheme.colorScheme.error)
+            if (invalid) {
+                Text(
+                    stringResource(Res.string.desktop_site_link_invalid),
+                    modifier = Modifier.testTag("siteLinkInvalid"),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Button(
                 onClick = { onEvent(SiteLinkInputState.Event.OpenSelected) },
                 enabled = link.isNotBlank(),

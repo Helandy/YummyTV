@@ -39,7 +39,10 @@ private object PowerSaveModeSource {
         val powerManager = appContext.getSystemService(PowerManager::class.java)
         val flow = MutableStateFlow(powerManager?.isPowerSaveMode == true)
         val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) {
                 flow.value = powerManager?.isPowerSaveMode == true
             }
         }

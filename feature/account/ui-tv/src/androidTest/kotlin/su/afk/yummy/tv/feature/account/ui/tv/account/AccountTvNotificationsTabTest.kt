@@ -1,16 +1,12 @@
 package su.afk.yummy.tv.feature.account.ui.tv.account
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,6 +15,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,13 +40,18 @@ class AccountTvNotificationsTabTest {
     private val accountEvents = mutableListOf<AccountState.Event>()
     private val notificationsEvents = mutableListOf<NotificationsState.Event>()
 
-    private fun string(res: StringResource, vararg args: Any): String =
-        runBlocking { getString(res, *args) }
+    private fun string(
+        res: StringResource,
+        vararg args: Any,
+    ): String = runBlocking { getString(res, *args) }
 
-    private fun string(id: Int): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+    private fun string(id: Int): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
-    private fun notification(id: Int, viewed: Boolean = false, slug: String? = "slug$id") = ProfileNotification(
+    private fun notification(
+        id: Int,
+        viewed: Boolean = false,
+        slug: String? = "slug$id",
+    ) = ProfileNotification(
         id = id,
         dateSeconds = 0L,
         title = "Серия $id вышла",
@@ -147,7 +151,10 @@ class AccountTvNotificationsTabTest {
 
         composeRule.onNodeWithText("Серия 1 вышла").performClick()
 
-        assertTrue("events=$notificationsEvents", NotificationsState.Event.NotificationExpandToggled(1) in notificationsEvents)
+        assertTrue(
+            "events=$notificationsEvents",
+            NotificationsState.Event.NotificationExpandToggled(1) in notificationsEvents,
+        )
     }
 
     @Test

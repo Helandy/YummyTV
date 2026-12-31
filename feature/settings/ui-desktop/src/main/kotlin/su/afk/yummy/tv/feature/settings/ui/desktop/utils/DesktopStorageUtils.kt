@@ -21,7 +21,10 @@ internal suspend fun cacheSize(context: PlatformContext): String {
     }
 }
 
-internal suspend fun clearCaches(context: PlatformContext, diagnostics: DesktopSettingsDiagnostics) {
+internal suspend fun clearCaches(
+    context: PlatformContext,
+    diagnostics: DesktopSettingsDiagnostics,
+) {
     val loader = SingletonImageLoader.get(context)
     diagnostics.purgeStorageCaches()
     loader.memoryCache?.clear()

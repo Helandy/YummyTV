@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.chooser.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,19 +35,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStoreOwner
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.platform.platformTestTagsAsResourceId
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
 import su.afk.yummy.tv.domain.account.model.YaniAccount
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.State.Phase
-import su.afk.yummy.tv.feature.account.ui.common.android.chooser.AccountRemoveConfirmDialog
-import su.afk.yummy.tv.feature.account.ui.common.android.chooser.AddAccountSignInScope
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_add_viewer
 import su.afk.yummy.tv.feature.account.resources.account_continue_as_guest
@@ -59,6 +55,9 @@ import su.afk.yummy.tv.feature.account.resources.account_reauthenticate_viewer
 import su.afk.yummy.tv.feature.account.resources.account_remove_viewer
 import su.afk.yummy.tv.feature.account.resources.account_switch_failed
 import su.afk.yummy.tv.feature.account.resources.account_switch_retry
+import su.afk.yummy.tv.feature.account.ui.common.android.chooser.AccountRemoveConfirmDialog
+import su.afk.yummy.tv.feature.account.ui.common.android.chooser.AddAccountSignInScope
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

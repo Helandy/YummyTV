@@ -18,8 +18,7 @@ class S3MirrorRuntimeConfig(
         return remote.ifEmpty { parseBaseUrls(builtInBaseUrl) }
     }
 
-    fun effectiveHeaderName(): String? =
-        builtInHeaderName.trim().takeIf { it.isNotEmpty() }
+    fun effectiveHeaderName(): String? = builtInHeaderName.trim().takeIf { it.isNotEmpty() }
 
     fun effectiveToken(): String? {
         val remote = featureToggleProvider.getString(FeatureFlags.s3MirrorToken).trim()

@@ -48,11 +48,16 @@ fun EpisodeDubbingsDesktopScreen(
         emptyContent = { Text(stringResource(Res.string.desktop_empty)) },
         topBar = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextButton(onClick = { onEvent(EpisodeDubbingsState.Event.BackSelected) }, modifier = Modifier.testTag("dubbingsBack")) {
+                TextButton(onClick = {
+                    onEvent(EpisodeDubbingsState.Event.BackSelected)
+                }, modifier = Modifier.testTag("dubbingsBack")) {
                     androidx.compose.material3.Icon(DesktopIcons.Back, contentDescription = null)
                     Text(stringResource(Res.string.desktop_back))
                 }
-                Text(stringResource(Res.string.desktop_episode_dubbings) + " · " + state.episode, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(Res.string.desktop_episode_dubbings) + " · " + state.episode,
+                    style = MaterialTheme.typography.titleLarge,
+                )
             }
         },
     ) {
@@ -65,12 +70,25 @@ fun EpisodeDubbingsDesktopScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(dubbing.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                        Text(stringResource(Res.string.dubbing_stats, dubbing.views, dubbing.episodeCount, dubbing.supportedBalancers), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(
+                                Res.string.dubbing_stats,
+                                dubbing.views,
+                                dubbing.episodeCount,
+                                dubbing.supportedBalancers,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                    TextButton(onClick = { onEvent(EpisodeDubbingsState.Event.DubbingStarToggled(dubbing.name)) }, modifier = Modifier.testTag("starDubbing_${dubbing.name}")) {
+                    TextButton(onClick = {
+                        onEvent(EpisodeDubbingsState.Event.DubbingStarToggled(dubbing.name))
+                    }, modifier = Modifier.testTag("starDubbing_${dubbing.name}")) {
                         Text(if (dubbing.isStarred) "★" else "☆")
                     }
-                    OutlinedButton(onClick = { onEvent(EpisodeDubbingsState.Event.DubbingSelected(dubbing.name)) }, modifier = Modifier.testTag("selectDubbing_${dubbing.name}")) {
+                    OutlinedButton(onClick = {
+                        onEvent(EpisodeDubbingsState.Event.DubbingSelected(dubbing.name))
+                    }, modifier = Modifier.testTag("selectDubbing_${dubbing.name}")) {
                         Text(stringResource(Res.string.desktop_episode_dubbings))
                     }
                 }
@@ -86,7 +104,9 @@ fun EpisodeDubbingsDesktopScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     picker.options.forEach { option ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(modifier = Modifier.testTag("starSource_${option.playerName}"), onClick = { onEvent(EpisodeDubbingsState.Event.BalancerStarToggled(option.playerName)) }) {
+                            TextButton(modifier = Modifier.testTag("starSource_${option.playerName}"), onClick = {
+                                onEvent(EpisodeDubbingsState.Event.BalancerStarToggled(option.playerName))
+                            }) {
                                 Text(if (option.isStarred) "★" else "☆")
                             }
                             Text("${option.playerName} · ${option.episodeCount}", modifier = Modifier.weight(1f))
@@ -102,7 +122,11 @@ fun EpisodeDubbingsDesktopScreen(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { onEvent(EpisodeDubbingsState.Event.BalancerPickerDismissed) }) { Text(stringResource(Res.string.desktop_back)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    onEvent(EpisodeDubbingsState.Event.BalancerPickerDismissed)
+                }) { Text(stringResource(Res.string.desktop_back)) }
+            },
         )
     }
 }

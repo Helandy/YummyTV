@@ -60,13 +60,12 @@ fun UserStats.genreAllSlices(otherTitle: String): List<ProfileStatSlice> {
 
 private const val GOLDEN_ANGLE_DEGREES = 137.508f
 
-private fun genreColor(index: Int): Color =
-    if (index < fallbackProfileColors.size) {
-        fallbackProfileColors[index]
-    } else {
-        Color.hsv(
-            hue = ((index - fallbackProfileColors.size) * GOLDEN_ANGLE_DEGREES + 20f) % 360f,
-            saturation = 0.55f,
-            value = 0.92f,
-        )
-    }
+private fun genreColor(index: Int): Color = if (index < fallbackProfileColors.size) {
+    fallbackProfileColors[index]
+} else {
+    Color.hsv(
+        hue = ((index - fallbackProfileColors.size) * GOLDEN_ANGLE_DEGREES + 20f) % 360f,
+        saturation = 0.55f,
+        value = 0.92f,
+    )
+}

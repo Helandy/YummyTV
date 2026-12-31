@@ -36,21 +36,21 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
-import su.afk.yummy.tv.feature.account.ui.mobile.profileedit.utils.clampProfileImageCropTranslation
-import su.afk.yummy.tv.feature.account.ui.mobile.profileedit.utils.loadOrientedPreview
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_crop_apply
 import su.afk.yummy.tv.feature.account.resources.profile_crop_title
+import su.afk.yummy.tv.feature.account.ui.mobile.profileedit.utils.clampProfileImageCropTranslation
+import su.afk.yummy.tv.feature.account.ui.mobile.profileedit.utils.loadOrientedPreview
 import kotlin.math.max
+import androidx.compose.ui.res.stringResource as androidStringResource
 
 private const val MAX_ZOOM = 6f
 
@@ -100,7 +100,10 @@ fun ProfileImageCropDialog(
                 1f
             }
 
-            fun clamp(s: Float, o: Offset): Offset {
+            fun clamp(
+                s: Float,
+                o: Offset,
+            ): Offset {
                 if (bmp == null) return o
                 return Offset(
                     clampProfileImageCropTranslation(o.x, bmp.width * s, frameWidth),
@@ -185,7 +188,6 @@ fun ProfileImageCropDialog(
                     }
                 }
             }
-
         }
     }
 }

@@ -42,7 +42,10 @@ internal class PlayerVideoEnhancement(
     val isPipelineReady: Boolean
         get() = pipelineReady
 
-    fun start(scope: CoroutineScope, modeFlow: Flow<VideoEnhancementMode>) {
+    fun start(
+        scope: CoroutineScope,
+        modeFlow: Flow<VideoEnhancementMode>,
+    ) {
         var first = true
         modeFlow
             .distinctUntilChanged()
@@ -58,7 +61,10 @@ internal class PlayerVideoEnhancement(
     }
 
     /** Переключает на пересобранный плеер; [pipelineReady] — собран ли он с конвейером эффектов. */
-    fun attach(player: ExoPlayer, pipelineReady: Boolean) {
+    fun attach(
+        player: ExoPlayer,
+        pipelineReady: Boolean,
+    ) {
         this.player = player
         this.pipelineReady = pipelineReady
     }

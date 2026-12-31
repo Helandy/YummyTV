@@ -56,7 +56,12 @@ internal fun ToggleRow(
             .clip(shape)
             .border(width = 2.dp, color = borderColor, shape = shape)
             .background(bgColor, shape)
-            .combinedClickable(onLongClick = onLongClick, interactionSource = interactionSource, indication = null, onClick = onClick)
+            .combinedClickable(
+                onLongClick = onLongClick,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

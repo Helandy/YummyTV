@@ -21,5 +21,10 @@ internal fun Int.compactCount(): String {
     }
 }
 
-private fun Float.compactDecimal(): String =
-    if (this % 1f == 0f) toInt().toString() else String.format(Locale.US, "%.1f", this)
+private fun Float.compactDecimal(): String = if (this % 1f ==
+    0f
+) {
+    toInt().toString()
+} else {
+    String.format(Locale.US, "%.1f", this)
+}

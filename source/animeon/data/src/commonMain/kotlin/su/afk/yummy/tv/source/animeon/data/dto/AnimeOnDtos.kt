@@ -4,9 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** `GET /api/player/{title}/episodes`: страница серий плеера. */
 @Serializable
-internal data class AnimeOnEpisodesDto(
-    val episodes: List<AnimeOnEpisodeDto> = emptyList(),
-)
+internal data class AnimeOnEpisodesDto(val episodes: List<AnimeOnEpisodeDto> = emptyList())
 
 @Serializable
 internal data class AnimeOnEpisodeDto(
@@ -22,6 +20,4 @@ internal data class AnimeOnVideoUrlDto(
 )
 
 @Serializable
-internal data class AnimeOnSelectionDto(
-    val track: String? = null,
-)
+internal data class AnimeOnSelectionDto(val track: String? = null)

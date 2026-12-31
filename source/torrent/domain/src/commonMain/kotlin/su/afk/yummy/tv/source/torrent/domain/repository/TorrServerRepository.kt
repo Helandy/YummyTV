@@ -12,10 +12,17 @@ interface TorrServerRepository {
      * TorrServer (пустое — сервер возьмёт своё). [onProgress] вызывается при каждом опросе, пока метаданных нет.
      * Ошибки сети и таймаут метаданных пробрасываются.
      */
-    suspend fun addTorrent(link: String, title: String, onProgress: (TorrentProgress) -> Unit): TorrentContent
+    suspend fun addTorrent(
+        link: String,
+        title: String,
+        onProgress: (TorrentProgress) -> Unit,
+    ): TorrentContent
 
     /** Адрес HTTP-потока [file] раздачи [hash] и заголовки авторизации. */
-    suspend fun streamFor(hash: String, file: TorrentFile): TorrentStream
+    suspend fun streamFor(
+        hash: String,
+        file: TorrentFile,
+    ): TorrentStream
 
     /**
      * Ждёт, пока TorrServer начнёт отдавать начало файла ([stream]): на старте раздачи он ищет пиров до минуты, а

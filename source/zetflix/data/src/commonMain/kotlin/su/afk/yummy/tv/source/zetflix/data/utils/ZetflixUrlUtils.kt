@@ -11,7 +11,11 @@ internal fun publicHttps(value: String): Url? {
     if (uri.protocol != URLProtocol.HTTPS || uri.user != null || uri.password != null) return null
     if (uri.specifiedPort != 0 && uri.specifiedPort != 443) return null
     val suffix = host.substringAfterLast('.', "")
-    if (suffix.length < 2 || suffix.any { it !in 'a'..'z' } || suffix in setOf("local", "localhost", "internal", "lan", "home")) return null
+    if (suffix.length < 2 || suffix.any { it !in 'a'..'z' } ||
+        suffix in setOf("local", "localhost", "internal", "lan", "home")
+    ) {
+        return null
+    }
     return uri
 }
 
@@ -20,7 +24,10 @@ internal expect fun hasPublicAddress(host: String): Boolean
 
 internal fun Url.hasPublicAddress(): Boolean = hasPublicAddress(host)
 
-internal fun mirrorOrigin(address: String, catalogHost: String): String? {
+internal fun mirrorOrigin(
+    address: String,
+    catalogHost: String,
+): String? {
     val host = publicHttps(address)?.host ?: return null
     return "https://$host".takeIf { host.substringAfter('.', "").equals(catalogHost, true) }
 }

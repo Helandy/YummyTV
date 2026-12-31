@@ -1,10 +1,10 @@
 package su.afk.yummy.tv.feature.main.desktop.handler
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.Dispatchers
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.preferences.settings.EpisodePushSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
@@ -36,7 +36,10 @@ class DesktopEpisodeNoticeHandler(
         }
     }.flowOn(Dispatchers.IO)
 
-    private suspend fun profile(owner: Int, now: Long): List<String> {
+    private suspend fun profile(
+        owner: Int,
+        now: Long,
+    ): List<String> {
         val page = notifications()
         if (settings.yaniUserId.first() != owner) return emptyList()
         settings.setYaniUnreadNotificationsCount(page.unreadBadgeCount())
@@ -48,7 +51,11 @@ class DesktopEpisodeNoticeHandler(
                 val id = item.animeId ?: item.animeSlug?.let { resolve(it) }
                 if (settings.yaniUserId.first() != owner) return emptyList()
                 if (id != null) {
-                    if ((store.recentPushes.first()[id] ?: 0) >= now - SelectLibraryEpisodePushesUseCase.DEDUP_WINDOW_SECONDS) continue
+                    if ((store.recentPushes.first()[id] ?: 0) >=
+                        now - SelectLibraryEpisodePushesUseCase.DEDUP_WINDOW_SECONDS
+                    ) {
+                        continue
+                    }
                     store.recordPush(id, now)
                 }
                 result.add(item.title.ifBlank { item.subjectTitle.orEmpty() })
@@ -58,10 +65,21 @@ class DesktopEpisodeNoticeHandler(
         return result.filter { it.isNotBlank() }
     }
 
-    private suspend fun fromLibrary(owner: Int, now: Long): List<String> {
+    private suspend fun fromLibrary(
+        owner: Int,
+        now: Long,
+    ): List<String> {
         val ids = library(settings.newEpisodesSources.first()).first()
         if (ids.isEmpty()) return emptyList()
-        val selection = select(schedule(now), ids, watched().first(), store.knownLibraryEpisodeKeys.first(), store.recentPushes.first(), now)
+        val selection =
+            select(
+                schedule(now),
+                ids,
+                watched().first(),
+                store.knownLibraryEpisodeKeys.first(),
+                store.recentPushes.first(),
+                now,
+            )
         if (settings.yaniUserId.first() != owner) return emptyList()
         store.setKnownLibraryEpisodeKeys(selection.knownKeys)
         if (!store.libraryEnabled.first()) return emptyList()

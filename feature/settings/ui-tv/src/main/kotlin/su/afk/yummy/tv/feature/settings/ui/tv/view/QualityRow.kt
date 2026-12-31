@@ -98,7 +98,10 @@ internal fun QualityRow(
 }
 
 @Composable
-private fun RadioDot(selected: Boolean, focused: Boolean) {
+private fun RadioDot(
+    selected: Boolean,
+    focused: Boolean,
+) {
     val ringColor = when {
         selected -> MaterialTheme.colorScheme.primary
         focused -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)

@@ -50,13 +50,12 @@ internal class AccountProfileCacheDelegate(
     }
 
     /** Кэш профиля не критичен для входа — он всё равно перечитается через `getProfile`. */
-    suspend fun saveProfileAfterSignIn(profile: YaniProfileDto): YaniAccount =
-        runSuspendCatching {
-            saveProfile(profile)
-        }.getOrElse { error ->
-            analyticsTracker.reportError("Sign-in profile cache write failed", error, SIGN_IN_GROUP)
-            profile.toAccount()
-        }
+    suspend fun saveProfileAfterSignIn(profile: YaniProfileDto): YaniAccount = runSuspendCatching {
+        saveProfile(profile)
+    }.getOrElse { error ->
+        analyticsTracker.reportError("Sign-in profile cache write failed", error, SIGN_IN_GROUP)
+        profile.toAccount()
+    }
 
     suspend fun saveProfile(
         profile: YaniProfileDto,
@@ -89,16 +88,15 @@ internal class AccountProfileCacheDelegate(
         }
     }
 
-    suspend fun hydrateMissingProfiles(missingTokens: List<Pair<Int, String>>): List<YaniProfileDto> =
-        coroutineScope {
-            missingTokens.map { (userId, token) ->
-                async {
-                    withTimeoutOrNull(PROFILE_HYDRATE_TIMEOUT_MS) {
-                        runSuspendCatching { api.getProfile(token) }.getOrNull()
-                    }?.takeIf { it.id == userId }
-                }
-            }.awaitAll().filterNotNull()
-        }
+    suspend fun hydrateMissingProfiles(missingTokens: List<Pair<Int, String>>): List<YaniProfileDto> = coroutineScope {
+        missingTokens.map { (userId, token) ->
+            async {
+                withTimeoutOrNull(PROFILE_HYDRATE_TIMEOUT_MS) {
+                    runSuspendCatching { api.getProfile(token) }.getOrNull()
+                }?.takeIf { it.id == userId }
+            }
+        }.awaitAll().filterNotNull()
+    }
 
     suspend fun getCachedProfileOrNull(): YaniAccount? {
         val userId = settingsStore.yaniUserId.first()
@@ -108,8 +106,13 @@ internal class AccountProfileCacheDelegate(
     suspend fun getStoredProfile(userId: Int): AccountProfileEntry? =
         accountStorage.getProfile(profileStorageKey(userId))
 
-    private fun profileStorageKey(userId: Int): String =
-        if (userId > 0) accountProfileUserKey(userId) else ACCOUNT_PROFILE_KEY_CURRENT
+    private fun profileStorageKey(userId: Int): String = if (userId >
+        0
+    ) {
+        accountProfileUserKey(userId)
+    } else {
+        ACCOUNT_PROFILE_KEY_CURRENT
+    }
 
     private companion object {
         const val SIGN_IN_GROUP = "sign_in"

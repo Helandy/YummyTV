@@ -13,7 +13,10 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.SurfacePanel
 
 @Composable
-internal fun StatSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun StatSection(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     SurfacePanel(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = title,

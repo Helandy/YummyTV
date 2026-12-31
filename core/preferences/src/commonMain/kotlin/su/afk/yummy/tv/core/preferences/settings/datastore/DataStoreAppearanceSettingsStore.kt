@@ -39,9 +39,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showEpis
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.showLibraryTitleYearKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.titleCardLayoutKey
 
-internal class DataStoreAppearanceSettingsStore(
-    private val store: SettingsDataStore,
-) : AppearanceSettingsStore {
+internal class DataStoreAppearanceSettingsStore(private val store: SettingsDataStore) : AppearanceSettingsStore {
 
     override val posterCardSize: Flow<PosterCardSize> =
         store.enumFlow(posterCardSizeKey, PosterCardSize.STANDARD)
@@ -87,11 +85,9 @@ internal class DataStoreAppearanceSettingsStore(
     override val libraryTabOrder: Flow<List<LibraryTabKind>> =
         store.data.map { prefs -> prefs[libraryTabOrderKey].toLibraryTabOrder() }
 
-    override suspend fun setPosterCardSize(size: PosterCardSize) =
-        store.setEnum(posterCardSizeKey, size)
+    override suspend fun setPosterCardSize(size: PosterCardSize) = store.setEnum(posterCardSizeKey, size)
 
-    override suspend fun setTitleCardLayout(layout: TitleCardLayout) =
-        store.setEnum(titleCardLayoutKey, layout)
+    override suspend fun setTitleCardLayout(layout: TitleCardLayout) = store.setEnum(titleCardLayoutKey, layout)
 
     override suspend fun selectSeasonalTheme(theme: SeasonalTheme?) {
         store.edit { prefs ->
@@ -114,23 +110,18 @@ internal class DataStoreAppearanceSettingsStore(
         store.edit { prefs -> prefs[newEpisodesSourcesKey] = sources.toStoredNames() }
     }
 
-    override suspend fun setShowCatalogTitleYear(enabled: Boolean) =
-        store.setBoolean(showCatalogTitleYearKey, enabled)
+    override suspend fun setShowCatalogTitleYear(enabled: Boolean) = store.setBoolean(showCatalogTitleYearKey, enabled)
 
-    override suspend fun setShowEpisodeFlags(enabled: Boolean) =
-        store.setBoolean(showEpisodeFlagsKey, enabled)
+    override suspend fun setShowEpisodeFlags(enabled: Boolean) = store.setBoolean(showEpisodeFlagsKey, enabled)
 
-    override suspend fun setMinimalDetails(enabled: Boolean) =
-        store.setBoolean(minimalDetailsKey, enabled)
+    override suspend fun setMinimalDetails(enabled: Boolean) = store.setBoolean(minimalDetailsKey, enabled)
 
-    override suspend fun setShowLibraryTitleYear(enabled: Boolean) =
-        store.setBoolean(showLibraryTitleYearKey, enabled)
+    override suspend fun setShowLibraryTitleYear(enabled: Boolean) = store.setBoolean(showLibraryTitleYearKey, enabled)
 
     override suspend fun setLibraryContinueWatchingCardSize(size: LibraryContinueWatchingCardSize) =
         store.setEnum(libraryContinueWatchingCardSizeKey, size)
 
-    override suspend fun setLibrarySort(sort: LibrarySort) =
-        store.setEnum(librarySortKey, sort)
+    override suspend fun setLibrarySort(sort: LibrarySort) = store.setEnum(librarySortKey, sort)
 
     override suspend fun setLibrarySortDirection(direction: LibrarySortDirection) =
         store.setEnum(librarySortDirectionKey, direction)
@@ -140,11 +131,9 @@ internal class DataStoreAppearanceSettingsStore(
 
     override suspend fun setAppTheme(theme: AppTheme) = store.setEnum(appThemeKey, theme)
 
-    override suspend fun setBackgroundStyle(style: BackgroundStyle) =
-        store.setEnum(backgroundStyleKey, style)
+    override suspend fun setBackgroundStyle(style: BackgroundStyle) = store.setEnum(backgroundStyleKey, style)
 
-    override suspend fun setNavTransitionStyle(style: NavTransitionStyle) =
-        store.setEnum(navTransitionStyleKey, style)
+    override suspend fun setNavTransitionStyle(style: NavTransitionStyle) = store.setEnum(navTransitionStyleKey, style)
 
     override val homeBlocks: Flow<List<HomeBlockConfig>> = store.data.map { prefs ->
         prefs[homeBlocksKey].toHomeBlocks(prefs[newEpisodesSectionEnabledKey] ?: true)

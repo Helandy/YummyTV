@@ -12,12 +12,13 @@ import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import su.afk.yummy.tv.domain.home.utils.isEpisodeWatched
-import kotlin.time.Duration.Companion.days
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.days
 
 /** Включённые блоки главной в порядке настроек. */
-internal fun List<HomeBlockConfig>.enabledKinds(): ImmutableList<HomeBlockKind> =
-    filter { it.enabled }.map { it.kind }.toImmutableList()
+internal fun List<HomeBlockConfig>.enabledKinds(): ImmutableList<HomeBlockKind> = filter {
+    it.enabled
+}.map { it.kind }.toImmutableList()
 
 /** Тип секции ленты, которую рисует блок; `null` для блоков, не являющихся секциями ленты. */
 fun HomeBlockKind.toSectionType(): HomeFeedSectionType? = when (this) {
@@ -30,7 +31,7 @@ fun HomeBlockKind.toSectionType(): HomeFeedSectionType? = when (this) {
     HomeBlockKind.HERO,
     HomeBlockKind.CONTINUE_WATCHING,
     HomeBlockKind.QUICK_ACTIONS,
-        -> null
+    -> null
 }
 
 /** Убирает из блока рекомендаций тайтлы, скрытые пользователем. */

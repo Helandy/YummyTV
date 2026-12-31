@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.mobile.view
 
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler_short
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,15 +28,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.utils.formatting.formatFeedDateTime
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideo
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler_short
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
 
 @Composable
 fun BloggerVideoMobileCard(
@@ -155,12 +155,17 @@ fun BloggerVideoMobileCard(
 }
 
 @Composable
-private fun VideoBadge(label: String, color: androidx.compose.ui.graphics.Color) {
+private fun VideoBadge(
+    label: String,
+    color: androidx.compose.ui.graphics.Color,
+) {
     Surface(
         color = color.copy(alpha = 0.92f),
         contentColor = if (color == MaterialTheme.colorScheme.primary) {
             MaterialTheme.colorScheme.onPrimary
-        } else MaterialTheme.colorScheme.onError,
+        } else {
+            MaterialTheme.colorScheme.onError
+        },
         shape = RoundedCornerShape(50),
     ) {
         Text(

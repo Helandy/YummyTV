@@ -9,6 +9,9 @@ interface VideoExportSettingsStore {
     val videoExportDirectoryName: Flow<String>
     val videoExportAutoEnabled: Flow<Boolean>
 
-    suspend fun setVideoExportDirectory(uri: String, displayName: String)
+    suspend fun setVideoExportDirectory(
+        uri: String,
+        displayName: String,
+    )
     suspend fun setVideoExportAutoEnabled(enabled: Boolean)
 }

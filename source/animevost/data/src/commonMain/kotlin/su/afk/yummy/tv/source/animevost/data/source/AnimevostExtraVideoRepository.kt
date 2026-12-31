@@ -14,9 +14,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * наличия на сервере YummyTV: `key` — `{id}-{slug}`, раздел берётся из адреса страницы. Ссылок на файлы здесь нет: mp4 берётся
  * из плеера серии при открытии.
  */
-internal class AnimevostExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class AnimevostExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

@@ -59,12 +59,20 @@ class AccountAuthHandlerTest : BaseUnitTest() {
     @Test
     fun `successful login syncs local watches and refreshes the feed`() = runTest {
         coEvery { login("user", "secret", null) } returns account
-        coEvery { getMeaningfulVideoProgress() } returns listOf(progress(videoId = 7, positionMs = 90_000L, updatedAt = 5_000L))
+        coEvery { getMeaningfulVideoProgress() } returns
+            listOf(progress(videoId = 7, positionMs = 90_000L, updatedAt = 5_000L))
 
         val result = createHandler().login(credentials, captchaResponse = null)
 
         assertEquals(AccountLoginResult.Success(account), result)
-        coVerify { syncVideoWatches(match { it.single().videoId == 7 && it.single().timeSeconds == 90 && it.single().dateSeconds == 5 }) }
+        coVerify {
+            syncVideoWatches(
+                match {
+                    it.single().videoId == 7 && it.single().timeSeconds == 90 &&
+                        it.single().dateSeconds == 5
+                },
+            )
+        }
         coVerify { refreshHomeFeed() }
     }
 
@@ -134,10 +142,17 @@ class AccountAuthHandlerTest : BaseUnitTest() {
         assertEquals(PasskeyLoginPrepareResult.Failure("Challenge unavailable"), handler.preparePasskeyLogin())
 
         coEvery { loginWithPasskey(any(), any()) } throws LoginException("Signature rejected")
-        assertEquals(AccountLoginResult.Failure("Signature rejected"), handler.loginWithPasskey(15L, """{"id":"cred"}"""))
+        assertEquals(
+            AccountLoginResult.Failure("Signature rejected"),
+            handler.loginWithPasskey(15L, """{"id":"cred"}"""),
+        )
     }
 
-    private fun progress(videoId: Int, positionMs: Long, updatedAt: Long) = AnimeWatchProgress(
+    private fun progress(
+        videoId: Int,
+        positionMs: Long,
+        updatedAt: Long,
+    ) = AnimeWatchProgress(
         animeId = 1,
         episode = "1",
         videoId = videoId,

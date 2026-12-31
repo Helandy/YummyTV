@@ -8,6 +8,4 @@ import kotlinx.serialization.Serializable
  * @property credProps Запрашивать ли у аутентификатора свойства созданного резидентного ключа (`rk`).
  */
 @Serializable
-data class YaniPasskeyExtensionsDto(
-    val credProps: Boolean = true,
-)
+data class YaniPasskeyExtensionsDto(val credProps: Boolean = true)

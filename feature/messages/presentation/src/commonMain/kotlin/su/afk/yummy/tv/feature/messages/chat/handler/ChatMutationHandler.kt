@@ -19,13 +19,22 @@ class ChatMutationHandler(
     private val claimMessage: ClaimMessageUseCase,
     private val setDialogUserBanned: SetDialogUserBannedUseCase,
 ) {
-    suspend fun send(userId: Int, text: String, answerMessageId: Int = 0) =
-        sendMessage(userId, text, answerMessageId)
+    suspend fun send(
+        userId: Int,
+        text: String,
+        answerMessageId: Int = 0,
+    ) = sendMessage(userId, text, answerMessageId)
     suspend fun markRead(userId: Int) = markMessagesRead(userId)
-    suspend fun edit(messageId: Int, text: String) = editMessage(messageId, text)
+    suspend fun edit(
+        messageId: Int,
+        text: String,
+    ) = editMessage(messageId, text)
     suspend fun delete(messageId: Int) = deleteMessage(messageId)
     suspend fun restore(messageId: Int) = restoreMessage(messageId)
     suspend fun history(messageId: Int) = getMessageHistory(messageId)
     suspend fun claim(messageId: Int) = claimMessage(messageId)
-    suspend fun setBanned(userId: Int, banned: Boolean) = setDialogUserBanned(userId, banned)
+    suspend fun setBanned(
+        userId: Int,
+        banned: Boolean,
+    ) = setDialogUserBanned(userId, banned)
 }

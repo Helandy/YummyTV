@@ -154,7 +154,10 @@ interface PlayerSettingsStore {
     suspend fun setOpenSubtitlesLanguage(language: String) {}
     suspend fun setPlayerDiagnosticsOverlayEnabled(enabled: Boolean)
 
-    suspend fun setAnime4kDubbing(animeId: Int, dubbing: String)
+    suspend fun setAnime4kDubbing(
+        animeId: Int,
+        dubbing: String,
+    )
 
     suspend fun setPlayerResizeSettings(
         animeId: Int,

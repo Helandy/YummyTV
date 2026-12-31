@@ -31,7 +31,9 @@ class YaniRequestHeaderCache(
 
     /** Учитываем смену сессии и языка уже в первом запросе после изменения настроек. */
     suspend fun applyTo(request: HttpRequestBuilder) {
-        val token = (applicationToken.value ?: applicationTokens.first()).trim().ifBlank { fallbackApplicationToken().trim() }
+        val token = (applicationToken.value ?: applicationTokens.first()).trim().ifBlank {
+            fallbackApplicationToken().trim()
+        }
         val language = settingsStore.yaniContentLanguage.first().apiCode.ifBlank { fallbackLanguage() }
         request.applyYaniHeaders(token, language, yaniAuthPreferences.refreshToken.first().trim())
     }

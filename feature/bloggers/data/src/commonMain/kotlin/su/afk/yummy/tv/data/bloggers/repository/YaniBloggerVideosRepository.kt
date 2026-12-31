@@ -16,8 +16,7 @@ import su.afk.yummy.tv.domain.bloggers.repository.BloggerVideosRepository
 class YaniBloggerVideosRepository(
     private val api: YaniBloggerVideosApi,
     private val cache: UserScopedCache,
-) :
-    BloggerVideosRepository {
+) : BloggerVideosRepository {
     override suspend fun getVideos(
         category: String,
         bloggerId: Int?,
@@ -33,27 +32,38 @@ class YaniBloggerVideosRepository(
     ) { api.getVideos(category, bloggerId, sort.apiValue, limit, offset) }
         .response.map { it.toDomain() }
 
-    override suspend fun cachedVideos(category: String, bloggerId: Int?, sort: BloggerVideoSort, limit: Int, offset: Int) =
-        cache.read<BloggerVideosResponseDto>(BLOGGER_CACHE_NAMESPACE, "videos:$category:${bloggerId ?: 0}:${sort.apiValue}:$limit:$offset")
-            ?.response?.map { it.toDomain() }
+    override suspend fun cachedVideos(
+        category: String,
+        bloggerId: Int?,
+        sort: BloggerVideoSort,
+        limit: Int,
+        offset: Int,
+    ) = cache.read<BloggerVideosResponseDto>(
+        BLOGGER_CACHE_NAMESPACE,
+        "videos:$category:${bloggerId ?: 0}:${sort.apiValue}:$limit:$offset",
+    )
+        ?.response?.map { it.toDomain() }
 
-    override suspend fun getAnimeVideos(animeId: Int, limit: Int, offset: Int) =
-        cache.cached<BloggerVideosResponseDto>(
-            namespace = BLOGGER_CACHE_NAMESPACE,
-            key = "anime:$animeId:$limit:$offset",
-            ttlMs = BLOGGER_ANIME_VIDEOS_TTL_MS,
-        ) { api.getAnimeVideos(animeId, limit, offset) }.response.map { it.toDomain() }
+    override suspend fun getAnimeVideos(
+        animeId: Int,
+        limit: Int,
+        offset: Int,
+    ) = cache.cached<BloggerVideosResponseDto>(
+        namespace = BLOGGER_CACHE_NAMESPACE,
+        key = "anime:$animeId:$limit:$offset",
+        ttlMs = BLOGGER_ANIME_VIDEOS_TTL_MS,
+    ) { api.getAnimeVideos(animeId, limit, offset) }.response.map { it.toDomain() }
 
-    override suspend fun getDirectory(limit: Int): BloggerDirectory =
-        cache.cached<BloggersResponseDto>(
-            namespace = BLOGGER_CACHE_NAMESPACE,
-            key = "directory:$limit",
-            ttlMs = BLOGGER_DIRECTORY_TTL_MS,
-        ) { api.getDirectory(limit) }.response.let { dto ->
-            BloggerDirectory(
-                dto.categories.map { it.toDomain() },
-                dto.bloggers.map { it.toDomain() })
-        }
+    override suspend fun getDirectory(limit: Int): BloggerDirectory = cache.cached<BloggersResponseDto>(
+        namespace = BLOGGER_CACHE_NAMESPACE,
+        key = "directory:$limit",
+        ttlMs = BLOGGER_DIRECTORY_TTL_MS,
+    ) { api.getDirectory(limit) }.response.let { dto ->
+        BloggerDirectory(
+            dto.categories.map { it.toDomain() },
+            dto.bloggers.map { it.toDomain() },
+        )
+    }
 
     override suspend fun getBlogger(id: Int) = cache.cached<BloggerDetailsResponseDto>(
         namespace = BLOGGER_CACHE_NAMESPACE,
@@ -67,7 +77,10 @@ class YaniBloggerVideosRepository(
         ttlMs = BLOGGER_DETAIL_TTL_MS,
     ) { api.getVideo(id) }.response.toDomain()
 
-    override suspend fun setSubscribed(id: Int, subscribed: Boolean): Int {
+    override suspend fun setSubscribed(
+        id: Int,
+        subscribed: Boolean,
+    ): Int {
         val result = (if (subscribed) api.subscribe(id) else api.unsubscribe(id))
             .response.subscriptions
         // Подписка меняет только карточку блогера и директорию, не весь namespace.
@@ -76,12 +89,21 @@ class YaniBloggerVideosRepository(
         return result
     }
 
-    override suspend fun setVideoVote(id: Int, vote: BloggerVideoVote): BloggerVideoReaction {
+    override suspend fun setVideoVote(
+        id: Int,
+        vote: BloggerVideoVote,
+    ): BloggerVideoReaction {
         val result =
-            (if (vote == BloggerVideoVote.NONE) api.removeVote(id) else api.vote(
-                id,
-                requireNotNull(vote.apiValue)
-            ))
+            (
+                if (vote == BloggerVideoVote.NONE) {
+                    api.removeVote(id)
+                } else {
+                    api.vote(
+                        id,
+                        requireNotNull(vote.apiValue),
+                    )
+                }
+                )
                 .response.toDomain()
         // Голос затрагивает только конкретное видео, а не весь namespace.
         cache.delete(BLOGGER_CACHE_NAMESPACE, "video:$id")

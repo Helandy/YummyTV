@@ -34,12 +34,19 @@ class AvailabilityMapperTest {
         val dto = AvailabilityResponseDto(
             sources = listOf(
                 SourceAvailabilityDto(
-                    sourceId = "anilibria", key = "1", url = "https://x/1", episodesAvailable = 2,
+                    sourceId = "anilibria",
+                    key = "1",
+                    url = "https://x/1",
+                    episodesAvailable = 2,
                     variants = listOf(
                         SourceVariantDto(
-                            key = "1", kind = "voice",
+                            key = "1",
+                            kind = "voice",
                             episodes = listOf(
-                                SourceEpisodeDto(2, 1500, 90, 180), SourceEpisodeDto(1, 0), SourceEpisodeDto(1, 1400), SourceEpisodeDto(0),
+                                SourceEpisodeDto(2, 1500, 90, 180),
+                                SourceEpisodeDto(1, 0),
+                                SourceEpisodeDto(1, 1400),
+                                SourceEpisodeDto(0),
                             ),
                         ),
                         SourceVariantDto(key = "2", kind = "dubbing", episodes = listOf(SourceEpisodeDto(1))),
@@ -63,7 +70,10 @@ class AvailabilityMapperTest {
         val dto = AvailabilityResponseDto(
             sources = listOf(
                 SourceAvailabilityDto(
-                    "amedia", "5-x", "https://amd.online/5-x.html", 2,
+                    "amedia",
+                    "5-x",
+                    "https://amd.online/5-x.html",
+                    2,
                     variants = listOf(
                         SourceVariantDto(
                             "5",
@@ -90,9 +100,17 @@ class AvailabilityMapperTest {
         val dto = AvailabilityResponseDto(
             sources = listOf(
                 SourceAvailabilityDto(
-                    "aniboom", "0BzM07Pq71J", "https://animego.me/anime/x", 1,
+                    "aniboom",
+                    "0BzM07Pq71J",
+                    "https://animego.me/anime/x",
+                    1,
                     variants = listOf(
-                        SourceVariantDto("16", kind = "voice", title = "JAM CLUB", episodes = listOf(SourceEpisodeDto(1))),
+                        SourceVariantDto(
+                            "16",
+                            kind = "voice",
+                            title = "JAM CLUB",
+                            episodes = listOf(SourceEpisodeDto(1)),
+                        ),
                         SourceVariantDto("30", kind = "voice", title = " ", episodes = listOf(SourceEpisodeDto(1))),
                     ),
                 ),
@@ -110,7 +128,10 @@ class AvailabilityMapperTest {
         val dto = AvailabilityResponseDto(
             sources = listOf(
                 SourceAvailabilityDto(
-                    "mikai", "1", "https://mikai.me/anime/1", 1,
+                    "mikai",
+                    "1",
+                    "https://mikai.me/anime/1",
+                    1,
                     variants = listOf(
                         SourceVariantDto("ashdi:1", kind = "voice", episodes = listOf(SourceEpisodeDto(1))),
                         SourceVariantDto("ashdi:2", kind = "subs", episodes = listOf(SourceEpisodeDto(1))),
@@ -130,13 +151,23 @@ class AvailabilityMapperTest {
         val dto = AvailabilityResponseDto(
             sources = listOf(
                 SourceAvailabilityDto(
-                    "animebesst", "1-x", "https://anime1.best/anime1-online/1-x.html", 1,
-                    mirrors = listOf("https://ab2.animebesst.org/anime1-online/1-x.html", " ", "https://ab2.animebesst.org/anime1-online/1-x.html"),
+                    "animebesst",
+                    "1-x",
+                    "https://anime1.best/anime1-online/1-x.html",
+                    1,
+                    mirrors = listOf(
+                        "https://ab2.animebesst.org/anime1-online/1-x.html",
+                        " ",
+                        "https://ab2.animebesst.org/anime1-online/1-x.html",
+                    ),
                 ),
             ),
         )
 
-        assertEquals(listOf("https://ab2.animebesst.org/anime1-online/1-x.html"), AvailabilityMapper.toAnswer(dto).sources.single().mirrors)
+        assertEquals(
+            listOf("https://ab2.animebesst.org/anime1-online/1-x.html"),
+            AvailabilityMapper.toAnswer(dto).sources.single().mirrors,
+        )
     }
 
     @Test

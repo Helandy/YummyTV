@@ -121,14 +121,29 @@ class YummyPlayerLoopbackProxyTest : BaseUnitTest() {
     fun `proxy rejects unsupported methods, traversal paths, out-of-scope prefixes, unknown sessions, and dead CDNs`() {
         val port = registerSampleSession()
 
-        assertEquals(405, YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/sess1/468/1/manifest/abc/manifest.mpd", method = "POST").code)
-        assertEquals(404, YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/unknown/468/1/manifest/abc/manifest.mpd").code)
+        assertEquals(
+            405,
+            YummyPlayerTestData.localRequest(
+                "http://127.0.0.1:$port/s/sess1/468/1/manifest/abc/manifest.mpd",
+                method = "POST",
+            ).code,
+        )
+        assertEquals(
+            404,
+            YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/unknown/468/1/manifest/abc/manifest.mpd").code,
+        )
         assertEquals(404, YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/sess1/468/1/%2e%2e/secret").code)
-        assertEquals(403, YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/sess1/999/1/enc/video/init.m4s").code)
+        assertEquals(
+            403,
+            YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/sess1/999/1/enc/video/init.m4s").code,
+        )
 
         http.get("cdn1.example/data/468/1/enc/video/missing.bmp", httpResponse(500, "err"))
         http.get("cdn2.example/data/468/1/enc/video/missing.bmp", httpResponse(502, "err"))
-        assertEquals(502, YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/sess1/468/1/enc/video/missing.m4s").code)
+        assertEquals(
+            502,
+            YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/sess1/468/1/enc/video/missing.m4s").code,
+        )
     }
 
     @Test
@@ -201,7 +216,13 @@ class YummyPlayerLoopbackProxyTest : BaseUnitTest() {
         // Register 4 more sessions -> LRU holds max 4, so s1 gets evicted
         listOf("s2", "s3", "s4", "s5").forEach { registerSampleSession(id = it, aesKey = aesKey) }
         assertEquals(4, proxy.sessionCount)
-        assertEquals(404, YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/s1/468/1/manifest/abc/manifest.mpd").code)
-        assertEquals(200, YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/s5/468/1/manifest/abc/manifest.mpd").code)
+        assertEquals(
+            404,
+            YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/s1/468/1/manifest/abc/manifest.mpd").code,
+        )
+        assertEquals(
+            200,
+            YummyPlayerTestData.localRequest("http://127.0.0.1:$port/s/s5/468/1/manifest/abc/manifest.mpd").code,
+        )
     }
 }

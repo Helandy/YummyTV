@@ -13,8 +13,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.commonscreen.resources.Res
 import su.afk.yummy.tv.feature.commonscreen.resources.next
 import su.afk.yummy.tv.feature.commonscreen.resources.previous

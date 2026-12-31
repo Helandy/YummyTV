@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.feature.details.episodes.handler
 
-import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 import su.afk.yummy.tv.domain.watchlater.usecase.AddWatchLaterEpisodeUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.RemoveWatchLaterEpisodeUseCase
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 
 /**
  * Пометка «отложить просмотр» и её снятие. Список чисто локальный — серверного аналога нет,

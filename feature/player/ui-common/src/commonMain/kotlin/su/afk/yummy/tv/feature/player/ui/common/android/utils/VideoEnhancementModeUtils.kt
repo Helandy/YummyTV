@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.common.android.utils
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_toggle_off
-import su.afk.yummy.tv.feature.player.resources.player_video_enhancement_quality
-import su.afk.yummy.tv.feature.player.resources.player_video_enhancement_sharpen
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Block
@@ -13,6 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_toggle_off
+import su.afk.yummy.tv.feature.player.resources.player_video_enhancement_quality
+import su.afk.yummy.tv.feature.player.resources.player_video_enhancement_sharpen
 
 /** Название режима улучшения видео в меню плеера. */
 @Composable

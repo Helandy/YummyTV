@@ -19,7 +19,10 @@ fun playerContentScale(
             1f
         }
         object : ContentScale {
-            override fun computeScaleFactor(srcSize: Size, dstSize: Size): ScaleFactor {
+            override fun computeScaleFactor(
+                srcSize: Size,
+                dstSize: Size,
+            ): ScaleFactor {
                 val fit = ContentScale.Fit.computeScaleFactor(srcSize, dstSize)
                 return ScaleFactor(fit.scaleX * zoom, fit.scaleY * zoom)
             }

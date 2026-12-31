@@ -35,7 +35,10 @@ class RutubeExtractorTest : BaseUnitTest() {
     ) = extractor().extract(streamRequest(url, autoLabel))
 
     /** [m3u8] и [default] подставляются в JSON как есть: `"null"` в кавычках, `null` без кавычек. */
-    private fun stubOptions(m3u8: String? = "\"$MASTER_URL\"", default: String? = null) {
+    private fun stubOptions(
+        m3u8: String? = "\"$MASTER_URL\"",
+        default: String? = null,
+    ) {
         val fields = listOfNotNull(
             m3u8?.let { "\"m3u8\":$it" },
             default?.let { "\"default\":$it" },

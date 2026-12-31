@@ -2,7 +2,6 @@
 
 package su.afk.yummy.tv.data.account.utils
 
-import kotlin.io.encoding.Base64
 import kotlinx.cinterop.UByteVar
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
@@ -24,6 +23,7 @@ import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
 import platform.posix.size_tVar
 import su.afk.yummy.tv.domain.account.model.LocalAuthCode
+import kotlin.io.encoding.Base64
 
 /**
  * Криптография локальной передачи сессии на iOS, байт-в-байт совместимая с JVM `LocalAuthCrypto`:
@@ -38,7 +38,11 @@ internal object IosLocalAuthCrypto {
     private const val BLOCK_BYTES = 16
     private const val ITERATIONS = 200_000u
 
-    data class EncryptedPayload(val data: String, val iv: String, val salt: String)
+    data class EncryptedPayload(
+        val data: String,
+        val iv: String,
+        val salt: String,
+    )
 
     fun generatePin(): String {
         val alphabet = LocalAuthCode.ALPHABET
@@ -49,7 +53,10 @@ internal object IosLocalAuthCrypto {
         return chars.concatToString()
     }
 
-    fun encrypt(data: String, pin: String): EncryptedPayload {
+    fun encrypt(
+        data: String,
+        pin: String,
+    ): EncryptedPayload {
         val salt = secureRandomBytes(SALT_BYTES)
         val iv = secureRandomBytes(IV_BYTES)
         val key = deriveKey(pin, salt)
@@ -65,7 +72,12 @@ internal object IosLocalAuthCrypto {
         }
     }
 
-    fun decrypt(encryptedData: String, ivBase64: String, saltBase64: String, pin: String): String {
+    fun decrypt(
+        encryptedData: String,
+        ivBase64: String,
+        saltBase64: String,
+        pin: String,
+    ): String {
         val cipherWithTag = Base64.decode(encryptedData)
         val iv = Base64.decode(ivBase64)
         val salt = Base64.decode(saltBase64)
@@ -78,7 +90,11 @@ internal object IosLocalAuthCrypto {
         }
     }
 
-    internal fun aesGcmEncrypt(key: ByteArray, iv: ByteArray, plaintext: ByteArray): ByteArray {
+    internal fun aesGcmEncrypt(
+        key: ByteArray,
+        iv: ByteArray,
+        plaintext: ByteArray,
+    ): ByteArray {
         require(key.size == KEY_BYTES) { "AES-256 requires 32-byte key" }
         require(iv.size == IV_BYTES) { "GCM requires 12-byte IV" }
         val h = aesEcbEncryptBlock(key, ByteArray(BLOCK_BYTES))
@@ -98,7 +114,11 @@ internal object IosLocalAuthCrypto {
         return output
     }
 
-    internal fun aesGcmDecrypt(key: ByteArray, iv: ByteArray, ciphertextWithTag: ByteArray): ByteArray {
+    internal fun aesGcmDecrypt(
+        key: ByteArray,
+        iv: ByteArray,
+        ciphertextWithTag: ByteArray,
+    ): ByteArray {
         require(key.size == KEY_BYTES) { "AES-256 requires 32-byte key" }
         require(iv.size == IV_BYTES) { "GCM requires 12-byte IV" }
         require(ciphertextWithTag.size >= TAG_BYTES) { "Ciphertext shorter than GCM tag" }
@@ -123,7 +143,10 @@ internal object IosLocalAuthCrypto {
         return gctr(key, counter, ciphertext)
     }
 
-    private fun deriveKey(pin: String, salt: ByteArray): ByteArray {
+    private fun deriveKey(
+        pin: String,
+        salt: ByteArray,
+    ): ByteArray {
         val pinBytes = pin.encodeToByteArray()
         val derived = ByteArray(KEY_BYTES)
         val status = pinBytes.usePinned { pinPinned ->
@@ -147,7 +170,11 @@ internal object IosLocalAuthCrypto {
         return derived
     }
 
-    private fun gctr(key: ByteArray, initialCounter: ByteArray, input: ByteArray): ByteArray {
+    private fun gctr(
+        key: ByteArray,
+        initialCounter: ByteArray,
+        input: ByteArray,
+    ): ByteArray {
         if (input.isEmpty()) return ByteArray(0)
         val output = ByteArray(input.size)
         val cb = initialCounter.copyOf()
@@ -164,7 +191,10 @@ internal object IosLocalAuthCrypto {
         return output
     }
 
-    private fun ghash(h: ByteArray, ciphertext: ByteArray): ByteArray {
+    private fun ghash(
+        h: ByteArray,
+        ciphertext: ByteArray,
+    ): ByteArray {
         val y = ByteArray(BLOCK_BYTES)
         var offset = 0
         while (offset < ciphertext.size) {
@@ -185,7 +215,10 @@ internal object IosLocalAuthCrypto {
         return y
     }
 
-    private fun gf128MulInPlace(x: ByteArray, y: ByteArray) {
+    private fun gf128MulInPlace(
+        x: ByteArray,
+        y: ByteArray,
+    ) {
         var zHi = 0L
         var zLo = 0L
         var vHi = readLongBE(y, 0)
@@ -217,7 +250,10 @@ internal object IosLocalAuthCrypto {
         }
     }
 
-    private fun aesEcbEncryptBlock(key: ByteArray, block: ByteArray): ByteArray = memScoped {
+    private fun aesEcbEncryptBlock(
+        key: ByteArray,
+        block: ByteArray,
+    ): ByteArray = memScoped {
         val output = ByteArray(BLOCK_BYTES)
         val outMoved = alloc<size_tVar>()
         val status = key.usePinned { keyPinned ->
@@ -254,7 +290,10 @@ internal object IosLocalAuthCrypto {
         return out
     }
 
-    private fun constantTimeEquals(a: ByteArray, b: ByteArray): Boolean {
+    private fun constantTimeEquals(
+        a: ByteArray,
+        b: ByteArray,
+    ): Boolean {
         if (a.size != b.size) return false
         var diff = 0
         for (i in a.indices) {
@@ -263,7 +302,10 @@ internal object IosLocalAuthCrypto {
         return diff == 0
     }
 
-    private fun readLongBE(bytes: ByteArray, offset: Int): Long {
+    private fun readLongBE(
+        bytes: ByteArray,
+        offset: Int,
+    ): Long {
         var v = 0L
         for (i in 0 until 8) {
             v = (v shl 8) or (bytes[offset + i].toLong() and 0xFFL)
@@ -271,7 +313,11 @@ internal object IosLocalAuthCrypto {
         return v
     }
 
-    private fun writeLongBE(bytes: ByteArray, offset: Int, value: Long) {
+    private fun writeLongBE(
+        bytes: ByteArray,
+        offset: Int,
+        value: Long,
+    ) {
         for (i in 0 until 8) {
             bytes[offset + i] = ((value ushr ((7 - i) * 8)) and 0xFFL).toByte()
         }

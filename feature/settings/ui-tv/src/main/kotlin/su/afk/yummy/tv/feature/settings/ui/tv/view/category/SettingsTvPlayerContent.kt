@@ -13,11 +13,6 @@ import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.detailsText
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.videoQualitySliderEntries
-import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_adaptive_video_quality_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_adaptive_video_quality_title
@@ -44,6 +39,11 @@ import su.afk.yummy.tv.feature.settings.resources.settings_video_enhancement_lab
 import su.afk.yummy.tv.feature.settings.resources.settings_volume_stabilization_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_volume_stabilization_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_volume_stabilization_label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.detailsText
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.videoQualitySliderEntries
+import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.DetailsButtonOrderResetRow
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsBlockGap

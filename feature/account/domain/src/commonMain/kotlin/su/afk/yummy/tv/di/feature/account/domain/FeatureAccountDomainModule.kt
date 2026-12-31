@@ -13,7 +13,6 @@ import su.afk.yummy.tv.domain.account.usecase.DeleteYaniDevAppUseCase
 import su.afk.yummy.tv.domain.account.usecase.DiscoverLocalAuthDevicesUseCase
 import su.afk.yummy.tv.domain.account.usecase.EnsureYaniDevAppTokenUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAccountSessionUseCase
-import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAllUserAnimeListsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAnimeCollectionsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetAnimeListStateUseCase
@@ -40,6 +39,7 @@ import su.afk.yummy.tv.domain.account.usecase.GetUserProfileSummaryUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetUserReviewsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetUserStatsUseCase
 import su.afk.yummy.tv.domain.account.usecase.GetVideoSubscriptionsUseCase
+import su.afk.yummy.tv.domain.account.usecase.GetYaniDevAppsUseCase
 import su.afk.yummy.tv.domain.account.usecase.HasCachedUserListsUseCase
 import su.afk.yummy.tv.domain.account.usecase.LoginUseCase
 import su.afk.yummy.tv.domain.account.usecase.LoginWithPasskeyUseCase

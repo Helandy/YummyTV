@@ -35,5 +35,4 @@ internal actual fun allohaSha256Hex(input: String): String {
 
 internal actual fun allohaDefaultTimeZoneId(): String = NSTimeZone.localTimeZone.name
 
-internal actual fun allohaAvailableProcessors(): Int =
-    NSProcessInfo.processInfo.processorCount.toInt().coerceAtLeast(1)
+internal actual fun allohaAvailableProcessors(): Int = NSProcessInfo.processInfo.processorCount.toInt().coerceAtLeast(1)

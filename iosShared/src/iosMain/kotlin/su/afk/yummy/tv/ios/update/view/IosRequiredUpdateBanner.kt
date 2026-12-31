@@ -15,9 +15,7 @@ import su.afk.yummy.tv.feature.update.resources.Res
 import su.afk.yummy.tv.feature.update.resources.update_required_message
 
 @Composable
-internal fun IosRequiredUpdateBanner(
-    modifier: Modifier = Modifier,
-) {
+internal fun IosRequiredUpdateBanner(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()

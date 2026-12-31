@@ -21,15 +21,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.linkifyUrls
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_mobile_about_collapse
 import su.afk.yummy.tv.feature.account.resources.account_mobile_about_expand
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.linkifyUrls
 /**
  * «О себе»: свёрнуто до [collapsedLines] строк, раскрывается тапом или шевроном справа —
  * как описание серии; ссылки и почта кликабельны.

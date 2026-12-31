@@ -154,73 +154,79 @@ class PlayerLibraryAutoListHandlerTest : BaseUnitTest() {
         coVerify(exactly = 0) { setAnimeList(any(), any()) }
     }
 
-    private fun details(status: String, totalEpisodes: Int): AnimeDetails =
-        AnimeDetails(
-            id = ANIME_ID,
-            animeUrl = "test-anime",
-            title = "Test Anime",
-            description = "",
-            poster = null,
-            rating = AnimeRating(
-                average = null,
-                counters = null,
-                kinopoisk = null,
-                shikimori = null,
-                myAnimeList = null,
-            ),
-            genres = emptyList(),
-            year = 2026,
-            ageRating = null,
-            views = null,
-            status = status,
-            type = "tv",
-            episodes = AnimeEpisodes(
-                count = totalEpisodes,
-                aired = totalEpisodes,
-                nextDateEpochSeconds = null,
-                prevDateEpochSeconds = null,
-            ),
-            otherTitles = emptyList(),
-            creators = emptyList(),
-            studios = emptyList(),
-            viewingOrder = emptyList(),
-            screenshots = emptyList(),
-        )
+    private fun details(
+        status: String,
+        totalEpisodes: Int,
+    ): AnimeDetails = AnimeDetails(
+        id = ANIME_ID,
+        animeUrl = "test-anime",
+        title = "Test Anime",
+        description = "",
+        poster = null,
+        rating = AnimeRating(
+            average = null,
+            counters = null,
+            kinopoisk = null,
+            shikimori = null,
+            myAnimeList = null,
+        ),
+        genres = emptyList(),
+        year = 2026,
+        ageRating = null,
+        views = null,
+        status = status,
+        type = "tv",
+        episodes = AnimeEpisodes(
+            count = totalEpisodes,
+            aired = totalEpisodes,
+            nextDateEpochSeconds = null,
+            prevDateEpochSeconds = null,
+        ),
+        otherTitles = emptyList(),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+    )
 
-    private fun localProgress(episode: String, positionMs: Long): AnimeWatchProgress =
-        AnimeWatchProgress(
-            animeId = ANIME_ID,
-            episode = episode,
-            episodeUrl = "https://example.com/$episode",
-            positionMs = positionMs,
-            durationMs = DURATION_MS,
-            updatedAt = 200_000L,
-        )
+    private fun localProgress(
+        episode: String,
+        positionMs: Long,
+    ): AnimeWatchProgress = AnimeWatchProgress(
+        animeId = ANIME_ID,
+        episode = episode,
+        episodeUrl = "https://example.com/$episode",
+        positionMs = positionMs,
+        durationMs = DURATION_MS,
+        updatedAt = 200_000L,
+    )
 
-    private fun serverEpisode(id: Int, number: String, watchedEndTimeSeconds: Int?): PlayerSourceEpisode =
-        PlayerSourceEpisode(
-            id = id,
-            number = number,
-            iframeUrl = "https://example.com/server/$id",
-            watchedEndTimeSeconds = watchedEndTimeSeconds,
-            watchedDateSeconds = watchedEndTimeSeconds?.let { 100L },
-            durationSeconds = DURATION_SECONDS,
-        )
+    private fun serverEpisode(
+        id: Int,
+        number: String,
+        watchedEndTimeSeconds: Int?,
+    ): PlayerSourceEpisode = PlayerSourceEpisode(
+        id = id,
+        number = number,
+        iframeUrl = "https://example.com/server/$id",
+        watchedEndTimeSeconds = watchedEndTimeSeconds,
+        watchedDateSeconds = watchedEndTimeSeconds?.let { 100L },
+        durationSeconds = DURATION_SECONDS,
+    )
 
-    private fun sourceGraph(vararg episodes: PlayerSourceEpisode): PlayerSourceGraph =
-        PlayerSourceGraph(
-            balancers = listOf(
-                PlayerSourceBalancer(
-                    name = "Kodik",
-                    dubbings = listOf(
-                        PlayerSourceDubbing(
-                            name = "AniLibria",
-                            episodes = episodes.toList(),
-                        ),
+    private fun sourceGraph(vararg episodes: PlayerSourceEpisode): PlayerSourceGraph = PlayerSourceGraph(
+        balancers = listOf(
+            PlayerSourceBalancer(
+                name = "Kodik",
+                dubbings = listOf(
+                    PlayerSourceDubbing(
+                        name = "AniLibria",
+                        episodes = episodes.toList(),
                     ),
                 ),
             ),
-        )
+        ),
+    )
 
     private companion object {
         const val ANIME_ID = 42

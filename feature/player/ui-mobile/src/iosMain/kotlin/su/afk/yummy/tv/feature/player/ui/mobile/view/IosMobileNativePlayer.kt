@@ -1,18 +1,8 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,21 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import su.afk.yummy.tv.feature.player.PlayerState
-import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
-import su.afk.yummy.tv.feature.player.model.PlayerSkipType
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_exit
-import su.afk.yummy.tv.feature.player.resources.player_watch_again
-import su.afk.yummy.tv.feature.player.resources.player_watch_next
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerBufferingIndicator
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerEpisodeEndController
 import su.afk.yummy.tv.feature.player.ui.common.android.buildPlayerPlaybackKey
 import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerActiveSkip
@@ -53,36 +34,26 @@ import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerEndFlowSta
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerProgressReporter
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerSkipUiState
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerStepSeekToastState
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.hasOtherSource
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.isVisible
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerFinalEpisodePrimaryLabel
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerFinalEpisodePromptSubtitle
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerFinalEpisodePromptTitle
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodePromptTitle
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeUnavailablePrimaryLabel
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeUnavailableSecondaryLabel
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeUnavailableSubtitle
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeUnavailableTitle
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.toProgressSource
-import su.afk.yummy.tv.feature.player.ui.common.android.view.PlayerAutoSkipEffect
-import su.afk.yummy.tv.feature.player.ui.common.android.view.PlayerEndPromptCountdownEffect
 import su.afk.yummy.tv.feature.player.ui.mobile.engine.IosAvPlayerEngine
-import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerSettingsMenuActions
-import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerSettingsMenuModel
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerSettingsPage
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerTrackSettingsTab
-import su.afk.yummy.tv.feature.player.ui.mobile.model.MobileVerticalGestureZone
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobileVideoTransform
 import su.afk.yummy.tv.feature.player.ui.mobile.model.rememberIosPlayerGestureController
 import su.afk.yummy.tv.feature.player.ui.mobile.model.rememberMobilePlayerOverlayController
+import su.afk.yummy.tv.feature.player.ui.mobile.view.player.IosPlayerControlsAndGesturesOverlay
+import su.afk.yummy.tv.feature.player.ui.mobile.view.player.IosPlayerEndPromptsOverlay
+import su.afk.yummy.tv.feature.player.ui.mobile.view.player.IosPlayerEngineEffects
+import su.afk.yummy.tv.feature.player.ui.mobile.view.player.IosPlayerSheetsHost
+import su.afk.yummy.tv.feature.player.ui.mobile.view.player.IosPlayerSkipAndEndEffects
+import su.afk.yummy.tv.feature.player.ui.mobile.view.player.resolveIosActiveSkip
 import su.afk.yummy.tv.feature.player.ui.mobile.view.tutorial.MobilePlayerGestureTutorial
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
 private val IOS_EPISODES_STRIP_HEIGHT = 128.dp
-private const val PROGRESS_SAVE_INTERVAL_MS = 5_000L
-private const val STEP_SEEK_MS = 10_000L
 private const val SPEED_BOOST_RATE = 2f
+private val MOBILE_PLAYER_UNLOCK_VISIBLE_DURATION = 3.seconds
 
 @Composable
 internal fun IosMobileNativePlayer(
@@ -234,18 +205,6 @@ internal fun IosMobileNativePlayer(
         }
     }
 
-    LaunchedEffect(playbackConfigKey, currentUrl) {
-        val resumePos = state.playbackPositionMs.takeIf { it > 0L } ?: state.resumeFromMs
-        engine.loadStream(
-            playbackKey = playbackConfigKey,
-            url = currentUrl,
-            headers = state.streamHeaders,
-            startPositionMs = resumePos,
-            playWhenReady = wantsPlay && !tutorialBlocksPlayback,
-            speed = state.selectedSpeed,
-        )
-    }
-
     val gestureController = rememberIosPlayerGestureController(
         getVolume = { engine.volume },
         onVolumeChange = { engine.setPlayerVolume(it) },
@@ -257,73 +216,29 @@ internal fun IosMobileNativePlayer(
     gestureController.syncTransform(videoTransform)
 
     val playbackShouldPlay = wantsPlay && !tutorialBlocksPlayback
-    LaunchedEffect(playbackShouldPlay) {
-        engine.setPlayWhenReady(playbackShouldPlay)
-        if (!playbackShouldPlay && engine.durationMs > 0L) {
-            reporter.saveProgress(
-                positionMs = engine.positionMs,
-                durationMs = engine.durationMs,
-            )
-        }
-    }
-
-    LaunchedEffect(state.selectedSpeed, gestureController.isSpeedBoostActive) {
-        val effectiveSpeed = if (gestureController.isSpeedBoostActive) SPEED_BOOST_RATE else state.selectedSpeed
-        engine.setPlaybackSpeed(effectiveSpeed)
-    }
-
-    LaunchedEffect(sleepTimerMinutes, sleepTimerEndAtMs) {
-        if (sleepTimerMinutes <= 0 || sleepTimerEndAtMs <= 0L) return@LaunchedEffect
-        while (true) {
-            val remaining = sleepTimerEndAtMs - currentEpochMillis()
-            if (remaining <= 0L) {
-                wantsPlay = false
-                sleepTimerMinutes = 0
-                sleepTimerEndAtMs = 0L
-                break
-            }
-            delay(1_000L)
-        }
-    }
-
-    LaunchedEffect(engine, ui.activeIframeUrl) {
-        while (true) {
-            engine.syncFromPlayer()
-            val pos = engine.positionMs
-            val dur = engine.durationMs
-            val buf = engine.bufferedPositionMs
-            if (!progress.isSeeking) {
-                progress.currentPosition = pos
-                progress.duration = dur
-                progress.bufferedProgress = if (dur > 0L) (buf.toFloat() / dur).coerceIn(0f, 1f) else 0f
-            }
-            if (dur > 0L) {
-                reporter.notifyPositionChanged(
-                    positionMs = pos,
-                    durationMs = dur,
-                    isPlayed = engine.isPlaying,
-                )
-                if (engine.isPlaying && currentEpochMillis() - reporter.lastSaveTimeMs >= PROGRESS_SAVE_INTERVAL_MS) {
-                    reporter.saveProgress(positionMs = pos, durationMs = dur)
-                }
-            }
-            delay(500L)
-        }
-    }
+    IosPlayerEngineEffects(
+        engine = engine,
+        state = state,
+        ui = ui,
+        playbackConfigKey = playbackConfigKey,
+        currentUrl = currentUrl,
+        playbackShouldPlay = playbackShouldPlay,
+        isSpeedBoostActive = gestureController.isSpeedBoostActive,
+        sleepTimerMinutes = sleepTimerMinutes,
+        sleepTimerEndAtMs = sleepTimerEndAtMs,
+        progress = progress,
+        reporter = reporter,
+        onSleepTimerElapsed = {
+            wantsPlay = false
+            sleepTimerMinutes = 0
+            sleepTimerEndAtMs = 0L
+        },
+    )
 
     val opening = ui.activeSkips.opening
     val ending = ui.activeSkips.ending
     val activeSkip: PlayerActiveSkip? = remember(opening, ending, progress.currentPosition) {
-        val pos = progress.currentPosition
-        when {
-            opening != null && pos in opening.startMs until opening.endMs ->
-                PlayerActiveSkip(key = "opening:${opening.startMs}", type = PlayerSkipType.Opening, segment = opening)
-
-            ending != null && pos in ending.startMs until ending.endMs ->
-                PlayerActiveSkip(key = "ending:${ending.startMs}", type = PlayerSkipType.Ending, segment = ending)
-
-            else -> null
-        }
+        resolveIosActiveSkip(opening, ending, progress.currentPosition)
     }
 
     val seekToast = rememberPlayerStepSeekToastState(
@@ -339,28 +254,19 @@ internal fun IosMobileNativePlayer(
         seekToast.showToast(direction)
     }
 
-    PlayerAutoSkipEffect(
-        activeSkip = activeSkip,
-        autoSkipOpeningsEndings = state.autoSkipOpeningsEndings,
-        delaySeconds = state.autoSkipDelaySeconds,
-        isPlaying = playbackShouldPlay && !anySheetOpen && !progress.isSeeking,
+    IosPlayerSkipAndEndEffects(
+        state = state,
+        ui = ui,
+        engine = engine,
+        progress = progress,
         skipUi = skipUi,
-        onSkipActiveSegment = {
-            activeSkip?.let { skip ->
-                engine.seekTo(skip.segment.endMs)
-                progress.currentPosition = skip.segment.endMs
-            }
-        },
-        onActivated = {
-            if (!locked) overlayController.show()
-        },
-    )
-
-    PlayerEndPromptCountdownEffect(
-        promptState = endFlow.nextEpisodePrompt,
-        contentKey = ui.activeIframeUrl,
-        onPromptStateChange = { endFlow.nextEpisodePrompt = it },
-        onFinished = episodeEnd::playNextEpisode,
+        endFlow = endFlow,
+        episodeEnd = episodeEnd,
+        overlayController = overlayController,
+        activeSkip = activeSkip,
+        playbackShouldPlay = playbackShouldPlay,
+        anySheetOpen = anySheetOpen,
+        locked = locked,
     )
 
     fun watchAgain() {
@@ -400,134 +306,55 @@ internal fun IosMobileNativePlayer(
             modifier = Modifier.fillMaxSize(),
         )
 
-        MobilePlayerGestureLayer(
-            enabled = !anySheetOpen && !tutorialVisible && !endPromptVisible,
-            locked = locked,
-            onTap = {
-                if (locked) {
-                    unlockVisible = !unlockVisible
-                    unlockTouchToken++
-                } else {
-                    overlayController.toggle()
-                }
-            },
-            onDoubleTap = { dir -> applyStepSeek(dir) },
-            onTransformStart = { gestureController.onTransformStart() },
-            onTransform = { centroid, pan, zoom -> gestureController.onTransform(centroid, pan, zoom) },
-            onTransformEnd = { gestureController.onTransformEnd() },
-            onVerticalDragStart = { zone -> gestureController.onVerticalDragStart(zone) },
-            onVerticalDrag = { zone, delta -> gestureController.onVerticalDrag(zone, delta) },
-            onVerticalDragEnd = { _ -> gestureController.onVerticalDragEnd() },
-            onLongPressStart = { gestureController.onLongPressStart() },
-            onLongPressEnd = { gestureController.onLongPressEnd() },
-        )
-
-        MobilePlayerSeekRipple(
-            text = seekToast.text.takeUnless { tutorialBlocksPlayback },
-            direction = seekToast.direction,
-        )
-
-        val gestureZone = gestureController.activeZone
-        MobilePlayerGestureIndicator(
-            visible = gestureZone != null && !tutorialBlocksPlayback,
-            icon = if (gestureZone == MobileVerticalGestureZone.Brightness) {
-                Icons.Filled.Brightness6
-            } else {
-                Icons.AutoMirrored.Filled.VolumeUp
-            },
-            percentText = gestureController.indicatorPercentText(),
-            modifier = Modifier.align(Alignment.Center),
-        )
-
-        MobilePlayerSpeedBoostIndicator(
-            visible = gestureController.isSpeedBoostActive && !tutorialBlocksPlayback,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 28.dp),
-        )
-
-        MobilePlayerZoomIndicator(
-            visible = gestureController.isZooming && !tutorialBlocksPlayback,
-            scale = videoTransform.scale,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 28.dp),
-        )
-
-        PlayerBufferingIndicator(
-            visible = engine.isBuffering && !overlayController.visible,
-            modifier = Modifier.align(Alignment.Center),
-        )
-
-        MobilePlayerTopBar(
-            title = state.animeTitle,
-            episode = ui.activeEpisode,
-            dubbing = ui.activeDubbingLabel,
-            playerName = ui.activeBalancerLabel,
-            isDownloaded = ui.isDownloaded,
-            episodeFlags = ui.activeEpisodeFlags,
-            onBack = ::exitPlayer,
-            visible = overlayController.visible && !locked && !endPromptVisible && !tutorialBlocksPlayback,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-
-        if (overlayController.visible && !locked && !endPromptVisible && !tutorialBlocksPlayback) {
-            MobilePlayerCenterControls(
-                wantsPlay = wantsPlay,
-                hasPrevEpisode = ui.hasPrevEpisode,
-                onPlayPause = {
-                    wantsPlay = !wantsPlay
-                    overlayController.show()
-                },
-                onPrevEpisode = {
-                    overlayController.show()
-                    val pos = engine.positionMs.coerceAtLeast(0L)
-                    reporter.saveProgress(pos, progress.duration)
-                    onEvent(PlayerState.Event.PrevEpisode)
-                },
-                onNextEpisode = {
-                    overlayController.show()
-                    episodeEnd.requestNextEpisodeFromControls()
-                },
-                loading = engine.isBuffering,
-                modifier = Modifier.align(Alignment.Center),
-            )
-        }
-
-        MobilePlayerOverlay(
-            visible = overlayController.visible && !locked && !endPromptVisible && !tutorialBlocksPlayback,
+        IosPlayerControlsAndGesturesOverlay(
+            state = state,
+            ui = ui,
+            engine = engine,
             progress = progress,
-            openingStartMs = opening?.startMs?.takeIf { state.showOpeningOnTimeline },
-            openingEndMs = opening?.endMs?.takeIf { state.showOpeningOnTimeline },
-            onSeekChange = { value ->
-                progress.isSeeking = true
-                progress.seekProgress = value
-                overlayController.visible = true
-                overlayController.cancelHide()
+            reporter = reporter,
+            overlayController = overlayController,
+            gestureController = gestureController,
+            seekToast = seekToast,
+            skipUi = skipUi,
+            episodeEnd = episodeEnd,
+            videoTransform = videoTransform,
+            activeSkip = activeSkip,
+            opening = opening,
+            wantsPlay = wantsPlay,
+            locked = locked,
+            anySheetOpen = anySheetOpen,
+            tutorialVisible = tutorialVisible,
+            tutorialBlocksPlayback = tutorialBlocksPlayback,
+            endPromptVisible = endPromptVisible,
+            episodesHandleVisible = episodesHandleVisible,
+            episodesExpanded = episodesExpanded,
+            episodesStripVisible = episodesStripVisible,
+            overlayExtraBottom = overlayExtraBottom,
+            onEpisodesExpandedChange = onEpisodesExpandedChange,
+            onTapWhenLocked = {
+                unlockVisible = !unlockVisible
+                unlockTouchToken++
             },
-            onSeekFinished = {
-                val dur = progress.duration
-                if (dur > 0L) {
-                    val targetMs = (progress.seekProgress * dur).toLong().coerceIn(0L, dur)
-                    engine.seekTo(targetMs)
-                    progress.currentPosition = targetMs
-                }
-                progress.isSeeking = false
+            onDoubleTap = applyStepSeek,
+            onTogglePlay = {
+                wantsPlay = !wantsPlay
                 overlayController.show()
             },
-            showQuality = ui.qualityLabels.isNotEmpty(),
-            onQuality = {
+            onOpenSettingsPage = { page ->
                 endFlow.hideAll()
-                settingsMenuPage = MobilePlayerSettingsPage.Quality
+                settingsMenuPage = page
                 settingsMenuOpen = true
                 overlayController.visible = true
                 overlayController.cancelHide()
             },
-            onSpeed = {
+            onOpenTrackSheet = {
                 endFlow.hideAll()
-                settingsMenuPage = MobilePlayerSettingsPage.Speed
-                settingsMenuOpen = true
+                trackSheetOpen = true
                 overlayController.visible = true
+                overlayController.cancelHide()
+            },
+            onOpenOrientationSheet = {
+                orientationSheetOpen = true
                 overlayController.cancelHide()
             },
             onLock = {
@@ -537,137 +364,19 @@ internal fun IosMobileNativePlayer(
                 unlockVisible = true
                 unlockTouchToken++
             },
-            onDubbing = {
-                endFlow.hideAll()
-                trackSheetOpen = true
-                overlayController.visible = true
-                overlayController.cancelHide()
-            },
-            onOrientation = {
-                orientationSheetOpen = true
-                overlayController.cancelHide()
-            },
-            onSettings = {
-                endFlow.hideAll()
-                settingsMenuPage = MobilePlayerSettingsPage.Root
-                settingsMenuOpen = true
-                overlayController.visible = true
-                overlayController.cancelHide()
-            },
-            episodesAvailable = episodesHandleVisible,
-            episodesExpanded = episodesExpanded,
-            episodesStripVisible = episodesStripVisible,
-            onEpisodesExpandedChange = { expanded ->
-                onEpisodesExpandedChange(expanded)
-                if (expanded) overlayController.cancelHide() else overlayController.show()
-            },
-            episodesStrip = {
-                MobilePlayerEpisodesStrip(
-                    episodes = ui.episodes,
-                    currentEpisodeIndex = ui.currentEpisodeIndex,
-                    animeId = state.animeId,
-                    posterUrl = state.posterUrl,
-                    onEpisodeSelected = { episodeNum ->
-                        onEpisodesExpandedChange(false)
-                        onEvent(PlayerState.Event.EpisodeSelected(episodeNum))
-                        overlayController.show()
-                    },
-                )
-            },
-            modifier = Modifier.align(Alignment.BottomCenter),
+            onBack = ::exitPlayer,
+            onEvent = onEvent,
         )
 
-        val skipButtonBottomPadding = animateDpAsState(
-            targetValue = if (overlayController.visible) 132.dp + overlayExtraBottom else 36.dp,
-            animationSpec = tween(durationMillis = 220),
-            label = "iosSkipButtonBottom",
+        IosPlayerEndPromptsOverlay(
+            ui = ui,
+            endFlow = endFlow,
+            episodeEnd = episodeEnd,
+            tutorialBlocksPlayback = tutorialBlocksPlayback,
+            onWatchAgain = ::watchAgain,
+            onExit = ::exitPlayer,
+            onEvent = onEvent,
         )
-        MobilePlayerSkipButton(
-            skip = activeSkip.takeUnless {
-                tutorialBlocksPlayback || !overlayController.visible || locked || endPromptVisible
-            },
-            countdownSeconds = skipUi.autoSkipRemainingSeconds(activeSkip?.key),
-            countdownProgress = skipUi.autoSkipProgress(activeSkip?.key),
-            onStay = {
-                activeSkip?.let { skipUi.cancelAutoSkip(it.key) }
-                if (overlayController.visible) overlayController.show()
-            },
-            onClick = {
-                activeSkip?.let { skip ->
-                    engine.seekTo(skip.segment.endMs)
-                    progress.currentPosition = skip.segment.endMs
-                }
-                if (overlayController.visible) overlayController.show()
-            },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(end = 18.dp)
-                .offset { IntOffset(0, -skipButtonBottomPadding.value.roundToPx()) },
-        )
-
-        if (endFlow.nextEpisodePrompt.isVisible && ui.hasNextEpisode && !tutorialBlocksPlayback) {
-            MobilePlayerEndPrompt(
-                title = playerNextEpisodePromptTitle(endFlow.nextEpisodePrompt),
-                primaryLabel = stringResource(Res.string.player_watch_next),
-                secondaryLabel = stringResource(Res.string.player_watch_again),
-                onPrimary = episodeEnd::playNextEpisode,
-                onSecondary = ::watchAgain,
-                tertiaryLabel = stringResource(Res.string.player_exit),
-                onTertiary = ::exitPlayer,
-                modifier = Modifier.align(Alignment.Center),
-            )
-        }
-
-        val finalAction = endFlow.finalEpisodeActionPrompt
-        if (finalAction != null && !tutorialBlocksPlayback) {
-            val managesSubscriptions = finalAction == PlayerFinalEpisodeAction.ManageSubscriptions
-            MobilePlayerEndPrompt(
-                title = playerFinalEpisodePromptTitle(finalAction, ui.activeEpisode),
-                subtitle = playerFinalEpisodePromptSubtitle(finalAction),
-                primaryLabel = playerFinalEpisodePrimaryLabel(finalAction),
-                secondaryLabel = stringResource(Res.string.player_watch_again),
-                onPrimary = {
-                    if (managesSubscriptions) {
-                        episodeEnd.manageSubscriptions()
-                    } else {
-                        episodeEnd.rateTitle()
-                    }
-                },
-                onSecondary = ::watchAgain,
-                tertiaryLabel = stringResource(Res.string.player_exit),
-                onTertiary = ::exitPlayer,
-                modifier = Modifier.align(Alignment.Center),
-            )
-        }
-
-        val unavailable = endFlow.nextEpisodeUnavailable
-        if (unavailable != null && unavailable.hasOtherSource && !tutorialBlocksPlayback) {
-            MobilePlayerNextEpisodeSourcesPrompt(
-                title = playerNextEpisodeUnavailableTitle(unavailable),
-                subtitle = playerNextEpisodeUnavailableSubtitle(unavailable),
-                options = unavailable.options,
-                onSelect = { option ->
-                    endFlow.nextEpisodeUnavailable = null
-                    onEvent(PlayerState.Event.NextEpisodeSourceSelected(option.selection))
-                },
-                onCancel = { endFlow.nextEpisodeUnavailable = null },
-                modifier = Modifier.align(Alignment.Center),
-            )
-        } else if (unavailable != null && !tutorialBlocksPlayback) {
-            MobilePlayerEndPrompt(
-                title = playerNextEpisodeUnavailableTitle(unavailable),
-                subtitle = playerNextEpisodeUnavailableSubtitle(unavailable),
-                primaryLabel = playerNextEpisodeUnavailablePrimaryLabel(unavailable),
-                secondaryLabel = playerNextEpisodeUnavailableSecondaryLabel(unavailable),
-                onPrimary = {
-                    endFlow.nextEpisodeUnavailable = null
-                    if (unavailable.canSubscribe) episodeEnd.manageSubscriptions()
-                },
-                onSecondary = { endFlow.nextEpisodeUnavailable = null },
-                modifier = Modifier.align(Alignment.Center),
-            )
-        }
 
         if (tutorialVisible) {
             MobilePlayerGestureTutorial(
@@ -690,189 +399,29 @@ internal fun IosMobileNativePlayer(
         )
     }
 
-    if (trackSheetOpen && !tutorialBlocksPlayback) {
-        MobilePlayerSettingsSheet(
-            dubbingNames = ui.dubbingNames,
-            dubbingEpisodeCounts = ui.dubbingEpisodeCounts,
-            dubbingViews = ui.dubbingViews,
-            dubbingSourceNames = ui.dubbingSourceNames,
-            dubbingAvailability = ui.dubbingAvailability,
-            selectedDubbingIndex = ui.currentDubbingIndex,
-            onDubbingSelected = { index ->
-                trackSheetOpen = false
-                onEvent(PlayerState.Event.DubbingSelected(index, engine.positionMs))
-            },
-            balancerNames = ui.balancerNames,
-            balancerAvailability = ui.balancerAvailability,
-            balancerExternal = ui.balancerExternal,
-            selectedBalancerIndex = ui.currentBalancerIndex,
-            onBalancerSelected = { index ->
-                trackSheetOpen = false
-                onEvent(PlayerState.Event.BalancerSelected(index, engine.positionMs))
-            },
-            onDismiss = {
-                trackSheetOpen = false
-                overlayController.show()
-            },
-            initialTrackTab = settingsTrackTab,
-            onTrackTabChanged = { settingsTrackTab = it },
-        )
-    }
-
-    if (orientationSheetOpen && !tutorialBlocksPlayback) {
-        MobilePlayerOrientationSheet(
-            selected = state.playerOrientationMode,
-            onSelected = { mode ->
-                orientationSheetOpen = false
-                onEvent(PlayerState.Event.OrientationModeSelected(mode))
-                overlayController.show()
-            },
-            onDismiss = {
-                orientationSheetOpen = false
-                overlayController.show()
-            },
-        )
-    }
-
-    if (settingsMenuOpen && !tutorialBlocksPlayback) {
-        val allohaTracks = state.allohaAudioTracks
-        val audioNames = if (allohaTracks.isNotEmpty()) {
-            allohaTracks.map { it.label }
-        } else {
-            engine.audioTracks.map { it.label }
-        }
-        val selectedAudio = if (allohaTracks.isNotEmpty()) {
-            allohaTracks.indexOfFirst { it.id == state.selectedAllohaAudioId }.coerceAtLeast(0)
-        } else {
-            engine.selectedAudioIndex ?: 0
-        }
-        val allohaSubs = state.allohaSubtitles
-        val subtitleNames = if (allohaSubs.isNotEmpty()) {
-            allohaSubs.map { it.label }
-        } else {
-            engine.subtitleTracks.map { it.label }
-        }
-        val selectedSubtitle = if (allohaSubs.isNotEmpty()) {
-            state.selectedAllohaSubtitleIndex ?: -1
-        } else {
-            engine.selectedSubtitleIndex ?: -1
-        }
-
-        val menuModel = MobilePlayerSettingsMenuModel(
-            servers = state.servers?.streams?.keys?.toList().orEmpty(),
-            selectedServer = state.servers?.selected,
-            qualities = ui.qualityLabels,
-            selectedQuality = ui.activeQuality,
-            adaptiveQuality = ui.adaptiveQuality,
-            adaptiveLimitQuality = ui.adaptiveLimitLabel,
-            adaptiveLimitBest = ui.adaptiveLimitBest,
-            speed = state.selectedSpeed,
-            audioTrackNames = audioNames,
-            selectedAudioTrackIndex = selectedAudio,
-            showAudioTracks = audioNames.size > 1,
-            subtitleTrackNames = subtitleNames,
-            selectedSubtitleTrackIndex = selectedSubtitle,
-            showSubtitleTracks = subtitleNames.isNotEmpty(),
-            subtitleStyle = state.subtitleStyle,
-            subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
-            activeExternalSubtitleId = state.activeExternalSubtitle?.id,
-            openSubtitlesAvailable = state.openSubtitlesAvailable,
-            openSubtitles = state.openSubtitles,
-            resizeMode = state.resizeMode,
-            autoBrightness = false,
-            showVolume = true,
-            volumePercent = (engine.volume * 100f).roundToInt(),
-            showStabilization = false,
-            stabilizationEnabled = false,
-            videoEnhancementMode = state.videoEnhancementMode,
-            sleepTimerMinutes = sleepTimerMinutes,
-            showDetails = state.animeId > 0,
-            showPictureInPicture = pipHandle != null,
-            showCast = true,
-        )
-        val menuActions = MobilePlayerSettingsMenuActions(
-            onServerSelected = { server ->
-                val pos = engine.positionMs.coerceAtLeast(0L)
-                reporter.saveProgress(pos, progress.duration)
-                onEvent(PlayerState.Event.ServerSelected(server, pos))
-            },
-            onQualitySelected = { quality ->
-                val pos = engine.positionMs.coerceAtLeast(0L)
-                reporter.saveProgress(pos, progress.duration)
-                onEvent(PlayerState.Event.QualitySelected(quality, pos))
-            },
-            onAdaptiveQualityChange = { onEvent(PlayerState.Event.AdaptiveQualityToggled(it)) },
-            onAdaptiveLimitSelected = { quality ->
-                onEvent(
-                    PlayerState.Event.AdaptiveQualityLimitSelected(
-                        quality,
-                        engine.positionMs.coerceAtLeast(0L),
-                    ),
-                )
-            },
-            onAdaptiveLimitBestSelected = { onEvent(PlayerState.Event.AdaptiveQualityLimitBestSelected) },
-            onSpeedSelected = { onEvent(PlayerState.Event.SpeedSelected(it)) },
-            onAudioTrackSelected = { index ->
-                if (allohaTracks.isNotEmpty()) {
-                    allohaTracks.getOrNull(index)?.let { track ->
-                        onEvent(PlayerState.Event.AllohaAudioTrackSelected(track.id, engine.positionMs))
-                    }
-                } else {
-                    engine.selectAudioTrack(index)
-                }
-            },
-            onSubtitleTrackSelected = { index ->
-                if (allohaSubs.isNotEmpty()) {
-                    onEvent(PlayerState.Event.AllohaSubtitleSelected(index.takeIf { it >= 0 }, engine.positionMs))
-                } else {
-                    engine.selectSubtitleTrack(index.takeIf { it >= 0 })
-                }
-            },
-            onSubtitleStyleChange = { onEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
-            onSubtitleSyncOffsetChange = { onEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it)) },
-            onOpenSubtitlesOpened = { onEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
-            onOpenSubtitlesLanguageChange = { onEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
-            onOpenSubtitlesQueryChange = { onEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
-            onOpenSubtitlesSeasonChange = { onEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
-            onOpenSubtitlesEpisodeChange = { onEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
-            onOpenSubtitlesMediaTypeChange = { onEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
-            onOpenSubtitlesCandidateSelected = { onEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
-            onOpenSubtitlesSearchSubmit = { onEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
-            onOpenSubtitlesTrackSelected = { item ->
-                onEvent(PlayerState.Event.OpenSubtitlesTrackSelected(item, engine.positionMs))
-            },
-            onResizeModeSelected = { onEvent(PlayerState.Event.ResizeModeSelected(it)) },
-            onAutoBrightnessChange = {},
-            onVolumeChange = { percent -> engine.setPlayerVolume(percent / 100f) },
-            onStabilizationChange = {},
-            onVideoEnhancementModeChange = { onEvent(PlayerState.Event.VideoEnhancementModeSelected(it)) },
-            onSleepTimerSelected = { minutes ->
-                sleepTimerMinutes = minutes
-                sleepTimerEndAtMs = if (minutes > 0) {
-                    currentEpochMillis() + minutes * 60_000L
-                } else {
-                    0L
-                }
-            },
-            onDetails = {
-                settingsMenuOpen = false
-                onEvent(PlayerState.Event.OpenDetails)
-            },
-            onPictureInPicture = {
-                settingsMenuOpen = false
-                pipHandle?.start()
-            },
-        )
-        MobilePlayerSettingsMenuSheet(
-            model = menuModel,
-            actions = menuActions,
-            onDismiss = {
-                settingsMenuOpen = false
-                overlayController.show()
-            },
-            initialPage = settingsMenuPage,
-        )
-    }
+    IosPlayerSheetsHost(
+        state = state,
+        ui = ui,
+        engine = engine,
+        progress = progress,
+        reporter = reporter,
+        overlayController = overlayController,
+        pipHandle = pipHandle,
+        sleepTimerMinutes = sleepTimerMinutes,
+        tutorialBlocksPlayback = tutorialBlocksPlayback,
+        trackSheetOpen = trackSheetOpen,
+        orientationSheetOpen = orientationSheetOpen,
+        settingsMenuOpen = settingsMenuOpen,
+        settingsMenuPage = settingsMenuPage,
+        settingsTrackTab = settingsTrackTab,
+        onTrackSheetOpenChange = { trackSheetOpen = it },
+        onOrientationSheetOpenChange = { orientationSheetOpen = it },
+        onSettingsMenuOpenChange = { settingsMenuOpen = it },
+        onTrackTabChanged = { settingsTrackTab = it },
+        onSleepTimerChanged = { minutes, endAtMs ->
+            sleepTimerMinutes = minutes
+            sleepTimerEndAtMs = endAtMs
+        },
+        onEvent = onEvent,
+    )
 }
-
-private val MOBILE_PLAYER_UNLOCK_VISIBLE_DURATION = 3.seconds

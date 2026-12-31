@@ -21,13 +21,13 @@ internal val MIGRATION_31_32 = object : Migration(31, 32) {
                     LIMIT 1
                 )
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE UNIQUE INDEX IF NOT EXISTS index_video_downloads_duplicate_key
             ON video_downloads(animeId, episode)
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -66,11 +66,11 @@ internal val MIGRATION_37_38 = object : Migration(37, 38) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "ALTER TABLE collection_details " +
-                    "ADD COLUMN ownerId INTEGER NOT NULL DEFAULT 0"
+                "ADD COLUMN ownerId INTEGER NOT NULL DEFAULT 0",
         )
         db.execSQL(
             "ALTER TABLE collection_details " +
-                    "ADD COLUMN isPublic INTEGER NOT NULL DEFAULT 0"
+                "ADD COLUMN isPublic INTEGER NOT NULL DEFAULT 0",
         )
     }
 }
@@ -97,12 +97,12 @@ internal val MIGRATION_40_41 = object : Migration(40, 41) {
         db.execSQL("ALTER TABLE anime_details ADD COLUMN reviewsCount INTEGER NOT NULL DEFAULT 0")
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS document_cache (" +
-                    "cacheKey TEXT NOT NULL, payload TEXT NOT NULL, cachedAt INTEGER NOT NULL, " +
-                    "PRIMARY KEY(cacheKey))"
+                "cacheKey TEXT NOT NULL, payload TEXT NOT NULL, cachedAt INTEGER NOT NULL, " +
+                "PRIMARY KEY(cacheKey))",
         )
         db.execSQL(
             "CREATE INDEX IF NOT EXISTS index_document_cache_cachedAt " +
-                    "ON document_cache(cachedAt)"
+                "ON document_cache(cachedAt)",
         )
     }
 }
@@ -135,10 +135,10 @@ internal val MIGRATION_44_45 = object : Migration(44, 45) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS alloha_track_preference (" +
-                    "animeId INTEGER NOT NULL, dubbing TEXT NOT NULL, player TEXT NOT NULL, " +
-                    "audioLabel TEXT, subtitleLanguage TEXT, subtitleLabel TEXT, " +
-                    "subtitleOff INTEGER NOT NULL DEFAULT 0, updatedAt INTEGER NOT NULL, " +
-                    "PRIMARY KEY(animeId, dubbing, player))"
+                "animeId INTEGER NOT NULL, dubbing TEXT NOT NULL, player TEXT NOT NULL, " +
+                "audioLabel TEXT, subtitleLanguage TEXT, subtitleLabel TEXT, " +
+                "subtitleOff INTEGER NOT NULL DEFAULT 0, updatedAt INTEGER NOT NULL, " +
+                "PRIMARY KEY(animeId, dubbing, player))",
         )
     }
 }
@@ -147,10 +147,10 @@ internal val MIGRATION_45_46 = object : Migration(45, 46) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS video_subscription_selection (" +
-                    "userId INTEGER NOT NULL, animeId INTEGER NOT NULL, " +
-                    "playerKey TEXT NOT NULL, dubbingKey TEXT NOT NULL, " +
-                    "videoId INTEGER NOT NULL, updatedAt INTEGER NOT NULL, " +
-                    "PRIMARY KEY(userId, animeId, playerKey, dubbingKey))"
+                "userId INTEGER NOT NULL, animeId INTEGER NOT NULL, " +
+                "playerKey TEXT NOT NULL, dubbingKey TEXT NOT NULL, " +
+                "videoId INTEGER NOT NULL, updatedAt INTEGER NOT NULL, " +
+                "PRIMARY KEY(userId, animeId, playerKey, dubbingKey))",
         )
     }
 }
@@ -194,7 +194,7 @@ internal val MIGRATION_48_49 = object : Migration(48, 49) {
 internal val MIGRATION_49_50 = object : Migration(49, 50) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
-            "ALTER TABLE account_user_list_items ADD COLUMN nextEpisodeAtSeconds INTEGER"
+            "ALTER TABLE account_user_list_items ADD COLUMN nextEpisodeAtSeconds INTEGER",
         )
         db.execSQL("ALTER TABLE library ADD COLUMN nextEpisodeAtSeconds INTEGER")
     }
@@ -238,7 +238,7 @@ internal val MIGRATION_52_53 = object : Migration(52, 53) {
                 addedAt INTEGER NOT NULL,
                 PRIMARY KEY(animeId, episode)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS index_watch_later_addedAt ON watch_later (addedAt)")
     }
@@ -255,7 +255,7 @@ internal val MIGRATION_53_54 = object : Migration(53, 54) {
                 createdAt INTEGER NOT NULL,
                 attemptCount INTEGER NOT NULL
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -326,8 +326,12 @@ internal val MIGRATION_58_59 = object : Migration(58, 59) {
 internal val MIGRATION_59_60 = object : Migration(59, 60) {
     override fun migrate(db: SupportSQLiteDatabase) {
         for (column in listOf(
-            "commentsCount", "parentCommentsCount", "postsCount",
-            "listsCount", "trailersCount", "bloggerVideosCount",
+            "commentsCount",
+            "parentCommentsCount",
+            "postsCount",
+            "listsCount",
+            "trailersCount",
+            "bloggerVideosCount",
         )) {
             db.execSQL("ALTER TABLE anime_details ADD COLUMN $column INTEGER NOT NULL DEFAULT 0")
         }

@@ -52,5 +52,7 @@ val featureHomePresentationModule = module {
         )
     }
     single<IHomeNavigator> { get<HomeNavigator>() }
-    factory<DeepLinkResolver>(named("FeatureHomePresentation.bindContinueWatchingDeepLinkResolver")) { get<ContinueWatchingDeepLinkResolver>() }
+    factory<DeepLinkResolver>(named("FeatureHomePresentation.bindContinueWatchingDeepLinkResolver")) {
+        get<ContinueWatchingDeepLinkResolver>()
+    }
 }

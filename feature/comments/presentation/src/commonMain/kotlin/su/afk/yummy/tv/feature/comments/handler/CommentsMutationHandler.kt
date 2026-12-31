@@ -31,7 +31,10 @@ class CommentsMutationHandler(
         addComment(targetType, targetId, draft)
     }
 
-    suspend fun update(commentId: Int, text: String): Result<Comment> = runSuspendCatching {
+    suspend fun update(
+        commentId: Int,
+        text: String,
+    ): Result<Comment> = runSuspendCatching {
         updateComment(commentId, text)
     }
 

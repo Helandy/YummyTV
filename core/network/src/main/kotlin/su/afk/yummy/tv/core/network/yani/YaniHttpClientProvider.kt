@@ -33,7 +33,17 @@ class YaniHttpClientProvider(
         return mutex.withLock {
             client?.let { return it }
             withContext(Dispatchers.IO) {
-                buildYaniHttpClient(settingsStore, yaniAuthPreferences, okHttpClient, scope, apiConfig, logRecordingSettings, imageFormatSupport, contactTracker, quotaTracker)
+                buildYaniHttpClient(
+                    settingsStore,
+                    yaniAuthPreferences,
+                    okHttpClient,
+                    scope,
+                    apiConfig,
+                    logRecordingSettings,
+                    imageFormatSupport,
+                    contactTracker,
+                    quotaTracker,
+                )
             }.also { client = it }
         }
     }

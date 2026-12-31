@@ -23,7 +23,10 @@ internal class GitHubReleaseParser : ReleaseHtmlParser {
     }
 
     // Доверяем только вложениям текущего тега, ссылки из описания не используем.
-    override fun apk(html: String, tag: String): GitHubReleaseDto.Asset? {
+    override fun apk(
+        html: String,
+        tag: String,
+    ): GitHubReleaseDto.Asset? {
         val paths = Jsoup.parse(html).select("a[href]").map { it.attr("href").removePrefix(ORIGIN) }
         val prefix = "$releases/download/$tag/"
         require(paths.any { it.startsWith(prefix) || it.startsWith("$repository/archive/refs/tags/$tag.") })

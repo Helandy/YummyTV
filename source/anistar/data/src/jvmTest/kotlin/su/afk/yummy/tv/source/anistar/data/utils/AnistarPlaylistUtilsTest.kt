@@ -5,7 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AnistarPlaylistUtilsTest {
-    private val html = requireNotNull(javaClass.getResourceAsStream("/anistar-playlist.html")).readBytes().decodeToString()
+    private val html = requireNotNull(
+        javaClass.getResourceAsStream("/anistar-playlist.html"),
+    ).readBytes().decodeToString()
 
     @Test
     fun `episodes are read with hls links by quality`() {
@@ -58,11 +60,17 @@ class AnistarPlaylistUtilsTest {
         val entries = parseAnistarPlaylist(page)
 
         assertEquals(
-            mapOf(360 to "https://sf2.an-media.org/video/x/360.mp4/index.m3u8", 720 to "https://sf2.an-media.org/video/x/720.mp4/index.m3u8"),
+            mapOf(
+                360 to "https://sf2.an-media.org/video/x/360.mp4/index.m3u8",
+                720 to "https://sf2.an-media.org/video/x/720.mp4/index.m3u8",
+            ),
             entries[0].hlsByQuality,
         )
         // Другой ссылки нет: берётся токенная, плейлист по ней отдаётся, но без расширения.
-        assertEquals(mapOf(720 to "https://sfv.an-media.org/key=k,end=1/referer=/media=hls5/video/y/720.mp4"), entries[1].hlsByQuality)
+        assertEquals(
+            mapOf(720 to "https://sfv.an-media.org/key=k,end=1/referer=/media=hls5/video/y/720.mp4"),
+            entries[1].hlsByQuality,
+        )
     }
 
     @Test

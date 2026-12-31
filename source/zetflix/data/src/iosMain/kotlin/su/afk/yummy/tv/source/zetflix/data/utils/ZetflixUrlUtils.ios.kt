@@ -60,7 +60,10 @@ internal actual fun hasPublicAddress(host: String): Boolean = memScoped {
     }
 }
 
-private fun isPublicIpv4(b0: Int, b1: Int): Boolean = when {
+private fun isPublicIpv4(
+    b0: Int,
+    b1: Int,
+): Boolean = when {
     b0 == 0 -> false // 0.0.0.0/8
     b0 == 10 -> false // 10.0.0.0/8
     b0 == 127 -> false // loopback

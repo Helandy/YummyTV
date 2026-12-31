@@ -3,10 +3,10 @@ package su.afk.yummy.tv.core.preferences.settings.datastore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import su.afk.yummy.tv.core.model.settings.TorrentIndexer
-import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.TorrentSettings
-import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.jackettApiKeyKey
+import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.jacRedEnabledKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.jackettApiKeyKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.jackettEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.jackettUrlKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.torrServerPasswordKey
@@ -19,9 +19,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.torrentS
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.torrentSortReversedKey
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 
-internal class DataStoreTorrentSettingsStore(
-    private val store: SettingsDataStore,
-) : TorrentSettingsStore {
+internal class DataStoreTorrentSettingsStore(private val store: SettingsDataStore) : TorrentSettingsStore {
 
     override val torrentSettings: Flow<TorrentSettings> = store.data.map { prefs ->
         // Раньше выбирался один индексатор (torrentIndexerKey): по нему задаём стартовые тумблеры.

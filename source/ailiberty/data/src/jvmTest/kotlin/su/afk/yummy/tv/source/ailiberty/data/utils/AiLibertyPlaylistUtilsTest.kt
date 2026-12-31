@@ -6,7 +6,9 @@ import org.junit.Test
 
 class AiLibertyPlaylistUtilsTest {
 
-    private val html = requireNotNull(javaClass.classLoader?.getResourceAsStream("ailiberty-release.html")).readBytes().decodeToString()
+    private val html = requireNotNull(
+        javaClass.classLoader?.getResourceAsStream("ailiberty-release.html"),
+    ).readBytes().decodeToString()
 
     @Test
     fun `qualities are absolute and ordered from worst to best`() {

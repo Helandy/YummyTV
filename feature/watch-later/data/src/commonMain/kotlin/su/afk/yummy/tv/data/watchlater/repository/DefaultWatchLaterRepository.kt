@@ -25,7 +25,10 @@ class DefaultWatchLaterRepository(
         save(item.copy(episode = item.episode.episodeGroupKey()))
     }
 
-    override suspend fun remove(animeId: Int, episode: String) {
+    override suspend fun remove(
+        animeId: Int,
+        episode: String,
+    ) {
         delete(animeId, episode.episodeGroupKey())
     }
 }

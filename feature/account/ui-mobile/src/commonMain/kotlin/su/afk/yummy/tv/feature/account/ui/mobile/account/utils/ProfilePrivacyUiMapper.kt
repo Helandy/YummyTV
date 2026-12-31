@@ -17,5 +17,5 @@ internal fun ProfileListPrivacy.label() = stringResource(
         ProfileListPrivacy.FRIENDS -> Res.string.account_profile_social_friends
         ProfileListPrivacy.AUTHORIZED -> Res.string.profile_privacy_authorized
         ProfileListPrivacy.PRIVATE -> Res.string.profile_privacy_private
-    }
+    },
 )

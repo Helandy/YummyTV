@@ -19,8 +19,10 @@ class PostsFeeds(
 ) {
     private val feeds = mutableMapOf<Pair<String?, PostSort>, Flow<PagingData<PostSummary>>>()
 
-    operator fun get(category: String?, sort: PostSort): Flow<PagingData<PostSummary>> =
-        feeds.getOrPut(category to sort) {
-            pagingFlow(scope, itemKey = { it.id }) { limit, offset -> load(category, sort, limit, offset) }
-        }
+    operator fun get(
+        category: String?,
+        sort: PostSort,
+    ): Flow<PagingData<PostSummary>> = feeds.getOrPut(category to sort) {
+        pagingFlow(scope, itemKey = { it.id }) { limit, offset -> load(category, sort, limit, offset) }
+    }
 }

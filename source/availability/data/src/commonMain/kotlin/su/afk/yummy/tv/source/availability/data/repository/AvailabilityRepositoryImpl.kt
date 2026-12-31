@@ -17,11 +17,13 @@ import su.afk.yummy.tv.source.availability.domain.repository.AvailabilityReposit
  * Если модуль `:external:s3mirror` отключён или URL не задан, возвращается пустой ответ без ошибок.
  */
 
-internal class AvailabilityRepositoryImpl(
-    private val staticMirrorSources: Set<StaticMirrorAvailabilitySource>,
-) : AvailabilityRepository {
+internal class AvailabilityRepositoryImpl(private val staticMirrorSources: Set<StaticMirrorAvailabilitySource>) :
+    AvailabilityRepository {
 
-    private data class Cached(val answer: AvailabilityAnswer, val fetchedAtMs: Long)
+    private data class Cached(
+        val answer: AvailabilityAnswer,
+        val fetchedAtMs: Long,
+    )
 
     private val mapMutex = Mutex()
     private val cache = mutableMapOf<String, Cached>()
@@ -49,11 +51,16 @@ internal class AvailabilityRepositoryImpl(
         return fetchFromStaticMirror(staticMirror, malId) ?: EMPTY_ANSWER
     }
 
-    private suspend fun fetchFromStaticMirror(source: StaticMirrorAvailabilitySource, malId: Int): AvailabilityAnswer? {
+    private suspend fun fetchFromStaticMirror(
+        source: StaticMirrorAvailabilitySource,
+        malId: Int,
+    ): AvailabilityAnswer? {
         val raw = source.fetchAvailabilityJson(malId) ?: return null
         val dto = runCatching { YaniApiJson.decodeFromString<AvailabilityResponseDto>(raw) }.getOrNull() ?: return null
         val answer = AvailabilityMapper.toAnswer(dto)
-        val needsAnimebesstMirrors = answer.sources.any { it.sourceId == ANIMEBESST_SOURCE_ID && it.mirrors.isEmpty() && it.key.isNotBlank() }
+        val needsAnimebesstMirrors = answer.sources.any {
+            it.sourceId == ANIMEBESST_SOURCE_ID && it.mirrors.isEmpty() && it.key.isNotBlank()
+        }
         if (!needsAnimebesstMirrors) return answer
         val mirrorsBySource = source.fetchMirrors()
         val abHosts = mirrorsBySource[ANIMEBESST_SOURCE_ID].orEmpty()
@@ -72,7 +79,8 @@ internal class AvailabilityRepositoryImpl(
     private fun freshLocked(key: String): AvailabilityAnswer? =
         cache[key]?.takeIf { (currentEpochMillis() - it.fetchedAtMs) in 0L until TTL_MS }?.answer
 
-    private fun cacheKey(lookup: AvailabilityLookup): String = lookup.malId?.let { "mal:$it" } ?: "title:${lookup.title}|${lookup.year}"
+    private fun cacheKey(lookup: AvailabilityLookup): String =
+        lookup.malId?.let { "mal:$it" } ?: "title:${lookup.title}|${lookup.year}"
 
     private companion object {
         const val TTL_MS = 6 * 60 * 60 * 1000L

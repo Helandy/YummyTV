@@ -15,9 +15,7 @@ import su.afk.yummy.tv.core.common.coroutines.AppClock
  * системное время - то есть поведение там прежнее. Клиент поднимается один раз через [start].
  */
 
-class TrustedAppClock(
-    private val context: Context,
-) : AppClock {
+class TrustedAppClock(private val context: Context) : AppClock {
 
     @Volatile
     private var client: TrustedTimeClient? = null

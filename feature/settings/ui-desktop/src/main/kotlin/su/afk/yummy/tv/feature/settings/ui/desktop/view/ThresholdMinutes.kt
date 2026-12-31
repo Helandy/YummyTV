@@ -14,7 +14,13 @@ import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_minutes_value
 
 @Composable
-internal fun ThresholdMinutes(tag: String, label: StringResource, value: Int, range: IntRange, change: (Int) -> Unit) {
+internal fun ThresholdMinutes(
+    tag: String,
+    label: StringResource,
+    value: Int,
+    range: IntRange,
+    change: (Int) -> Unit,
+) {
     Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
     Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton(

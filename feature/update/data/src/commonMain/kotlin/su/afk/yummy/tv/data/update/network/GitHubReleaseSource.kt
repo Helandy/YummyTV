@@ -27,8 +27,11 @@ internal class GitHubReleaseSource(
 
     suspend fun latest(): GitHubReleaseDto = withContext(Dispatchers.Default) {
         val response = api("/latest")
-        if (response == null) parser.latest(html("/latest"))
-        else json.decodeFromString<GitHubReleaseDto>(response.bodyAsText())
+        if (response == null) {
+            parser.latest(html("/latest"))
+        } else {
+            json.decodeFromString<GitHubReleaseDto>(response.bodyAsText())
+        }
     }
 
     suspend fun apk(tag: String) = withContext(Dispatchers.Default) {
@@ -60,8 +63,13 @@ internal class GitHubReleaseSource(
         val exhausted = response.headers["X-RateLimit-Remaining"] == "0"
         val retrySeconds = response.headers["Retry-After"]?.toLongOrNull()
         val limited = response.status == HttpStatusCode.TooManyRequests ||
-            (response.status == HttpStatusCode.Forbidden &&
-                (exhausted || retrySeconds != null || response.bodyAsText().contains("rate limit", ignoreCase = true)))
+            (
+                response.status == HttpStatusCode.Forbidden &&
+                    (
+                        exhausted || retrySeconds != null ||
+                            response.bodyAsText().contains("rate limit", ignoreCase = true)
+                        )
+                )
         check(limited) { "GitHub API HTTP ${response.status.value}" }
 
         // Не повторяем запросы API на следующих страницах до сброса лимита.

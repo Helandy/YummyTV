@@ -36,25 +36,54 @@ class AnistarExtraSourceTest : BaseUnitTest() {
     private fun details(malId: Int?) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2023, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(28, 12, null, null), otherTitles = listOf("Frieren"),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            28,
+            12,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Frieren"),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+        malId = malId,
     )
 
     private val anistar = SourceAvailability(
-        sourceId = "anistar", key = "2658", url = "https://v31.astar.bz/test/player2/videoas_p2p_new.php?id=2658",
-        episodesAvailable = 2, episodesTotal = 12, ongoing = true, qualities = emptyList(),
-        variants = listOf(SourceVariant("2658", isDubbing = false, episodes = listOf(2, 1).map { SourceEpisode(it, null, null, null) })),
+        sourceId = "anistar",
+        key = "2658",
+        url = "https://v31.astar.bz/test/player2/videoas_p2p_new.php?id=2658",
+        episodesAvailable = 2,
+        episodesTotal = 12,
+        ongoing = true,
+        qualities = emptyList(),
+        variants = listOf(
+            SourceVariant(
+                "2658",
+                isDubbing = false,
+                episodes = listOf(2, 1).map {
+                    SourceEpisode(it, null, null, null)
+                },
+            ),
+        ),
     )
 
-    private fun answer(sources: List<SourceAvailability> = emptyList(), failed: Set<String> = emptySet()) = AvailabilityAnswer(sources, failed)
+    private fun answer(
+        sources: List<SourceAvailability> = emptyList(),
+        failed: Set<String> = emptySet(),
+    ) = AvailabilityAnswer(sources, failed)
 
-    private fun videoRepository() = AnistarExtraVideoRepository(FindSourceAvailabilityUseCase(availability), GetAnistarEpisodesUseCase())
+    private fun videoRepository() =
+        AnistarExtraVideoRepository(FindSourceAvailabilityUseCase(availability), GetAnistarEpisodesUseCase())
 
     private fun streamRepository() = AnistarExtraStreamRepository(ResolveAnistarStreamsUseCase(repository), messages)
 
     @Test
     fun `videos are built per episode and lookup carries the app data`() = runTest {
-        coEvery { availability.find(AvailabilityLookup(52991, "Фрирен", listOf("Frieren"), 2023, "tv", 28)) } returns answer(listOf(anistar))
+        coEvery { availability.find(AvailabilityLookup(52991, "Фрирен", listOf("Frieren"), 2023, "tv", 28)) } returns
+            answer(listOf(anistar))
 
         val videos = videoRepository().videos(details(52991))
 
@@ -75,7 +104,9 @@ class AnistarExtraSourceTest : BaseUnitTest() {
     fun `source that failed to answer is an error and not an empty list`() = runTest {
         coEvery { availability.find(any()) } returns answer(failed = setOf("anistar"))
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { videoRepository().videos(details(1)) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { videoRepository().videos(details(1)) }
+        }
     }
 
     @Test

@@ -15,17 +15,39 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 
 class MirrorCacheUtilsTest : BaseUnitTest() {
 
-    private fun video(id: Int, watched: Int? = null, subscribed: Boolean = false, opening: Long? = null) = AnimeVideoEntry(
+    private fun video(
+        id: Int,
+        watched: Int? = null,
+        subscribed: Boolean = false,
+        opening: Long? = null,
+    ) = AnimeVideoEntry(
         animeId = 1, language = "ru", position = id, videoId = id, episode = "1", dubbing = "D", player = "P",
-        iframeUrl = "https://x/$id", watchedEndTimeSeconds = watched, subscribed = subscribed, openingStartMs = opening,
+        iframeUrl = "https://x/$id",
+        watchedEndTimeSeconds = watched,
+        subscribed = subscribed,
+        openingStartMs = opening,
     )
 
     private fun videos(vararg v: AnimeVideoEntry) = AnimeVideosCache(AnimeVideoCacheEntry(1, "ru", 0), v.toList())
 
-    private fun details(description: String, genres: List<AnimeDetailNamedEntry>) = AnimeDetailsCache(
-        entry = AnimeDetailsEntry(animeId = 1, language = "ru", animeUrl = "", title = "T", description = description, cachedAt = 0),
-        otherTitles = emptyList(), genres = genres, creators = emptyList(), studios = emptyList(),
-        viewingOrder = emptyList(), screenshots = emptyList(),
+    private fun details(
+        description: String,
+        genres: List<AnimeDetailNamedEntry>,
+    ) = AnimeDetailsCache(
+        entry = AnimeDetailsEntry(
+            animeId = 1,
+            language = "ru",
+            animeUrl = "",
+            title = "T",
+            description = description,
+            cachedAt = 0,
+        ),
+        otherTitles = emptyList(),
+        genres = genres,
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
     )
 
     @Test

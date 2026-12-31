@@ -77,8 +77,10 @@ class SubscriptionOptionMapperTest : BaseUnitTest() {
         assertEquals(2, options.single { it.key == key(KODIK, SUBS) }.episodesCount)
     }
 
-    private fun key(player: String, dubbing: String): String =
-        SubscriptionKeys.subscriptionKey(if (player == KODIK) 4 else 3, player, dubbing)
+    private fun key(
+        player: String,
+        dubbing: String,
+    ): String = SubscriptionKeys.subscriptionKey(if (player == KODIK) 4 else 3, player, dubbing)
 
     private fun video(
         id: Int,

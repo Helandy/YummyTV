@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
+import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSourceOption
+import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerEndFlowState
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.hasOtherSource
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.isVisible
@@ -16,10 +19,7 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeU
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeUnavailableSecondaryLabel
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeUnavailableSubtitle
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.playerNextEpisodeUnavailableTitle
-import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
-import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSourceOption
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerFocusRequesters
-import su.afk.yummy.tv.feature.player.presentation.R
 
 /**
  * Промпты по центру: следующий эпизод и финальное действие тайтла (оба предлагают «Смотреть снова»),

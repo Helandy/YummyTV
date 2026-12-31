@@ -192,7 +192,10 @@ class ListTransferViewModel internal constructor(
         }
     }
 
-    private fun showError(errorUi: ListTransferErrorUi, retryAction: RetryAction?) {
+    private fun showError(
+        errorUi: ListTransferErrorUi,
+        retryAction: RetryAction?,
+    ) {
         lastRetryAction = if (errorUi.canRetry) retryAction else null
         setState {
             copy(
@@ -404,7 +407,10 @@ class ListTransferViewModel internal constructor(
             }
     }
 
-    private fun writePendingExport(uriString: String, export: AnimeListExportResult) {
+    private fun writePendingExport(
+        uriString: String,
+        export: AnimeListExportResult,
+    ) {
         lastRetryAction = null
         setState {
             copy(

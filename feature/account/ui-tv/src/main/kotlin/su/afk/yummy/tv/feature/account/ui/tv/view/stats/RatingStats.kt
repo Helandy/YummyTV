@@ -11,7 +11,7 @@ import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
 internal fun RatingStats(ratingsByValue: Map<Int, UserRatingStat>) {
     StatSection(title = stringResource(Res.string.account_stats_ratings)) {
         val max = ratingsByValue.values.maxOfOrNull { it.count }?.coerceAtLeast(1) ?: 1
-        (1..10).forEach { rating ->
+        for (rating in 1..10) {
             val count = ratingsByValue[rating]?.count ?: 0
             StatBar(label = rating.toString(), valueLabel = count.toString(), fraction = count.toFloat() / max)
         }

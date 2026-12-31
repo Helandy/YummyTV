@@ -66,7 +66,10 @@ internal fun AccountMobileQuickActionSegment(
 }
 
 @Composable
-private fun AccountMobileCountBadge(count: Int, modifier: Modifier = Modifier) {
+private fun AccountMobileCountBadge(
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
     Box(
         modifier = modifier
             .clip(CircleShape)

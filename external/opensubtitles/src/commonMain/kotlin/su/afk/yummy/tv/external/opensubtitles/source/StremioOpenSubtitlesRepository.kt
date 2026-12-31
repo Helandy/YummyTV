@@ -106,36 +106,35 @@ internal class StremioOpenSubtitlesRepository(
             )
         }
 
-    override suspend fun downloadToCache(item: OpenSubtitlesItem): ExternalSubtitleTrack =
-        withContext(Dispatchers.IO) {
-            val dir = cacheDirPath.toPath()
-            fs.createDirectories(dir)
-            val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { item.url.hashCode().toString() }
-            val target = dir / "os_$safeId.srt"
+    override suspend fun downloadToCache(item: OpenSubtitlesItem): ExternalSubtitleTrack = withContext(Dispatchers.IO) {
+        val dir = cacheDirPath.toPath()
+        fs.createDirectories(dir)
+        val safeId = item.id.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { item.url.hashCode().toString() }
+        val target = dir / "os_$safeId.srt"
 
-            val existingSize = fs.metadataOrNull(target)?.size ?: 0L
-            if (!fs.exists(target) || existingSize == 0L) {
-                val response = httpClient.get(item.url)
-                check(response.status.isSuccess()) { "OpenSubtitles download HTTP ${response.status.value}" }
-                val bytes = response.bodyAsBytes()
-                check(bytes.isNotEmpty()) { "Empty subtitle file" }
-                val tmp = dir / "${target.name}.tmp"
-                fs.write(tmp) { write(bytes) }
-                runCatching { fs.atomicMove(tmp, target) }.onFailure {
-                    fs.write(target) { write(bytes) }
-                    runCatching { fs.delete(tmp) }
-                }
-                trimCache(dir)
+        val existingSize = fs.metadataOrNull(target)?.size ?: 0L
+        if (!fs.exists(target) || existingSize == 0L) {
+            val response = httpClient.get(item.url)
+            check(response.status.isSuccess()) { "OpenSubtitles download HTTP ${response.status.value}" }
+            val bytes = response.bodyAsBytes()
+            check(bytes.isNotEmpty()) { "Empty subtitle file" }
+            val tmp = dir / "${target.name}.tmp"
+            fs.write(tmp) { write(bytes) }
+            runCatching { fs.atomicMove(tmp, target) }.onFailure {
+                fs.write(target) { write(bytes) }
+                runCatching { fs.delete(tmp) }
             }
-
-            ExternalSubtitleTrack(
-                id = item.id,
-                label = item.label,
-                localFileUri = "file://$target",
-                language = item.languageCode.takeIf { it.isNotBlank() },
-                format = "srt",
-            )
+            trimCache(dir)
         }
+
+        ExternalSubtitleTrack(
+            id = item.id,
+            label = item.label,
+            localFileUri = "file://$target",
+            language = item.languageCode.takeIf { it.isNotBlank() },
+            format = "srt",
+        )
+    }
 
     private suspend fun searchCinemeta(
         title: String,

@@ -28,8 +28,12 @@ class DesktopSettingsTest {
                     applicationToken = "private-app",
                 )
             }
-            assertFailsWith<IllegalArgumentException> { settings.update { copy(mirrorBaseUrl = "http://insecure.example.org") } }
-            assertFailsWith<IllegalArgumentException> { settings.update { copy(mirrorBaseUrl = "https://example.org?token=secret") } }
+            assertFailsWith<IllegalArgumentException> {
+                settings.update { copy(mirrorBaseUrl = "http://insecure.example.org") }
+            }
+            assertFailsWith<IllegalArgumentException> {
+                settings.update { copy(mirrorBaseUrl = "https://example.org?token=secret") }
+            }
 
             val saved = createDesktopSettings(path, secretStore) { null }.state.value
             assertEquals("uk", saved.interfaceLanguage)

@@ -10,7 +10,7 @@ import io.ktor.http.Url
  * только хост и порт: пути запросов остаются прежними.
  */
 
-class YaniApiConfig() {
+class YaniApiConfig {
 
     @Volatile
     var override: YaniApiOverride? = null
@@ -29,4 +29,7 @@ class YaniApiConfig() {
     }
 }
 
-data class YaniApiOverride(val host: String, val port: Int)
+data class YaniApiOverride(
+    val host: String,
+    val port: Int,
+)

@@ -100,7 +100,10 @@ fun MobileNewsCard(
 
 /** Рубрика поверх постера: полупрозрачная плашка, читается на любом изображении. */
 @Composable
-private fun NewsCategoryBadge(text: String, modifier: Modifier = Modifier) {
+private fun NewsCategoryBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,

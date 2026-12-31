@@ -59,7 +59,10 @@ class CollectionState {
         data object AuthorSelected : Event
 
         /** Сетка коллекции прокрутилась к указанной позиции и смещению. */
-        data class GridScrolled(val index: Int, val offset: Int) : Event
+        data class GridScrolled(
+            val index: Int,
+            val offset: Int,
+        ) : Event
     }
 
     sealed interface Effect : UiEffect {

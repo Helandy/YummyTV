@@ -22,13 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,28 +40,21 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.messages.model.ChatMessage
-import su.afk.yummy.tv.feature.messages.ui.mobile.utils.formatMessageDate
 import su.afk.yummy.tv.feature.messages.resources.Res
-import su.afk.yummy.tv.feature.messages.resources.messages_claim
 import su.afk.yummy.tv.feature.messages.resources.messages_deleted
-import su.afk.yummy.tv.feature.messages.resources.messages_edit
 import su.afk.yummy.tv.feature.messages.resources.messages_edited
-import su.afk.yummy.tv.feature.messages.resources.messages_history
 import su.afk.yummy.tv.feature.messages.resources.messages_reply
-import su.afk.yummy.tv.feature.messages.resources.messages_reply_action
-import su.afk.yummy.tv.feature.messages.resources.messages_restore
+import su.afk.yummy.tv.feature.messages.ui.mobile.utils.formatMessageDate
+import su.afk.yummy.tv.feature.messages.ui.mobile.view.bubble.ChatMessageMobileMenu
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -144,99 +131,91 @@ internal fun ChatMessageMobileBubble(
                     )
                     Spacer(Modifier.size(8.dp))
                 }
-                Box {
-                    val bubbleColor by animateColorAsState(
-                        targetValue = when {
-                            isHighlighted -> MaterialTheme.colorScheme.tertiaryContainer
-                            isOwn -> MaterialTheme.colorScheme.primaryContainer
-                            else -> MaterialTheme.colorScheme.surfaceVariant
-                        },
-                        label = "bubbleHighlight",
-                    )
-                    Surface(
-                        color = bubbleColor,
-                        shape = bubbleShape,
-                        modifier = Modifier
-                            .widthIn(max = 280.dp)
-                            .clip(bubbleShape)
-                            .combinedClickable(
-                                onClick = {},
-                                onLongClick = { menuExpanded = true },
-                            ),
+                val bubbleColor by animateColorAsState(
+                    targetValue = when {
+                        isHighlighted -> MaterialTheme.colorScheme.tertiaryContainer
+                        isOwn -> MaterialTheme.colorScheme.primaryContainer
+                        else -> MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    label = "bubbleHighlight",
+                )
+                Surface(
+                    color = bubbleColor,
+                    shape = bubbleShape,
+                    modifier = Modifier
+                        .widthIn(max = 280.dp)
+                        .clip(bubbleShape)
+                        .combinedClickable(
+                            onClick = {},
+                            onLongClick = { menuExpanded = true },
+                        ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(start = 14.dp, top = 8.dp, end = 14.dp, bottom = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Column(
-                            modifier = Modifier.padding(
-                                start = 14.dp,
-                                top = 8.dp,
-                                end = 14.dp,
-                                bottom = 6.dp
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            if (showAvatar && message.nickname.isNotBlank()) {
-                                Text(
-                                    text = message.nickname,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    modifier = Modifier.clickable(onClick = onAuthorClick),
-                                )
-                            }
-                            message.reply?.let { reply ->
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surface.copy(alpha = .5f),
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier.clickable(enabled = reply.messageId != null) {
-                                        reply.messageId?.let(onReplyClick)
-                                    },
-                                ) {
-                                    Column(Modifier.padding(8.dp)) {
-                                        reply.nickname?.let {
-                                            Text(
-                                                stringResource(Res.string.messages_reply, it),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
+                        if (showAvatar && message.nickname.isNotBlank()) {
+                            Text(
+                                text = message.nickname,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                modifier = Modifier.clickable(onClick = onAuthorClick),
+                            )
+                        }
+                        message.reply?.let { reply ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = .5f),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.clickable(enabled = reply.messageId != null) {
+                                    reply.messageId?.let(onReplyClick)
+                                },
+                            ) {
+                                Column(Modifier.padding(8.dp)) {
+                                    reply.nickname?.let {
                                         Text(
-                                            reply.text.lineSequence().firstOrNull().orEmpty(),
-                                            style = MaterialTheme.typography.bodySmall,
+                                            stringResource(Res.string.messages_reply, it),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
+                                    Text(
+                                        reply.text.lineSequence().firstOrNull().orEmpty(),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
                             }
-                            Text(
-                                text = if (message.isDeleted) stringResource(Res.string.messages_deleted)
-                                else message.text,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontStyle = if (message.isDeleted) FontStyle.Italic else FontStyle.Normal,
-                            )
-                            Row(
-                                modifier = Modifier.align(Alignment.End),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                if (message.isEdited) {
-                                    Icon(
-                                        Icons.Filled.Edit,
-                                        contentDescription = stringResource(Res.string.messages_edited),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(12.dp),
-                                    )
-                                }
-                                if (message.dateSeconds > 0) {
-                                    Text(
-                                        text = message.dateSeconds.formatMessageDate(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontStyle = FontStyle.Italic,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                        }
+                        Text(
+                            text = if (message.isDeleted) stringResource(Res.string.messages_deleted) else message.text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontStyle = if (message.isDeleted) FontStyle.Italic else FontStyle.Normal,
+                        )
+                        Row(
+                            modifier = Modifier.align(Alignment.End),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            if (message.isEdited) {
+                                Icon(
+                                    Icons.Filled.Edit,
+                                    contentDescription = stringResource(Res.string.messages_edited),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                            }
+                            if (message.dateSeconds > 0) {
+                                Text(
+                                    text = message.dateSeconds.formatMessageDate(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontStyle = FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
                     }
@@ -249,59 +228,18 @@ internal fun ChatMessageMobileBubble(
                 .matchParentSize()
                 .wrapContentSize(Alignment.BottomEnd),
         ) {
-            DropdownMenu(
+            ChatMessageMobileMenu(
                 expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
-                offset = DpOffset(0.dp, 4.dp),
-            ) {
-                if (!message.isDeleted) {
-                    MessageMenuItem(stringResource(Res.string.messages_reply_action), Icons.AutoMirrored.Filled.Reply) {
-                        menuExpanded = false
-                        onReply()
-                    }
-                }
-                if (isOwn && !message.isDeleted) {
-                    MessageMenuItem(stringResource(Res.string.messages_edit), Icons.Filled.Edit) {
-                        menuExpanded = false
-                        onEdit()
-                    }
-                    MessageMenuItem(stringResource(DesignSystemRes.string.common_delete), Icons.Filled.Delete) {
-                        menuExpanded = false
-                        onDelete()
-                    }
-                }
-                if (isOwn && message.isDeleted) {
-                    MessageMenuItem(stringResource(Res.string.messages_restore), Icons.Filled.Restore) {
-                        menuExpanded = false
-                        onRestore()
-                    }
-                }
-                if (message.isEdited) {
-                    MessageMenuItem(stringResource(Res.string.messages_history), Icons.Filled.History) {
-                        menuExpanded = false
-                        onHistory()
-                    }
-                }
-                if (!isOwn && !message.isDeleted) {
-                    MessageMenuItem(stringResource(Res.string.messages_claim), Icons.Filled.Flag) {
-                        menuExpanded = false
-                        onClaim()
-                    }
-                }
-            }
+                message = message,
+                isOwn = isOwn,
+                onDismiss = { menuExpanded = false },
+                onReply = onReply,
+                onEdit = onEdit,
+                onDelete = onDelete,
+                onRestore = onRestore,
+                onHistory = onHistory,
+                onClaim = onClaim,
+            )
         }
     }
-}
-
-@Composable
-private fun MessageMenuItem(
-    text: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(text) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
-        onClick = onClick,
-    )
 }

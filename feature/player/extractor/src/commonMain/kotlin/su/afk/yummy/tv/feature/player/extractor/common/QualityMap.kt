@@ -24,9 +24,7 @@ fun orderQualityMap(
 }
 
 /** Renames the "auto" entry (if any) to [autoQualityLabel], leaving other entries untouched. */
-fun LinkedHashMap<String, String>.withAutoQualityLabel(
-    autoQualityLabel: String,
-): LinkedHashMap<String, String> {
+fun LinkedHashMap<String, String>.withAutoQualityLabel(autoQualityLabel: String): LinkedHashMap<String, String> {
     if (autoQualityLabel.isBlank() || autoQualityLabel == "auto") return this
 
     return entries.associateTo(LinkedHashMap()) { (quality, url) ->
@@ -40,10 +38,9 @@ data class ExtractedStream(
     val headers: Map<String, String>,
     val qualities: LinkedHashMap<String, String>? = null,
 ) {
-    fun toResolveResult(): PlayerStreamResolveResult.Stream =
-        PlayerStreamResolveResult.Stream(
-            url = url,
-            headers = headers,
-            qualities = qualities,
-        )
+    fun toResolveResult(): PlayerStreamResolveResult.Stream = PlayerStreamResolveResult.Stream(
+        url = url,
+        headers = headers,
+        qualities = qualities,
+    )
 }

@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class YaniScheduleResponseDto(
-    val response: List<YaniScheduleAnimeDto> = emptyList(),
-)
+data class YaniScheduleResponseDto(val response: List<YaniScheduleAnimeDto> = emptyList())
 
 @Serializable
 data class YaniScheduleAnimeDto(

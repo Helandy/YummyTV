@@ -26,7 +26,6 @@ import su.afk.yummy.tv.feature.messages.IMessagesNavigator
 import su.afk.yummy.tv.feature.messages.utils.GLOBAL_CHAT_SUMMARY
 
 @OptIn(FlowPreview::class)
-
 class DialogsViewModel(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
@@ -102,14 +101,15 @@ class DialogsViewModel(
         realtimeJob = null
     }
 
-    private fun createDialogsFlow() =
-        pagingSource(viewModelScope, pageSize = DIALOGS_PAGE_SIZE, itemKey = { it.userId }) { limit, offset ->
-            // Общий чат приклеивается заголовком ниже — из страниц его убираем, иначе в списке
-            // окажутся два элемента с одним ключом.
-            getDialogs(limit, offset).filterNot { it.userId == GLOBAL_CHAT_USER_ID }
-        }.also { pagedSource = it }.flow
-            // Общий чат сервер не отдаёт в списке диалогов — закрепляем его сверху сами.
-            .map { it.insertHeaderItem(item = GLOBAL_CHAT_SUMMARY) }
+    private fun createDialogsFlow() = pagingSource(viewModelScope, pageSize = DIALOGS_PAGE_SIZE, itemKey = {
+        it.userId
+    }) { limit, offset ->
+        // Общий чат приклеивается заголовком ниже — из страниц его убираем, иначе в списке
+        // окажутся два элемента с одним ключом.
+        getDialogs(limit, offset).filterNot { it.userId == GLOBAL_CHAT_USER_ID }
+    }.also { pagedSource = it }.flow
+        // Общий чат сервер не отдаёт в списке диалогов — закрепляем его сверху сами.
+        .map { it.insertHeaderItem(item = GLOBAL_CHAT_SUMMARY) }
 
     private companion object {
         const val DIALOGS_PAGE_SIZE = 20

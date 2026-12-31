@@ -25,5 +25,4 @@ interface IImageViewNavigator {
         val index = selectedIndex.coerceIn(imageUrls.indices)
         return invoke(imageUrl = imageUrls[index], imageUrls = imageUrls, selectedIndex = index)
     }
-
 }

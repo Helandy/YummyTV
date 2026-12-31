@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import kotlin.time.Duration.Companion.seconds
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
@@ -48,6 +47,7 @@ import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
+import kotlin.time.Duration.Companion.seconds
 
 /** ТВ-вид запроса подтверждения: оверлей с кнопками [TvDialogButton], фокус сразу на подтверждении. */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)

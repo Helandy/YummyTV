@@ -7,7 +7,11 @@ import su.afk.yummy.tv.core.utils.formatting.formatFeedDateTime
 import su.afk.yummy.tv.domain.posts.model.PostSummary
 
 @Composable
-fun PostMobileCard(post: PostSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PostMobileCard(
+    post: PostSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     MobileNewsCard(
         title = post.title,
         imageUrl = post.previewImageUrl,

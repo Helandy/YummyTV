@@ -10,9 +10,7 @@ import su.afk.yummy.tv.domain.account.model.LocalAuthError
  * В трекер не уходят PIN, refresh-токен, адреса и имена найденных устройств: это либо секреты,
  * либо данные локальной сети пользователя. Только исходы и обезличенные счётчики.
  */
-internal class LocalAuthAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class LocalAuthAnalytics(private val tracker: AnalyticsTracker) {
 
     // --- ТВ: сторона, показывающая PIN ---
 
@@ -78,7 +76,10 @@ internal class LocalAuthAnalytics(
      *
      * Параметры: granted, missing.
      */
-    fun eventMobilePermissionResult(granted: Boolean, missing: String) {
+    fun eventMobilePermissionResult(
+        granted: Boolean,
+        missing: String,
+    ) {
         tracker.track(
             EVENT_MOBILE_PERMISSION_RESULT,
             analyticsParamsOf(

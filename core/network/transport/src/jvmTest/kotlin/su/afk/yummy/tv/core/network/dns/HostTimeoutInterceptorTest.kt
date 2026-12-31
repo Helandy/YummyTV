@@ -16,7 +16,8 @@ import java.util.concurrent.TimeUnit
 
 class HostTimeoutInterceptorTest {
 
-    private val interceptor = HostTimeoutInterceptor(setOf("image.tmdb.org"), connectTimeoutSeconds = 3, readTimeoutSeconds = 5)
+    private val interceptor =
+        HostTimeoutInterceptor(setOf("image.tmdb.org"), connectTimeoutSeconds = 3, readTimeoutSeconds = 5)
 
     private fun response(request: Request) =
         Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").build()
@@ -52,7 +53,10 @@ class HostTimeoutInterceptorTest {
     }
 
     /** true, если [interceptor] сократил таймауты запроса на [url]; false, если пропустил запрос как есть. */
-    private fun shortensTimeouts(interceptor: Interceptor, url: String): Boolean {
+    private fun shortensTimeouts(
+        interceptor: Interceptor,
+        url: String,
+    ): Boolean {
         val request = Request.Builder().url(url).build()
         val shortened = mockk<Interceptor.Chain>()
         every { shortened.withReadTimeout(5, TimeUnit.SECONDS) } returns shortened

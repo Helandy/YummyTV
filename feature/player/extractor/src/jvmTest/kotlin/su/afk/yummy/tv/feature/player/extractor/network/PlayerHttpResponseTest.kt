@@ -8,8 +8,10 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 
 class PlayerHttpResponseTest : BaseUnitTest() {
 
-    private fun response(status: Int, headers: Map<String, List<String>> = emptyMap()) =
-        PlayerHttpResponse(status, "body", headers)
+    private fun response(
+        status: Int,
+        headers: Map<String, List<String>> = emptyMap(),
+    ) = PlayerHttpResponse(status, "body", headers)
 
     @Test
     fun `success is the 2xx range only`() {

@@ -1,6 +1,12 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.utils
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.StayCurrentLandscape
+import androidx.compose.material.icons.rounded.StayCurrentPortrait
+import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
+import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.feature.player.resources.Res
 import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation_portrait
 import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation_portrait_hint
@@ -8,13 +14,6 @@ import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation_sensor
 import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation_sensor_landscape_hint
 import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation_system
 import su.afk.yummy.tv.feature.player.resources.player_mobile_orientation_system_hint
-
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.StayCurrentLandscape
-import androidx.compose.material.icons.rounded.StayCurrentPortrait
-import androidx.compose.ui.graphics.vector.ImageVector
-import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 
 internal val PlayerOrientationMode.labelRes: StringResource
     get() = when (this) {

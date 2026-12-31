@@ -1,13 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.resources.Res as CoreRes
-
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_badge_downloaded
-import su.afk.yummy.tv.feature.player.resources.player_episode_flag_filler
-import su.afk.yummy.tv.feature.player.resources.player_episode_flag_recap
-import su.afk.yummy.tv.feature.player.resources.player_mobile_episode_number
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,15 +22,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.overline
-import su.afk.yummy.tv.core.model.anime.EpisodeFlags
-import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
+import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
+import su.afk.yummy.tv.core.model.anime.EpisodeFlags
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_badge_downloaded
+import su.afk.yummy.tv.feature.player.resources.player_episode_flag_filler
+import su.afk.yummy.tv.feature.player.resources.player_episode_flag_recap
+import su.afk.yummy.tv.feature.player.resources.player_mobile_episode_number
+import su.afk.yummy.tv.core.designsystem.resources.Res as CoreRes
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @Composable
 internal fun MobilePlayerTopBar(
@@ -139,7 +137,10 @@ private val FlagRecapColor = Color(0xFF90CAF9)
 
 /** Плашка «Филлер»/«Рекап» текущей серии под именем плеера. */
 @Composable
-private fun MobilePlayerEpisodeFlagLabel(flags: EpisodeFlags?, modifier: Modifier = Modifier) {
+private fun MobilePlayerEpisodeFlagLabel(
+    flags: EpisodeFlags?,
+    modifier: Modifier = Modifier,
+) {
     val (text, color) = when {
         flags == null -> return
         flags.filler -> stringResource(Res.string.player_episode_flag_filler) to FlagFillerColor

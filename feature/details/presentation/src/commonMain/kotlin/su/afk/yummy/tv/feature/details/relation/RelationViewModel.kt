@@ -29,7 +29,11 @@ class RelationViewModel internal constructor(
 ) : BaseViewModel<RelationState.State, RelationState.Event, RelationState.Effect>() {
 
     fun interface Factory {
-        fun create(kind: DetailsRelationKind, id: Int, url: String?): RelationViewModel
+        fun create(
+            kind: DetailsRelationKind,
+            id: Int,
+            url: String?,
+        ): RelationViewModel
     }
 
     private var loadJob: Job? = null

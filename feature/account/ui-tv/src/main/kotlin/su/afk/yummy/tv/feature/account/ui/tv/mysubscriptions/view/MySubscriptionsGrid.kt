@@ -56,11 +56,13 @@ internal fun MySubscriptionsGrid(
             cardWidth = cardWidth,
             spacing = horizontalSpacing,
         )
-                .coerceAtLeast(1)
+            .coerceAtLeast(1)
 
         val gridStartExtent = rememberTvGridStartExtent(TvScreenPadding.Vertical, TvCardSpacing.Vertical)
 
-        CompositionLocalProvider(LocalBringIntoViewSpec provides rememberTvTopAnchoredGridBringIntoViewSpec(TvCardSpacing.Vertical)) {
+        CompositionLocalProvider(
+            LocalBringIntoViewSpec provides rememberTvTopAnchoredGridBringIntoViewSpec(TvCardSpacing.Vertical),
+        ) {
             LazyVerticalGrid(
                 state = gridState,
                 columns = GridCells.Fixed(columnCount),

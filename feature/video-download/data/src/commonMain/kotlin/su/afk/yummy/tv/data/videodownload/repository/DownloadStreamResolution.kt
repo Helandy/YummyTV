@@ -11,5 +11,8 @@ internal sealed interface DownloadStreamResolution {
         val reusesHeadersOnRefresh: Boolean,
     ) : DownloadStreamResolution
 
-    data class Failure(val message: String, val diagnostic: String? = null) : DownloadStreamResolution
+    data class Failure(
+        val message: String,
+        val diagnostic: String? = null,
+    ) : DownloadStreamResolution
 }

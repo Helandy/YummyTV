@@ -5,7 +5,10 @@ package su.afk.yummy.tv.core.analytics.backend
  * На Android реализуется поверх AppMetrica Android SDK, на iOS — поверх Swift-моста к AppMetrica iOS SDK.
  */
 internal interface AnalyticsBackend {
-    fun reportEvent(name: String, params: Map<String, String>)
+    fun reportEvent(
+        name: String,
+        params: Map<String, String>,
+    )
 
     fun reportError(
         message: String,

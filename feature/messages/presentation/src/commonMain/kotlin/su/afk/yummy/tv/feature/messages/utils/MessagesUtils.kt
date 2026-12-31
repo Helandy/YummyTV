@@ -44,8 +44,6 @@ internal fun applyEditedMessage(
     .toImmutableList()
 
 /** Помечает все сообщения открытого диалога как прочитанные после события `message-read`. */
-internal fun applyMessagesRead(
-    current: List<ChatMessage>,
-): ImmutableList<ChatMessage> = current
+internal fun applyMessagesRead(current: List<ChatMessage>): ImmutableList<ChatMessage> = current
     .map { message -> if (message.isRead) message else message.copy(isRead = true) }
     .toImmutableList()

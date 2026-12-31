@@ -7,14 +7,18 @@ import su.afk.yummy.tv.source.dreamerscast.domain.model.DreamerscastTarget
 
 class DreamerscastUtilsTest {
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     @Test
     fun `playlist is decoded from the obfuscated playerjs, nested junk included`() {
         val playlist = requireNotNull(dreamerscastPlaylist(resource("dreamerscast-release.html")))
 
         assertEquals(listOf("Серия 1", "Серия 2", "Серия 3", "Серия 4", "Серия 5"), playlist.map { it.first })
-        assertEquals(true, playlist[0].second.contains(" or https://play.dreamerscast.com/hls/312db18b-c489-4fa4-8ec2-8a79c698822c/"))
+        assertEquals(
+            true,
+            playlist[0].second.contains(" or https://play.dreamerscast.com/hls/312db18b-c489-4fa4-8ec2-8a79c698822c/"),
+        )
     }
 
     @Test
@@ -40,7 +44,10 @@ class DreamerscastUtilsTest {
     fun `an unnumbered title is matched by position, a foreign host is ignored`() {
         val hls = "https://play.dreamerscast.com/hls/a/b/master.m3u8"
 
-        assertEquals(hls, dreamerscastHls(listOf("Фильм" to "https://play.dreamerscast.com/dash/a/b/manifest.mpd or $hls"), 1))
+        assertEquals(
+            hls,
+            dreamerscastHls(listOf("Фильм" to "https://play.dreamerscast.com/dash/a/b/manifest.mpd or $hls"), 1),
+        )
         assertNull(dreamerscastHls(listOf("Серия 1" to "https://evil.example/hls/a/master.m3u8"), 1))
         assertNull(dreamerscastHls(listOf("Серия 1" to "https://play.dreamerscast.com/dash/a/manifest.mpd"), 1))
     }

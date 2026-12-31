@@ -50,9 +50,7 @@ import su.afk.yummy.tv.ios.episodepush.IosEpisodePushRunner
 import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
 
 @Composable
-fun IosApp(
-    bridges: IosPlatformBridges = IosPlatformBridges.NoOp,
-) {
+fun IosApp(bridges: IosPlatformBridges = IosPlatformBridges.NoOp) {
     val koinApp = remember(bridges) {
         koinApplication {
             allowOverride(false)

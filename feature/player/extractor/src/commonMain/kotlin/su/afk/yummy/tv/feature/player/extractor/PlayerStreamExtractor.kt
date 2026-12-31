@@ -17,7 +17,5 @@ interface PlayerStreamExtractor {
      */
     fun releaseSession(): Boolean = false
 
-    suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult
+    suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult
 }

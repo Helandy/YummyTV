@@ -59,9 +59,13 @@ class TvArtworkFilesTest {
         assertTrue(existing.exists())
     }
 
-    private fun create(dir: File, char: Char, size: Int, time: Long): File =
-        File(dir, char.toString().repeat(64) + "-" + "b".repeat(64) + ".webp").apply {
-            writeBytes(ByteArray(size))
-            setLastModified(time * 1000)
-        }
+    private fun create(
+        dir: File,
+        char: Char,
+        size: Int,
+        time: Long,
+    ): File = File(dir, char.toString().repeat(64) + "-" + "b".repeat(64) + ".webp").apply {
+        writeBytes(ByteArray(size))
+        setLastModified(time * 1000)
+    }
 }

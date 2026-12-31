@@ -13,6 +13,12 @@ class DesktopInstallerTest {
         assertEquals(assets[1], desktopInstaller(assets, "Mac OS X", "x86_64"))
         assertEquals(assets[3], desktopInstaller(assets, "Windows 11", "amd64"))
         assertEquals(assets[4], desktopInstaller(assets, "Linux", "amd64"))
-        assertNull(desktopInstaller(listOf(assets.first(), assets.last().replace("github.com", "example.org")), "Linux", "amd64"))
+        assertNull(
+            desktopInstaller(
+                listOf(assets.first(), assets.last().replace("github.com", "example.org")),
+                "Linux",
+                "amd64",
+            ),
+        )
     }
 }

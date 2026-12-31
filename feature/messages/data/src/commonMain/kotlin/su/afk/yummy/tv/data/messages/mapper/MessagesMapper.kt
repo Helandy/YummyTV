@@ -49,10 +49,9 @@ internal fun YaniMessageDto.domain() = ChatMessage(
 )
 
 /** Для пользователя без переписки yani отдаёт несуществующую заглушку `.../undefined.webp` — это не аватарка. */
-private fun YaniMessageAvatarDto?.bestUrl(): String? =
-    listOf(this?.full, this?.big, this?.small)
-        .mapNotNull { it.toHttpsUrlOrNull() }
-        .firstOrNull { MISSING_AVATAR_MARK !in it }
+private fun YaniMessageAvatarDto?.bestUrl(): String? = listOf(this?.full, this?.big, this?.small)
+    .mapNotNull { it.toHttpsUrlOrNull() }
+    .firstOrNull { MISSING_AVATAR_MARK !in it }
 
 private const val MISSING_AVATAR_MARK = "/undefined."
 

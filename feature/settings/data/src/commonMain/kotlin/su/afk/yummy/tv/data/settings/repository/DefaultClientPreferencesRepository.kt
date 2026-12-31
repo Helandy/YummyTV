@@ -24,7 +24,11 @@ class DefaultClientPreferencesRepository(
 
     override suspend fun read() = changes.first()
 
-    override suspend fun update(palette: AppTheme?, background: BackgroundStyle?, language: YaniContentLanguage?) {
+    override suspend fun update(
+        palette: AppTheme?,
+        background: BackgroundStyle?,
+        language: YaniContentLanguage?,
+    ) {
         palette?.let { appearance.setAppTheme(it) }
         background?.let { appearance.setBackgroundStyle(it) }
         language?.let { account.setYaniContentLanguage(it) }

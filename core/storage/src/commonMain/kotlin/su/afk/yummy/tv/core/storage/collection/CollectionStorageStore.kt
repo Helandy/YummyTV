@@ -4,9 +4,8 @@ internal class CollectionStorageStore(private val dao: CollectionStorageDao) : C
 
     override suspend fun getCollection(
         collectionId: Int,
-        language: String
-    ): CollectionDetailCache? =
-        dao.getCollection(collectionId, language)
+        language: String,
+    ): CollectionDetailCache? = dao.getCollection(collectionId, language)
 
     override suspend fun saveCollection(cache: CollectionDetailCache) {
         dao.replaceCollection(cache)
@@ -30,8 +29,7 @@ internal class CollectionStorageStore(private val dao: CollectionStorageDao) : C
         dao.expireCatalogPages()
     }
 
-    override suspend fun getCatalogPage(pageKey: String): CollectionCatalogPageCache? =
-        dao.getCatalogPage(pageKey)
+    override suspend fun getCatalogPage(pageKey: String): CollectionCatalogPageCache? = dao.getCatalogPage(pageKey)
 
     override suspend fun saveCatalogPage(cache: CollectionCatalogPageCache) {
         dao.replaceCatalogPage(cache)

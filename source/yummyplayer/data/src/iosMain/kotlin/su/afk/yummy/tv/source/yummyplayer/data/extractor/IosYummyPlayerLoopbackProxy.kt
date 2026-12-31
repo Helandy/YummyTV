@@ -1,4 +1,7 @@
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
+// Синхронный iOS loopback-прокси.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.source.yummyplayer.data.extractor
 
 import io.ktor.http.ContentType
@@ -65,7 +68,11 @@ internal class IosYummyPlayerLoopbackProxy(
         return ensureStarted()
     }
 
-    override fun manifestUrl(port: Int, session: YummyPlayerProxySession, targetHeight: Int?): String {
+    override fun manifestUrl(
+        port: Int,
+        session: YummyPlayerProxySession,
+        targetHeight: Int?,
+    ): String {
         val base = "http://127.0.0.1:$port/s/${session.id}/master.m3u8"
         return if (targetHeight != null && targetHeight > 0) "$base?h=$targetHeight" else base
     }
@@ -127,7 +134,10 @@ internal class IosYummyPlayerLoopbackProxy(
         return port
     }
 
-    private suspend fun serveMediaPlaylist(call: ApplicationCall, isVideo: Boolean) {
+    private suspend fun serveMediaPlaylist(
+        call: ApplicationCall,
+        isVideo: Boolean,
+    ) {
         val sessionId = call.parameters["sessionId"]
         val repId = call.parameters["repId"]
         val active = sessionId?.let { sessions[it] }
@@ -147,7 +157,10 @@ internal class IosYummyPlayerLoopbackProxy(
         )
     }
 
-    private suspend fun serveSegment(call: ApplicationCall, headOnly: Boolean) {
+    private suspend fun serveSegment(
+        call: ApplicationCall,
+        headOnly: Boolean,
+    ) {
         val sessionId = call.parameters["sessionId"]
         val active = sessionId?.let { sessions[it] }
         if (active == null) {
@@ -192,38 +205,42 @@ internal class IosYummyPlayerLoopbackProxy(
         call.respondBytes(if (headOnly) ByteArray(0) else bytes, contentType, HttpStatusCode.OK)
     }
 
-    private suspend fun fetchAndDecrypt(active: ActiveSession, fullRelPath: String): ByteArray? =
-        downloadSemaphore.withPermit {
-            val fetchPath = if (YummyPlayerCrypto.shouldRewriteToBmp(fullRelPath)) {
-                YummyPlayerCrypto.toBmpPath(fullRelPath)
-            } else {
-                fullRelPath
-            }
-            val headers = mapOf(HttpHeaderNames.USER_AGENT to userAgentProvider())
-            val bases = active.data.bases
-            val startIdx = active.preferredBaseIndex.coerceIn(0, (bases.size - 1).coerceAtLeast(0))
-            for (offset in bases.indices) {
-                val idx = (startIdx + offset) % bases.size
-                val url = "${bases[idx].trimEnd('/')}/$fetchPath"
-                val response = runSuspendCatching {
-                    httpClient.getBytes(url = url, headers = headers)
-                }.getOrNull() ?: continue
-                if (!response.isSuccess || response.bodyBytes.isEmpty()) continue
-                active.preferredBaseIndex = idx
-                val stripped = YummyPlayerCrypto.stripBmpHeader(response.bodyBytes)
-                return@withPermit if (YummyPlayerCrypto.isEncryptedPath(fullRelPath)) {
-                    runCatching { YummyPlayerCrypto.decryptSegment(stripped, active.data.aesKey) }.getOrNull()
-                } else {
-                    stripped
-                }
-            }
-            null
+    private suspend fun fetchAndDecrypt(
+        active: ActiveSession,
+        fullRelPath: String,
+    ): ByteArray? = downloadSemaphore.withPermit {
+        val fetchPath = if (YummyPlayerCrypto.shouldRewriteToBmp(fullRelPath)) {
+            YummyPlayerCrypto.toBmpPath(fullRelPath)
+        } else {
+            fullRelPath
         }
+        val headers = mapOf(HttpHeaderNames.USER_AGENT to userAgentProvider())
+        val bases = active.data.bases
+        val startIdx = active.preferredBaseIndex.coerceIn(0, (bases.size - 1).coerceAtLeast(0))
+        for (offset in bases.indices) {
+            val idx = (startIdx + offset) % bases.size
+            val url = "${bases[idx].trimEnd('/')}/$fetchPath"
+            val response = runSuspendCatching {
+                httpClient.getBytes(url = url, headers = headers)
+            }.getOrNull()?.takeIf { it.isSuccess && it.bodyBytes.isNotEmpty() } ?: continue
+            active.preferredBaseIndex = idx
+            val stripped = YummyPlayerCrypto.stripBmpHeader(response.bodyBytes)
+            return@withPermit if (YummyPlayerCrypto.isEncryptedPath(fullRelPath)) {
+                runCatching { YummyPlayerCrypto.decryptSegment(stripped, active.data.aesKey) }.getOrNull()
+            } else {
+                stripped
+            }
+        }
+        null
+    }
 
     private fun containsTraversal(path: String): Boolean =
         path.contains("..") || path.contains('\\') || path.contains("%2e", ignoreCase = true)
 
-    private fun parseByteRange(header: String, totalLength: Int): IntRange? {
+    private fun parseByteRange(
+        header: String,
+        totalLength: Int,
+    ): IntRange? {
         if (totalLength <= 0) return null
         val spec = header.removePrefix("bytes=").substringBefore(',').trim()
         val dash = spec.indexOf('-')
@@ -238,7 +255,12 @@ internal class IosYummyPlayerLoopbackProxy(
             end = totalLength - 1
         } else {
             start = startStr.toIntOrNull()?.takeIf { it in 0 until totalLength } ?: return null
-            end = if (endStr.isEmpty()) totalLength - 1 else (endStr.toIntOrNull() ?: return null).coerceAtMost(totalLength - 1)
+            end =
+                if (endStr.isEmpty()) {
+                    totalLength - 1
+                } else {
+                    (endStr.toIntOrNull() ?: return null).coerceAtMost(totalLength - 1)
+                }
         }
         return if (start <= end) start..end else null
     }

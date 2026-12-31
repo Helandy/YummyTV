@@ -54,21 +54,24 @@ fun localNetworkPermissions(): List<String> = buildList {
  * тумблера в настройках приложения нет. Требовать такое разрешение — значит навсегда закрыть
  * пользователю экран, поэтому спрашиваем только то, что реально можно выдать.
  */
-fun Context.requiredLocalNetworkPermissions(): List<String> =
-    localNetworkPermissions().filter { packageManager.isRuntimePermission(it) }
+fun Context.requiredLocalNetworkPermissions(): List<String> = localNetworkPermissions().filter {
+    packageManager.isRuntimePermission(it)
+}
 
-fun Context.hasLocalNetworkPermissions(): Boolean =
-    requiredLocalNetworkPermissions().all { it.isPermissionGranted(this) }
+fun Context.hasLocalNetworkPermissions(): Boolean = requiredLocalNetworkPermissions().all {
+    it.isPermissionGranted(this)
+}
 
 /** Недостающие разрешения короткими именами — для аналитики и логов, без пакета. */
 fun Context.missingLocalNetworkPermissionNames(): String = requiredLocalNetworkPermissions()
     .filterNot { it.isPermissionGranted(this) }
     .joinToString(separator = ",") { it.substringAfterLast('.').lowercase() }
 
-private fun PackageManager.isRuntimePermission(permission: String): Boolean =
-    runCatching { getPermissionInfo(permission, 0) }
-        .map { it.isDangerous() }
-        .getOrDefault(false)
+private fun PackageManager.isRuntimePermission(permission: String): Boolean = runCatching {
+    getPermissionInfo(permission, 0)
+}
+    .map { it.isDangerous() }
+    .getOrDefault(false)
 
 @Suppress("DEPRECATION")
 private fun PermissionInfo.isDangerous(): Boolean {

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.mvi
 
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,6 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import kotlin.uuid.Uuid
 
 /**
  * База MVI-экрана: держит [state], раздаёт одноразовые [effect] и сводит обработку ошибок

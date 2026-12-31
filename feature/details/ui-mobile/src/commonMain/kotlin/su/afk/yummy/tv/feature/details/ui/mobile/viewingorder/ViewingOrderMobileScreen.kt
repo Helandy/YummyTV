@@ -1,43 +1,41 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.viewingorder
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
+import su.afk.yummy.tv.core.designsystem.dimensions.MobilePosterGridHorizontalPadding
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
-import su.afk.yummy.tv.core.designsystem.dimensions.MobilePosterGridHorizontalPadding
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.details.ui.mobile.viewingorder.view.ViewingOrderTimelineRow
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.feature.details.resources.details_mobile_title_universe
+import su.afk.yummy.tv.feature.details.ui.mobile.viewingorder.view.ViewingOrderTimelineRow
 import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderState
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun ViewingOrderMobileScreen(
-
     state: ViewingOrderState.State,
     effect: Flow<ViewingOrderState.Effect>,
     onEvent: (ViewingOrderState.Event) -> Unit,
-
-    ) {
+) {
     BaseScreen(
         isScroll = false,
         customTopBar = {
@@ -63,10 +61,17 @@ fun ViewingOrderMobileScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 8.dp, end = MobilePosterGridHorizontalPadding, top = 8.dp, bottom = 8.dp),
+                contentPadding = PaddingValues(
+                    start = 8.dp,
+                    end = MobilePosterGridHorizontalPadding,
+                    top = 8.dp,
+                    bottom = 8.dp,
+                ),
                 verticalArrangement = Arrangement.spacedBy(TimelineRowGap),
             ) {
-                itemsIndexed(state.items, key = { index, item -> lazyKey("viewingorder", "${item.animeId}:$index", index) }) { index, item ->
+                itemsIndexed(state.items, key = { index, item ->
+                    lazyKey("viewingorder", "${item.animeId}:$index", index)
+                }) { index, item ->
                     ViewingOrderTimelineRow(
                         index = index,
                         currentIndex = currentIndex,

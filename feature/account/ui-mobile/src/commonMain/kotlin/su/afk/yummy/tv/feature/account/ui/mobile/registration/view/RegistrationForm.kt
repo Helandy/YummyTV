@@ -19,7 +19,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -27,19 +26,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.InlineError
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.ui.mobile.view.auth.AccountMobileHCaptcha
+import su.afk.yummy.tv.feature.account.registration.RegistrationState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_mobile_register
 import su.afk.yummy.tv.feature.account.resources.account_password_placeholder
 import su.afk.yummy.tv.feature.account.resources.account_registration_site_fallback_hint
 import su.afk.yummy.tv.feature.account.resources.account_username_placeholder
 import su.afk.yummy.tv.feature.account.resources.password_reset_email
-import su.afk.yummy.tv.feature.account.registration.RegistrationState
-import su.afk.yummy.tv.feature.account.utils.YANI_HCAPTCHA_SITE_KEY
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.ui.mobile.view.auth.AccountMobileHCaptcha
+import su.afk.yummy.tv.feature.account.utils.YANI_HCAPTCHA_SITE_KEY
 
 @Composable
 internal fun RegistrationForm(

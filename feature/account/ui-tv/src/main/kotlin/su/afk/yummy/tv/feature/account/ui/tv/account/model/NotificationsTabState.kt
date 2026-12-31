@@ -26,7 +26,7 @@ import su.afk.yummy.tv.feature.account.ui.tv.view.hub.AccountHubPanel
  * to reflect in [NotificationsState.State.notifications], and off-screen scroll/focus fallback.
  */
 @Stable
-internal class NotificationsTabState internal constructor(
+internal class NotificationsTabState(
     private val scope: CoroutineScope,
     val listState: LazyListState,
     val focusRestoreState: TvLazyFocusRestoreState<Int>,
@@ -82,17 +82,22 @@ internal class NotificationsTabState internal constructor(
         else -> null
     }
 
-    fun nextVerticalFocusRequester(index: Int, notificationIds: List<Int>): FocusRequester? =
-        if (index < notificationIds.lastIndex) {
-            focusRequesters.rowFocusRequester(index + 1, notificationIds[index + 1])
-        } else {
-            null
-        }
+    fun nextVerticalFocusRequester(
+        index: Int,
+        notificationIds: List<Int>,
+    ): FocusRequester? = if (index <
+        notificationIds.lastIndex
+    ) {
+        focusRequesters.rowFocusRequester(index + 1, notificationIds[index + 1])
+    } else {
+        null
+    }
 
     // ---------------- focus request/scroll orchestration ----------------
 
-    fun requestFocusSafely(focusRequester: FocusRequester): Boolean =
-        runCatching { focusRequester.requestFocus() }.getOrDefault(false)
+    fun requestFocusSafely(focusRequester: FocusRequester): Boolean = runCatching {
+        focusRequester.requestFocus()
+    }.getOrDefault(false)
 
     private fun notificationItemIndex(index: Int): Int = notificationsStartIndex + index
 
@@ -103,12 +108,18 @@ internal class NotificationsTabState internal constructor(
         return true
     }
 
-    fun recordNotificationFocus(index: Int, notificationIds: List<Int>) {
+    fun recordNotificationFocus(
+        index: Int,
+        notificationIds: List<Int>,
+    ) {
         if (index !in notificationIds.indices) return
         focusRestoreState.onItemFocused(notificationIds[index], index)
     }
 
-    fun handleNotificationFocus(index: Int, notificationIds: List<Int>) {
+    fun handleNotificationFocus(
+        index: Int,
+        notificationIds: List<Int>,
+    ) {
         if (suppressNotificationFocusUpdates) return
         recordNotificationFocus(index, notificationIds)
     }
@@ -174,7 +185,10 @@ internal class NotificationsTabState internal constructor(
         }
     }
 
-    fun requestNotificationFocus(index: Int, notificationIds: List<Int>): Boolean {
+    fun requestNotificationFocus(
+        index: Int,
+        notificationIds: List<Int>,
+    ): Boolean {
         if (index !in notificationIds.indices) return false
         handleNotificationFocus(index, notificationIds)
         requestFocusAtIndex(
@@ -208,7 +222,10 @@ internal class NotificationsTabState internal constructor(
         return true
     }
 
-    fun requestDeleteFocus(index: Int, notificationIds: List<Int>) {
+    fun requestDeleteFocus(
+        index: Int,
+        notificationIds: List<Int>,
+    ) {
         if (index !in notificationIds.indices) return
         handleNotificationFocus(index, notificationIds)
         requestFocusAtIndex(index, notificationIds, focusRequesters.deleteFocusRequester(notificationIds[index]))

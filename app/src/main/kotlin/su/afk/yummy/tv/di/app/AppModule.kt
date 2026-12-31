@@ -42,7 +42,9 @@ import su.afk.yummy.tv.core.utils.system.ImageCacheCleaner
 val appModule = module {
     factory { CastAnalytics(tracker = get()) }
     single { CastInitializer(context = get(), castAnalytics = get()) }
-    factory<ListenableWorker>(named(LibraryEpisodePushWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
+    factory<ListenableWorker>(
+        named(LibraryEpisodePushWorker::class.java.name),
+    ) { (appContext: Context, params: WorkerParameters) ->
         LibraryEpisodePushWorker(
             appContext = appContext,
             params = params,
@@ -57,7 +59,9 @@ val appModule = module {
     }
     factory { NewEpisodePushNotificationService(context = get()) }
     single { NewEpisodePushScheduler(context = get(), observeAccountSession = get()) }
-    factory<ListenableWorker>(named(NewEpisodePushWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
+    factory<ListenableWorker>(
+        named(NewEpisodePushWorker::class.java.name),
+    ) { (appContext: Context, params: WorkerParameters) ->
         NewEpisodePushWorker(
             appContext = appContext,
             params = params,
@@ -78,6 +82,7 @@ val appModule = module {
             episodeThumbnailResolver = get(),
             kodikThumbnailCacheIO = get(),
             logRecordingSettings = get(),
+            analyticsTracker = get(),
         )
     }
     factory { ImageFormatAnalytics(tracker = get()) }
@@ -102,7 +107,9 @@ val appModule = module {
             scope = get(named("DefaultApplicationScope")),
         )
     }
-    factory<ListenableWorker>(named(PendingMutationSyncWorker::class.java.name)) { (appContext: Context, params: WorkerParameters) ->
+    factory<ListenableWorker>(
+        named(PendingMutationSyncWorker::class.java.name),
+    ) { (appContext: Context, params: WorkerParameters) ->
         PendingMutationSyncWorker(
             appContext = appContext,
             params = params,

@@ -26,9 +26,12 @@ class DetailsSectionsPreferenceTest {
         val restored = "COMMENTS|GONE|COMMENTS:0|VIDEO".toDetailsSections()
 
         assertEquals(DetailsSectionKind.entries.size, restored.size)
-        assertEquals(listOf(DetailsSectionKind.COMMENTS, DetailsSectionKind.VIDEO), restored.map { it.kind }.filter {
-            it == DetailsSectionKind.COMMENTS || it == DetailsSectionKind.VIDEO
-        })
+        assertEquals(
+            listOf(DetailsSectionKind.COMMENTS, DetailsSectionKind.VIDEO),
+            restored.map { it.kind }.filter {
+                it == DetailsSectionKind.COMMENTS || it == DetailsSectionKind.VIDEO
+            },
+        )
         assertEquals(true, restored.first { it.kind == DetailsSectionKind.COMMENTS }.enabled)
     }
 

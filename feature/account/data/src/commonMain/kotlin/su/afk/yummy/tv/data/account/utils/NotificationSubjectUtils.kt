@@ -28,5 +28,6 @@ internal fun JsonElement?.toNotificationSubject(): NotificationSubject? {
     )
 }
 
-private fun JsonObject.stringOrNull(key: String): String? =
-    get(key)?.runCatching { jsonPrimitive.contentOrNull }?.getOrNull()
+private fun JsonObject.stringOrNull(key: String): String? = get(key)?.runCatching {
+    jsonPrimitive.contentOrNull
+}?.getOrNull()

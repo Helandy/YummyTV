@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.data.videodownload.desktop.storage.mapper
 
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -11,6 +9,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /** Legacy UUIDs remain file names, including for partial downloads. Only numeric IDs leave storage. */
 internal class DownloadIndexMapper {
@@ -42,9 +42,11 @@ internal class DownloadIndexMapper {
         }
     }
 
-    fun encode(tasks: List<DownloadTask>): String = Json.encodeToString(tasks.map { task ->
-        val row = Json.encodeToJsonElement(task).jsonObject
-        val name = legacyNames[task.id]
-        if (name == null) row else JsonObject(row + ("legacyName" to JsonPrimitive(name)))
-    })
+    fun encode(tasks: List<DownloadTask>): String = Json.encodeToString(
+        tasks.map { task ->
+            val row = Json.encodeToJsonElement(task).jsonObject
+            val name = legacyNames[task.id]
+            if (name == null) row else JsonObject(row + ("legacyName" to JsonPrimitive(name)))
+        },
+    )
 }

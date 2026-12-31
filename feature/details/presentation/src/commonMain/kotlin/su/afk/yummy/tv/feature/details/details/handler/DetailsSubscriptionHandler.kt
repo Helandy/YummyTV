@@ -27,8 +27,7 @@ internal class DetailsSubscriptionHandler(
      */
     private var pendingStatesByAnimeId = emptyMap<Int, Map<String, Boolean>>()
 
-    fun pendingSubscriptionStates(animeId: Int): Map<String, Boolean> =
-        pendingStatesByAnimeId[animeId].orEmpty()
+    fun pendingSubscriptionStates(animeId: Int): Map<String, Boolean> = pendingStatesByAnimeId[animeId].orEmpty()
 
     suspend fun loadScreenSubscriptionBase(animeId: Int): ScreenSubscriptionBaseResult {
         val session = getAccountSession()
@@ -43,7 +42,7 @@ internal class DetailsSubscriptionHandler(
                         subscriptions = videos.toSubscriptionOptions(
                             pendingStates = pendingSubscriptionStates(animeId),
                         ),
-                    )
+                    ),
                 )
             },
             onFailure = { error -> ScreenSubscriptionBaseResult.Failure(error.message, error) },
@@ -54,17 +53,16 @@ internal class DetailsSubscriptionHandler(
      * Перечитывает список видео с сервера: подписка меняется именно там, а кэш видео живёт 5 минут,
      * и без принудительного запроса галочка вернулась бы в прежнее состояние.
      */
-    suspend fun reloadSubscriptions(animeId: Int): Result<List<SubscriptionOption>> =
-        runSuspendCatching {
-            refreshAnimeVideos(animeId).toSubscriptionOptions(
-                pendingStates = pendingSubscriptionStates(animeId),
-            )
-        }
+    suspend fun reloadSubscriptions(animeId: Int): Result<List<SubscriptionOption>> = runSuspendCatching {
+        refreshAnimeVideos(animeId).toSubscriptionOptions(
+            pendingStates = pendingSubscriptionStates(animeId),
+        )
+    }
 
     suspend fun commitSubscriptionChange(
         animeId: Int,
         option: SubscriptionOption,
-        subscribed: Boolean
+        subscribed: Boolean,
     ): Boolean {
         setPendingState(animeId, option.key, subscribed)
         return try {
@@ -78,12 +76,19 @@ internal class DetailsSubscriptionHandler(
         }
     }
 
-    private fun setPendingState(animeId: Int, key: String, subscribed: Boolean) {
+    private fun setPendingState(
+        animeId: Int,
+        key: String,
+        subscribed: Boolean,
+    ) {
         val current = pendingStatesByAnimeId[animeId].orEmpty()
         pendingStatesByAnimeId += animeId to (current + (key to subscribed))
     }
 
-    private fun clearPendingState(animeId: Int, key: String) {
+    private fun clearPendingState(
+        animeId: Int,
+        key: String,
+    ) {
         val current = pendingStatesByAnimeId[animeId].orEmpty() - key
         pendingStatesByAnimeId = if (current.isEmpty()) {
             pendingStatesByAnimeId - animeId
@@ -103,5 +108,8 @@ internal data class ScreenSubscriptionBase(
 internal sealed interface ScreenSubscriptionBaseResult {
     data object SignedOut : ScreenSubscriptionBaseResult
     data class Content(val base: ScreenSubscriptionBase) : ScreenSubscriptionBaseResult
-    data class Failure(val message: String?, val error: Throwable) : ScreenSubscriptionBaseResult
+    data class Failure(
+        val message: String?,
+        val error: Throwable,
+    ) : ScreenSubscriptionBaseResult
 }

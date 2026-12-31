@@ -10,9 +10,7 @@ import su.afk.yummy.tv.source.cvh.data.extractor.CvhExtractor
  * Превращает `source://cvh/?...` из статического `availability` в `//ru.yummyani.me/iframeCVH.html?...`
  * и переиспользует существующий [CvhExtractor] (выбор озвучки/серии, качества MP4 и failover okcdn).
  */
-internal class CvhExtraStreamRepository(
-    private val extractor: CvhExtractor,
-) : ExtraStreamRepository {
+internal class CvhExtraStreamRepository(private val extractor: CvhExtractor) : ExtraStreamRepository {
 
     override fun supports(url: String): Boolean = url.startsWith(SOURCE_SCHEME_PREFIX)
 

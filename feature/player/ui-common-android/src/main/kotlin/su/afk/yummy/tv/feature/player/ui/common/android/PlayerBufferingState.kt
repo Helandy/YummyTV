@@ -34,7 +34,10 @@ fun rememberPlayerBufferingState(player: Player?): Boolean {
             }
 
             val listener = object : Player.Listener {
-                override fun onEvents(player: Player, events: Player.Events) {
+                override fun onEvents(
+                    player: Player,
+                    events: Player.Events,
+                ) {
                     if (
                         events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) ||
                         events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
@@ -52,8 +55,7 @@ fun rememberPlayerBufferingState(player: Player?): Boolean {
     return isBuffering
 }
 
-private fun Player.isVisibleBuffering(): Boolean =
-    playbackState == Player.STATE_BUFFERING && playWhenReady
+private fun Player.isVisibleBuffering(): Boolean = playbackState == Player.STATE_BUFFERING && playWhenReady
 
 /**
  * Спиннер тихого восстановления: короткий ретрай остаётся незаметным, индикатор появляется только

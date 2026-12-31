@@ -14,20 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import java.util.prefs.Preferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
@@ -54,14 +45,15 @@ import su.afk.yummy.tv.feature.main.ui.desktop.navigation.parseDesktopLink
 import su.afk.yummy.tv.feature.main.ui.desktop.view.DesktopChoiceDialogHost
 import su.afk.yummy.tv.feature.main.ui.desktop.view.DesktopGuide
 import su.afk.yummy.tv.feature.main.ui.desktop.view.GuestLibraryTransferDesktopDialog
-import su.afk.yummy.tv.feature.main.ui.desktop.view.YaniAppTokenDesktopDialog
 import su.afk.yummy.tv.feature.main.ui.desktop.view.Sidebar
+import su.afk.yummy.tv.feature.main.ui.desktop.view.YaniAppTokenDesktopDialog
+import su.afk.yummy.tv.feature.main.ui.desktop.view.desktopWindowKeyShortcuts
 import su.afk.yummy.tv.feature.player.desktop.engine.PlaybackEngine
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.settings.ClientSettingsEvent
 import su.afk.yummy.tv.feature.settings.ClientSettingsViewModel
-import su.afk.yummy.tv.feature.update.navigator.UpdateDestination
 import su.afk.yummy.tv.feature.videodownload.handler.DesktopDownloadHandler
+import java.util.prefs.Preferences
 
 @Composable
 fun DesktopScreen(
@@ -125,7 +117,9 @@ fun DesktopScreen(
         links.collectLatest { input ->
             when (val target = parseDesktopLink(input)) {
                 is DesktopExternalLink.Title -> navManager.navigate(DetailsSiteLinkDestination(target.slug))
-                is DesktopExternalLink.Continue -> navManager.navigate(ContinueWatchingLaunchDestination(animeId = target.id))
+                is DesktopExternalLink.Continue -> navManager.navigate(
+                    ContinueWatchingLaunchDestination(animeId = target.id),
+                )
                 null -> Unit
             }
         }
@@ -153,45 +147,12 @@ fun DesktopScreen(
             appTheme = options.palette,
             backgroundStyle = options.backgroundStyle(),
             fullscreen = isPlayerFullscreen,
-            modifier = Modifier
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    if (isPlayerFullscreen && event.key == Key.Escape) {
-                        engine.toggleFullscreen()
-                        return@onPreviewKeyEvent true
-                    }
-                    val primaryModifier = event.isCtrlPressed || event.isMetaPressed
-                    if (!isPlayerFullscreen && primaryModifier && event.key == Key.F) {
-                        navManager.switchRoot(RootTab.CATALOG)
-                        return@onPreviewKeyEvent true
-                    }
-                    val playback = engine.state.value
-                    if (activeSection != Section.Player || !playback.ready) return@onPreviewKeyEvent false
-                    val allowBareKeys = isPlayerFullscreen
-                    when {
-                        event.key == Key.F11 -> engine.toggleFullscreen()
-                        (allowBareKeys || primaryModifier) && event.key == Key.F -> engine.toggleFullscreen()
-                        (allowBareKeys || primaryModifier) && event.key == Key.Spacebar -> engine.togglePause()
-                        (allowBareKeys || primaryModifier) && event.key == Key.DirectionLeft -> engine.seek(playback.positionSeconds - 10)
-                        (allowBareKeys || primaryModifier) && event.key == Key.DirectionRight -> engine.seek(playback.positionSeconds + 10)
-                        else -> return@onPreviewKeyEvent false
-                    }
-                    true
-                }
-                .onKeyEvent { event ->
-                    val topDestination = navManager.appBackStack.lastOrNull() ?: navManager.backStack.lastOrNull()
-                    val isRequiredUpdate = topDestination is UpdateDestination && topDestination.required
-                    if (event.type == KeyEventType.KeyDown &&
-                        event.key == Key.Escape &&
-                        !isRequiredUpdate &&
-                        (navManager.appBackStack.isNotEmpty() || navManager.backStack.size > 1)
-                    ) {
-                        navManager.back()
-                        true
-                    } else {
-                        false
-                    }
-                },
+            modifier = Modifier.desktopWindowKeyShortcuts(
+                activeSection = activeSection,
+                isPlayerFullscreen = isPlayerFullscreen,
+                engine = engine,
+                navManager = navManager,
+            ),
             navigation = { _ ->
                 val expanded = sidebarExpandedPref ?: false
                 Sidebar(

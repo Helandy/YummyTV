@@ -30,7 +30,10 @@ class BlockedHostDns(
         nowMillis: () -> Long = System::currentTimeMillis,
     ) : this({ host -> host in hosts }, fallback, system, nowMillis)
 
-    private class Cached(val addresses: List<InetAddress>, val expiresAtMs: Long)
+    private class Cached(
+        val addresses: List<InetAddress>,
+        val expiresAtMs: Long,
+    )
 
     private val cache = ConcurrentHashMap<String, Cached>()
     private val failures = ConcurrentHashMap<String, Long>()
@@ -40,7 +43,10 @@ class BlockedHostDns(
         if (!isTargetHost(hostname)) return system.lookup(hostname)
 
         val systemResult = runCatching { system.lookup(hostname) }
-        systemResult.getOrNull()?.takeIf { addresses -> addresses.isNotEmpty() && addresses.none { it.isBlockedAnswer() } }
+        systemResult.getOrNull()?.takeIf { addresses ->
+            addresses.isNotEmpty() &&
+                addresses.none { it.isBlockedAnswer() }
+        }
             ?.let { return it }
 
         return synchronized(locks.getOrPut(hostname) { Any() }) {

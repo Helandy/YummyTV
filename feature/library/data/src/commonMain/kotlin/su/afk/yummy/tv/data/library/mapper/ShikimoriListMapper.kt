@@ -35,14 +35,13 @@ internal fun ShikimoriListEntryDto.toExternalListEntry(): ExternalListEntry? {
     )
 }
 
-internal fun ExternalListEntry.toShikimoriDto(): ShikimoriListEntryDto =
-    ShikimoriListEntryDto(
-        targetTitle = title,
-        targetId = externalId,
-        targetType = ShikimoriListEntryDto.TARGET_TYPE_ANIME,
-        score = score.normalizedExternalScore() ?: 0,
-        status = list.toShikimoriStatus(),
-        rewatches = rewatches.coerceAtLeast(0),
-        episodes = watchedEpisodes.coerceAtLeast(0),
-        text = null,
-    )
+internal fun ExternalListEntry.toShikimoriDto(): ShikimoriListEntryDto = ShikimoriListEntryDto(
+    targetTitle = title,
+    targetId = externalId,
+    targetType = ShikimoriListEntryDto.TARGET_TYPE_ANIME,
+    score = score.normalizedExternalScore() ?: 0,
+    status = list.toShikimoriStatus(),
+    rewatches = rewatches.coerceAtLeast(0),
+    episodes = watchedEpisodes.coerceAtLeast(0),
+    text = null,
+)

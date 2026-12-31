@@ -4,12 +4,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.feature.collection.resources.Res
 import su.afk.yummy.tv.feature.collection.resources.collection_delete_dialog_message
 import su.afk.yummy.tv.feature.collection.resources.collection_delete_dialog_title
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun MobileDeleteCollectionDialog(
     isDeleting: Boolean,

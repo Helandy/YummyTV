@@ -8,7 +8,7 @@ import kotlinx.coroutines.CompletableDeferred
  * недоступен, кэш — единственный источник данных, и удалять его нельзя.
  */
 
-class YaniContactTracker() {
+class YaniContactTracker {
     private val contact = CompletableDeferred<Unit>()
 
     /** Был ли в этом запуске ответ yani. */

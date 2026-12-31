@@ -34,7 +34,6 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.account.model.YaniDevAppSummary
@@ -51,6 +50,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_yani_dev_apps_error_f
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_dev_apps_refresh
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_dev_apps_title
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /** TV-раскрывашка со списком developer-приложений пользователя и действиями «Использовать токен» и «Удалить». */
 @Composable

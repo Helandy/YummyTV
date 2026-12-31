@@ -15,8 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusHighlight
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.utils.formatting.toParagraphs
@@ -33,7 +33,10 @@ import su.afk.yummy.tv.feature.comments.utils.parseCommentText
  * произвольную, т.к. текст растянут на всю ширину карточки, а кнопки — нет.
  */
 @Composable
-internal fun CommentBodyText(text: String, nextFocusRequester: FocusRequester) {
+internal fun CommentBodyText(
+    text: String,
+    nextFocusRequester: FocusRequester,
+) {
     val defaultSpoilerTitle = stringResource(Res.string.comments_spoiler_title)
     val parts = remember(text, defaultSpoilerTitle) {
         parseCommentText(text, defaultSpoilerTitle)

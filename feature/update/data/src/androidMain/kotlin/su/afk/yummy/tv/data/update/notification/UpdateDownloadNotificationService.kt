@@ -15,9 +15,7 @@ import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.data.update.R
 import su.afk.yummy.tv.data.update.service.UpdateDownloadService
 
-internal class UpdateDownloadNotificationService(
-    private val context: Context,
-) {
+internal class UpdateDownloadNotificationService(private val context: Context) {
     fun createProgress(progressPercent: Int): Notification {
         ensureChannel()
         val progress = progressPercent.coerceIn(0, PROGRESS_MAX)
@@ -87,7 +85,7 @@ internal class UpdateDownloadNotificationService(
                 CHANNEL_ID,
                 context.getString(R.string.update_download_notification_channel),
                 NotificationManager.IMPORTANCE_LOW,
-            )
+            ),
         )
     }
 

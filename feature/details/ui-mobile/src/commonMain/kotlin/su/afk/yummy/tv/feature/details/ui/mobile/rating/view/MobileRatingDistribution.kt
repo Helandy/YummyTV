@@ -14,9 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.scoreDistributionColor
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.domain.account.model.AnimeRatingBucket
@@ -82,7 +82,7 @@ private fun MobileRatingDistributionRow(
                 .height(10.dp)
                 .background(
                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
-                    RoundedCornerShape(5.dp)
+                    RoundedCornerShape(5.dp),
                 ),
         ) {
             Box(
@@ -101,7 +101,7 @@ private fun MobileRatingDistributionRow(
         Text(
             text = stringResource(
                 Res.string.details_rating_percent,
-                (fraction * 100).roundToInt()
+                (fraction * 100).roundToInt(),
             ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

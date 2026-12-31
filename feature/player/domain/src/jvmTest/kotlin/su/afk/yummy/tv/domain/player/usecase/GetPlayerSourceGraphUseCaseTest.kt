@@ -99,7 +99,10 @@ class GetPlayerSourceGraphUseCaseTest : BaseUnitTest() {
         selectedScreenshotUrl = "",
     )
 
-    private fun video(id: Int, episode: String) = PlayerSourceVideo(
+    private fun video(
+        id: Int,
+        episode: String,
+    ) = PlayerSourceVideo(
         id = id,
         episode = episode,
         dubbing = "AniLibria",

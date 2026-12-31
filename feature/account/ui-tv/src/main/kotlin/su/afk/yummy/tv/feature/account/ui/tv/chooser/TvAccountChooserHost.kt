@@ -20,12 +20,12 @@ import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
-import su.afk.yummy.tv.feature.account.ui.tv.account.AccountTvScreen
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.Event
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState.State.Phase
+import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.ui.common.android.chooser.AccountSessionHost
 import su.afk.yummy.tv.feature.account.ui.common.android.chooser.AddAccountSignInScope
-import su.afk.yummy.tv.feature.account.notifications.NotificationsState
+import su.afk.yummy.tv.feature.account.ui.tv.account.AccountTvScreen
 
 /** ТВ-хост выбора зрителя: откладывает старт графа при выборе на запуске и сохраняет стек при отмене. */
 @OptIn(ExperimentalComposeUiApi::class)

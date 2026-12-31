@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.library.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.motion.gridItemMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,11 +10,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
+import su.afk.yummy.tv.core.designsystem.motion.gridItemMotion
 import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.feature.library.resources.Res
@@ -102,5 +102,6 @@ private val LibraryContinueWatchingCardSize.mobileGridSpacing: Dp
     get() = when (this) {
         LibraryContinueWatchingCardSize.COMPACT -> 6.dp
         LibraryContinueWatchingCardSize.STANDARD,
-        LibraryContinueWatchingCardSize.LARGE -> 12.dp
+        LibraryContinueWatchingCardSize.LARGE,
+        -> 12.dp
     }

@@ -32,12 +32,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.focus.TvStatePlaceholder
@@ -61,14 +61,14 @@ import su.afk.yummy.tv.feature.posts.resources.posts_all
 import su.afk.yummy.tv.feature.posts.resources.posts_empty
 import su.afk.yummy.tv.feature.posts.resources.posts_error
 import su.afk.yummy.tv.feature.posts.resources.posts_title
-import su.afk.yummy.tv.feature.posts.utils.labelRes
 import su.afk.yummy.tv.feature.posts.ui.tv.view.PostTvCard
+import su.afk.yummy.tv.feature.posts.utils.labelRes
 
 @Composable
 fun PostsTvScreen(
     state: PostsListState.State,
     effect: Flow<PostsListState.Effect>,
-    onEvent: (PostsListState.Event) -> Unit
+    onEvent: (PostsListState.Event) -> Unit,
 ) {
     val posts = state.posts.collectAsLazyPagingItems()
     val listState = rememberLazyListState()
@@ -100,8 +100,7 @@ fun PostsTvScreen(
     // onFocusChanged перезапишет savedFocusedId.
     val initialRestoreId = remember { savedFocusedId }
 
-    fun cardFocusRequester(id: Int): FocusRequester =
-        cardFocusRequesters.getOrPut(id) { FocusRequester() }
+    fun cardFocusRequester(id: Int): FocusRequester = cardFocusRequesters.getOrPut(id) { FocusRequester() }
 
     val savedRestoreTargetId = initialRestoreId?.takeIf { itemIds.contains(it) }
     val restoreTargetId = savedRestoreTargetId ?: itemIds.firstOrNull()
@@ -225,7 +224,12 @@ fun PostsTvScreen(
             }
 
             else -> {
-                items(posts.itemCount, key = posts.safeItemKey(POST_KEY_PREFIX) { lazyKey(POST_KEY_PREFIX, it.id) }) { index ->
+                items(
+                    posts.itemCount,
+                    key = posts.safeItemKey(POST_KEY_PREFIX) {
+                        lazyKey(POST_KEY_PREFIX, it.id)
+                    },
+                ) { index ->
                     posts.getOrNull(index)?.let { post ->
                         PostTvCard(
                             post,

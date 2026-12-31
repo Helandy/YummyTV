@@ -11,10 +11,11 @@ import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
  * Возвращает полностью скачанные серии тайтла в озвучке [dubbing], по порядку номеров серий.
  * Нужен офлайн-плееру, чтобы переходить на следующую скачанную серию.
  */
-class GetDownloadedEpisodesUseCase(
-    private val repository: VideoDownloadRepository,
-) {
-    suspend operator fun invoke(animeId: Int, dubbing: String): List<VideoDownloadItem> {
+class GetDownloadedEpisodesUseCase(private val repository: VideoDownloadRepository) {
+    suspend operator fun invoke(
+        animeId: Int,
+        dubbing: String,
+    ): List<VideoDownloadItem> {
         if (animeId <= 0) return emptyList()
         return repository.observeDownloads().first()
             .filter { item ->

@@ -12,12 +12,14 @@ object SubscriptionKeys {
 
     private val PLAYER_PREFIXES = listOf("плеер ", "player ")
 
-    fun playerKey(playerId: Int?, player: String): String =
-        if (playerId != null && playerId > 0) {
-            "id:$playerId"
-        } else {
-            "name:${normalize(stripPlayerPrefix(player))}"
-        }
+    fun playerKey(
+        playerId: Int?,
+        player: String,
+    ): String = if (playerId != null && playerId > 0) {
+        "id:$playerId"
+    } else {
+        "name:${normalize(stripPlayerPrefix(player))}"
+    }
 
     fun dubbingKey(dubbing: String): String = normalize(dubbing)
 
@@ -27,11 +29,17 @@ object SubscriptionKeys {
      * `/users/{id}/lists/subs` отдаёт по строке на подписку, поэтому две озвучки одного балансера
      * дают две неотличимые записи (озвучку список не сообщает, см. docs/subscriptions.md).
      */
-    fun animePlayerKey(animeId: Int, playerId: Int?, player: String): String =
-        "$animeId|${playerKey(playerId, player)}"
+    fun animePlayerKey(
+        animeId: Int,
+        playerId: Int?,
+        player: String,
+    ): String = "$animeId|${playerKey(playerId, player)}"
 
-    fun subscriptionKey(playerId: Int?, player: String, dubbing: String): String =
-        "${playerKey(playerId, player)}|${dubbingKey(dubbing)}"
+    fun subscriptionKey(
+        playerId: Int?,
+        player: String,
+        dubbing: String,
+    ): String = "${playerKey(playerId, player)}|${dubbingKey(dubbing)}"
 
     private fun stripPlayerPrefix(player: String): String {
         val trimmed = player.trim()
@@ -39,6 +47,7 @@ object SubscriptionKeys {
         return if (prefix == null) trimmed else trimmed.substring(prefix.length)
     }
 
-    private fun normalize(value: String): String =
-        value.trim().lowercase().replace('ё', 'е').filter { it.isLetterOrDigit() }
+    private fun normalize(value: String): String = value.trim().lowercase().replace('ё', 'е').filter {
+        it.isLetterOrDigit()
+    }
 }

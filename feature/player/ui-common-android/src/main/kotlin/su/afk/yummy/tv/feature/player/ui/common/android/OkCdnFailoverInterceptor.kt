@@ -36,8 +36,7 @@ internal class OkCdnFailoverInterceptor : Interceptor {
         return chain.proceed(request.onHost(failoverHost))
     }
 
-    private fun Request.onHost(host: String): Request =
-        newBuilder().url(url.newBuilder().host(host).build()).build()
+    private fun Request.onHost(host: String): Request = newBuilder().url(url.newBuilder().host(host).build()).build()
 
     private companion object {
         // Набор совпадает с `DefaultSourceBehavior.FAILOVER_HTTP_CODES`: те же отказы узла.

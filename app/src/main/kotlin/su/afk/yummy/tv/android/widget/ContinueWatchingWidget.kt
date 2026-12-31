@@ -66,7 +66,10 @@ class ContinueWatchingWidget : GlanceAppWidget() {
     // Exact: число карточек зависит от фактической ширины, которую отдаёт лаунчер.
     override val sizeMode = SizeMode.Exact
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
+    override suspend fun provideGlance(
+        context: Context,
+        id: GlanceId,
+    ) {
         val observeContinueWatching = org.koin.core.context.GlobalContext.get().get<ObserveContinueWatchingUseCase>()
         val initialCards = runSuspendCatching {
             loadCards(context, observeContinueWatching().first())
@@ -158,7 +161,10 @@ private fun WidgetContent(cards: List<ContinueWatchingWidgetCard>) {
 }
 
 @Composable
-private fun WidgetCard(card: ContinueWatchingWidgetCard, modifier: GlanceModifier) {
+private fun WidgetCard(
+    card: ContinueWatchingWidgetCard,
+    modifier: GlanceModifier,
+) {
     val context = LocalContext.current
     // Ширину задаёт вес в ряду: fillMaxSize здесь перебил бы его и отдал всё первой карточке.
     Column(
@@ -197,12 +203,14 @@ private fun WidgetCard(card: ContinueWatchingWidgetCard, modifier: GlanceModifie
 private val MIN_CARD_WIDTH = 110.dp
 
 /** Тайтл — сразу плеер через `yummytv://continue/{id}`; без тайтла — просто открыть приложение. */
-private fun routerIntent(context: Context, animeId: Int?): Intent =
-    Intent(context, InterfaceRouterActivity::class.java).apply {
-        if (animeId != null) {
-            action = Intent.ACTION_VIEW
-            data = "yummytv://continue/$animeId".toUri()
-        } else {
-            action = Intent.ACTION_MAIN
-        }
+private fun routerIntent(
+    context: Context,
+    animeId: Int?,
+): Intent = Intent(context, InterfaceRouterActivity::class.java).apply {
+    if (animeId != null) {
+        action = Intent.ACTION_VIEW
+        data = "yummytv://continue/$animeId".toUri()
+    } else {
+        action = Intent.ACTION_MAIN
     }
+}

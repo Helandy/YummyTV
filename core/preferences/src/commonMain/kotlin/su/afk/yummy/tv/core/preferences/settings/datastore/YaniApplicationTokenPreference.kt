@@ -12,7 +12,9 @@ internal fun Preferences.yaniApplicationToken(): String =
     this[yaniApplicationTokenKey]?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_YANI_APPLICATION_TOKEN
 
 /** Отличает пользовательский токен от встроенного — на этом строится подсказка в настройках. */
-internal fun Preferences.yaniApplicationTokenState(): YaniApplicationTokenState = if (yaniApplicationToken() != DEFAULT_YANI_APPLICATION_TOKEN) {
+internal fun Preferences.yaniApplicationTokenState(): YaniApplicationTokenState = if (yaniApplicationToken() !=
+    DEFAULT_YANI_APPLICATION_TOKEN
+) {
     YaniApplicationTokenState.CUSTOM
 } else {
     YaniApplicationTokenState.DEFAULT

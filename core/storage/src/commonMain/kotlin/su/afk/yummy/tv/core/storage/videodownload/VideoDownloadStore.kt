@@ -11,23 +11,25 @@ internal class VideoDownloadStore(private val dao: VideoDownloadDao) : VideoDown
 
     override suspend fun getById(id: Long): VideoDownloadEntry? = dao.getById(id)
 
-    override suspend fun getUnfinishedDownloads(): List<VideoDownloadEntry> =
-        dao.getUnfinishedDownloads()
+    override suspend fun getUnfinishedDownloads(): List<VideoDownloadEntry> = dao.getUnfinishedDownloads()
 
-    override suspend fun getUnfinishedExports(): List<VideoDownloadEntry> =
-        dao.getUnfinishedExports()
+    override suspend fun getUnfinishedExports(): List<VideoDownloadEntry> = dao.getUnfinishedExports()
 
-    override suspend fun findEpisodeDownload(animeId: Int, episode: String): VideoDownloadEntry? =
-        dao.findEpisodeDownload(animeId, episode)
+    override suspend fun findEpisodeDownload(
+        animeId: Int,
+        episode: String,
+    ): VideoDownloadEntry? = dao.findEpisodeDownload(animeId, episode)
 
     override suspend fun getEpisodeDownloads(
         animeId: Int,
-        episode: String
-    ): List<VideoDownloadEntry> =
-        dao.getEpisodeDownloads(animeId, episode)
+        episode: String,
+    ): List<VideoDownloadEntry> = dao.getEpisodeDownloads(animeId, episode)
 
-    override suspend fun markEpisodeDeleted(animeId: Int, episode: String, updatedAt: Long) =
-        dao.markEpisodeDeleted(animeId, episode, updatedAt)
+    override suspend fun markEpisodeDeleted(
+        animeId: Int,
+        episode: String,
+        updatedAt: Long,
+    ) = dao.markEpisodeDeleted(animeId, episode, updatedAt)
 
     override suspend fun markOtherFailedEpisodeDownloadsDeleted(
         animeId: Int,
@@ -38,8 +40,7 @@ internal class VideoDownloadStore(private val dao: VideoDownloadDao) : VideoDown
 
     override suspend fun getActiveCacheKeys(): List<String> = dao.getActiveCacheKeys()
 
-    override suspend fun hasActiveLegacyCacheKeyDownloads(): Boolean =
-        dao.hasActiveLegacyCacheKeyDownloads()
+    override suspend fun hasActiveLegacyCacheKeyDownloads(): Boolean = dao.hasActiveLegacyCacheKeyDownloads()
 
     override suspend fun insert(entry: VideoDownloadEntry): Long = dao.insert(entry)
 
@@ -54,6 +55,12 @@ internal class VideoDownloadStore(private val dao: VideoDownloadDao) : VideoDown
         errorMessage: String?,
         updatedAt: Long,
     ): Boolean = dao.updateStatusUnlessFrozen(
-        id, status, progress, bytesDownloaded, totalBytes, errorMessage, updatedAt,
+        id,
+        status,
+        progress,
+        bytesDownloaded,
+        totalBytes,
+        errorMessage,
+        updatedAt,
     ) > 0
 }

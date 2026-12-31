@@ -4,8 +4,6 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
 
 /** Возвращает загрузку по её внутреннему идентификатору. */
-class GetVideoDownloadUseCase(
-    private val repository: VideoDownloadRepository,
-) {
+class GetVideoDownloadUseCase(private val repository: VideoDownloadRepository) {
     suspend operator fun invoke(id: Long): VideoDownloadItem? = repository.getDownload(id)
 }

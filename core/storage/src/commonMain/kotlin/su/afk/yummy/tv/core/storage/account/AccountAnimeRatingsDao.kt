@@ -29,10 +29,16 @@ abstract class AccountAnimeRatingsDao {
     abstract suspend fun deleteRatingBuckets(animeId: Int)
 
     @Query("SELECT * FROM account_user_ratings WHERE userId = :userId AND animeId = :animeId LIMIT 1")
-    abstract suspend fun getUserRating(userId: Int, animeId: Int): AccountUserRatingEntry?
+    abstract suspend fun getUserRating(
+        userId: Int,
+        animeId: Int,
+    ): AccountUserRatingEntry?
 
     @Query("SELECT * FROM account_user_ratings WHERE userId = :userId AND animeId = :animeId LIMIT 1")
-    abstract fun observeUserRating(userId: Int, animeId: Int): Flow<AccountUserRatingEntry?>
+    abstract fun observeUserRating(
+        userId: Int,
+        animeId: Int,
+    ): Flow<AccountUserRatingEntry?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertUserRating(entry: AccountUserRatingEntry)

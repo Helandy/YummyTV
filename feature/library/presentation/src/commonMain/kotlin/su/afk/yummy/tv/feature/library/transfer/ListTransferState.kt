@@ -77,8 +77,6 @@ interface ListTransferState {
             val uriString: String,
             val mimeType: String,
         ) : Effect
-        data class ShowExportSavedToast(
-            val savedPath: String? = null,
-        ) : Effect
+        data class ShowExportSavedToast(val savedPath: String? = null) : Effect
     }
 }

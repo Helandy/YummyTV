@@ -17,9 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.domain.account.model.VideoSubscription
@@ -71,7 +71,7 @@ internal fun MySubscriptionMobileRow(
                         ?.let {
                             stringResource(
                                 Res.string.account_mobile_my_subscriptions_player,
-                                it
+                                it,
                             )
                         }
                         ?: stringResource(Res.string.account_mobile_my_subscriptions_player_unknown),

@@ -7,9 +7,7 @@ import su.afk.yummy.tv.core.mvi.UiState
 
 internal class ErrorScreenState {
 
-    data class State(
-        val error: ErrorItem? = null,
-    ) : UiState
+    data class State(val error: ErrorItem? = null) : UiState
 
     sealed interface Event : UiEvent {
         data object Retry : Event

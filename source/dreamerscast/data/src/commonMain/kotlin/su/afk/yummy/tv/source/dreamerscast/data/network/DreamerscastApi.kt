@@ -8,9 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Сайт dreamerscast.com (страница релиза с плеером) и HLS-плейлисты play.dreamerscast.com. Заголовков не нужно. */
-internal class DreamerscastApi(
-    private val client: HttpClient,
-) {
+internal class DreamerscastApi(private val client: HttpClient) {
     /** Текст ответа; `null` при 404. */
     suspend fun getText(url: String): String? {
         val response = client.get(url)

@@ -8,6 +8,4 @@ import kotlinx.serialization.Serializable
  * @property response Статус авторизации и сессионный токен пользователя.
  */
 @Serializable
-data class YaniPasskeyAuthResponseDto(
-    val response: YaniPasskeyAuthResultDto = YaniPasskeyAuthResultDto(),
-)
+data class YaniPasskeyAuthResponseDto(val response: YaniPasskeyAuthResultDto = YaniPasskeyAuthResultDto())

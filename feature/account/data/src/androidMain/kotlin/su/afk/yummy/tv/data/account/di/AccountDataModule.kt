@@ -29,8 +29,7 @@ object AccountDataModule {
     internal fun providePasskeyRepository(
         api: YaniAccountApi,
         accountRepository: AccountRepository,
-    ): PasskeyRepository =
-        YaniPasskeyRepository(api, accountRepository, ::extractPasskeyAttestationKeyData)
+    ): PasskeyRepository = YaniPasskeyRepository(api, accountRepository, ::extractPasskeyAttestationKeyData)
 
     internal fun provideLocalAuthHttpClient(json: Json): HttpClient = localAuthHttpClient(json)
 

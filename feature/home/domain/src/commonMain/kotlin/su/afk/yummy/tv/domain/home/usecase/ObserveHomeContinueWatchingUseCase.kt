@@ -21,36 +21,34 @@ class ObserveHomeContinueWatchingUseCase(
     private val homeFeedRepository: HomeFeedRepository,
     private val remoteRepository: RemoteContinueWatchingRepository,
 ) {
-    operator fun invoke(): Flow<List<HomeContinueWatchingItem>> =
-        combine(
-            sources(),
-            homeFeedRepository.observeServerWatchProgress(),
-            homeFeedRepository.observeAvailableEpisodes(),
-        ) { sources, serverProgress, availableEpisodes ->
-            sources.local.mergeWithRemote(
-                remote = sources.remote,
-                localHistory = sources.history,
-                suppressedAt = sources.suppressedAt,
-                suggestNextEpisode = sources.suggestNextEpisode,
-                availableEpisodes = availableEpisodes,
-            ).reconcileWithEpisodeProgress(
-                serverProgress = serverProgress,
-                localHistory = sources.history,
-                suggestNextEpisode = sources.suggestNextEpisode,
-                availableEpisodes = availableEpisodes,
-            ).take(HOME_CONTINUE_WATCHING_LIMIT)
-        }.distinctUntilChanged()
+    operator fun invoke(): Flow<List<HomeContinueWatchingItem>> = combine(
+        sources(),
+        homeFeedRepository.observeServerWatchProgress(),
+        homeFeedRepository.observeAvailableEpisodes(),
+    ) { sources, serverProgress, availableEpisodes ->
+        sources.local.mergeWithRemote(
+            remote = sources.remote,
+            localHistory = sources.history,
+            suppressedAt = sources.suppressedAt,
+            suggestNextEpisode = sources.suggestNextEpisode,
+            availableEpisodes = availableEpisodes,
+        ).reconcileWithEpisodeProgress(
+            serverProgress = serverProgress,
+            localHistory = sources.history,
+            suggestNextEpisode = sources.suggestNextEpisode,
+            availableEpisodes = availableEpisodes,
+        ).take(HOME_CONTINUE_WATCHING_LIMIT)
+    }.distinctUntilChanged()
 
-    private fun sources(): Flow<Sources> =
-        combine(
-            homeFeedRepository.observeContinueWatching(),
-            remoteRepository.observeLastWatches(),
-            homeFeedRepository.observeWatchHistory(),
-            homeFeedRepository.observeContinueWatchingSuppressions(),
-            homeFeedRepository.observeSuggestNextEpisodeOnWatched(),
-        ) { local, remote, history, suppressedAt, suggestNextEpisode ->
-            Sources(local, remote, history, suppressedAt, suggestNextEpisode)
-        }
+    private fun sources(): Flow<Sources> = combine(
+        homeFeedRepository.observeContinueWatching(),
+        remoteRepository.observeLastWatches(),
+        homeFeedRepository.observeWatchHistory(),
+        homeFeedRepository.observeContinueWatchingSuppressions(),
+        homeFeedRepository.observeSuggestNextEpisodeOnWatched(),
+    ) { local, remote, history, suppressedAt, suggestNextEpisode ->
+        Sources(local, remote, history, suppressedAt, suggestNextEpisode)
+    }
 
     private class Sources(
         val local: List<HomeContinueWatchingItem>,

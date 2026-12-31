@@ -15,17 +15,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.ui.tv.account.model.ProfileStatsChartType
-import su.afk.yummy.tv.feature.account.ui.tv.account.model.ProfileStatsPageModel
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_profile_percent_full
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.positiveValueSum
+import su.afk.yummy.tv.feature.account.ui.tv.account.model.ProfileStatsChartType
+import su.afk.yummy.tv.feature.account.ui.tv.account.model.ProfileStatsPageModel
 import su.afk.yummy.tv.feature.account.ui.tv.utils.PROFILE_STATS_BODY_HEIGHT_DP
 import su.afk.yummy.tv.feature.account.ui.tv.utils.totalLabel
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.positiveValueSum
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.profileTileVisual
 
 @Composable

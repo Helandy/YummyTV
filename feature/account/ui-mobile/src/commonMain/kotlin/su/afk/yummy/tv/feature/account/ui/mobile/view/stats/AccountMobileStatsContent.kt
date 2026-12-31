@@ -10,8 +10,8 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
 import su.afk.yummy.tv.domain.account.model.ratingsByValue
@@ -67,7 +67,7 @@ internal fun AccountMobileStatsContent(
         ) {
             val ratingsByValue = stats.ratingsByValue
             val max = stats.ratings.maxOfOrNull { it.count }?.coerceAtLeast(1) ?: 1
-            (1..10).forEach { rating ->
+            for (rating in 1..10) {
                 val count = ratingsByValue[rating]?.count ?: 0
                 AccountMobileStatBar(
                     label = rating.toString(),

@@ -34,7 +34,9 @@ class ReleaseHistoryViewModel internal constructor(
     private val effects = MutableSharedFlow<ReleaseHistoryEffect>(extraBufferCapacity = 1)
     val effect = effects.asSharedFlow()
 
-    init { load() }
+    init {
+        load()
+    }
 
     fun onEvent(event: ReleaseHistoryEvent) {
         when (event) {
@@ -56,8 +58,11 @@ class ReleaseHistoryViewModel internal constructor(
         viewModelScope.launch {
             val result = runSuspendCatching {
                 val latest = releases.latest(settings.betaUpdatesEnabled.first())
-                if (isVersionNewer(version, latest.version)) ReleaseCheck.Available(latest.version, latest.url, latest.hasInstaller)
-                else ReleaseCheck.Current
+                if (isVersionNewer(version, latest.version)) {
+                    ReleaseCheck.Available(latest.version, latest.url, latest.hasInstaller)
+                } else {
+                    ReleaseCheck.Current
+                }
             }.getOrDefault(ReleaseCheck.Failed)
             currentState.update { it.copy(check = result) }
         }

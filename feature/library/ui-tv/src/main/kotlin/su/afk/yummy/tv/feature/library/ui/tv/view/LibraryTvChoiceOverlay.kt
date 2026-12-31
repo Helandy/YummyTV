@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.library.ui.tv.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -52,10 +51,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.tv.TvOverlayAppear
 import su.afk.yummy.tv.feature.library.ui.tv.model.LibraryTvChoice
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
 /**
  * Оверлей выбора из списка для библиотеки ТВ: сортировка и действия карточки.

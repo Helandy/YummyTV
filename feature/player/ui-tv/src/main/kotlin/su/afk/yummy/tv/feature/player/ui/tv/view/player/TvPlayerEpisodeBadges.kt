@@ -21,9 +21,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeItem
-import su.afk.yummy.tv.feature.player.ui.tv.utils.timingLabel
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeProgress
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.tv.utils.timingLabel
 
 private val FillerColor = Color(0xFFFFC107)
 private val RecapColor = Color(0xFF90CAF9)
@@ -95,7 +95,11 @@ internal fun TvPlayerEpisodeBadges(
 }
 
 @Composable
-private fun BadgeText(text: String, color: Color, modifier: Modifier = Modifier) {
+private fun BadgeText(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,

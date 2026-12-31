@@ -10,9 +10,6 @@ import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.desktop.utils.homeBlockLabel
-import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsStructureList
-import su.afk.yummy.tv.feature.settings.ui.desktop.view.StructureRow
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_home_block_hidden
@@ -20,6 +17,9 @@ import su.afk.yummy.tv.feature.settings.resources.settings_home_block_shown
 import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_reset
 import su.afk.yummy.tv.feature.settings.resources.settings_home_blocks_title
+import su.afk.yummy.tv.feature.settings.ui.desktop.utils.homeBlockLabel
+import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsStructureList
+import su.afk.yummy.tv.feature.settings.ui.desktop.view.StructureRow
 
 @Composable
 fun SettingsHomeBlocksDesktopScreen(
@@ -35,7 +35,9 @@ fun SettingsHomeBlocksDesktopScreen(
         onBack = { onEvent(SettingsState.Event.BackSelected) },
     ) {
         item {
-            OutlinedButton(onClick = { onEvent(SettingsState.Event.HomeBlocksReset) }, modifier = Modifier.testTag("resetHomeBlocks")) {
+            OutlinedButton(onClick = {
+                onEvent(SettingsState.Event.HomeBlocksReset)
+            }, modifier = Modifier.testTag("resetHomeBlocks")) {
                 Text(stringResource(Res.string.settings_home_blocks_reset))
             }
         }
@@ -53,7 +55,9 @@ fun SettingsHomeBlocksDesktopScreen(
                     val direction = if (delta < 0) DetailsButtonMoveDirection.UP else DetailsButtonMoveDirection.DOWN
                     onEvent(SettingsState.Event.HomeBlockMoved(item.kind, direction))
                 },
-                status = stringResource(if (item.enabled) Res.string.settings_home_block_shown else Res.string.settings_home_block_hidden),
+                status = stringResource(
+                    if (item.enabled) Res.string.settings_home_block_shown else Res.string.settings_home_block_hidden,
+                ),
             )
         }
     }

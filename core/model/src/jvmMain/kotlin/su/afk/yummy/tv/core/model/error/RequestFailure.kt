@@ -5,7 +5,11 @@ import java.net.SocketTimeoutException
 
 /** Классификация ошибок запроса без платформенных строк и навигации. */
 sealed interface RequestFailure {
-    data class Http(val code: Int, val url: String, val method: String) : RequestFailure
+    data class Http(
+        val code: Int,
+        val url: String,
+        val method: String,
+    ) : RequestFailure
     data object Timeout : RequestFailure
     data object Offline : RequestFailure
     data object Other : RequestFailure

@@ -71,5 +71,7 @@ fun Modifier.tvLazyGridRowFocusNavigation(
     true
 }
 
-private fun LazyGridState.isItemComposed(lazyIndex: Int): Boolean =
-    layoutInfo.visibleItemsInfo.any { it.index == lazyIndex }
+private fun LazyGridState.isItemComposed(lazyIndex: Int): Boolean = layoutInfo.visibleItemsInfo.any {
+    it.index ==
+        lazyIndex
+}

@@ -10,11 +10,11 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.mobile.imeDialogProperties
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.feature.messages.resources.Res
 import su.afk.yummy.tv.feature.messages.resources.messages_edit_title
 import su.afk.yummy.tv.feature.messages.resources.messages_save
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun EditMessageMobileDialog(
     text: String,

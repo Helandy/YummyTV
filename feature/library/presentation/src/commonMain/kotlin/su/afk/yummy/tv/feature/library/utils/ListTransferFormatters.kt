@@ -68,20 +68,18 @@ fun UserAnimeList.transferLabel(): String = stringResource(
 )
 
 @Composable
-fun AnimeListImportProgress.phaseLabel(): String =
-    when (phase) {
-        AnimeListImportPhase.RESOLVING_TITLES ->
-            stringResource(Res.string.library_transfer_phase_resolving, processed, total)
-        AnimeListImportPhase.LOADING_CURRENT_LIST ->
-            stringResource(Res.string.library_transfer_phase_loading_current)
-        AnimeListImportPhase.APPLYING_CHANGES ->
-            stringResource(Res.string.library_transfer_phase_applying, processed, total)
-    }
+fun AnimeListImportProgress.phaseLabel(): String = when (phase) {
+    AnimeListImportPhase.RESOLVING_TITLES ->
+        stringResource(Res.string.library_transfer_phase_resolving, processed, total)
+    AnimeListImportPhase.LOADING_CURRENT_LIST ->
+        stringResource(Res.string.library_transfer_phase_loading_current)
+    AnimeListImportPhase.APPLYING_CHANGES ->
+        stringResource(Res.string.library_transfer_phase_applying, processed, total)
+}
 
-fun AnimeListImportProgress.fractionOrNull(): Float? =
-    when (phase) {
-        AnimeListImportPhase.LOADING_CURRENT_LIST -> null
-        AnimeListImportPhase.RESOLVING_TITLES,
-        AnimeListImportPhase.APPLYING_CHANGES,
-        -> if (total > 0) (processed.toFloat() / total.toFloat()).coerceIn(0f, 1f) else null
-    }
+fun AnimeListImportProgress.fractionOrNull(): Float? = when (phase) {
+    AnimeListImportPhase.LOADING_CURRENT_LIST -> null
+    AnimeListImportPhase.RESOLVING_TITLES,
+    AnimeListImportPhase.APPLYING_CHANGES,
+    -> if (total > 0) (processed.toFloat() / total.toFloat()).coerceIn(0f, 1f) else null
+}

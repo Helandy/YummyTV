@@ -9,12 +9,13 @@ package su.afk.yummy.tv.source.alloha.data.extractor
  * encrypt it, it only shuffles its characters, so the server can tell a client that ran the page
  * code from one that merely replayed a URL. The shuffle must be reproduced exactly.
  */
-internal fun allohaBorthHeader(fingerprint: String, viewporti: String): String =
-    "$fingerprint|${allohaBorthTail(viewporti)}"
+internal fun allohaBorthHeader(
+    fingerprint: String,
+    viewporti: String,
+): String = "$fingerprint|${allohaBorthTail(viewporti)}"
 
 /** The seed after the page's three permutation passes. */
-internal fun allohaBorthTail(seed: String): String =
-    unscramble(reorderByBitWidth(reorderByBitDepth(seed)))
+internal fun allohaBorthTail(seed: String): String = unscramble(reorderByBitWidth(reorderByBitDepth(seed)))
 
 private fun ceilLog2(length: Int): Int {
     var u = 0

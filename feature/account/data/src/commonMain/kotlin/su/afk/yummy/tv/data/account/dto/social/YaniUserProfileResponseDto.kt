@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniUserProfileResponseDto(
-    val response: YaniUserProfileDto = YaniUserProfileDto(),
-)
+data class YaniUserProfileResponseDto(val response: YaniUserProfileDto = YaniUserProfileDto())

@@ -43,5 +43,4 @@ internal fun selectCvhItem(
         ?: candidates.first()
 }
 
-private fun String.equalsKey(key: String): Boolean =
-    key.isNotBlank() && equals(key, ignoreCase = true)
+private fun String.equalsKey(key: String): Boolean = key.isNotBlank() && equals(key, ignoreCase = true)

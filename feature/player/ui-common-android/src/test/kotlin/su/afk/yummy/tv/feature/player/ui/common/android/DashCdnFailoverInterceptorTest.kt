@@ -28,7 +28,11 @@ class DashCdnFailoverInterceptorTest {
                 .message("test").body("ok".toResponseBody()).build()
         }.build()
 
-    private fun call(client: OkHttpClient, host: String, authenticated: Boolean = false) {
+    private fun call(
+        client: OkHttpClient,
+        host: String,
+        authenticated: Boolean = false,
+    ) {
         val request = Request.Builder().url("https://$host$path")
             .apply { if (authenticated) header("Authorization", "Bearer test") }.header("Range", "bytes=500-").build()
         client.newCall(request).execute().use { assertEquals(206, it.code) }
@@ -69,12 +73,17 @@ class DashCdnFailoverInterceptorTest {
 
     @Test
     fun unrelatedRepresentationsAndDifferentPathsDoNotSupplyMirrors() {
-        assertEquals(null, DashCdnRoutes.fromRepresentations(sequenceOf(
-            listOf("https://$first/film/"),
-            listOf("https://$second/film/"),
-            listOf("https://$first/film/", "https://$second/different/"),
-            listOf("https://$first/film/", "http://$second/film/"),
-        )))
+        assertEquals(
+            null,
+            DashCdnRoutes.fromRepresentations(
+                sequenceOf(
+                    listOf("https://$first/film/"),
+                    listOf("https://$second/film/"),
+                    listOf("https://$first/film/", "https://$second/different/"),
+                    listOf("https://$first/film/", "http://$second/film/"),
+                ),
+            ),
+        )
     }
 
     @Test

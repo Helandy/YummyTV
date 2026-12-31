@@ -6,12 +6,11 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchedL
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchedMediumRemainingMinutesKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchedShortRemainingMinutesKey
 
-internal fun Preferences.watchedThresholds(): WatchedThresholds =
-    WatchedThresholds(
-        shortMinutes = this[watchedShortRemainingMinutesKey]
-            ?: WatchedThresholds.DEFAULT_SHORT_MINUTES,
-        mediumMinutes = this[watchedMediumRemainingMinutesKey]
-            ?: WatchedThresholds.DEFAULT_MEDIUM_MINUTES,
-        longMinutes = this[watchedLongRemainingMinutesKey]
-            ?: WatchedThresholds.DEFAULT_LONG_MINUTES,
-    ).coerced()
+internal fun Preferences.watchedThresholds(): WatchedThresholds = WatchedThresholds(
+    shortMinutes = this[watchedShortRemainingMinutesKey]
+        ?: WatchedThresholds.DEFAULT_SHORT_MINUTES,
+    mediumMinutes = this[watchedMediumRemainingMinutesKey]
+        ?: WatchedThresholds.DEFAULT_MEDIUM_MINUTES,
+    longMinutes = this[watchedLongRemainingMinutesKey]
+        ?: WatchedThresholds.DEFAULT_LONG_MINUTES,
+).coerced()

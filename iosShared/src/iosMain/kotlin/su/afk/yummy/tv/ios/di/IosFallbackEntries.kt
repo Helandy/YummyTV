@@ -42,99 +42,101 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewEntry
-import yummytv.iosshared.generated.resources.Res as IosRes
 import yummytv.iosshared.generated.resources.ios_common_back
 import yummytv.iosshared.generated.resources.ios_common_retry
 import yummytv.iosshared.generated.resources.ios_error_msg_generic
 import yummytv.iosshared.generated.resources.ios_error_title_fallback
+import yummytv.iosshared.generated.resources.Res as IosRes
 
-internal class IosErrorScreenEntry(
-    private val retryStorage: RetryStorage,
-) : IErrorScreenEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<CommonScreenDestination.ErrorNavigatorDest> { dest ->
-                val error = dest.error
-                val title = error.title.ifBlank { stringResource(IosRes.string.ios_error_title_fallback) }
-                val message = error.message.ifBlank {
-                    error.fallback.orEmpty().ifBlank { stringResource(IosRes.string.ios_error_msg_generic) }
-                }
-                val retryKey = error.retryKey
-                BaseScreen(
-                    isScroll = false,
-                    contentModifier = Modifier.navigationBarsPadding(),
-                    customTopBar = {
-                        MobileTopBar(title = title, onBack = { nav.back() })
-                    },
+internal class IosErrorScreenEntry(private val retryStorage: RetryStorage) : IErrorScreenEntry {
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<CommonScreenDestination.ErrorNavigatorDest> { dest ->
+            val error = dest.error
+            val title = error.title.ifBlank { stringResource(IosRes.string.ios_error_title_fallback) }
+            val message = error.message.ifBlank {
+                error.fallback.orEmpty().ifBlank { stringResource(IosRes.string.ios_error_msg_generic) }
+            }
+            val retryKey = error.retryKey
+            BaseScreen(
+                isScroll = false,
+                contentModifier = Modifier.navigationBarsPadding(),
+                customTopBar = {
+                    MobileTopBar(title = title, onBack = { nav.back() })
+                },
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (retryKey != null) {
-                            Spacer(modifier = Modifier.height(20.dp))
-                            Button(
-                                onClick = {
-                                    val action = retryStorage.consume(retryKey)
-                                    nav.back()
-                                    action?.invoke()
-                                },
-                            ) {
-                                Text(stringResource(IosRes.string.ios_common_retry))
-                            }
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (retryKey != null) {
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Button(
+                            onClick = {
+                                val action = retryStorage.consume(retryKey)
+                                nav.back()
+                                action?.invoke()
+                            },
+                        ) {
+                            Text(stringResource(IosRes.string.ios_common_retry))
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedButton(onClick = { nav.back() }) {
-                            Text(stringResource(IosRes.string.ios_common_back))
-                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedButton(onClick = { nav.back() }) {
+                        Text(stringResource(IosRes.string.ios_common_back))
                     }
                 }
             }
         }
+    }
 }
 
 internal class IosImageViewEntry : IImageViewEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<CommonScreenDestination.ImageViewDest> { dest ->
-                val urls = dest.imageUrls.filter { it.isNotBlank() }
-                val initialPage = dest.selectedIndex.coerceIn(0, (urls.size - 1).coerceAtLeast(0))
-                val pagerState = rememberPagerState(initialPage = initialPage) { urls.size }
-                val title = if (urls.size > 1) "${pagerState.currentPage + 1} / ${urls.size}" else ""
-                BaseScreen(
-                    isScroll = false,
-                    contentModifier = Modifier.navigationBarsPadding(),
-                    customTopBar = {
-                        MobileTopBar(title = title, onBack = { nav.back() })
-                    },
-                ) {
-                    if (urls.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black),
-                        )
-                    } else {
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black),
-                        ) { page ->
-                            ZoomableImagePage(url = urls[page])
-                        }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<CommonScreenDestination.ImageViewDest> { dest ->
+            val urls = dest.imageUrls.filter { it.isNotBlank() }
+            val initialPage = dest.selectedIndex.coerceIn(0, (urls.size - 1).coerceAtLeast(0))
+            val pagerState = rememberPagerState(initialPage = initialPage) { urls.size }
+            val title = if (urls.size > 1) "${pagerState.currentPage + 1} / ${urls.size}" else ""
+            BaseScreen(
+                isScroll = false,
+                contentModifier = Modifier.navigationBarsPadding(),
+                customTopBar = {
+                    MobileTopBar(title = title, onBack = { nav.back() })
+                },
+            ) {
+                if (urls.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black),
+                    )
+                } else {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black),
+                    ) { page ->
+                        ZoomableImagePage(url = urls[page])
                     }
                 }
             }
         }
+    }
 }
 
 @Composable

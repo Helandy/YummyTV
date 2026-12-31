@@ -13,9 +13,14 @@ class VideoDownloadNotificationReceiver : BroadcastReceiver() {
 
     val restartVideoDownload: RestartVideoDownloadUseCase by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    val scope: CoroutineScope by lazy { org.koin.core.context.GlobalContext.get().get(org.koin.core.qualifier.named("IoApplicationScope")) }
+    val scope: CoroutineScope by lazy {
+        org.koin.core.context.GlobalContext.get().get(org.koin.core.qualifier.named("IoApplicationScope"))
+    }
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val downloadId = intent.getLongExtra(EXTRA_DOWNLOAD_ID, 0L).takeIf { it > 0L } ?: return
         val pendingResult = goAsync()
         scope.launch {

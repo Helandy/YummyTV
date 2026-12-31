@@ -47,19 +47,21 @@ private val UPSTREAM_SERVER_ERROR_REGEX = Regex("""\bHTTP\s+5(?:0[0-4]|2[0-6])\b
  * свёрнуто в строку вида `"ConnectException: Failed to connect to host"` или обёрнуто в скобки
  * (`"Alloha: session was not opened (UnknownHostException: ...)"`), поэтому проверяем и тип, и сообщение.
  */
-fun isNetworkResolveFailure(throwable: Throwable?, message: String?): Boolean =
-    throwable?.isNetworkError() == true ||
-        message?.trimStart()?.let { text ->
-            NETWORK_ERROR_TYPE_PREFIXES.any { prefix ->
-                text.startsWith("$prefix:") ||
-                    text == prefix ||
-                    text.contains("($prefix:") ||
-                    text.contains("($prefix)") ||
-                    text.contains("($prefix,") ||
-                    text.contains(" $prefix:") ||
-                    text.contains(" $prefix)") ||
-                    text.contains(" $prefix,")
-            } ||
-                NETWORK_ERROR_MESSAGE_MARKERS.any { text.contains(it, ignoreCase = true) } ||
-                UPSTREAM_SERVER_ERROR_REGEX.containsMatchIn(text)
-        } == true
+fun isNetworkResolveFailure(
+    throwable: Throwable?,
+    message: String?,
+): Boolean = throwable?.isNetworkError() == true ||
+    message?.trimStart()?.let { text ->
+        NETWORK_ERROR_TYPE_PREFIXES.any { prefix ->
+            text.startsWith("$prefix:") ||
+                text == prefix ||
+                text.contains("($prefix:") ||
+                text.contains("($prefix)") ||
+                text.contains("($prefix,") ||
+                text.contains(" $prefix:") ||
+                text.contains(" $prefix)") ||
+                text.contains(" $prefix,")
+        } ||
+            NETWORK_ERROR_MESSAGE_MARKERS.any { text.contains(it, ignoreCase = true) } ||
+            UPSTREAM_SERVER_ERROR_REGEX.containsMatchIn(text)
+    } == true

@@ -101,8 +101,13 @@ internal class AuthTokenStorage(
 
     fun clear() = store.removeRecord()
 
-    private fun encode(mode: TokenStorageMode, token: String): Result<String> =
-        runCatching { mode.tag() + cipher(mode).encrypt(token) }
+    private fun encode(
+        mode: TokenStorageMode,
+        token: String,
+    ): Result<String> = runCatching {
+        mode.tag() +
+            cipher(mode).encrypt(token)
+    }
 
     private fun switchToFallback() {
         if (mode == TokenStorageMode.FALLBACK) return
@@ -111,13 +116,13 @@ internal class AuthTokenStorage(
         onModeChanged(TokenStorageMode.FALLBACK)
     }
 
-    private fun cipher(mode: TokenStorageMode): TokenCipher =
-        ciphers.getOrPut(mode) { cipherFactory(mode) }
+    private fun cipher(mode: TokenStorageMode): TokenCipher = ciphers.getOrPut(mode) { cipherFactory(mode) }
 
-    private fun String.recordMode(): TokenStorageMode = when (first()) {
-        FALLBACK_TAG -> TokenStorageMode.FALLBACK
+    private fun String.recordMode(): TokenStorageMode = if (first() == FALLBACK_TAG) {
+        TokenStorageMode.FALLBACK
+    } else {
         // Записи до появления меток всегда keystore-режима.
-        else -> TokenStorageMode.KEYSTORE
+        TokenStorageMode.KEYSTORE
     }
 
     private fun String.recordPayload(): String = when (first()) {
@@ -125,8 +130,7 @@ internal class AuthTokenStorage(
         else -> this
     }
 
-    private fun TokenStorageMode.tag(): Char =
-        if (this == TokenStorageMode.FALLBACK) FALLBACK_TAG else KEYSTORE_TAG
+    private fun TokenStorageMode.tag(): Char = if (this == TokenStorageMode.FALLBACK) FALLBACK_TAG else KEYSTORE_TAG
 
     private companion object {
         // Base64 NO_WRAP не содержит '*' и '~', поэтому метка не сливается со старыми записями.

@@ -18,8 +18,12 @@ val sourceSamebandDataModule = module {
     factory { SamebandExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { SamebandExtraVideoRepository(findAvailability = get(), listEpisodes = get()) }
     single<SamebandRepository> { get<SamebandRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceSamebandData.bindExtraVideoRepository")) { get<SamebandExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceSamebandData.bindExtraStreamRepository")) { get<SamebandExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceSamebandData.bindExtraVideoRepository")) {
+        get<SamebandExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceSamebandData.bindExtraStreamRepository")) {
+        get<SamebandExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

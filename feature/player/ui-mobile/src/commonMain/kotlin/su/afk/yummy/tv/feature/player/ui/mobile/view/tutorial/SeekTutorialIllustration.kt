@@ -15,7 +15,7 @@ internal fun SeekTutorialIllustration(accent: Color) {
     Canvas(
         Modifier
             .fillMaxWidth(0.9f)
-            .aspectRatio(16f / 9f)
+            .aspectRatio(16f / 9f),
     ) {
         val progress = progressState.value
         drawTutorialScreenFrame()

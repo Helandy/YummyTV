@@ -4,9 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.analyticsType
 
-internal class ScheduleAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class ScheduleAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл экран расписания.
      */
@@ -19,7 +17,10 @@ internal class ScheduleAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventAnimeSelected(animeId: Int, animeName: String? = null) {
+    fun eventAnimeSelected(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
     }
 

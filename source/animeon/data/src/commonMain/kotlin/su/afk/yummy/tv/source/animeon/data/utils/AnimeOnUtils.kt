@@ -18,17 +18,25 @@ private val MOON_PAGE = Regex("""^https://moonanime\.(?:art|net|vip)/iframe/""")
 private val json = Json { ignoreUnknownKeys = true }
 
 /** Страница серий плеера тайтла, начиная с серии [episode] (`skip` считается с нуля). */
-internal fun animeOnEpisodesUrl(titleKey: String, playerId: Int, translationId: Int, episode: Int): String =
+internal fun animeOnEpisodesUrl(
+    titleKey: String,
+    playerId: Int,
+    translationId: Int,
+    episode: Int,
+): String =
     "$ANIMEON_BASE_URL/api/player/$titleKey/episodes?take=1&skip=${episode - 1}&playerId=$playerId&translationId=$translationId"
 
 internal fun animeOnVideoUrl(episodeId: Int): String = "$ANIMEON_BASE_URL/api/player/$episodeId/episode"
 
 /** Id серии с номером [episode]; `null`, если страница пришла с другой серией (запрошенной нет). */
-internal fun animeOnEpisodeId(body: String, episode: Int): Int? =
-    json.decodeFromString<AnimeOnEpisodesDto>(body).episodes.firstOrNull { it.episode == episode }?.id
+internal fun animeOnEpisodeId(
+    body: String,
+    episode: Int,
+): Int? = json.decodeFromString<AnimeOnEpisodesDto>(body).episodes.firstOrNull { it.episode == episode }?.id
 
 /** Адрес страницы плеера из ответа сайта; `null`, если ответ пуст. Какой это плеер, решает разбор плеера. */
-internal fun animeOnPlayerUrl(body: String): String? = json.decodeFromString<AnimeOnVideoUrlDto>(body).videoUrl?.takeIf { it.isNotBlank() }
+internal fun animeOnPlayerUrl(body: String): String? =
+    json.decodeFromString<AnimeOnVideoUrlDto>(body).videoUrl?.takeIf { it.isNotBlank() }
 
 /** Озвучка, которую сайт выбрал на странице плеера; `null`, если ответ её не называет. */
 internal fun animeOnPlayerTrack(body: String): String? =

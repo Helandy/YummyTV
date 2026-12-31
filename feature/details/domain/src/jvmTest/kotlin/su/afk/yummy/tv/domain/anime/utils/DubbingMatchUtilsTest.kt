@@ -80,7 +80,10 @@ class DubbingMatchUtilsTest {
 
     @Test
     fun `4k team names find their yani dubbings`() {
-        assertEquals(listOf("Озвучка AniLibria"), matchDubbingNames("AniLiberty (AniLibria)", listOf("Озвучка AniLibria", "Озвучка AniStar")))
+        assertEquals(
+            listOf("Озвучка AniLibria"),
+            matchDubbingNames("AniLiberty (AniLibria)", listOf("Озвучка AniLibria", "Озвучка AniStar")),
+        )
         assertEquals(listOf("Озвучка AniLibria"), matchDubbingNames("AniLiberty", listOf("Озвучка AniLibria")))
         assertEquals(
             listOf("Озвучка Freedub", "Дубляж Freedub"),
@@ -114,8 +117,14 @@ class DubbingMatchUtilsTest {
 
     @Test
     fun `studio band russian and latin spellings match`() {
-        assertEquals("Озвучка Студийная банда", matchDubbingName("StudioBand", listOf("Озвучка Студийная банда", "Озвучка AniLibria")))
-        assertEquals("Озвучка StudioBand", matchDubbingName("Студийная банда", listOf("Озвучка StudioBand", "Озвучка AniLibria")))
+        assertEquals(
+            "Озвучка Студийная банда",
+            matchDubbingName("StudioBand", listOf("Озвучка Студийная банда", "Озвучка AniLibria")),
+        )
+        assertEquals(
+            "Озвучка StudioBand",
+            matchDubbingName("Студийная банда", listOf("Озвучка StudioBand", "Озвучка AniLibria")),
+        )
     }
 
     @Test
@@ -149,7 +158,13 @@ class DubbingMatchUtilsTest {
         assertEquals("Субтитры Crunchyroll", matchDubbingName("Crunchyroll.Subtitles", pool))
         assertEquals("Субтитры Netflix", matchDubbingName("Netflix.Subtitles", pool))
         assertEquals("Озвучка Freedub", matchDubbingName("FreedubStudio", pool + "Озвучка Freedub"))
-        assertEquals("Субтитры Kazoku Project", matchDubbingName("Kazoku Project|Субтитры", pool + "Субтитры Kazoku Project" + "Озвучка Kazoku Project"))
+        assertEquals(
+            "Субтитры Kazoku Project",
+            matchDubbingName(
+                "Kazoku Project|Субтитры",
+                pool + "Субтитры Kazoku Project" + "Озвучка Kazoku Project",
+            ),
+        )
         assertEquals("Субтитры", matchDubbingName("Субтитры в 4К", pool + "Субтитры"))
         assertEquals("Субтитры Wakanim", matchDubbingName("Wakanim", pool + "Субтитры Wakanim"))
         assertNull(matchDubbingName("AniLibria.Subtitles", pool + "Озвучка AniLibria"))
@@ -227,7 +242,12 @@ class DubbingMatchUtilsTest {
             video(-2, "QTV", "Moon", "source://a/2", episode = "01"),
         )
         assertEquals(listOf(-1, -2), dropDuplicateExtras(listOf(one)).map { it.id })
-        assertEquals(listOf(-1, -2), dropDuplicateExtras(listOf(one, listOf(video(-3, "QTV", "Moon", "source://b/1", episode = "1")))).map { it.id })
+        assertEquals(
+            listOf(-1, -2),
+            dropDuplicateExtras(listOf(one, listOf(video(-3, "QTV", "Moon", "source://b/1", episode = "1")))).map {
+                it.id
+            },
+        )
     }
 
     @Test
@@ -246,7 +266,13 @@ class DubbingMatchUtilsTest {
         assertEquals(listOf(-2, -3), kept.map { it.id })
     }
 
-    private fun video(id: Int, dubbing: String, player: String, url: String, episode: String = "1") = AnimeVideo(
+    private fun video(
+        id: Int,
+        dubbing: String,
+        player: String,
+        url: String,
+        episode: String = "1",
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = dubbing,

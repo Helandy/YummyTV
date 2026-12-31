@@ -1,56 +1,28 @@
 package su.afk.yummy.tv.feature.player.ui.tv.view.player
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.compose.ContentFrame
-import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
-import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
-import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.PlayerState
+import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
+import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerBlackBackdrop
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerBufferingIndicator
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerDecoderCapabilityEffect
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerDiagnosticsOverlay
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerEpisodeEndController
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerKeepScreenOnEffect
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerLifecycleEffect
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerListenerEffect
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerMediaItemEffect
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerProgressPollingEffect
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerQualityAdaptationEffect
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerSpeedOptions
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerSubtitleOverlay
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerTrackOption
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerVideoEnhancementOverloadEffect
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerVolumeEffect
-import su.afk.yummy.tv.feature.player.ui.common.android.model.StepSeekDirection
 import su.afk.yummy.tv.feature.player.ui.common.android.model.rememberPlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberDelayedRecoveryIndicator
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerAutoHideController
@@ -67,25 +39,23 @@ import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerStepSeekTo
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerSystemVolumeController
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerTrackMenu
 import su.afk.yummy.tv.feature.player.ui.common.android.rememberPlayerVolumeController
+import su.afk.yummy.tv.feature.player.ui.common.android.rememberRenderedQuality
 import su.afk.yummy.tv.feature.player.ui.common.android.service.rememberPlayerPlaybackSessionClient
-import su.afk.yummy.tv.feature.player.ui.common.android.toastIcon
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.toProgressSource
-import su.afk.yummy.tv.feature.player.ui.common.android.view.PlayerEndPromptCountdownEffect
 import su.afk.yummy.tv.feature.player.ui.tv.model.PanelReturnFocusTarget
 import su.afk.yummy.tv.feature.player.ui.tv.model.PlayerControlFocusTarget
-import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeUnavailable
-import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
-import su.afk.yummy.tv.feature.player.ui.tv.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerExitState
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerPanel
 import su.afk.yummy.tv.feature.player.ui.tv.model.rememberTvPlayerFocusRequesters
 import su.afk.yummy.tv.feature.player.ui.tv.model.rememberTvPlayerPanelsState
 import su.afk.yummy.tv.feature.player.ui.tv.model.rememberTvPlayerVolumeKeysState
-import su.afk.yummy.tv.feature.player.ui.tv.utils.tvPlayerContentScale
-import su.afk.yummy.tv.feature.player.ui.tv.view.TvPlayerRecoveryHint
+import su.afk.yummy.tv.feature.player.ui.tv.view.player.exo.TvExoPlayerPanelsSection
+import su.afk.yummy.tv.feature.player.ui.tv.view.player.exo.TvExoPlayerRuntimeEffects
+import su.afk.yummy.tv.feature.player.ui.tv.view.player.exo.TvExoPlayerStatusOverlays
+import su.afk.yummy.tv.feature.player.ui.tv.view.player.exo.TvExoPlayerVideoLayer
+import su.afk.yummy.tv.feature.player.ui.tv.view.player.exo.handleTvPlayerVolumeKeyEvent
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
-import su.afk.yummy.tv.feature.player.ui.common.android.rememberRenderedQuality
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -138,9 +108,10 @@ internal fun TvExoPlayerView(
     // Пока виден хинт восстановления, оверлей нельзя автоскрывать:
     // иначе фокус уйдёт на скрытый key-оверлей и кнопки хинта станут недостижимы
     val recoveryHintVisible = playback.showRecoveryHint
+    val overlaysBlockingAutoHide = panels.isAnyOpen || prompts.anyVisible || recoveryHintVisible
     val autoHide = rememberPlayerAutoHideController(
         hideDelay = state.controlsAutoHideSeconds.seconds,
-        canHide = { !panels.isAnyOpen && !prompts.anyVisible && !recoveryHintVisible },
+        canHide = { !overlaysBlockingAutoHide },
         onHide = { controllerVisible = false },
     )
 
@@ -149,11 +120,7 @@ internal fun TvExoPlayerView(
 
     fun onInteraction() {
         controllerVisible = true
-        when {
-            panels.isAnyOpen || prompts.anyVisible || recoveryHintVisible -> autoHide.cancel()
-            wantsPlay -> autoHide.schedule()
-            else -> autoHide.cancel()
-        }
+        if (!overlaysBlockingAutoHide && wantsPlay) autoHide.schedule() else autoHide.cancel()
     }
 
     LaunchedEffect(recoveryHintVisible) {
@@ -266,7 +233,10 @@ internal fun TvExoPlayerView(
         onLeftEnd = prompts::onLeftEnd,
     )
 
-    fun togglePanel(panel: TvPlayerPanel, returnFocusTarget: PanelReturnFocusTarget) {
+    fun togglePanel(
+        panel: TvPlayerPanel,
+        returnFocusTarget: PanelReturnFocusTarget,
+    ) {
         val opened = panels.toggle(panel)
         if (!opened) panels.pendingReturnFocusTarget = returnFocusTarget
         if (opened) autoHide.cancel() else onInteraction()
@@ -304,238 +274,71 @@ internal fun TvExoPlayerView(
 
     val masterUrl = playback.playbackUrl.takeIf { playback.videoHeightCap != null }
     val renderedQuality = rememberRenderedQuality(player, masterUrl, playback.activeQuality)
-    PlayerDecoderCapabilityEffect(player = player, onEvent = onPlayerEvent)
 
-    PlayerVideoEnhancementOverloadEffect(
-        player = player,
-        enabled = state.videoEnhancementMode != VideoEnhancementMode.OFF &&
-            !state.keepVideoEnhancementOnFrameDrops,
-        disableOn1080p = state.disableVideoEnhancementOn1080p,
-        onEvent = onPlayerEvent,
-    )
-
-    PlayerQualityAdaptationEffect(
+    TvExoPlayerRuntimeEffects(
+        state = state,
+        playback = playback,
         streamUrl = streamUrl,
-        player = player,
-        enabled = playback.adaptiveQuality,
-        qualities = playback.qualityLabels,
-        activeQuality = playback.activeQuality,
-        ceilingHeight = playback.adaptiveCeilingHeight,
+        episodeKey = episodeKey,
         masterUrl = masterUrl,
-        onEvent = onPlayerEvent,
-    )
-
-    PlayerListenerEffect(
-        player = player,
-        skipUi = skipUi,
-        stepSeekToast = stepSeekToast,
-        fallbackDurationMs = { progress.duration },
-        wantsPlay = { playbackShouldPlay },
-        onWantsPlayChanged = {
-            if (!tutorialBlocksPlayback) wantsPlay = it
-        },
-        autoHide = { schedule -> if (schedule) autoHide.schedule() else autoHide.cancel() },
-        onEpisodeEnd = episodeEnd::onEpisodeEnd,
-        onEvent = onPlayerEvent,
-    )
-
-    LaunchedEffect(player, activeSpeed) {
-        player.setPlaybackSpeed(activeSpeed)
-    }
-
-    PlayerVolumeEffect(
-        player = player,
-        advancedVolumeEnabled = advancedVolumeEnabled,
-        volumeLevel = playerVolumeLevel,
-    )
-
-    PlayerProgressPollingEffect(
         player = player,
         progress = progress,
         reporter = reporter,
-        episodeKey = episodeKey,
-        onPositionAtEnd = episodeEnd::onEpisodeEnd,
-    )
-
-    TvPlayerFocusEffects(
+        skipUi = skipUi,
+        stepSeekToast = stepSeekToast,
         focus = focus,
         panels = panels,
         prompts = prompts,
-        controllerVisible = controllerVisible,
-        recoveryHintVisible = recoveryHintVisible,
-        tutorialActive = state.tvControlsTutorialReady && state.showTvControlsTutorial,
-        restoreControlFocusTarget = restoreControlFocusTarget,
-        skipFocusRequested = skipFocusRequested,
-        onSkipFocusHandled = { skipFocusRequested = false },
-        onControlFocusRestored = onControlFocusRestored,
-    )
-
-    TvPlayerAutoSkipEffect(
+        autoHide = autoHide,
+        episodeEnd = episodeEnd,
         activeSkip = activeSkip,
         isMediaReady = isMediaReady,
-        autoSkipOpeningsEndings = state.autoSkipOpeningsEndings,
-        delaySeconds = state.autoSkipDelaySeconds,
-        isPlaying = playbackShouldPlay,
-        skipUi = skipUi,
-        autoHide = autoHide,
-        onRequestSkipFocus = { skipFocusRequested = true },
+        activeSpeed = activeSpeed,
+        advancedVolumeEnabled = advancedVolumeEnabled,
+        playerVolumeLevel = playerVolumeLevel,
+        playbackShouldPlay = playbackShouldPlay,
+        tutorialBlocksPlayback = tutorialBlocksPlayback,
+        controllerVisible = controllerVisible,
+        recoveryHintVisible = recoveryHintVisible,
+        restoreControlFocusTarget = restoreControlFocusTarget,
+        skipFocusRequested = skipFocusRequested,
+        onWantsPlayChanged = { wantsPlay = it },
         onControllerVisibleChange = { controllerVisible = it },
-        onSkipActiveSegment = { reportSelection -> skipActiveSegment(reportSelection) },
+        onRequestSkipFocus = { skipFocusRequested = true },
+        onSkipFocusHandled = { skipFocusRequested = false },
+        onSkipActiveSegment = ::skipActiveSegment,
+        onControlFocusRestored = onControlFocusRestored,
+        onCloseNextEpisodeUnavailable = ::closeNextEpisodeUnavailable,
+        onPlayerEvent = onPlayerEvent,
     )
-
-    PlayerEndPromptCountdownEffect(
-        promptState = prompts.nextEpisodePrompt,
-        contentKey = episodeKey,
-        onPromptStateChange = { prompts.nextEpisodePrompt = it },
-        onFinished = episodeEnd::playNextEpisode,
-    )
-
-    BackHandler(enabled = panels.isAnyOpen || prompts.anyVisible || controllerVisible) {
-        if (panels.isAnyOpen || prompts.anyVisible) {
-            if (prompts.nextEpisodeUnavailable != null) closeNextEpisodeUnavailable()
-            prompts.dismissNextEpisode()
-            prompts.finalEpisodeActionPrompt = null
-            panels.close(
-                returnFocusTarget = when (panels.activePanel) {
-                    TvPlayerPanel.Quality -> PanelReturnFocusTarget.Quality
-                    TvPlayerPanel.Dubbing -> PanelReturnFocusTarget.Dubbing
-                    TvPlayerPanel.Balancer -> PanelReturnFocusTarget.Balancer
-                    TvPlayerPanel.Episodes -> PanelReturnFocusTarget.Episodes
-                    TvPlayerPanel.PlayerSettings -> PanelReturnFocusTarget.PlayerSettings
-                    TvPlayerPanel.Alloha -> PanelReturnFocusTarget.Alloha
-                    null -> null
-                },
-            )
-        } else {
-            autoHide.cancel()
-            controllerVisible = false
-        }
-    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .testTag("player_view")
             .onPreviewKeyEvent { event ->
-                // «Продвинутая» громкость меняет внутренний уровень плеера (±1%, 0–200%),
-                // иначе — системную (если включён перехват). Без обеих настроек кнопки
-                // уходят системе — поведение по умолчанию не меняем.
-                if (!advancedVolumeEnabled && !state.tvPlayerVolumeKeysEnabled) {
-                    return@onPreviewKeyEvent false
-                }
-                if (event.type != KeyEventType.KeyDown) {
-                    return@onPreviewKeyEvent event.key == Key.VolumeUp ||
-                        event.key == Key.VolumeDown
-                }
-                val up = when (event.key) {
-                    Key.VolumeUp -> true
-                    Key.VolumeDown -> false
-                    else -> return@onPreviewKeyEvent false
-                }
-                if (advancedVolumeEnabled) {
-                    volumeKeys.show(volumeController.stepBy(if (up) 1 else -1))
-                } else {
-                    val fraction = systemVolume.stepBy(if (up) 0.01f else -0.01f)
-                    volumeKeys.show((fraction * 100f).roundToInt())
-                }
-                true
+                handleTvPlayerVolumeKeyEvent(
+                    event = event,
+                    advancedVolumeEnabled = advancedVolumeEnabled,
+                    volumeKeysEnabled = state.tvPlayerVolumeKeysEnabled,
+                    volumeController = volumeController,
+                    systemVolume = systemVolume,
+                    volumeKeys = volumeKeys,
+                )
             },
     ) {
-        // При выходе убираем SurfaceView из иерархии сразу: пока экран плеера доживает переход
-        // назад, его слой с последним кадром иначе висит поверх возвращаемого экрана.
-        if (!exitState.requested) {
-            ContentFrame(
-                player = player,
-                surfaceType = SURFACE_TYPE_SURFACE_VIEW,
-                contentScale = tvPlayerContentScale(state.resizeMode, state.zoomLevel),
-                keepContentOnReset = state.isPlaybackRecovering,
-                shutter = {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black),
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .focusProperties { canFocus = false },
-            )
-        }
-
-        PlayerSubtitleOverlay(
+        TvExoPlayerVideoLayer(
+            state = state,
             player = player,
-            style = state.subtitleStyle,
-            modifier = Modifier.fillMaxSize(),
-        )
-
-        if (state.showVideoDiagnostics) {
-            PlayerDiagnosticsOverlay(
-                player = player,
-                fontSize = 15.sp,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 8.dp, top = 96.dp, end = 8.dp),
-            )
-        }
-
-        TvPlayerPointerOverlay(
-            enabled = !panels.isAnyOpen && !prompts.anyVisible && !recoveryHintVisible,
-            onClick = {
-                if (controllerVisible) {
-                    autoHide.cancel()
-                    controllerVisible = false
-                } else {
-                    onInteraction()
-                }
+            exitRequested = exitState.requested,
+            pointerEnabled = !overlaysBlockingAutoHide,
+            controllerVisible = controllerVisible,
+            bufferingVisible = isBuffering || showRecoveryIndicator,
+            onHideController = {
+                autoHide.cancel()
+                controllerVisible = false
             },
-        )
-
-        PlayerBufferingIndicator(
-            visible = isBuffering || showRecoveryIndicator,
-            modifier = Modifier.align(Alignment.Center),
-        )
-
-        if (recoveryHintVisible) {
-            TvPlayerRecoveryHint(
-                onChangePlayer = if (playback.canChangePlayer) {
-                    { togglePanel(TvPlayerPanel.Balancer, PanelReturnFocusTarget.Balancer) }
-                } else {
-                    null
-                },
-                onChangeDubbing = if (playback.canChangeDubbing) {
-                    { togglePanel(TvPlayerPanel.Dubbing, PanelReturnFocusTarget.Dubbing) }
-                } else {
-                    null
-                },
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .offset(y = 100.dp),
-            )
-        }
-
-        if (!controllerVisible) {
-            TvPlayerHiddenKeyOverlay(
-                focusRequester = focus.overlay,
-                onSeekBackward = { seekController.stepSeek(StepSeekDirection.Backward) },
-                onSeekForward = { seekController.stepSeek(StepSeekDirection.Forward) },
-                onInteraction = ::onInteraction,
-            )
-        }
-
-        TvPlayerInfoBar(
-            visible = controllerVisible,
-            animeTitle = state.animeTitle,
-            episode = playback.activeEpisode,
-            dubbing = playback.activeDubbingLabel,
-            modifier = Modifier.align(Alignment.TopStart),
-        )
-
-        TvPlayerNameBadge(
-            visible = controllerVisible,
-            playerName = playback.activeBalancerLabel,
-            isDownloaded = playback.isDownloaded,
-            episodeFlags = playback.activeEpisodeFlags,
-            modifier = Modifier.align(Alignment.TopEnd),
+            onInteraction = ::onInteraction,
         )
 
         TvPlayerControlsOverlay(
@@ -566,199 +369,57 @@ internal fun TvExoPlayerView(
             onPrevEpisode = { onPlayerEvent(PlayerState.Event.PrevEpisode) },
             onNextEpisode = episodeEnd::requestNextEpisodeFromControls,
             onRateTitle = episodeEnd::rateTitle,
-            onToggleQuality = {
-                togglePanel(TvPlayerPanel.Quality, PanelReturnFocusTarget.Quality)
-            },
-            onToggleDubbing = {
-                togglePanel(TvPlayerPanel.Dubbing, PanelReturnFocusTarget.Dubbing)
-            },
-            onToggleBalancer = {
-                togglePanel(TvPlayerPanel.Balancer, PanelReturnFocusTarget.Balancer)
-            },
-            onToggleEpisodes = {
-                togglePanel(TvPlayerPanel.Episodes, PanelReturnFocusTarget.Episodes)
-            },
+            onToggleQuality = { togglePanel(TvPlayerPanel.Quality, PanelReturnFocusTarget.Quality) },
+            onToggleDubbing = { togglePanel(TvPlayerPanel.Dubbing, PanelReturnFocusTarget.Dubbing) },
+            onToggleBalancer = { togglePanel(TvPlayerPanel.Balancer, PanelReturnFocusTarget.Balancer) },
+            onToggleEpisodes = { togglePanel(TvPlayerPanel.Episodes, PanelReturnFocusTarget.Episodes) },
             onTogglePlayerSettings = {
                 togglePanel(TvPlayerPanel.PlayerSettings, PanelReturnFocusTarget.PlayerSettings)
             },
-            onToggleAlloha = {
-                togglePanel(TvPlayerPanel.Alloha, PanelReturnFocusTarget.Alloha)
-            },
+            onToggleAlloha = { togglePanel(TvPlayerPanel.Alloha, PanelReturnFocusTarget.Alloha) },
         )
 
-        TvPlayerPanelsHost(
+        TvExoPlayerPanelsSection(
+            state = state,
+            playback = playback,
+            player = player,
             panels = panels,
             focus = focus,
-            playback = playback,
-            servers = state.servers?.streams?.keys?.toList().orEmpty(),
-            selectedServer = state.servers?.selected,
-            qualities = playback.qualityLabels,
-            activeQuality = activeQuality,
+            progress = progress,
+            reporter = reporter,
+            trackMenu = trackMenu,
+            volumeController = volumeController,
             speeds = speeds,
+            activeQuality = activeQuality,
             activeSpeed = activeSpeed,
-            resizeMode = state.resizeMode,
-            zoomLevel = state.zoomLevel,
-            volumePercent = playerVolumePercent,
-            showVolume = advancedVolumeEnabled,
-            subtitleStyle = state.subtitleStyle,
-            subtitleSyncOffsetMs = state.subtitleSyncOffsetMs,
-            activeExternalSubtitleId = state.activeExternalSubtitle?.id,
-            openSubtitlesAvailable = state.openSubtitlesAvailable,
-            openSubtitles = state.openSubtitles,
-            openSubtitlesActions = TvOpenSubtitlesActions(
-                onOpened = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSheetOpened) },
-                onLanguageChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesLanguageChanged(it)) },
-                onQueryChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesQueryChanged(it)) },
-                onSeasonChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSeasonChanged(it)) },
-                onEpisodeChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesEpisodeChanged(it)) },
-                onMediaTypeChange = { onPlayerEvent(PlayerState.Event.OpenSubtitlesMediaTypeChanged(it)) },
-                onCandidateSelected = { onPlayerEvent(PlayerState.Event.OpenSubtitlesCandidateSelected(it)) },
-                onSearchSubmit = { onPlayerEvent(PlayerState.Event.OpenSubtitlesSearchSubmitted) },
-                onItemSelected = { item ->
-                    onPlayerEvent(
-                        PlayerState.Event.OpenSubtitlesTrackSelected(
-                            item = item,
-                            currentPosMs = player.currentPosition.coerceAtLeast(0L),
-                        ),
-                    )
-                    onInteraction()
-                },
-            ),
-            showStabilization = state.volumeStabilizationSupported,
-            stabilizationEnabled = state.volumeStabilizationEnabled,
-            videoEnhancementMode = state.videoEnhancementMode,
-            showAdaptiveQuality = playback.qualityLabels.size > 1,
-            adaptiveQualityEnabled = playback.adaptiveQuality,
-            audioTrackNames = trackMenu.audioOptions.map(PlayerTrackOption::label),
-            selectedAudioTrackIndex = trackMenu.selectedAudioIndex,
-            // Пустой список прячет секцию дорожек: «Выкл» в опциях есть всегда, даже без субтитров.
-            subtitleTrackNames = if (trackMenu.showSubtitleChoice) {
-                trackMenu.subtitleOptions.map(PlayerTrackOption::label)
-            } else {
-                emptyList()
-            },
-            selectedSubtitleTrackIndex = trackMenu.selectedSubtitleIndex,
-            onServerSelected = { server ->
-                val position = player.currentPosition.coerceAtLeast(0L)
-                reporter.saveProgress(position, progress.duration)
-                onPlayerEvent(PlayerState.Event.ServerSelected(server, position))
-                panels.close(PanelReturnFocusTarget.Quality)
-                onInteraction()
-            },
-            onQualitySelected = { idx ->
-                val position = player.currentPosition.coerceAtLeast(0L)
-                reporter.saveProgress(position, progress.duration)
-                onPlayerEvent(PlayerState.Event.QualitySelected(playback.qualityLabels[idx], position))
-                panels.close(PanelReturnFocusTarget.Quality)
-                onInteraction()
-            },
-            onDubbingSelected = { idx ->
-                onDubbingSelected(idx, player.currentPosition)
-                panels.close(PanelReturnFocusTarget.Dubbing)
-                onInteraction()
-            },
-            onBalancerSelected = { idx ->
-                onBalancerSelected(idx, player.currentPosition)
-                panels.close(PanelReturnFocusTarget.Balancer)
-                onInteraction()
-            },
-            onSpeedSelected = { idx ->
-                onPlayerEvent(PlayerState.Event.SpeedSelected(speeds[idx]))
-                onInteraction()
-            },
-            onResizeModeSelected = { mode ->
-                onPlayerEvent(PlayerState.Event.ResizeModeSelected(mode))
-                onInteraction()
-            },
-            onZoomLevelSelected = { level ->
-                if (level != state.zoomLevel || state.resizeMode != PlayerResizeMode.ZOOM) {
-                    onPlayerEvent(PlayerState.Event.ZoomLevelSelected(level))
-                }
-                onInteraction()
-            },
-            onVolumeChange = { volumeController.setPercent(it) },
-            onSubtitleStyleChange = { onPlayerEvent(PlayerState.Event.SubtitleStyleChanged(it)) },
-            onSubtitleSyncOffsetChange = {
-                onPlayerEvent(PlayerState.Event.SubtitleSyncOffsetChanged(it))
-                onInteraction()
-            },
-            onStabilizationChange = { onPlayerEvent(PlayerState.Event.VolumeStabilizationToggled(it)) },
-            onVideoEnhancementModeChange = { onPlayerEvent(PlayerState.Event.VideoEnhancementModeSelected(it)) },
-            onAdaptiveQualityChange = { onPlayerEvent(PlayerState.Event.AdaptiveQualityToggled(it)) },
-            onAudioTrackSelected = { idx ->
-                trackMenu.selectAudio(idx, player.currentPosition.coerceAtLeast(0L), onPlayerEvent)
-                panels.close(PanelReturnFocusTarget.Alloha)
-                onInteraction()
-            },
-            onSubtitleTrackSelected = { idx ->
-                // Панель не закрываем: рядом настройки оформления, их удобно крутить на живых сабах.
-                trackMenu.selectSubtitle(idx, player.currentPosition.coerceAtLeast(0L), onPlayerEvent)
-                onInteraction()
-            },
+            playerVolumePercent = playerVolumePercent,
+            advancedVolumeEnabled = advancedVolumeEnabled,
+            onDubbingSelected = onDubbingSelected,
+            onBalancerSelected = onBalancerSelected,
+            onPlayerEvent = onPlayerEvent,
+            onInteraction = ::onInteraction,
             onExitPanelDown = ::exitPanelDown,
         )
 
-        TvPlayerSkipSnackbar(
-            text = skipUi.snackbarText,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = if (controllerVisible) 136.dp else 36.dp),
-        )
-
-        TvPlayerEndPrompts(
+        TvExoPlayerStatusOverlays(
+            state = state,
+            playback = playback,
+            panels = panels,
             prompts = prompts,
             focus = focus,
-            hasNextEpisode = playback.hasNextEpisode,
-            activeEpisode = playback.activeEpisode,
-            onPlayNextEpisode = episodeEnd::playNextEpisode,
-            onSelectNextEpisodeSource = { option ->
-                prompts.nextEpisodeUnavailable = null
-                onPlayerEvent(PlayerState.Event.NextEpisodeSourceSelected(option.selection))
-            },
+            skipUi = skipUi,
+            stepSeekToast = stepSeekToast,
+            volumeKeys = volumeKeys,
+            exitState = exitState,
+            controllerVisible = controllerVisible,
+            recoveryHintVisible = recoveryHintVisible,
+            seekController = seekController,
+            episodeEnd = episodeEnd,
+            onTogglePanel = ::togglePanel,
+            onExitPanelDown = ::exitPanelDown,
             onCloseNextEpisodeUnavailable = ::closeNextEpisodeUnavailable,
-            onWatchAgain = {
-                episodeEnd.watchAgain(seekController::restartFromBeginning)
-                onInteraction()
-            },
-            onRateTitle = episodeEnd::rateTitle,
-            onManageSubscriptions = episodeEnd::manageSubscriptions,
-            onExit = {
-                exitState.request()
-                prompts.hideAll()
-                onPlayerEvent(PlayerState.Event.Back)
-            },
+            onPlayerEvent = onPlayerEvent,
             onInteraction = ::onInteraction,
-        )
-
-        TvPlayerInlineToast(
-            text = stepSeekToast.text,
-            icon = stepSeekToast.direction.toastIcon,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = if (controllerVisible) 136.dp else 36.dp),
-        )
-
-        TvPlayerInlineToast(
-            text = volumeKeys.indicatorText,
-            icon = Icons.AutoMirrored.Filled.VolumeUp,
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 48.dp),
-        )
-        TvPlayerEpisodesStrip(
-            visible = panels.isOpen(TvPlayerPanel.Episodes),
-            episodes = playback.episodes,
-            currentEpisodeIndex = playback.currentEpisodeIndex,
-            selectedFocusRequester = focus.selectedEpisodes,
-            animeId = state.animeId,
-            posterUrl = state.posterUrl,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            onEpisodeSelected = { number ->
-                panels.close(PanelReturnFocusTarget.Episodes)
-                onPlayerEvent(PlayerState.Event.EpisodeSelected(number))
-                onInteraction()
-            },
-            onExitUp = { exitPanelDown(PanelReturnFocusTarget.Episodes) },
         )
     }
 }

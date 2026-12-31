@@ -42,8 +42,7 @@ class PlayerSkipUiState internal constructor(
         autoSkipCountdown?.takeIf { it.skipKey == skipKey }?.remainingSeconds
 
     /** Доля прошедшего отсчёта автопропуска (0..1) для сегмента [skipKey] или null. */
-    fun autoSkipProgress(skipKey: String?): Float? =
-        autoSkipCountdown?.takeIf { it.skipKey == skipKey }?.progress
+    fun autoSkipProgress(skipKey: String?): Float? = autoSkipCountdown?.takeIf { it.skipKey == skipKey }?.progress
 
     /** Отменяет автопропуск сегмента [skipKey]; ручная кнопка пропуска остаётся. */
     fun cancelAutoSkip(skipKey: String) {
@@ -58,7 +57,11 @@ class PlayerSkipUiState internal constructor(
      * и false, если автопропуск отменён [cancelAutoSkip]; отмена корутины (смена сегмента,
      * ручной пропуск) прерывает его.
      */
-    suspend fun runAutoSkipCountdown(skipKey: String, seconds: Int, isPlaying: () -> Boolean): Boolean {
+    suspend fun runAutoSkipCountdown(
+        skipKey: String,
+        seconds: Int,
+        isPlaying: () -> Boolean,
+    ): Boolean {
         val totalMs = seconds * 1000L
         var elapsedMs = 0L
         try {

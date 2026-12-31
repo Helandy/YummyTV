@@ -21,28 +21,30 @@ import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.ui.desktop.PlayerDesktopScreen
 
 class PlayerDesktopNavRegistrar : IDesktopPlayerEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<PlayerDestination>(clazzContentKey = { PLAYER_CONTENT_KEY }) { dest ->
-                val koin = LocalAppKoin.current ?: KoinPlatform.getKoin()
-                val engine = remember(koin) { koin.get<PlaybackEngine>() }
-                val viewModel = appViewModel<PlayerViewModel, PlayerViewModel.Factory> { factory ->
-                    factory.create(dest)
-                }
-                var initializedDest by remember(viewModel) { mutableStateOf(dest) }
-                LaunchedEffect(viewModel, dest) {
-                    if (dest != initializedDest) {
-                        initializedDest = dest
-                        viewModel.setEvent(PlayerState.Event.NavigateToDestination(dest))
-                    }
-                }
-                val state by viewModel.state.collectAsState()
-                PlayerDesktopScreen(
-                    state = state,
-                    effect = viewModel.effect,
-                    onEvent = viewModel::setEvent,
-                    engine = engine,
-                )
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<PlayerDestination>(clazzContentKey = { PLAYER_CONTENT_KEY }) { dest ->
+            val koin = LocalAppKoin.current ?: KoinPlatform.getKoin()
+            val engine = remember(koin) { koin.get<PlaybackEngine>() }
+            val viewModel = appViewModel<PlayerViewModel, PlayerViewModel.Factory> { factory ->
+                factory.create(dest)
             }
+            var initializedDest by remember(viewModel) { mutableStateOf(dest) }
+            LaunchedEffect(viewModel, dest) {
+                if (dest != initializedDest) {
+                    initializedDest = dest
+                    viewModel.setEvent(PlayerState.Event.NavigateToDestination(dest))
+                }
+            }
+            val state by viewModel.state.collectAsState()
+            PlayerDesktopScreen(
+                state = state,
+                effect = viewModel.effect,
+                onEvent = viewModel::setEvent,
+                engine = engine,
+            )
         }
+    }
 }

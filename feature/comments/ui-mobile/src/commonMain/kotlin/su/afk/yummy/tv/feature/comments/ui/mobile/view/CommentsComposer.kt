@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.comments.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,9 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.feature.comments.CommentsState
 import su.afk.yummy.tv.feature.comments.resources.Res
 import su.afk.yummy.tv.feature.comments.resources.comments_editing
@@ -39,6 +37,7 @@ import su.afk.yummy.tv.feature.comments.resources.comments_new_comment
 import su.afk.yummy.tv.feature.comments.resources.comments_reply_to
 import su.afk.yummy.tv.feature.comments.resources.comments_send
 import su.afk.yummy.tv.feature.comments.resources.comments_sign_in_hint
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun CommentsComposer(
     isSignedIn: Boolean,

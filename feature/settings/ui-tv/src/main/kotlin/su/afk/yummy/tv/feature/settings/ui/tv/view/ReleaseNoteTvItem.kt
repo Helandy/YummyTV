@@ -13,9 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.ReleaseNotesMarkdown
 import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
 import su.afk.yummy.tv.feature.settings.resources.Res
@@ -77,7 +77,10 @@ internal fun ReleaseNoteTvItem(
 }
 
 @Composable
-private fun ReleaseNoteTvBadge(text: String, color: Color) {
+private fun ReleaseNoteTvBadge(
+    text: String,
+    color: Color,
+) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,

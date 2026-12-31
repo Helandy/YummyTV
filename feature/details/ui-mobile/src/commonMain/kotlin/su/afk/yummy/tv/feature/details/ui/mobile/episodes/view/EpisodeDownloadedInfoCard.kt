@@ -23,12 +23,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.formatMegabytesOrNull
-import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.playerLabel
 import su.afk.yummy.tv.feature.details.model.DownloadedEpisodeAction
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_mobile_downloaded_episode_disk_size
 import su.afk.yummy.tv.feature.details.resources.details_mobile_downloaded_episode_player_quality
+import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.formatMegabytesOrNull
+import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.playerLabel
 
 /** Сводка по скачанной серии: озвучка, плеер и качество, занятое место. */
 @Composable
@@ -60,7 +60,10 @@ internal fun EpisodeDownloadedInfoCard(action: DownloadedEpisodeAction) {
 }
 
 @Composable
-private fun InfoLine(icon: ImageVector, text: String) {
+private fun InfoLine(
+    icon: ImageVector,
+    text: String,
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,

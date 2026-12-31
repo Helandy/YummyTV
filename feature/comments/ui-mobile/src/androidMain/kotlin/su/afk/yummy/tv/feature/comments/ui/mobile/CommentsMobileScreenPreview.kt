@@ -14,7 +14,6 @@ import su.afk.yummy.tv.feature.comments.CommentsState
 )
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun CommentsMobileScreenDefaultPreview() =
-    ScreenPreviewTheme {
-        CommentsMobileScreen(CommentsState.State(), emptyFlow()) {}
-    }
+private fun CommentsMobileScreenDefaultPreview() = ScreenPreviewTheme {
+    CommentsMobileScreen(CommentsState.State(), emptyFlow()) {}
+}

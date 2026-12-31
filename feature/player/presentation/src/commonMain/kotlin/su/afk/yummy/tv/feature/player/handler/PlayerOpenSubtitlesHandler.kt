@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.player.handler
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_opensubtitles_download_error
-import su.afk.yummy.tv.feature.player.resources.player_opensubtitles_search_error
-
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -21,6 +17,9 @@ import su.afk.yummy.tv.domain.player.usecase.SearchOpenSubtitlesUseCase
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
 import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_opensubtitles_download_error
+import su.afk.yummy.tv.feature.player.resources.player_opensubtitles_search_error
 import su.afk.yummy.tv.feature.player.utils.activeEpisode
 
 /**
@@ -77,7 +76,10 @@ internal class PlayerOpenSubtitlesHandler(
         }
     }
 
-    fun onLanguageChanged(host: PlayerStateHost, language: String) {
+    fun onLanguageChanged(
+        host: PlayerStateHost,
+        language: String,
+    ) {
         val clean = language.lowercase()
         host.update {
             copy(openSubtitles = openSubtitles.copy(language = clean))
@@ -90,7 +92,10 @@ internal class PlayerOpenSubtitlesHandler(
         }
     }
 
-    fun onQueryChanged(host: PlayerStateHost, query: String) {
+    fun onQueryChanged(
+        host: PlayerStateHost,
+        query: String,
+    ) {
         host.update {
             copy(
                 openSubtitles = openSubtitles.copy(
@@ -101,7 +106,10 @@ internal class PlayerOpenSubtitlesHandler(
         }
     }
 
-    fun onSeasonChanged(host: PlayerStateHost, season: Int) {
+    fun onSeasonChanged(
+        host: PlayerStateHost,
+        season: Int,
+    ) {
         val clamped = season.coerceIn(1, MAX_SEASON_OR_EPISODE)
         if (host.state.openSubtitles.season == clamped) return
         host.update {
@@ -110,7 +118,10 @@ internal class PlayerOpenSubtitlesHandler(
         submitSearch(host, useResolvedImdb = true)
     }
 
-    fun onEpisodeChanged(host: PlayerStateHost, episode: Int) {
+    fun onEpisodeChanged(
+        host: PlayerStateHost,
+        episode: Int,
+    ) {
         val clamped = episode.coerceIn(1, MAX_SEASON_OR_EPISODE)
         if (host.state.openSubtitles.episode == clamped) return
         host.update {
@@ -119,7 +130,10 @@ internal class PlayerOpenSubtitlesHandler(
         submitSearch(host, useResolvedImdb = true)
     }
 
-    fun onMediaTypeChanged(host: PlayerStateHost, mediaType: OpenSubtitlesMediaType) {
+    fun onMediaTypeChanged(
+        host: PlayerStateHost,
+        mediaType: OpenSubtitlesMediaType,
+    ) {
         if (host.state.openSubtitles.mediaType == mediaType) return
         host.update {
             copy(
@@ -132,7 +146,10 @@ internal class PlayerOpenSubtitlesHandler(
         submitSearch(host, useResolvedImdb = false)
     }
 
-    fun onCandidateSelected(host: PlayerStateHost, candidate: OpenSubtitlesCandidateTitle) {
+    fun onCandidateSelected(
+        host: PlayerStateHost,
+        candidate: OpenSubtitlesCandidateTitle,
+    ) {
         host.update {
             copy(
                 openSubtitles = openSubtitles.copy(
@@ -149,7 +166,11 @@ internal class PlayerOpenSubtitlesHandler(
         submitSearch(host, useResolvedImdb = false)
     }
 
-    fun onTrackSelected(host: PlayerStateHost, item: OpenSubtitlesItem, positionMs: Long) {
+    fun onTrackSelected(
+        host: PlayerStateHost,
+        item: OpenSubtitlesItem,
+        positionMs: Long,
+    ) {
         downloadJob?.cancel()
         downloadJob = host.scope.launch {
             host.update {
@@ -190,7 +211,10 @@ internal class PlayerOpenSubtitlesHandler(
         }
     }
 
-    fun onExternalSubtitleCleared(host: PlayerStateHost, positionMs: Long) {
+    fun onExternalSubtitleCleared(
+        host: PlayerStateHost,
+        positionMs: Long,
+    ) {
         downloadJob?.cancel()
         if (host.state.activeExternalSubtitle == null) return
         host.update {
@@ -202,7 +226,10 @@ internal class PlayerOpenSubtitlesHandler(
         }
     }
 
-    fun onSubtitleSyncOffsetChanged(host: PlayerStateHost, offsetMs: Long) {
+    fun onSubtitleSyncOffsetChanged(
+        host: PlayerStateHost,
+        offsetMs: Long,
+    ) {
         val clamped = offsetMs.coerceIn(MIN_SYNC_OFFSET_MS, MAX_SYNC_OFFSET_MS)
         host.update { copy(subtitleSyncOffsetMs = clamped) }
     }
@@ -221,7 +248,10 @@ internal class PlayerOpenSubtitlesHandler(
         }
     }
 
-    private fun submitSearch(host: PlayerStateHost, useResolvedImdb: Boolean) {
+    private fun submitSearch(
+        host: PlayerStateHost,
+        useResolvedImdb: Boolean,
+    ) {
         searchJob?.cancel()
         val ui = host.state.openSubtitles
         val query = OpenSubtitlesSearchQuery(
@@ -246,7 +276,10 @@ internal class PlayerOpenSubtitlesHandler(
         }
     }
 
-    private suspend fun executeSearch(host: PlayerStateHost, query: OpenSubtitlesSearchQuery) {
+    private suspend fun executeSearch(
+        host: PlayerStateHost,
+        query: OpenSubtitlesSearchQuery,
+    ) {
         try {
             val result = searchOpenSubtitles(query)
             host.update {

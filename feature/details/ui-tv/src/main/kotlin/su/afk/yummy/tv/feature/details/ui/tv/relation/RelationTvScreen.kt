@@ -34,11 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.dimensions.currentTvTitleCardDimensions
@@ -60,10 +60,10 @@ import su.afk.yummy.tv.domain.anime.model.AnimeRelation
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationItem
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationSubGenre
 import su.afk.yummy.tv.feature.details.relation.RelationState
+import su.afk.yummy.tv.feature.details.relation.model.RelationType
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_related_anime_count
 import su.afk.yummy.tv.feature.details.resources.details_related_empty
-import su.afk.yummy.tv.feature.details.relation.model.RelationType
 import su.afk.yummy.tv.feature.details.ui.tv.relation.view.RelationTvHeaderCard
 import su.afk.yummy.tv.feature.details.ui.tv.view.common.DetailsError
 
@@ -163,7 +163,7 @@ fun RelationTvScreen(
                                 restoreRelationItemFocus(
                                     gridState,
                                     itemIndex = 0,
-                                    requester = requester
+                                    requester = requester,
                                 )
                             } else {
                                 headerFocusRequester.requestFocus()
@@ -191,16 +191,17 @@ fun RelationTvScreen(
                     val cardWidth = currentTvTitleCardDimensions().width
                     val horizontalSpacing = TvCardSpacing.Horizontal
                     val gridColumnCount = tvPosterGridColumns(
-            availableWidth = maxWidth - TvScreenPadding.Horizontal - TvScreenPadding.Horizontal,
-            cardWidth = cardWidth,
-            spacing = horizontalSpacing,
-        )
-                            .coerceAtLeast(1)
+                        availableWidth = maxWidth - TvScreenPadding.Horizontal - TvScreenPadding.Horizontal,
+                        cardWidth = cardWidth,
+                        spacing = horizontalSpacing,
+                    )
+                        .coerceAtLeast(1)
                     val gridStartExtent =
                         rememberTvGridStartExtent(TvScreenPadding.Vertical, TvCardSpacing.Vertical)
 
                     CompositionLocalProvider(
-                        LocalBringIntoViewSpec provides rememberTvTopAnchoredGridBringIntoViewSpec(TvCardSpacing.Vertical),
+                        LocalBringIntoViewSpec provides
+                            rememberTvTopAnchoredGridBringIntoViewSpec(TvCardSpacing.Vertical),
                     ) {
                         LazyVerticalGrid(
                             state = gridState,
@@ -210,7 +211,9 @@ fun RelationTvScreen(
                                 vertical = TvScreenPadding.Vertical,
                             ),
                             horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal),
-                            verticalArrangement = Arrangement.spacedBy(TvCardSpacing.Vertical + TvTopAnchoredExtraRowGap),
+                            verticalArrangement = Arrangement.spacedBy(
+                                TvCardSpacing.Vertical + TvTopAnchoredExtraRowGap,
+                            ),
                         ) {
                             item(span = { GridItemSpan(maxLineSpan) }) {
                                 Column(
@@ -245,7 +248,9 @@ fun RelationTvScreen(
                                     }
                                 }
                             }
-                            itemsIndexed(relation.anime, key = { _, item -> lazyKey("relation", item.animeId) }) { index, item ->
+                            itemsIndexed(relation.anime, key = { _, item ->
+                                lazyKey("relation", item.animeId)
+                            }) { index, item ->
                                 TvTitleCard(
                                     title = item.title,
                                     posterUrls = item.poster.posterUrls(),
@@ -312,9 +317,13 @@ private val RelationFocusTargetSaver = listSaver<RelationFocusTarget?, Any>(
             null
         } else {
             val id = saved[1] as Int
-            if (saved[0] as Boolean) RelationFocusTarget.SubGenre(id) else RelationFocusTarget.Anime(
-                id
-            )
+            if (saved[0] as Boolean) {
+                RelationFocusTarget.SubGenre(id)
+            } else {
+                RelationFocusTarget.Anime(
+                    id,
+                )
+            }
         }
     },
 )

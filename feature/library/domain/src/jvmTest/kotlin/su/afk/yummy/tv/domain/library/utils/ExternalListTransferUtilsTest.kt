@@ -101,7 +101,10 @@ class ExternalListTransferUtilsTest : BaseUnitTest() {
         )
     }
 
-    private fun httpError(status: HttpStatusCode, retryAfter: String? = null): ResponseException {
+    private fun httpError(
+        status: HttpStatusCode,
+        retryAfter: String? = null,
+    ): ResponseException {
         val response = mockk<HttpResponse> {
             every { this@mockk.status } returns status
             every { headers } returns if (retryAfter != null) {

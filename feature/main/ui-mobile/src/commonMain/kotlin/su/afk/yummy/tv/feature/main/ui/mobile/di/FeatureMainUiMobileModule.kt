@@ -10,7 +10,8 @@ internal expect fun platformMainUiMobileModule(): Module
 val featureMainUiMobileModule = module {
     includes(platformMainUiMobileModule())
     single { MobileMainGraph(appClock = get(), navManager = get(), backStackHost = get(), navigationHolder = get()) }
-    single { MobileNavigationHolder(
+    single {
+        MobileNavigationHolder(
             account = get(),
             bloggerVideos = get(),
             collection = get(),
@@ -35,5 +36,6 @@ val featureMainUiMobileModule = module {
             update = get(),
             errorScreen = get(),
             imageView = get(),
-        ) }
+        )
+    }
 }

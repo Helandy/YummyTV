@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.catalog.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
-import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -37,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
+import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.domain.catalog.model.SearchSort
@@ -128,9 +128,9 @@ internal fun CatalogMobileFilterPanel(
                         slideInHorizontally(tween(YummyMotion.Medium)) { fullWidth ->
                             if (forward) fullWidth else -fullWidth
                         } + fadeIn(tween(YummyMotion.Medium)) togetherWith
-                                slideOutHorizontally(tween(YummyMotion.Medium)) { fullWidth ->
-                                    if (forward) -fullWidth else fullWidth
-                                } + fadeOut(tween(YummyMotion.Medium))
+                            slideOutHorizontally(tween(YummyMotion.Medium)) { fullWidth ->
+                                if (forward) -fullWidth else fullWidth
+                            } + fadeOut(tween(YummyMotion.Medium))
                     },
                     modifier = Modifier.fillMaxSize(),
                     label = "filterPanelContent",

@@ -7,7 +7,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_app_logs_recording_disabled
 import su.afk.yummy.tv.feature.settings.resources.settings_app_logs_recording_enabled
@@ -26,6 +25,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_save_last_search_labe
 import su.afk.yummy.tv.feature.settings.resources.settings_section_tv_home
 import su.afk.yummy.tv.feature.settings.resources.settings_tv_viewer_picker_on_start
 import su.afk.yummy.tv.feature.settings.resources.settings_watch_next_label
+import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsBlockGap
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsDivider

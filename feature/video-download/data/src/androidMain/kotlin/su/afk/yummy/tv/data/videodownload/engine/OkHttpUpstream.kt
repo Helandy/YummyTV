@@ -13,7 +13,10 @@ import su.afk.yummy.tv.core.utils.network.userAgentOrNull
  * свойства запроса по умолчанию. Отдельная функция, чтобы заголовки на проводе проверялись тестом.
  */
 @OptIn(UnstableApi::class)
-internal fun okHttpUpstreamFactory(client: OkHttpClient, headers: Map<String, String>): DataSource.Factory {
+internal fun okHttpUpstreamFactory(
+    client: OkHttpClient,
+    headers: Map<String, String>,
+): DataSource.Factory {
     val requestHeaders = headers.filterKeys { !it.equals(HttpHeaderNames.USER_AGENT, ignoreCase = true) }
     return OkHttpDataSource.Factory(client).apply {
         headers.userAgentOrNull()?.let(::setUserAgent)

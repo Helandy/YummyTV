@@ -140,7 +140,12 @@ class ResolveNextEpisodeLaunchUseCaseTest : BaseUnitTest() {
         source = ContinueWatchingSource.REMOTE_NEXT_EPISODE,
     )
 
-    private fun video(id: Int, episode: String, dubbing: String, player: String) = AnimeVideo(
+    private fun video(
+        id: Int,
+        episode: String,
+        dubbing: String,
+        player: String,
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = dubbing,

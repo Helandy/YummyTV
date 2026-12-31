@@ -6,9 +6,7 @@ import su.afk.yummy.tv.core.mvi.UiState
 
 class UpdateState {
 
-    data class State(
-        val status: Status = Status.Idle,
-    ) : UiState {
+    data class State(val status: Status = Status.Idle) : UiState {
 
         sealed class Status {
             data object Idle : Status()

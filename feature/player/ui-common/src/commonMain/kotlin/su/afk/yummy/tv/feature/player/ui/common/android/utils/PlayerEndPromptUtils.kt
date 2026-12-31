@@ -8,24 +8,24 @@ val PlayerEndPromptState.isVisible: Boolean
 fun playerEndPromptFor(
     autoPlayNextEpisode: Boolean,
     delaySeconds: Int = PLAYER_END_PROMPT_COUNTDOWN_SECONDS,
-): PlayerEndPromptState =
-    if (autoPlayNextEpisode) {
-        PlayerEndPromptState.WithCountdown(delaySeconds)
-    } else {
-        PlayerEndPromptState.WithoutCountdown
-    }
+): PlayerEndPromptState = if (autoPlayNextEpisode) {
+    PlayerEndPromptState.WithCountdown(delaySeconds)
+} else {
+    PlayerEndPromptState.WithoutCountdown
+}
 
 /** ON_PAUSE: активный отсчёт вырождается в промпт без отсчёта. */
-fun PlayerEndPromptState.downgradedCountdown(): PlayerEndPromptState =
-    if (this is PlayerEndPromptState.WithCountdown) {
-        PlayerEndPromptState.WithoutCountdown
-    } else {
-        this
-    }
+fun PlayerEndPromptState.downgradedCountdown(): PlayerEndPromptState = if (this is PlayerEndPromptState.WithCountdown) {
+    PlayerEndPromptState.WithoutCountdown
+} else {
+    this
+}
 
 /** Часть потоков останавливается чуть раньше duration — считаем это концом эпизода. */
-fun isAtPlayerEnd(positionMs: Long, durationMs: Long): Boolean =
-    durationMs > 0L && durationMs - positionMs <= PLAYER_END_POSITION_TOLERANCE_MS
+fun isAtPlayerEnd(
+    positionMs: Long,
+    durationMs: Long,
+): Boolean = durationMs > 0L && durationMs - positionMs <= PLAYER_END_POSITION_TOLERANCE_MS
 
 const val PLAYER_END_PROMPT_COUNTDOWN_SECONDS = 10
 
@@ -47,7 +47,10 @@ private val END_OF_STREAM_ERROR_CODES = setOf(
  * ошибки здесь только мешают. Именно так выглядели отчёты Kodik MALFORMED: позиция ошибки равнялась
  * длительности манифеста.
  */
-fun isEndOfStreamError(errorCode: String?, positionMs: Long, durationMs: Long): Boolean =
-    errorCode in END_OF_STREAM_ERROR_CODES &&
-        durationMs > 0L &&
-        durationMs - positionMs <= PLAYER_END_ERROR_TOLERANCE_MS
+fun isEndOfStreamError(
+    errorCode: String?,
+    positionMs: Long,
+    durationMs: Long,
+): Boolean = errorCode in END_OF_STREAM_ERROR_CODES &&
+    durationMs > 0L &&
+    durationMs - positionMs <= PLAYER_END_ERROR_TOLERANCE_MS

@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniSetFavoriteBodyDto(
-    val date: Long,
-)
+data class YaniSetFavoriteBodyDto(val date: Long)

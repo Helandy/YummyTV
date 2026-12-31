@@ -122,7 +122,10 @@ internal class DefaultSourceBehavior(
         return true
     }
 
-    override fun onStreamResolved(result: PlayerStreamLoadResult.State, failed: Boolean): Boolean {
+    override fun onStreamResolved(
+        result: PlayerStreamLoadResult.State,
+        failed: Boolean,
+    ): Boolean {
         val completed = recovering
         recovering = false
         return completed

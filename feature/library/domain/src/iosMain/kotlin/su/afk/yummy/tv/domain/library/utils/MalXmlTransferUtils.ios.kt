@@ -49,10 +49,14 @@ actual fun parseMalXmlAnimeList(xml: String): ParsedExternalList {
         this.delegate = delegate
     }
     val parsed = parser.parse()
-    delegate.parseException?.let { throw it }
-    if (!parsed) {
-        throw ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT)
-    }
+    val parseFailure = delegate.parseException
+        ?: if (!parsed) ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT) else null
+    if (parseFailure != null) throw parseFailure
+
+    return finalizeParsedMalXml(delegate)
+}
+
+private fun finalizeParsedMalXml(delegate: MalXmlIosParserDelegate): ParsedExternalList {
     if (!delegate.sawRootElement) {
         throw ExternalListParseException(ExternalListParseError.UNSUPPORTED_FORMAT)
     }
@@ -70,7 +74,9 @@ actual fun parseMalXmlAnimeList(xml: String): ParsedExternalList {
     )
 }
 
-private class MalXmlIosParserDelegate : NSObject(), NSXMLParserDelegateProtocol {
+private class MalXmlIosParserDelegate :
+    NSObject(),
+    NSXMLParserDelegateProtocol {
     val entries = mutableListOf<ExternalListEntry>()
     var sawRootElement: Boolean = false
     var skippedMangaCount: Int = 0
@@ -119,13 +125,19 @@ private class MalXmlIosParserDelegate : NSObject(), NSXMLParserDelegateProtocol 
         }
     }
 
-    override fun parser(parser: NSXMLParser, foundCharacters: String) {
+    override fun parser(
+        parser: NSXMLParser,
+        foundCharacters: String,
+    ) {
         if (insideAnime && depth == 3) {
             textBuffer.append(foundCharacters)
         }
     }
 
-    override fun parser(parser: NSXMLParser, foundCDATA: NSData) {
+    override fun parser(
+        parser: NSXMLParser,
+        foundCDATA: NSData,
+    ) {
         if (insideAnime && depth == 3 && foundCDATA.length > 0u) {
             val text = NSString.create(data = foundCDATA, encoding = NSUTF8StringEncoding)?.toString()
             if (text != null) textBuffer.append(text)
@@ -160,7 +172,10 @@ private class MalXmlIosParserDelegate : NSObject(), NSXMLParserDelegateProtocol 
         depth--
     }
 
-    override fun parser(parser: NSXMLParser, parseErrorOccurred: NSError) {
+    override fun parser(
+        parser: NSXMLParser,
+        parseErrorOccurred: NSError,
+    ) {
         if (parseException == null) {
             parseException = ExternalListParseException(ExternalListParseError.MALFORMED_CONTENT)
         }

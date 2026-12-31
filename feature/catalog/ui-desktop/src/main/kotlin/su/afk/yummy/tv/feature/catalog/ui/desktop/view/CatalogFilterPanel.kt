@@ -67,7 +67,10 @@ internal fun CatalogFilterPanel(
             }
             if (state.filterOptions.types.isNotEmpty()) {
                 FilterGroupLabel(stringResource(Res.string.catalog_types))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     state.filterOptions.types.forEach { type ->
                         DesktopFilterPill(
                             text = type.title,
@@ -79,7 +82,10 @@ internal fun CatalogFilterPanel(
             }
             if (state.filterOptions.genres.isNotEmpty()) {
                 FilterGroupLabel(stringResource(Res.string.catalog_genres))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     state.filterOptions.genres.forEach { genre ->
                         DesktopFilterPill(
                             text = genre.title,
@@ -89,7 +95,10 @@ internal fun CatalogFilterPanel(
                     }
                 }
                 FilterGroupLabel(stringResource(Res.string.catalog_excluded_genres))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     state.filterOptions.genres.forEach { genre ->
                         DesktopFilterPill(
                             text = genre.title,
@@ -141,7 +150,9 @@ internal fun CatalogFilterPanel(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = state.draftFilters.fromYear?.toString().orEmpty(),
-                    onValueChange = { onEvent(CatalogState.Event.FromYearChanged(it.filter(Char::isDigit).take(4).toIntOrNull())) },
+                    onValueChange = {
+                        onEvent(CatalogState.Event.FromYearChanged(it.filter(Char::isDigit).take(4).toIntOrNull()))
+                    },
                     label = { Text(stringResource(Res.string.catalog_year_from)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -149,7 +160,9 @@ internal fun CatalogFilterPanel(
                 )
                 OutlinedTextField(
                     value = state.draftFilters.toYear?.toString().orEmpty(),
-                    onValueChange = { onEvent(CatalogState.Event.ToYearChanged(it.filter(Char::isDigit).take(4).toIntOrNull())) },
+                    onValueChange = {
+                        onEvent(CatalogState.Event.ToYearChanged(it.filter(Char::isDigit).take(4).toIntOrNull()))
+                    },
                     label = { Text(stringResource(Res.string.catalog_year_to)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),

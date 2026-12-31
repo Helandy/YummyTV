@@ -39,7 +39,15 @@ fun MarqueeTitleText(
             minLines = minLines,
             maxLines = 1,
             overflow = if (overflows && shouldMarquee) TextOverflow.Clip else TextOverflow.Ellipsis,
-            modifier = modifier.then(if (overflows && shouldMarquee) Modifier.basicMarquee(iterations = Int.MAX_VALUE) else Modifier),
+            modifier = modifier.then(
+                if (overflows &&
+                    shouldMarquee
+                ) {
+                    Modifier.basicMarquee(iterations = Int.MAX_VALUE)
+                } else {
+                    Modifier
+                },
+            ),
             onTextLayout = { if (!overflows && it.hasVisualOverflow) overflows = true },
         )
         return

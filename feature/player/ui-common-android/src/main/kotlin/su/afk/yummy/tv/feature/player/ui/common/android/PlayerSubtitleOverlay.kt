@@ -61,7 +61,7 @@ fun PlayerSubtitleOverlay(
         update = { view ->
             view.setCues(cueGroup?.cues.orEmpty().mergeSimultaneousCues())
             view.setFractionalTextSize(
-                SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * (style.textSize / 100f)
+                SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * (style.textSize / 100f),
             )
             view.setBottomPaddingFraction(style.offset / 100f)
             view.setStyle(
@@ -72,7 +72,7 @@ fun PlayerSubtitleOverlay(
                     style.edge.toCaptionEdgeType(),
                     Color.BLACK,
                     null,
-                )
+                ),
             )
         },
     )

@@ -21,17 +21,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mobile_heatmap_no_watches
 import su.afk.yummy.tv.feature.account.ui.common.android.model.WatchHistoryCell
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.dayTitle
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.durationLabel
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.episodesLabel
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.hasWatches
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.weekdayName
-import su.afk.yummy.tv.feature.account.resources.Res
-import su.afk.yummy.tv.feature.account.resources.account_mobile_heatmap_no_watches
 /** Выбранный день календаря: дата слева, время и серии — отдельными чипами справа. */
 @Composable
 internal fun ProfileActivityDayDetails(
@@ -88,7 +88,10 @@ internal fun ProfileActivityDayDetails(
 }
 
 @Composable
-private fun DayStatChip(icon: ImageVector, text: String) {
+private fun DayStatChip(
+    icon: ImageVector,
+    text: String,
+) {
     Row(
         modifier = Modifier
             .clip(CircleShape)

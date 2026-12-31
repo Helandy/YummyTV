@@ -3,10 +3,10 @@ package su.afk.yummy.tv.feature.details.utils
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import su.afk.yummy.tv.core.designsystem.components.onThemeBackground
 import su.afk.yummy.tv.core.designsystem.components.icon
-import su.afk.yummy.tv.core.model.anime.CardListStatus
+import su.afk.yummy.tv.core.designsystem.components.onThemeBackground
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
+import su.afk.yummy.tv.core.model.anime.CardListStatus
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 
 @Composable

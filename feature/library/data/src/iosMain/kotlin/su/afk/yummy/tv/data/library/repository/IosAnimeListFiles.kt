@@ -66,7 +66,10 @@ internal class IosAnimeListFiles : AnimeListFiles {
         ExternalListFormat.SHIKIMORI_JSON -> formatShikimoriJsonAnimeList(entries)
     }
 
-    override suspend fun writeExportToUri(uriString: String, content: String) {
+    override suspend fun writeExportToUri(
+        uriString: String,
+        content: String,
+    ) {
         withContext(Dispatchers.IO) {
             val url = resolveUrl(uriString)
             val parentUrl = url.URLByDeletingLastPathComponent
@@ -102,7 +105,10 @@ internal class IosAnimeListFiles : AnimeListFiles {
         targetUrl.path ?: targetUrl.absoluteString ?: safeName
     }
 
-    override suspend fun createShareUri(fileName: String, content: String): String = withContext(Dispatchers.IO) {
+    override suspend fun createShareUri(
+        fileName: String,
+        content: String,
+    ): String = withContext(Dispatchers.IO) {
         val fm = NSFileManager.defaultManager
         val tempRoot = NSURL.fileURLWithPath(NSTemporaryDirectory(), isDirectory = true)
         val shareDir = tempRoot.URLByAppendingPathComponent("yummytv-list-exports", isDirectory = true)
@@ -116,12 +122,11 @@ internal class IosAnimeListFiles : AnimeListFiles {
         targetUrl.absoluteString ?: error("Share URL missing")
     }
 
-    private fun resolveUrl(uriString: String): NSURL =
-        if (uriString.startsWith("file://")) {
-            NSURL.URLWithString(uriString) ?: NSURL.fileURLWithPath(uriString.removePrefix("file://"))
-        } else {
-            NSURL.fileURLWithPath(uriString)
-        }
+    private fun resolveUrl(uriString: String): NSURL = if (uriString.startsWith("file://")) {
+        NSURL.URLWithString(uriString) ?: NSURL.fileURLWithPath(uriString.removePrefix("file://"))
+    } else {
+        NSURL.fileURLWithPath(uriString)
+    }
 
     private fun sanitizeFileName(fileName: String): String {
         val lastSegment = fileName.substringAfterLast('/').substringAfterLast('\\')

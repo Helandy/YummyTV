@@ -21,7 +21,10 @@ internal fun JsonElement.findString(keys: Set<String>): String? = when (this) {
     else -> null
 }
 
-internal fun parsePage(body: String, plainText: (String) -> String): SitePage {
+internal fun parsePage(
+    body: String,
+    plainText: (String) -> String,
+): SitePage {
     val root = Json.parseToJsonElement(body)
     val payload = (root as? JsonObject)?.get("response") ?: root
     val rawText = (payload as? JsonPrimitive)?.contentOrNull

@@ -9,5 +9,9 @@ package su.afk.yummy.tv.core.analytics.api
  */
 interface DiagnosticLogSink {
     /** Сохраняет одну диагностическую запись; [throwable], если есть, дописывается стеком. */
-    fun write(tag: String, throwable: Throwable?, message: String)
+    fun write(
+        tag: String,
+        throwable: Throwable?,
+        message: String,
+    )
 }

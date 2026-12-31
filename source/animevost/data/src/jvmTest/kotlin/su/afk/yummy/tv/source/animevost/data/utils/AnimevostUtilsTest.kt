@@ -7,7 +7,8 @@ import su.afk.yummy.tv.source.animevost.domain.model.AnimevostTarget
 
 class AnimevostUtilsTest {
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     @Test
     fun `episode id is found by the number in the label`() {
@@ -24,7 +25,10 @@ class AnimevostUtilsTest {
         val qualities = animevostQualities(resource("animevost-frame.html"))
 
         assertEquals(listOf("480p", "720p"), qualities.keys.toList())
-        assertEquals("https://res.trn.su/720/1070765499.mp4?md5=ZhAgKxiKdP8j0e1O4SUENw&time=1793230048&d=1", qualities["720p"])
+        assertEquals(
+            "https://res.trn.su/720/1070765499.mp4?md5=ZhAgKxiKdP8j0e1O4SUENw&time=1793230048&d=1",
+            qualities["720p"],
+        )
         assertEquals(emptyMap<String, String>(), animevostQualities("<html></html>"))
     }
 
@@ -41,7 +45,10 @@ class AnimevostUtilsTest {
 
     @Test
     fun `title ref comes from the page url of any mirror host`() {
-        assertEquals("tv" to "3640-chitose-kun", animevostTitleRef("https://mirror.example/tip/tv/3640-chitose-kun.html"))
+        assertEquals(
+            "tv" to "3640-chitose-kun",
+            animevostTitleRef("https://mirror.example/tip/tv/3640-chitose-kun.html"),
+        )
         assertNull(animevostTitleRef("https://animevost.org/ongoing/"))
     }
 }

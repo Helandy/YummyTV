@@ -18,9 +18,12 @@ class MoonRepositoryImplTest : BaseUnitTest() {
 
     @Test
     fun `page gives the stream with player headers, the query of the link is dropped`() = runTest {
-        coEvery { api.getPage("https://moonanime.art/iframe/abcd1234/") } returns MoonTestPage.page("https://cdn.example/v/index.m3u8")
+        coEvery { api.getPage("https://moonanime.art/iframe/abcd1234/") } returns
+            MoonTestPage.page("https://cdn.example/v/index.m3u8")
 
-        val result = repository.getStreams("https://moonanime.art/iframe/abcd1234/?player=animeon.club&api=1") as MoonStreamsResult.Success
+        val result = repository.getStreams(
+            "https://moonanime.art/iframe/abcd1234/?player=animeon.club&api=1",
+        ) as MoonStreamsResult.Success
 
         assertEquals("https://cdn.example/v/index.m3u8", result.streams.url)
         assertEquals("https://moonanime.art/iframe/abcd1234/", result.streams.headers["Referer"])
@@ -30,9 +33,12 @@ class MoonRepositoryImplTest : BaseUnitTest() {
 
     @Test
     fun `mirror page is read from its own host and the origin follows it`() = runTest {
-        coEvery { api.getPage("https://moonanime.net/iframe/abcd1234/") } returns MoonTestPage.page("https://cdn.example/v/index.m3u8")
+        coEvery { api.getPage("https://moonanime.net/iframe/abcd1234/") } returns
+            MoonTestPage.page("https://cdn.example/v/index.m3u8")
 
-        val result = repository.getStreams("https://moonanime.net/iframe/abcd1234/?player=animeon.club&api=1") as MoonStreamsResult.Success
+        val result = repository.getStreams(
+            "https://moonanime.net/iframe/abcd1234/?player=animeon.club&api=1",
+        ) as MoonStreamsResult.Success
 
         assertEquals("https://moonanime.net/iframe/abcd1234/", result.streams.headers["Referer"])
         assertEquals("https://moonanime.net", result.streams.headers["Origin"])

@@ -32,27 +32,60 @@ class AniboomExtraSourceTest : BaseUnitTest() {
     private fun details(malId: Int?) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2023, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(28, 12, null, null), otherTitles = listOf("Frieren"),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            28,
+            12,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Frieren"),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+        malId = malId,
     )
 
-    private fun variant(key: String, title: String?, vararg episodes: Int) =
-        SourceVariant(key, isDubbing = false, episodes = episodes.map { SourceEpisode(it, null, null, null) }, title = title)
+    private fun variant(
+        key: String,
+        title: String?,
+        vararg episodes: Int,
+    ) = SourceVariant(
+        key,
+        isDubbing = false,
+        episodes = episodes.map {
+            SourceEpisode(it, null, null, null)
+        },
+        title = title,
+    )
 
     private val availability = SourceAvailability(
-        sourceId = "aniboom", key = "0BzM07Pq71J", url = "https://animego.me/anime/x", episodesAvailable = 2, episodesTotal = 28,
-        ongoing = false, qualities = emptyList(),
-        variants = listOf(variant("16", "JAM CLUB", 1, 2), variant("30", "Dream Cast", 1, 2), variant("x", "Bad", 1), variant("5", null, 1)),
+        sourceId = "aniboom",
+        key = "0BzM07Pq71J",
+        url = "https://animego.me/anime/x",
+        episodesAvailable = 2,
+        episodesTotal = 28,
+        ongoing = false,
+        qualities = emptyList(),
+        variants = listOf(
+            variant("16", "JAM CLUB", 1, 2),
+            variant("30", "Dream Cast", 1, 2),
+            variant("x", "Bad", 1),
+            variant("5", null, 1),
+        ),
     )
 
-    private fun videoRepository() =
-        AniboomExtraVideoRepository(findAvailability)
+    private fun videoRepository() = AniboomExtraVideoRepository(findAvailability)
 
     private fun streamRepository() = AniboomExtraStreamRepository(ResolveAniboomStreamsUseCase(repository), messages)
 
     @Test
     fun `videos are built per dubbing and episode, unusable variants are skipped`() = runTest {
-        coEvery { findAvailability("aniboom", AvailabilityLookup(52991, "Фрирен", listOf("Frieren"), 2023, "tv", 28)) } returns availability
+        coEvery {
+            findAvailability("aniboom", AvailabilityLookup(52991, "Фрирен", listOf("Frieren"), 2023, "tv", 28))
+        } returns
+            availability
 
         val videos = videoRepository().videos(details(52991))
 

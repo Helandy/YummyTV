@@ -10,6 +10,5 @@ class GetUserAnimeListUseCase(private val repository: UserListsRepository) {
         userId: Int,
         list: UserAnimeList,
         forceRefresh: Boolean = false,
-    ): List<UserAnimeListItem> =
-        repository.getUserList(userId, list, forceRefresh)
+    ): List<UserAnimeListItem> = repository.getUserList(userId, list, forceRefresh)
 }

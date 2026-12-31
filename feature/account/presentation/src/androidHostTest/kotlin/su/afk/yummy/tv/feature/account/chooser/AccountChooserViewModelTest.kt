@@ -31,7 +31,11 @@ class AccountChooserViewModelTest : BaseUnitTest() {
     private val repository = mockk<AccountRepository>()
     private val session = MutableStateFlow(AccountSession(isAuthorized = true, userId = first.id))
 
-    private fun create(accounts: List<YaniAccount>, tv: Boolean = true, showOnStart: Boolean = true): AccountChooserViewModel {
+    private fun create(
+        accounts: List<YaniAccount>,
+        tv: Boolean = true,
+        showOnStart: Boolean = true,
+    ): AccountChooserViewModel {
         every { repository.observeSession() } returns session
         coEvery { repository.getSession() } coAnswers { session.value }
         coEvery { repository.getSavedAccounts() } returns accounts
@@ -46,7 +50,7 @@ class AccountChooserViewModelTest : BaseUnitTest() {
             },
             errorHandler = mockk(relaxed = true),
             retryStorage = mockk(relaxed = true),
-        ).also { it.setEvent(Event.Start(tv)) }
+        ).apply { setEvent(Event.Start(tv)) }
     }
 
     @Test
@@ -152,7 +156,7 @@ class AccountChooserViewModelTest : BaseUnitTest() {
             },
             errorHandler = mockk(relaxed = true),
             retryStorage = mockk(relaxed = true),
-        ).also { it.setEvent(Event.Start(true)) }
+        ).apply { setEvent(Event.Start(true)) }
         testScheduler.runCurrent()
 
         chooser.setEvent(Event.RemoveAccount(second.id))

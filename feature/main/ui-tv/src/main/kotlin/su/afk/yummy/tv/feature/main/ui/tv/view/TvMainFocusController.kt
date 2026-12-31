@@ -23,9 +23,7 @@ private const val PENDING_CONTENT_FOCUS_FALLBACK_DELAY_MILLIS = 400L
 /** Фокус в меню, пришедший позже этого окна после нажатия клавиши, — системный, а не от пользователя */
 private const val USER_KEY_INTENT_WINDOW_MILLIS = 300L
 
-internal class TvMainFocusController(
-    initialShowMainMenu: Boolean,
-) {
+internal class TvMainFocusController(initialShowMainMenu: Boolean) {
     val rootFocusRequesters: Map<RootTab, FocusRequester> =
         RootTab.entries.associateWith { FocusRequester() }
     val contentFocusRequester = FocusRequester()
@@ -64,16 +62,14 @@ internal class TvMainFocusController(
     val menuCanFocus: Boolean
         get() = isContentFocusInitialized
 
-    fun selectedRootFocusRequester(selectedRoot: RootTab): FocusRequester =
-        rootFocusRequesters.getValue(selectedRoot)
+    fun selectedRootFocusRequester(selectedRoot: RootTab): FocusRequester = rootFocusRequesters.getValue(selectedRoot)
 
     fun currentPreferredContentFocusRequester(
         selectedRoot: RootTab,
         contentFocusKey: Any?,
-    ): FocusRequester? =
-        preferredContentFocusRequesters[selectedRoot]?.takeIf {
-            it.key == contentFocusKey && it.key.isContentFocusKeyFor(selectedRoot)
-        }?.requester
+    ): FocusRequester? = preferredContentFocusRequesters[selectedRoot]?.takeIf {
+        it.key == contentFocusKey && it.key.isContentFocusKeyFor(selectedRoot)
+    }?.requester
 
     fun preferredContentFocusRegistration(
         selectedRoot: RootTab,

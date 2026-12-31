@@ -41,7 +41,11 @@ internal class ZetflixRepositoryImpl(
         ZetflixStreamsResult.Failed("Zetflix: ${e::class.simpleName ?: "Error"}")
     }
 
-    private suspend fun parse(body: String, target: ZetflixTarget, host: String) = withContext(Dispatchers.IO) {
+    private suspend fun parse(
+        body: String,
+        target: ZetflixTarget,
+        host: String,
+    ) = withContext(Dispatchers.IO) {
         val qualities = parseZetflixPlaylist(body, target)
         qualities.entries.removeAll { publicHttps(it.value)?.hasPublicAddress() != true }
         val best = qualities.values.lastOrNull() ?: return@withContext null

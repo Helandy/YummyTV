@@ -21,17 +21,40 @@ class PlayerTrackLabelUtilsTest : BaseUnitTest() {
 
     @Test
     fun `language title codec and channels are joined`() {
-        assertEquals("Russian · Studio Band · AC3 5.1", audioLabel(language = "rus", label = "Studio Band", fallback = "Track 1", locale = en))
+        assertEquals(
+            "Russian · Studio Band · AC3 5.1",
+            audioLabel(language = "rus", label = "Studio Band", fallback = "Track 1", locale = en),
+        )
     }
 
     @Test
     fun `label equal to language code is replaced with language name`() {
-        assertEquals("Russian · AAC 2.0", audioLabel(language = "rus", label = "rus", mime = MimeTypes.AUDIO_AAC, channels = 2, fallback = "Track 1", locale = en))
+        assertEquals(
+            "Russian · AAC 2.0",
+            audioLabel(
+                language = "rus",
+                label = "rus",
+                mime = MimeTypes.AUDIO_AAC,
+                channels = 2,
+                fallback = "Track 1",
+                locale = en,
+            ),
+        )
     }
 
     @Test
     fun `title already containing language is not duplicated`() {
-        assertEquals("Japanese Dolby · E-AC3 5.1", audioLabel(language = "jpn", label = "Japanese Dolby", mime = MimeTypes.AUDIO_E_AC3, channels = 6, fallback = "Track 1", locale = en))
+        assertEquals(
+            "Japanese Dolby · E-AC3 5.1",
+            audioLabel(
+                language = "jpn",
+                label = "Japanese Dolby",
+                mime = MimeTypes.AUDIO_E_AC3,
+                channels = 6,
+                fallback = "Track 1",
+                locale = en,
+            ),
+        )
     }
 
     @Test

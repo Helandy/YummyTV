@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.episodes
 
-import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,12 +25,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
@@ -44,12 +42,17 @@ import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.motion.rememberStateChangeFade
 import su.afk.yummy.tv.core.designsystem.motion.stateChangeFade
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnail
 import su.afk.yummy.tv.core.utils.kodik.kodikThumbnailIframeUrl
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.utils.resolveVisibleRangeIndex
 import su.afk.yummy.tv.feature.details.episodes.utils.watchStatus
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_episodes
+import su.afk.yummy.tv.feature.details.resources.details_episodes_empty
+import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_empty
 import su.afk.yummy.tv.feature.details.ui.mobile.details.view.BalancerDialog
 import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.representativeVideo
 import su.afk.yummy.tv.feature.details.ui.mobile.episodes.view.EpisodeActionsSheet
@@ -62,10 +65,6 @@ import su.afk.yummy.tv.feature.details.ui.mobile.episodes.view.EpisodeMobileCard
 import su.afk.yummy.tv.feature.details.ui.mobile.episodes.view.EpisodeRangeMobileTabs
 import su.afk.yummy.tv.feature.details.ui.mobile.episodes.view.EpisodeWatchFilterAction
 import su.afk.yummy.tv.feature.details.ui.mobile.episodes.view.EpisodesMobileSkeleton
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_episodes
-import su.afk.yummy.tv.feature.details.resources.details_episodes_empty
-import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_empty
 private val DownloadResolvingColor = Color(0xFFFFC107)
 
 @Composable
@@ -141,7 +140,7 @@ fun EpisodesMobileScreen(
             Column(
                 modifier = Modifier
                     .mobileContentMaxWidth()
-                    .stateChangeFade(episodesFade)
+                    .stateChangeFade(episodesFade),
             ) {
                 if (state.episodeRanges.isNotEmpty()) {
                     EpisodeRangeMobileTabs(

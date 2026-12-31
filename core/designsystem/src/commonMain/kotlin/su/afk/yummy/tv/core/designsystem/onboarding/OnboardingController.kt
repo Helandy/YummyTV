@@ -39,7 +39,10 @@ class OnboardingController internal constructor() {
 
     fun boundsOf(targetId: String): Rect? = targetBounds[targetId]
 
-    internal fun registerTarget(targetId: String, bounds: Rect) {
+    internal fun registerTarget(
+        targetId: String,
+        bounds: Rect,
+    ) {
         if (targetBounds[targetId] != bounds) targetBounds[targetId] = bounds
     }
 
@@ -48,7 +51,11 @@ class OnboardingController internal constructor() {
     }
 
     /** Запускает тур, если сейчас не идёт другой; [onFinished] вызывается при завершении и при пропуске. */
-    fun start(tourId: String, steps: List<OnboardingStep>, onFinished: () -> Unit) {
+    fun start(
+        tourId: String,
+        steps: List<OnboardingStep>,
+        onFinished: () -> Unit,
+    ) {
         if (steps.isEmpty() || activeTour != null) return
         activeTour = ActiveOnboardingTour(tourId, steps, stepIndex = 0, onFinished = onFinished)
     }

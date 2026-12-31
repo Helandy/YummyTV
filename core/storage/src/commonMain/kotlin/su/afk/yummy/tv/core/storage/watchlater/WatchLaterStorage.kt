@@ -1,8 +1,7 @@
 package su.afk.yummy.tv.core.storage.watchlater
 
-import kotlin.time.Clock
-
 import kotlinx.coroutines.flow.Flow
+import kotlin.time.Clock
 
 /** Абстракция над локальным хранилищем отложенных серий — позволяет подменять реализацию в тестах. */
 interface WatchLaterStorage {
@@ -22,7 +21,10 @@ interface WatchLaterStorage {
         addedAt: Long = Clock.System.now().toEpochMilliseconds(),
     )
 
-    suspend fun delete(animeId: Int, episode: String)
+    suspend fun delete(
+        animeId: Int,
+        episode: String,
+    )
 
     suspend fun deleteByAnimeId(animeId: Int)
 }

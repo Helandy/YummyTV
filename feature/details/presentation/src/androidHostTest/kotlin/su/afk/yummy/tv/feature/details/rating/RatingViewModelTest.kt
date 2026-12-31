@@ -25,15 +25,15 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
 import su.afk.yummy.tv.domain.account.model.AnimeListStats
 import su.afk.yummy.tv.domain.account.model.AnimeRatingSummary
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_load_error
-import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.rating.RatingState.Effect
 import su.afk.yummy.tv.feature.details.rating.RatingState.Event
 import su.afk.yummy.tv.feature.details.rating.handler.RatingLoadResult
 import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationHandler
 import su.afk.yummy.tv.feature.details.rating.handler.RatingMutationResult
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
 
 class RatingViewModelTest : BaseUnitTest() {
 

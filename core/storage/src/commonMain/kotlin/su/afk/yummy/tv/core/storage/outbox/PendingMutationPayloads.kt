@@ -48,11 +48,10 @@ internal fun List<Int>.toSecondRanges(): String {
     return ranges.joinToString(",")
 }
 
-internal fun String.fromSecondRanges(): List<Int> =
-    split(",").filter { it.isNotBlank() }.flatMap { range ->
-        val bounds = range.split("-")
-        if (bounds.size == 2) (bounds[0].toInt()..bounds[1].toInt()).toList() else listOf(bounds[0].toInt())
-    }
+internal fun String.fromSecondRanges(): List<Int> = split(",").filter { it.isNotBlank() }.flatMap { range ->
+    val bounds = range.split("-")
+    if (bounds.size == 2) (bounds[0].toInt()..bounds[1].toInt()).toList() else listOf(bounds[0].toInt())
+}
 
 data class RemoveWatchedPayload(val videoIds: List<Int>) {
     fun encode(): String = videoIds.joinToString(",")
@@ -63,7 +62,10 @@ data class RemoveWatchedPayload(val videoIds: List<Int>) {
     }
 }
 
-data class SetListPayload(val animeId: Int, val listId: Int) {
+data class SetListPayload(
+    val animeId: Int,
+    val listId: Int,
+) {
     fun encode(): String = "$animeId|$listId"
 
     companion object {
@@ -82,7 +84,10 @@ data class AnimeIdPayload(val animeId: Int) {
     }
 }
 
-data class SetFavoritePayload(val animeId: Int, val favorite: Boolean) {
+data class SetFavoritePayload(
+    val animeId: Int,
+    val favorite: Boolean,
+) {
     fun encode(): String = "$animeId|$favorite"
 
     companion object {
@@ -93,7 +98,10 @@ data class SetFavoritePayload(val animeId: Int, val favorite: Boolean) {
     }
 }
 
-data class SetRatingPayload(val animeId: Int, val rating: Int) {
+data class SetRatingPayload(
+    val animeId: Int,
+    val rating: Int,
+) {
     fun encode(): String = "$animeId|$rating"
 
     companion object {
@@ -104,7 +112,10 @@ data class SetRatingPayload(val animeId: Int, val rating: Int) {
     }
 }
 
-data class VoteReviewPayload(val reviewId: Int, val voteApiValue: Int) {
+data class VoteReviewPayload(
+    val reviewId: Int,
+    val voteApiValue: Int,
+) {
     fun encode(): String = "$reviewId|$voteApiValue"
 
     companion object {

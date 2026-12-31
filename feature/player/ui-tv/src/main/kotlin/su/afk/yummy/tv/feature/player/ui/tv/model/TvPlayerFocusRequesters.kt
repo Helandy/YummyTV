@@ -27,21 +27,20 @@ internal class TvPlayerFocusRequesters {
     val nextEpisodeUnavailable = FocusRequester()
     val finalEpisodeAction = FocusRequester()
 
-    fun control(target: PlayerControlFocusTarget): FocusRequester =
-        when (target) {
-            PlayerControlFocusTarget.Quality -> quality
-            PlayerControlFocusTarget.Dubbing -> dubbing
-            PlayerControlFocusTarget.Balancer -> balancer
-            PlayerControlFocusTarget.Episodes -> episodes
-            PlayerControlFocusTarget.PlayerSettings -> playerSettings
-            PlayerControlFocusTarget.Alloha -> alloha
-            PlayerControlFocusTarget.NextEpisode -> nextEpisodeControl
-        }
+    fun control(target: PlayerControlFocusTarget): FocusRequester = when (target) {
+        PlayerControlFocusTarget.Quality -> quality
+        PlayerControlFocusTarget.Dubbing -> dubbing
+        PlayerControlFocusTarget.Balancer -> balancer
+        PlayerControlFocusTarget.Episodes -> episodes
+        PlayerControlFocusTarget.PlayerSettings -> playerSettings
+        PlayerControlFocusTarget.Alloha -> alloha
+        PlayerControlFocusTarget.NextEpisode -> nextEpisodeControl
+    }
 
-    fun requestControl(target: PlayerControlFocusTarget): Boolean =
-        runCatching { control(target).requestFocus() }.isSuccess
+    fun requestControl(target: PlayerControlFocusTarget): Boolean = runCatching {
+        control(target).requestFocus()
+    }.isSuccess
 }
 
 @Composable
-internal fun rememberTvPlayerFocusRequesters(): TvPlayerFocusRequesters =
-    remember { TvPlayerFocusRequesters() }
+internal fun rememberTvPlayerFocusRequesters(): TvPlayerFocusRequesters = remember { TvPlayerFocusRequesters() }

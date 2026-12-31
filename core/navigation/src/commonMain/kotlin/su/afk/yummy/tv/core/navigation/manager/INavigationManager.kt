@@ -40,7 +40,10 @@ interface INavigationManager {
     fun replace(dest: NavKey)
     fun back()
     fun backTwo()
-    fun popBackTo(dest: NavKey, inclusive: Boolean = false)
+    fun popBackTo(
+        dest: NavKey,
+        inclusive: Boolean = false,
+    )
     fun popToRoot()
 
     /**
@@ -49,9 +52,15 @@ interface INavigationManager {
      * (например, «новый поиск»), а [popToRoot] сбрасывает только текущую.
      */
     fun resetRoot(root: RootTab)
-    fun switchRoot(root: RootTab, reselectPopToRoot: Boolean = true)
+    fun switchRoot(
+        root: RootTab,
+        reselectPopToRoot: Boolean = true,
+    )
     fun restoreRoot(root: RootTab)
-    fun replaceRoot(root: RootTab, dest: NavKey)
+    fun replaceRoot(
+        root: RootTab,
+        dest: NavKey,
+    )
     fun resetAllRoots()
     fun stack(root: RootTab): List<NavKey>
 }

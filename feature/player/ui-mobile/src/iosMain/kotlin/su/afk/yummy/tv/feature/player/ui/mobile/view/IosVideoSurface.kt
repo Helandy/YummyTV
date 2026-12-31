@@ -21,9 +21,7 @@ import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobileVideoTransform
 
 @Stable
-internal class IosPipHandle(
-    private val controller: AVPictureInPictureController,
-) {
+internal class IosPipHandle(private val controller: AVPictureInPictureController) {
     val isPossible: Boolean get() = controller.isPictureInPicturePossible()
 
     fun start() {
@@ -78,9 +76,7 @@ internal fun IosVideoSurface(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private class IosPlayerLayerView(
-    player: AVPlayer,
-) : UIView(frame = CGRectZero.readValue()) {
+private class IosPlayerLayerView(player: AVPlayer) : UIView(frame = CGRectZero.readValue()) {
     private val playerLayer = AVPlayerLayer.playerLayerWithPlayer(player)
     val pipHandle: IosPipHandle? = if (AVPictureInPictureController.isPictureInPictureSupported()) {
         AVPictureInPictureController(playerLayer = playerLayer)?.let(::IosPipHandle)

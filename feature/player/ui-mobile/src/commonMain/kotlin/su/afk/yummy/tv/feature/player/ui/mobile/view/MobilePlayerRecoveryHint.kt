@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_change_dubbing
-import su.afk.yummy.tv.feature.player.resources.player_change_player
-import su.afk.yummy.tv.feature.player.resources.player_recovery_hint_title
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,9 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_change_dubbing
+import su.afk.yummy.tv.feature.player.resources.player_change_player
+import su.afk.yummy.tv.feature.player.resources.player_recovery_hint_title
 
 /** Затянувшееся фоновое восстановление Alloha: предлагаем сменить плеер или озвучку. */
 @Composable

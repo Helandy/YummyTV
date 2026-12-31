@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.home.ui.tv.view
 
-import su.afk.yummy.tv.feature.home.resources.home_section_my_new_episodes
-import su.afk.yummy.tv.feature.home.resources.Res as HomeRes
-import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,8 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.Dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
+import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
+import su.afk.yummy.tv.feature.home.resources.home_section_my_new_episodes
+import su.afk.yummy.tv.feature.home.resources.Res as HomeRes
 
 /**
  * Один ряд секции главной. Вынесен из `HomeDashboard`, потому что секции рисуются в двух местах:
@@ -50,7 +50,13 @@ internal fun HomeDashboardSectionRow(
         },
     ) {
         HomeSection(
-            title = if (section.type == HomeFeedSectionType.MY_NEW_EPISODES) stringResource(HomeRes.string.home_section_my_new_episodes) else section.title,
+            title = if (section.type ==
+                HomeFeedSectionType.MY_NEW_EPISODES
+            ) {
+                stringResource(HomeRes.string.home_section_my_new_episodes)
+            } else {
+                section.title
+            },
             items = section.items,
             showYear = showYear,
             onItemSelected = onItemSelected,

@@ -36,27 +36,27 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
-import su.afk.yummy.tv.feature.account.ui.common.android.mapper.WATCH_HISTORY_GRID_COLUMNS
-import su.afk.yummy.tv.feature.account.ui.common.android.mapper.toWatchHistoryGrid
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.weekdayLabels
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_mobile_activity_title
 import su.afk.yummy.tv.feature.account.resources.account_mobile_streak_days
+import su.afk.yummy.tv.feature.account.ui.common.android.mapper.WATCH_HISTORY_GRID_COLUMNS
+import su.afk.yummy.tv.feature.account.ui.common.android.mapper.toWatchHistoryGrid
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.weekdayLabels
+import su.afk.yummy.tv.feature.account.ui.tv.view.common.ProfileSectionHeader
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.WeekFields
 import java.util.Locale
-import su.afk.yummy.tv.feature.account.ui.tv.view.common.ProfileSectionHeader
 
 /**
  * Секция «Активность», как на мобилке: стрик и календарь последних 4 недель.

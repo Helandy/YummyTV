@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileTitleListCard
 import su.afk.yummy.tv.domain.account.model.UserAnimeListItem
-import su.afk.yummy.tv.feature.account.ui.mobile.userprofile.mapper.toTitleListCardUi
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_untitled
+import su.afk.yummy.tv.feature.account.ui.mobile.userprofile.mapper.toTitleListCardUi
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 
 @Composable

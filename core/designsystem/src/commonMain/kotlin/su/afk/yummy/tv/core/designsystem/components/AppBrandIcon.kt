@@ -8,9 +8,7 @@ import su.afk.yummy.tv.core.designsystem.ui.resources.Res
 import su.afk.yummy.tv.core.designsystem.ui.resources.ic_yummy_brand
 
 @Composable
-fun AppBrandIcon(
-    modifier: Modifier = Modifier,
-) {
+fun AppBrandIcon(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(Res.drawable.ic_yummy_brand),
         contentDescription = null,

@@ -12,4 +12,3 @@ internal fun List<AnimeRatingBucket>.weightedAverage(): Double? {
     val weighted = sumOf { it.rating.toDouble() * it.count.toDouble() }
     return weighted / total.toDouble()
 }
-

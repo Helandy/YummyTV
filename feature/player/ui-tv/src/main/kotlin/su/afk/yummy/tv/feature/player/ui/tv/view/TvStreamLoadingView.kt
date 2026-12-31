@@ -19,13 +19,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource as composeStringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyPlayerLoadingIndicator
-import su.afk.yummy.tv.feature.player.ui.common.android.PlayerResolveLogView
 import su.afk.yummy.tv.feature.player.model.PlayerResolveLogEntry
 import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.resources.Res
 import su.afk.yummy.tv.feature.player.resources.player_loading_stream
+import su.afk.yummy.tv.feature.player.ui.common.android.PlayerResolveLogView
+import org.jetbrains.compose.resources.stringResource as composeStringResource
 
 @Composable
 internal fun TvStreamLoadingView(

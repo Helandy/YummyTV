@@ -16,7 +16,10 @@ class FeatureToggleVersionSupportCheckerTest {
         assertFalse(supported("1.20", "1.20.1"))
     }
 
-    private fun supported(current: String, minimum: String): Boolean {
+    private fun supported(
+        current: String,
+        minimum: String,
+    ): Boolean {
         val provider = object : FeatureToggleProvider {
             override fun isEnabled(flag: FeatureFlag.BooleanFlag) = flag.defaultValue
             override fun getString(flag: FeatureFlag.StringFlag) = minimum

@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.notifications.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -38,18 +34,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
 import su.afk.yummy.tv.domain.account.model.commentSubjectTitle
 import su.afk.yummy.tv.domain.account.model.hasOpenAction
 import su.afk.yummy.tv.domain.account.model.isExpandable
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.buildNotificationText
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.notificationTypeIcon
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_mark_read
 import su.afk.yummy.tv.feature.account.resources.account_notification_collapse
 import su.afk.yummy.tv.feature.account.resources.account_notification_expand
 import su.afk.yummy.tv.feature.account.resources.account_open
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.formatDate
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.buildNotificationText
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.notificationTypeIcon
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 internal fun AccountMobileNotificationRow(
@@ -88,7 +87,7 @@ internal fun AccountMobileNotificationRow(
                         .semantics { contentDescription = openLabel }
                 } else {
                     Modifier
-                }
+                },
             ),
         shape = MaterialTheme.shapes.large,
         color = if (notification.viewed) {
@@ -206,7 +205,6 @@ internal fun AccountMobileNotificationRow(
         }
     }
 }
-
 
 private fun previewNotification(
     id: Int,

@@ -2,7 +2,6 @@
 
 package su.afk.yummy.tv.feature.player.ui.mobile.engine
 
-import kotlin.concurrent.AtomicInt
 import kotlinx.cinterop.IntVar
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
@@ -45,6 +44,7 @@ import platform.posix.sockaddr_in
 import platform.posix.socket
 import platform.posix.socklen_tVar
 import platform.posix.stat
+import kotlin.concurrent.AtomicInt
 
 /**
  * Минимальный локальный HTTP/1.1-сервер на `127.0.0.1:0` для офлайн-воспроизведения
@@ -53,9 +53,7 @@ import platform.posix.stat
  * `AVAssetResourceLoaderDelegate` с кастомной схемой не поддерживается `AVFoundation` для
  * загрузки медиа-сегментов HLS, поэтому локальные сегменты отдаются через loopback HTTP.
  */
-internal class IosLocalHlsHttpServer(
-    private val baseDir: String,
-) {
+internal class IosLocalHlsHttpServer(private val baseDir: String) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val serverFdRef = AtomicInt(-1)
     private val stopped = AtomicInt(0)
@@ -125,17 +123,17 @@ internal class IosLocalHlsHttpServer(
             val clientFd = accept(serverFd, null, null)
             if (clientFd < 0) {
                 if (stopped.value != 0) break
-                continue
-            }
-            memScoped {
-                val one = alloc<IntVar>().apply { value = 1 }
-                setsockopt(clientFd, SOL_SOCKET, SO_NOSIGPIPE, one.ptr, sizeOf<IntVar>().convert())
-            }
-            scope.launch {
-                try {
-                    handleClient(clientFd)
-                } finally {
-                    close(clientFd)
+            } else {
+                memScoped {
+                    val one = alloc<IntVar>().apply { value = 1 }
+                    setsockopt(clientFd, SOL_SOCKET, SO_NOSIGPIPE, one.ptr, sizeOf<IntVar>().convert())
+                }
+                scope.launch {
+                    try {
+                        handleClient(clientFd)
+                    } finally {
+                        close(clientFd)
+                    }
                 }
             }
         }
@@ -203,7 +201,9 @@ internal class IosLocalHlsHttpServer(
                 append("HTTP/1.1 206 Partial Content\r\n")
                 append("Content-Type: ").append(contentType).append("\r\n")
                 append("Content-Length: ").append(length).append("\r\n")
-                append("Content-Range: bytes ").append(start).append('-').append(end).append('/').append(fileSize).append("\r\n")
+                append(
+                    "Content-Range: bytes ",
+                ).append(start).append('-').append(end).append('/').append(fileSize).append("\r\n")
                 append("Accept-Ranges: bytes\r\n")
                 append("Connection: close\r\n\r\n")
             }
@@ -229,7 +229,8 @@ internal class IosLocalHlsHttpServer(
         val acc = ByteArray(MAX_HEADER_BYTES)
         var total = 0
         val chunk = ByteArray(1024)
-        while (total < MAX_HEADER_BYTES) {
+        var headerComplete = false
+        while (total < MAX_HEADER_BYTES && !headerComplete) {
             val n = chunk.usePinned { pinned ->
                 recv(clientFd, pinned.addressOf(0), chunk.size.convert(), 0).toInt()
             }
@@ -237,20 +238,21 @@ internal class IosLocalHlsHttpServer(
             val copyLen = n.coerceAtMost(MAX_HEADER_BYTES - total)
             chunk.copyInto(acc, destinationOffset = total, startIndex = 0, endIndex = copyLen)
             total += copyLen
-            if (containsHeaderTerminator(acc, total)) break
+            headerComplete = containsHeaderTerminator(acc, total)
         }
         if (total <= 0) return null
         return acc.decodeToString(startIndex = 0, endIndex = total)
     }
 
-    private fun containsHeaderTerminator(buf: ByteArray, len: Int): Boolean {
+    private fun containsHeaderTerminator(
+        buf: ByteArray,
+        len: Int,
+    ): Boolean {
         if (len < 4) return false
         for (i in 0..len - 4) {
-            if (buf[i] == '\r'.code.toByte() &&
-                buf[i + 1] == '\n'.code.toByte() &&
-                buf[i + 2] == '\r'.code.toByte() &&
-                buf[i + 3] == '\n'.code.toByte()
-            ) {
+            val isFirstCrlf = buf[i] == '\r'.code.toByte() && buf[i + 1] == '\n'.code.toByte()
+            val isSecondCrlf = buf[i + 2] == '\r'.code.toByte() && buf[i + 3] == '\n'.code.toByte()
+            if (isFirstCrlf && isSecondCrlf) {
                 return true
             }
         }
@@ -264,7 +266,12 @@ internal class IosLocalHlsHttpServer(
         st.st_size
     }
 
-    private fun streamFileRange(clientFd: Int, path: String, startOffset: Long, byteCount: Long) {
+    private fun streamFileRange(
+        clientFd: Int,
+        path: String,
+        startOffset: Long,
+        byteCount: Long,
+    ) {
         val fileFd = open(path, O_RDONLY)
         if (fileFd < 0) return
         try {
@@ -276,8 +283,7 @@ internal class IosLocalHlsHttpServer(
                 val read = buffer.usePinned { pinned ->
                     pread(fileFd, pinned.addressOf(0), toRead.convert(), offset).toInt()
                 }
-                if (read <= 0) break
-                if (!sendAll(clientFd, buffer, read)) break
+                if (read <= 0 || !sendAll(clientFd, buffer, read)) break
                 offset += read
                 remaining -= read
             }
@@ -286,7 +292,12 @@ internal class IosLocalHlsHttpServer(
         }
     }
 
-    private fun sendStatus(clientFd: Int, code: Int, reason: String, extraHeaders: String = "") {
+    private fun sendStatus(
+        clientFd: Int,
+        code: Int,
+        reason: String,
+        extraHeaders: String = "",
+    ) {
         val response = buildString {
             append("HTTP/1.1 ").append(code).append(' ').append(reason).append("\r\n")
             append(extraHeaders)
@@ -296,7 +307,11 @@ internal class IosLocalHlsHttpServer(
         sendAll(clientFd, response.encodeToByteArray())
     }
 
-    private fun sendAll(clientFd: Int, data: ByteArray, length: Int = data.size): Boolean {
+    private fun sendAll(
+        clientFd: Int,
+        data: ByteArray,
+        length: Int = data.size,
+    ): Boolean {
         var sentTotal = 0
         return data.usePinned { pinned ->
             while (sentTotal < length) {
@@ -313,7 +328,10 @@ internal class IosLocalHlsHttpServer(
         }
     }
 
-    private fun parseByteRange(header: String, fileSize: Long): Pair<Long, Long>? {
+    private fun parseByteRange(
+        header: String,
+        fileSize: Long,
+    ): Pair<Long, Long>? {
         if (fileSize <= 0L || !header.startsWith("bytes=", ignoreCase = true)) return null
         val spec = header.substring(6).substringBefore(',').trim()
         val dash = spec.indexOf('-')
@@ -321,19 +339,17 @@ internal class IosLocalHlsHttpServer(
         val startPart = spec.substring(0, dash).trim()
         val endPart = spec.substring(dash + 1).trim()
         return if (startPart.isEmpty()) {
-            val suffix = endPart.toLongOrNull()?.takeIf { it > 0L } ?: return null
-            val start = (fileSize - suffix).coerceAtLeast(0L)
-            start to (fileSize - 1L)
+            endPart.toLongOrNull()
+                ?.takeIf { it > 0L }
+                ?.let { suffix -> (fileSize - suffix).coerceAtLeast(0L) to (fileSize - 1L) }
         } else {
-            val start = startPart.toLongOrNull() ?: return null
-            if (start < 0L || start >= fileSize) return null
+            val start = startPart.toLongOrNull()?.takeIf { it in 0L until fileSize } ?: return null
             val end = if (endPart.isEmpty()) {
                 fileSize - 1L
             } else {
-                endPart.toLongOrNull()?.coerceAtMost(fileSize - 1L) ?: return null
+                endPart.toLongOrNull()?.coerceAtMost(fileSize - 1L)
             }
-            if (end < start) return null
-            start to end
+            if (end != null && end >= start) start to end else null
         }
     }
 
@@ -344,22 +360,28 @@ internal class IosLocalHlsHttpServer(
         while (i < raw.length) {
             val ch = raw[i]
             if (ch == '%') {
-                if (i + 2 >= raw.length) return null
-                val hi = raw[i + 1].digitToIntOrNull(16) ?: return null
-                val lo = raw[i + 2].digitToIntOrNull(16) ?: return null
-                out[outLen++] = ((hi shl 4) or lo).toByte()
+                val decodedByte = decodePercentByte(raw, i) ?: return null
+                out[outLen++] = decodedByte
                 i += 3
             } else {
                 val encoded = ch.toString().encodeToByteArray()
-                if (outLen + encoded.size > out.size) {
-                    return raw
-                }
+                if (outLen + encoded.size > out.size) return raw
                 encoded.copyInto(out, outLen)
                 outLen += encoded.size
                 i++
             }
         }
         return out.decodeToString(0, outLen)
+    }
+
+    private fun decodePercentByte(
+        raw: String,
+        index: Int,
+    ): Byte? {
+        if (index + 2 >= raw.length) return null
+        val hi = raw[index + 1].digitToIntOrNull(16) ?: return null
+        val lo = raw[index + 2].digitToIntOrNull(16) ?: return null
+        return ((hi shl 4) or lo).toByte()
     }
 
     private fun contentTypeFor(relativePath: String): String =

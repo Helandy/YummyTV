@@ -12,9 +12,7 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.PLAYER_SERVICE_LOG
 
 /** Оборачивает локальный ExoPlayer в CastPlayer там, где Cast поддерживается. */
 @OptIn(UnstableApi::class)
-internal class PlayerCastPlayerFactory(
-    private val analyticsTracker: AnalyticsTracker,
-) {
+internal class PlayerCastPlayerFactory(private val analyticsTracker: AnalyticsTracker) {
     /**
      * Гейт на TV и на старые GMS - внутри CastSupport: RemoteCastPlayer.Builder сам зовёт
      * Cast.ensureInitialized(), то есть это второй вход в тот же фоновый путь, что и в
@@ -24,7 +22,10 @@ internal class PlayerCastPlayerFactory(
      * CastContext.getSharedInstance() кидает исключение, поэтому локальный ExoPlayer остаётся
      * фолбэком, а не жёстким требованием.
      */
-    fun createOrNull(context: Context, exoPlayer: ExoPlayer): CastPlayer? {
+    fun createOrNull(
+        context: Context,
+        exoPlayer: ExoPlayer,
+    ): CastPlayer? {
         if (!CastSupport.isSupported(context)) return null
         return try {
             CastPlayer.Builder(context)

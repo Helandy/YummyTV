@@ -3,7 +3,6 @@ package su.afk.yummy.tv.core.model.settings
 import su.afk.yummy.tv.core.model.settings.WatchedThresholds.Companion.MEDIUM_EPISODE_MAX_MS
 import su.afk.yummy.tv.core.model.settings.WatchedThresholds.Companion.SHORT_EPISODE_MAX_MS
 
-
 /**
  * Сколько минут до конца серии может остаться, чтобы она считалась просмотренной.
  * Порог зависит от длины серии: короткие (до [SHORT_EPISODE_MAX_MS]), обычные

@@ -9,9 +9,7 @@ import su.afk.yummy.tv.feature.collection.ICollectionNavigator
  * Разбирает `yummytv://collection/{id}` и ссылку сайта `https://ru.yummyani.me/catalog/collection/{id}`
  * в экран коллекции.
  */
-class CollectionDeepLinkResolver(
-    private val collectionNavigator: ICollectionNavigator,
-) : DeepLinkResolver {
+class CollectionDeepLinkResolver(private val collectionNavigator: ICollectionNavigator) : DeepLinkResolver {
 
     override fun resolve(link: DeepLinkReference): NavKey? {
         val uri = link.uri

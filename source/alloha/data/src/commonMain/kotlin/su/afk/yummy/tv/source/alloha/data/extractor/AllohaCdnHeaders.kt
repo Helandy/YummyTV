@@ -8,7 +8,10 @@ private val CHROME_VERSION = Regex("""Chrome/(\d+)""")
  * `User-Agent` with no `Accept-Language` and no client hints earns 403 `client_blocked`, and the
  * player library never adds them itself. The hints are derived from [userAgent] so the two agree.
  */
-internal fun allohaCdnHeaders(origin: String, userAgent: String): Map<String, String> = buildMap {
+internal fun allohaCdnHeaders(
+    origin: String,
+    userAgent: String,
+): Map<String, String> = buildMap {
     put("origin", origin)
     put("referer", "$origin/")
     put("user-agent", userAgent)
@@ -22,9 +25,9 @@ internal fun allohaCdnHeaders(origin: String, userAgent: String): Map<String, St
         put(
             "sec-ch-ua",
             if (android) {
-                "\"Google Chrome\";v=\"$major\", \"Chromium\";v=\"$major\", \"Not)A;Brand\";v=\"24\""
+                """"Google Chrome";v="$major", "Chromium";v="$major", "Not)A;Brand";v="24""""
             } else {
-                "\"Chromium\";v=\"$major\", \"Google Chrome\";v=\"$major\", \"Not_A Brand\";v=\"24\""
+                """"Chromium";v="$major", "Google Chrome";v="$major", "Not_A Brand";v="24""""
             },
         )
         put("sec-ch-ua-mobile", if (userAgent.contains("Mobile")) "?1" else "?0")

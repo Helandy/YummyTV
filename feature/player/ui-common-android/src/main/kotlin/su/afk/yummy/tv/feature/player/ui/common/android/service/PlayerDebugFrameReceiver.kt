@@ -1,3 +1,6 @@
+// Синхронный BroadcastReceiver Android.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.feature.player.ui.common.android.service
 
 import android.content.BroadcastReceiver
@@ -28,12 +31,23 @@ internal class PlayerDebugFrameReceiver(
     private val playerProvider: () -> ExoPlayer?,
     private val settingsStore: PlayerSettingsStore,
 ) : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val mode = when {
             intent.hasExtra(EXTRA_ENHANCEMENT) ->
                 VideoEnhancementMode.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_ENHANCEMENT) }
             intent.hasExtra(EXTRA_DEBLUR) ->
-                if (intent.getBooleanExtra(EXTRA_DEBLUR, false)) VideoEnhancementMode.SHARPEN else VideoEnhancementMode.OFF
+                if (intent.getBooleanExtra(
+                        EXTRA_DEBLUR,
+                        false,
+                    )
+                ) {
+                    VideoEnhancementMode.SHARPEN
+                } else {
+                    VideoEnhancementMode.OFF
+                }
             else -> null
         }
         if (mode != null) runBlocking { settingsStore.setVideoEnhancementMode(mode) }

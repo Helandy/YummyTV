@@ -36,7 +36,9 @@ class WindowsDpapiSecretStoreTest {
             assertEquals("new-token", WindowsDpapiSecretStore(file, TestProtector).read("token"))
             secured.delete("token")
             assertNull(secured.read("token"))
-        } finally { dir.toFile().deleteRecursively() }
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
     }
 
     @Test
@@ -52,7 +54,9 @@ class WindowsDpapiSecretStoreTest {
             }
             assertFailsWith<IllegalStateException> { WindowsDpapiSecretStore(file, fail) }
             assertContentEquals(before, file.readBytes())
-        } finally { dir.toFile().deleteRecursively() }
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
     }
 
     @Test
@@ -65,6 +69,8 @@ class WindowsDpapiSecretStoreTest {
             store.write("token", "example-token")
             assertEquals("example-token", WindowsDpapiSecretStore(file).read("token"))
             assertFalse(file.readText().contains(Base64.getEncoder().encodeToString("example-token".toByteArray())))
-        } finally { dir.toFile().deleteRecursively() }
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
     }
 }

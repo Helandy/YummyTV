@@ -55,7 +55,8 @@ internal fun VlcVideoSurface(
             val bitmap = imageBitmap ?: return@Canvas
             val canvasW = size.width
             val canvasH = size.height
-            if (canvasW <= 0f || canvasH <= 0f || bitmap.width <= 0 || bitmap.height <= 0) return@Canvas
+            val hasValidCanvas = canvasW > 0f && canvasH > 0f
+            if (!hasValidCanvas || bitmap.width <= 0 || bitmap.height <= 0) return@Canvas
             val videoAspect = bitmap.width.toFloat() / bitmap.height.toFloat()
             val canvasAspect = canvasW / canvasH
             val (dstW, dstH) = if (videoAspect > canvasAspect) {

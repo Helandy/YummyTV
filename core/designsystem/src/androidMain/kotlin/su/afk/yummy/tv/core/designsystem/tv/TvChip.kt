@@ -49,9 +49,10 @@ fun TvChip(
         },
         label = "TvChipContainer",
     )
-    val contentColor = when {
-        selected -> MaterialTheme.colorScheme.onPrimary
-        else -> MaterialTheme.colorScheme.onSurface
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSurface
     }
 
     Row(
@@ -61,7 +62,11 @@ fun TvChip(
                 shape = ChipShape,
                 interactionSource = interactionSource,
                 focusedScale = 1.06f,
-                focusedBorderColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                focusedBorderColor = if (selected) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
             )
             // Фон — после tvFocusableClick, чтобы масштабироваться вместе с рамкой фокуса
             // (иначе рамка «уезжает» от заливки и между ними виден зазор).

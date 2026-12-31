@@ -13,7 +13,7 @@ fun EpisodeWatchStatus.durationLabel(fallbackDurationSeconds: Int?): String? {
 
         is EpisodeWatchStatus.InProgress -> {
             val totalMs = durationMs.takeIf { it > 0 } ?: fallbackMs
-            ?: return positionMs.millisToClockTime()
+                ?: return positionMs.millisToClockTime()
             "${positionMs.millisToClockTime()} / ${totalMs.millisToClockTime()}"
         }
     }

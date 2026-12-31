@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.utils.formatting
 
-
 /** Сервер отдаёт название типа уже локализованным; ключ — название без регистра, значение — короткая форма. */
 private val ShortAnimeTypeNames = mapOf(
     "полнометражный фильм" to "Фильм",

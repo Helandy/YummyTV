@@ -22,7 +22,8 @@ import su.afk.yummy.tv.core.navigation.root.RootTab
 internal class NavigationManager(
     override val roots: Map<RootTab, NavKey>,
     initialRoot: RootTab,
-) : INavigationManager, BackStackHost {
+) : INavigationManager,
+    BackStackHost {
     override var appBackStack: MutableList<NavKey> by mutableStateOf(mutableStateListOf())
         private set
 
@@ -30,7 +31,7 @@ internal class NavigationManager(
         private set
 
     private var stacks: Map<RootTab, MutableList<NavKey>> by mutableStateOf(
-        roots.keys.associateWith { mutableStateListOf<NavKey>() }
+        roots.keys.associateWith { mutableStateListOf<NavKey>() },
     )
 
     override val backStack: MutableList<NavKey>
@@ -66,7 +67,10 @@ internal class NavigationManager(
         stacks = rootStacks
     }
 
-    override fun switchRoot(root: RootTab, reselectPopToRoot: Boolean) {
+    override fun switchRoot(
+        root: RootTab,
+        reselectPopToRoot: Boolean,
+    ) {
         if (root == currentRoot) {
             if (reselectPopToRoot) popToRoot()
             return
@@ -78,7 +82,10 @@ internal class NavigationManager(
         currentRoot = root
     }
 
-    override fun replaceRoot(root: RootTab, dest: NavKey) {
+    override fun replaceRoot(
+        root: RootTab,
+        dest: NavKey,
+    ) {
         appBackStack.clear()
         stacks.getValue(root).apply {
             clear()
@@ -106,8 +113,11 @@ internal class NavigationManager(
     }
 
     override fun replace(dest: NavKey) {
-        if (backStack.isNotEmpty()) backStack[backStack.lastIndex] = dest
-        else backStack += dest
+        if (backStack.isNotEmpty()) {
+            backStack[backStack.lastIndex] = dest
+        } else {
+            backStack += dest
+        }
     }
 
     override fun back() {
@@ -130,8 +140,9 @@ internal class NavigationManager(
             return
         }
         repeat(2) {
-            if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
-            else {
+            if (backStack.size > 1) {
+                backStack.removeAt(backStack.lastIndex)
+            } else {
                 if (backStack.isEmpty()) backStack += roots.getValue(currentRoot)
                 return
             }
@@ -139,7 +150,10 @@ internal class NavigationManager(
         if (backStack.isEmpty()) backStack += roots.getValue(currentRoot)
     }
 
-    override fun popBackTo(dest: NavKey, inclusive: Boolean) {
+    override fun popBackTo(
+        dest: NavKey,
+        inclusive: Boolean,
+    ) {
         val index = backStack.indexOf(dest)
         if (index == -1) return
         val removeFrom = if (inclusive) index else index + 1
@@ -176,13 +190,11 @@ internal class NavigationManager(
         currentRoot = RootTab.HOME
     }
 
-    private fun List<NavKey>.isInitialStack(root: NavKey): Boolean =
-        size == 1 && firstOrNull() == root
+    private fun List<NavKey>.isInitialStack(root: NavKey): Boolean = size == 1 && firstOrNull() == root
 
     private fun List<NavKey>.isInitialAppStack(): Boolean = isEmpty()
 
-    private fun List<NavKey>.hasPendingNavigation(root: NavKey): Boolean =
-        !isInitialStack(root)
+    private fun List<NavKey>.hasPendingNavigation(root: NavKey): Boolean = !isInitialStack(root)
 
     private fun List<NavKey>.hasPendingAppNavigation(): Boolean = isNotEmpty()
 

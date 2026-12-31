@@ -7,7 +7,7 @@ import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkDestination
 import su.afk.yummy.tv.feature.details.utils.toAnimeSiteSlug
 
 /** Разбирает ссылку сайта `https://ru.yummyani.me/catalog/item/{slug}` в экран тайтла. */
-class AnimeSiteLinkDeepLinkResolver() : DeepLinkResolver {
+class AnimeSiteLinkDeepLinkResolver : DeepLinkResolver {
 
     override fun resolve(link: DeepLinkReference): NavKey? =
         link.uri.toAnimeSiteSlug()?.let(::DetailsSiteLinkDestination)

@@ -14,9 +14,7 @@ import su.afk.yummy.tv.source.movy.data.mapper.toMovyStream
 import su.afk.yummy.tv.source.movy.data.utils.movyEndpoint
 import su.afk.yummy.tv.source.movy.data.utils.movyHeaders
 
-internal class MovyExtraStreamRepository(
-    private val httpClient: PlayerHttpClient,
-) : ExtraStreamRepository {
+internal class MovyExtraStreamRepository(private val httpClient: PlayerHttpClient) : ExtraStreamRepository {
     override fun supports(url: String) = url.startsWith("source://movy/")
 
     override suspend fun resolve(url: String): PlayerStreamResolveResult = withContext(Dispatchers.IO) {

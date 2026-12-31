@@ -26,7 +26,7 @@ fun PlayerEndPromptCountdownEffect(
         } else {
             delay(1.seconds)
             onPromptStateChange(
-                PlayerEndPromptState.WithCountdown(countdown.seconds - 1)
+                PlayerEndPromptState.WithCountdown(countdown.seconds - 1),
             )
         }
     }

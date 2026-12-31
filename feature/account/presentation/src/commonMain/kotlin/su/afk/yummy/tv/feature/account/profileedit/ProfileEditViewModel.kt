@@ -135,7 +135,7 @@ class ProfileEditViewModel(
                     showDiscord = state.showDiscord,
                     notifyTelegram = state.notifyTelegram,
                     notifyVk = state.notifyVk,
-                )
+                ),
             )
         }.onSuccess {
             applyForm(it)
@@ -151,8 +151,20 @@ class ProfileEditViewModel(
         setState {
             copy(
                 isImageLoading = true,
-                pendingAvatarPreview = if (event.kind == su.afk.yummy.tv.domain.account.model.ProfileImageKind.AVATAR) event.previewUri else pendingAvatarPreview,
-                pendingBannerPreview = if (event.kind == su.afk.yummy.tv.domain.account.model.ProfileImageKind.BANNER) event.previewUri else pendingBannerPreview,
+                pendingAvatarPreview = if (event.kind ==
+                    su.afk.yummy.tv.domain.account.model.ProfileImageKind.AVATAR
+                ) {
+                    event.previewUri
+                } else {
+                    pendingAvatarPreview
+                },
+                pendingBannerPreview = if (event.kind ==
+                    su.afk.yummy.tv.domain.account.model.ProfileImageKind.BANNER
+                ) {
+                    event.previewUri
+                } else {
+                    pendingBannerPreview
+                },
             )
         }
         runSuspendCatching { handler.upload(event.kind, event.bytes) }
@@ -172,20 +184,19 @@ class ProfileEditViewModel(
             }
     }
 
-    private fun deleteImage(event: ProfileEditState.Event.DeleteImageSelected) =
-        viewModelScope.launch {
-            if (currentState.isImageLoading) return@launch
-            setState { copy(isImageLoading = true) }
-            runSuspendCatching { handler.delete(event.kind) }
-                .onSuccess {
-                    applyImages(it)
-                    setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.IMAGE_SAVED))
-                }
-                .onFailure {
-                    setState { copy(isImageLoading = false) }
-                    setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.IMAGE_SAVE_FAILED))
-                }
-        }
+    private fun deleteImage(event: ProfileEditState.Event.DeleteImageSelected) = viewModelScope.launch {
+        if (currentState.isImageLoading) return@launch
+        setState { copy(isImageLoading = true) }
+        runSuspendCatching { handler.delete(event.kind) }
+            .onSuccess {
+                applyImages(it)
+                setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.IMAGE_SAVED))
+            }
+            .onFailure {
+                setState { copy(isImageLoading = false) }
+                setEffect(ProfileEditState.Effect.Message(ProfileEditState.MessageType.IMAGE_SAVE_FAILED))
+            }
+    }
 
     private fun changePassword() = viewModelScope.launch {
         val state = currentState
@@ -297,7 +308,7 @@ class ProfileEditViewModel(
             PasskeyClientError.UNAVAILABLE -> ProfileEditState.MessageType.PASSKEY_UNAVAILABLE
             PasskeyClientError.NO_CREDENTIALS,
             PasskeyClientError.FAILED,
-                -> ProfileEditState.MessageType.PASSKEY_CREATE_FAILED
+            -> ProfileEditState.MessageType.PASSKEY_CREATE_FAILED
         }
     }
 }

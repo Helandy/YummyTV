@@ -4,9 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class YaniCommentsResponseDto(
-    val response: YaniCommentsPayloadDto = YaniCommentsPayloadDto(),
-)
+data class YaniCommentsResponseDto(val response: YaniCommentsPayloadDto = YaniCommentsPayloadDto())
 
 @Serializable
 data class YaniCommentsPayloadDto(
@@ -15,9 +13,7 @@ data class YaniCommentsPayloadDto(
 )
 
 @Serializable
-data class YaniCommentResponseDto(
-    val response: YaniCommentDto = YaniCommentDto(),
-)
+data class YaniCommentResponseDto(val response: YaniCommentDto = YaniCommentDto())
 
 @Serializable
 data class YaniCommentDto(
@@ -68,20 +64,13 @@ data class YaniPostCommentBodyDto(
 )
 
 @Serializable
-data class YaniPatchCommentBodyDto(
-    val text: String,
-)
-
+data class YaniPatchCommentBodyDto(val text: String)
 
 @Serializable
-data class YaniVoteCommentBodyDto(
-    val action: Int,
-)
+data class YaniVoteCommentBodyDto(val action: Int)
 
 @Serializable
-data class YaniVoteCommentResponseDto(
-    val response: YaniVoteCommentPayloadDto = YaniVoteCommentPayloadDto(),
-)
+data class YaniVoteCommentResponseDto(val response: YaniVoteCommentPayloadDto = YaniVoteCommentPayloadDto())
 
 @Serializable
 data class YaniVoteCommentPayloadDto(
@@ -91,14 +80,10 @@ data class YaniVoteCommentPayloadDto(
 )
 
 @Serializable
-data class YaniClaimCommentBodyDto(
-    val why: Int,
-)
+data class YaniClaimCommentBodyDto(val why: Int)
 
 @Serializable
-data class YaniBooleanResponseDto(
-    val response: Boolean = false,
-)
+data class YaniBooleanResponseDto(val response: Boolean = false)
 
 /** Тело ошибки yani: `error` — готовый к показу текст причины отказа. */
 @Serializable

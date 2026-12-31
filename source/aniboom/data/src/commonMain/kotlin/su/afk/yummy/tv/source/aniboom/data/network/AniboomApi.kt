@@ -13,11 +13,12 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Эмбед AniBoom (поток серии). Наличие тайтла приходит из общей ручки наличия, см. `:source:availability`. */
-internal class AniboomApi(
-    private val client: HttpClient,
-) {
+internal class AniboomApi(private val client: HttpClient) {
     /** HTML страницы эмбеда; `null` при 404: серии или озвучки там нет. */
-    suspend fun getEmbed(url: String, referer: String): String? {
+    suspend fun getEmbed(
+        url: String,
+        referer: String,
+    ): String? {
         val response = client.get(url) { header("Referer", referer) }
         if (response.status == HttpStatusCode.NotFound) return null
         if (!response.status.isSuccess()) throw IOException("Aniboom embed: HTTP ${response.status.value}")
@@ -25,7 +26,10 @@ internal class AniboomApi(
     }
 
     /** JSON со ссылками на потоки (`hls`/`dash`) по `sourceEndpoint` из `data-parameters`; `null` при 404. */
-    suspend fun postSources(url: String, referer: String): String? {
+    suspend fun postSources(
+        url: String,
+        referer: String,
+    ): String? {
         val response = client.post(url) {
             header("Referer", referer)
             header("Origin", ANIBOOM_ORIGIN)

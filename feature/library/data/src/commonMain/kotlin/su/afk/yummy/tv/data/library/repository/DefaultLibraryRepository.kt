@@ -11,28 +11,25 @@ import su.afk.yummy.tv.data.library.storage.mapper.toStoragePoster
 import su.afk.yummy.tv.domain.library.model.LibraryItem
 import su.afk.yummy.tv.domain.library.repository.LibraryRepository
 
-class DefaultLibraryRepository(
-    private val store: LibraryStorage,
-) : LibraryRepository {
-    override fun observeAll(): Flow<List<LibraryItem>> =
-        store.observeAll()
-            .map { entries -> entries.map { it.toLibraryItem() } }
-            .distinctUntilChanged()
+class DefaultLibraryRepository(private val store: LibraryStorage) : LibraryRepository {
+    override fun observeAll(): Flow<List<LibraryItem>> = store.observeAll()
+        .map { entries -> entries.map { it.toLibraryItem() } }
+        .distinctUntilChanged()
 
-    override suspend fun getAll(): List<LibraryItem> =
-        store.getAll().map { it.toLibraryItem() }
+    override suspend fun getAll(): List<LibraryItem> = store.getAll().map { it.toLibraryItem() }
 
-    override fun observeIsInLibrary(animeId: Int): Flow<Boolean> =
-        store.observeIsInLibrary(animeId)
+    override fun observeIsInLibrary(animeId: Int): Flow<Boolean> = store.observeIsInLibrary(animeId)
 
-    override fun observeIsFavorite(animeId: Int): Flow<Boolean> =
-        store.observeIsFavorite(animeId)
+    override fun observeIsFavorite(animeId: Int): Flow<Boolean> = store.observeIsFavorite(animeId)
 
     override suspend fun add(item: LibraryItem) {
         store.add(item.toLibraryEntry())
     }
 
-    override suspend fun setUserRating(animeId: Int, rating: Int?) {
+    override suspend fun setUserRating(
+        animeId: Int,
+        rating: Int?,
+    ) {
         store.setUserRating(animeId, rating)
     }
 
@@ -74,8 +71,7 @@ class DefaultLibraryRepository(
         )
     }
 
-    override suspend fun hasSyncState(userId: Int): Boolean =
-        store.hasSyncState(userId)
+    override suspend fun hasSyncState(userId: Int): Boolean = store.hasSyncState(userId)
 
     override suspend fun markSynced(userId: Int) {
         store.markSynced(userId)

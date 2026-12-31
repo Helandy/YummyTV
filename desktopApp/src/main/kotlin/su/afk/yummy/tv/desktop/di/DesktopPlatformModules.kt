@@ -1,3 +1,6 @@
+// Синхронная инициализация DI-графа Desktop.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.desktop.di
 
 import coil3.disk.DiskCache
@@ -7,14 +10,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString as composeGetString
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -27,12 +29,6 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.InMemoryRetryStorage
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
-import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
-import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
-import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
-import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
 import su.afk.yummy.tv.core.featuretoggle.api.DefaultFeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleProvider
 import su.afk.yummy.tv.core.featuretoggle.api.FeatureToggleUpdateObserver
@@ -50,11 +46,18 @@ import su.afk.yummy.tv.core.network.yani.realtime.YaniRealtimeClient
 import su.afk.yummy.tv.core.network.yani.realtime.di.RealtimeNetworkModule
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorCatalogSearchSource
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorYaniMirrorSource
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.datastore.desktopPreferencesModule
 import su.afk.yummy.tv.core.storage.di.desktopStorageModule
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
+import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
+import su.afk.yummy.tv.core.utils.kodik.ResolveKodikThumbnailUrlUseCase
+import su.afk.yummy.tv.domain.player.model.PlayerCachePurgeResult
+import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
 import su.afk.yummy.tv.domain.settings.repository.ClientSettingsRepository
 import su.afk.yummy.tv.feature.commonscreen.navigator.CommonScreenDestination
+import org.jetbrains.compose.resources.getString as composeGetString
 
 internal fun desktopPlatformModules(config: DesktopAppConfig): List<Module> = listOf(
     desktopSharedHttpClientsModule,
@@ -106,14 +109,18 @@ internal fun desktopPlatformModules(config: DesktopAppConfig): List<Module> = li
         single<RetryStorage> { InMemoryRetryStorage() }
         single<StringProvider> {
             object : StringProvider {
-                override fun getString(resource: StringResource): String =
-                    runBlocking { composeGetString(resource) }
+                override fun getString(resource: StringResource): String = runBlocking { composeGetString(resource) }
 
-                override fun getString(resource: StringResource, vararg args: Any): String =
-                    runBlocking { composeGetString(resource, *args) }
+                override fun getString(
+                    resource: StringResource,
+                    vararg args: Any,
+                ): String = runBlocking { composeGetString(resource, *args) }
 
                 override fun get(resId: Int): String = ""
-                override fun get(resId: Int, vararg args: Any): String = ""
+                override fun get(
+                    resId: Int,
+                    vararg args: Any,
+                ): String = ""
             }
         }
         single<PlayerPlaybackCacheRepository> {

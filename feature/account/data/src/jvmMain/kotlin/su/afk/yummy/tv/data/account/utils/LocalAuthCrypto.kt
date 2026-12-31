@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.account.utils
 
-import kotlin.io.encoding.Base64
 import su.afk.yummy.tv.domain.account.model.LocalAuthCode
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -8,6 +7,7 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
+import kotlin.io.encoding.Base64
 
 /**
  * Шифрование сессии для передачи по локальной сети.
@@ -34,7 +34,10 @@ object LocalAuthCrypto {
     }
 
     /** @return зашифрованные данные, IV и соль — всё в Base64. */
-    fun encrypt(data: String, pin: String): EncryptedPayload {
+    fun encrypt(
+        data: String,
+        pin: String,
+    ): EncryptedPayload {
         val salt = ByteArray(SALT_LENGTH).also(secureRandom::nextBytes)
         val key = deriveKey(pin, salt)
         val cipher = Cipher.getInstance(ALGORITHM)
@@ -49,7 +52,12 @@ object LocalAuthCrypto {
     }
 
     /** @throws javax.crypto.AEADBadTagException если PIN неверный или данные подменены. */
-    fun decrypt(encryptedData: String, ivBase64: String, saltBase64: String, pin: String): String {
+    fun decrypt(
+        encryptedData: String,
+        ivBase64: String,
+        saltBase64: String,
+        pin: String,
+    ): String {
         val key = deriveKey(pin, saltBase64.fromBase64())
         val cipher = Cipher.getInstance(ALGORITHM)
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_LENGTH, ivBase64.fromBase64()))
@@ -57,7 +65,10 @@ object LocalAuthCrypto {
         return String(cipher.doFinal(encryptedData.fromBase64()), Charsets.UTF_8)
     }
 
-    private fun deriveKey(pin: String, salt: ByteArray): SecretKeySpec {
+    private fun deriveKey(
+        pin: String,
+        salt: ByteArray,
+    ): SecretKeySpec {
         val spec = PBEKeySpec(pin.toCharArray(), salt, ITERATIONS, KEY_LENGTH)
         val factory = SecretKeyFactory.getInstance(KDF_ALGORITHM)
         val bytes = try {
@@ -76,5 +87,9 @@ object LocalAuthCrypto {
 
     private fun String.fromBase64(): ByteArray = Base64.decode(this)
 
-    data class EncryptedPayload(val data: String, val iv: String, val salt: String)
+    data class EncryptedPayload(
+        val data: String,
+        val iv: String,
+        val salt: String,
+    )
 }

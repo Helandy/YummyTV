@@ -22,17 +22,26 @@ class YaniPostsRepository(
         ttlMs = POST_CATEGORIES_TTL_MS,
     ) { api.categories() }.response.map(YaniPostCategoryDto::domain)
 
-    override suspend fun posts(category: String?, sort: String, limit: Int, skip: Int, forceRefresh: Boolean) =
-        cache.cached<YaniPostsResponseDto>(
-            namespace = POST_CACHE_NAMESPACE,
-            key = "feed:${category.orEmpty()}:$sort:$limit:$skip",
-            ttlMs = POST_FEED_TTL_MS,
-            forceRefresh = forceRefresh,
-        ) { api.posts(category, sort, limit, skip) }.response.map(YaniPostSummaryDto::domain)
+    override suspend fun posts(
+        category: String?,
+        sort: String,
+        limit: Int,
+        skip: Int,
+        forceRefresh: Boolean,
+    ) = cache.cached<YaniPostsResponseDto>(
+        namespace = POST_CACHE_NAMESPACE,
+        key = "feed:${category.orEmpty()}:$sort:$limit:$skip",
+        ttlMs = POST_FEED_TTL_MS,
+        forceRefresh = forceRefresh,
+    ) { api.posts(category, sort, limit, skip) }.response.map(YaniPostSummaryDto::domain)
 
-    override suspend fun cachedPosts(category: String?, sort: String, limit: Int, skip: Int) =
-        cache.read<YaniPostsResponseDto>(POST_CACHE_NAMESPACE, "feed:${category.orEmpty()}:$sort:$limit:$skip")
-            ?.response?.map(YaniPostSummaryDto::domain)
+    override suspend fun cachedPosts(
+        category: String?,
+        sort: String,
+        limit: Int,
+        skip: Int,
+    ) = cache.read<YaniPostsResponseDto>(POST_CACHE_NAMESPACE, "feed:${category.orEmpty()}:$sort:$limit:$skip")
+        ?.response?.map(YaniPostSummaryDto::domain)
 
     override suspend fun details(postId: Int) = cache.cached<YaniPostDetailsResponseDto>(
         namespace = POST_CACHE_NAMESPACE,
@@ -40,7 +49,10 @@ class YaniPostsRepository(
         ttlMs = POST_DETAIL_TTL_MS,
     ) { api.details(postId) }.response.domain()
 
-    override suspend fun vote(postId: Int, vote: PostVote): PostReaction {
+    override suspend fun vote(
+        postId: Int,
+        vote: PostVote,
+    ): PostReaction {
         val result = api.vote(postId, vote.action).response.domain(vote)
         // Голос затрагивает только конкретный пост: чистим его деталь, а не весь namespace.
         cache.delete(POST_CACHE_NAMESPACE, "detail:$postId")

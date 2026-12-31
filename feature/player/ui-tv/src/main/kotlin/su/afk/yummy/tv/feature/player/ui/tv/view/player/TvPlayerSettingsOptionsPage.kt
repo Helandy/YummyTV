@@ -25,12 +25,12 @@ import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
+import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerSubtitleStyleOptions
 import su.afk.yummy.tv.feature.player.ui.common.android.icon
 import su.afk.yummy.tv.feature.player.ui.common.android.label
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerSettingsPage
-import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.ui.tv.utils.isSelected
 import su.afk.yummy.tv.feature.player.ui.tv.utils.speedLabel
 import su.afk.yummy.tv.feature.player.ui.tv.utils.tvIcon

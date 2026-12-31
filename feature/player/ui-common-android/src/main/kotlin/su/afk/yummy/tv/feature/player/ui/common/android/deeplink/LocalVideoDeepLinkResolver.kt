@@ -27,11 +27,12 @@ internal class LocalVideoDeepLinkResolver(
         )
     }
 
-    private fun DeepLinkReference.isLocalVideo(): Boolean =
-        intent.action == Intent.ACTION_VIEW &&
-                (intent.type?.startsWith("video/") == true ||
-                        uri.scheme == ContentResolver.SCHEME_CONTENT ||
-                        uri.scheme == ContentResolver.SCHEME_FILE)
+    private fun DeepLinkReference.isLocalVideo(): Boolean = intent.action == Intent.ACTION_VIEW &&
+        (
+            intent.type?.startsWith("video/") == true ||
+                uri.scheme == ContentResolver.SCHEME_CONTENT ||
+                uri.scheme == ContentResolver.SCHEME_FILE
+            )
 
     /**
      * Читаемое имя файла для заголовка плеера: DISPLAY_NAME для content://,
@@ -39,8 +40,8 @@ internal class LocalVideoDeepLinkResolver(
      * воспроизведение, поэтому оборачиваем в runCatching и на ошибке отдаём "".
      */
     private fun Uri.displayName(): String {
-        val raw = when (scheme) {
-            ContentResolver.SCHEME_CONTENT -> runCatching {
+        val raw = if (scheme == ContentResolver.SCHEME_CONTENT) {
+            runCatching {
                 context.contentResolver.query(
                     this,
                     arrayOf(OpenableColumns.DISPLAY_NAME),
@@ -52,8 +53,8 @@ internal class LocalVideoDeepLinkResolver(
                     if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
                 }
             }.getOrNull()
-
-            else -> lastPathSegment
+        } else {
+            lastPathSegment
         }
         return raw?.substringBeforeLast('.').orEmpty()
     }

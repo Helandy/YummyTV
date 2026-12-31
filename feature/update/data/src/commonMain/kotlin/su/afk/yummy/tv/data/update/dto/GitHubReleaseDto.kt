@@ -15,7 +15,5 @@ data class GitHubReleaseDto(
     @Transient val needsAssetLookup: Boolean = false,
 ) {
     @Serializable
-    data class Asset(
-        @SerialName("browser_download_url") val browserDownloadUrl: String,
-    )
+    data class Asset(@SerialName("browser_download_url") val browserDownloadUrl: String)
 }

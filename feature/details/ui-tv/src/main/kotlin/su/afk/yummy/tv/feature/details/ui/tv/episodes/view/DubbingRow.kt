@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.TvSourceStarButton
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
+import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
 import su.afk.yummy.tv.feature.details.ui.tv.utils.formatCompactCount
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -48,8 +48,11 @@ internal fun DubbingRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(
-                if (focused) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                if (focused) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                },
             )
             .padding(end = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -58,7 +61,7 @@ internal fun DubbingRow(
         Row(
             modifier = modifier
                 .weight(1f)
-                    .combinedClickable(
+                .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
                     onLongClick = onLongClick,
@@ -110,5 +113,4 @@ internal fun DubbingRow(
         }
         TvSourceStarButton(starred = dubbing.isStarred, onClick = onLongClick, onLightCard = focused)
     }
-
 }

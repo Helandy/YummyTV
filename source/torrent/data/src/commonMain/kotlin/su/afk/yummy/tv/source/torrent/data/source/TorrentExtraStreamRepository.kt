@@ -33,7 +33,10 @@ internal class TorrentExtraStreamRepository(
         return true
     }
 
-    override suspend fun resolve(url: String, previousUrl: String?): PlayerStreamResolveResult {
+    override suspend fun resolve(
+        url: String,
+        previousUrl: String?,
+    ): PlayerStreamResolveResult {
         if (!settingsStore.torrentSettings.first().isConfigured) {
             return PlayerStreamResolveResult.Unavailable(messages.notConfigured)
         }
@@ -41,7 +44,9 @@ internal class TorrentExtraStreamRepository(
         // Возврат с другой озвучки (Kodik и т.п.) — всегда диалог; сохранённый выбор нужен только для повтора после ошибки.
         val fromOtherSource = previousUrl != null && !isTorrentSourceUrl(previousUrl)
         val selection = (if (fromOtherSource) null else selections.get(url))
-            ?: picker.pick(target, reuseTorrent = previousUrl.isSiblingTorrentEpisode(target))?.also { selections.put(url, it) }
+            ?: picker.pick(target, reuseTorrent = previousUrl.isSiblingTorrentEpisode(target))?.also {
+                selections.put(url, it)
+            }
             ?: return PlayerStreamResolveResult.Unavailable(messages.cancelled)
         reportResolveStep(PlayerStreamResolveStatus.RequestingStream)
         return try {

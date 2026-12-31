@@ -35,118 +35,24 @@ import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
  */
 fun iosNetworkClientsModule(): Module = module {
     single<NetworkConnectivityMonitor> { IosConnectivity() } onClose { (it as? IosConnectivity)?.close() }
-    single<HttpClient> {
-        HttpClient(Darwin) {
-            engine { configureIosSession() }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 10_000
-                requestTimeoutMillis = 30_000
-            }
-            install(ContentNegotiation) {
-                json(YaniApiJson)
-            }
-        }
-    } onClose { it?.close() }
-
-    single<HttpClient>(named("UnauthenticatedJsonClient")) {
-        HttpClient(Darwin) {
-            engine { configureIosSession() }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 10_000
-                requestTimeoutMillis = 30_000
-            }
-            install(ContentNegotiation) {
-                json(YaniApiJson)
-            }
-        }
-    } onClose { it?.close() }
-
-    single<HttpClient>(named("ImageHttpClient")) {
-        val mirrorAuthPlugin = createClientPlugin("StaticMirrorAuthIos") {
-            onRequest { request, _ ->
-                val headerName = StaticMirrorAuthConfig.headerName
-                val token = StaticMirrorAuthConfig.token
-                if (!headerName.isNullOrBlank() && !token.isNullOrBlank() &&
-                    StaticMirrorAuthConfig.isMirrorHost(request.url.host)
-                ) {
-                    request.headers.append(headerName, token)
-                }
-            }
-        }
-        HttpClient(Darwin) {
-            engine { configureIosSession() }
-            install(mirrorAuthPlugin)
-        }
-    } onClose { it?.close() }
-
+    single<HttpClient> { createIosJsonHttpClient() } onClose { it?.close() }
+    single<HttpClient>(named("UnauthenticatedJsonClient")) { createIosJsonHttpClient() } onClose { it?.close() }
+    single<HttpClient>(named("ImageHttpClient")) { createIosImageHttpClient() } onClose { it?.close() }
     single { YaniQuotaTracker() }
-
     single<HttpClient>(named("YaniIosHttpClient")) {
-        val settingsStore = get<YaniAccountSettingsStore>()
-        val authPrefs = get<YaniAuthPreferences>()
-        val quotaTracker = get<YaniQuotaTracker>()
-        val headerPlugin = createClientPlugin("YaniIosHeaders") {
-            onRequest { request, _ ->
-                if (request.url.host == YANI_API_HOST) {
-                    val token = runCatching { settingsStore.yaniApplicationToken.first() }.getOrDefault("")
-                    val lang = runCatching { settingsStore.yaniContentLanguage.first().apiCode }.getOrDefault("ru")
-                    val refresh = runCatching { authPrefs.refreshToken.first() }.getOrDefault("")
-                    request.applyYaniHeaders(
-                        applicationToken = token,
-                        language = lang,
-                        refreshToken = refresh,
-                    )
-                }
-            }
-            onResponse { response ->
-                if (response.call.request.url.host == YANI_API_HOST) {
-                    quotaTracker.onResponseHeaders(response.headers)
-                }
-            }
-        }
-        HttpClient(Darwin) {
-            engine { configureIosSession() }
-            configureYaniApi()
-            install(HttpTimeout) {
-                connectTimeoutMillis = 10_000
-                requestTimeoutMillis = 30_000
-            }
-            install(DefaultRequest) {
-                url(YANI_BASE_URL)
-            }
-            install(headerPlugin)
-        }
+        createYaniIosHttpClient(
+            settingsStore = get(),
+            authPrefs = get(),
+            quotaTracker = get(),
+        )
     } onClose { it?.close() }
-
     single<YaniClientProvider> {
         object : YaniClientProvider {
             override suspend fun get(): HttpClient = get(named("YaniIosHttpClient"))
         }
     }
-
-    single<HttpClient>(named("PlayerResolveClient")) {
-        HttpClient(Darwin) {
-            engine { configureIosSession() }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 10_000
-                requestTimeoutMillis = 30_000
-            }
-        }
-    } onClose { it?.close() }
-
-    single<HttpClient>(named("TorrentHttpClient")) {
-        HttpClient(Darwin) {
-            engine { configureIosSession() }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 10_000
-                requestTimeoutMillis = 30_000
-            }
-            install(ContentNegotiation) {
-                json(YaniApiJson)
-            }
-        }
-    } onClose { it?.close() }
-
+    single<HttpClient>(named("PlayerResolveClient")) { createIosTimeoutHttpClient() } onClose { it?.close() }
+    single<HttpClient>(named("TorrentHttpClient")) { createIosJsonHttpClient() } onClose { it?.close() }
     single<YaniRealtimeClient> {
         IosYaniRealtimeClient(
             config = YaniRealtimeConfig(),
@@ -158,13 +64,86 @@ fun iosNetworkClientsModule(): Module = module {
     }
 }
 
+private fun createIosTimeoutHttpClient(): HttpClient = HttpClient(Darwin) {
+    engine { configureIosSession() }
+    install(HttpTimeout) {
+        connectTimeoutMillis = 10_000
+        requestTimeoutMillis = 30_000
+    }
+}
+
+private fun createIosJsonHttpClient(): HttpClient = HttpClient(Darwin) {
+    engine { configureIosSession() }
+    install(HttpTimeout) {
+        connectTimeoutMillis = 10_000
+        requestTimeoutMillis = 30_000
+    }
+    install(ContentNegotiation) {
+        json(YaniApiJson)
+    }
+}
+
+private fun createIosImageHttpClient(): HttpClient {
+    val mirrorAuthPlugin = createClientPlugin("StaticMirrorAuthIos") {
+        onRequest { request, _ ->
+            val headerName = StaticMirrorAuthConfig.headerName
+            val token = StaticMirrorAuthConfig.token
+            if (!headerName.isNullOrBlank() && !token.isNullOrBlank() &&
+                StaticMirrorAuthConfig.isMirrorHost(request.url.host)
+            ) {
+                request.headers.append(headerName, token)
+            }
+        }
+    }
+    return HttpClient(Darwin) {
+        engine { configureIosSession() }
+        install(mirrorAuthPlugin)
+    }
+}
+
+private fun createYaniIosHttpClient(
+    settingsStore: YaniAccountSettingsStore,
+    authPrefs: YaniAuthPreferences,
+    quotaTracker: YaniQuotaTracker,
+): HttpClient {
+    val headerPlugin = createClientPlugin("YaniIosHeaders") {
+        onRequest { request, _ ->
+            if (request.url.host == YANI_API_HOST) {
+                val token = runCatching { settingsStore.yaniApplicationToken.first() }.getOrDefault("")
+                val lang = runCatching { settingsStore.yaniContentLanguage.first().apiCode }.getOrDefault("ru")
+                val refresh = runCatching { authPrefs.refreshToken.first() }.getOrDefault("")
+                request.applyYaniHeaders(
+                    applicationToken = token,
+                    language = lang,
+                    refreshToken = refresh,
+                )
+            }
+        }
+        onResponse { response ->
+            if (response.call.request.url.host == YANI_API_HOST) {
+                quotaTracker.onResponseHeaders(response.headers)
+            }
+        }
+    }
+    return HttpClient(Darwin) {
+        engine { configureIosSession() }
+        configureYaniApi()
+        install(HttpTimeout) {
+            connectTimeoutMillis = 10_000
+            requestTimeoutMillis = 30_000
+        }
+        install(DefaultRequest) {
+            url(YANI_BASE_URL)
+        }
+        install(headerPlugin)
+    }
+}
+
 /**
  * Разрешает `NSURLSession` дожидаться появления сети вместо мгновенного `-1009`/`-1020`,
  * например пока пользователь отвечает на системный диалог iOS о доступе к сети при первом запуске.
  */
-private fun DarwinClientEngineConfig.configureIosSession(
-    resourceTimeoutSeconds: Double = 30.0,
-) {
+private fun DarwinClientEngineConfig.configureIosSession(resourceTimeoutSeconds: Double = 30.0) {
     configureSession {
         setWaitsForConnectivity(true)
         setTimeoutIntervalForResource(resourceTimeoutSeconds)

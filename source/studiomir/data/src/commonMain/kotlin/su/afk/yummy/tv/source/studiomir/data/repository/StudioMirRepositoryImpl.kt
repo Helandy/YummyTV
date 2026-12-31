@@ -9,16 +9,17 @@ import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirStreams
 import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirTarget
 import su.afk.yummy.tv.source.studiomir.domain.repository.StudioMirRepository
 
-internal class StudioMirRepositoryImpl(
-    private val api: StudioMirApi,
-) : StudioMirRepository {
+internal class StudioMirRepositoryImpl(private val api: StudioMirApi) : StudioMirRepository {
 
     /** Страница тайтла → плейлист плеера в HTML → HLS-варианты нужной серии. Ссылки не подписаны, мастера у серии нет. */
     override suspend fun getStreams(target: StudioMirTarget): StudioMirStreams? {
         val page = api.getText(studioMirPageUrl(target.slug)) ?: return null
         reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
         val qualities = studioMirEpisodeQualities(page, target.episode)
-        val best = qualities.values.lastOrNull() ?: run { reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound); return null }
+        val best = qualities.values.lastOrNull() ?: run {
+            reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound)
+            return null
+        }
         return StudioMirStreams(qualities = qualities, masterUrl = best)
     }
 }

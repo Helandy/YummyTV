@@ -1,13 +1,13 @@
 package su.afk.yummy.tv.feature.home.ui.desktop
 
+import su.afk.yummy.tv.core.model.text.UiText
+import su.afk.yummy.tv.feature.home.HomeState
+import su.afk.yummy.tv.feature.home.ui.desktop.mapper.toHomeNotice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.home.HomeState
-import su.afk.yummy.tv.feature.home.ui.desktop.mapper.toHomeNotice
 
 class HomeNoticeTest {
     @Test fun actionsCorrespondToTheSpecificItem() {

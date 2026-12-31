@@ -21,7 +21,10 @@ object DesktopFileDialog {
         }
     }
 
-    fun pickSaveFileUri(title: String, fileName: String): String? {
+    fun pickSaveFileUri(
+        title: String,
+        fileName: String,
+    ): String? {
         val chooser = JFileChooser().apply {
             dialogTitle = title
             selectedFile = File(fileName)
@@ -63,7 +66,10 @@ object DesktopFileDialog {
         if (java.awt.Desktop.isDesktopSupported()) java.awt.Desktop.getDesktop().open(file)
     }
 
-    fun pickDirectory(initialPath: String, parent: Component? = null): String? {
+    fun pickDirectory(
+        initialPath: String,
+        parent: Component? = null,
+    ): String? {
         val picker = JFileChooser(initialPath).apply {
             fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
         }

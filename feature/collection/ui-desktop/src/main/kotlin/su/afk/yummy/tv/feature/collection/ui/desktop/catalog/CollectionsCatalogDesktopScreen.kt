@@ -78,9 +78,20 @@ fun CollectionsCatalogDesktopScreen(
     }
     BaseDesktopScreen(
         isLoading = items.loadState.refresh is LoadState.Loading && items.itemCount == 0,
-        isEmpty = items.loadState.refresh !is LoadState.Loading && items.itemCount == 0 && items.loadState.refresh !is LoadState.Error,
-        error = if (items.loadState.refresh is LoadState.Error && items.itemCount == 0) stringResource(Res.string.desktop_error) else null,
-        onRetry = { items.retry(); onEvent(CollectionsCatalogState.Event.RetrySelected) },
+        isEmpty =
+        items.loadState.refresh !is LoadState.Loading && items.itemCount == 0 &&
+            items.loadState.refresh !is LoadState.Error,
+        error = if (items.loadState.refresh is LoadState.Error &&
+            items.itemCount == 0
+        ) {
+            stringResource(Res.string.desktop_error)
+        } else {
+            null
+        },
+        onRetry = {
+            items.retry()
+            onEvent(CollectionsCatalogState.Event.RetrySelected)
+        },
         emptyContent = {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(

@@ -8,16 +8,18 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.watchlater.IDesktopWatchLaterEntry
 import su.afk.yummy.tv.feature.watchlater.WatchLaterViewModel
-import su.afk.yummy.tv.feature.watchlater.ui.desktop.WatchLaterDesktopScreen
 import su.afk.yummy.tv.feature.watchlater.navigator.WatchLaterDestination
+import su.afk.yummy.tv.feature.watchlater.ui.desktop.WatchLaterDesktopScreen
 
 class WatchLaterDesktopNavRegistrar : IDesktopWatchLaterEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<WatchLaterDestination> {
-                val viewModel = appViewModel<WatchLaterViewModel>()
-                val state by viewModel.state.collectAsState()
-                WatchLaterDesktopScreen(state, viewModel.effect, viewModel::setEvent)
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<WatchLaterDestination> {
+            val viewModel = appViewModel<WatchLaterViewModel>()
+            val state by viewModel.state.collectAsState()
+            WatchLaterDesktopScreen(state, viewModel.effect, viewModel::setEvent)
         }
+    }
 }

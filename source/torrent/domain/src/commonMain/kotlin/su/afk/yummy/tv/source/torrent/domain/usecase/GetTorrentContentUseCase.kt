@@ -12,9 +12,7 @@ import su.afk.yummy.tv.source.torrent.domain.repository.TorrServerRepository
  * распознать по номеру в имени) идёт первым, остальные по имени. Без видеофайлов список пуст. [title] отдаётся серверу
  * как название раздачи, [onProgress] сообщает число найденных пиров, пока ждём метаданные.
  */
-class GetTorrentContentUseCase(
-    private val torrServer: TorrServerRepository,
-) {
+class GetTorrentContentUseCase(private val torrServer: TorrServerRepository) {
     suspend operator fun invoke(
         link: String,
         episode: String,

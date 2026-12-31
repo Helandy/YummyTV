@@ -11,5 +11,4 @@ internal fun String?.toSearchHistory(): List<String> =
     this?.let { raw -> runCatching { Json.decodeFromString(searchHistorySerializer, raw) }.getOrNull() }
         .orEmpty()
 
-internal fun List<String>.toSearchHistoryStorage(): String =
-    Json.encodeToString(searchHistorySerializer, this)
+internal fun List<String>.toSearchHistoryStorage(): String = Json.encodeToString(searchHistorySerializer, this)

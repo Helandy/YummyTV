@@ -21,7 +21,10 @@ fun desktopWindowModule() = module {
     factory {
         val noOpPrefetch = object : UpdatePrefetchRepository {
             override suspend fun cachedRelease(): AppRelease? = null
-            override suspend fun prepare(release: AppRelease, automatic: Boolean): Boolean = false
+            override suspend fun prepare(
+                release: AppRelease,
+                automatic: Boolean,
+            ): Boolean = false
             override suspend fun clear() = Unit
         }
         val versionSupportChecker = object : VersionSupportChecker {

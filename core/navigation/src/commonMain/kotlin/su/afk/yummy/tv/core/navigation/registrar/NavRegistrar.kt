@@ -13,5 +13,8 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
  * `attachBackStacks`, только навигационные операции.
  */
 fun interface NavRegistrar {
-    fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager)
+    fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    )
 }

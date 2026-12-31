@@ -24,20 +24,23 @@ internal fun List<DownloadTask>.episodeStatuses(
         }
         val group = groups[task.episode.episodeGroupKey()].orEmpty()
         for (video in group) {
-            if (task.videoId != null && video.id != task.videoId) continue
-            if (task.dubbing != video.dubbing) continue
+            val matchesTask = (task.videoId == null || video.id == task.videoId) && task.dubbing == video.dubbing
             val key = video.toDownloadStatusKey()
-            if (key in this) continue
-            put(key, EpisodesState.EpisodeDownloadUiState(
-                downloadId = task.id,
-                dubbing = video.toDownloadDubbingName(),
-                playerName = task.playerName.ifBlank { video.player },
-                qualityLabel = task.maxHeight?.let { "${it}p" }.orEmpty(),
-                bytesDownloaded = task.bytes,
-                status = status,
-                progress = task.total?.takeIf { it > 0 }?.let { task.bytes.toFloat() / it } ?: 0f,
-                errorMessage = null,
-            ))
+            if (matchesTask && key !in this) {
+                put(
+                    key,
+                    EpisodesState.EpisodeDownloadUiState(
+                        downloadId = task.id,
+                        dubbing = video.toDownloadDubbingName(),
+                        playerName = task.playerName.ifBlank { video.player },
+                        qualityLabel = task.maxHeight?.let { "${it}p" }.orEmpty(),
+                        bytesDownloaded = task.bytes,
+                        status = status,
+                        progress = task.total?.takeIf { it > 0 }?.let { task.bytes.toFloat() / it } ?: 0f,
+                        errorMessage = null,
+                    ),
+                )
+            }
         }
     }
 }

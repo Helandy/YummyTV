@@ -110,8 +110,10 @@ internal class S3ConditionalFileCache<T>(
         }
     }
 
-    private fun isFresh(loadedAtMs: Long, now: Long): Boolean =
-        (now - loadedAtMs) in 0L until refreshTtlMs
+    private fun isFresh(
+        loadedAtMs: Long,
+        now: Long,
+    ): Boolean = (now - loadedAtMs) in 0L until refreshTtlMs
 
     private suspend fun decode(bytes: ByteArray): T? = withContext(Dispatchers.Default) {
         runCatching { parse(bytes.decodeToString()) }.getOrNull()
@@ -121,20 +123,17 @@ internal class S3ConditionalFileCache<T>(
     private fun etagFile(): Path? = dirPath?.div("$cacheFileName.etag")
     private fun checkedAtFile(): Path? = dirPath?.div("$cacheFileName.checked")
 
-    private fun readCachedBytes(): ByteArray? =
-        dataFile()?.takeIf { fs.exists(it) }?.let { path ->
-            runCatching { fs.read(path) { readByteArray() } }.getOrNull()
-        }
+    private fun readCachedBytes(): ByteArray? = dataFile()?.takeIf { fs.exists(it) }?.let { path ->
+        runCatching { fs.read(path) { readByteArray() } }.getOrNull()
+    }
 
-    private fun readCachedEtag(): String? =
-        etagFile()?.takeIf { fs.exists(it) }?.let { path ->
-            runCatching { fs.read(path) { readUtf8() }.trim() }.getOrNull()
-        }?.ifEmpty { null }
+    private fun readCachedEtag(): String? = etagFile()?.takeIf { fs.exists(it) }?.let { path ->
+        runCatching { fs.read(path) { readUtf8() }.trim() }.getOrNull()
+    }?.ifEmpty { null }
 
-    private fun readCheckedAtMs(): Long? =
-        checkedAtFile()?.takeIf { fs.exists(it) }?.let { path ->
-            runCatching { fs.read(path) { readUtf8() }.trim().toLongOrNull() }.getOrNull()
-        }
+    private fun readCheckedAtMs(): Long? = checkedAtFile()?.takeIf { fs.exists(it) }?.let { path ->
+        runCatching { fs.read(path) { readUtf8() }.trim().toLongOrNull() }.getOrNull()
+    }
 
     private fun writeCheckedAtMs(timestampMs: Long) {
         val dir = dirPath ?: return
@@ -146,7 +145,11 @@ internal class S3ConditionalFileCache<T>(
         }.getOrNull()
     }
 
-    private fun writeCached(bytes: ByteArray, etag: String?, checkedAtMs: Long) {
+    private fun writeCached(
+        bytes: ByteArray,
+        etag: String?,
+        checkedAtMs: Long,
+    ) {
         val dir = dirPath ?: return
         runCatching {
             fs.createDirectories(dir)

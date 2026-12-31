@@ -6,28 +6,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.feature.comments.CommentsViewModel
 import su.afk.yummy.tv.feature.comments.ui.tv.CommentsTvScreen
-import su.afk.yummy.tv.feature.details.ui.tv.collections.view.CollectionsGrid
 import su.afk.yummy.tv.feature.details.details.DetailsState
+import su.afk.yummy.tv.feature.details.episodes.EpisodesViewModel
+import su.afk.yummy.tv.feature.details.rating.RatingViewModel
+import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
+import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
+import su.afk.yummy.tv.feature.details.trailers.TrailersViewModel
+import su.afk.yummy.tv.feature.details.ui.tv.collections.view.CollectionsGrid
 import su.afk.yummy.tv.feature.details.ui.tv.details.model.DetailsMinimalTab
 import su.afk.yummy.tv.feature.details.ui.tv.episodes.EpisodesTvScreen
-import su.afk.yummy.tv.feature.details.episodes.EpisodesViewModel
 import su.afk.yummy.tv.feature.details.ui.tv.full.view.FullDetailsBody
 import su.afk.yummy.tv.feature.details.ui.tv.rating.RatingTvScreen
-import su.afk.yummy.tv.feature.details.rating.RatingViewModel
 import su.afk.yummy.tv.feature.details.ui.tv.screenshots.ScreenshotsTvScreen
-import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsViewModel
 import su.afk.yummy.tv.feature.details.ui.tv.similar.SimilarTvScreen
-import su.afk.yummy.tv.feature.details.similar.SimilarViewModel
 import su.afk.yummy.tv.feature.details.ui.tv.trailers.TrailersTvScreen
-import su.afk.yummy.tv.feature.details.trailers.TrailersViewModel
-import su.afk.yummy.tv.feature.reviews.ui.tv.list.ReviewsListTvScreen
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
+import su.afk.yummy.tv.feature.reviews.ui.tv.list.ReviewsListTvScreen
 
 /**
  * Содержимое вкладки упрощённой деталки. Где у пункта есть свой экран, показывается он же во встроенном режиме

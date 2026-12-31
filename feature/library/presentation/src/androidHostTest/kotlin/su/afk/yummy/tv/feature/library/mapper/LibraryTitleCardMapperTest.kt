@@ -37,7 +37,10 @@ class LibraryTitleCardMapperTest {
         assertNull(card.siteRating)
     }
 
-    private fun item(userRating: Int? = 9, rating: Double? = 8.5) = LibraryItem(
+    private fun item(
+        userRating: Int? = 9,
+        rating: Double? = 8.5,
+    ) = LibraryItem(
         animeId = 1,
         title = "Тайтл",
         listId = UserAnimeList.PLANNED.id,

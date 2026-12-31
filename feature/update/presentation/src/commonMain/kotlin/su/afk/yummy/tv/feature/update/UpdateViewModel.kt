@@ -127,7 +127,10 @@ class UpdateViewModel internal constructor(
         }
     }
 
-    private suspend fun installDownloaded(file: String, apkUrl: String) {
+    private suspend fun installDownloaded(
+        file: String,
+        apkUrl: String,
+    ) {
         if (installTriggered) return
         if (!fileExists(file)) {
             installTriggered = false
@@ -164,7 +167,10 @@ class UpdateViewModel internal constructor(
         }
     }
 
-    private suspend fun applyInstallResult(result: UpdateInstallResult, apkUrl: String) {
+    private suspend fun applyInstallResult(
+        result: UpdateInstallResult,
+        apkUrl: String,
+    ) {
         when (result) {
             is UpdateInstallResult.Success -> Unit
             is UpdateInstallResult.Failure -> {
@@ -177,7 +183,10 @@ class UpdateViewModel internal constructor(
     private fun UpdateState.State.Status.isBusy() =
         this is UpdateState.State.Status.Downloading || this is UpdateState.State.Status.Installing
 
-    private fun setUpdateError(error: Throwable, apkUrl: String) {
+    private fun setUpdateError(
+        error: Throwable,
+        apkUrl: String,
+    ) {
         val message = error.message ?: stringProvider.getString(Res.string.update_error_fallback_message)
         setState {
             copy(
@@ -185,7 +194,7 @@ class UpdateViewModel internal constructor(
                     message = message,
                     apkUrl = apkUrl,
                     required = availableStatus?.required == true,
-                )
+                ),
             )
         }
     }

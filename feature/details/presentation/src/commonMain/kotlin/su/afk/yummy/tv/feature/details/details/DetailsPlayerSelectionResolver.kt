@@ -2,8 +2,8 @@ package su.afk.yummy.tv.feature.details.details
 
 import kotlinx.collections.immutable.toImmutableList
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.core.common.player.isSupportedPlayerUrl
 import su.afk.yummy.tv.core.common.player.balancerDisplayComparator
+import su.afk.yummy.tv.core.common.player.isSupportedPlayerUrl
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.feature.details.details.model.BalancerOption
 import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState

@@ -42,7 +42,8 @@ class HydrateLocalLibraryUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `soft sync keeps local-only entries and local favorites`() = runTest {
-        coEvery { repository.getAll() } returns listOf(localItem(1, UserAnimeList.WATCHING, favorite = true), localItem(2, UserAnimeList.DROPPED))
+        coEvery { repository.getAll() } returns
+            listOf(localItem(1, UserAnimeList.WATCHING, favorite = true), localItem(2, UserAnimeList.DROPPED))
         val remote = snapshot(lists = mapOf(UserAnimeList.WATCHING to listOf(remoteItem(1))))
 
         createUseCase()(remote, pruneMissingLocalEntries = false, remoteFetchedAt = NOW)
@@ -53,7 +54,8 @@ class HydrateLocalLibraryUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `full sync mirrors the server, removing local-only entries and stale favorites`() = runTest {
-        coEvery { repository.getAll() } returns listOf(localItem(1, UserAnimeList.WATCHING, favorite = true), localItem(2, UserAnimeList.DROPPED))
+        coEvery { repository.getAll() } returns
+            listOf(localItem(1, UserAnimeList.WATCHING, favorite = true), localItem(2, UserAnimeList.DROPPED))
         val remote = snapshot(lists = mapOf(UserAnimeList.WATCHING to listOf(remoteItem(1))))
 
         createUseCase()(remote, pruneMissingLocalEntries = true, remoteFetchedAt = NOW)

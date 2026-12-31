@@ -18,40 +18,45 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.scene.dialogWindow
 import su.afk.yummy.tv.feature.reviews.IDesktopReviewsEntry
-import su.afk.yummy.tv.feature.reviews.ui.desktop.details.ReviewDetailsDesktopScreen
-import su.afk.yummy.tv.feature.reviews.ui.desktop.list.ReviewsListDesktopScreen
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsViewModel
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListViewModel
 import su.afk.yummy.tv.feature.reviews.navigator.AnimeReviewsDestination
 import su.afk.yummy.tv.feature.reviews.navigator.ReviewDetailsDestination
 import su.afk.yummy.tv.feature.reviews.navigator.ReviewsDestination
+import su.afk.yummy.tv.feature.reviews.ui.desktop.details.ReviewDetailsDesktopScreen
+import su.afk.yummy.tv.feature.reviews.ui.desktop.list.ReviewsListDesktopScreen
 
 class ReviewsDesktopNavRegistrar : IDesktopReviewsEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<ReviewsDestination>(metadata = dialogWindow()) {
-                ReviewsDialogEntry(animeId = null, onClose = nav::back)
-            }
-            entry<AnimeReviewsDestination>(metadata = dialogWindow()) { dest ->
-                ReviewsDialogEntry(animeId = dest.animeId, onClose = nav::back)
-            }
-            entry<ReviewDetailsDestination> { dest ->
-                val viewModel = appViewModel<ReviewDetailsViewModel, ReviewDetailsViewModel.Factory>(
-                    key = "review-${dest.reviewId}",
-                    creationCallback = { it.create(dest.reviewId) },
-                )
-                val state by viewModel.state.collectAsState()
-                ReviewDetailsDesktopScreen(
-                    state = state,
-                    effect = viewModel.effect,
-                    onEvent = viewModel::setEvent,
-                )
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<ReviewsDestination>(metadata = dialogWindow()) {
+            ReviewsDialogEntry(animeId = null, onClose = nav::back)
         }
+        entry<AnimeReviewsDestination>(metadata = dialogWindow()) { dest ->
+            ReviewsDialogEntry(animeId = dest.animeId, onClose = nav::back)
+        }
+        entry<ReviewDetailsDestination> { dest ->
+            val viewModel = appViewModel<ReviewDetailsViewModel, ReviewDetailsViewModel.Factory>(
+                key = "review-${dest.reviewId}",
+                creationCallback = { it.create(dest.reviewId) },
+            )
+            val state by viewModel.state.collectAsState()
+            ReviewDetailsDesktopScreen(
+                state = state,
+                effect = viewModel.effect,
+                onEvent = viewModel::setEvent,
+            )
+        }
+    }
 }
 
 @Composable
-private fun ReviewsDialogEntry(animeId: Int?, onClose: () -> Unit) {
+private fun ReviewsDialogEntry(
+    animeId: Int?,
+    onClose: () -> Unit,
+) {
     val vm = appViewModel<ReviewsListViewModel, ReviewsListViewModel.Factory>(
         key = "reviews-${animeId ?: "feed"}",
         creationCallback = { it.create(animeId) },

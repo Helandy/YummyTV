@@ -35,8 +35,11 @@ class UserProfileResolverViewModel(
         setState { copy(isLoading = true, hasError = false) }
         runSuspendCatching { getProfile(nickname) }
             .onSuccess { profile ->
-                if (profile.userId > 0) nav.replace(accountNavigator.getUserProfileDest(profile.userId))
-                else setState { copy(isLoading = false, hasError = true) }
+                if (profile.userId > 0) {
+                    nav.replace(accountNavigator.getUserProfileDest(profile.userId))
+                } else {
+                    setState { copy(isLoading = false, hasError = true) }
+                }
             }
             .onFailure { setState { copy(isLoading = false, hasError = true) } }
     }

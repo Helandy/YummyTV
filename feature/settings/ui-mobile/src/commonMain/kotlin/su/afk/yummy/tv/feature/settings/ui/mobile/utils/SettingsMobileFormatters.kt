@@ -22,7 +22,7 @@ import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_mobile_navigation_bar_floating
 import su.afk.yummy.tv.feature.settings.resources.settings_mobile_navigation_bar_standard
@@ -34,7 +34,6 @@ import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_sy
 import su.afk.yummy.tv.feature.settings.resources.settings_player_orientation_system_hint
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
-
 
 @Composable
 internal fun PlayerOrientationMode.label(): String = stringResource(

@@ -66,7 +66,8 @@ internal fun TvStreamErrorOverlay(
             color = Color.White,
             textAlign = TextAlign.Center,
         )
-        if (onRetry != null || onChangePlayer != null || onChangeDubbing != null || onChangeQuality != null) {
+        val hasActions = listOf(onRetry, onChangePlayer, onChangeDubbing, onChangeQuality).any { it != null }
+        if (hasActions) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (onChangeQuality != null) {
                     TvOverlayButton(

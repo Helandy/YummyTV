@@ -19,7 +19,14 @@ class ShikimoriJsonTransferUtilsTest : BaseUnitTest() {
     @Test
     fun `shikimori json export uses exact canonical schema and round trips all statuses`() {
         val entries = listOf(
-            ExternalListEntry(52991, "Sousou no Frieren", UserAnimeList.COMPLETED, score = 10, watchedEpisodes = 28, rewatches = 1),
+            ExternalListEntry(
+                52991,
+                "Sousou no Frieren",
+                UserAnimeList.COMPLETED,
+                score = 10,
+                watchedEpisodes = 28,
+                rewatches = 1,
+            ),
             ExternalListEntry(21, "One Piece", UserAnimeList.WATCHING, score = 9, watchedEpisodes = 1100),
             ExternalListEntry(9253, "Steins;Gate", UserAnimeList.PLANNED, score = null, watchedEpisodes = 0),
             ExternalListEntry(1535, "Death Note", UserAnimeList.POSTPONED, score = 8, watchedEpisodes = 12),

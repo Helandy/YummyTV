@@ -20,7 +20,10 @@ class VideoEnhancementOverloadDetector {
     }
 
     /** Отчёт декодера: [count] кадров пропущено. Возвращает `true` один раз, когда пора показать тост. */
-    fun onDroppedFrames(count: Int, nowMs: Long): Boolean {
+    fun onDroppedFrames(
+        count: Int,
+        nowMs: Long,
+    ): Boolean {
         if (notified || count <= 0 || nowMs < warmupUntilMs) return false
         dropped.addLast(nowMs to count)
         while (dropped.isNotEmpty() && nowMs - dropped.first().first > WINDOW_MS) dropped.removeFirst()

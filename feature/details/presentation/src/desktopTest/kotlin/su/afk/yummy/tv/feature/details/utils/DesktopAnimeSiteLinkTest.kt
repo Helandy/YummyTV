@@ -12,12 +12,14 @@ class DesktopAnimeSiteLinkTest {
     }
 
     @Test fun `rejects malformed links, impostor hosts and request delimiters`() {
-        listOf("", "https://yani.tv.evil.test/catalog/item/title", "https://yani.tv@evil.test/catalog/item/title",
+        listOf(
+            "", "https://yani.tv.evil.test/catalog/item/title", "https://yani.tv@evil.test/catalog/item/title",
             "https://evil.test@YANI.TV/catalog/item/title", "file://yani.tv/catalog/item/title",
             "https://yani.tv/catalog/item/", "https://yani.tv/catalog/item/..",
             "https://yani.tv/catalog/item/%2Fadmin", "https://yani.tv/catalog/item/%252fadmin",
             "https://yani.tv/catalog/item/a%3fb", "https://yani.tv/catalog/item/a%23b",
             "https://yani.tv/catalog/item/a%20b", "https://yani.tv/catalog/item/abc%00",
-            "https://yani.tv/catalog/item/bad%zz").forEach { assertNull(desktopAnimeSiteSlug(it), it) }
+            "https://yani.tv/catalog/item/bad%zz",
+        ).forEach { assertNull(desktopAnimeSiteSlug(it), it) }
     }
 }

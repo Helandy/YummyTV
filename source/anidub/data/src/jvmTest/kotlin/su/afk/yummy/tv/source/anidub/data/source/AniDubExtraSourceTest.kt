@@ -31,13 +31,29 @@ class AniDubExtraSourceTest : BaseUnitTest() {
     private fun details(malId: Int?) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2023, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(28, 12, null, null), otherTitles = listOf("Frieren"),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            28,
+            12,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Frieren"),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+        malId = malId,
     )
 
     private val availability = SourceAvailability(
-        sourceId = "anidub", key = "12294-frieren", url = "https://online.anidub.com/12294-frieren.html",
-        episodesAvailable = 3, episodesTotal = 28, ongoing = true, qualities = listOf("480p", "1080p"),
+        sourceId = "anidub",
+        key = "12294-frieren",
+        url = "https://online.anidub.com/12294-frieren.html",
+        episodesAvailable = 3,
+        episodesTotal = 28,
+        ongoing = true,
+        qualities = listOf("480p", "1080p"),
     )
 
     private fun videoRepository() = AniDubExtraVideoRepository(findAvailability)
@@ -60,7 +76,10 @@ class AniDubExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `title is looked up without mal id too`() = runTest {
-        coEvery { findAvailability("anidub", AvailabilityLookup(null, "Фрирен", listOf("Frieren"), 2023, "tv", 28)) } returns availability
+        coEvery {
+            findAvailability("anidub", AvailabilityLookup(null, "Фрирен", listOf("Frieren"), 2023, "tv", 28))
+        } returns
+            availability
 
         assertEquals(3, videoRepository().videos(details(null)).size)
     }
@@ -92,7 +111,8 @@ class AniDubExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `master without parsed variants plays adaptively`() = runTest {
-        coEvery { repository.getStreams(any()) } returns AniDubStreams(emptyMap(), "https://p/vid.php?v=/s1/x", mapOf("User-Agent" to "UA-TEST"))
+        coEvery { repository.getStreams(any()) } returns
+            AniDubStreams(emptyMap(), "https://p/vid.php?v=/s1/x", mapOf("User-Agent" to "UA-TEST"))
 
         val result = streamRepository().resolve("source://anidub/123-psyren/1") as PlayerStreamResolveResult.Stream
 

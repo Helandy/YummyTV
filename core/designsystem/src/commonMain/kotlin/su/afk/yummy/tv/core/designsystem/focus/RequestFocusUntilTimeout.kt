@@ -36,20 +36,18 @@ suspend fun requestFocusUntilTimeout(
 suspend fun requestFocusUntilTimeout(
     timeout: Duration = TvLazyGridFocusRestoreTimeout,
     attempt: suspend () -> Boolean,
-): Boolean =
-    withTimeoutOrNull(timeout) {
-        do {
-            withFrameNanos { }
-        } while (!tryAttempt(attempt))
-        true
-    } ?: false
+): Boolean = withTimeoutOrNull(timeout) {
+    do {
+        withFrameNanos { }
+    } while (!tryAttempt(attempt))
+    true
+} ?: false
 
 // requestFocus() throws while the target is not attached yet - treat it as "not this frame".
-private suspend fun tryAttempt(attempt: suspend () -> Boolean): Boolean =
-    try {
-        attempt()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) {
-        false
-    }
+private suspend fun tryAttempt(attempt: suspend () -> Boolean): Boolean = try {
+    attempt()
+} catch (e: CancellationException) {
+    throw e
+} catch (_: Exception) {
+    false
+}

@@ -22,9 +22,16 @@ class EnsureYaniDevAppTokenUseCaseTest : BaseUnitTest() {
         var createCalls: Int = 0
         var savedToken: String? = null
 
-        override suspend fun getApps(limit: Int, offset: Int, forceRefresh: Boolean): List<YaniDevAppSummary> = apps
+        override suspend fun getApps(
+            limit: Int,
+            offset: Int,
+            forceRefresh: Boolean,
+        ): List<YaniDevAppSummary> = apps
 
-        override suspend fun createApp(name: String, description: String): Int {
+        override suspend fun createApp(
+            name: String,
+            description: String,
+        ): Int {
             createCalls++
             return createResult.getOrThrow()
         }

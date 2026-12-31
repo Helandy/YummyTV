@@ -39,7 +39,10 @@ class EpisodeDubbingsViewModel internal constructor(
 ) : BaseViewModel<EpisodeDubbingsState.State, EpisodeDubbingsState.Event, EpisodeDubbingsState.Effect>() {
 
     fun interface Factory {
-        fun create(animeId: Int, episode: String): EpisodeDubbingsViewModel
+        fun create(
+            animeId: Int,
+            episode: String,
+        ): EpisodeDubbingsViewModel
     }
 
     override fun createInitialState() = EpisodeDubbingsState.State(episode = episode)
@@ -148,5 +151,4 @@ class EpisodeDubbingsViewModel internal constructor(
             destination()
         }
     }
-
 }

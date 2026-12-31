@@ -38,7 +38,7 @@ internal class CollapsRepositoryImpl(
         if (qualities.isEmpty()) {
             // Фолбэк на прямой URL, если манифест не удалось разобрать по высотам.
             val fallbackUrl = episode.hls ?: episode.dash ?: episode.dasha
-            ?: return CollapsStreamsResult.NotFound
+                ?: return CollapsStreamsResult.NotFound
             CollapsStreamsResult.Success(
                 CollapsStreams(
                     url = fallbackUrl,
@@ -67,35 +67,39 @@ internal class CollapsRepositoryImpl(
         episode: CollapsParsedEpisode,
         audioIndex: Int,
         userAgent: String,
-    ): LinkedHashMap<String, String> {
-        // 1. DASH VP9 (до 1080p)
-        if (episode.hls == null && !episode.dash.isNullOrBlank() && codecSupport.supportsVp9()) {
-            runCatching {
-                val mpd = api.getManifest(episode.dash, userAgent)
-                CollapsManifestUtils.buildDashQualities(mpd, audioIndex)
-            }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
-        }
+    ): LinkedHashMap<String, String> = // 1. DASH VP9 (до 1080p)
+        tryManifestQualities(
+            url = episode.dash?.takeIf { it.isNotBlank() && episode.hls == null && codecSupport.supportsVp9() },
+            userAgent = userAgent,
+        ) { mpd -> CollapsManifestUtils.buildDashQualities(mpd, audioIndex) }
+            // 2. DASH AV1 (до 1080p) — только при аппаратном декодере AV1
+            ?: tryManifestQualities(
+                url = episode.dasha?.takeIf { it.isNotBlank() && episode.hls == null && codecSupport.supportsAv1() },
+                userAgent = userAgent,
+            ) { mpd -> CollapsManifestUtils.buildDashQualities(mpd, audioIndex) }
+            // 3. HLS H.264 (до 720p) — универсальный фолбэк
+            ?: tryManifestQualities(
+                url = episode.hls,
+                userAgent = userAgent,
+            ) { m3u8 -> CollapsManifestUtils.buildHlsQualities(m3u8, audioIndex) }
+            ?: LinkedHashMap()
 
-        // 2. DASH AV1 (до 1080p) — только при аппаратном декодере AV1
-        if (episode.hls == null && !episode.dasha.isNullOrBlank() && codecSupport.supportsAv1()) {
-            runCatching {
-                val mpd = api.getManifest(episode.dasha, userAgent)
-                CollapsManifestUtils.buildDashQualities(mpd, audioIndex)
-            }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
-        }
-
-        // 3. HLS H.264 (до 720p) — универсальный фолбэк
-        if (!episode.hls.isNullOrBlank()) {
-            runCatching {
-                val m3u8 = api.getManifest(episode.hls, userAgent)
-                CollapsManifestUtils.buildHlsQualities(m3u8, audioIndex)
-            }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
-        }
-
-        return LinkedHashMap()
+    private suspend fun tryManifestQualities(
+        url: String?,
+        userAgent: String,
+        parse: (String) -> LinkedHashMap<String, String>,
+    ): LinkedHashMap<String, String>? {
+        val manifestUrl = url?.takeIf { it.isNotBlank() } ?: return null
+        return runCatching { parse(api.getManifest(manifestUrl, userAgent)) }
+            .getOrNull()
+            ?.takeIf { it.isNotEmpty() }
     }
 
-    private suspend fun loadEpisodes(kind: String, externalId: String, userAgent: String): List<CollapsParsedEpisode>? {
+    private suspend fun loadEpisodes(
+        kind: String,
+        externalId: String,
+        userAgent: String,
+    ): List<CollapsParsedEpisode>? {
         val embedHost = api.resolveEmbedHost()
         val html = api.getEmbed(embedHost, kind, externalId, userAgent) ?: return null
         return CollapsEmbedUtils.parseEpisodes(html).takeIf { it.isNotEmpty() }

@@ -12,12 +12,13 @@ import androidx.compose.ui.graphics.luminance
  * Почти серые цвета (статус «брошено») насыщенность не получают, чтобы не окрашиваться.
  */
 @Composable
-fun Color.onThemeBackground(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() > LIGHT_BACKGROUND_LUMINANCE) {
-        deepenForLightBackground()
-    } else {
-        this
-    }
+fun Color.onThemeBackground(): Color = if (MaterialTheme.colorScheme.background.luminance() >
+    LIGHT_BACKGROUND_LUMINANCE
+) {
+    deepenForLightBackground()
+} else {
+    this
+}
 
 private fun Color.deepenForLightBackground(): Color {
     val maxChannel = maxOf(red, green, blue)

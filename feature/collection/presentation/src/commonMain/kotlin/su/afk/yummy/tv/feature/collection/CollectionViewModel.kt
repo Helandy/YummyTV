@@ -97,15 +97,16 @@ class CollectionViewModel internal constructor(
                 ),
             )
 
-            CollectionState.Event.AuthorSelected -> currentState.collection
-                ?.ownerId
-                ?.takeIf { it > 0 }
-                ?.let { nav.navigate(accountNavigator.getUserProfileDest(it)) }
+            CollectionState.Event.AuthorSelected ->
+                currentState.collection
+                    ?.ownerId
+                    ?.takeIf { it > 0 }
+                    ?.let { nav.navigate(accountNavigator.getUserProfileDest(it)) }
 
             is CollectionState.Event.GridScrolled -> setState {
                 copy(
                     firstVisibleItemIndex = event.index,
-                    firstVisibleItemScrollOffset = event.offset
+                    firstVisibleItemScrollOffset = event.offset,
                 )
             }
         }
@@ -160,7 +161,7 @@ class CollectionViewModel internal constructor(
                 onFailure = {
                     showMutationError(
                         UiText.ComposeRes(Res.string.collection_update_error),
-                        updating = true
+                        updating = true,
                     )
                 },
             )
@@ -191,14 +192,17 @@ class CollectionViewModel internal constructor(
                 onFailure = {
                     showMutationError(
                         UiText.ComposeRes(Res.string.collection_delete_error),
-                        updating = false
+                        updating = false,
                     )
                 },
             )
         }
     }
 
-    private fun showMutationError(message: UiText, updating: Boolean) {
+    private fun showMutationError(
+        message: UiText,
+        updating: Boolean,
+    ) {
         setState {
             if (updating) copy(isUpdating = false) else copy(isDeleting = false)
         }
@@ -236,8 +240,8 @@ class CollectionViewModel internal constructor(
                     setState { copy(isVoteLoading = false) }
                     setEffect(
                         CollectionState.Effect.ShowToast(
-                            UiText.ComposeRes(Res.string.collection_vote_error)
-                        )
+                            UiText.ComposeRes(Res.string.collection_vote_error),
+                        ),
                     )
                 },
             )
@@ -249,8 +253,8 @@ class CollectionViewModel internal constructor(
         if (session.isAuthorized && session.userId > 0) return true
         setEffect(
             CollectionState.Effect.ShowToast(
-                UiText.ComposeRes(Res.string.collection_vote_auth_required)
-            )
+                UiText.ComposeRes(Res.string.collection_vote_auth_required),
+            ),
         )
         return false
     }
@@ -275,7 +279,7 @@ class CollectionViewModel internal constructor(
                     setState {
                         copy(
                             isLoading = false,
-                            error = UiText.Failure(e, UiText.ComposeRes(Res.string.collection_load_error))
+                            error = UiText.Failure(e, UiText.ComposeRes(Res.string.collection_load_error)),
                         )
                     }
                 },

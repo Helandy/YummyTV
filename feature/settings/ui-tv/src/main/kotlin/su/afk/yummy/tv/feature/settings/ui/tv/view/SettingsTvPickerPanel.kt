@@ -18,27 +18,27 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.theme.previewColor
+import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
-import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleBackground
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleEdge
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
-import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
+import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
 import su.afk.yummy.tv.feature.settings.SettingsState
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
-import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
-import su.afk.yummy.tv.core.designsystem.theme.previewColor
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.availableAppThemes
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.icon
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.newEpisodesSourcesValue
+import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 
 /** Текущее значение пункта-пикера для строки в центральной колонке. */
 @Composable

@@ -24,19 +24,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.designsystem.utils.addUrlLinks
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileYaniDevAppsSection
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_create
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_auto_create_confirm_action
@@ -51,7 +47,11 @@ import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_toke
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_application_token_quota_value
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_passkey_auth_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_yani_passkey_auth_label
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileYaniDevAppsSection
 import su.afk.yummy.tv.feature.settings.utils.formatQuotaCount
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 @Composable
 internal fun SettingsMobileApiContent(
     state: SettingsState.State,
@@ -76,10 +76,12 @@ internal fun SettingsMobileApiContent(
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline,
                     )
-                    Text(buildAnnotatedString {
-                        append(hint)
-                        addUrlLinks(hint, linkStyle)
-                    })
+                    Text(
+                        buildAnnotatedString {
+                            append(hint)
+                            addUrlLinks(hint, linkStyle)
+                        },
+                    )
                 },
             )
             state.yaniApiQuota?.let { quota ->
@@ -143,7 +145,9 @@ internal fun SettingsMobileApiContent(
             }
             state.yaniAppTokenCreationError?.let { error ->
                 Text(
-                    text = error.ifBlank { stringResource(Res.string.settings_yani_application_token_auto_create_error) },
+                    text = error.ifBlank {
+                        stringResource(Res.string.settings_yani_application_token_auto_create_error)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),

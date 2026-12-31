@@ -79,9 +79,7 @@ internal class AllohaExtractor(
 
     override val reportsOwnProgress: Boolean = true
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult {
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult {
         val iframeUrl = request.iframeUrl
         request.onStatus(PlayerStreamResolveStatus.OpeningSession)
         val opened = try {
@@ -146,23 +144,17 @@ internal class AllohaExtractor(
             positionMs = positionMs,
         )
         val reporter = opened.viewTicket?.let { view ->
-            val origin = opened.headers["origin"] ?: iframeUrl
-            AllohaViewReporter(
-                client = httpClient,
-                ticket = view,
+            startViewReporter(
+                view = view,
                 stream = AllohaPlayedStream(
                     manifestUrl = manifestUrl,
                     audioLabel = track.label,
                     qualityHeight = resolution.toIntOrNull() ?: 0,
                 ),
                 iframeUrl = iframeUrl,
-                origin = origin,
-                userAgent = sessionUserAgent,
-                profile = clientProfile,
-                positionMs = positionMs,
-                durationMs = durationMs,
-                analytics = analyticsTracker,
-            ).also { it.start() }
+                origin = opened.headers["origin"] ?: iframeUrl,
+                timing = positionMs to durationMs,
+            )
         }
         synchronized(sessionLock) {
             activeSocket = socket
@@ -182,6 +174,25 @@ internal class AllohaExtractor(
         return if (hash == null) opened else opened.copy(headers = opened.headers + (AllohaEdgeHash.HEADER to hash))
     }
 
+    private fun startViewReporter(
+        view: AllohaViewTicket,
+        stream: AllohaPlayedStream,
+        iframeUrl: String,
+        origin: String,
+        timing: Pair<() -> Long, () -> Long>,
+    ): AllohaViewReporter = AllohaViewReporter(
+        client = httpClient,
+        ticket = view,
+        stream = stream,
+        iframeUrl = iframeUrl,
+        origin = origin,
+        userAgent = sessionUserAgent,
+        profile = clientProfile,
+        positionMs = timing.first,
+        durationMs = timing.second,
+        analytics = analyticsTracker,
+    ).apply { start() }
+
     private suspend fun openWithRetry(
         iframeUrl: String,
         onStatus: (PlayerStreamResolveStatus) -> Unit,
@@ -195,8 +206,6 @@ internal class AllohaExtractor(
             try {
                 onStatus(PlayerStreamResolveStatus.ParsingPage)
                 return opener.open(iframeUrl)
-            } catch (error: AllohaSourceUnavailableException) {
-                throw error
             } catch (error: IOException) {
                 analyticsTracker.log(LOG_TAG) { "open attempt ${attempt + 1}/$MAX_ATTEMPTS failed: ${error.message}" }
                 if (!error.isRetryableOpenError()) throw error

@@ -4,9 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.model.settings.YaniApplicationTokenState
 
-internal class MainAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class MainAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл главный экран приложения.
      */
@@ -32,14 +30,12 @@ internal class MainAnalytics(
         )
     }
 
-    private fun Boolean.authStateValue(): String =
-        if (this) AUTH_STATE_AUTHORIZED else AUTH_STATE_ANONYMOUS
+    private fun Boolean.authStateValue(): String = if (this) AUTH_STATE_AUTHORIZED else AUTH_STATE_ANONYMOUS
 
-    private fun YaniApplicationTokenState.analyticsValue(): String =
-        when (this) {
-            YaniApplicationTokenState.DEFAULT -> YANI_APPLICATION_TOKEN_STATE_DEFAULT
-            YaniApplicationTokenState.CUSTOM -> YANI_APPLICATION_TOKEN_STATE_CUSTOM
-        }
+    private fun YaniApplicationTokenState.analyticsValue(): String = when (this) {
+        YaniApplicationTokenState.DEFAULT -> YANI_APPLICATION_TOKEN_STATE_DEFAULT
+        YaniApplicationTokenState.CUSTOM -> YANI_APPLICATION_TOKEN_STATE_CUSTOM
+    }
 
     private companion object {
         const val EVENT_SCREEN_OPENED = "main_screen"

@@ -2,16 +2,16 @@ package su.afk.yummy.tv.feature.account.ui.tv.mysubscriptions
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.tv.TvStateContent
 import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsState
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_empty
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_signed_out
-import su.afk.yummy.tv.feature.account.ui.tv.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.ui.tv.mysubscriptions.view.MySubscriptionsGrid
+import su.afk.yummy.tv.feature.account.ui.tv.utils.accountErrorMessage
 
 @Composable
 fun MySubscriptionsTvScreen(
@@ -30,7 +30,7 @@ fun MySubscriptionsTvScreen(
                 Res.string.account_my_subscriptions_empty
             } else {
                 Res.string.account_my_subscriptions_signed_out
-            }
+            },
         ),
         onRetry = { onEvent(MySubscriptionsState.Event.RetrySelected) },
     ) {

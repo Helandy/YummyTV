@@ -12,10 +12,7 @@ import su.afk.yummy.tv.domain.account.repository.VideoSubscriptionRepository
  * несколькими одинаковыми с точки зрения UI записями. Схлопываем их до одной строки на пару
  * «тайтл + балансер».
  */
-class GetVideoSubscriptionsUseCase(
-    private val repository: VideoSubscriptionRepository,
-) {
-    suspend operator fun invoke(userId: Int): List<VideoSubscription> =
-        repository.getSubscriptions(userId)
-            .distinctBy { SubscriptionKeys.animePlayerKey(it.animeId, it.playerId, it.player) }
+class GetVideoSubscriptionsUseCase(private val repository: VideoSubscriptionRepository) {
+    suspend operator fun invoke(userId: Int): List<VideoSubscription> = repository.getSubscriptions(userId)
+        .distinctBy { SubscriptionKeys.animePlayerKey(it.animeId, it.playerId, it.player) }
 }

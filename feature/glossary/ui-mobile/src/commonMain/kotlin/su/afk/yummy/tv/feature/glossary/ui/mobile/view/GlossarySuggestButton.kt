@@ -11,8 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.glossary.resources.Res
 import su.afk.yummy.tv.feature.glossary.resources.glossary_open_telegram
 import su.afk.yummy.tv.feature.glossary.resources.glossary_suggest_hint

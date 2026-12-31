@@ -2,13 +2,12 @@ package su.afk.yummy.tv.feature.settings.ui.common.android.view
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogCenter
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogItem
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogState
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.feature.settings.SettingsState
@@ -18,6 +17,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_decorations
 import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_halloween
 import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_new_year
 import su.afk.yummy.tv.feature.settings.resources.settings_seasonal_selected
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 /** Открывает общий диалог выбора сезона и передаёт подтверждённый выбор в настройки. */
 @Composable
 fun rememberSeasonalThemePicker(

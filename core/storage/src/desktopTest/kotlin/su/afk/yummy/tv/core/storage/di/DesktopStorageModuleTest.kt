@@ -2,11 +2,6 @@ package su.afk.yummy.tv.core.storage.di
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
-import java.io.File
-import java.nio.file.Files
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -15,6 +10,11 @@ import kotlinx.serialization.json.jsonPrimitive
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressEntry
+import java.io.File
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class DesktopStorageModuleTest {
     @Test
@@ -42,7 +42,10 @@ class DesktopStorageModuleTest {
                 val actual = dao.get(12, "1", ownerId = 42)
                 assertEquals(entry.copy(positionMs = 400), actual)
                 assertEquals(
-                    AnimeWatchProgress(12, "1", 32, "episode", 400, 800, 1234, "title", "poster", "player", "dub", "shot"),
+                    AnimeWatchProgress(
+                        12, "1", 32, "episode", 400, 800, 1234,
+                        "title", "poster", "player", "dub", "shot",
+                    ),
                     actual?.toAnimeWatchProgress(),
                 )
             } finally {

@@ -50,7 +50,7 @@ class PlayerMediaItemUpdater {
     fun update(
         player: Player,
         playbackConfig: PlayerPlaybackConfig,
-        config: PlayerMediaItemConfig
+        config: PlayerMediaItemConfig,
     ) {
         val item = PlayerMediaItemFactory.mediaItemFor(
             url = config.url,
@@ -89,7 +89,9 @@ class PlayerMediaItemUpdater {
             mediaItemKey = config.mediaItemKey
         } else if (mediaItemKey != config.mediaItemKey && player.mediaItemCount > 0) {
             val index = player.currentMediaItemIndex
-            if (index >= 0) player.replaceMediaItem(index, item) else {
+            if (index >= 0) {
+                player.replaceMediaItem(index, item)
+            } else {
                 player.setMediaItem(item, resume)
                 player.prepare()
             }
@@ -101,7 +103,10 @@ class PlayerMediaItemUpdater {
      * Адаптивный master отдаёт выбор варианта ExoPlayer: принудительный максимум битрейта (по умолчанию
      * на обычных устройствах) выключаем. Для остальных потоков возвращаем исходное значение плеера.
      */
-    private fun applyAdaptiveBitrate(player: Player, adaptive: Boolean) {
+    private fun applyAdaptiveBitrate(
+        player: Player,
+        adaptive: Boolean,
+    ) {
         val current = player.trackSelectionParameters
         val default = defaultForceHighestBitrate
             ?: current.forceHighestSupportedBitrate.also { defaultForceHighestBitrate = it }
@@ -112,7 +117,10 @@ class PlayerMediaItemUpdater {
 }
 
 /** Потолок высоты из ссылки (`withMaxVideoHeight`); без него возвращает лимит по умолчанию, чтобы он не перешёл на следующий поток. */
-private fun Player.applyVideoHeightCap(height: Int?, pinned: Boolean = false) {
+private fun Player.applyVideoHeightCap(
+    height: Int?,
+    pinned: Boolean = false,
+) {
     val current = trackSelectionParameters
     val maxHeight = height ?: Int.MAX_VALUE
     val minHeight = if (pinned && height != null) height else 0

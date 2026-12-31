@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.feature.details.details.handler
 
-import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import androidx.navigation3.runtime.NavKey
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
+import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.domain.anime.repository.VideoOpenConfirmation
 import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.details.resolveDetailsPlayerSelection
@@ -16,19 +16,17 @@ internal class DetailsPlayerNavigationHandler(
     private val confirmations: Set<VideoOpenConfirmation> = emptySet(),
 ) {
     /** Источники-расширения могут запросить подтверждение до перехода в плеер; без них всегда `true`. */
-    suspend fun confirmOpen(video: AnimeVideo): Boolean =
-        confirmations.all { it.confirmOpen(video) }
+    suspend fun confirmOpen(video: AnimeVideo): Boolean = confirmations.all { it.confirmOpen(video) }
 
     fun selectPlayer(
         video: AnimeVideo,
         allVideos: List<AnimeVideo>,
         rememberedAnime4kDubbing: String? = null,
-    ): DetailsPlayerSelection =
-        resolveDetailsPlayerSelection(
-            video = video,
-            allVideos = allVideos,
-            rememberedAnime4kDubbing = rememberedAnime4kDubbing,
-        )
+    ): DetailsPlayerSelection = resolveDetailsPlayerSelection(
+        video = video,
+        allVideos = allVideos,
+        rememberedAnime4kDubbing = rememberedAnime4kDubbing,
+    )
 
     fun getPlayerDestination(
         video: AnimeVideo,
@@ -36,14 +34,13 @@ internal class DetailsPlayerNavigationHandler(
         animeId: Int,
         posterUrl: String,
         resumeFromMs: Long = 0L,
-    ): NavKey =
-        getPlayerDestination(
-            video = video.toPlayerVideoSource(),
-            animeTitle = animeTitle,
-            animeId = animeId,
-            posterUrl = posterUrl,
-            resumeFromMs = resumeFromMs,
-        )
+    ): NavKey = getPlayerDestination(
+        video = video.toPlayerVideoSource(),
+        animeTitle = animeTitle,
+        animeId = animeId,
+        posterUrl = posterUrl,
+        resumeFromMs = resumeFromMs,
+    )
 
     fun getPlayerDestination(
         video: PlayerVideoSource,
@@ -51,17 +48,15 @@ internal class DetailsPlayerNavigationHandler(
         animeId: Int,
         posterUrl: String,
         resumeFromMs: Long = 0L,
-    ): NavKey =
-        playerNavigator.getPlayerDest(
-            video = video,
-            animeTitle = animeTitle,
-            animeId = animeId,
-            posterUrl = posterUrl,
-            resumeFromMs = resumeFromMs,
-        )
+    ): NavKey = playerNavigator.getPlayerDest(
+        video = video,
+        animeTitle = animeTitle,
+        animeId = animeId,
+        posterUrl = posterUrl,
+        resumeFromMs = resumeFromMs,
+    )
 
-    fun getDownloadedPlayerDestination(downloadId: Long): NavKey =
-        playerNavigator.getDownloadedPlayerDest(downloadId)
+    fun getDownloadedPlayerDestination(downloadId: Long): NavKey = playerNavigator.getDownloadedPlayerDest(downloadId)
 }
 
 internal fun DetailsPlayerNavigationHandler.playback(nav: INavigationManager) = DetailsPlayback(

@@ -6,15 +6,16 @@ import su.afk.yummy.tv.core.analytics.utils.analyticsType
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 
-internal class DetailsAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class DetailsAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл экран деталей.
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventDetailsScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_DETAILS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -23,7 +24,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventFullScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventFullScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_FULL_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -32,7 +36,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventEpisodesScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventEpisodesScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_EPISODES_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -41,7 +48,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventEpisodeDubbingsScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventEpisodeDubbingsScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_EPISODE_DUBBINGS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -50,7 +60,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventSubscriptionsScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventSubscriptionsScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_SUBSCRIPTIONS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -59,7 +72,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventTrailersScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventTrailersScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_TRAILERS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -68,7 +84,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventSimilarScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventSimilarScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_SIMILAR_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -77,7 +96,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventViewingOrderScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventViewingOrderScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_VIEWING_ORDER_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -86,7 +108,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventScreenshotsScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventScreenshotsScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_SCREENSHOTS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -95,7 +120,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRatingScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventRatingScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_RATING_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -104,7 +132,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventCollectionsScreenOpened(animeId: Int, animeName: String? = null) {
+    fun eventCollectionsScreenOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_COLLECTIONS_SCREEN_OPENED, animeId, animeName = animeName)
     }
 
@@ -113,7 +144,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsRetry(animeId: Int, animeName: String? = null) {
+    fun eventDetailsRetry(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_DETAILS_RETRY, animeId, animeName = animeName)
     }
 
@@ -133,7 +167,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsWatchSelected(animeId: Int, animeName: String? = null) {
+    fun eventDetailsWatchSelected(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_DETAILS_WATCH_SELECTED, animeId, animeName = animeName)
     }
 
@@ -164,7 +201,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id, player, player_id, dubbing, episode.
      */
-    fun eventDetailsBalancerConfirmed(animeId: Int, video: AnimeVideo, animeName: String? = null) {
+    fun eventDetailsBalancerConfirmed(
+        animeId: Int,
+        video: AnimeVideo,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_DETAILS_BALANCER_CONFIRMED,
             animeId = animeId,
@@ -178,7 +219,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, list.
      */
-    fun eventDetailsLibraryListSelected(animeId: Int, list: UserAnimeList, animeName: String? = null) {
+    fun eventDetailsLibraryListSelected(
+        animeId: Int,
+        list: UserAnimeList,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_DETAILS_LIBRARY_LIST_SELECTED,
             animeId = animeId,
@@ -192,7 +237,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsPosterClicked(animeId: Int, animeName: String? = null) {
+    fun eventDetailsPosterClicked(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_DETAILS_POSTER_CLICKED, animeId, animeName = animeName)
     }
 
@@ -201,7 +249,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsCommentsSelected(animeId: Int, animeName: String? = null) {
+    fun eventDetailsCommentsSelected(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_DETAILS_COMMENTS_SELECTED, animeId, animeName = animeName)
     }
 
@@ -210,7 +261,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsSubscriptionsMobileSelected(animeId: Int, animeName: String? = null) {
+    fun eventDetailsSubscriptionsMobileSelected(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_DETAILS_SUBSCRIPTIONS_MOBILE_SELECTED, animeId, animeName = animeName)
     }
 
@@ -219,7 +273,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventDetailsSubscriptionsTvSelected(animeId: Int, animeName: String? = null) {
+    fun eventDetailsSubscriptionsTvSelected(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_DETAILS_SUBSCRIPTIONS_TV_SELECTED, animeId, animeName = animeName)
     }
 
@@ -228,7 +285,12 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id, target_state.
      */
-    fun eventDetailsSubscriptionTvToggled(animeId: Int, videoId: Int, targetState: Boolean, animeName: String? = null) {
+    fun eventDetailsSubscriptionTvToggled(
+        animeId: Int,
+        videoId: Int,
+        targetState: Boolean,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_DETAILS_SUBSCRIPTION_TV_TOGGLED,
             animeId = animeId,
@@ -245,7 +307,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventCollectionsRetry(animeId: Int, animeName: String? = null) {
+    fun eventCollectionsRetry(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_COLLECTIONS_RETRY, animeId, animeName = animeName)
     }
 
@@ -265,7 +330,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, collection_id.
      */
-    fun eventCollectionsCollectionSelected(animeId: Int, collectionId: Int, animeName: String? = null) {
+    fun eventCollectionsCollectionSelected(
+        animeId: Int,
+        collectionId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_COLLECTIONS_COLLECTION_SELECTED,
             animeId = animeId,
@@ -279,7 +348,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventSubscriptionsRetry(animeId: Int, animeName: String? = null) {
+    fun eventSubscriptionsRetry(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_SUBSCRIPTIONS_RETRY, animeId, animeName = animeName)
     }
 
@@ -299,7 +371,12 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id, target_state.
      */
-    fun eventSubscriptionsSubscriptionToggled(animeId: Int, videoId: Int, targetState: Boolean, animeName: String? = null) {
+    fun eventSubscriptionsSubscriptionToggled(
+        animeId: Int,
+        videoId: Int,
+        targetState: Boolean,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_SUBSCRIPTIONS_SUBSCRIPTION_TOGGLED,
             animeId = animeId,
@@ -316,7 +393,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id.
      */
-    fun eventEpisodesVideoSelected(animeId: Int, videoId: Int, animeName: String? = null) {
+    fun eventEpisodesVideoSelected(
+        animeId: Int,
+        videoId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_EPISODES_VIDEO_SELECTED,
             animeId = animeId,
@@ -330,7 +411,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, video_id, player, player_id, dubbing, episode.
      */
-    fun eventEpisodesBalancerConfirmed(animeId: Int, video: AnimeVideo, animeName: String? = null) {
+    fun eventEpisodesBalancerConfirmed(
+        animeId: Int,
+        video: AnimeVideo,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_EPISODES_BALANCER_CONFIRMED,
             animeId = animeId,
@@ -344,7 +429,12 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, episode, player.
      */
-    fun eventDetailsUnsupportedPlayerShown(animeId: Int, episode: String, playerName: String, animeName: String? = null) {
+    fun eventDetailsUnsupportedPlayerShown(
+        animeId: Int,
+        episode: String,
+        playerName: String,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_DETAILS_UNSUPPORTED_PLAYER_SHOWN,
             animeId = animeId,
@@ -358,7 +448,12 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, episode, player.
      */
-    fun eventEpisodesUnsupportedPlayerShown(animeId: Int, episode: String, playerName: String, animeName: String? = null) {
+    fun eventEpisodesUnsupportedPlayerShown(
+        animeId: Int,
+        episode: String,
+        playerName: String,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_EPISODES_UNSUPPORTED_PLAYER_SHOWN,
             animeId = animeId,
@@ -372,7 +467,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventFullRetry(animeId: Int, animeName: String? = null) {
+    fun eventFullRetry(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_FULL_RETRY, animeId, animeName = animeName)
     }
 
@@ -425,7 +523,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, from_ai.
      */
-    fun eventSimilarSourceSelected(animeId: Int, fromAi: Boolean, animeName: String? = null) {
+    fun eventSimilarSourceSelected(
+        animeId: Int,
+        fromAi: Boolean,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_SIMILAR_SOURCE_SELECTED,
             animeId = animeId,
@@ -439,7 +541,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, selected_index.
      */
-    fun eventScreenshotsScreenshotSelected(animeId: Int, selectedIndex: Int, animeName: String? = null) {
+    fun eventScreenshotsScreenshotSelected(
+        animeId: Int,
+        selectedIndex: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_SCREENSHOTS_SCREENSHOT_SELECTED,
             animeId = animeId,
@@ -453,7 +559,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRatingRetry(animeId: Int, animeName: String? = null) {
+    fun eventRatingRetry(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_RATING_RETRY, animeId, animeName = animeName)
     }
 
@@ -473,7 +582,11 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name, rating.
      */
-    fun eventRatingSelected(animeId: Int, rating: Int, animeName: String? = null) {
+    fun eventRatingSelected(
+        animeId: Int,
+        rating: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(
             eventName = EVENT_RATING_RATING_SELECTED,
             animeId = animeId,
@@ -487,7 +600,10 @@ internal class DetailsAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRatingDeleted(animeId: Int, animeName: String? = null) {
+    fun eventRatingDeleted(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         eventWithAnime(EVENT_RATING_RATING_DELETED, animeId, animeName = animeName)
     }
 

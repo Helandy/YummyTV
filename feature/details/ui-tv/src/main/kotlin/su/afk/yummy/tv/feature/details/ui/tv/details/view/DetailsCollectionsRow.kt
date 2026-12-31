@@ -11,8 +11,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
 import su.afk.yummy.tv.core.designsystem.tv.TvCollectionCard
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
@@ -46,7 +46,7 @@ internal fun DetailsCollectionsRow(
             contentPadding = PaddingValues(horizontal = DetailsSectionHorizontalPadding, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            itemsIndexed(collections, key = { _, it -> lazyKey("details_collection", it.id) }) { index, item ->
+            itemsIndexed(collections, key = { _, item -> lazyKey("details_collection", item.id) }) { index, item ->
                 TvCollectionCard(
                     title = item.title,
                     posterUrls = item.posterUrls.ifEmpty { listOfNotNull(item.posterUrl) },

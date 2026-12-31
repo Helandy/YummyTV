@@ -324,7 +324,10 @@ class CatalogViewModel internal constructor(
         setState { copy(draftFilters = draftFilters.update()) }
     }
 
-    private fun setSearchResults(rawQuery: String, filters: SearchFilters) {
+    private fun setSearchResults(
+        rawQuery: String,
+        filters: SearchFilters,
+    ) {
         val query = rawQuery.catalogQuery()
         persistLastSearchIfEnabled(query, filters)
         val pagingFlow = Pager(
@@ -379,7 +382,10 @@ class CatalogViewModel internal constructor(
         return cached.page.toOffsetPage()
     }
 
-    private fun persistLastSearchIfEnabled(query: String, filters: SearchFilters) {
+    private fun persistLastSearchIfEnabled(
+        query: String,
+        filters: SearchFilters,
+    ) {
         viewModelScope.launch {
             if (searchSettings.saveLastSearchEnabled.first()) {
                 searchSettings.setLastSearchSnapshot(filters.toLastSearchSnapshot(query))

@@ -7,12 +7,13 @@ import su.afk.yummy.tv.domain.anime.usecase.ObserveAnimeWatchProgressUseCase
 import su.afk.yummy.tv.feature.player.host.PlayerStateHost
 
 /** Подписка на локальный прогресс серий тайтла: из него строятся подписи в списке серий плеера. */
-internal class PlayerEpisodeProgressHandler(
-    private val observeWatchProgress: ObserveAnimeWatchProgressUseCase,
-) {
+internal class PlayerEpisodeProgressHandler(private val observeWatchProgress: ObserveAnimeWatchProgressUseCase) {
     private var job: Job? = null
 
-    fun observe(host: PlayerStateHost, animeId: Int) {
+    fun observe(
+        host: PlayerStateHost,
+        animeId: Int,
+    ) {
         job?.cancel()
         if (animeId <= 0) return
         job = observeWatchProgress(animeId)

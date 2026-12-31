@@ -5,9 +5,9 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.feature.collection.presentation.R
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 internal fun CollectionsCatalogMessage(

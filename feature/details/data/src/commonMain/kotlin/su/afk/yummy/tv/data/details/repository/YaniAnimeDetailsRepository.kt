@@ -38,7 +38,10 @@ internal class YaniAnimeDetailsRepository(
 ) : AnimeDetailsRepository {
     private val detailsInFlight = InFlightRequests<String, AnimeDetails>()
 
-    override suspend fun getAnimeDetails(animeId: Int, forceRefresh: Boolean): AnimeDetails = withContext(Dispatchers.IO) {
+    override suspend fun getAnimeDetails(
+        animeId: Int,
+        forceRefresh: Boolean,
+    ): AnimeDetails = withContext(Dispatchers.IO) {
         val languageCode = settingsStore.currentLanguageCode()
         val stored = animeStorage.getDetails(animeId, languageCode)
         if (!forceRefresh && stored?.isFresh(ANIME_DETAILS_TTL_MS) == true) {
@@ -63,7 +66,10 @@ internal class YaniAnimeDetailsRepository(
      * в сеть отдельным запросом. Загрузка общая: пока она идёт, остальные ждут её же результат. Она живёт в своём
      * скоупе, поэтому отмена одного ожидающего не обрывает запрос для остальных.
      */
-    private suspend fun fetchDetailsShared(animeId: Int, languageCode: String): AnimeDetails {
+    private suspend fun fetchDetailsShared(
+        animeId: Int,
+        languageCode: String,
+    ): AnimeDetails {
         val key = "$animeId:$languageCode"
         val deferred = detailsInFlight.getOrCreateInFlight(key) {
             detailsScope.async { fetchDetailsFromNetwork(animeId, languageCode) }

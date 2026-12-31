@@ -18,8 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.positiveValueSum
 import su.afk.yummy.tv.feature.account.ui.common.android.model.ProfileStatSlice
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.positiveValueSum
 
 @Composable
 internal fun ProfileStatsDonutChart(

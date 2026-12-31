@@ -93,7 +93,10 @@ class CollapsManifestUtilsTest {
         assertFalse(decoded720.contains("""lang="ru0""""))
     }
 
-    private fun decodeDataUri(uri: String, prefix: String): String {
+    private fun decodeDataUri(
+        uri: String,
+        prefix: String,
+    ): String {
         assertTrue(uri.startsWith(prefix))
         return String(Base64.Default.decode(uri.removePrefix(prefix)), Charsets.UTF_8)
     }

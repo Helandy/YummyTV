@@ -4,9 +4,7 @@ import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
 import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
 
 /** Запоминает выбор субтитров Alloha (или их отключение), не трогая ранее запомненную аудиодорожку. */
-class SaveAllohaSubtitleSelectionUseCase(
-    private val repository: AllohaTrackPreferenceRepository,
-) {
+class SaveAllohaSubtitleSelectionUseCase(private val repository: AllohaTrackPreferenceRepository) {
     suspend operator fun invoke(
         animeId: Int,
         dubbing: String,

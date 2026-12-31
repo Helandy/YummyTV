@@ -16,13 +16,18 @@ class MobileNavigationBarStylePreferenceTest : BaseUnitTest() {
         )
         assertEquals(
             MobileNavigationBarStyle.STANDARD,
-            preferencesOf(mobileNavigationBarStyleKey to "UNKNOWN").enum(mobileNavigationBarStyleKey, MobileNavigationBarStyle.STANDARD),
+            preferencesOf(
+                mobileNavigationBarStyleKey to "UNKNOWN",
+            ).enum(mobileNavigationBarStyleKey, MobileNavigationBarStyle.STANDARD),
         )
     }
 
     @Test
     fun `stored floating value is read`() {
         val prefs = preferencesOf(mobileNavigationBarStyleKey to MobileNavigationBarStyle.FLOATING.name)
-        assertEquals(MobileNavigationBarStyle.FLOATING, prefs.enum(mobileNavigationBarStyleKey, MobileNavigationBarStyle.STANDARD))
+        assertEquals(
+            MobileNavigationBarStyle.FLOATING,
+            prefs.enum(mobileNavigationBarStyleKey, MobileNavigationBarStyle.STANDARD),
+        )
     }
 }

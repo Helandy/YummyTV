@@ -41,8 +41,10 @@ internal data class HorizontalSpan(
 }
 
 /** Возвращает `true`, если вкладки [fromIndex] и [toIndex] стоят рядом в одном ряду. */
-internal fun areAdjacentRowTabs(fromIndex: Int, toIndex: Int): Boolean =
-    fromIndex >= 0 && toIndex >= 0 && abs(fromIndex - toIndex) == 1
+internal fun areAdjacentRowTabs(
+    fromIndex: Int,
+    toIndex: Int,
+): Boolean = fromIndex >= 0 && toIndex >= 0 && abs(fromIndex - toIndex) == 1
 
 /**
  * Возвращает `true`, если плитки [fromIndex] и [toIndex] граничат по горизонтали или вертикали
@@ -56,7 +58,8 @@ internal fun areAdjacentGridTabs(
     toIndex: Int,
     columns: Int,
 ): Boolean {
-    if (columns <= 0 || fromIndex < 0 || toIndex < 0 || fromIndex == toIndex) return false
+    val validIndices = fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex
+    if (columns <= 0 || !validIndices) return false
     val rowDelta = abs(fromIndex / columns - toIndex / columns)
     val colDelta = abs(fromIndex % columns - toIndex % columns)
     return rowDelta + colDelta == 1
@@ -402,8 +405,10 @@ private fun DrawScope.drawTopRoundedBar(
     drawPath(path = path, color = color)
 }
 
-private fun Color.scaleAlpha(factor: Float): Color =
-    copy(alpha = (alpha * factor.coerceIn(0f, 1f)).coerceIn(0f, 1f))
+private fun Color.scaleAlpha(factor: Float): Color = copy(alpha = (alpha * factor.coerceIn(0f, 1f)).coerceIn(0f, 1f))
 
-internal fun lerpFloat(start: Float, stop: Float, fraction: Float): Float =
-    start + (stop - start) * fraction
+internal fun lerpFloat(
+    start: Float,
+    stop: Float,
+    fraction: Float,
+): Float = start + (stop - start) * fraction

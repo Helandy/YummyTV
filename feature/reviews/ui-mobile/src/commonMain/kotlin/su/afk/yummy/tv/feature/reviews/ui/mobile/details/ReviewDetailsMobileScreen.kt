@@ -34,18 +34,10 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState
-import su.afk.yummy.tv.feature.reviews.ui.mobile.utils.displayCompactReviewCount
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewAnimeCard
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewDetailsHeader
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewMobileRemoteImage
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewMobileRichParagraph
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewRatingCard
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewReactionsCard
 import su.afk.yummy.tv.feature.reviews.model.ReviewContentBlock
 import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.review_comments
@@ -53,7 +45,15 @@ import su.afk.yummy.tv.feature.reviews.resources.review_delete_confirm
 import su.afk.yummy.tv.feature.reviews.resources.review_details_title
 import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
 import su.afk.yummy.tv.feature.reviews.resources.reviews_error
+import su.afk.yummy.tv.feature.reviews.ui.mobile.utils.displayCompactReviewCount
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewAnimeCard
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewDetailsHeader
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewMobileRemoteImage
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewMobileRichParagraph
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewRatingCard
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewReactionsCard
 import su.afk.yummy.tv.feature.reviews.utils.parseReviewBlocks
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

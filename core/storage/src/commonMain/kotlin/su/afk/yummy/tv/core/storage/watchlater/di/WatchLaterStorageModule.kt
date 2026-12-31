@@ -7,8 +7,10 @@ import su.afk.yummy.tv.core.storage.watchlater.WatchLaterStore
 
 object WatchLaterStorageModule {
 
-    internal fun provideWatchLaterStore(db: AppDatabase, settings: YaniAccountSettingsStore): WatchLaterStore =
-        WatchLaterStore(db.watchLaterDao(), settings.yaniUserId)
+    internal fun provideWatchLaterStore(
+        db: AppDatabase,
+        settings: YaniAccountSettingsStore,
+    ): WatchLaterStore = WatchLaterStore(db.watchLaterDao(), settings.yaniUserId)
 
     internal fun provideWatchLaterStorage(store: WatchLaterStore): WatchLaterStorage = store
 }

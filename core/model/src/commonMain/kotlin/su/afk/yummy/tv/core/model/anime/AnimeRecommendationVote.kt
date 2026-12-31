@@ -7,7 +7,6 @@ enum class AnimeRecommendationVote(val apiValue: Int) {
     ;
 
     companion object {
-        fun fromApi(value: Int): AnimeRecommendationVote =
-            entries.firstOrNull { it.apiValue == value } ?: NONE
+        fun fromApi(value: Int): AnimeRecommendationVote = entries.firstOrNull { it.apiValue == value } ?: NONE
     }
 }

@@ -1,7 +1,6 @@
 package su.afk.yummy.tv.core.utils.logging
 
 import android.os.Process
-import android.util.Log
 import su.afk.yummy.tv.core.analytics.api.DiagnosticLogSink
 import su.afk.yummy.tv.core.utils.logging.utils.formatDiagnosticLogLine
 import su.afk.yummy.tv.core.utils.logging.utils.maskSensitiveUrls
@@ -21,7 +20,11 @@ class AppLogDiagnosticSink(
     private val recordingSettings: AppLogRecordingSettings,
 ) : DiagnosticLogSink {
 
-    override fun write(tag: String, throwable: Throwable?, message: String) {
+    override fun write(
+        tag: String,
+        throwable: Throwable?,
+        message: String,
+    ) {
         if (!recordingSettings.isEnabled) return
         store.append(
             formatDiagnosticLogLine(
@@ -30,7 +33,7 @@ class AppLogDiagnosticSink(
                 tid = Process.myTid(),
                 tag = tag,
                 message = message.maskSensitiveUrls(),
-                stackTrace = throwable?.let { Log.getStackTraceString(it).maskSensitiveUrls() },
+                stackTrace = throwable?.let { it.stackTraceToString().maskSensitiveUrls() },
             ),
         )
     }

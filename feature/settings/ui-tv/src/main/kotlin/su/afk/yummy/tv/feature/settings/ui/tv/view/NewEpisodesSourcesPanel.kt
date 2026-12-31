@@ -11,11 +11,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.feature.settings.presentation.R
-import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.icon
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 
 /**
  * Третья колонка: списки, по которым блок новых серий отбирает тайтлы. Выбор множественный,

@@ -3,7 +3,10 @@ package su.afk.yummy.tv.core.storage.collection
 /** Абстракция над локальным кэшем подборок/коллекций — позволяет подменять реализацию в тестах. */
 interface CollectionStorage {
 
-    suspend fun getCollection(collectionId: Int, language: String): CollectionDetailCache?
+    suspend fun getCollection(
+        collectionId: Int,
+        language: String,
+    ): CollectionDetailCache?
 
     suspend fun saveCollection(cache: CollectionDetailCache)
 

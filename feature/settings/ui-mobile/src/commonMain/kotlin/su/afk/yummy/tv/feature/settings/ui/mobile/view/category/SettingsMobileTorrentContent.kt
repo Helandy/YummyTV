@@ -8,7 +8,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
@@ -17,19 +16,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.permissions.rememberLocalNetworkAccessRequest
 import su.afk.yummy.tv.core.designsystem.utils.addUrlLinks
 import su.afk.yummy.tv.core.model.settings.TorrentSettings
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hintText
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.warningText
-import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePicker
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileActionRow
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileOptionRow
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
 import su.afk.yummy.tv.feature.settings.model.TorrServerCheckStatus
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_check_label
@@ -49,6 +40,15 @@ import su.afk.yummy.tv.feature.settings.resources.settings_torrent_server_placeh
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_reversed_label
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_title
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_user_label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hintText
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.warningText
+import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePicker
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileActionRow
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileOptionRow
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
 /** Категория «Торренты»: тумблер, адрес TorrServer, индексатор раздач (JacRed/Jackett) и сортировка результатов. */
 @Composable
 internal fun SettingsMobileTorrentContent(
@@ -117,7 +117,8 @@ internal fun SettingsMobileTorrentContent(
             SettingsMobileActionRow(
                 label = stringResource(Res.string.settings_torrent_check_label),
                 hint = state.torrServerCheck.hintText(),
-                enabled = settings.torrServerUrl.isNotBlank() && state.torrServerCheck != TorrServerCheckStatus.Checking,
+                enabled = settings.torrServerUrl.isNotBlank() &&
+                    state.torrServerCheck != TorrServerCheckStatus.Checking,
                 onClick = {
                     requestLocalNetworkAccess()
                     onEvent(SettingsState.Event.TorrServerCheckRequested)

@@ -13,19 +13,20 @@ import androidx.work.ForegroundInfo
 import su.afk.yummy.tv.data.videodownload.R
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 
-class VideoExportNotificationService(
-    private val context: Context,
-) {
-    fun createForegroundInfo(item: VideoDownloadItem, progressPercent: Int): ForegroundInfo {
+class VideoExportNotificationService(private val context: Context) {
+    fun createForegroundInfo(
+        item: VideoDownloadItem,
+        progressPercent: Int,
+    ): ForegroundInfo {
         ensureChannel()
         val progress = progressPercent.coerceIn(0, 100)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
             .setContentTitle(
-                context.getString(R.string.video_export_notification_title, item.episode)
+                context.getString(R.string.video_export_notification_title, item.episode),
             )
             .setContentText(
-                context.getString(R.string.video_export_notification_progress, progress)
+                context.getString(R.string.video_export_notification_progress, progress),
             )
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -65,12 +66,11 @@ class VideoExportNotificationService(
                 CHANNEL_ID,
                 context.getString(R.string.video_export_notification_channel),
                 NotificationManager.IMPORTANCE_LOW,
-            )
+            ),
         )
     }
 
-    private fun notificationId(downloadId: Long): Int =
-        NOTIFICATION_ID_BASE + downloadId.hashCode()
+    private fun notificationId(downloadId: Long): Int = NOTIFICATION_ID_BASE + downloadId.hashCode()
 
     private companion object {
         private const val CHANNEL_ID = "video_exports"

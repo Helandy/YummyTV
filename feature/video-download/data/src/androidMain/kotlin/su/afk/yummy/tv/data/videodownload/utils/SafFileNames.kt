@@ -16,14 +16,13 @@ internal const val MAX_FILE_NAME_BYTES = 200
  * ограничивают имя байтами, а кириллица занимает по два байта на символ — иначе провайдер режет
  * имя сам (и тогда его не найти по имени) либо отдаёт `Operation not permitted`.
  */
-internal fun String.toSafeSafName(maxBytes: Int): String =
-    replace(FORBIDDEN_FILE_NAME_CHARS, " ")
-        .replace(CONTROL_CHARS, " ")
-        .replace(WHITESPACE, " ")
-        .trim(*TRIMMED_EDGE_CHARS)
-        .truncateToUtf8Bytes(maxBytes)
-        // Обрезка могла оставить точку или пробел на конце — такое имя FAT не принимает
-        .trim(*TRIMMED_EDGE_CHARS)
+internal fun String.toSafeSafName(maxBytes: Int): String = replace(FORBIDDEN_FILE_NAME_CHARS, " ")
+    .replace(CONTROL_CHARS, " ")
+    .replace(WHITESPACE, " ")
+    .trim(*TRIMMED_EDGE_CHARS)
+    .truncateToUtf8Bytes(maxBytes)
+    // Обрезка могла оставить точку или пробел на конце — такое имя FAT не принимает
+    .trim(*TRIMMED_EDGE_CHARS)
 
 /** Длина строки в UTF-8: расширение и разделители тоже должны влезть в байтовый лимит. */
 internal fun String.utf8Size(): Int = toByteArray(Charsets.UTF_8).size
@@ -53,12 +52,11 @@ internal fun String.truncateToUtf8Bytes(maxBytes: Int): String {
  * FAT регистронезависим, длинное имя может оказаться укороченным, а к дублю дописывается « (N)».
  * Строгое `==` по `COLUMN_DISPLAY_NAME` из-за этого не находит уже созданную папку и плодит дубли.
  */
-internal fun String.safNameKey(): String =
-    replace(WHITESPACE, " ")
-        .trim(*TRIMMED_EDGE_CHARS)
-        .replace(DUPLICATE_SUFFIX, "")
-        .trim(*TRIMMED_EDGE_CHARS)
-        .lowercase(Locale.ROOT)
+internal fun String.safNameKey(): String = replace(WHITESPACE, " ")
+    .trim(*TRIMMED_EDGE_CHARS)
+    .replace(DUPLICATE_SUFFIX, "")
+    .trim(*TRIMMED_EDGE_CHARS)
+    .lowercase(Locale.ROOT)
 
 /**
  * Похоже ли имя существующего документа на укороченный провайдером вариант [fullName].
@@ -73,7 +71,7 @@ internal fun String.isTruncatedSafNameOf(fullName: String): Boolean {
 private const val MIN_TRUNCATED_MATCH_LENGTH = 40
 
 private val FORBIDDEN_FILE_NAME_CHARS = Regex("""[/\\:*?"<>|]""")
-private val CONTROL_CHARS = Regex("[\\u0000-\\u001F\\u007F]")
+private val CONTROL_CHARS = Regex("""[\u0000-\u001F\u007F]""")
 private val WHITESPACE = Regex("\\s+")
 private val DUPLICATE_SUFFIX = Regex("""\s*\(\d+\)$""")
 private val TRIMMED_EDGE_CHARS = charArrayOf(' ', '.', '_')

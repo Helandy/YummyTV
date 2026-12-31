@@ -3,15 +3,15 @@ package su.afk.yummy.tv.feature.settings.ui.common.android.utils
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.FormatColorReset
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.FormatColorText
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Opacity
 import androidx.compose.material.icons.filled.PhotoSizeSelectActual
 import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
 import androidx.compose.material.icons.filled.PhotoSizeSelectSmall
 import androidx.compose.material.icons.filled.Square
+import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color

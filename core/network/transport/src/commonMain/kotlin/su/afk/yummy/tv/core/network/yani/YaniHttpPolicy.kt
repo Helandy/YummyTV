@@ -36,7 +36,11 @@ fun HttpClientConfig<*>.configureYaniApi() {
 }
 
 /** Вызывается после проверки хоста API. Явный токен запроса имеет приоритет. */
-fun HttpRequestBuilder.applyYaniHeaders(applicationToken: String, language: String, refreshToken: String) {
+fun HttpRequestBuilder.applyYaniHeaders(
+    applicationToken: String,
+    language: String,
+    refreshToken: String,
+) {
     if (applicationToken.isNotBlank()) headers[YANI_APPLICATION_HEADER] = applicationToken
     if (language.isNotBlank()) headers["Lang"] = language
     if (refreshToken.isNotBlank() && headers[HttpHeaders.Authorization].isNullOrBlank()) {

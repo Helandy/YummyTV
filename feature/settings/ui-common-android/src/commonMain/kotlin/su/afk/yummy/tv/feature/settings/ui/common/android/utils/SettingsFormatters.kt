@@ -26,7 +26,7 @@ import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_background_amoled
 import su.afk.yummy.tv.feature.settings.resources.settings_background_amoled_hint
@@ -304,7 +304,6 @@ fun PosterCardSize.label(): String = stringResource(
     },
 )
 
-
 @Composable
 fun LibraryContinueWatchingCardSize.label(): String = stringResource(
     when (this) {
@@ -392,8 +391,7 @@ fun cacheStorageFolderLabel(id: String): String = when (id) {
 }
 
 @Composable
-fun Int.toSubtitlePercentText(): String =
-    stringResource(Res.string.settings_subtitle_percent, this)
+fun Int.toSubtitlePercentText(): String = stringResource(Res.string.settings_subtitle_percent, this)
 
 @Composable
 fun PlayerSubtitleTextColor.label(): String = stringResource(
@@ -462,12 +460,11 @@ fun BrowserUserAgentProfile.label(): String = stringResource(
 )
 
 @Composable
-fun Int.toNextEpisodeSwitchDelayText(): String =
-    if (this <= 0) {
-        stringResource(Res.string.settings_next_episode_switch_delay_instant)
-    } else {
-        stringResource(Res.string.settings_next_episode_switch_delay_seconds, this)
-    }
+fun Int.toNextEpisodeSwitchDelayText(): String = if (this <= 0) {
+    stringResource(Res.string.settings_next_episode_switch_delay_instant)
+} else {
+    stringResource(Res.string.settings_next_episode_switch_delay_seconds, this)
+}
 
 /** Название списка пользователя в настройке блока новых серий. */
 @Composable
@@ -484,21 +481,20 @@ fun NewEpisodesSource.label(): String = stringResource(
 
 /** Значение строки «Списки для блока»: выбранные списки через запятую либо «ничего не выбрано». */
 @Composable
-fun Set<NewEpisodesSource>.newEpisodesSourcesValue(): String =
-    if (isEmpty()) {
-        stringResource(Res.string.settings_new_episodes_sources_empty)
-    } else if (size == NewEpisodesSource.entries.size) {
-        // Шесть названий подряд не влезают в строку — когда выбрано всё, достаточно «Все списки».
-        stringResource(Res.string.settings_new_episodes_sources_all)
-    } else {
-        // Порядок берём у enum, чтобы подпись не прыгала при изменении набора. Склеиваем циклом:
-        // label() — composable, а внутри лямбды joinToString его не вызвать.
-        val labels = mutableListOf<String>()
-        for (source in NewEpisodesSource.entries) {
-            if (source in this) labels += source.label()
-        }
-        labels.joinToString(", ")
+fun Set<NewEpisodesSource>.newEpisodesSourcesValue(): String = if (isEmpty()) {
+    stringResource(Res.string.settings_new_episodes_sources_empty)
+} else if (size == NewEpisodesSource.entries.size) {
+    // Шесть названий подряд не влезают в строку — когда выбрано всё, достаточно «Все списки».
+    stringResource(Res.string.settings_new_episodes_sources_all)
+} else {
+    // Порядок берём у enum, чтобы подпись не прыгала при изменении набора. Склеиваем циклом:
+    // label() — composable, а внутри лямбды joinToString его не вызвать.
+    val labels = mutableListOf<String>()
+    for (source in NewEpisodesSource.entries) {
+        if (source in this) labels += source.label()
     }
+    labels.joinToString(", ")
+}
 
 @Composable
 fun HomeBlockKind.label(): String = stringResource(

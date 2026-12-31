@@ -1,8 +1,7 @@
 package su.afk.yummy.tv.core.model.anime.utils
 
-import kotlin.concurrent.Volatile
-
 import okio.ByteString.Companion.encodeUtf8
+import kotlin.concurrent.Volatile
 
 /**
  * Конфигурация дополнительных фолбэков для кадров серий TMDB (`img/still/<hash>.avif`).
@@ -27,8 +26,7 @@ private val TMDB_STILL_PATH =
 private const val STILL_HASH_LENGTH = 20
 
 /** Извлекает 20-символьный hex-хэш кадра серии из ссылки вида `.../img/still/<hash>.avif`. */
-fun extractStillHash(mirrorUrl: String): String? =
-    STILL_MIRROR_URL.find(mirrorUrl)?.groupValues?.get(1)?.lowercase()
+fun extractStillHash(mirrorUrl: String): String? = STILL_MIRROR_URL.find(mirrorUrl)?.groupValues?.get(1)?.lowercase()
 
 /**
  * Вычисляет 20-символьный SHA-1 hex-хэш из пути кадра TMDB (`/abc.jpg` или `https://image.tmdb.org/t/p/w300/abc.jpg`),
@@ -45,7 +43,10 @@ fun isStaticMirrorStillUrl(url: String): Boolean = STATIC_MIRROR_STILL_URL.match
 /**
  * Дополнительные запасные URL (например, S3/CDN-зеркало) по хэшу кадра из [mirrorUrl] или [tmdbUrl].
  */
-fun stillExtraFallbackUrls(mirrorUrl: String?, tmdbUrl: String? = null): List<String> {
+fun stillExtraFallbackUrls(
+    mirrorUrl: String?,
+    tmdbUrl: String? = null,
+): List<String> {
     val hash = mirrorUrl?.let(::extractStillHash)
         ?: tmdbUrl?.let(::stillHashFromTmdbUrl)
         ?: return emptyList()
@@ -55,7 +56,10 @@ fun stillExtraFallbackUrls(mirrorUrl: String?, tmdbUrl: String? = null): List<St
 /**
  * Объединяет [mirrorUrl] с дополнительными фолбэками (S3/CDN-зеркало), учитывая [StillMirrorConfig.preferExtraFirst].
  */
-fun stillMirrorCandidates(mirrorUrl: String?, tmdbUrl: String? = null): List<String> {
+fun stillMirrorCandidates(
+    mirrorUrl: String?,
+    tmdbUrl: String? = null,
+): List<String> {
     val primary = mirrorUrl?.takeIf { it.isNotBlank() }
     val extra = stillExtraFallbackUrls(primary, tmdbUrl)
     if (primary == null) return extra

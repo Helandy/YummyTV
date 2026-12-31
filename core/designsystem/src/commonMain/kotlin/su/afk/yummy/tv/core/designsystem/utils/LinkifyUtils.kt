@@ -14,7 +14,10 @@ private const val TRAILING_PUNCTUATION = ".,;:!?)»"
  * ([LinkAnnotation.Url], почта — через mailto). [text] должен совпадать с содержимым билдера с нуля.
  * Знаки препинания в конце ссылки («…/support.») в неё не входят.
  */
-fun AnnotatedString.Builder.addUrlLinks(text: String, linkStyle: SpanStyle) {
+fun AnnotatedString.Builder.addUrlLinks(
+    text: String,
+    linkStyle: SpanStyle,
+) {
     urlRanges(text).forEach { (url, range) ->
         addLink(LinkAnnotation.Url(url = url, styles = TextLinkStyles(style = linkStyle)), range.first, range.last + 1)
     }
@@ -24,7 +27,10 @@ fun AnnotatedString.Builder.addUrlLinks(text: String, linkStyle: SpanStyle) {
  * Только подсвечивает ссылки и почту в [text], не делая их кликабельными. Для ТВ: [LinkAnnotation] фокусируется
  * с пульта, но фокус на ней не виден, и стрелки «застревают» на тексте.
  */
-fun AnnotatedString.Builder.addUrlHighlights(text: String, linkStyle: SpanStyle) {
+fun AnnotatedString.Builder.addUrlHighlights(
+    text: String,
+    linkStyle: SpanStyle,
+) {
     urlRanges(text).forEach { (_, range) -> addStyle(linkStyle, range.first, range.last + 1) }
 }
 

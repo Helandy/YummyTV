@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.library.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_sign_in
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -42,6 +37,7 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.uiMessage
 import su.afk.yummy.tv.core.designsystem.locals.LocalNowMillis
@@ -49,6 +45,8 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_sign_in
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
@@ -62,6 +60,7 @@ import su.afk.yummy.tv.feature.library.resources.library_mobile_details_content_
 import su.afk.yummy.tv.feature.library.utils.historyProgressKey
 import su.afk.yummy.tv.feature.library.utils.timingLabel
 import su.afk.yummy.tv.feature.library.utils.watchedAtLabel
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @Composable
 internal fun LibraryMobileHistoryPage(
@@ -206,7 +205,10 @@ internal fun LibraryMobileHistoryPage(
 }
 
 @Composable
-private fun HistoryMessage(text: String?, loading: Boolean = false) {
+private fun HistoryMessage(
+    text: String?,
+    loading: Boolean = false,
+) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (loading) {
             YummyLoadingIndicator()

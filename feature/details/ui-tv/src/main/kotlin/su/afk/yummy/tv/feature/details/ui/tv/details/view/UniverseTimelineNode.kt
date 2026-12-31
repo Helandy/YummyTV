@@ -14,10 +14,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.TimelineNodeBadge
 import su.afk.yummy.tv.core.model.anime.AnimeTypeKind
 import su.afk.yummy.tv.feature.details.resources.Res
@@ -47,7 +47,13 @@ internal fun UniverseTimelineNode(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = if (isCurrent) stringResource(Res.string.details_universe_you_are_here) else year?.toString().orEmpty(),
+            text = if (isCurrent) {
+                stringResource(
+                    Res.string.details_universe_you_are_here,
+                )
+            } else {
+                year?.toString().orEmpty()
+            },
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
             color = if (isCurrent) primary else MaterialTheme.colorScheme.onSurfaceVariant,

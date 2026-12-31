@@ -8,9 +8,7 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.player.model.PlayerSourceData
 import su.afk.yummy.tv.domain.player.repository.PlayerSourceRepository
 
-class DefaultPlayerSourceRepository(
-    private val animeRepository: AnimeVideosRepository,
-) : PlayerSourceRepository {
+class DefaultPlayerSourceRepository(private val animeRepository: AnimeVideosRepository) : PlayerSourceRepository {
 
     override suspend fun getSources(
         animeId: Int,

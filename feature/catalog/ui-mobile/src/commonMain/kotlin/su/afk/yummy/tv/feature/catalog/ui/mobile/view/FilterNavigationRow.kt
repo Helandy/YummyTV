@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.catalog.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -32,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 
 /** Row that opens a nested picker (e.g. genres) with a selection badge and chevron. */
 @Composable
@@ -81,9 +81,9 @@ internal fun FilterNavigationRow(
         AnimatedVisibility(
             visible = hasSelection,
             enter = expandHorizontally(tween(YummyMotion.Short)) +
-                    fadeIn(tween(YummyMotion.Short)),
+                fadeIn(tween(YummyMotion.Short)),
             exit = shrinkHorizontally(tween(YummyMotion.Short)) +
-                    fadeOut(tween(YummyMotion.Short)),
+                fadeOut(tween(YummyMotion.Short)),
         ) {
             Text(
                 text = selectedCount.toString(),

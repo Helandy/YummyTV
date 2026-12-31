@@ -6,21 +6,19 @@ import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
 import su.afk.yummy.tv.core.model.watching.ContinueWatchingPlaybackVideo
 
 /** Maps a domain Continue Watching decision to the public player destination contract. */
-fun IPlayerNavigator.getPlayerDest(launch: ContinueWatchingLaunch): NavKey =
-    if (launch.downloadId > 0L) {
-        getDownloadedPlayerDest(launch.downloadId, launch.resumeFromMs)
-    } else {
-        getStreamPlayerDest(launch)
-    }
+fun IPlayerNavigator.getPlayerDest(launch: ContinueWatchingLaunch): NavKey = if (launch.downloadId > 0L) {
+    getDownloadedPlayerDest(launch.downloadId, launch.resumeFromMs)
+} else {
+    getStreamPlayerDest(launch)
+}
 
-private fun IPlayerNavigator.getStreamPlayerDest(launch: ContinueWatchingLaunch): NavKey =
-    getPlayerDest(
-        video = launch.video.toPlayerVideoSource(),
-        animeTitle = launch.animeTitle,
-        animeId = launch.animeId,
-        posterUrl = launch.posterUrl,
-        resumeFromMs = launch.resumeFromMs,
-    )
+private fun IPlayerNavigator.getStreamPlayerDest(launch: ContinueWatchingLaunch): NavKey = getPlayerDest(
+    video = launch.video.toPlayerVideoSource(),
+    animeTitle = launch.animeTitle,
+    animeId = launch.animeId,
+    posterUrl = launch.posterUrl,
+    resumeFromMs = launch.resumeFromMs,
+)
 
 private fun ContinueWatchingPlaybackVideo.toPlayerVideoSource() = PlayerVideoSource(
     id = id,

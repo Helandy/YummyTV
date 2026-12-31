@@ -9,5 +9,8 @@ interface FenixRepository {
      * [track], а если её нет, играет оригинальная дорожка). [FenixStreamsResult.NotFound], если страницы, серии или адреса
      * плеера нет. Сбой сети уходит исключением.
      */
-    suspend fun getStreams(pageUrl: String, track: String?): FenixStreamsResult
+    suspend fun getStreams(
+        pageUrl: String,
+        track: String?,
+    ): FenixStreamsResult
 }

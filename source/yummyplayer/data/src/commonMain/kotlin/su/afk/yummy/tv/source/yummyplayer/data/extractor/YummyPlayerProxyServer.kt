@@ -14,7 +14,11 @@ internal data class YummyPlayerProxySession(
 
 internal interface YummyPlayerProxyServer {
     fun registerSession(session: YummyPlayerProxySession): Int
-    fun manifestUrl(port: Int, session: YummyPlayerProxySession, targetHeight: Int? = null): String
+    fun manifestUrl(
+        port: Int,
+        session: YummyPlayerProxySession,
+        targetHeight: Int? = null,
+    ): String
     fun release(): Boolean
 }
 

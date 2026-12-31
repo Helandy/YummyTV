@@ -14,8 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.MobilePosterGridHorizontalPadding
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterCellWidth
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterSpacing
@@ -24,10 +24,10 @@ import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.details.ui.mobile.viewingorder.view.ViewingOrderMobileCard
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_mobile_title_universe
 import su.afk.yummy.tv.feature.details.resources.details_mobile_universe_show_all
+import su.afk.yummy.tv.feature.details.ui.mobile.viewingorder.view.ViewingOrderMobileCard
 /** «Хронология франшизы»: все тайтлы франшизы лентой с таймлайном (год, нода, «ВЫ ЗДЕСЬ»), лента открывается на текущем, «Показать все» ведёт на отдельный экран. */
 @Composable
 internal fun DetailsUniverseSection(

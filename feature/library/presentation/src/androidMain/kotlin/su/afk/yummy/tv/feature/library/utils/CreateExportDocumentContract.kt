@@ -12,14 +12,20 @@ import su.afk.yummy.tv.feature.library.model.CreateExportDocumentRequest
  * чтобы один launcher обслуживал и `.xml`, и `.json`.
  */
 class CreateExportDocumentContract : ActivityResultContract<CreateExportDocumentRequest, Uri?>() {
-    override fun createIntent(context: Context, input: CreateExportDocumentRequest): Intent =
-        Intent(Intent.ACTION_CREATE_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType(input.mimeType)
-            .putExtra(Intent.EXTRA_TITLE, input.fileName)
+    override fun createIntent(
+        context: Context,
+        input: CreateExportDocumentRequest,
+    ): Intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        .addCategory(Intent.CATEGORY_OPENABLE)
+        .setType(input.mimeType)
+        .putExtra(Intent.EXTRA_TITLE, input.fileName)
 
-    override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
-        intent.takeIf { resultCode == Activity.RESULT_OK }?.data
+    override fun parseResult(
+        resultCode: Int,
+        intent: Intent?,
+    ): Uri? = intent.takeIf {
+        resultCode == Activity.RESULT_OK
+    }?.data
 }
 
 /**

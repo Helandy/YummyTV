@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.core.network.yani
 
-import kotlin.concurrent.Volatile
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
@@ -18,7 +18,10 @@ class MirrorTrace : AbstractCoroutineContextElement(Key) {
 }
 
 /** Результат [withMirrorTrace]: [value] и признак того, что он получен из копии. */
-data class Traced<T>(val value: T, val fromMirror: Boolean)
+data class Traced<T>(
+    val value: T,
+    val fromMirror: Boolean,
+)
 
 /** Выполняет [block] и сообщает, пришёл ли хоть один из его запросов к yani из резервной копии. */
 suspend fun <T> withMirrorTrace(block: suspend () -> T): Traced<T> {

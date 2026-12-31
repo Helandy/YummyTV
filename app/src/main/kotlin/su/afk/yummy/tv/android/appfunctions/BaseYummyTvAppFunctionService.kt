@@ -24,7 +24,6 @@ import su.afk.yummy.tv.domain.home.usecase.ObserveContinueWatchingUseCase
 import su.afk.yummy.tv.domain.schedule.usecase.GetAnimeScheduleUseCase
 
 @RequiresApi(36)
-
 @AppFunctionServiceEntryPoint(
     serviceName = "YummyTvAppFunctionService",
     appFunctionXmlFileName = "yummy_tv_app_functions",
@@ -37,7 +36,9 @@ abstract class BaseYummyTvAppFunctionService : AppFunctionService() {
 
     internal val getSchedule: GetAnimeScheduleUseCase by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    internal val observeContinueWatching: ObserveContinueWatchingUseCase by lazy { org.koin.core.context.GlobalContext.get().get() }
+    internal val observeContinueWatching: ObserveContinueWatchingUseCase by lazy {
+        org.koin.core.context.GlobalContext.get().get()
+    }
 
     /**
      * Find anime in the YummyTV catalog by title.

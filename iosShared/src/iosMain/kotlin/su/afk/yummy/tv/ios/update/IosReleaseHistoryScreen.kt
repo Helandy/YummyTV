@@ -40,7 +40,6 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
-import yummytv.iosshared.generated.resources.Res as IosRes
 import yummytv.iosshared.generated.resources.ios_common_retry
 import yummytv.iosshared.generated.resources.ios_update_history_empty
 import yummytv.iosshared.generated.resources.ios_update_history_load_error
@@ -48,6 +47,7 @@ import yummytv.iosshared.generated.resources.ios_update_history_load_more
 import yummytv.iosshared.generated.resources.ios_update_history_title
 import yummytv.iosshared.generated.resources.ios_update_prerelease_badge
 import yummytv.iosshared.generated.resources.ios_update_version_title
+import yummytv.iosshared.generated.resources.Res as IosRes
 
 @Composable
 internal fun IosReleaseHistoryScreen(
@@ -64,7 +64,10 @@ internal fun IosReleaseHistoryScreen(
     var loadingMore by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
 
-    fun load(targetPage: Int, append: Boolean) {
+    fun load(
+        targetPage: Int,
+        append: Boolean,
+    ) {
         scope.launch {
             if (append) loadingMore = true else loading = true
             error = false

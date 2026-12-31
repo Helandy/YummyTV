@@ -11,7 +11,8 @@ class TorrentTagsTest : BaseUnitTest() {
 
     @Test
     fun `erai-raws style title`() {
-        val tags = parseTorrentTags("[Erai-raws] Black Clover 2nd Season - 04 [1080p CR WEB-DL AVC AAC][MultiSub][564EC459]")
+        val tags =
+            parseTorrentTags("[Erai-raws] Black Clover 2nd Season - 04 [1080p CR WEB-DL AVC AAC][MultiSub][564EC459]")
 
         assertEquals("1080p", tags.resolution)
         assertEquals("WEB-DL", tags.source)

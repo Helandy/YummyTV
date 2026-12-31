@@ -37,7 +37,10 @@ internal class WatchNextManager(
             }
     }
 
-    private fun insert(entry: AnimeWatchProgress, episodeThumbnail: String?) {
+    private fun insert(
+        entry: AnimeWatchProgress,
+        episodeThumbnail: String?,
+    ) {
         val artUri = episodeThumbnail
             ?: entry.screenshotUrl.takeIf { it.isLikelyImageUrl() }
             ?: entry.posterUrl.ifBlank { null }
@@ -71,8 +74,7 @@ internal class WatchNextManager(
 }
 
 /** Последняя по времени запись на каждое аниме, от новых к старым. */
-private fun List<AnimeWatchProgress>.latestByAnime(): List<AnimeWatchProgress> =
-    groupBy { it.animeId }
-        .values
-        .map { group -> group.maxBy { it.updatedAt } }
-        .sortedByDescending { it.updatedAt }
+private fun List<AnimeWatchProgress>.latestByAnime(): List<AnimeWatchProgress> = groupBy { it.animeId }
+    .values
+    .map { group -> group.maxBy { it.updatedAt } }
+    .sortedByDescending { it.updatedAt }

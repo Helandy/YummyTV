@@ -20,7 +20,12 @@ class YaniSearchApi(
     private val clientProvider: suspend () -> HttpClient,
     private val fallback: YaniMirrorFallback,
 ) {
-    suspend fun search(query: String, filters: SearchFilters, limit: Int, offset: Int): List<YaniSearchItemDto> {
+    suspend fun search(
+        query: String,
+        filters: SearchFilters,
+        limit: Int,
+        offset: Int,
+    ): List<YaniSearchItemDto> {
         val params: HttpRequestBuilder.() -> Unit = {
             catalogRequest(limit, offset, query, filters.sort.apiValue, filters.sortForward)
             filters.genres.forEach { parameter("genres", it) }
@@ -76,5 +81,4 @@ class YaniSearchApi(
             )
         },
     )
-
 }

@@ -46,14 +46,6 @@ import su.afk.yummy.tv.core.utils.formatting.millisToClockTime
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.balancerLabel
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.diskSizeText
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.dubbingLabel
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.errorText
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.hasProgressIndicator
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.isActive
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.statusText
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.visibleProgress
 import su.afk.yummy.tv.feature.videodownload.model.VideoDownloadWatchProgress
 import su.afk.yummy.tv.feature.videodownload.resources.Res
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_delete
@@ -66,6 +58,14 @@ import su.afk.yummy.tv.feature.videodownload.resources.video_download_restart
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_resume
 import su.afk.yummy.tv.feature.videodownload.resources.video_export_cancel
 import su.afk.yummy.tv.feature.videodownload.resources.video_export_item
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.balancerLabel
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.diskSizeText
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.dubbingLabel
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.errorText
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.hasProgressIndicator
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.isActive
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.statusText
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.visibleProgress
 
 private val DownloadActiveColor = YummySemanticColors.InProgress
 
@@ -92,11 +92,13 @@ internal fun VideoDownloadMobileCard(
     val statusText = item.statusText(waitingForWifi)
     val errorText = item.errorText()
     val diskSizeText = item.diskSizeText()
-    val statusColor = when {
+    val statusColor = if (
         item.status == VideoDownloadStatus.Failed ||
-            item.exportStatus == VideoExportStatus.Failed -> MaterialTheme.colorScheme.error
-
-        else -> DownloadActiveColor
+        item.exportStatus == VideoExportStatus.Failed
+    ) {
+        MaterialTheme.colorScheme.error
+    } else {
+        DownloadActiveColor
     }
 
     Card(

@@ -1,13 +1,13 @@
 package su.afk.yummy.tv.source.torrent.data.source
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
+import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogCenter
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogState
-import kotlinx.coroutines.flow.MutableStateFlow
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
@@ -29,7 +29,8 @@ internal class TorrentExtraVideoRepository(
     private val selections: TorrentSelectionHolder,
     private val messages: TorrentMessages,
     private val analyticsTracker: AnalyticsTracker,
-) : ExtraVideoRepository, VideoOpenConfirmation {
+) : ExtraVideoRepository,
+    VideoOpenConfirmation {
 
     override val sourceId: String = "torrent"
 

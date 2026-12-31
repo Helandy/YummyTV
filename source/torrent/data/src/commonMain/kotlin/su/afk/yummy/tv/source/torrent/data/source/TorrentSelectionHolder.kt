@@ -11,7 +11,7 @@ import kotlin.concurrent.Volatile
  * не заставляли выбирать раздачу заново, а устаревший выбор не попадал в чужую серию.
  */
 
-internal class TorrentSelectionHolder() {
+internal class TorrentSelectionHolder {
 
     private data class Entry(
         val url: String,
@@ -20,7 +20,11 @@ internal class TorrentSelectionHolder() {
         val startedAtMs: Long? = null,
     )
 
-    private data class RememberedTorrent(val animeId: Int, val torrent: TorrentResult, val atMs: Long)
+    private data class RememberedTorrent(
+        val animeId: Int,
+        val torrent: TorrentResult,
+        val atMs: Long,
+    )
 
     @Volatile
     private var last: Entry? = null
@@ -29,19 +33,28 @@ internal class TorrentSelectionHolder() {
     private var lastTorrent: RememberedTorrent? = null
 
     /** Раздача, выбранная для тайтла: следующая/предыдущая серия берётся из неё без повторного диалога. */
-    fun rememberTorrent(animeId: Int, torrent: TorrentResult, nowMs: Long = currentEpochMillis()) {
+    fun rememberTorrent(
+        animeId: Int,
+        torrent: TorrentResult,
+        nowMs: Long = currentEpochMillis(),
+    ) {
         lastTorrent = RememberedTorrent(animeId, torrent, nowMs)
     }
 
     /** Раздача, выбранная для тайтла (если она ещё не устарела). */
-    fun torrentFor(animeId: Int, nowMs: Long = currentEpochMillis()): TorrentResult? =
-        lastTorrent?.takeIf { it.animeId == animeId && nowMs - it.atMs < REUSE_WINDOW_MS }?.torrent
+    fun torrentFor(
+        animeId: Int,
+        nowMs: Long = currentEpochMillis(),
+    ): TorrentResult? = lastTorrent?.takeIf { it.animeId == animeId && nowMs - it.atMs < REUSE_WINDOW_MS }?.torrent
 
     /**
      * Поток по выбору запущен: ещё [RESTART_WINDOW_MS] плеер может перезапросить ту же серию (повтор после ошибки), и
      * выбор не спрашивается заново; позже вход в серию снова покажет список раздач.
      */
-    fun markStarted(url: String, nowMs: Long = currentEpochMillis()) {
+    fun markStarted(
+        url: String,
+        nowMs: Long = currentEpochMillis(),
+    ) {
         last = last?.takeIf { it.url == url }?.copy(startedAtMs = nowMs) ?: return
     }
 
@@ -50,12 +63,18 @@ internal class TorrentSelectionHolder() {
         if (last?.url == url) last = null
     }
 
-    fun put(url: String, selection: TorrentSelection, nowMs: Long = currentEpochMillis()) {
+    fun put(
+        url: String,
+        selection: TorrentSelection,
+        nowMs: Long = currentEpochMillis(),
+    ) {
         last = Entry(url, selection, nowMs)
     }
 
-    fun get(url: String, nowMs: Long = currentEpochMillis()): TorrentSelection? =
-        last?.takeIf { it.url == url && it.isFresh(nowMs) }?.selection
+    fun get(
+        url: String,
+        nowMs: Long = currentEpochMillis(),
+    ): TorrentSelection? = last?.takeIf { it.url == url && it.isFresh(nowMs) }?.selection
 
     private fun Entry.isFresh(nowMs: Long): Boolean =
         if (startedAtMs != null) nowMs - startedAtMs < RESTART_WINDOW_MS else nowMs - atMs < REUSE_WINDOW_MS

@@ -26,10 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
@@ -42,7 +42,7 @@ import su.afk.yummy.tv.feature.details.resources.details_episode_number
 private val InProgressColor = YummySemanticColors.InProgress
 
 private val CardWidth = 220.dp
-private val ThumbnailHeight = 124.dp  // 16:9 for 220dp width
+private val ThumbnailHeight = 124.dp // 16:9 for 220dp width
 
 @Composable
 internal fun EpisodeCard(

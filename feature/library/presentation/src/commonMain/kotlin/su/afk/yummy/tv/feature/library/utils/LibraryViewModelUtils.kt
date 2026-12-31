@@ -19,7 +19,8 @@ internal fun LibraryTab.userAnimeList(): UserAnimeList? = when (this) {
     LibraryTab.DROPPED -> UserAnimeList.DROPPED
     LibraryTab.CONTINUE_WATCHING,
     LibraryTab.HISTORY,
-    LibraryTab.FAVORITES -> null
+    LibraryTab.FAVORITES,
+    -> null
 }
 
 /**
@@ -34,7 +35,8 @@ fun LibraryState.State.isLocalLoading(tab: LibraryTab): Boolean = when (tab) {
     LibraryTab.PLANNED,
     LibraryTab.COMPLETED,
     LibraryTab.POSTPONED,
-    LibraryTab.DROPPED -> !isLibraryLoaded
+    LibraryTab.DROPPED,
+    -> !isLibraryLoaded
 }
 
 /** Раскладывает элементы библиотеки по вкладкам, чтобы UI не занимался фильтрацией. */
@@ -43,26 +45,26 @@ internal fun buildLibraryTabItems(
     sort: LibrarySort,
     direction: LibrarySortDirection,
     nowEpochSeconds: Long = kotlin.time.Clock.System.now().epochSeconds,
-): ImmutableMap<LibraryTab, ImmutableList<LibraryItem>> =
-    LibraryTab.entries.associateWith { tab ->
-        when (tab) {
-            LibraryTab.CONTINUE_WATCHING, LibraryTab.HISTORY -> emptyList()
-            LibraryTab.FAVORITES -> items.filter { it.isFavorite }
-            LibraryTab.WATCHING,
-            LibraryTab.PLANNED,
-            LibraryTab.COMPLETED,
-            LibraryTab.POSTPONED,
-            LibraryTab.DROPPED -> {
-                val localListId = tab.userAnimeList()?.id
-                items.filter { it.listId == localListId }
-            }
+): ImmutableMap<LibraryTab, ImmutableList<LibraryItem>> = LibraryTab.entries.associateWith { tab ->
+    when (tab) {
+        LibraryTab.CONTINUE_WATCHING, LibraryTab.HISTORY -> emptyList()
+        LibraryTab.FAVORITES -> items.filter { it.isFavorite }
+        LibraryTab.WATCHING,
+        LibraryTab.PLANNED,
+        LibraryTab.COMPLETED,
+        LibraryTab.POSTPONED,
+        LibraryTab.DROPPED,
+        -> {
+            val localListId = tab.userAnimeList()?.id
+            items.filter { it.listId == localListId }
         }
-            .libraryGridRows(
-                id = LibraryItem::animeId,
-                comparator = librarySortComparator(tab, sort, direction, nowEpochSeconds),
-            )
-            .toImmutableList()
-    }.toImmutableMap()
+    }
+        .libraryGridRows(
+            id = LibraryItem::animeId,
+            comparator = librarySortComparator(tab, sort, direction, nowEpochSeconds),
+        )
+        .toImmutableList()
+}.toImmutableMap()
 
 /**
  * Значение, по которому упорядочен список. `null` означает «данных нет» — такие элементы всегда
@@ -83,9 +85,10 @@ private fun LibraryItem.librarySortKey(
     LibrarySort.USER_RATING -> userRating?.takeIf { it in 1..10 }?.toDouble()
     // «Сначала главное» для выхода серии — ближайшая дата, поэтому ключ отрицательный.
     // Уже прошедшая дата устарела (серия вышла) и ключа не даёт.
-    LibrarySort.NEXT_EPISODE -> nextEpisodeAtSeconds
-        ?.takeIf { it > nowEpochSeconds }
-        ?.let { -it.toDouble() }
+    LibrarySort.NEXT_EPISODE ->
+        nextEpisodeAtSeconds
+            ?.takeIf { it > nowEpochSeconds }
+            ?.let { -it.toDouble() }
 
     LibrarySort.TITLE -> null
 }

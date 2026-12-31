@@ -5,7 +5,7 @@ import android.media.MediaCodecList
 
 /** Читает список декодеров системы один раз: он не меняется, пока приложение работает. */
 
-internal class AndroidVideoDecoderSupport() : VideoDecoderSupport {
+internal class AndroidVideoDecoderSupport : VideoDecoderSupport {
 
     private val hevcMain10: Boolean by lazy {
         runCatching {

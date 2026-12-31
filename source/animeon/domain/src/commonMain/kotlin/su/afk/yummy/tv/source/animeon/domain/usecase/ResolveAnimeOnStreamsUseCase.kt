@@ -10,15 +10,12 @@ import su.afk.yummy.tv.source.animeon.domain.repository.AnimeOnRepository
  * Отсутствие серии или файла — [AnimeOnStreamsResult.NotFound], закрытый для страны плеер — [AnimeOnStreamsResult.RegionBlocked], сбой
  * сети — [AnimeOnStreamsResult.Failed].
  */
-class ResolveAnimeOnStreamsUseCase(
-    private val repository: AnimeOnRepository,
-) {
-    suspend operator fun invoke(target: AnimeOnTarget): AnimeOnStreamsResult =
-        try {
-            repository.getStreams(target)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            AnimeOnStreamsResult.Failed(error.message)
-        }
+class ResolveAnimeOnStreamsUseCase(private val repository: AnimeOnRepository) {
+    suspend operator fun invoke(target: AnimeOnTarget): AnimeOnStreamsResult = try {
+        repository.getStreams(target)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        AnimeOnStreamsResult.Failed(error.message)
+    }
 }

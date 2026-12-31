@@ -49,11 +49,17 @@ internal class PrefetchedApk(
 
     // Проверяем пакет до публикации, а контрольную сумму — при восстановлении из кеша.
     @Synchronized
-    fun save(source: File, target: String, name: String): File {
+    fun save(
+        source: File,
+        target: String,
+        name: String,
+    ): File {
         try {
             check(url == target && version == name) { "Prefetch target changed before save" }
             val info = context.packageManager.getPackageArchiveInfo(source.path, 0)
-            if (info == null || info.packageName != context.packageName || !matchesReleaseVersion(info.versionName, name)) {
+            if (info == null || info.packageName != context.packageName ||
+                !matchesReleaseVersion(info.versionName, name)
+            ) {
                 analyticsTracker.log(TAG) {
                     "Отклонён скачанный APK: package=${info?.packageName} (ожидался ${context.packageName}), " +
                         "versionName=${info?.versionName} (ожидалась $name)"
@@ -70,17 +76,25 @@ internal class PrefetchedApk(
     }
 
     @Synchronized
-    fun markFailed(target: String, name: String) {
+    fun markFailed(
+        target: String,
+        name: String,
+    ) {
         if (url != target || version != name) return
         metadata.edit().putBoolean("failed", true).commit()
     }
 
     @Synchronized
-    fun isFailed(target: String, name: String): Boolean =
-        url == target && version == name && metadata.getBoolean("failed", false)
+    fun isFailed(
+        target: String,
+        name: String,
+    ): Boolean = url == target && version == name && metadata.getBoolean("failed", false)
 
     @Synchronized
-    fun restore(target: String, name: String): File? {
+    fun restore(
+        target: String,
+        name: String,
+    ): File? {
         if (url != target || version != name || !file.isFile) return null
         val expected = metadata.getString("sha256", null)
         if (expected != null && runCatching { file.sha256() }.getOrNull() == expected) return file

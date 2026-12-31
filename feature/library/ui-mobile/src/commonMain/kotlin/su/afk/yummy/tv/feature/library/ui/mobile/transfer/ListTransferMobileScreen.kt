@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.library.ui.mobile.transfer
 
-import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,23 +16,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
+import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat
 import su.afk.yummy.tv.domain.library.model.UnmatchedExternalAnime
-import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileEffects
-import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileErrorBanner
-import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileExportCard
-import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileImportCard
 import su.afk.yummy.tv.feature.library.model.ListTransferImportSummaryUi
 import su.afk.yummy.tv.feature.library.model.ListTransferPreviewUi
 import su.afk.yummy.tv.feature.library.model.ListTransferStatusCountUi
@@ -47,6 +43,10 @@ import su.afk.yummy.tv.feature.library.resources.library_transfer_exit_import_ti
 import su.afk.yummy.tv.feature.library.resources.library_transfer_subtitle
 import su.afk.yummy.tv.feature.library.resources.library_transfer_title
 import su.afk.yummy.tv.feature.library.transfer.ListTransferState
+import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileEffects
+import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileErrorBanner
+import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileExportCard
+import su.afk.yummy.tv.feature.library.ui.mobile.transfer.view.ListTransferMobileImportCard
 import su.afk.yummy.tv.feature.library.utils.KeepTransferScreenOnEffect
 
 @Composable

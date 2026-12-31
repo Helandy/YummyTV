@@ -95,7 +95,10 @@ private fun buildIosScheduleTimeline(
     )
 }
 
-private fun floorDiv(a: Long, b: Long): Long {
+private fun floorDiv(
+    a: Long,
+    b: Long,
+): Long {
     var q = a / b
     if ((a xor b) < 0L && q * b != a) q--
     return q

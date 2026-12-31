@@ -29,8 +29,11 @@ class AnistarApiTest : BaseUnitTest() {
     ): AnistarApi {
         val engine = MockEngine { request ->
             requests += request
-            if (status.value in 200..299) respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
-            else respondError(status)
+            if (status.value in 200..299) {
+                respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+            } else {
+                respondError(status)
+            }
         }
         val client = HttpClient(engine) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } }
         return AnistarApi(client, staticMirrors)

@@ -15,7 +15,10 @@ internal class AndroidVideoExportFiles(
     private val analytics: VideoExportAnalytics,
     private val analyticsTracker: AnalyticsTracker,
 ) : VideoExportFiles {
-    override fun select(uri: String, previousUri: String): String {
+    override fun select(
+        uri: String,
+        previousUri: String,
+    ): String {
         val parsedUri = Uri.parse(uri)
         // Права берём до запроса метаданных: временный грант из пикера живёт только до перезапуска
         context.contentResolver.takePersistableUriPermission(
@@ -42,28 +45,27 @@ internal class AndroidVideoExportFiles(
     }
 
     /** Метаданные читаются по document-URI папки: по tree-URI провайдер запрос не поддерживает. */
-    private fun readDirectoryMetadata(treeUri: Uri): DirectoryMetadata? =
-        context.contentResolver.query(
-            treeUri.treeDocumentUri(),
-            arrayOf(
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                DocumentsContract.Document.COLUMN_FLAGS,
-            ),
-            null,
-            null,
-            null,
-        )?.use { cursor ->
-            if (!cursor.moveToFirst()) return@use null
-            val nameIndex =
-                cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-            val flagsIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_FLAGS)
-            val flags = cursor.getLong(flagsIndex)
-            DirectoryMetadata(
-                displayName = if (nameIndex >= 0) cursor.getString(nameIndex).orEmpty() else "",
-                supportsCreate = flags and
-                    DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE.toLong() != 0L,
-            )
-        }
+    private fun readDirectoryMetadata(treeUri: Uri): DirectoryMetadata? = context.contentResolver.query(
+        treeUri.treeDocumentUri(),
+        arrayOf(
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_FLAGS,
+        ),
+        null,
+        null,
+        null,
+    )?.use { cursor ->
+        if (!cursor.moveToFirst()) return@use null
+        val nameIndex =
+            cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+        val flagsIndex = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_FLAGS)
+        val flags = cursor.getLong(flagsIndex)
+        DirectoryMetadata(
+            displayName = if (nameIndex >= 0) cursor.getString(nameIndex).orEmpty() else "",
+            supportsCreate = flags and
+                DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE.toLong() != 0L,
+        )
+    }
 
     override suspend fun isDestinationWritable(uri: String): Boolean {
         if (uri.isBlank()) return false
@@ -76,17 +78,15 @@ internal class AndroidVideoExportFiles(
         // Носитель могли извлечь, папку — удалить: проверяем, что каталог ещё отвечает
     }
 
-    override suspend fun exportedFileExists(uri: String): Boolean {
-        return uri.isNotBlank() && runCatching {
-            context.contentResolver.query(
-                Uri.parse(uri),
-                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
-                null,
-                null,
-                null,
-            )?.use { cursor -> cursor.moveToFirst() }
-        }.getOrNull() == true
-    }
+    override suspend fun exportedFileExists(uri: String): Boolean = uri.isNotBlank() && runCatching {
+        context.contentResolver.query(
+            Uri.parse(uri),
+            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
+            null,
+            null,
+            null,
+        )?.use { cursor -> cursor.moveToFirst() }
+    }.getOrNull() == true
 
     private fun releasePersistablePermission(uri: Uri) {
         runCatching {
@@ -104,10 +104,9 @@ internal class AndroidVideoExportFiles(
 
     override fun fallbackName(uri: String) = uri.toDirectoryFallbackName()
 
-    private fun String.toDirectoryFallbackName(): String =
-        Uri.decode(substringAfterLast('/')).ifBlank {
-            context.getString(R.string.video_export_selected_directory)
-        }
+    private fun String.toDirectoryFallbackName(): String = Uri.decode(substringAfterLast('/')).ifBlank {
+        context.getString(R.string.video_export_selected_directory)
+    }
 
     private companion object {
         const val REASON_READ_ONLY = "read_only"

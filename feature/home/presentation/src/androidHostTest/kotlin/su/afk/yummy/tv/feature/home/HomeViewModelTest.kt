@@ -218,7 +218,11 @@ class HomeViewModelTest : BaseUnitTest() {
         ),
     )
 
-    private fun watching(videoId: Int = 0, episode: String = "", url: String = "") = HomeContinueWatchingItem(
+    private fun watching(
+        videoId: Int = 0,
+        episode: String = "",
+        url: String = "",
+    ) = HomeContinueWatchingItem(
         animeId = 5,
         animeTitle = "Anime",
         description = "",
@@ -234,8 +238,9 @@ class HomeViewModelTest : BaseUnitTest() {
         screenshotUrl = "",
     )
 
-    private fun HomeFeed.recommendationIds() =
-        sections.single { it.type == HomeFeedSectionType.RECOMMENDATIONS }.items.map { it.id }
+    private fun HomeFeed.recommendationIds() = sections.single {
+        it.type == HomeFeedSectionType.RECOMMENDATIONS
+    }.items.map { it.id }
 
     @Test
     fun `loads the feed`() {

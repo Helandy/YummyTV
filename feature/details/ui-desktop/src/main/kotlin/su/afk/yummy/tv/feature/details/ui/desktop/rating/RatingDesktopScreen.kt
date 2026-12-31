@@ -56,40 +56,70 @@ fun RatingDesktopScreen(
         onRetry = { onEvent(RatingState.Event.RetrySelected) },
         topBar = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = { onEvent(RatingState.Event.BackSelected) }, modifier = Modifier.testTag("ratingBack")) {
+                TextButton(onClick = {
+                    onEvent(RatingState.Event.BackSelected)
+                }, modifier = Modifier.testTag("ratingBack")) {
                     androidx.compose.material3.Icon(DesktopIcons.Back, contentDescription = null)
                     Text(stringResource(DesktopRes.string.desktop_back))
                 }
                 Column {
-                    Text(stringResource(su.afk.yummy.tv.feature.details.resources.Res.string.details_rating_button), style = MaterialTheme.typography.titleLarge)
-                    notice?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ratingNotice")) }
+                    Text(
+                        stringResource(su.afk.yummy.tv.feature.details.resources.Res.string.details_rating_button),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    notice?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ratingNotice"))
+                    }
                 }
             }
         },
     ) {
         if (state.isLoading) {
-            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxWidth().padding(32.dp),
+                contentAlignment = Alignment.Center,
+            ) {
                 CircularProgressIndicator()
             }
         } else {
             val average = state.ratingSummary.distribution
-                .sumOf { it.rating.toDouble() * it.count } / state.ratingSummary.distribution.sumOf { it.count }.coerceAtLeast(1)
+                .sumOf { it.rating.toDouble() * it.count } /
+                state.ratingSummary.distribution.sumOf { it.count }.coerceAtLeast(1)
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("%.2f / 10".format(average), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text(stringResource(DesktopRes.string.rating_count, state.ratingSummary.distribution.sumOf { it.count }), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "%.2f / 10".format(average),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    stringResource(
+                        DesktopRes.string.rating_count,
+                        state.ratingSummary.distribution.sumOf {
+                            it.count
+                        },
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (1..10).forEach { rating ->
+                    for (rating in 1..10) {
                         val onClick = { onEvent(RatingState.Event.RatingSelected(rating)) }
                         if (state.selectedUserRating == rating) {
                             Button(onClick = onClick, modifier = Modifier.testTag("rating_$rating")) { Text("$rating") }
                         } else {
-                            OutlinedButton(onClick = onClick, modifier = Modifier.testTag("rating_$rating")) { Text("$rating") }
+                            OutlinedButton(onClick = onClick, modifier = Modifier.testTag("rating_$rating")) {
+                                Text("$rating")
+                            }
                         }
                     }
                 }
-                Text(stringResource(DesktopRes.string.rating_personal, state.selectedUserRating?.toString() ?: "—"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(DesktopRes.string.rating_personal, state.selectedUserRating?.toString() ?: "—"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 if (state.selectedUserRating != null) {
-                    TextButton(onClick = { onEvent(RatingState.Event.RatingDeleted) }, modifier = Modifier.testTag("deleteRating")) {
+                    TextButton(onClick = {
+                        onEvent(RatingState.Event.RatingDeleted)
+                    }, modifier = Modifier.testTag("deleteRating")) {
                         Text(stringResource(su.afk.yummy.tv.feature.details.resources.Res.string.details_rating_delete))
                     }
                 }

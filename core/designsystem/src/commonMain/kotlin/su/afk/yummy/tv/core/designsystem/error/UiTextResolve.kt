@@ -13,9 +13,10 @@ fun UiText.asString(): String = when (this) {
     is UiText.Plain -> value
     is UiText.Res -> resolveAndroidStringRes(resId, args)
     is UiText.ComposeRes -> stringResource(resource, *args.toTypedArray())
-    is UiText.Failure -> when {
-        isIoException(cause) || cause is ResponseException -> cause.uiMessage()
-        else -> cause.message?.takeIf { it.isNotBlank() }
+    is UiText.Failure -> if (isIoException(cause) || cause is ResponseException) {
+        cause.uiMessage()
+    } else {
+        cause.message?.takeIf { it.isNotBlank() }
             ?: fallback?.asString()
             ?: stringResource(Res.string.error_msg_generic)
     }

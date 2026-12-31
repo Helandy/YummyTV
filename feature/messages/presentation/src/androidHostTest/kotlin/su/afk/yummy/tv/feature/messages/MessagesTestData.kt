@@ -28,7 +28,10 @@ internal fun chatMessage(
     reply = null,
 )
 
-internal fun dialog(userId: Int = PEER_ID, isBanned: Boolean = false) = DialogSummary(
+internal fun dialog(
+    userId: Int = PEER_ID,
+    isBanned: Boolean = false,
+) = DialogSummary(
     userId = userId,
     nickname = "user$userId",
     avatarUrl = null,

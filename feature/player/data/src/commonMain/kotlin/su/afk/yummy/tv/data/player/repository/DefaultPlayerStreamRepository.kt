@@ -10,9 +10,8 @@ import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.repository.PlayerStreamRepository
 import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 
-internal class DefaultPlayerStreamRepository(
-    private val extractors: Set<PlayerStreamExtractor>,
-) : PlayerStreamRepository {
+internal class DefaultPlayerStreamRepository(private val extractors: Set<PlayerStreamExtractor>) :
+    PlayerStreamRepository {
 
     private val cacheLock = PlayerDataLock()
     private val resolveCache = LinkedHashMap<String, CachedStream>()
@@ -43,14 +42,13 @@ internal class DefaultPlayerStreamRepository(
     private suspend fun extractWithProgress(
         extractor: PlayerStreamExtractor,
         request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult =
-        withContext(
-            ResolveProgress(
-                onStatus = request.onStatus,
-                onDetail = request.onDetail,
-                emitsSteps = !extractor.reportsOwnProgress,
-            ),
-        ) { extractor.extract(request) }
+    ): PlayerStreamResolveResult = withContext(
+        ResolveProgress(
+            onStatus = request.onStatus,
+            onDetail = request.onDetail,
+            emitsSteps = !extractor.reportsOwnProgress,
+        ),
+    ) { extractor.extract(request) }
 
     // Ключ включает autoQualityLabel, поэтому удаляется весь набор записей источника.
     override fun invalidateResolveCache(iframeUrl: String) {
@@ -68,18 +66,20 @@ internal class DefaultPlayerStreamRepository(
         }
     }
 
-    private fun cachedStream(key: String): PlayerStreamResolveResult.Stream? =
-        cacheLock.withLock {
-            val cached = resolveCache.remove(key) ?: return@withLock null
-            if (currentEpochMillis() - cached.resolvedAt > RESOLVE_CACHE_TTL_MS) {
-                null
-            } else {
-                resolveCache[key] = cached
-                cached.stream
-            }
+    private fun cachedStream(key: String): PlayerStreamResolveResult.Stream? = cacheLock.withLock {
+        val cached = resolveCache.remove(key) ?: return@withLock null
+        if (currentEpochMillis() - cached.resolvedAt > RESOLVE_CACHE_TTL_MS) {
+            null
+        } else {
+            resolveCache[key] = cached
+            cached.stream
         }
+    }
 
-    private fun rememberStream(key: String, stream: PlayerStreamResolveResult.Stream) {
+    private fun rememberStream(
+        key: String,
+        stream: PlayerStreamResolveResult.Stream,
+    ) {
         cacheLock.withLock {
             resolveCache.remove(key)
             resolveCache[key] = CachedStream(stream, currentEpochMillis())

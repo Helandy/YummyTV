@@ -21,14 +21,16 @@ class AnimevostRepositoryImplTest : BaseUnitTest() {
     private val target = AnimevostTarget("tv", "4004-kikansha", 2)
     private val pageUrl = "https://animevost.org/tip/tv/4004-kikansha.html"
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     private fun createRepository() = AnimevostRepositoryImpl(api)
 
     @Test
     fun `chain gives qualities from the episode player`() = runTest {
         coEvery { api.getText(pageUrl) } returns resource("animevost-page.html")
-        coEvery { api.getText("https://animevost.org/frame5.php?play=1606941982&old=1") } returns resource("animevost-frame.html")
+        coEvery { api.getText("https://animevost.org/frame5.php?play=1606941982&old=1") } returns
+            resource("animevost-frame.html")
 
         val streams = requireNotNull(createRepository().getStreams(target))
 
@@ -51,7 +53,9 @@ class AnimevostRepositoryImplTest : BaseUnitTest() {
     fun `network error propagates`() = runTest {
         coEvery { api.getText(any()) } throws IOException("down")
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { createRepository().getStreams(target) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { createRepository().getStreams(target) }
+        }
     }
 
     @Test
@@ -62,7 +66,10 @@ class AnimevostRepositoryImplTest : BaseUnitTest() {
         withContext(ResolveProgress(onStatus = { steps += it })) {
             createRepository().getStreams(target.copy(episode = 9))
         }
-        assertEquals(listOf(PlayerStreamResolveStatus.SearchingEpisode, PlayerStreamResolveStatus.EpisodeNotFound), steps)
+        assertEquals(
+            listOf(PlayerStreamResolveStatus.SearchingEpisode, PlayerStreamResolveStatus.EpisodeNotFound),
+            steps,
+        )
 
         steps.clear()
         coEvery { api.getText("https://animevost.org/frame5.php?play=1606941982&old=1") } returns "<html>empty</html>"

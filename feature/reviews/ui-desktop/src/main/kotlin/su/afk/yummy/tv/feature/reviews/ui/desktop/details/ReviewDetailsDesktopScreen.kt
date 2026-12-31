@@ -26,10 +26,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
-import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.core.designsystem.desktop.utils.toDesktopArticle
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState
 import su.afk.yummy.tv.feature.reviews.resources.Res
@@ -49,6 +48,7 @@ import su.afk.yummy.tv.feature.reviews.resources.review_status_waiting
 import su.afk.yummy.tv.feature.reviews.resources.review_views
 import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
 import su.afk.yummy.tv.feature.reviews.resources.reviews_error
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun ReviewDetailsDesktopScreen(
@@ -73,10 +73,16 @@ fun ReviewDetailsDesktopScreen(
         topBar = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextButton(onClick = { onEvent(ReviewDetailsState.Event.BackSelected) }, modifier = Modifier.testTag("reviewDetailsBack")) {
+                    TextButton(onClick = {
+                        onEvent(ReviewDetailsState.Event.BackSelected)
+                    }, modifier = Modifier.testTag("reviewDetailsBack")) {
                         Text(stringResource(DesktopRes.string.desktop_back))
                     }
-                    Text(stringResource(Res.string.review_details_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(Res.string.review_details_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
                 notice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -94,22 +100,42 @@ fun ReviewDetailsDesktopScreen(
                             onClick = { onEvent(ReviewDetailsState.Event.AuthorSelected(review.author.id)) },
                             modifier = Modifier.testTag("reviewAuthor").padding(vertical = 2.dp),
                         ) {
-                            Text(review.author.nickname, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                review.author.nickname,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         }
-                        Text(stringResource(Res.string.review_views, review.views.toString()), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            stringResource(Res.string.review_views, review.views.toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                         val status = when (review.status) {
-                            su.afk.yummy.tv.domain.reviews.model.ReviewStatus.APPROVED -> Res.string.review_status_approved
-                            su.afk.yummy.tv.domain.reviews.model.ReviewStatus.WAITING -> Res.string.review_status_waiting
-                            su.afk.yummy.tv.domain.reviews.model.ReviewStatus.DECLINED -> Res.string.review_status_declined
+                            su.afk.yummy.tv.domain.reviews.model.ReviewStatus.APPROVED ->
+                                Res.string.review_status_approved
+                            su.afk.yummy.tv.domain.reviews.model.ReviewStatus.WAITING ->
+                                Res.string.review_status_waiting
+                            su.afk.yummy.tv.domain.reviews.model.ReviewStatus.DECLINED ->
+                                Res.string.review_status_declined
                         }
-                        Text(stringResource(status), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(status),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(Res.string.review_anime_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(Res.string.review_anime_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Text(data.animeTitle.ifBlank { review.animeTitle }, style = MaterialTheme.typography.titleLarge)
-                        OutlinedButton(onClick = { onEvent(ReviewDetailsState.Event.AnimeSelected(review.animeId)) }, modifier = Modifier.testTag("reviewOpenAnime")) {
+                        OutlinedButton(onClick = {
+                            onEvent(ReviewDetailsState.Event.AnimeSelected(review.animeId))
+                        }, modifier = Modifier.testTag("reviewOpenAnime")) {
                             Text(stringResource(Res.string.review_anime_open))
                         }
                     }
@@ -117,7 +143,11 @@ fun ReviewDetailsDesktopScreen(
                 review.rating?.let { rating ->
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(stringResource(Res.string.review_rating_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(Res.string.review_rating_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                             rating.average?.let { Text("$it / 10", style = MaterialTheme.typography.headlineSmall) }
                             rating.categories.forEach { category -> Text("${category.name}: ${category.score}") }
                         }
@@ -125,37 +155,58 @@ fun ReviewDetailsDesktopScreen(
                 }
                 review.checkComment?.takeIf { it.isNotBlank() }?.let { warning ->
                     item {
-                        Text(warning, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth().padding(12.dp))
+                        Text(
+                            warning,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        )
                     }
                 }
                 item {
                     val readableText = remember(review.html) { review.html.toDesktopArticle() }
-                    Text(readableText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("reviewBody"))
+                    Text(
+                        readableText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.testTag("reviewBody"),
+                    )
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(Res.string.review_reactions_title), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(Res.string.review_reactions_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { onEvent(ReviewDetailsState.Event.VoteSelected(ReviewVote.LIKE)) }, modifier = Modifier.testTag("reviewLike")) {
+                            Button(onClick = {
+                                onEvent(ReviewDetailsState.Event.VoteSelected(ReviewVote.LIKE))
+                            }, modifier = Modifier.testTag("reviewLike")) {
                                 Text("${stringResource(Res.string.review_like)} · ${review.reactions.likes}")
                             }
-                            OutlinedButton(onClick = { onEvent(ReviewDetailsState.Event.VoteSelected(ReviewVote.DISLIKE)) }, modifier = Modifier.testTag("reviewDislike")) {
+                            OutlinedButton(onClick = {
+                                onEvent(ReviewDetailsState.Event.VoteSelected(ReviewVote.DISLIKE))
+                            }, modifier = Modifier.testTag("reviewDislike")) {
                                 Text("${stringResource(Res.string.review_dislike)} · ${review.reactions.dislikes}")
                             }
                         }
                     }
                 }
-                if (review.commentable) item {
-                    OutlinedButton(
-                        onClick = { onEvent(ReviewDetailsState.Event.CommentsSelected) },
-                        modifier = Modifier.testTag("reviewComments"),
-                    ) {
-                        Text(stringResource(Res.string.review_comments, data.commentsCount.toString()))
+                if (review.commentable) {
+                    item {
+                        OutlinedButton(
+                            onClick = { onEvent(ReviewDetailsState.Event.CommentsSelected) },
+                            modifier = Modifier.testTag("reviewComments"),
+                        ) {
+                            Text(stringResource(Res.string.review_comments, data.commentsCount.toString()))
+                        }
                     }
                 }
-                if (state.isOwner) item {
-                    OutlinedButton(onClick = { confirmDelete = true }, enabled = !state.deleting, modifier = Modifier.testTag("deleteReview")) {
-                        Text(stringResource(Res.string.review_delete_action))
+                if (state.isOwner) {
+                    item {
+                        OutlinedButton(onClick = {
+                            confirmDelete = true
+                        }, enabled = !state.deleting, modifier = Modifier.testTag("deleteReview")) {
+                            Text(stringResource(Res.string.review_delete_action))
+                        }
                     }
                 }
             }
@@ -167,7 +218,10 @@ fun ReviewDetailsDesktopScreen(
             onDismissRequest = { if (!state.deleting) confirmDelete = false },
             title = { Text(stringResource(Res.string.review_delete_confirm)) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onEvent(ReviewDetailsState.Event.DeleteConfirmed) }, enabled = !state.deleting) {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onEvent(ReviewDetailsState.Event.DeleteConfirmed)
+                }, enabled = !state.deleting) {
                     Text(stringResource(Res.string.review_delete_action))
                 }
             },

@@ -47,7 +47,8 @@ class ReviewDetailsViewModel(
 
     init {
         settingsStore.yaniUserId.onEach { setState { copy(currentUserId = it) } }
-            .launchIn(viewModelScope); load()
+            .launchIn(viewModelScope)
+        load()
     }
 
     override fun onEvent(event: ReviewDetailsState.Event) {
@@ -77,22 +78,24 @@ class ReviewDetailsViewModel(
             setState {
                 copy(
                     loading = true,
-                    error = null
-                )
-            }; runSuspendCatching { getReviewDetails(reviewId) }.fold({
-            setState {
-                copy(
-                    loading = false,
-                    details = it
+                    error = null,
                 )
             }
-        }, { setState { copy(loading = false, error = UiText.Failure(it)) } })
+            runSuspendCatching { getReviewDetails(reviewId) }.fold({
+                setState {
+                    copy(
+                        loading = false,
+                        details = it,
+                    )
+                }
+            }, { setState { copy(loading = false, error = UiText.Failure(it)) } })
         }
     }
 
     private fun vote(vote: ReviewVote) {
         if (currentState.currentUserId <= 0) {
-            toast(UiText.ComposeRes(Res.string.reviews_auth_required)); return
+            toast(UiText.ComposeRes(Res.string.reviews_auth_required))
+            return
         }
         val old = currentState.details ?: return
         val optimistic =
@@ -102,13 +105,15 @@ class ReviewDetailsViewModel(
             runSuspendCatching { voteReview(reviewId, vote) }.fold(
                 { saved ->
                     setState {
-                        copy(details = details?.let {
-                            it.copy(
-                                review = it.review.copy(
-                                    reactions = saved
+                        copy(
+                            details = details?.let {
+                                it.copy(
+                                    review = it.review.copy(
+                                        reactions = saved,
+                                    ),
                                 )
-                            )
-                        })
+                            },
+                        )
                     }
                 },
                 { error ->
@@ -124,20 +129,26 @@ class ReviewDetailsViewModel(
     }
 
     private fun delete() {
-        if (!currentState.isOwner) return; viewModelScope.launch {
-            setState { copy(deleting = true) }; runSuspendCatching {
-            deleteReview(
-                reviewId
-            )
-        }.fold({
-            if (it) {
-                setEffect(ReviewDetailsState.Effect.Deleted); nav.back()
-            } else toast(UiText.ComposeRes(Res.string.reviews_delete_error))
-        }, { toast(UiText.ComposeRes(Res.string.reviews_delete_error)) }); setState {
-            copy(
-                deleting = false
-            )
-        }
+        if (!currentState.isOwner) return
+        viewModelScope.launch {
+            setState { copy(deleting = true) }
+            runSuspendCatching {
+                deleteReview(
+                    reviewId,
+                )
+            }.fold({
+                if (it) {
+                    setEffect(ReviewDetailsState.Effect.Deleted)
+                    nav.back()
+                } else {
+                    toast(UiText.ComposeRes(Res.string.reviews_delete_error))
+                }
+            }, { toast(UiText.ComposeRes(Res.string.reviews_delete_error)) })
+            setState {
+                copy(
+                    deleting = false,
+                )
+            }
         }
     }
 

@@ -31,10 +31,15 @@ class OkCdnFailoverInterceptorTest : BaseUnitTest() {
         )
         .build()
 
-    private fun call(client: OkHttpClient, host: String): Response =
-        client.newCall(Request.Builder().url("https://$host/video?sig=abc").build()).execute()
+    private fun call(
+        client: OkHttpClient,
+        host: String,
+    ): Response = client.newCall(Request.Builder().url("https://$host/video?sig=abc").build()).execute()
 
-    private fun response(request: Request, code: Int): Response = Response.Builder()
+    private fun response(
+        request: Request,
+        code: Int,
+    ): Response = Response.Builder()
         .request(request)
         .protocol(Protocol.HTTP_1_1)
         .code(code)

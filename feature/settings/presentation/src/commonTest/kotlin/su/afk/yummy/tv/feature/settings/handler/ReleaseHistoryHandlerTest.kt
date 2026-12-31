@@ -1,28 +1,41 @@
 package su.afk.yummy.tv.feature.settings.handler
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import su.afk.yummy.tv.domain.update.model.AppReleaseHistoryPage
 import su.afk.yummy.tv.domain.update.model.AppReleaseNotes
 import su.afk.yummy.tv.domain.update.repository.UpdateRepository
 import su.afk.yummy.tv.domain.update.usecase.GetAppReleaseHistoryUseCase
 import su.afk.yummy.tv.feature.settings.model.ReleaseNotesStatus
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ReleaseHistoryHandlerTest {
     @Test
     fun retryPreservesPageAndKeepsStableAndBetaDistinct() = runTest {
         val pages = mutableListOf<Int>()
         val repository = object : UpdateRepository {
-            override suspend fun latestRelease(currentVersion: String, includePrerelease: Boolean) = null
+            override suspend fun latestRelease(
+                currentVersion: String,
+                includePrerelease: Boolean,
+            ) = null
 
-            override suspend fun releaseHistory(currentVersion: String, includePrerelease: Boolean, page: Int): AppReleaseHistoryPage {
+            override suspend fun releaseHistory(
+                currentVersion: String,
+                includePrerelease: Boolean,
+                page: Int,
+            ): AppReleaseHistoryPage {
                 pages += page
                 check(includePrerelease)
                 if (pages.size == 2) error("offline")
                 val stable = AppReleaseNotes("1.2", "2026-09-20", "stable", false)
-                val items = if (page == 1) listOf(stable) else listOf(stable, stable.copy(version = "1.2-beta", isPrerelease = true))
+                val items = if (page ==
+                    1
+                ) {
+                    listOf(stable)
+                } else {
+                    listOf(stable, stable.copy(version = "1.2-beta", isPrerelease = true))
+                }
                 return AppReleaseHistoryPage(items, page == 1)
             }
         }

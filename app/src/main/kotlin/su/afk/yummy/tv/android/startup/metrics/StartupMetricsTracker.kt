@@ -25,7 +25,7 @@ import su.afk.yummy.tv.android.startup.metrics.utils.startReasonName
 import su.afk.yummy.tv.android.startup.metrics.utils.startTypeName
 import su.afk.yummy.tv.android.startup.metrics.utils.toStartupEntry
 import su.afk.yummy.tv.android.startup.metrics.utils.totalRamGb
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 
 /**
  * Полевой замер холодного старта: от старта процесса до первого кадра главной Activity (TTID)
@@ -57,7 +57,10 @@ class StartupMetricsTracker(
     private var isFinished = false
 
     /** Вызывать сразу после super.onCreate() приложения; [onCreateStartedAt] — до него. */
-    fun start(application: Application, onCreateStartedAt: Long) {
+    fun start(
+        application: Application,
+        onCreateStartedAt: Long,
+    ) {
         this.onCreateStartedAt = onCreateStartedAt
         if (!isProcessStartedInForeground() || interfaceModePreferences.selectedMode == null) {
             isFinished = true
@@ -73,7 +76,10 @@ class StartupMetricsTracker(
         onCreateFinishedAt = SystemClock.uptimeMillis()
     }
 
-    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+    override fun onActivityCreated(
+        activity: Activity,
+        savedInstanceState: Bundle?,
+    ) {
         if (isFinished) return
         if (entry == null) entry = activity.intent.toStartupEntry()
         when (activity) {
@@ -161,9 +167,7 @@ class StartupMetricsTracker(
      * Момент первого кадра: onDraw — ещё до вывода на экран, поэтому время берём в сообщении,
      * поставленном в начало очереди сразу за кадром. Снимать листенер внутри onDraw нельзя.
      */
-    private inner class FirstDrawListener(
-        private val view: View,
-    ) : ViewTreeObserver.OnDrawListener {
+    private inner class FirstDrawListener(private val view: View) : ViewTreeObserver.OnDrawListener {
         private var isDrawn = false
 
         override fun onDraw() {
@@ -176,7 +180,10 @@ class StartupMetricsTracker(
 
     override fun onActivityStarted(activity: Activity) = Unit
     override fun onActivityPaused(activity: Activity) = Unit
-    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+    override fun onActivitySaveInstanceState(
+        activity: Activity,
+        outState: Bundle,
+    ) = Unit
     override fun onActivityDestroyed(activity: Activity) = Unit
 
     private companion object {

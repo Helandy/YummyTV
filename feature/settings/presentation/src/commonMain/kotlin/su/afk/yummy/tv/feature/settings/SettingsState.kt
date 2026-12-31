@@ -33,7 +33,7 @@ import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.utils.system.CacheStorageEntry
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
@@ -200,9 +200,7 @@ class SettingsState {
         data object ShowLibraryTitleYearToggled : Event
 
         /** Пользователь выбрал размер карточек продолжения просмотра в библиотеке. */
-        data class LibraryContinueWatchingCardSizeSelected(
-            val size: LibraryContinueWatchingCardSize,
-        ) : Event
+        data class LibraryContinueWatchingCardSizeSelected(val size: LibraryContinueWatchingCardSize) : Event
 
         /** Пользователь выбрал предпочитаемое качество видео. */
         data class PreferredVideoQualitySelected(val quality: PreferredVideoQuality) : Event

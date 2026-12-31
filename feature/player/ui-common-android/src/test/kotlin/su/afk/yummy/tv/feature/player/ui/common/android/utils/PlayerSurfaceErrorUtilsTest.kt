@@ -14,7 +14,8 @@ class PlayerSurfaceErrorUtilsTest : BaseUnitTest() {
     @Test
     fun `illegal argument thrown from setOutputSurface is a surface change failure`() {
         val cause = IllegalArgumentException().apply {
-            stackTrace = arrayOf(StackTraceElement("android.media.MediaCodec", "setOutputSurface", "MediaCodec.java", 1979))
+            stackTrace =
+                arrayOf(StackTraceElement("android.media.MediaCodec", "setOutputSurface", "MediaCodec.java", 1979))
         }
 
         assertTrue(playbackError(cause).isOutputSurfaceChangeFailure())
@@ -32,7 +33,8 @@ class PlayerSurfaceErrorUtilsTest : BaseUnitTest() {
     @Test
     fun `other exception type from setOutputSurface is not a surface change failure`() {
         val cause = IllegalStateException().apply {
-            stackTrace = arrayOf(StackTraceElement("android.media.MediaCodec", "setOutputSurface", "MediaCodec.java", 1))
+            stackTrace =
+                arrayOf(StackTraceElement("android.media.MediaCodec", "setOutputSurface", "MediaCodec.java", 1))
         }
 
         assertFalse(playbackError(cause).isOutputSurfaceChangeFailure())

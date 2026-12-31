@@ -17,7 +17,10 @@ object OkCdnHostFailover {
     private var deadSinceNanos: Map<String, Long> = emptyMap()
 
     /** Запоминает резервный узел для [primaryHost]. Пустые и совпадающие хосты игнорируются. */
-    fun register(primaryHost: String, failoverHost: String) {
+    fun register(
+        primaryHost: String,
+        failoverHost: String,
+    ) {
         val primary = primaryHost.trim().lowercase()
         val failover = failoverHost.trim().lowercase()
         if (primary.isEmpty() || failover.isEmpty() || primary == failover) return
@@ -28,12 +31,18 @@ object OkCdnHostFailover {
     fun failoverFor(host: String): String? = failoverByHost[host.lowercase()]
 
     /** Отмечает [host] как отказавший: следующие запросы пойдут сразу на резервный. */
-    fun markDead(host: String, nowNanos: Long = currentEpochMillis() * 1_000_000L) {
+    fun markDead(
+        host: String,
+        nowNanos: Long = currentEpochMillis() * 1_000_000L,
+    ) {
         deadSinceNanos = deadSinceNanos + (host.lowercase() to nowNanos)
     }
 
     /** Отказал ли [host] недавно. По истечении срока узел снова пробуют первым. */
-    fun isDead(host: String, nowNanos: Long = currentEpochMillis() * 1_000_000L): Boolean {
+    fun isDead(
+        host: String,
+        nowNanos: Long = currentEpochMillis() * 1_000_000L,
+    ): Boolean {
         val key = host.lowercase()
         val since = deadSinceNanos[key] ?: return false
         if (nowNanos - since < DEAD_TTL_NANOS) return true

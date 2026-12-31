@@ -10,18 +10,21 @@ import su.afk.yummy.tv.feature.player.ui.common.android.PlayerQualitySignals
 
 /** Передаёт в [PlayerQualitySignals] пропущенные кадры и оценку полосы для адаптивного качества. */
 @OptIn(UnstableApi::class)
-internal class PlayerQualitySignalsListener(
-    private val signals: PlayerQualitySignals,
-) : AnalyticsListener {
+internal class PlayerQualitySignalsListener(private val signals: PlayerQualitySignals) : AnalyticsListener {
 
     private var lastManifest: DashManifest? = null
 
-    override fun onTimelineChanged(eventTime: AnalyticsListener.EventTime, reason: Int) {
+    override fun onTimelineChanged(
+        eventTime: AnalyticsListener.EventTime,
+        reason: Int,
+    ) {
         val timeline = eventTime.currentTimeline
         val index = eventTime.currentWindowIndex
         val manifest = if (index in 0 until timeline.windowCount) {
             timeline.getWindow(index, Timeline.Window()).manifest as? DashManifest
-        } else null
+        } else {
+            null
+        }
         if (manifest != null && manifest === lastManifest) return
         lastManifest = manifest
         signals.dashRoutes.value = manifest?.let { mpd ->

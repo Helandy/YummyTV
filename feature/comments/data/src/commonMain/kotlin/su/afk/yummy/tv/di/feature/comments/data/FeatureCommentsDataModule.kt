@@ -7,9 +7,11 @@ import su.afk.yummy.tv.domain.comments.repository.CommentsRepository
 
 val featureCommentsDataModule = module {
     single<YaniCommentsApi> { CommentsDataModule.provideYaniCommentsApi(clientProvider = get()) }
-    single<CommentsRepository> { CommentsDataModule.provideCommentsRepository(
+    single<CommentsRepository> {
+        CommentsDataModule.provideCommentsRepository(
             api = get(),
             commentsStorage = get(),
             settingsStore = get(),
-        ) }
+        )
+    }
 }

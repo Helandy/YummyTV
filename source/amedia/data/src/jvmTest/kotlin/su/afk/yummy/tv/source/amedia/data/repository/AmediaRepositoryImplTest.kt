@@ -23,7 +23,10 @@ class AmediaRepositoryImplTest : BaseUnitTest() {
         coEvery { api.getPlaylist(master) } returns "#EXT-X-STREAM-INF:RESOLUTION=1280x720\n720/index.m3u8"
         val repository = createRepository()
 
-        assertEquals(mapOf(720 to "https://aser.pro/a/hls/720/index.m3u8"), repository.getStreams(AmediaTarget(47997))!!.hlsByQuality)
+        assertEquals(
+            mapOf(720 to "https://aser.pro/a/hls/720/index.m3u8"),
+            repository.getStreams(AmediaTarget(47997))!!.hlsByQuality,
+        )
 
         coEvery { api.getPlaylist(master) } throws IOException("down")
         val degraded = repository.getStreams(AmediaTarget(47997))!!

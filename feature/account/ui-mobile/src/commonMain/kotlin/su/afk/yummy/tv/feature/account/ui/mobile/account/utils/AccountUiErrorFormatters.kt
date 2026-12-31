@@ -34,8 +34,7 @@ import su.afk.yummy.tv.feature.account.resources.account_error_update_notificati
 import su.afk.yummy.tv.feature.account.resources.account_error_update_notifications_failed
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_error_invalid_pin
 @Composable
-internal fun AccountUiError?.accountErrorMessage(): String? =
-    this?.let { stringResource(it.messageRes) }
+internal fun AccountUiError?.accountErrorMessage(): String? = this?.let { stringResource(it.messageRes) }
 
 private val AccountUiError.messageRes: StringResource
     get() = when (this) {

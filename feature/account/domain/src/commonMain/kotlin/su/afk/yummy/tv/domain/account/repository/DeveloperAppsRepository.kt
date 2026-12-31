@@ -11,7 +11,10 @@ interface DeveloperAppsRepository {
         forceRefresh: Boolean = false,
     ): List<YaniDevAppSummary>
 
-    suspend fun createApp(name: String, description: String): Int
+    suspend fun createApp(
+        name: String,
+        description: String,
+    ): Int
     suspend fun getAppById(appId: Int): YaniDevAppDetails
     suspend fun deleteApp(appId: Int): Boolean
     suspend fun saveApplicationToken(token: String)

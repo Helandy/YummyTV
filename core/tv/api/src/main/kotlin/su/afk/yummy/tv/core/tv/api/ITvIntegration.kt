@@ -21,6 +21,6 @@ interface ITvIntegration {
      */
     fun bindBrowsableChannelRequests(
         activityResultCaller: ActivityResultCaller,
-        scope: CoroutineScope
+        scope: CoroutineScope,
     )
 }

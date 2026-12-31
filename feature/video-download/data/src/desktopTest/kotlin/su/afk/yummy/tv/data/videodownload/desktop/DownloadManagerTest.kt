@@ -1,5 +1,10 @@
 package su.afk.yummy.tv.data.videodownload.desktop
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
+import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
 import java.io.File
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -12,11 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
-import su.afk.yummy.tv.domain.videodownload.usecase.FindDownloadedEpisodeUseCase
 
 class DownloadManagerTest {
     @Test
@@ -78,7 +78,10 @@ class DownloadManagerTest {
         val dir = Files.createTempDirectory("download-restricted").toFile()
         try {
             val checked = CompletableFuture<Boolean>()
-            DownloadManager(dir) { checked.complete(true); false }.use { queue ->
+            DownloadManager(dir) {
+                checked.complete(true)
+                false
+            }.use { queue ->
                 queue.enqueue("test", "https://example.invalid/a.mp4")
                 assertTrue(checked.get(3, TimeUnit.SECONDS))
                 val task = queue.tasks.value.single()
@@ -87,9 +90,10 @@ class DownloadManagerTest {
                 withTimeout(3_000) { queue.tasks.first { it.single().status == DownloadStatus.Paused } }
                 assertEquals(0L, queue.tasks.value.single().bytes)
             }
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
-
 
     @Test
     fun restoredEpisodeRequiresMatchingIdentityAndExistingFile() = runBlocking {
@@ -121,10 +125,14 @@ class DownloadManagerTest {
             ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
                 val request = CompletableFuture.supplyAsync {
                     server.accept().use { socket ->
-                        val headers = socket.getInputStream().bufferedReader().lineSequence().takeWhile { it.isNotBlank() }.toList()
+                        val headers = socket.getInputStream().bufferedReader().lineSequence().takeWhile {
+                            it.isNotBlank()
+                        }.toList()
                         socket.getOutputStream().write(
-                            ("HTTP/1.1 206 Partial Content\r\nContent-Type: video/mp4\r\nContent-Length: 3\r\n" +
-                                "Content-Range: bytes 3-5/6\r\nETag: test\r\nConnection: close\r\n\r\ndef").toByteArray(),
+                            (
+                                "HTTP/1.1 206 Partial Content\r\nContent-Type: video/mp4\r\nContent-Length: 3\r\n" +
+                                    "Content-Range: bytes 3-5/6\r\nETag: test\r\nConnection: close\r\n\r\ndef"
+                                ).toByteArray(),
                         )
                         headers
                     }
@@ -137,7 +145,10 @@ class DownloadManagerTest {
                 DownloadManager(dir).use { manager ->
                     val task = runBlocking {
                         withTimeout(10_000) {
-                            manager.tasks.first { it.single().status in setOf(DownloadStatus.Done, DownloadStatus.Failed) }.single()
+                            manager.tasks.first {
+                                it.single().status in
+                                    setOf(DownloadStatus.Done, DownloadStatus.Failed)
+                            }.single()
                         }
                     }
                     assertEquals(DownloadStatus.Done, task.status)

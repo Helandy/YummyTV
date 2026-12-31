@@ -55,28 +55,22 @@ fun BaseScreen(
     contentWindowInsets: WindowInsets = WindowInsets.safeDrawing.only(
         WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
     ),
-
     isScroll: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-
     topBar: (@Composable ColumnScope.() -> Unit)? = null,
     customTopBar: (@Composable (TopAppBarScrollBehavior?) -> Unit)? = null,
     topBarScroll: TopBarScroll = TopBarScroll.None,
     topBarWindowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-
     error: ErrorItem? = null,
     onRetry: () -> Unit = {},
     isLoading: Boolean = false,
     isEmpty: Boolean = false,
-
     errorContent: (@Composable (ErrorItem, onRetry: () -> Unit) -> Unit)? = null,
     loadingContent: (@Composable () -> Unit)? = null,
     emptyContent: (@Composable () -> Unit)? = null,
-
     floatingActionButtonEnd: (@Composable () -> Unit)? = null,
     floatingActionButtonStart: (@Composable () -> Unit)? = null,
     floatingActionButtonBottomPadding: Dp = 0.dp,
-
     content: @Composable ColumnScope.() -> Unit,
 ) {
     key(topBarScroll) {

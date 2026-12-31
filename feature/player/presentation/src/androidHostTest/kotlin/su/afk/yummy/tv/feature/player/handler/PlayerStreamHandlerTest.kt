@@ -7,17 +7,14 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.error.api.StringProvider
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_no_connection
-import su.afk.yummy.tv.feature.player.resources.player_stream_error
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
@@ -35,6 +32,9 @@ import su.afk.yummy.tv.feature.player.PlayerSourceEpisode
 import su.afk.yummy.tv.feature.player.PlayerSourceGraph
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_no_connection
+import su.afk.yummy.tv.feature.player.resources.player_stream_error
 
 class PlayerStreamHandlerTest : BaseUnitTest() {
 
@@ -53,7 +53,8 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
     @Before
     fun setUp() {
         every { strings.getString(any<StringResource>()) } answers { "res:${firstArg<StringResource>().key}" }
-        every { strings.getString(any<StringResource>(), *anyVararg()) } answers { "res:${firstArg<StringResource>().key}" }
+        every { strings.getString(any<StringResource>(), *anyVararg()) } answers
+            { "res:${firstArg<StringResource>().key}" }
         every { settingsStore.preferredVideoQuality } returns preferredQuality
         every { settingsStore.adaptiveVideoQualityEnabled } returns adaptiveQuality
         coEvery { getWatchProgress(ANIME_ID, "3") } returns null
@@ -65,7 +66,10 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
         val source = stream("480p", "720p", "1080p").copy(url = master)
         coEvery { resolvePlayerStream(any()) } returns source
 
-        val result = createHandler().resolve(state("source://dreamerscast/612-test/3"), null) as PlayerStreamResult.Stream
+        val result = createHandler().resolve(
+            state("source://dreamerscast/612-test/3"),
+            null,
+        ) as PlayerStreamResult.Stream
 
         assertEquals(master, result.url)
         assertEquals("720p", result.selectedQuality)
@@ -136,8 +140,16 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
         coEvery { resolvePlayerStream(any()) } returns stream("360p", "720p", "1080p")
         val handler = createHandler()
 
-        val kept = handler.resolve(state(KODIK_URL), null, selectedQualityOverride = "1080p") as PlayerStreamResult.Stream
-        val ignored = handler.resolve(state(KODIK_URL), null, selectedQualityOverride = "2160p") as PlayerStreamResult.Stream
+        val kept = handler.resolve(
+            state(KODIK_URL),
+            null,
+            selectedQualityOverride = "1080p",
+        ) as PlayerStreamResult.Stream
+        val ignored = handler.resolve(
+            state(KODIK_URL),
+            null,
+            selectedQualityOverride = "2160p",
+        ) as PlayerStreamResult.Stream
 
         assertEquals("1080p", kept.selectedQuality)
         assertEquals("720p", ignored.selectedQuality)
@@ -195,7 +207,11 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
         val result = createHandler().resolve(state(KODIK_URL), null)
 
         assertEquals(
-            PlayerStreamResult.PlayerError("res:${Res.string.player_stream_error.key}", PlayerStreamResult.REASON_FAILED, "http 500"),
+            PlayerStreamResult.PlayerError(
+                "res:${Res.string.player_stream_error.key}",
+                PlayerStreamResult.REASON_FAILED,
+                "http 500",
+            ),
             result,
         )
     }
@@ -208,7 +224,11 @@ class PlayerStreamHandlerTest : BaseUnitTest() {
         val result = createHandler().resolve(state(KODIK_URL), null)
 
         assertEquals(
-            PlayerStreamResult.PlayerError("res:${Res.string.player_no_connection.key}", PlayerStreamResult.REASON_FAILED, "timeout"),
+            PlayerStreamResult.PlayerError(
+                "res:${Res.string.player_no_connection.key}",
+                PlayerStreamResult.REASON_FAILED,
+                "timeout",
+            ),
             result,
         )
     }

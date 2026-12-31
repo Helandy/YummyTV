@@ -3,9 +3,7 @@ package su.afk.yummy.tv.feature.commonscreen
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 
-internal class CommonScreenAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class CommonScreenAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь увидел общий экран ошибки.
      *
@@ -34,7 +32,10 @@ internal class CommonScreenAnalytics(
      *
      * Параметры: image_count, selected_index.
      */
-    fun eventImageNext(imageCount: Int, selectedIndex: Int) {
+    fun eventImageNext(
+        imageCount: Int,
+        selectedIndex: Int,
+    ) {
         eventImage(EVENT_IMAGE_NEXT, imageCount, selectedIndex)
     }
 
@@ -43,7 +44,10 @@ internal class CommonScreenAnalytics(
      *
      * Параметры: image_count, selected_index.
      */
-    fun eventImagePrevious(imageCount: Int, selectedIndex: Int) {
+    fun eventImagePrevious(
+        imageCount: Int,
+        selectedIndex: Int,
+    ) {
         eventImage(EVENT_IMAGE_PREVIOUS, imageCount, selectedIndex)
     }
 
@@ -52,7 +56,10 @@ internal class CommonScreenAnalytics(
      *
      * Параметры: image_count, selected_index.
      */
-    fun eventImageSelectIndex(imageCount: Int, selectedIndex: Int) {
+    fun eventImageSelectIndex(
+        imageCount: Int,
+        selectedIndex: Int,
+    ) {
         eventImage(EVENT_IMAGE_SELECT_INDEX, imageCount, selectedIndex)
     }
 
@@ -61,11 +68,18 @@ internal class CommonScreenAnalytics(
      *
      * Параметры: image_count, selected_index.
      */
-    fun eventImageDownload(imageCount: Int, selectedIndex: Int) {
+    fun eventImageDownload(
+        imageCount: Int,
+        selectedIndex: Int,
+    ) {
         eventImage(EVENT_IMAGE_DOWNLOAD, imageCount, selectedIndex)
     }
 
-    private fun eventImage(eventName: String, imageCount: Int, selectedIndex: Int) {
+    private fun eventImage(
+        eventName: String,
+        imageCount: Int,
+        selectedIndex: Int,
+    ) {
         tracker.track(
             eventName,
             analyticsParamsOf(

@@ -33,7 +33,10 @@ internal class LocalAuthServer(
     private val host: String = "0.0.0.0",
 ) {
 
-    suspend fun start(session: PairingSession, onState: (LocalAuthServerState) -> Unit): Handle {
+    suspend fun start(
+        session: PairingSession,
+        onState: (LocalAuthServerState) -> Unit,
+    ): Handle {
         val handle = Handle()
         val engine = embeddedServer(CIO, host = host, port = ANY_FREE_PORT) {
             install(ContentNegotiation) { json(json) }
@@ -53,20 +56,7 @@ internal class LocalAuthServer(
         handle: Handle,
         onState: (LocalAuthServerState) -> Unit,
     ) {
-        when (session.rejection()) {
-            PairingSession.Rejection.EXPIRED -> {
-                onState(LocalAuthServerState.Error(LocalAuthError.PIN_EXPIRED))
-                call.reject(HttpStatusCode.Gone, LocalAuthError.PIN_EXPIRED)
-                return
-            }
-
-            PairingSession.Rejection.EXHAUSTED -> {
-                call.reject(HttpStatusCode.TooManyRequests, LocalAuthError.TOO_MANY_ATTEMPTS)
-                return
-            }
-
-            null -> Unit
-        }
+        if (rejectIfUnavailable(session, onState)) return
 
         onState(LocalAuthServerState.Transferring)
 
@@ -90,6 +80,24 @@ internal class LocalAuthServer(
         // Отвечаем до смены состояния: по Success подписчик гасит сервер.
         call.respond(SessionTransferOkDto())
         onState(LocalAuthServerState.Success)
+    }
+
+    private suspend fun RoutingContext.rejectIfUnavailable(
+        session: PairingSession,
+        onState: (LocalAuthServerState) -> Unit,
+    ): Boolean = when (session.rejection()) {
+        PairingSession.Rejection.EXPIRED -> {
+            onState(LocalAuthServerState.Error(LocalAuthError.PIN_EXPIRED))
+            call.reject(HttpStatusCode.Gone, LocalAuthError.PIN_EXPIRED)
+            true
+        }
+
+        PairingSession.Rejection.EXHAUSTED -> {
+            call.reject(HttpStatusCode.TooManyRequests, LocalAuthError.TOO_MANY_ATTEMPTS)
+            true
+        }
+
+        null -> false
     }
 
     /** Неверный PIN восстановим: код остаётся прежним, пока не кончились попытки. */

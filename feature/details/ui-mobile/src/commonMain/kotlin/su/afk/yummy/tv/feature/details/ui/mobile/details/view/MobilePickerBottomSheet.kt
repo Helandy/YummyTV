@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.details.view
 
-import androidx.compose.foundation.lazy.rememberLazyListState
-import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,13 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
-import su.afk.yummy.tv.core.designsystem.platform.platformTestTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.baseScreen.LocalSheetCloser
 import su.afk.yummy.tv.core.designsystem.components.LogoBadge
+import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
+import su.afk.yummy.tv.core.designsystem.platform.platformTestTagsAsResourceId
 import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
 import su.afk.yummy.tv.feature.details.ui.mobile.utils.formatCompactCount
 import su.afk.yummy.tv.feature.details.ui.mobile.view.MobileDubbingMeta
@@ -86,7 +86,10 @@ internal fun ColumnScope.MobilePickerItems(
 }
 
 @Composable
-private fun MobilePickerItemRow(item: MobilePickerItem, onClick: () -> Unit) {
+private fun MobilePickerItemRow(
+    item: MobilePickerItem,
+    onClick: () -> Unit,
+) {
     val colorScheme = MaterialTheme.colorScheme
     val background = if (item.enabled) {
         colorScheme.surfaceVariant.copy(alpha = 0.72f)

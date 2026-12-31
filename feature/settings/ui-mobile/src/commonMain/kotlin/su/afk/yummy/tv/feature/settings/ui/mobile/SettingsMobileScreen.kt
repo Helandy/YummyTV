@@ -12,24 +12,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
+import su.afk.yummy.tv.feature.settings.resources.Res
+import su.afk.yummy.tv.feature.settings.resources.settings_mobile_title
 import su.afk.yummy.tv.feature.settings.ui.mobile.model.hintRes
 import su.afk.yummy.tv.feature.settings.ui.mobile.model.icon
 import su.afk.yummy.tv.feature.settings.ui.mobile.model.titleRes
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileEffects
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileNavigationRow
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
-import su.afk.yummy.tv.feature.settings.resources.Res
-import su.afk.yummy.tv.feature.settings.resources.settings_mobile_title
 
 /** Корневой экран мобильных настроек: список категорий, у каждой свой экран. */
 @Composable

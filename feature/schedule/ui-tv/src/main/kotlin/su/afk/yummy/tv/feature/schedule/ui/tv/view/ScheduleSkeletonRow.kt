@@ -19,7 +19,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ScheduleSkeletonRow(alpha: Float, color: Color) {
+internal fun ScheduleSkeletonRow(
+    alpha: Float,
+    color: Color,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

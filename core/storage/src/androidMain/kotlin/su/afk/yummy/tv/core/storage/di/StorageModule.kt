@@ -1,3 +1,6 @@
+// Синхронная инициализация Room/Storage в Koin.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.core.storage.di
 
 import android.content.Context
@@ -23,18 +26,20 @@ object StorageModule {
         }
     }
 
-    internal fun buildDatabase(context: Context, migrationOwner: () -> Int = { 0 }): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "yummy_cache.db")
-            .addMigrations(*ALL_MIGRATIONS, accountOwnershipMigration(migrationOwner))
-            .fallbackToDestructiveMigrationFrom(
-                dropAllTables = true,
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-            )
-            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
-            .build()
+    internal fun buildDatabase(
+        context: Context,
+        migrationOwner: () -> Int = { 0 },
+    ): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, "yummy_cache.db")
+        .addMigrations(*ALL_MIGRATIONS, accountOwnershipMigration(migrationOwner))
+        .fallbackToDestructiveMigrationFrom(
+            dropAllTables = true,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+        )
+        .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+        .build()
 }

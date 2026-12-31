@@ -61,7 +61,10 @@ internal fun TvPlayerProgressRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TvControlButton(
-            onClick = { onPlayPause(); onInteraction() },
+            onClick = {
+                onPlayPause()
+                onInteraction()
+            },
             onFocused = onInteraction,
             focusRequester = playFocusRequester,
             modifier = Modifier.focusProperties {

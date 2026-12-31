@@ -5,9 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniTransferUserListResponseDto(
-    val response: List<YaniTransferUserAnimeDto> = emptyList(),
-)
+data class YaniTransferUserListResponseDto(val response: List<YaniTransferUserAnimeDto> = emptyList())
 
 @Serializable
 data class YaniTransferUserAnimeDto(
@@ -19,9 +17,7 @@ data class YaniTransferUserAnimeDto(
 )
 
 @Serializable
-data class YaniTransferLookupResponseDto(
-    val response: List<YaniTransferLookupAnimeDto> = emptyList(),
-)
+data class YaniTransferLookupResponseDto(val response: List<YaniTransferLookupAnimeDto> = emptyList())
 
 @Serializable
 data class YaniTransferLookupAnimeDto(
@@ -53,9 +49,7 @@ data class YaniTransferPosterDto(
 )
 
 @Serializable
-data class YaniTransferRatingDto(
-    val average: Double? = null,
-)
+data class YaniTransferRatingDto(val average: Double? = null)
 
 @Serializable
 data class YaniTransferTypeDto(
@@ -65,9 +59,7 @@ data class YaniTransferTypeDto(
 )
 
 @Serializable
-data class YaniTransferStatusDto(
-    val alias: String? = null,
-)
+data class YaniTransferStatusDto(val alias: String? = null)
 
 @Serializable
 data class YaniTransferUserStateDto(
@@ -82,6 +74,4 @@ data class YaniTransferUserListDto(
 )
 
 @Serializable
-data class YaniTransferListInfoDto(
-    val id: Int? = null,
-)
+data class YaniTransferListInfoDto(val id: Int? = null)

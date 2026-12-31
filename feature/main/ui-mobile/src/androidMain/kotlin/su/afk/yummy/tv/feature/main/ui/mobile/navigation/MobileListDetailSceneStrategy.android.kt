@@ -28,9 +28,7 @@ import su.afk.yummy.tv.core.navigation.scene.RequireListPaneSceneStrategy
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-internal actual fun rememberMobileListDetailSceneStrategy(
-    currentDestination: NavKey?,
-): SceneStrategy<NavKey> {
+internal actual fun rememberMobileListDetailSceneStrategy(currentDestination: NavKey?): SceneStrategy<NavKey> {
     val listPaneExpansion = rememberPaneExpansionState()
     val compactListPane = currentDestination is CompactListPaneDestination
     val density = LocalDensity.current

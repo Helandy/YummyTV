@@ -10,9 +10,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.starredB
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.starredDubbingsKey
 import su.afk.yummy.tv.core.preferences.settings.SourceStarsSettingsStore
 
-internal class DataStoreSourceStarsSettingsStore(
-    private val store: SettingsDataStore,
-) : SourceStarsSettingsStore {
+internal class DataStoreSourceStarsSettingsStore(private val store: SettingsDataStore) : SourceStarsSettingsStore {
 
     override val starredDubbings: Flow<Set<String>> =
         store.data.map { it[starredDubbingsKey].orEmpty() }.distinctUntilChanged()
@@ -28,7 +26,10 @@ internal class DataStoreSourceStarsSettingsStore(
         toggle(starredBalancersKey, name.balancerStarKey())
     }
 
-    private suspend fun toggle(key: Preferences.Key<Set<String>>, value: String) {
+    private suspend fun toggle(
+        key: Preferences.Key<Set<String>>,
+        value: String,
+    ) {
         if (value.isEmpty()) return
         store.edit { prefs ->
             val current = prefs[key].orEmpty()

@@ -217,10 +217,9 @@ include(":feature:update:ui-common-android")
 
 // Переключатели в gradle.properties: yummytv.source.enabled (все source/*) и yummytv.source.<имя> (один модуль).
 // Выключенный модуль не подключается к сборке; зависящие от него модули выключаются следом.
-fun sourceEnabled(name: String): Boolean =
-    providers.gradleProperty("yummytv.source.enabled").orNull != "false" &&
-        providers.gradleProperty("yummytv.source.$name").orNull != "false" &&
-        file("source/$name").isDirectory
+fun sourceEnabled(name: String): Boolean = providers.gradleProperty("yummytv.source.enabled").orNull != "false" &&
+    providers.gradleProperty("yummytv.source.$name").orNull != "false" &&
+    file("source/$name").isDirectory
 
 // Необязательные модули-источники. Каталог удаляется целиком, остальное приложение собирается как раньше.
 if (sourceEnabled("anime4k")) {
@@ -371,9 +370,8 @@ if (sourceEnabled("yummyplayer")) {
 }
 
 // Внешние сервисы не-видео (external/*): yummytv.external.<имя> в gradle.properties. Нет каталога или false — модуль не подключается.
-fun externalEnabled(name: String): Boolean =
-    providers.gradleProperty("yummytv.external.$name").orNull != "false" &&
-        file("external/$name").isDirectory
+fun externalEnabled(name: String): Boolean = providers.gradleProperty("yummytv.external.$name").orNull != "false" &&
+    file("external/$name").isDirectory
 
 if (externalEnabled("tenrai")) {
     include(":external:tenrai")

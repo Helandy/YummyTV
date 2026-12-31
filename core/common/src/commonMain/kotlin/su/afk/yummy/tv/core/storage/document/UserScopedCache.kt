@@ -36,20 +36,26 @@ class UserScopedCache(
     )
 
     /** Читает сохранённое значение независимо от срока его действия. */
-    suspend inline fun <reified T> read(namespace: String, key: String): T? {
+    suspend inline fun <reified T> read(
+        namespace: String,
+        key: String,
+    ): T? {
         val payload = cache.read(prefix(namespace) + key) ?: return null
         return runCatching { DocumentCacheJson.decodeFromString<T>(payload) }.getOrNull()
     }
 
     /** Удаляет один ключ в namespace текущего пользователя. */
-    suspend fun delete(namespace: String, key: String) =
-        cache.delete(prefix(namespace) + key)
+    suspend fun delete(
+        namespace: String,
+        key: String,
+    ) = cache.delete(prefix(namespace) + key)
 
     /** Удаляет все ключи с данным префиксом внутри namespace текущего пользователя. */
-    suspend fun deleteByPrefix(namespace: String, keyPrefix: String = "") =
-        cache.deleteByPrefix(prefix(namespace) + keyPrefix)
+    suspend fun deleteByPrefix(
+        namespace: String,
+        keyPrefix: String = "",
+    ) = cache.deleteByPrefix(prefix(namespace) + keyPrefix)
 
     /** Удаляет весь namespace для всех пользователей (broad invalidation). */
-    suspend fun deleteUserNamespace(namespace: String) =
-        cache.deleteUserNamespace(namespace)
+    suspend fun deleteUserNamespace(namespace: String) = cache.deleteUserNamespace(namespace)
 }

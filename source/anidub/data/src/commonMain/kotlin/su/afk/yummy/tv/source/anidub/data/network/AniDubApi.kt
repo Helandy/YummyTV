@@ -10,14 +10,16 @@ import kotlinx.io.IOException
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /** Сайт online.anidub.com и его плеер: страница тайтла, плейлист серий и HLS-мастер серии. */
-internal class AniDubApi(
-    private val client: HttpClient,
-) {
+internal class AniDubApi(private val client: HttpClient) {
     /**
      * Текст ответа; `null` при 404: страницы, плейлиста или серии там нет. [referer] нужен плейлисту плеера, [userAgent] —
      * запросам мастера и CDN: подпись ссылок привязана к нему.
      */
-    suspend fun getText(url: String, referer: String? = null, userAgent: String? = null): String? {
+    suspend fun getText(
+        url: String,
+        referer: String? = null,
+        userAgent: String? = null,
+    ): String? {
         val response = client.get(url) {
             referer?.let { header("Referer", it) }
             userAgent?.let { header(HttpHeaderNames.USER_AGENT, it) }

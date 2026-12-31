@@ -52,6 +52,7 @@ internal class MobilePlayerGestureController(
         private set
     var brightnessLevel: Float by mutableFloatStateOf(0.5f)
         private set
+
     /** `true`, пока ручной яркости нет и окно следует системной (авто). */
     var autoBrightness: Boolean by mutableStateOf(true)
         internal set
@@ -101,7 +102,10 @@ internal class MobilePlayerGestureController(
         }
     }
 
-    fun applyVerticalGesture(zone: MobileVerticalGestureZone, deltaFraction: Float) {
+    fun applyVerticalGesture(
+        zone: MobileVerticalGestureZone,
+        deltaFraction: Float,
+    ) {
         when (zone) {
             MobileVerticalGestureZone.Brightness -> {
                 rawBrightnessLevel = (rawBrightnessLevel + deltaFraction)
@@ -150,7 +154,11 @@ internal class MobilePlayerGestureController(
         }
     }
 
-    fun applyVideoTransform(centroid: Offset, pan: Offset, zoomChange: Float) {
+    fun applyVideoTransform(
+        centroid: Offset,
+        pan: Offset,
+        zoomChange: Float,
+    ) {
         val transform = calculateMobileVideoTransform(
             currentScale = liveVideoTransform.scale,
             currentOffset = liveVideoTransform.offset,

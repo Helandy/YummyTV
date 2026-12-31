@@ -93,17 +93,24 @@ actual fun TrailerWebPlayer(
     )
 }
 
-private class TrailerNavigationDelegate(
-    private val onError: () -> Unit,
-) : NSObject(),
+private class TrailerNavigationDelegate(private val onError: () -> Unit) :
+    NSObject(),
     WKNavigationDelegateProtocol {
     @ObjCSignatureOverride
-    override fun webView(webView: WKWebView, didFailNavigation: WKNavigation?, withError: NSError) {
+    override fun webView(
+        webView: WKWebView,
+        didFailNavigation: WKNavigation?,
+        withError: NSError,
+    ) {
         onError()
     }
 
     @ObjCSignatureOverride
-    override fun webView(webView: WKWebView, didFailProvisionalNavigation: WKNavigation?, withError: NSError) {
+    override fun webView(
+        webView: WKWebView,
+        didFailProvisionalNavigation: WKNavigation?,
+        withError: NSError,
+    ) {
         onError()
     }
 }

@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_speed_faster
-import su.afk.yummy.tv.feature.player.resources.player_speed_slower
-import su.afk.yummy.tv.feature.player.resources.player_speed_title
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,9 +25,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_speed_faster
+import su.afk.yummy.tv.feature.player.resources.player_speed_slower
+import su.afk.yummy.tv.feature.player.resources.player_speed_title
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.MOBILE_PLAYER_SPEED_MAX
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.MOBILE_PLAYER_SPEED_MIN
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.MOBILE_PLAYER_SPEED_SLIDER_STEPS

@@ -22,13 +22,20 @@ class FindDownloadedEpisodeUseCase private constructor(
     constructor(repository: VideoDownloadRepository) : this({ repository.observeDownloads().first() }, null)
     constructor(queue: DesktopDownloadRepository) : this({ queue.tasks.value }, queue)
 
-    suspend operator fun invoke(animeId: Int, episode: String, dubbing: String): DownloadedEpisode? {
+    suspend operator fun invoke(
+        animeId: Int,
+        episode: String,
+        dubbing: String,
+    ): DownloadedEpisode? {
         if (animeId <= 0) return null
         val episodeKey = episode.episodeGroupKey()
         return entries().firstNotNullOfOrNull { item ->
-            if (item.animeId != animeId || item.queueStatus != VideoDownloadStatus.Downloaded ||
-                item.episode.episodeGroupKey() != episodeKey || !item.dubbing.equals(dubbing, ignoreCase = true)
-            ) return@firstNotNullOfOrNull null
+            val matchesEpisode = item.animeId == animeId &&
+                item.queueStatus == VideoDownloadStatus.Downloaded &&
+                item.episode.episodeGroupKey() == episodeKey
+            if (!matchesEpisode || !item.dubbing.equals(dubbing, ignoreCase = true)) {
+                return@firstNotNullOfOrNull null
+            }
             when (item) {
                 is VideoDownloadItem -> DownloadedEpisode(animeId, item.episode, item.dubbing, id = item.id)
                 is DownloadTask -> desktop?.open(item.id)?.let { uri ->

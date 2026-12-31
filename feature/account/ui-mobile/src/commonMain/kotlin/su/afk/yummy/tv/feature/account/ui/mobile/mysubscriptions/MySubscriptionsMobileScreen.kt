@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.mysubscriptions
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
-import su.afk.yummy.tv.core.designsystem.motion.listItemMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,22 +15,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
+import su.afk.yummy.tv.core.designsystem.motion.listItemMotion
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.account.model.SubscriptionKeys
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.ui.mobile.mysubscriptions.view.MySubscriptionMobileRow
 import su.afk.yummy.tv.feature.account.mysubscriptions.MySubscriptionsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions_empty
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.ui.mobile.mysubscriptions.view.MySubscriptionMobileRow
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

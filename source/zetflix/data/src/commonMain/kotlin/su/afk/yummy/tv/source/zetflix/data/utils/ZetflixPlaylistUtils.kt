@@ -10,7 +10,10 @@ private val quality = Regex("""\[(\d{3,4})p]([^,\s]+)""")
 private val playerFile = Regex("""\bfile\s*:\s*(\[.*])\s*,?\s*$""", RegexOption.MULTILINE)
 
 // PlayerJS повторяет название озвучки для каждой серии. При неоднозначности не выбираем первую попавшуюся.
-internal fun parseZetflixPlaylist(script: String, target: ZetflixTarget): LinkedHashMap<String, String> {
+internal fun parseZetflixPlaylist(
+    script: String,
+    target: ZetflixTarget,
+): LinkedHashMap<String, String> {
     val raw = playerFile.find(script)?.groupValues?.get(1) ?: return linkedMapOf()
     val files = runCatching {
         Json.parseToJsonElement(raw.replace(",]", "]")).jsonArray.flatMap { item ->

@@ -9,7 +9,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,14 +22,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusOverlay
@@ -38,7 +31,9 @@ import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
-import kotlin.time.Duration.Companion.seconds
+import su.afk.yummy.tv.feature.home.ui.tv.view.carousel.HomeCarouselEffects
+import su.afk.yummy.tv.feature.home.ui.tv.view.carousel.HomeCarouselSingleBanner
+import su.afk.yummy.tv.feature.home.ui.tv.view.carousel.homeCarouselKeyNavigation
 
 @Composable
 internal fun HomeCarousel(
@@ -56,62 +51,23 @@ internal fun HomeCarousel(
     onMoveDown: (() -> Unit)? = null,
 ) {
     if (items.isEmpty()) return
-
     val mainMenuFocusRequester = LocalMainMenuFocusRequester.current
 
     if (items.size == 1) {
-        val item = items[0]
-        val focusRequester = remember { FocusRequester() }
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = TvScreenPadding.Horizontal)
-                .clip(RoundedCornerShape(12.dp))
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionLeft -> {
-                            mainMenuFocusRequester?.requestFocus()
-                            mainMenuFocusRequester != null
-                        }
-
-                        Key.DirectionRight -> true
-
-                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                            onItemSelected(sectionKey, item)
-                            true
-                        }
-
-                        Key.DirectionUp -> {
-                            onMoveUp?.invoke()
-                            onMoveUp != null
-                        }
-
-                        Key.DirectionDown -> {
-                            onMoveDown?.invoke()
-                            onMoveDown != null
-                        }
-
-                        else -> false
-                    }
-                },
-        ) {
-            HeroBannerPage(
-                item = item,
-                onClick = { onItemSelected(sectionKey, item) },
-                focusRequester = rowFocusRequester ?: focusRequester,
-                upFocusRequester = upFocusRequester,
-                downFocusRequester = downFocusRequester,
-                forceFocused = rowIsFocused,
-                onMoveLeft = {
-                    mainMenuFocusRequester?.requestFocus()
-                },
-                onMoveRight = {},
-                onFocused = {
-                    onCarouselFocused()
-                },
-            )
-        }
+        HomeCarouselSingleBanner(
+            item = items[0],
+            sectionKey = sectionKey,
+            mainMenuFocusRequester = mainMenuFocusRequester,
+            rowFocusRequester = rowFocusRequester,
+            rowIsFocused = rowIsFocused,
+            upFocusRequester = upFocusRequester,
+            downFocusRequester = downFocusRequester,
+            onItemSelected = onItemSelected,
+            onCarouselFocused = onCarouselFocused,
+            onMoveUp = onMoveUp,
+            onMoveDown = onMoveDown,
+            modifier = modifier,
+        )
         return
     }
 
@@ -128,6 +84,17 @@ internal fun HomeCarousel(
         lastFocusedPage = page.coerceIn(0, items.lastIndex)
     }
 
+    fun navigateToPage(targetPage: Int) {
+        isCarouselFocused = true
+        showCarouselFocus = true
+        scope.launch {
+            onCarouselFocused()
+            pagerState.animateScrollToPage(targetPage)
+            notifyPageFocused(targetPage)
+            onCarouselFocused()
+        }
+    }
+
     fun moveToPreviousPage() {
         if (pagerState.isScrollInProgress) return
         if (pagerState.currentPage == 0) {
@@ -135,119 +102,59 @@ internal fun HomeCarousel(
             mainMenuFocusRequester?.requestFocus()
             return
         }
-        isCarouselFocused = true
-        showCarouselFocus = true
-        scope.launch {
-            onCarouselFocused()
-            val previousPage = pagerState.currentPage - 1
-            pagerState.animateScrollToPage(previousPage)
-            notifyPageFocused(previousPage)
-            onCarouselFocused()
-        }
+        navigateToPage(pagerState.currentPage - 1)
     }
 
     fun moveToNextPage() {
         if (pagerState.isScrollInProgress) return
-        isCarouselFocused = true
-        showCarouselFocus = true
-        scope.launch {
-            onCarouselFocused()
-            val nextPage = if (pagerState.currentPage == items.lastIndex) {
-                0
-            } else {
-                pagerState.currentPage + 1
-            }
-            pagerState.animateScrollToPage(nextPage)
-            notifyPageFocused(nextPage)
-            onCarouselFocused()
-        }
+        val nextPage = if (pagerState.currentPage == items.lastIndex) 0 else pagerState.currentPage + 1
+        navigateToPage(nextPage)
     }
 
     suspend fun requestPageFocus(page: Int) {
         val target = page.coerceIn(0, items.lastIndex)
-        if (target != pagerState.currentPage) {
-            pagerState.scrollToPage(target)
-        }
+        if (target != pagerState.currentPage) pagerState.scrollToPage(target)
         requestFocusUntilTimeout(pageRequesters[target])
         showCarouselFocus = true
         notifyPageFocused(target)
     }
 
-    fun focusedPageIndex(): Int {
-        return lastFocusedPage.coerceIn(0, items.lastIndex)
-    }
+    HomeCarouselEffects(
+        pagerState = pagerState,
+        itemCount = items.size,
+        isCarouselFocused = isCarouselFocused,
+        isRestoringFocus = isRestoringFocus,
+        pageHasFocus = pageHasFocus,
+        rowIsFocused = rowIsFocused,
+        onCarouselFocused = onCarouselFocused,
+        onRequestPageFocus = ::requestPageFocus,
+        onCarouselFocusSettled = onCarouselFocusSettled,
+    )
 
-    fun selectCurrentPage() {
-        val page = pagerState.currentPage.coerceIn(0, items.lastIndex)
-        val item = items[page]
-        notifyPageFocused(page)
-        onItemSelected(sectionKey, item)
-    }
-
-    // After page settles and carousel still focused — move focus to the new page's content
-    LaunchedEffect(pagerState.currentPage, isCarouselFocused, isRestoringFocus) {
-        if (isCarouselFocused && !isRestoringFocus) {
-            onCarouselFocused()
-            requestPageFocus(pagerState.currentPage)
-            onCarouselFocusSettled()
-        }
-    }
-
-    LaunchedEffect(isCarouselFocused, pageHasFocus, rowIsFocused) {
-        if (isCarouselFocused || pageHasFocus || rowIsFocused) return@LaunchedEffect
-        while (true) {
-            delay(5.seconds)
-            if (!pagerState.isScrollInProgress && !pageHasFocus && !rowIsFocused) {
-                val next = (pagerState.currentPage + 1) % items.size
-                pagerState.animateScrollToPage(next)
-            }
-        }
-    }
+    val isActiveFocus = rowIsFocused || showCarouselFocus || isCarouselFocused
+    val fallbackRequester = pageRequesters.getOrNull(lastFocusedPage.coerceIn(0, items.lastIndex))
+        ?: rowFocusRequester
+        ?: FocusRequester.Default
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = TvScreenPadding.Horizontal)
             .clip(RoundedCornerShape(12.dp))
-            .onPreviewKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (event.key) {
-                    Key.DirectionLeft -> {
-                        moveToPreviousPage()
-                        true
-                    }
-
-                    Key.DirectionRight -> {
-                        moveToNextPage()
-                        true // always consume — keep focus inside carousel
-                    }
-
-                    Key.DirectionUp -> {
-                        showCarouselFocus = false
-                        onMoveUp?.invoke()
-                        onMoveUp != null
-                    }
-
-                    Key.DirectionDown -> {
-                        showCarouselFocus = false
-                        onMoveDown?.invoke()
-                        onMoveDown != null
-                    }
-
-                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                        selectCurrentPage()
-                        true
-                    }
-
-                    else -> false
-                }
-            }
-            .then(if (rowFocusRequester != null) Modifier.focusRequester(rowFocusRequester) else Modifier)
-            .tvFocusRestorer(
-                fallback = pageRequesters.getOrNull(focusedPageIndex())
-                    ?: rowFocusRequester
-                    ?: FocusRequester.Default,
+            .homeCarouselKeyNavigation(
+                onMovePrevious = ::moveToPreviousPage,
+                onMoveNext = ::moveToNextPage,
+                onMoveUp = onMoveUp,
+                onMoveDown = onMoveDown,
+                onHideFocus = { showCarouselFocus = false },
+                onSelectCurrent = {
+                    val page = pagerState.currentPage.coerceIn(0, items.lastIndex)
+                    notifyPageFocused(page)
+                    onItemSelected(sectionKey, items[page])
+                },
             )
+            .then(if (rowFocusRequester != null) Modifier.focusRequester(rowFocusRequester) else Modifier)
+            .tvFocusRestorer(fallback = fallbackRequester)
             .focusable()
             .focusProperties {
                 upFocusRequester?.let { up = it }
@@ -262,13 +169,11 @@ internal fun HomeCarousel(
                     onCarouselFocused()
                     isRestoringFocus = true
                     scope.launch {
-                        val target = focusedPageIndex()
-                        requestPageFocus(target)
+                        requestPageFocus(lastFocusedPage)
                         onCarouselFocusSettled()
                         isRestoringFocus = false
                     }
-                }
-                if (!state.hasFocus) {
+                } else if (!state.hasFocus) {
                     isRestoringFocus = false
                 }
             },
@@ -285,8 +190,7 @@ internal fun HomeCarousel(
                 focusRequester = pageRequesters[page],
                 upFocusRequester = upFocusRequester,
                 downFocusRequester = downFocusRequester,
-                forceFocused = page == pagerState.currentPage &&
-                        (rowIsFocused || showCarouselFocus || isCarouselFocused),
+                forceFocused = page == pagerState.currentPage && isActiveFocus,
                 onMoveLeft = ::moveToPreviousPage,
                 onMoveRight = ::moveToNextPage,
                 onFocused = {
@@ -297,15 +201,13 @@ internal fun HomeCarousel(
                 },
                 onFocusChanged = { focused ->
                     pageHasFocus = focused
-                    if (focused) {
-                        showCarouselFocus = true
-                    }
+                    if (focused) showCarouselFocus = true
                 },
             )
         }
 
         TvFocusOverlay(
-            focused = rowIsFocused || showCarouselFocus || isCarouselFocused,
+            focused = isActiveFocus,
             modifier = Modifier
                 .zIndex(1f)
                 .fillMaxSize()

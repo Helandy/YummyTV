@@ -218,7 +218,11 @@ class PlayerSourceSelectionHandlerTest : BaseUnitTest() {
     private fun state(selection: PlayerSourceSelection) =
         PlayerState.State(sourceGraph = graph, sourceSelection = selection)
 
-    private fun dubbing(name: String, views: Int, vararg numbers: String) = PlayerSourceDubbing(
+    private fun dubbing(
+        name: String,
+        views: Int,
+        vararg numbers: String,
+    ) = PlayerSourceDubbing(
         name = name,
         views = views,
         episodes = numbers.map { number -> PlayerSourceEpisode(id = number.toInt(), number = number) },

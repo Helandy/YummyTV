@@ -7,7 +7,10 @@ import su.afk.yummy.tv.source.torrent.domain.model.TorrentResult
 
 class TorrentOrderUtilsTest : BaseUnitTest() {
 
-    private fun result(title: String, hash: String?) = TorrentResult(
+    private fun result(
+        title: String,
+        hash: String?,
+    ) = TorrentResult(
         title = title,
         sizeBytes = 0,
         seeders = 0,

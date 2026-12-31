@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.similar.view
 
-import su.afk.yummy.tv.core.designsystem.mobile.input.rememberToggleHaptic
-import su.afk.yummy.tv.core.designsystem.mobile.input.popOnSelect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,9 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.mobile.input.popOnSelect
+import su.afk.yummy.tv.core.designsystem.mobile.input.rememberToggleHaptic
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendation
 import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote

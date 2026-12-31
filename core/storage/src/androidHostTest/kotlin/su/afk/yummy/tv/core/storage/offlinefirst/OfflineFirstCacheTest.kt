@@ -88,24 +88,23 @@ class OfflineFirstCacheTest : BaseUnitTest() {
     }
 
     @Test
-    fun `a real cache hit that maps to a null domain value is not mistaken for a missing cache`() =
-        runTest {
-            var onMissingCalled = false
+    fun `a real cache hit that maps to a null domain value is not mistaken for a missing cache`() = runTest {
+        var onMissingCalled = false
 
-            val result = offlineFirstCache(
-                read = { FakeCache("stale") },
-                isFresh = { false },
-                toDomain = { null as String? },
-                fetchAndSave = { throw IllegalStateException("network down") },
-                onMissing = {
-                    onMissingCalled = true
-                    "fallback"
-                },
-            )
+        val result = offlineFirstCache(
+            read = { FakeCache("stale") },
+            isFresh = { false },
+            toDomain = { null as String? },
+            fetchAndSave = { throw IllegalStateException("network down") },
+            onMissing = {
+                onMissingCalled = true
+                "fallback"
+            },
+        )
 
-            assertEquals(null, result)
-            assertFalse(onMissingCalled)
-        }
+        assertEquals(null, result)
+        assertFalse(onMissingCalled)
+    }
 
     @Test
     fun `forceRefresh skips the upfront cache read but still falls back on error`() = runTest {
@@ -149,39 +148,38 @@ class OfflineFirstCacheTest : BaseUnitTest() {
     }
 
     @Test
-    fun `transform is applied uniformly across fresh cache, network and fallback branches`() =
-        runTest {
-            val calls = mutableListOf<String>()
-            val transform: suspend (String) -> String = {
-                calls.add(it)
-                "$it+transformed"
-            }
-
-            val freshResult = offlineFirstCache(
-                read = { FakeCache("cached") },
-                isFresh = { true },
-                toDomain = { it.value },
-                fetchAndSave = { FakeCache("network") },
-                transform = transform,
-            )
-            val networkResult = offlineFirstCache<FakeCache, String>(
-                read = { null },
-                isFresh = { false },
-                toDomain = { it.value },
-                fetchAndSave = { FakeCache("network") },
-                transform = transform,
-            )
-            val fallbackResult = offlineFirstCache(
-                read = { FakeCache("stale") },
-                isFresh = { false },
-                toDomain = { it.value },
-                fetchAndSave = { throw IllegalStateException("network down") },
-                transform = transform,
-            )
-
-            assertEquals("cached+transformed", freshResult)
-            assertEquals("network+transformed", networkResult)
-            assertEquals("stale+transformed", fallbackResult)
-            assertEquals(listOf("cached", "network", "stale"), calls)
+    fun `transform is applied uniformly across fresh cache, network and fallback branches`() = runTest {
+        val calls = mutableListOf<String>()
+        val transform: suspend (String) -> String = {
+            calls.add(it)
+            "$it+transformed"
         }
+
+        val freshResult = offlineFirstCache(
+            read = { FakeCache("cached") },
+            isFresh = { true },
+            toDomain = { it.value },
+            fetchAndSave = { FakeCache("network") },
+            transform = transform,
+        )
+        val networkResult = offlineFirstCache<FakeCache, String>(
+            read = { null },
+            isFresh = { false },
+            toDomain = { it.value },
+            fetchAndSave = { FakeCache("network") },
+            transform = transform,
+        )
+        val fallbackResult = offlineFirstCache(
+            read = { FakeCache("stale") },
+            isFresh = { false },
+            toDomain = { it.value },
+            fetchAndSave = { throw IllegalStateException("network down") },
+            transform = transform,
+        )
+
+        assertEquals("cached+transformed", freshResult)
+        assertEquals("network+transformed", networkResult)
+        assertEquals("stale+transformed", fallbackResult)
+        assertEquals(listOf("cached", "network", "stale"), calls)
+    }
 }

@@ -18,7 +18,8 @@ class AshdiRepositoryImplTest : BaseUnitTest() {
     private val masterUrl =
         "https://ashdi.vip/video28/1/serials/fanvox_sousou_no_frieren/frren_knczya_shlyaxu__01_104245/hls/BKaKlHKJjudZnhH+Aoo=/index.m3u8"
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     private fun createRepository() = AshdiRepositoryImpl(api)
 
@@ -35,7 +36,8 @@ class AshdiRepositoryImplTest : BaseUnitTest() {
 
     @Test
     fun `geo stub page means region blocked`() = runTest {
-        coEvery { api.getText(pageUrl) } returns "<html><head><title>Змініть країну перегляду</title></head><body>в цій країні</body></html>"
+        coEvery { api.getText(pageUrl) } returns
+            "<html><head><title>Змініть країну перегляду</title></head><body>в цій країні</body></html>"
 
         assertEquals(AshdiStreamsResult.RegionBlocked, createRepository().getStreams(pageUrl))
     }
@@ -55,6 +57,8 @@ class AshdiRepositoryImplTest : BaseUnitTest() {
     fun `network error propagates`() = runTest {
         coEvery { api.getText(any()) } throws IOException("down")
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { createRepository().getStreams(pageUrl) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { createRepository().getStreams(pageUrl) }
+        }
     }
 }

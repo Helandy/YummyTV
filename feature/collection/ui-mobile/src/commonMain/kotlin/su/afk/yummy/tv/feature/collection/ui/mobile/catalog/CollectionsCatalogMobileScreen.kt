@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.collection.ui.mobile.catalog
 
-import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,11 +12,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
@@ -34,15 +33,16 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.core.model.ErrorItem
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.domain.collection.model.CollectionSort
 import su.afk.yummy.tv.feature.collection.catalog.CollectionsCatalogState
-import su.afk.yummy.tv.feature.collection.ui.mobile.view.CollectionsSortSelector
-import su.afk.yummy.tv.feature.collection.ui.mobile.view.CreateCollectionDialog
 import su.afk.yummy.tv.feature.collection.resources.Res
 import su.afk.yummy.tv.feature.collection.resources.collection_catalog_title
+import su.afk.yummy.tv.feature.collection.ui.mobile.view.CollectionsSortSelector
+import su.afk.yummy.tv.feature.collection.ui.mobile.view.CreateCollectionDialog
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

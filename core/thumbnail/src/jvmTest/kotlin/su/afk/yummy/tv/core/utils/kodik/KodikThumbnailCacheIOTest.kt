@@ -31,7 +31,10 @@ class KodikThumbnailCacheIOTest : BaseUnitTest() {
             requested += request.url.toString()
             when (request.url.host) {
                 "blocked.example" -> respondError(HttpStatusCode.NotFound)
-                "html.example" -> respond("<html>captcha</html>", headers = headersOf(HttpHeaders.ContentType, "text/html"))
+                "html.example" -> respond(
+                    "<html>captcha</html>",
+                    headers = headersOf(HttpHeaders.ContentType, "text/html"),
+                )
                 else -> respond(byteArrayOf(1, 2, 3), headers = headersOf(HttpHeaders.ContentType, "image/jpeg"))
             }
         },
@@ -46,7 +49,11 @@ class KodikThumbnailCacheIOTest : BaseUnitTest() {
     fun `next candidate is used when the first one cannot be downloaded`() = runTest {
         val result = cacheIO().fetch(
             cacheKey = "k",
-            candidates = flowOf("https://blocked.example/a.jpg", "https://html.example/b.jpg", "https://ok.example/c.jpg"),
+            candidates = flowOf(
+                "https://blocked.example/a.jpg",
+                "https://html.example/b.jpg",
+                "https://ok.example/c.jpg",
+            ),
         )
 
         assertNotNull(result)

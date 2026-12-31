@@ -25,7 +25,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.preferences.auth.IosKeychainSecretStore
 import su.afk.yummy.tv.core.preferences.auth.IosYaniAuthPreferences
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.interfacemode.IosAppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.settings.AppLifecycleSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.AppearanceSettingsStore
@@ -42,9 +42,7 @@ import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
 
 private val iosDataStores = mutableMapOf<String, DataStore<Preferences>>()
 
-fun createIosPreferencesDataStore(
-    filePath: Path = defaultIosSettingsPath(),
-): DataStore<Preferences> {
+fun createIosPreferencesDataStore(filePath: Path = defaultIosSettingsPath()): DataStore<Preferences> {
     val key = filePath.normalized().toString()
     return iosDataStores.getOrPut(key) {
         PreferenceDataStoreFactory.createWithPath(
@@ -54,9 +52,7 @@ fun createIosPreferencesDataStore(
     }
 }
 
-internal fun createIosSettingsDataStore(
-    dataStore: DataStore<Preferences>,
-): SettingsDataStore = SettingsDataStore(
+internal fun createIosSettingsDataStore(dataStore: DataStore<Preferences>): SettingsDataStore = SettingsDataStore(
     dataStore = dataStore,
     isDebugBuild = false,
     resolveSystemLanguage = {

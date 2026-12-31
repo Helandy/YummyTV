@@ -34,15 +34,17 @@ class ImageViewViewModelTest : BaseUnitTest() {
         }
     }
 
-    private fun createViewModel(selectedIndex: Int = 0, images: List<String> = listOf("a", "b", "c")) =
-        createImageViewViewModel(
-            dest = CommonScreenDestination.ImageViewDest(images, selectedIndex),
-            errorHandler = errorHandler,
-            retryStorage = retryStorage,
-            navManager = nav,
-            analytics = CommonScreenAnalytics(tracker),
-            imageSaver = imageSaver,
-        )
+    private fun createViewModel(
+        selectedIndex: Int = 0,
+        images: List<String> = listOf("a", "b", "c"),
+    ) = createImageViewViewModel(
+        dest = CommonScreenDestination.ImageViewDest(images, selectedIndex),
+        errorHandler = errorHandler,
+        retryStorage = retryStorage,
+        navManager = nav,
+        analytics = CommonScreenAnalytics(tracker),
+        imageSaver = imageSaver,
+    )
 
     @Test
     fun `initial index is clamped into the image range`() {

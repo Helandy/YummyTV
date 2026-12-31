@@ -17,8 +17,12 @@ class ResolveAniLibriaStreamsUseCaseTest : BaseUnitTest() {
 
     private val repository: AniLibriaRepository = mockk()
 
-    private fun episode(ordinal: Int, hls480: String? = null, hls720: String? = null, hls1080: String? = null) =
-        AniLibriaEpisode(ordinal, null, hls480, hls720, hls1080, null, null)
+    private fun episode(
+        ordinal: Int,
+        hls480: String? = null,
+        hls720: String? = null,
+        hls1080: String? = null,
+    ) = AniLibriaEpisode(ordinal, null, hls480, hls720, hls1080, null, null)
 
     private fun createUseCase() = ResolveAniLibriaStreamsUseCase(repository)
 

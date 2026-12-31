@@ -67,12 +67,19 @@ class YummyImagesMapperTest {
     fun `mirror urls are mapped separately from tmdb previews`() {
         val dto = YummyEpisodesDto(
             episodes = listOf(
-                YummyEpisodeDto(episodeNumber = 1, previewUrl = "https://image.tmdb.org/t/p/w300/a.jpg", previewMirrorUrl = "https://static.self.made/img/still/a.avif"),
+                YummyEpisodeDto(
+                    episodeNumber = 1,
+                    previewUrl = "https://image.tmdb.org/t/p/w300/a.jpg",
+                    previewMirrorUrl = "https://static.self.made/img/still/a.avif",
+                ),
                 YummyEpisodeDto(episodeNumber = 2, previewUrl = "https://image.tmdb.org/t/p/w300/b.jpg"),
             ),
         )
 
-        assertEquals(mapOf("1" to "https://static.self.made/img/still/a.avif"), dto.toAnimeTmdbImages().episodeMirrorUrls)
+        assertEquals(
+            mapOf("1" to "https://static.self.made/img/still/a.avif"),
+            dto.toAnimeTmdbImages().episodeMirrorUrls,
+        )
     }
 
     @Test

@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.core.network.yummy
 
-import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.Response
+import java.io.IOException
 
 /**
  * Добавляет настроенный защитный заголовок ([StaticMirrorAuthConfig.headerName] / [StaticMirrorAuthConfig.token])

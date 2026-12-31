@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.source.anistar.data.repository
 
+import kotlinx.io.IOException
 import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.reportResolveStep
@@ -8,14 +9,14 @@ import su.afk.yummy.tv.source.anistar.data.utils.parseAnistarPlaylist
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarStreams
 import su.afk.yummy.tv.source.anistar.domain.model.AnistarTarget
 import su.afk.yummy.tv.source.anistar.domain.repository.AnistarRepository
-import kotlinx.io.IOException
 import kotlin.concurrent.Volatile
 
-internal class AnistarRepositoryImpl(
-    private val api: AnistarApi,
-) : AnistarRepository {
+internal class AnistarRepositoryImpl(private val api: AnistarApi) : AnistarRepository {
 
-    private data class CachedMirror(val mirror: String, val fetchedAtMs: Long)
+    private data class CachedMirror(
+        val mirror: String,
+        val fetchedAtMs: Long,
+    )
 
     @Volatile
     private var mirror: CachedMirror? = null
@@ -31,7 +32,10 @@ internal class AnistarRepositoryImpl(
             fresh to api.getPlayerPage(fresh, target.newsId)
         }
         reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
-        val entry = parseAnistarPlaylist(html).firstOrNull { it.number == target.episode } ?: run { reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound); return null }
+        val entry = parseAnistarPlaylist(html).firstOrNull { it.number == target.episode } ?: run {
+            reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound)
+            return null
+        }
         return AnistarStreams(entry.hlsByQuality, referer = "$usedMirror/")
     }
 

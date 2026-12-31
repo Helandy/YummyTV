@@ -49,7 +49,8 @@ class BloggerDetailsViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns
+            ErrorItem(title = "title", message = "parsed message")
         every { strings.getString(any()) } returns "auth required"
         every { settingsStore.yaniUserId } returns userId
         every { navigator.video(any()) } returns videoKey
@@ -95,7 +96,8 @@ class BloggerDetailsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `loads the blogger with the deduplicated videos`() {
-        coEvery { repository.getVideos(any(), any(), any(), any(), any(), any()) } returns listOf(video(1), video(1), video(2))
+        coEvery { repository.getVideos(any(), any(), any(), any(), any(), any()) } returns
+            listOf(video(1), video(1), video(2))
 
         val state = createViewModel().currentState
 

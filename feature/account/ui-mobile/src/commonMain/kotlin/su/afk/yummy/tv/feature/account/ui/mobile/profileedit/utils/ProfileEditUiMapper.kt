@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.profileedit.utils
 
+import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_error_passkey_origin_not_verified
 import su.afk.yummy.tv.feature.account.resources.account_error_passkey_unavailable
@@ -14,7 +15,6 @@ import su.afk.yummy.tv.feature.account.resources.profile_password_change_failed
 import su.afk.yummy.tv.feature.account.resources.profile_password_changed
 import su.afk.yummy.tv.feature.account.resources.profile_save_failed
 import su.afk.yummy.tv.feature.account.resources.profile_saved
-import su.afk.yummy.tv.feature.account.profileedit.ProfileEditState
 
 internal fun ProfileEditState.MessageType.messageRes() = when (this) {
     ProfileEditState.MessageType.PROFILE_SAVED -> Res.string.profile_saved

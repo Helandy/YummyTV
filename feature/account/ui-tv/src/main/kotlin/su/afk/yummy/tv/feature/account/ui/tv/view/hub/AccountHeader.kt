@@ -37,29 +37,24 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
-import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.core.designsystem.seasonal.ChristmasTree
 import su.afk.yummy.tv.core.designsystem.seasonal.rememberSeasonalTheme
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import su.afk.yummy.tv.domain.account.model.UserProfileSex
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.ui.common.android.chooser.LocalOpenAccountChooser
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.formatProfileDate
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_logout
 import su.afk.yummy.tv.feature.account.resources.account_logout_confirm_message
@@ -67,8 +62,13 @@ import su.afk.yummy.tv.feature.account.resources.account_logout_confirm_title
 import su.afk.yummy.tv.feature.account.resources.account_switch_viewer
 import su.afk.yummy.tv.feature.account.resources.account_unknown_user
 import su.afk.yummy.tv.feature.account.resources.account_unread_count
+import su.afk.yummy.tv.feature.account.ui.common.android.chooser.LocalOpenAccountChooser
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.formatProfileDate
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.AccountAction
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.AccountAvatar
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 internal fun AccountHeader(
@@ -106,8 +106,16 @@ internal fun AccountHeader(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                AccountAvatar(avatarUrl = summary?.avatarUrl?.ifBlank { null } ?: state.avatarUrl, nickname = state.nickname)
-                Column(modifier = Modifier.weight(1f).testTag("tv_profile_identity_column"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                AccountAvatar(
+                    avatarUrl = summary?.avatarUrl?.ifBlank {
+                        null
+                    } ?: state.avatarUrl,
+                    nickname = state.nickname,
+                )
+                Column(
+                    modifier = Modifier.weight(1f).testTag("tv_profile_identity_column"),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     Text(
                         text = summary?.nickname?.ifBlank { null }
                             ?: state.nickname.ifBlank { stringResource(Res.string.account_unknown_user) },

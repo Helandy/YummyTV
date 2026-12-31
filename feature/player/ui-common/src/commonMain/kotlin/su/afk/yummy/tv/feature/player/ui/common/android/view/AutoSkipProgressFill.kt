@@ -17,7 +17,11 @@ import su.afk.yummy.tv.feature.player.ui.common.android.PlayerSkipUiState
  * [progress] — доля 0..1 или null, если отсчёта нет. Ставить после background, до padding.
  */
 @Composable
-fun Modifier.autoSkipProgressFill(progress: Float?, color: Color, cornerRadius: Dp): Modifier {
+fun Modifier.autoSkipProgressFill(
+    progress: Float?,
+    color: Color,
+    cornerRadius: Dp,
+): Modifier {
     if (progress == null) return this
     // Отсчёт тикает шагами; линейная анимация на тот же шаг делает заливку плавной.
     // Читаем animated.value только в drawBehind, чтобы кнопка не рекомпоновалась на каждом кадре.

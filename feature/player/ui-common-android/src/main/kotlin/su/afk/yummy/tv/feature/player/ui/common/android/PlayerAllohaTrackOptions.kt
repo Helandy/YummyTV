@@ -47,8 +47,7 @@ class PlayerAllohaTracks(
     fun audioIdAt(optionIndex: Int): String? = audioTracks.getOrNull(optionIndex)?.id
 
     /** Maps a subtitle option index back to a list index, or null for "off". */
-    fun subtitleIndexAt(optionIndex: Int): Int? =
-        (optionIndex - 1).takeIf { it in subtitles.indices }
+    fun subtitleIndexAt(optionIndex: Int): Int? = (optionIndex - 1).takeIf { it in subtitles.indices }
 }
 
 /**

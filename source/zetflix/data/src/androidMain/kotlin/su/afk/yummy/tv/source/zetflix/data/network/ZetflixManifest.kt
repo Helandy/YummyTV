@@ -9,7 +9,11 @@ import java.net.URI
 import java.util.concurrent.TimeUnit
 
 // Проверяем каждый переход CDN отдельно, плееру оставляем исходный подписанный URL.
-internal fun verifyManifest(client: OkHttpClient, start: URI, headers: Map<String, String>): Boolean {
+internal fun verifyManifest(
+    client: OkHttpClient,
+    start: URI,
+    headers: Map<String, String>,
+): Boolean {
     val manifestClient = client.newBuilder()
         .followRedirects(false)
         .followSslRedirects(false)

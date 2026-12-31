@@ -1,19 +1,6 @@
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
 package su.afk.yummy.tv.feature.player
 
-import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_alloha_blocked_error
-import su.afk.yummy.tv.feature.player.resources.player_download_corrupted
-import su.afk.yummy.tv.feature.player.resources.player_local_file_access_denied
-import su.afk.yummy.tv.feature.player.resources.player_stream_error
-import su.afk.yummy.tv.feature.player.resources.player_toast_balancer_changed
-import su.afk.yummy.tv.feature.player.resources.player_toast_decoder_may_struggle
-import su.afk.yummy.tv.feature.player.resources.player_toast_dubbing_changed
-import su.afk.yummy.tv.feature.player.resources.player_toast_quality_fallback
-import su.afk.yummy.tv.feature.player.resources.player_toast_video_enhancement_overload
-
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -22,16 +9,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
-import su.afk.yummy.tv.core.common.player.playerDisplayName
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.settings.PlayerMobileVideoTransformSettings
-import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
-import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
-import su.afk.yummy.tv.feature.player.PlayerViewModel.Companion.CHANGE_PLAYER_HINT_DELAY_MS
 import su.afk.yummy.tv.feature.player.behavior.AllohaSourceBehavior
 import su.afk.yummy.tv.feature.player.behavior.DefaultSourceBehavior
 import su.afk.yummy.tv.feature.player.behavior.PlayerSourceBehavior
@@ -42,27 +25,28 @@ import su.afk.yummy.tv.feature.player.handler.PlayerArtworkHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerDisplaySettingsHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerEpisodeFlagsHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerEpisodeProgressHandler
+import su.afk.yummy.tv.feature.player.handler.PlayerEpisodeSwitchHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerFinalEpisodeActionHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerLibraryAutoListHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerOpenSubtitlesHandler
+import su.afk.yummy.tv.feature.player.handler.PlayerPlaybackErrorHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerPlaybackProgressHandler
-import su.afk.yummy.tv.feature.player.handler.PlayerSourceGraphLoadResult
 import su.afk.yummy.tv.feature.player.handler.PlayerSourceSelectionHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerSourceStreamHandler
-import su.afk.yummy.tv.feature.player.handler.PlayerStreamLoadResult
+import su.afk.yummy.tv.feature.player.handler.PlayerStreamLoaderHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerStreamResumeMode
 import su.afk.yummy.tv.feature.player.host.PlayerChangePlayerHint
 import su.afk.yummy.tv.feature.player.host.PlayerHostNavigation
 import su.afk.yummy.tv.feature.player.host.PlayerSourceHost
 import su.afk.yummy.tv.feature.player.host.PlayerStreamLoadRequest
 import su.afk.yummy.tv.feature.player.mapper.PlayerDestinationStateMapper
-import su.afk.yummy.tv.feature.player.mapper.toPlayerNextEpisodeUnavailable
 import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
-import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_CONTENT_KEY
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
-import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_alloha_blocked_error
+import su.afk.yummy.tv.feature.player.resources.player_stream_error
 import su.afk.yummy.tv.feature.player.utils.activeBalancerName
 import su.afk.yummy.tv.feature.player.utils.activeDubbingName
 import su.afk.yummy.tv.feature.player.utils.activeEpisode
@@ -72,22 +56,8 @@ import su.afk.yummy.tv.feature.player.utils.activePlayerId
 import su.afk.yummy.tv.feature.player.utils.activeQuality
 import su.afk.yummy.tv.feature.player.utils.activeScreenshotUrl
 import su.afk.yummy.tv.feature.player.utils.activeVideoId
-import su.afk.yummy.tv.feature.player.utils.adaptiveLimitLabel
-import su.afk.yummy.tv.feature.player.utils.adaptiveQualityActive
 import su.afk.yummy.tv.feature.player.utils.artworkSource
-import su.afk.yummy.tv.feature.player.utils.displayedBalancerIndices
-import su.afk.yummy.tv.feature.player.utils.globalDubbingNames
-import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
-import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
-import su.afk.yummy.tv.feature.player.utils.isDreamerscastMaster
-import su.afk.yummy.tv.feature.player.utils.isServerTimeout
-import su.afk.yummy.tv.feature.player.utils.lowerQualityLabel
-import su.afk.yummy.tv.feature.player.utils.preferredQualityForLabel
-import su.afk.yummy.tv.feature.player.utils.qualityHeight
-import su.afk.yummy.tv.feature.player.utils.streamQualities
 import su.afk.yummy.tv.feature.player.utils.switchServer
-import su.afk.yummy.tv.feature.player.utils.withResolveDetail
-import su.afk.yummy.tv.feature.player.utils.withResolveStep
 
 /**
  * Оркестратор экрана плеера: источники, поток, прогресс.
@@ -129,9 +99,6 @@ class PlayerViewModel internal constructor(
     private var activeDest: PlayerDestination = dest
 
     private var pendingDestinationResumeMs: Long? = dest.resumeFromMs.takeIf { it > 0L }
-    private var decoderStruggleWarned = false
-    private var sourceGraphJob: Job? = null
-    private var extractionJob: Job? = null
     private var finalEpisodeActionJob: Job? = null
 
     private val changePlayerHint = PlayerChangePlayerHint(viewModelScope, ::setState) { connectivity.isOffline.value }
@@ -163,65 +130,90 @@ class PlayerViewModel internal constructor(
             }
         }
 
-    private val host = object : PlayerSourceHost {
+    private val host: PlayerSourceHost = object : PlayerSourceHost {
         override val state: PlayerState.State get() = liveState
         override val scope: CoroutineScope get() = viewModelScope
         override val changePlayerHint: PlayerChangePlayerHint get() = this@PlayerViewModel.changePlayerHint
 
         override fun update(reducer: PlayerState.State.() -> PlayerState.State) = setState(reducer)
 
-        override fun loadStream(request: PlayerStreamLoadRequest) = this@PlayerViewModel.loadStream(
+        override fun loadStream(request: PlayerStreamLoadRequest) = streamLoaderHandler.loadStream(
             resumeMode = request.resumeMode,
             refreshSourcesOnFailure = request.refreshSourcesOnFailure,
             selectedQualityOverride = request.selectedQualityOverride,
             forceRefresh = request.forceRefresh,
         )
 
-        override fun refreshSourcesAndReloadStream() = refreshSourceGraphThenLoadStream(
+        override fun refreshSourcesAndReloadStream() = streamLoaderHandler.refreshSourceGraphThenLoadStream(
             forceRefresh = true,
             selectedQualityOverride = currentState.selectedQuality,
         )
 
         override fun cancelStreamLoad() {
-            extractionJob?.cancel()
+            streamLoaderHandler.cancelStreamLoad()
         }
 
-        override fun invalidateStreamCache() =
-            sourceStreamHandler.invalidateStreamCache(activeIframeUrl(currentState))
+        override fun invalidateStreamCache() = sourceStreamHandler.invalidateStreamCache(activeIframeUrl(currentState))
 
         override fun streamErrorMessage(): String =
             sourceStreamHandler.playbackErrorMessage(strings.getString(Res.string.player_stream_error))
 
-        override fun allohaBlockedErrorMessage(): String =
-            strings.getString(Res.string.player_alloha_blocked_error)
+        override fun allohaBlockedErrorMessage(): String = strings.getString(Res.string.player_alloha_blocked_error)
     }
 
-    /**
-     * В адаптивном master выбранное качество — только потолок для ABR, поток не пересоздаётся. Пользователь
-     * поднял лимит — поднимаем потолок сразу, а не ждём, пока адаптация сама решит повысить (это десятки секунд).
-     */
-    private fun raiseMasterCeiling(state: PlayerState.State, ceiling: Int, positionMs: Long) {
-        if (!adaptiveQualityActive(state)) return
-        val qualities = streamQualities(state)
-        if (!state.streamUrl.isDreamerscastMaster()) return
-        val target = adaptiveLimitLabel(qualities.keys, ceiling) ?: return
-        if ((target.qualityHeight() ?: 0) > (activeQuality(state)?.qualityHeight() ?: 0)) {
-            onEvent(PlayerState.Event.QualitySelected(target, positionMs, auto = true))
-        }
-    }
+    private val streamLoaderHandler = PlayerStreamLoaderHandler(
+        scope = viewModelScope,
+        sourceStreamHandler = sourceStreamHandler,
+        displaySettings = displaySettings,
+        allohaSource = allohaSource,
+        defaultSource = defaultSource,
+        sourceBehaviors = sourceBehaviors,
+        changePlayerHint = changePlayerHint,
+        host = host,
+        currentState = { currentState },
+        liveState = { liveState },
+        updateState = ::setState,
+        getPendingDestinationResumeMs = { pendingDestinationResumeMs },
+        clearPendingDestinationResumeMs = { pendingDestinationResumeMs = null },
+        syncBackStackDestination = ::syncBackStackDestination,
+    )
 
-    /**
-     * Повторный выбор текущей озвучки: источник с выбором пользователя («Поиск торрента») показывает его заново,
-     * остальные источники продолжают воспроизведение без разрыва.
-     */
-    private fun reselectCurrentDubbing(index: Int, currentPosMs: Long) {
-        if (globalDubbingNames(currentState).getOrNull(index) != activeDubbingName(currentState)) return
-        if (!sourceStreamHandler.forgetSourceSelection(activeIframeUrl(currentState))) return
-        val position = currentPosMs.coerceAtLeast(0L)
-        defaultSource.reset()
-        setState { copy(resumeFromMs = position, playbackPositionMs = position, retryKey = retryKey + 1) }
-        loadStream(refreshSourcesOnFailure = true, forceRefresh = true)
-    }
+    private val playbackErrorHandler = PlayerPlaybackErrorHandler(
+        sourceStreamHandler = sourceStreamHandler,
+        preferences = preferences,
+        strings = strings,
+        analytics = analytics,
+        defaultSource = defaultSource,
+        sourceBehaviors = sourceBehaviors,
+        changePlayerHint = changePlayerHint,
+        connectivity = connectivity,
+        host = host,
+        currentState = { currentState },
+        updateState = ::setState,
+        emitEffect = ::setEffect,
+        activeSourceBehavior = ::activeSourceBehavior,
+        changeServer = ::changeServer,
+        reloadWithQuality = streamLoaderHandler::reloadWithQuality,
+    )
+
+    private val episodeSwitchHandler = PlayerEpisodeSwitchHandler(
+        sourceSelectionHandler = sourceSelectionHandler,
+        sourceStreamHandler = sourceStreamHandler,
+        openSubtitlesHandler = openSubtitlesHandler,
+        preferences = preferences,
+        displaySettings = displaySettings,
+        allohaSource = allohaSource,
+        defaultSource = defaultSource,
+        strings = strings,
+        analytics = analytics,
+        host = host,
+        currentState = { currentState },
+        updateState = ::setState,
+        emitEffect = ::setEffect,
+        applySourceSelection = ::applySourceSelection,
+        saveContinueTarget = ::saveContinueTarget,
+        reloadStreamForced = { streamLoaderHandler.loadStream(refreshSourcesOnFailure = true, forceRefresh = true) },
+    )
 
     override fun createInitialState() = destinationStateMapper.toState(dest)
 
@@ -243,8 +235,8 @@ class PlayerViewModel internal constructor(
             episodeProgressHandler.observe(host, dest.animeId)
             episodeFlagsHandler.observe(host, dest.animeId)
             displaySettings.observeActive(host)
-            loadSourceGraph()
-            loadStream()
+            streamLoaderHandler.loadSourceGraph()
+            streamLoaderHandler.loadStream()
         }
     }
 
@@ -292,10 +284,8 @@ class PlayerViewModel internal constructor(
         openSubtitlesHandler.resetForNewEpisode(host)
         // Результаты старой серии отменяем, а не сверяем с activeDest: его переписывает и
         // syncBackStackDestination, и такая сверка выбрасывала граф, пришедший позже потока.
-        sourceGraphJob?.cancel()
-        // Онлайн-резолв прежней серии: без отмены он дописал бы своё поверх офлайн/локального потока
-        // (loadStream() отменяет его сам, а загруженная и локальная ветки его не вызывают).
-        extractionJob?.cancel()
+        // Онлайн-резолв прежней серии: без отмены он дописал бы своё поверх офлайн/локального потока.
+        streamLoaderHandler.cancelAll()
         changePlayerHint.cancel()
         activeDest = newDest
         pendingDestinationResumeMs = newDest.resumeFromMs.takeIf { it > 0L }
@@ -334,8 +324,8 @@ class PlayerViewModel internal constructor(
         } else if (newDest.localFileUri.isNotBlank()) {
             loadLocalFileDestination(newDest.localFileUri, newDest.animeTitle)
         } else {
-            loadSourceGraph()
-            loadStream()
+            streamLoaderHandler.loadSourceGraph()
+            streamLoaderHandler.loadStream()
         }
     }
 
@@ -371,7 +361,7 @@ class PlayerViewModel internal constructor(
                     loadDownloadedDestination(activeDest.downloadId)
                 } else if (activeSourceBehavior()?.onRetryRequested() != true) {
                     setState { copy(retryKey = retryKey + 1) }
-                    loadStream(refreshSourcesOnFailure = true, forceRefresh = true)
+                    streamLoaderHandler.loadStream(refreshSourcesOnFailure = true, forceRefresh = true)
                 }
             }
 
@@ -388,294 +378,31 @@ class PlayerViewModel internal constructor(
                 navigation.openSubscriptions(host)
             }
 
-            is PlayerState.Event.PlaybackError -> {
-                if (currentState.servers != null && event.isServerTimeout() &&
-                    changeServer(null, event.positionMs)
-                ) {
-                    return
-                }
-                if (activeSourceBehavior()?.onPlaybackError(event) == true) return
-                // Тихие ретраи исчерпаны (или offline) — сейчас юзеру показывается окно
-                // «повторить/сменить». Логируем именно здесь, а не на каждую ошибку плеера,
-                // чтобы не репортить транзиентные сбои, которые сами починились ретраем.
-                // После перезагрузки источника ошибка может прилететь до seek'а на позицию
-                // (currentPosition = 0) — тогда берём последнюю известную позицию.
-                val errorPositionMs = event.positionMs.takeIf { it > 0L }
-                    ?: currentState.playbackPositionMs
-                if (event.errorCode.isDecoderErrorCode()) {
-                    // Декодер устройства — не баг приложения: обычное событие, не non-fatal.
-                    analytics.eventDecoderError(
-                        state = currentState,
-                        message = event.message,
-                        errorCode = event.errorCode,
-                        errorType = event.errorType,
-                        positionMs = errorPositionMs,
-                        errorCause = event.cause,
-                    )
-                } else if (event.errorCode.isAudioOutputErrorCode()) {
-                    // Сбой AudioTrack (AudioFlinger / HDMI-выход устройства) — не баг приложения:
-                    // обычное событие, не non-fatal.
-                    analytics.eventAudioOutputError(
-                        state = currentState,
-                        message = event.message,
-                        errorCode = event.errorCode,
-                        errorType = event.errorType,
-                        positionMs = errorPositionMs,
-                        errorCause = event.cause,
-                    )
-                } else {
-                    analytics.eventPlaybackError(
-                        state = currentState,
-                        message = event.message,
-                        errorCode = event.errorCode,
-                        errorType = event.errorType,
-                        positionMs = errorPositionMs,
-                        retryAttempts = defaultSource.retryAttempts,
-                        errorCause = event.cause,
-                        sourceRefreshes = defaultSource.sourceRefreshes,
-                        iframeChanged = defaultSource.iframeChanged,
-                        hostFailovers = defaultSource.hostFailovers,
-                        throwable = event.throwable,
-                    )
-                }
-                defaultSource.reset()
-                changePlayerHint.cancel()
-                // Скачанная серия читается без сети: ошибка тут — битый или неполный кэш, а не плеер.
-                // Локальный content:// с SecurityException — истёк временный грант от файлового менеджера.
-                val errorMessage = when {
-                    currentState.isOfflinePlayback && !currentState.isLocalFile ->
-                        strings.getString(Res.string.player_download_corrupted)
-
-                    currentState.isLocalFile && event.errorType == PlayerAnalytics.SECURITY_EXCEPTION_TYPE ->
-                        strings.getString(Res.string.player_local_file_access_denied)
-
-                    else ->
-                        sourceStreamHandler.playbackErrorMessage(
-                            message = event.message,
-                            errorCode = event.errorCode,
-                        )
-                }
-                // Понижение качества видео не починит сбой AudioTrack на устройстве.
-                val fallbackQuality = if (event.errorCode.isAudioOutputErrorCode()) null else qualityFallbackTarget()
-                if (fallbackQuality != null) {
-                    // Ретраи исчерпаны, а качеством ниже поток может пойти: пробуем его сами,
-                    // иначе при обычной (не декодерной) ошибке видео просто недоступно.
-                    // Метка «качество выбрано вручную» из ChangeQualityAfterError здесь нужна:
-                    // адаптация не должна тут же вернуть качество, на котором поток упал.
-                    setState { copy(qualityFallbackEpisode = activeEpisode(currentState)) }
-                    setEffect(
-                        PlayerState.Effect.ShowToast(
-                            strings.getString(Res.string.player_toast_quality_fallback, fallbackQuality),
-                        ),
-                    )
-                    analytics.eventQualityAutoFallback(
-                        animeId = currentState.animeId,
-                        animeName = currentState.animeTitle,
-                        fromQuality = activeQuality(currentState),
-                        quality = fallbackQuality,
-                    )
-                    reloadWithQuality(fallbackQuality, errorPositionMs)
-                    return
-                }
-                setState {
-                    copy(
-                        streamUrl = null,
-                        streamFailoverHost = null,
-                        isPlaybackRecovering = false,
-                        decoderErrorMessage = errorMessage.takeIf {
-                            event.errorCode.isDecoderErrorCode() && !isOfflinePlayback
-                        },
-                        playerError = errorMessage,
-                        showChangePlayerHint = false,
-                    )
-                }
-            }
-
-            is PlayerState.Event.PlaybackEndedWithError -> {
-                analytics.eventEndOfStreamError(
-                    state = currentState,
-                    errorCode = event.errorCode,
-                    message = event.message,
-                    errorCause = event.cause,
-                    positionMs = event.positionMs,
-                    durationMs = event.durationMs,
-                )
-                // Конец эпизода уже обрабатывает UI; тихие ретраи этого потока ему только мешают.
-                sourceBehaviors.forEach { it.reset() }
-                changePlayerHint.cancel()
-            }
-
-            is PlayerState.Event.PlaybackStalled -> {
-                if (!changeServer(null, currentState.playbackPositionMs)) {
-                    val handled = activeSourceBehavior()?.onPlaybackStalled() == true
-                    if (!handled && event.hasCdnMirrors) {
-                        changePlayerHint.cancel()
-                        setState {
-                            copy(
-                                playerError = strings.getString(Res.string.player_stream_error),
-                                isPlaybackRecovering = false,
-                                showChangePlayerHint = false,
-                            )
-                        }
-                    }
-                }
-            }
-
-            PlayerState.Event.PlaybackReady -> {
-                sourceBehaviors.forEach { it.onPlaybackReady() }
-                if (currentState.qualityFallbackEpisode != null) {
-                    setState { copy(qualityFallbackEpisode = null) }
-                }
-                if (currentState.isPlaybackRecovering && sourceBehaviors.none { it.isRecovering }) {
-                    (activeSourceBehavior() ?: defaultSource).onPlaybackRecovered()
-                    setState { copy(isPlaybackRecovering = false) }
-                }
-            }
-
-            PlayerState.Event.PrevEpisode -> {
-                openSubtitlesHandler.resetForNewEpisode(host)
-                analytics.eventPrevEpisode(currentState.animeId, animeName = currentState.animeTitle)
-                applySourceSelection(
-                    sourceSelectionHandler.previousEpisode(currentState),
-                    resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                )
-            }
-
-            is PlayerState.Event.EpisodeSelected -> {
-                openSubtitlesHandler.resetForNewEpisode(host)
-                val nextState = sourceSelectionHandler.selectEpisode(currentState, event.number)
-                applySourceSelection(
-                    nextState,
-                    sourceScopeChanged = true,
-                    resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                )
-                nextState?.let(::saveContinueTarget)
-            }
-
-            is PlayerState.Event.NextEpisode -> {
-                val nextInDubbing = sourceSelectionHandler.nextEpisode(currentState)
-                // С кнопки управления и в конце серии в другую озвучку молча не уходим:
-                // спрашиваем диалогом со списком источников.
-                val asksForSource = event.source == PlayerNextEpisodeSource.Controls ||
-                    event.source == PlayerNextEpisodeSource.EpisodeEnd
-                if (nextInDubbing == null && asksForSource) {
-                    setEffect(
-                        PlayerState.Effect.ShowNextEpisodeUnavailable(
-                            currentState.toPlayerNextEpisodeUnavailable(),
-                        ),
-                    )
-                    return
-                }
-                openSubtitlesHandler.resetForNewEpisode(host)
-                analytics.eventNextEpisode(currentState, event.source)
-                val nextState = nextInDubbing
-                    ?: sourceSelectionHandler.nextEpisodeInOtherDubbing(currentState)
-                applySourceSelection(
-                    nextState,
-                    sourceScopeChanged = true,
-                    resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                )
-                nextState?.let(::saveContinueTarget)
-            }
-
-            is PlayerState.Event.NextEpisodeSourceSelected -> {
-                openSubtitlesHandler.resetForNewEpisode(host)
-                analytics.eventNextEpisode(currentState, PlayerNextEpisodeSource.UnavailableDialog)
-                val nextState = sourceSelectionHandler.nextEpisodeFromSource(currentState, event.selection)
-                applySourceSelection(
-                    nextState,
-                    sourceScopeChanged = true,
-                    resumeMode = PlayerStreamResumeMode.SelectedSourceOnly,
-                )
-                saveContinueTarget(nextState)
-            }
+            is PlayerState.Event.PlaybackError -> playbackErrorHandler.onPlaybackError(event)
+            is PlayerState.Event.PlaybackEndedWithError -> playbackErrorHandler.onPlaybackEndedWithError(event)
+            is PlayerState.Event.PlaybackStalled -> playbackErrorHandler.onPlaybackStalled(event)
+            PlayerState.Event.PlaybackReady -> playbackErrorHandler.onPlaybackReady()
+            PlayerState.Event.PrevEpisode -> episodeSwitchHandler.onPrevEpisode()
+            is PlayerState.Event.EpisodeSelected -> episodeSwitchHandler.onEpisodeSelected(event.number)
+            is PlayerState.Event.NextEpisode -> episodeSwitchHandler.onNextEpisode(event)
+            is PlayerState.Event.NextEpisodeSourceSelected -> episodeSwitchHandler.onNextEpisodeSourceSelected(event)
 
             is PlayerState.Event.EpisodeCompleted -> {
-                if (!isActivePlaybackSource(event.episodeUrl)) return
-                playbackProgressHandler.reportEpisodeFullyCompleted(
-                    state = currentState,
-                    positionMs = event.positionMs,
-                    durationMs = event.durationMs,
-                )
-                saveWatchedProgressIfNeeded(event.positionMs, event.durationMs)
-            }
-
-            // Сессии закрываются только при реальной смене источника: повторный выбор текущей
-            // озвучки/балансера (handler вернул null) не должен рвать идущее воспроизведение.
-            is PlayerState.Event.DubbingSelected -> {
-                val nextState = sourceSelectionHandler.selectDubbing(
-                    state = currentState,
-                    index = event.index,
-                    currentPosMs = event.currentPosMs,
-                ) ?: run {
-                    reselectCurrentDubbing(event.index, event.currentPosMs)
-                    return
-                }
-                analytics.eventDubbingSelected(
-                    state = currentState,
-                    index = event.index,
-                    positionMs = event.currentPosMs,
-                )
-                setEffect(
-                    PlayerState.Effect.ShowToast(
-                        strings.getString(Res.string.player_toast_dubbing_changed, activeDubbingName(nextState)),
-                    ),
-                )
-                applySourceSelection(nextState, sourceScopeChanged = true)
-            }
-
-            is PlayerState.Event.BalancerSelected -> {
-                val balancerIndex = displayedBalancerIndices(currentState)
-                    .getOrNull(event.index) ?: return
-                val nextState = sourceSelectionHandler.selectBalancer(
-                    state = currentState,
-                    index = balancerIndex,
-                    currentPosMs = event.currentPosMs,
-                ) ?: return
-                analytics.eventBalancerSelected(
-                    state = currentState,
-                    index = balancerIndex,
-                    positionMs = event.currentPosMs,
-                )
-                setEffect(
-                    PlayerState.Effect.ShowToast(
-                        strings.getString(
-                            Res.string.player_toast_balancer_changed,
-                            activeBalancerName(nextState).playerDisplayName(),
-                        ),
-                    ),
-                )
-                applySourceSelection(nextState, sourceScopeChanged = true)
-            }
-
-            is PlayerState.Event.ServerSelected -> changeServer(event.server, event.currentPosMs)
-
-            is PlayerState.Event.QualitySelected -> {
-                val pinCurrent = !event.auto && currentState.streamUrl.isDreamerscastMaster() &&
-                    adaptiveQualityActive(currentState)
-                if (!pinCurrent && event.quality == activeQuality(currentState)) return
-                // Ответ на уже отменённую адаптацией ситуацию: пользователь успел выбрать вручную.
-                if (event.auto && !adaptiveQualityActive(currentState)) return
-                analytics.eventQualitySelected(currentState.animeId, event.quality, animeName = currentState.animeTitle)
-                val position = event.currentPosMs.coerceAtLeast(0L)
-                analytics.debugLog {
-                    "Quality selected ${activeQuality(currentState)} -> ${event.quality} auto=${event.auto} " +
-                        "positionMs=$position"
-                }
-                allohaSource.onQualitySelected(event.quality)
-                setState {
-                    copy(
-                        selectedQuality = event.quality,
-                        resumeFromMs = position,
-                        playbackPositionMs = position,
-                        manualQualityEpisode = if (event.auto) {
-                            manualQualityEpisode
-                        } else {
-                            activeEpisode(currentState)
-                        },
+                if (isActivePlaybackSource(event.episodeUrl)) {
+                    playbackProgressHandler.reportEpisodeFullyCompleted(
+                        state = currentState,
+                        positionMs = event.positionMs,
+                        durationMs = event.durationMs,
                     )
+                    saveWatchedProgressIfNeeded(event.positionMs, event.durationMs)
                 }
             }
+
+            is PlayerState.Event.DubbingSelected -> episodeSwitchHandler.onDubbingSelected(event)
+            is PlayerState.Event.BalancerSelected -> episodeSwitchHandler.onBalancerSelected(event)
+            is PlayerState.Event.ServerSelected -> changeServer(event.server, event.currentPosMs)
+            is PlayerState.Event.QualitySelected ->
+                episodeSwitchHandler.onQualitySelected(event.quality, event.currentPosMs, event.auto)
 
             is PlayerState.Event.ChangeQualityAfterError -> {
                 analytics.eventDecoderQualityChanged(
@@ -684,7 +411,7 @@ class PlayerViewModel internal constructor(
                     fromQuality = activeQuality(currentState),
                     quality = event.quality,
                 )
-                reloadWithQuality(event.quality, event.currentPosMs)
+                streamLoaderHandler.reloadWithQuality(event.quality, event.currentPosMs)
             }
 
             is PlayerState.Event.AllohaAudioTrackSelected ->
@@ -733,28 +460,11 @@ class PlayerViewModel internal constructor(
             is PlayerState.Event.SubtitleSyncOffsetChanged ->
                 openSubtitlesHandler.onSubtitleSyncOffsetChanged(host, event.offsetMs)
 
-            is PlayerState.Event.AdaptiveQualityLimitSelected -> {
-                val limit = preferredQualityForLabel(event.quality) ?: return
-                preferences.setAdaptiveLimit(host, limit)
-                // Текущее качество выше нового лимита: понижаем сразу, а не при следующей оценке.
-                val ceiling = limit.height ?: QualityAdaptationPolicy.DEFAULT_CEILING_HEIGHT
-                val active = activeQuality(currentState)
-                val target = adaptiveLimitLabel(streamQualities(currentState).keys, ceiling)
-                if (target != null && (active?.qualityHeight() ?: 0) > ceiling) {
-                    onEvent(PlayerState.Event.QualitySelected(target, event.currentPosMs, auto = true))
-                } else {
-                    raiseMasterCeiling(currentState, ceiling, event.currentPosMs)
-                }
-            }
+            is PlayerState.Event.AdaptiveQualityLimitSelected ->
+                episodeSwitchHandler.onAdaptiveQualityLimitSelected(event)
 
-            is PlayerState.Event.AdaptiveQualityLimitBestSelected -> {
-                preferences.setAdaptiveLimit(host, PreferredVideoQuality.BEST)
-                raiseMasterCeiling(
-                    currentState,
-                    QualityAdaptationPolicy.DEFAULT_CEILING_HEIGHT,
-                    currentState.playbackPositionMs,
-                )
-            }
+            is PlayerState.Event.AdaptiveQualityLimitBestSelected ->
+                episodeSwitchHandler.onAdaptiveQualityLimitBestSelected()
 
             is PlayerState.Event.AdaptiveQualityToggled ->
                 preferences.setAdaptiveQuality(host, event.enabled)
@@ -762,41 +472,20 @@ class PlayerViewModel internal constructor(
             is PlayerState.Event.VolumeStabilizationToggled ->
                 preferences.setVolumeStabilization(host, event.enabled)
 
-            PlayerState.Event.VideoEnhancementOverloaded -> {
-                if (currentState.videoEnhancementMode != VideoEnhancementMode.OFF) {
-                    setEffect(
-                        PlayerState.Effect.ShowToast(
-                            message = strings.getString(Res.string.player_toast_video_enhancement_overload),
-                            long = true,
-                        ),
-                    )
-                    preferences.setVideoEnhancementMode(host, VideoEnhancementMode.OFF)
-                }
-            }
+            PlayerState.Event.VideoEnhancementOverloaded ->
+                playbackErrorHandler.onVideoEnhancementOverloaded()
 
-            PlayerState.Event.DecoderMayStruggle -> {
-                // Одно предупреждение на экран плеера: смена серии/качества не должна повторять его.
-                if (decoderStruggleWarned) return
-                decoderStruggleWarned = true
-                setEffect(PlayerState.Effect.ShowToast(strings.getString(Res.string.player_toast_decoder_may_struggle)))
-            }
+            PlayerState.Event.DecoderMayStruggle ->
+                playbackErrorHandler.onDecoderMayStruggle()
 
             is PlayerState.Event.VideoEnhancementModeSelected ->
                 preferences.setVideoEnhancementMode(host, event.mode)
 
-            is PlayerState.Event.SpeedSelected -> {
-                val speed = event.speed.coerceAtLeast(0.1f)
-                if (speed == currentState.selectedSpeed) return
-                analytics.eventSpeedSelected(currentState.animeId, speed, animeName = currentState.animeTitle)
-                setState { copy(selectedSpeed = speed) }
-                preferences.savePlaybackSpeed(host, speed)
-            }
+            is PlayerState.Event.SpeedSelected ->
+                episodeSwitchHandler.onSpeedSelected(event.speed)
 
-            is PlayerState.Event.ResizeModeSelected -> {
-                if (event.mode == currentState.resizeMode) return
-                analytics.eventResizeModeSelected(currentState.animeId, event.mode, animeName = currentState.animeTitle)
-                displaySettings.selectResizeMode(host, event.mode)
-            }
+            is PlayerState.Event.ResizeModeSelected ->
+                episodeSwitchHandler.onResizeModeSelected(event)
 
             is PlayerState.Event.OrientationModeSelected ->
                 preferences.selectOrientationMode(host, event.mode)
@@ -817,17 +506,18 @@ class PlayerViewModel internal constructor(
                 )
 
             is PlayerState.Event.PlaybackPositionChanged -> {
-                if (!isActivePlaybackSource(event.episodeUrl)) return
-                val position = event.positionMs.coerceAtLeast(0L)
-                val duration = event.durationMs.coerceAtLeast(0L)
-                sourceBehaviors.forEach { it.onPlaybackPositionChanged(position) }
-                livePositionMs = position
-                liveDurationMs = duration
-                if (event.isPlayed) {
-                    confirmServer(position)
-                    playbackProgressHandler.recordWatchedTick(currentState, position, duration)
+                if (isActivePlaybackSource(event.episodeUrl)) {
+                    val position = event.positionMs.coerceAtLeast(0L)
+                    val duration = event.durationMs.coerceAtLeast(0L)
+                    sourceBehaviors.forEach { it.onPlaybackPositionChanged(position) }
+                    livePositionMs = position
+                    liveDurationMs = duration
+                    if (event.isPlayed) {
+                        confirmServer(position)
+                        playbackProgressHandler.recordWatchedTick(currentState, position, duration)
+                    }
+                    saveWatchedProgressIfNeeded(position, duration)
                 }
-                saveWatchedProgressIfNeeded(position, duration)
             }
 
             is PlayerState.Event.SkipSegmentSelected -> {
@@ -866,20 +556,8 @@ class PlayerViewModel internal constructor(
         }
     }
 
-    /**
-     * Качество ниже текущего, на которое стоит перейти после ошибки воспроизведения, или `null`:
-     * нет качества ниже, оффлайн/нет сети, либо в этой серии такой шаг уже был.
-     */
-    private fun qualityFallbackTarget(): String? {
-        val state = currentState
-        if (state.isOfflinePlayback || state.qualityFallbackEpisode == activeEpisode(state)) return null
-        if (connectivity.isOffline.value) return null
-        return lowerQualityLabel(streamQualities(state).keys, activeQuality(state))
-    }
-
     /** Поведение, которое принимает решения по ошибкам и ретраям текущего источника. */
-    private fun activeSourceBehavior(): PlayerSourceBehavior? =
-        sourceBehaviors.firstOrNull { it.handles(currentState) }
+    private fun activeSourceBehavior(): PlayerSourceBehavior? = sourceBehaviors.firstOrNull { it.handles(currentState) }
 
     /** Переносит живую позицию в State: дальше её читают редьюсеры и UI при смене потока. */
     private fun commitLivePosition() {
@@ -897,7 +575,10 @@ class PlayerViewModel internal constructor(
     }
 
     /** Меняем только поток серии, сохраняя дорожку субтитров и позицию. */
-    private fun changeServer(server: String?, positionMs: Long): Boolean {
+    private fun changeServer(
+        server: String?,
+        positionMs: Long,
+    ): Boolean {
         if (server == null && (currentState.servers == null || connectivity.isOffline.value)) return false
         val next = currentState.switchServer(server, positionMs) ?: return false
         defaultSource.reset()
@@ -961,7 +642,10 @@ class PlayerViewModel internal constructor(
      * Идёт по офлайн-маршруту, чтобы не запускать сетевые ретраи/резолв source-graph,
      * но с отдельным локальным data-source (флаг [PlayerState.State.isLocalFile]).
      */
-    private fun loadLocalFileDestination(uri: String, title: String) {
+    private fun loadLocalFileDestination(
+        uri: String,
+        title: String,
+    ) {
         changePlayerHint.cancel()
         setState { offlineSources.localFile(this, uri, title) }
     }
@@ -1021,7 +705,10 @@ class PlayerViewModel internal constructor(
         }
     }
 
-    private fun saveWatchedProgressIfNeeded(positionMs: Long, durationMs: Long) {
+    private fun saveWatchedProgressIfNeeded(
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         val completionState = currentState
         val request = playbackProgressHandler.watchedProgressRequest(
             state = completionState,
@@ -1053,27 +740,6 @@ class PlayerViewModel internal constructor(
         }
     }
 
-    /** Перезагружает поток на качестве [quality] с позиции [positionMs] (после ошибки воспроизведения). */
-    private fun reloadWithQuality(quality: String, positionMs: Long) {
-        val position = positionMs.coerceAtLeast(0L)
-        allohaSource.onQualitySelected(quality)
-        defaultSource.reset()
-        setState {
-            copy(
-                selectedQuality = quality,
-                resumeFromMs = position,
-                playbackPositionMs = position,
-                manualQualityEpisode = activeEpisode(currentState),
-                retryKey = retryKey + 1,
-            )
-        }
-        loadStream(
-            refreshSourcesOnFailure = true,
-            selectedQualityOverride = quality,
-            forceRefresh = true,
-        )
-    }
-
     /**
      * Применяет выбранный пользователем источник и запускает загрузку потока.
      *
@@ -1096,233 +762,17 @@ class PlayerViewModel internal constructor(
         if (sourceScopeChanged) {
             displaySettings.observeActive(host)
         }
-        loadStream(resumeMode)
+        streamLoaderHandler.loadStream(resumeMode)
     }
 
     private fun isActivePlaybackSource(episodeUrl: String): Boolean =
         episodeUrl.isBlank() || episodeUrl == activeIframeUrl(currentState)
-
-    /** Обновляет граф источников (с учётом TTL кэша) и один раз запускает получение потока. */
-    private fun refreshSourceGraphThenLoadStream(
-        resumeMode: PlayerStreamResumeMode = PlayerStreamResumeMode.PreserveCurrent,
-        forceRefresh: Boolean = false,
-        selectedQualityOverride: String? = null,
-    ) {
-        loadSourceGraph(
-            forceRefreshVideos = false,
-            loadStreamOnFailure = true,
-            loadStreamAfterRefresh = true,
-            resumeMode = resumeMode,
-            refreshStreamOnFailure = false,
-            streamForceRefresh = forceRefresh,
-            streamQualityOverride = selectedQualityOverride,
-        )
-    }
-
-    /**
-     * Запускает загрузку графа источников и применяет результат handler-а к состоянию экрана.
-     *
-     * Устаревший результат от прошлой серии не применится: [loadDestination] отменяет [sourceGraphJob].
-     */
-    private fun loadSourceGraph(
-        forceRefreshVideos: Boolean = false,
-        loadStreamOnFailure: Boolean = false,
-        loadStreamAfterRefresh: Boolean = false,
-        resumeMode: PlayerStreamResumeMode = PlayerStreamResumeMode.PreserveCurrent,
-        refreshStreamOnFailure: Boolean = !forceRefreshVideos,
-        streamForceRefresh: Boolean = false,
-        streamQualityOverride: String? = null,
-    ) {
-        sourceGraphJob?.cancel()
-        sourceGraphJob = viewModelScope.launch {
-            when (
-                val result = sourceStreamHandler.loadSourceGraph(
-                    state = currentState,
-                    forceRefreshVideos = forceRefreshVideos,
-                    loadStreamOnFailure = loadStreamOnFailure,
-                    loadStreamAfterRefresh = loadStreamAfterRefresh,
-                    resumeMode = resumeMode,
-                    refreshStreamOnFailure = refreshStreamOnFailure,
-                )
-            ) {
-                PlayerSourceGraphLoadResult.Ignore -> Unit
-
-                is PlayerSourceGraphLoadResult.LoadStream -> {
-                    loadStream(
-                        resumeMode = result.resumeMode,
-                        refreshSourcesOnFailure = result.refreshSourcesOnFailure,
-                        selectedQualityOverride = streamQualityOverride,
-                        forceRefresh = streamForceRefresh,
-                    )
-                }
-
-                is PlayerSourceGraphLoadResult.SourceGraph -> {
-                    val previousIframeUrl = activeIframeUrl(currentState)
-                    setState {
-                        sourceStreamHandler.applySourceGraph(
-                            state = this,
-                            sourceGraph = result.sourceGraph,
-                        )
-                    }
-                    displaySettings.observeActive(host)
-                    if (
-                        result.loadStreamAfterRefresh ||
-                        activeIframeUrl(currentState) != previousIframeUrl
-                    ) {
-                        loadStream(
-                            resumeMode = result.resumeMode,
-                            refreshSourcesOnFailure = result.refreshStreamOnFailure,
-                            selectedQualityOverride = streamQualityOverride,
-                            forceRefresh = streamForceRefresh,
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Запускает получение потока для активного источника.
-     *
-     * Первая ошибка resolve может запросить принудительное обновление источников; повтор отключает
-     * этот флаг, чтобы последующие ошибки показались пользователю без бесконечного цикла.
-     */
-    private fun loadStream(
-        resumeMode: PlayerStreamResumeMode = PlayerStreamResumeMode.PreserveCurrent,
-        refreshSourcesOnFailure: Boolean = true,
-        selectedQualityOverride: String? = null,
-        forceRefresh: Boolean = false,
-    ) {
-        if (resumeMode == PlayerStreamResumeMode.SelectedSourceOnly) {
-            pendingDestinationResumeMs = null
-        }
-        extractionJob?.cancel()
-        extractionJob = viewModelScope.launch {
-            val preserveStreamDuringRecovery = sourceBehaviors.any { it.keepsStreamWhileResolving() }
-            val wasAlreadyResolving = currentState.streamUrl == null &&
-                currentState.playerError == null &&
-                currentState.kodikBlockedError == null
-            val hintTimerAlreadyRunning = wasAlreadyResolving && changePlayerHint.isRunning
-            if (!hintTimerAlreadyRunning && !preserveStreamDuringRecovery) {
-                startChangePlayerHintTimer()
-            }
-            val canPreserveCurrent = resumeMode == PlayerStreamResumeMode.PreserveCurrent
-            val stateResumeMs = sourceBehaviors
-                .firstNotNullOfOrNull { it.recoveryResumePositionMs() }
-                ?.takeIf { canPreserveCurrent }
-                ?: liveState.playbackPositionMs.takeIf { canPreserveCurrent && it > 0L }
-                ?: liveState.resumeFromMs.takeIf { canPreserveCurrent && it > 0L }
-            val destinationResumeMs = pendingDestinationResumeMs.takeIf { canPreserveCurrent }
-            setState {
-                sourceStreamHandler.preparingStreamResolve(
-                    state = this,
-                    preserveCurrentStream = preserveStreamDuringRecovery,
-                )
-            }
-            val resolveStartedAtMs = currentEpochMillis()
-            val s = currentState
-            // Переход на другой источник: сокет и отчёты Alloha больше не нужны. Новая Alloha-сессия
-            // сама заменяет прошлую, поэтому закрываем только при уходе с Alloha.
-            if (!allohaSource.handles(s)) sourceStreamHandler.releaseStreamSessions()
-            val pendingResume = s.dubbingResumeMs.takeIf { canPreserveCurrent && it > 0L }
-                ?: destinationResumeMs
-                ?: stateResumeMs
-            when (
-                val result = sourceStreamHandler.resolveStream(
-                    state = s,
-                    pendingResume = pendingResume,
-                    destinationResumeMs = destinationResumeMs,
-                    resumeMode = resumeMode,
-                    refreshSourcesOnFailure = refreshSourcesOnFailure,
-                    selectedQualityOverride = selectedQualityOverride,
-                    forceRefresh = forceRefresh,
-                    retryAttempts = sourceBehaviors.maxOfOrNull { it.retryAttempts } ?: 0,
-                    positionMs = { liveState.playbackPositionMs },
-                    durationMs = { liveState.playbackDurationMs },
-                    onStatus = { status ->
-                        setState { withResolveStep(status, currentEpochMillis() - resolveStartedAtMs) }
-                    },
-                    onDetail = { detail ->
-                        setState { withResolveDetail(detail, currentEpochMillis() - resolveStartedAtMs) }
-                    },
-                )
-            ) {
-                is PlayerStreamLoadResult.RefreshSources -> {
-                    refreshSourceGraphThenLoadStream(result.resumeMode)
-                }
-
-                is PlayerStreamLoadResult.State -> applyResolvedStream(result)
-            }
-        }
-    }
-
-    private suspend fun applyResolvedStream(result: PlayerStreamLoadResult.State) {
-        val resolveFailed = result.state.playerError != null ||
-            result.state.kodikBlockedError != null
-        if (resolveFailed && sourceBehaviors.any { it.retriesFailedResolve() }) return
-        // Все поведения должны закрыть своё восстановление, поэтому не any { }.
-        val completedRecovery = sourceBehaviors.fold(false) { completed, behavior ->
-            behavior.onStreamResolved(result, resolveFailed) || completed
-        }
-        if (result.consumedDestinationResume) {
-            pendingDestinationResumeMs = null
-        }
-        changePlayerHint.cancel()
-        setState {
-            copy(
-                streamUrl = result.state.streamUrl,
-                streamHeaders = result.state.streamHeaders,
-                servers = result.state.servers,
-                streamQualityMap = result.state.streamQualityMap,
-                selectedQuality = result.state.selectedQuality,
-                streamFailoverHost = result.state.streamFailoverHost,
-                streamSourceLabel = result.state.streamSourceLabel,
-                allohaAudioTracks = result.state.allohaAudioTracks,
-                selectedAllohaAudioId = result.state.selectedAllohaAudioId,
-                allohaSubtitles = result.state.allohaSubtitles,
-                selectedAllohaSubtitleIndex = result.state.selectedAllohaSubtitleIndex,
-                playerError = result.state.playerError,
-                kodikBlockedError = result.state.kodikBlockedError,
-                resumeFromMs = result.state.resumeFromMs,
-                dubbingResumeMs = result.state.dubbingResumeMs,
-                retryKey = if (completedRecovery && !resolveFailed) {
-                    retryKey + 1
-                } else {
-                    retryKey
-                },
-                isPlaybackRecovering = completedRecovery && !resolveFailed,
-                showChangePlayerHint = false,
-                resolveStatus = null,
-                resolveLog = persistentListOf(),
-            )
-        }
-        if (resolveFailed) return
-        if (completedRecovery) {
-            // Тихий повтор уже получил новую ссылку, но плеер может снова зависнуть на загрузке
-            // (узел не отвечает): сторож срабатывает один раз на заход в буферизацию и больше не
-            // придёт, а таймер подсказки выше сброшен. Без этого юзер остаётся с голым спиннером.
-            changePlayerHint.start(CHANGE_PLAYER_HINT_DELAY_MS) { currentState.isPlaybackRecovering }
-        }
-        syncBackStackDestination()
-        sourceBehaviors.forEach { it.afterStreamApplied(result) }
-    }
-
-    /** Показывает подсказку "сменить плеер" в UI, если поток не резолвится дольше [CHANGE_PLAYER_HINT_DELAY_MS]. */
-    private fun startChangePlayerHintTimer() {
-        changePlayerHint.cancel()
-        setState { copy(showChangePlayerHint = false) }
-        changePlayerHint.start(CHANGE_PLAYER_HINT_DELAY_MS)
-    }
 
     override fun onCleared() {
         resetSourceBehaviors()
         changePlayerHint.cancel()
         sourceStreamHandler.releaseStreamSessions()
         super.onCleared()
-    }
-
-    private companion object {
-        private const val CHANGE_PLAYER_HINT_DELAY_MS = 10_000L
     }
 }
 

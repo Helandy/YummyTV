@@ -12,29 +12,27 @@ internal fun List<YaniLastWatchDto>.toHomeContinueWatchingItems(): List<HomeCont
     filter { it.animeId > 0 && it.date > 0L }
         .map { it.toHomeContinueWatchingItem() }
 
-internal fun YaniLastWatchDto.toHomeContinueWatchingItem(): HomeContinueWatchingItem =
-    HomeContinueWatchingItem(
-        animeId = animeId,
-        animeTitle = title,
-        description = description,
-        poster = poster?.toHomePoster(),
-        videoId = 0,
-        episode = episode.normalizedEpisodeNumber(),
-        episodeUrl = "",
-        positionMs = endTime.coerceAtLeast(0) * 1_000L,
-        durationMs = duration.coerceAtLeast(0) * 1_000L,
-        updatedAt = date * 1_000L,
-        playerName = "",
-        dubbing = "",
-        screenshotUrl = screenshot?.sizes?.let { it.small ?: it.full }.toHttpsUrlOrNull().orEmpty(),
-        source = ContinueWatchingSource.REMOTE,
-    )
+internal fun YaniLastWatchDto.toHomeContinueWatchingItem(): HomeContinueWatchingItem = HomeContinueWatchingItem(
+    animeId = animeId,
+    animeTitle = title,
+    description = description,
+    poster = poster?.toHomePoster(),
+    videoId = 0,
+    episode = episode.normalizedEpisodeNumber(),
+    episodeUrl = "",
+    positionMs = endTime.coerceAtLeast(0) * 1_000L,
+    durationMs = duration.coerceAtLeast(0) * 1_000L,
+    updatedAt = date * 1_000L,
+    playerName = "",
+    dubbing = "",
+    screenshotUrl = screenshot?.sizes?.let { it.small ?: it.full }.toHttpsUrlOrNull().orEmpty(),
+    source = ContinueWatchingSource.REMOTE,
+)
 
-private fun YaniPosterDto.toHomePoster(): AnimePoster =
-    AnimePoster(
-        small = small.toHttpsUrlOrNull(),
-        medium = medium.toHttpsUrlOrNull(),
-        big = big.toHttpsUrlOrNull(),
-        fullsize = fullsize.toHttpsUrlOrNull(),
-        mega = mega.toHttpsUrlOrNull(),
-    )
+private fun YaniPosterDto.toHomePoster(): AnimePoster = AnimePoster(
+    small = small.toHttpsUrlOrNull(),
+    medium = medium.toHttpsUrlOrNull(),
+    big = big.toHttpsUrlOrNull(),
+    fullsize = fullsize.toHttpsUrlOrNull(),
+    mega = mega.toHttpsUrlOrNull(),
+)

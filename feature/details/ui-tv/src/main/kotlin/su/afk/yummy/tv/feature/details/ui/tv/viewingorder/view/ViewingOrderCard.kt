@@ -45,7 +45,11 @@ internal fun ViewingOrderCard(
             .onFocusChanged { focused = it.hasFocus }
             .then(
                 if (selected && !focused) {
-                    Modifier.border(SelectedBorderWidth, MaterialTheme.colorScheme.secondary, MaterialTheme.shapes.medium)
+                    Modifier.border(
+                        SelectedBorderWidth,
+                        MaterialTheme.colorScheme.secondary,
+                        MaterialTheme.shapes.medium,
+                    )
                 } else {
                     Modifier
                 },

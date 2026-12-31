@@ -106,7 +106,11 @@ private fun snowflakePath(): Path = Path().apply {
  * Множитель прозрачности: часть снежинок в конкретном падении плавно растворяется на случайной высоте.
  * Решение детерминировано по (снежинка, номер падения), без состояния и аллокаций.
  */
-private fun dissolveFactor(flakeIndex: Int, fallIndex: Int, progress: Float): Float {
+private fun dissolveFactor(
+    flakeIndex: Int,
+    fallIndex: Int,
+    progress: Float,
+): Float {
     val hash = (flakeIndex * 73856093) xor (fallIndex * 19349663)
     val chance = (hash and 0xFFFF) / 65535f
     if (chance >= DissolveChance) return 1f

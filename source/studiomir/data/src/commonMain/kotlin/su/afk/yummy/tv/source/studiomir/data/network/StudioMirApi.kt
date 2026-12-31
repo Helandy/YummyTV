@@ -8,9 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Сайт studiomir.club: страница тайтла, в HTML которой лежит плейлист плеера TSM. */
-internal class StudioMirApi(
-    private val client: HttpClient,
-) {
+internal class StudioMirApi(private val client: HttpClient) {
     /** Текст страницы; `null` при 404: тайтла на сайте нет. */
     suspend fun getText(url: String): String? {
         val response = client.get(url)

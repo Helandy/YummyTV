@@ -49,10 +49,20 @@ class YaniAnimeRepositoryMirrorTest : BaseUnitTest() {
     )
 
     private fun storedFullDetails() = AnimeDetailsCache(
-        entry = AnimeDetailsEntry(animeId = ANIME_ID, language = "ru", animeUrl = "u", title = "Клинок", description = "Полное описание", cachedAt = 0),
+        entry = AnimeDetailsEntry(
+            animeId = ANIME_ID,
+            language = "ru",
+            animeUrl = "u",
+            title = "Клинок",
+            description = "Полное описание",
+            cachedAt = 0,
+        ),
         otherTitles = emptyList(),
         genres = listOf(AnimeDetailNamedEntry(ANIME_ID, "ru", ANIME_DETAIL_NAMED_KIND_GENRE, 0, 5, "Экшен", null)),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
     )
 
     private fun minimalDto() = Json { ignoreUnknownKeys = true }.decodeFromString<YaniAnimeDetailsDto>(

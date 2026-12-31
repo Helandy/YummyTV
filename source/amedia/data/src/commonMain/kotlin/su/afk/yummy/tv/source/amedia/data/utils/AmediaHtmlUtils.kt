@@ -10,7 +10,10 @@ private val RESOLUTION = Regex("""RESOLUTION=\d+x(\d+)""")
 internal fun parseAmediaVodFile(html: String): String? = VOD_FILE.find(html)?.groupValues?.get(1)
 
 /** Варианты качества мастер-плейлиста: высота кадра → абсолютный адрес плейлиста (относительные пути берутся от [masterUrl]). */
-internal fun parseAmediaMasterPlaylist(text: String, masterUrl: String): Map<Int, String> {
+internal fun parseAmediaMasterPlaylist(
+    text: String,
+    masterUrl: String,
+): Map<Int, String> {
     val result = LinkedHashMap<Int, String>()
     val lines = text.lines().map { it.trim() }
     lines.forEachIndexed { index, line ->
@@ -24,7 +27,10 @@ internal fun parseAmediaMasterPlaylist(text: String, masterUrl: String): Map<Int
     return result
 }
 
-private fun resolveHlsUrl(baseUrl: String, ref: String): String? {
+private fun resolveHlsUrl(
+    baseUrl: String,
+    ref: String,
+): String? {
     if (ref.startsWith("https://", ignoreCase = true) || ref.startsWith("http://", ignoreCase = true)) return ref
     val base = runCatching { Url(baseUrl) }.getOrNull() ?: return null
     val portPart = if (base.specifiedPort != 0) ":${base.specifiedPort}" else ""

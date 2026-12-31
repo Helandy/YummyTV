@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.di.feature.details.data
 
-import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import kotlinx.coroutines.CoroutineScope
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -22,6 +21,7 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.anime.repository.AnimeWatchProgressRepository
 import su.afk.yummy.tv.domain.anime.repository.EpisodeFlagsSource
+import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 
 val featureDetailsCommonDataModule = module {

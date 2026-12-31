@@ -14,7 +14,7 @@ abstract class AccountNotificationsDao {
         SELECT * FROM account_notification_pages
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getNotificationPageEntry(
         userId: Int,
@@ -28,7 +28,7 @@ abstract class AccountNotificationsDao {
         SELECT * FROM account_notifications
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getNotificationEntries(
         userId: Int,
@@ -53,7 +53,7 @@ abstract class AccountNotificationsDao {
         """
         DELETE FROM account_notification_pages
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
-        """
+        """,
     )
     abstract suspend fun deleteNotificationPage(
         userId: Int,
@@ -66,7 +66,7 @@ abstract class AccountNotificationsDao {
         """
         DELETE FROM account_notifications
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
-        """
+        """,
     )
     abstract suspend fun deleteNotificationItems(
         userId: Int,
@@ -86,7 +86,7 @@ abstract class AccountNotificationsDao {
                 AND page.`offset` = account_notifications.`offset`
                 AND page.cachedAt < :minCachedAt
         )
-        """
+        """,
     )
     abstract suspend fun deleteNotificationItemsCachedBefore(minCachedAt: Long)
 
@@ -127,7 +127,7 @@ abstract class AccountNotificationsDao {
         val entry = getNotificationPageEntry(userId, language, limit, offset) ?: return null
         return AccountNotificationsPageCache(
             entry,
-            getNotificationEntries(userId, language, limit, offset)
+            getNotificationEntries(userId, language, limit, offset),
         )
     }
 

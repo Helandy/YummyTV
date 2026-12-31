@@ -1,8 +1,6 @@
 package su.afk.yummy.tv.core.storage.allohatrack
 
-internal class AllohaTrackPreferenceStore(
-    private val dao: AllohaTrackPreferenceDao,
-) : AllohaTrackPreferenceStorage {
+internal class AllohaTrackPreferenceStore(private val dao: AllohaTrackPreferenceDao) : AllohaTrackPreferenceStorage {
 
     override suspend fun get(
         animeId: Int,
@@ -30,7 +28,7 @@ internal class AllohaTrackPreferenceStore(
                 subtitleLabel = subtitleLabel,
                 subtitleOff = subtitleOff,
                 updatedAt = updatedAt,
-            )
+            ),
         )
     }
 }

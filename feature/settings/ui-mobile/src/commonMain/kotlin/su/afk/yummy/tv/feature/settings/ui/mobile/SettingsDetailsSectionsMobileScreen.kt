@@ -8,18 +8,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileDetailsSections
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_title
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileDetailsSections
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

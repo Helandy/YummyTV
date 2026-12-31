@@ -19,7 +19,7 @@ import su.afk.yummy.tv.feature.catalog.ui.tv.view.CatalogResultsPane
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun CatalogTvScreenDefaultPreview() = ScreenPreviewTheme {

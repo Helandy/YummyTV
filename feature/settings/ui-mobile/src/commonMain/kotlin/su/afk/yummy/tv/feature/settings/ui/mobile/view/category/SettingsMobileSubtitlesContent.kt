@@ -3,15 +3,9 @@ package su.afk.yummy.tv.feature.settings.ui.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePicker
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.icon
-import su.afk.yummy.tv.feature.settings.ui.mobile.utils.label
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileOptionRow
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSliderRow
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_color_title
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_edge_title
@@ -21,8 +15,14 @@ import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_alloha
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_title
 import su.afk.yummy.tv.feature.settings.resources.settings_tab_background
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.icon
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toSubtitlePercentText
+import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePicker
+import su.afk.yummy.tv.feature.settings.ui.mobile.utils.label
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileOptionRow
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSliderRow
 
 @Composable
 internal fun SettingsMobileSubtitlesContent(

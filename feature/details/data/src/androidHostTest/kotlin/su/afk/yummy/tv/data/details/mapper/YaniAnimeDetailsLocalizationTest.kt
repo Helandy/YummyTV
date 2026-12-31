@@ -34,7 +34,12 @@ class YaniAnimeDetailsLocalizationTest {
                     typeShortname = "ТВ",
                     genres = mapOf("14" to "Детектив"),
                     viewingOrder = mapOf(
-                        "515" to YaniViewingOrderTranslationDto(title = "Импульс мира 2", typeName = "Сериал", typeShortname = "ТВ"),
+                        "515" to
+                            YaniViewingOrderTranslationDto(
+                                title = "Импульс мира 2",
+                                typeName = "Сериал",
+                                typeShortname = "ТВ",
+                            ),
                     ),
                 ),
                 "en" to YaniAnimeTranslationDto(
@@ -45,7 +50,12 @@ class YaniAnimeDetailsLocalizationTest {
                     typeShortname = "TV",
                     genres = mapOf("14" to "Detective"),
                     viewingOrder = mapOf(
-                        "515" to YaniViewingOrderTranslationDto(title = "World Trigger 2", typeName = "TV", typeShortname = "TV"),
+                        "515" to
+                            YaniViewingOrderTranslationDto(
+                                title = "World Trigger 2",
+                                typeName = "TV",
+                                typeShortname = "TV",
+                            ),
                     ),
                 ),
                 "uk" to YaniAnimeTranslationDto(
@@ -56,7 +66,12 @@ class YaniAnimeDetailsLocalizationTest {
                     typeShortname = "ТВ",
                     genres = mapOf("14" to "Детектив"),
                     viewingOrder = mapOf(
-                        "515" to YaniViewingOrderTranslationDto(title = "Імпульс світу 2", typeName = "Серіал", typeShortname = "ТВ"),
+                        "515" to
+                            YaniViewingOrderTranslationDto(
+                                title = "Імпульс світу 2",
+                                typeName = "Серіал",
+                                typeShortname = "ТВ",
+                            ),
                     ),
                 ),
             ),

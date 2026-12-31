@@ -16,8 +16,7 @@ internal class AccountStorageStore(
     private val videoSubscriptionsDao: AccountVideoSubscriptionsDao,
 ) : AccountStorage {
 
-    override suspend fun getProfile(profileKey: String): AccountProfileEntry? =
-        profileDao.getProfile(profileKey)
+    override suspend fun getProfile(profileKey: String): AccountProfileEntry? = profileDao.getProfile(profileKey)
 
     override suspend fun saveProfile(entry: AccountProfileEntry) {
         profileDao.insertProfile(entry)
@@ -31,8 +30,7 @@ internal class AccountStorageStore(
         userId: Int,
         listId: Int,
         language: String,
-    ): AccountUserListCache? =
-        userListsDao.getUserList(userId, listId, language)
+    ): AccountUserListCache? = userListsDao.getUserList(userId, listId, language)
 
     override suspend fun saveUserList(cache: AccountUserListCache) {
         userListsDao.replaceUserList(cache)
@@ -42,8 +40,7 @@ internal class AccountStorageStore(
         userListsDao.replaceUserLists(caches)
     }
 
-    override suspend fun hasUserListCache(userId: Int): Boolean =
-        userListsDao.hasUserListPages(userId)
+    override suspend fun hasUserListCache(userId: Int): Boolean = userListsDao.hasUserListPages(userId)
 
     override suspend fun markUserListsStale(userId: Int) {
         userListsDao.markUserListPagesStale(userId)
@@ -53,8 +50,10 @@ internal class AccountStorageStore(
         userListsDao.deleteUserLists(userId)
     }
 
-    override suspend fun getAnimeListState(userId: Int, animeId: Int): AccountAnimeListStateEntry? =
-        userListsDao.getAnimeListState(userId, animeId)
+    override suspend fun getAnimeListState(
+        userId: Int,
+        animeId: Int,
+    ): AccountAnimeListStateEntry? = userListsDao.getAnimeListState(userId, animeId)
 
     override suspend fun saveAnimeListState(entry: AccountAnimeListStateEntry) {
         userListsDao.insertAnimeListState(entry)
@@ -72,18 +71,21 @@ internal class AccountStorageStore(
         animeRatingsDao.expireRatingBucketCache(animeId)
     }
 
-    override suspend fun getUserRating(userId: Int, animeId: Int): AccountUserRatingEntry? =
-        animeRatingsDao.getUserRating(userId, animeId)
+    override suspend fun getUserRating(
+        userId: Int,
+        animeId: Int,
+    ): AccountUserRatingEntry? = animeRatingsDao.getUserRating(userId, animeId)
 
-    override fun observeUserRating(userId: Int, animeId: Int): Flow<AccountUserRatingEntry?> =
-        animeRatingsDao.observeUserRating(userId, animeId)
+    override fun observeUserRating(
+        userId: Int,
+        animeId: Int,
+    ): Flow<AccountUserRatingEntry?> = animeRatingsDao.observeUserRating(userId, animeId)
 
     override suspend fun saveUserRating(entry: AccountUserRatingEntry) {
         animeRatingsDao.insertUserRating(entry)
     }
 
-    override suspend fun getListStats(animeId: Int): AccountListStatsCache? =
-        animeRatingsDao.getListStats(animeId)
+    override suspend fun getListStats(animeId: Int): AccountListStatsCache? = animeRatingsDao.getListStats(animeId)
 
     override suspend fun saveListStats(cache: AccountListStatsCache) {
         animeRatingsDao.replaceListStats(cache)
@@ -110,8 +112,7 @@ internal class AccountStorageStore(
     override suspend fun getVideoSubscriptions(
         userId: Int,
         language: String,
-    ): AccountVideoSubscriptionsCache? =
-        videoSubscriptionsDao.getVideoSubscriptions(userId, language)
+    ): AccountVideoSubscriptionsCache? = videoSubscriptionsDao.getVideoSubscriptions(userId, language)
 
     override suspend fun saveVideoSubscriptions(cache: AccountVideoSubscriptionsCache) {
         videoSubscriptionsDao.replaceVideoSubscriptions(cache)
@@ -126,8 +127,7 @@ internal class AccountStorageStore(
         language: String,
         limit: Int,
         offset: Int,
-    ): AccountNotificationsPageCache? =
-        notificationsDao.getNotifications(userId, language, limit, offset)
+    ): AccountNotificationsPageCache? = notificationsDao.getNotifications(userId, language, limit, offset)
 
     override suspend fun saveNotifications(
         cache: AccountNotificationsPageCache,
@@ -145,8 +145,7 @@ internal class AccountStorageStore(
         language: String,
         limit: Int,
         offset: Int,
-    ): AccountUserFriendsPageCache? =
-        userProfileDao.getUserFriendsPage(userId, language, limit, offset)
+    ): AccountUserFriendsPageCache? = userProfileDao.getUserFriendsPage(userId, language, limit, offset)
 
     override suspend fun saveUserFriends(cache: AccountUserFriendsPageCache) {
         userProfileDao.replaceUserFriendsPage(cache)
@@ -161,8 +160,7 @@ internal class AccountStorageStore(
         language: String,
         limit: Int,
         offset: Int,
-    ): AccountUserReviewsPageCache? =
-        userProfileDao.getUserReviewsPage(userId, language, limit, offset)
+    ): AccountUserReviewsPageCache? = userProfileDao.getUserReviewsPage(userId, language, limit, offset)
 
     override suspend fun saveUserReviews(cache: AccountUserReviewsPageCache) {
         userProfileDao.replaceUserReviewsPage(cache)
@@ -173,8 +171,7 @@ internal class AccountStorageStore(
         language: String,
         limit: Int,
         offset: Int,
-    ): AccountUserPostsPageCache? =
-        userProfileDao.getUserPostsPage(userId, language, limit, offset)
+    ): AccountUserPostsPageCache? = userProfileDao.getUserPostsPage(userId, language, limit, offset)
 
     override suspend fun saveUserPosts(cache: AccountUserPostsPageCache) {
         userProfileDao.replaceUserPostsPage(cache)
@@ -198,8 +195,10 @@ internal class AccountStorageStore(
         notificationsDao.insertNotificationAnime(entry)
     }
 
-    override suspend fun getUserStats(userId: Int, language: String): AccountUserStatsCache? =
-        userProfileDao.getUserStats(userId, language)
+    override suspend fun getUserStats(
+        userId: Int,
+        language: String,
+    ): AccountUserStatsCache? = userProfileDao.getUserStats(userId, language)
 
     override suspend fun saveUserStats(cache: AccountUserStatsCache) {
         userProfileDao.replaceUserStats(cache)
@@ -208,14 +207,12 @@ internal class AccountStorageStore(
     override suspend fun getUserProfileSummary(
         userId: Int,
         language: String,
-    ): AccountUserProfileSummaryCache? =
-        userProfileDao.getUserProfileSummary(userId, language)
+    ): AccountUserProfileSummaryCache? = userProfileDao.getUserProfileSummary(userId, language)
 
     override suspend fun getUserProfileSummaryByNickname(
         nickname: String,
         language: String,
-    ): AccountUserProfileSummaryCache? =
-        userProfileDao.getUserProfileSummaryByNickname(nickname, language)
+    ): AccountUserProfileSummaryCache? = userProfileDao.getUserProfileSummaryByNickname(nickname, language)
 
     override suspend fun saveUserProfileSummary(cache: AccountUserProfileSummaryCache) {
         userProfileDao.replaceUserProfileSummary(cache)

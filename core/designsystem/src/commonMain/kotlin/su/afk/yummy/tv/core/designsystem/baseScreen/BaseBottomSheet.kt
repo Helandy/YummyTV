@@ -47,8 +47,10 @@ private fun rememberBottomOverscrollGuard(): NestedScrollConnection = remember {
             source: NestedScrollSource,
         ): Offset = if (available.y < 0f) available else Offset.Zero
 
-        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
-            if (available.y < 0f) available else Velocity.Zero
+        override suspend fun onPostFling(
+            consumed: Velocity,
+            available: Velocity,
+        ): Velocity = if (available.y < 0f) available else Velocity.Zero
     }
 }
 
@@ -103,33 +105,33 @@ fun BaseBottomSheet(
             { BottomSheetDefaults.DragHandle() }
         },
     ) {
-      CompositionLocalProvider(LocalSheetCloser provides closer) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .seasonalPanelDecor()
-                .heightIn(max = maxHeight)
-                .navigationBarsPadding()
-                .padding(contentPadding)
-                .nestedScroll(rememberBottomOverscrollGuard())
-                .then(
-                    if (scrollableContent) Modifier.verticalScroll(scrollState) else Modifier,
-                ),
-            verticalArrangement = verticalArrangement,
-        ) {
-            when {
-                titleContent != null -> titleContent()
-                title != null -> Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = titleMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 14.dp),
-                )
+        CompositionLocalProvider(LocalSheetCloser provides closer) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .seasonalPanelDecor()
+                    .heightIn(max = maxHeight)
+                    .navigationBarsPadding()
+                    .padding(contentPadding)
+                    .nestedScroll(rememberBottomOverscrollGuard())
+                    .then(
+                        if (scrollableContent) Modifier.verticalScroll(scrollState) else Modifier,
+                    ),
+                verticalArrangement = verticalArrangement,
+            ) {
+                when {
+                    titleContent != null -> titleContent()
+                    title != null -> Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = titleMaxLines,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(bottom = 14.dp),
+                    )
+                }
+                content()
             }
-            content()
         }
-      }
     }
 }

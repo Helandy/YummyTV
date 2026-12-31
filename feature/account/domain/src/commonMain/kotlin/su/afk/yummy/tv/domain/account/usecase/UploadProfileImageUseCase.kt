@@ -5,6 +5,8 @@ import su.afk.yummy.tv.domain.account.repository.ProfileSettingsRepository
 
 /** Загружает изображение выбранного типа для профиля текущего пользователя. */
 class UploadProfileImageUseCase(private val repository: ProfileSettingsRepository) {
-    suspend operator fun invoke(kind: ProfileImageKind, bytes: ByteArray) =
-        repository.uploadImage(kind, bytes)
+    suspend operator fun invoke(
+        kind: ProfileImageKind,
+        bytes: ByteArray,
+    ) = repository.uploadImage(kind, bytes)
 }

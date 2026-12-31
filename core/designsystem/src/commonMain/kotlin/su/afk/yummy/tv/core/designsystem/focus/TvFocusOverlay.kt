@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.designsystem.focus
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
@@ -13,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 
 @Composable
 fun TvFocusOverlay(

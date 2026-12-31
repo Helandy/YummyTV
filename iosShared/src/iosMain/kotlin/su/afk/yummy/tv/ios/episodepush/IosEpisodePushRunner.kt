@@ -79,7 +79,9 @@ internal class IosEpisodePushRunner(
                 val animeId = notification.animeSlug?.let { slug -> resolveNotificationAnimeId(slug) }
                 if (animeId != null) {
                     val lastPush = episodePushSettingsStore.recentPushes.first()[animeId]
-                    if (lastPush != null && lastPush >= nowSeconds - SelectLibraryEpisodePushesUseCase.DEDUP_WINDOW_SECONDS) {
+                    if (lastPush != null &&
+                        lastPush >= nowSeconds - SelectLibraryEpisodePushesUseCase.DEDUP_WINDOW_SECONDS
+                    ) {
                         continue
                     }
                 }

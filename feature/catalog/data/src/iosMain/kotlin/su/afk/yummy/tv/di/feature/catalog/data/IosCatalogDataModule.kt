@@ -23,9 +23,7 @@ fun defaultIosSearchHistoryPath(): Path {
     return "$documentsDir/search_history.preferences_pb".toPath()
 }
 
-fun iosCatalogDataModule(
-    historyPath: Path = defaultIosSearchHistoryPath(),
-): Module = featureCatalogCommonDataModule {
+fun iosCatalogDataModule(historyPath: Path = defaultIosSearchHistoryPath()): Module = featureCatalogCommonDataModule {
     PreferenceDataStoreFactory.createWithPath(
         corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
         produceFile = { historyPath },

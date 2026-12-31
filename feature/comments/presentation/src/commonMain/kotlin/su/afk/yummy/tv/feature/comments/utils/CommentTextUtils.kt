@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.comments.utils
 import su.afk.yummy.tv.feature.comments.model.CommentTextPart
 
 private val spoilerRegex = Regex(
-    pattern = "\\[спойлер(?:=\"([^\"]*)\")?](.*?)\\[/спойлер]",
+    pattern = """\[спойлер(?:="([^"]*)")?](.*?)\[/спойлер]""",
     options = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
 )
 private val bbCodeRegex = Regex("\\[/?[^\\]]+]")
@@ -31,17 +31,18 @@ fun splitSpoilers(
 }
 
 /** Убирает BB-коды и неразрывные пробелы из текста комментария; `[ник]x[/ник]` становится «@x». */
-fun String.stripBbCode(): String =
-    replace(nickRegex) { "@${it.groupValues[1]}" }
-        .replace(bbCodeRegex, "")
-        .replace("&nbsp;", " ")
-        .trim()
+fun String.stripBbCode(): String = replace(nickRegex) { "@${it.groupValues[1]}" }
+    .replace(bbCodeRegex, "")
+    .replace("&nbsp;", " ")
+    .trim()
 
 /** Делит текст на фрагменты и очищает каждый от BB-кодов. */
-fun parseCommentText(text: String, defaultSpoilerTitle: String): List<CommentTextPart> =
-    splitSpoilers(text, defaultSpoilerTitle).map { part ->
-        when (part) {
-            is CommentTextPart.Plain -> part.copy(text = part.text.stripBbCode())
-            is CommentTextPart.Spoiler -> part.copy(text = part.text.stripBbCode())
-        }
+fun parseCommentText(
+    text: String,
+    defaultSpoilerTitle: String,
+): List<CommentTextPart> = splitSpoilers(text, defaultSpoilerTitle).map { part ->
+    when (part) {
+        is CommentTextPart.Plain -> part.copy(text = part.text.stripBbCode())
+        is CommentTextPart.Spoiler -> part.copy(text = part.text.stripBbCode())
     }
+}

@@ -66,33 +66,51 @@ internal class PlayerPreferencesBinder(
         }
     }
 
-    fun selectOrientationMode(host: PlayerStateHost, mode: PlayerOrientationMode) {
+    fun selectOrientationMode(
+        host: PlayerStateHost,
+        mode: PlayerOrientationMode,
+    ) {
         host.scope.launch { settings.saveOrientationMode(mode) }
     }
 
     /** Скорость запоминается глобально, чтобы следующая серия и тайтл начинались с неё же. */
-    fun savePlaybackSpeed(host: PlayerStateHost, speed: Float) {
+    fun savePlaybackSpeed(
+        host: PlayerStateHost,
+        speed: Float,
+    ) {
         host.scope.launch { settings.savePlaybackSpeed(speed) }
     }
 
     /** Стиль субтитров общий с экраном настроек; оверлей подхватит его из DataStore-флоу. */
-    fun saveSubtitleStyle(host: PlayerStateHost, style: PlayerSubtitleStyleSettings) {
+    fun saveSubtitleStyle(
+        host: PlayerStateHost,
+        style: PlayerSubtitleStyleSettings,
+    ) {
         host.update { copy(subtitleStyle = style) }
         host.scope.launch { settings.saveSubtitleStyle(style) }
     }
 
-    fun setVolumeStabilization(host: PlayerStateHost, enabled: Boolean) {
+    fun setVolumeStabilization(
+        host: PlayerStateHost,
+        enabled: Boolean,
+    ) {
         host.update { copy(volumeStabilizationEnabled = enabled) }
         host.scope.launch { settings.saveVolumeStabilizationEnabled(enabled) }
     }
 
-    fun setVideoEnhancementMode(host: PlayerStateHost, mode: VideoEnhancementMode) {
+    fun setVideoEnhancementMode(
+        host: PlayerStateHost,
+        mode: VideoEnhancementMode,
+    ) {
         host.update { copy(videoEnhancementMode = mode) }
         host.scope.launch { settings.saveVideoEnhancementMode(mode) }
     }
 
     /** Включение снимает ручную блокировку серии: адаптация снова управляет качеством. */
-    fun setAdaptiveQuality(host: PlayerStateHost, enabled: Boolean) {
+    fun setAdaptiveQuality(
+        host: PlayerStateHost,
+        enabled: Boolean,
+    ) {
         host.update {
             copy(
                 adaptiveQualityEnabled = enabled,
@@ -103,7 +121,10 @@ internal class PlayerPreferencesBinder(
     }
 
     /** Лимит адаптации из плеера общий с настройками: «Предпочитаемое качество» — он же потолок. */
-    fun setAdaptiveLimit(host: PlayerStateHost, quality: PreferredVideoQuality) {
+    fun setAdaptiveLimit(
+        host: PlayerStateHost,
+        quality: PreferredVideoQuality,
+    ) {
         host.update {
             copy(adaptiveCeilingHeight = quality.height ?: QualityAdaptationPolicy.DEFAULT_CEILING_HEIGHT)
         }

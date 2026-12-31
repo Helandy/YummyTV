@@ -27,9 +27,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
-import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.feature.commonscreen.R
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /**
  * Картинка с масштабированием щипком (1×–5×) и сдвигом увеличенной картинки. Пока масштаб 1×,

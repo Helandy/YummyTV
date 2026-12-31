@@ -15,11 +15,11 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
 import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState
-import su.afk.yummy.tv.feature.posts.ui.mobile.view.PostDetailsBody
 import su.afk.yummy.tv.feature.posts.resources.Res
 import su.afk.yummy.tv.feature.posts.resources.posts_empty
 import su.afk.yummy.tv.feature.posts.resources.posts_error
 import su.afk.yummy.tv.feature.posts.resources.posts_publication
+import su.afk.yummy.tv.feature.posts.ui.mobile.view.PostDetailsBody
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

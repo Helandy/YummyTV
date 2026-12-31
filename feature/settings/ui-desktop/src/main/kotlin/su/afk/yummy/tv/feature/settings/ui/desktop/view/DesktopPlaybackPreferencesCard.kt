@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.feature.settings.SettingsState
@@ -38,6 +37,7 @@ import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quali
 import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_fallback_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_preferred_video_quality_title
 import su.afk.yummy.tv.feature.settings.ui.desktop.utils.desktopLabel
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

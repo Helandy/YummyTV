@@ -156,7 +156,9 @@ fun FaqDesktopScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    text = stringResource(if (isExpanded) Res.string.faq_collapse else Res.string.faq_expand),
+                                    text = stringResource(
+                                        if (isExpanded) Res.string.faq_collapse else Res.string.faq_expand,
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                 )

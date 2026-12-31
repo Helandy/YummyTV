@@ -1,11 +1,17 @@
+// Logcat-реализация AnalyticsTracker.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.core.analytics.logcat
 
 import android.util.Log
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 
-internal class LogcatAnalyticsTracker() : AnalyticsTracker {
+internal class LogcatAnalyticsTracker : AnalyticsTracker {
 
-    override fun track(eventName: String, params: Map<String, String>) {
+    override fun track(
+        eventName: String,
+        params: Map<String, String>,
+    ) {
         val eventName = eventName.trim()
         if (eventName.isEmpty()) return
         if (params.isEmpty()) {
@@ -27,7 +33,11 @@ internal class LogcatAnalyticsTracker() : AnalyticsTracker {
         }
     }
 
-    override fun log(tag: String, throwable: Throwable?, message: () -> String) {
+    override fun log(
+        tag: String,
+        throwable: Throwable?,
+        message: () -> String,
+    ) {
         if (throwable == null) {
             Log.println(Log.DEBUG, tag, message())
         } else {

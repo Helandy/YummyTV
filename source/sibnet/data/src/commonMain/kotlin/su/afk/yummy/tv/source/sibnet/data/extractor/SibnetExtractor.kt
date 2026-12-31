@@ -28,43 +28,44 @@ internal class SibnetExtractor(
 
     override fun supports(url: String): Boolean = url.isSibnetPlayerUrl()
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult = withContext(Dispatchers.IO) {
-        val playerUrl = normalizeUrl(request.iframeUrl)
-        try {
-            val page = fetchPlayerPage(playerUrl)
-            val streamUrl = extractStreamUrl(page, playerUrl) ?: run {
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult =
+        withContext(Dispatchers.IO) {
+            val playerUrl = normalizeUrl(request.iframeUrl)
+            try {
+                val page = fetchPlayerPage(playerUrl)
+                val streamUrl = extractStreamUrl(page, playerUrl) ?: run {
+                    analyticsTracker.logExtractorFailure(
+                        "Sibnet",
+                        playerUrl,
+                        "MP4 source was not found",
+                    )
+                    return@withContext PlayerStreamResolveResult.Failed("MP4 source was not found")
+                }
+
+                PlayerStreamResolveResult.Stream(
+                    url = streamUrl,
+                    headers = mapOf(
+                        "Referer" to playerUrl,
+                        "Origin" to SIBNET_ORIGIN,
+                        HttpHeaderNames.USER_AGENT to userAgents.userAgent,
+                    ),
+                )
+            } catch (_: SibnetAccessForbiddenException) {
+                analyticsTracker.logExtractorFailure("Sibnet", playerUrl, "HTTP 403: access is forbidden")
+                PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.AccessForbidden)
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 analyticsTracker.logExtractorFailure(
                     "Sibnet",
                     playerUrl,
-                    "MP4 source was not found"
+                    "unexpected extractor error",
+                    e,
                 )
-                return@withContext PlayerStreamResolveResult.Failed("MP4 source was not found")
+                PlayerStreamResolveResult.Failed(
+                    "${e::class.simpleName ?: "Exception"}: ${e.message.orEmpty().take(40)}",
+                )
             }
-
-            PlayerStreamResolveResult.Stream(
-                url = streamUrl,
-                headers = mapOf(
-                    "Referer" to playerUrl,
-                    "Origin" to SIBNET_ORIGIN,
-                    HttpHeaderNames.USER_AGENT to userAgents.userAgent,
-                ),
-            )
-        } catch (e: SibnetAccessForbiddenException) {
-            analyticsTracker.logExtractorFailure("Sibnet", playerUrl, "HTTP 403: access is forbidden")
-            PlayerStreamResolveResult.Unavailable(cause = PlayerStreamUnavailableCause.AccessForbidden)
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            analyticsTracker.logExtractorFailure(
-                "Sibnet",
-                playerUrl,
-                "unexpected extractor error",
-                e
-            )
-            PlayerStreamResolveResult.Failed("${e::class.simpleName ?: "Exception"}: ${e.message.orEmpty().take(40)}")
         }
-    }
 
     private suspend fun fetchPlayerPage(playerUrl: String): String {
         val response = httpClient.getText(
@@ -82,17 +83,22 @@ internal class SibnetExtractor(
         return response.body
     }
 
-    private fun extractStreamUrl(page: String, playerUrl: String): String? =
-        STREAM_URL_PATTERNS
-            .firstNotNullOfOrNull { pattern ->
-                pattern.find(page)
-                    ?.groupValues
-                    ?.getOrNull(1)
-                    ?.let { normalizeUrl(it, playerUrl) }
-            }
-            ?.takeIf { it.isNotBlank() }
+    private fun extractStreamUrl(
+        page: String,
+        playerUrl: String,
+    ): String? = STREAM_URL_PATTERNS
+        .firstNotNullOfOrNull { pattern ->
+            pattern.find(page)
+                ?.groupValues
+                ?.getOrNull(1)
+                ?.let { normalizeUrl(it, playerUrl) }
+        }
+        ?.takeIf { it.isNotBlank() }
 
-    private fun normalizeUrl(url: String, baseUrl: String = ""): String {
+    private fun normalizeUrl(
+        url: String,
+        baseUrl: String = "",
+    ): String {
         val normalized = url.trim().trim('"', '\'').replace("\\/", "/")
         if (normalized.isBlank()) return ""
 

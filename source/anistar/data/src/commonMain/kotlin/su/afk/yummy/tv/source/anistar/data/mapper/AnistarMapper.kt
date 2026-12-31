@@ -19,7 +19,9 @@ internal object AnistarMapper {
         } else {
             MIRROR_ORIGIN.find(trimmedUrl)?.groupValues?.get(1) ?: return null
         }
-        val episodes = availability.variants.firstOrNull()?.episodes.orEmpty().filter { it.number > 0 }.map { AnistarEpisode(it.number) }
+        val episodes = availability.variants.firstOrNull()?.episodes.orEmpty().filter {
+            it.number > 0
+        }.map { AnistarEpisode(it.number) }
         return AnistarTitle(newsId, mirror, episodes)
     }
 }

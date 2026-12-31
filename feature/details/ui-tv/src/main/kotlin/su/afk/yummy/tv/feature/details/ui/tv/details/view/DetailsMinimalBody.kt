@@ -45,8 +45,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -56,6 +54,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
@@ -64,11 +64,7 @@ import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.core.model.settings.DetailsButtonAction
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.ui.tv.details.mapper.replacedAction
-import su.afk.yummy.tv.feature.details.ui.tv.details.mapper.toDetailsMinimalTabs
-import su.afk.yummy.tv.feature.details.ui.tv.details.model.DetailsMinimalTab
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
-import su.afk.yummy.tv.feature.details.ui.tv.details.utils.tryRequestFocus
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_collections_button
@@ -81,6 +77,10 @@ import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
 import su.afk.yummy.tv.feature.details.resources.details_similar
 import su.afk.yummy.tv.feature.details.resources.details_trailers
 import su.afk.yummy.tv.feature.details.resources.details_viewing_order
+import su.afk.yummy.tv.feature.details.ui.tv.details.mapper.replacedAction
+import su.afk.yummy.tv.feature.details.ui.tv.details.mapper.toDetailsMinimalTabs
+import su.afk.yummy.tv.feature.details.ui.tv.details.model.DetailsMinimalTab
+import su.afk.yummy.tv.feature.details.ui.tv.details.utils.tryRequestFocus
 /**
  * Упрощённая деталка: шапка (постер, название, кнопки), под ней ряд вкладок — по одной на каждый пункт обычной
  * деталки — и содержимое выбранной вкладки. Фокус ходит по вертикали: кнопки → вкладки → содержимое.

@@ -25,7 +25,9 @@ fun ErrorDesktopScreen(
     onRetry: (() -> Unit)?,
 ) {
     BaseDesktopScreen(
-        topBar = { Text(stringResource(Res.string.desktop_error_title), style = MaterialTheme.typography.headlineSmall) },
+        topBar = {
+            Text(stringResource(Res.string.desktop_error_title), style = MaterialTheme.typography.headlineSmall)
+        },
     ) {
         Column(
             Modifier.fillMaxSize().padding(24.dp),

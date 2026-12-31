@@ -25,12 +25,15 @@ import androidx.media3.effect.GlShaderProgram
  */
 @OptIn(UnstableApi::class)
 internal class Anime4kRestoreGlEffect : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram =
-        Anime4kRestoreShaderProgram(context)
+    override fun toGlShaderProgram(
+        context: Context,
+        useHdr: Boolean,
+    ): GlShaderProgram = Anime4kRestoreShaderProgram(context)
 }
 
 @OptIn(UnstableApi::class)
-private class Anime4kRestoreShaderProgram(context: Context) : BaseGlShaderProgram(HIGH_PRECISION, TEXTURE_POOL_CAPACITY) {
+private class Anime4kRestoreShaderProgram(context: Context) :
+    BaseGlShaderProgram(HIGH_PRECISION, TEXTURE_POOL_CAPACITY) {
     private val programs: List<GlProgram> = try {
         val vertexShader = context.readShader(VERTEX_SHADER)
         val passBodies = context.readShader(ANIME4K_SHADER).passBodies()
@@ -54,7 +57,10 @@ private class Anime4kRestoreShaderProgram(context: Context) : BaseGlShaderProgra
     private val intermediateTextures = IntArray(2)
     private val intermediateFramebuffers = IntArray(2)
 
-    override fun configure(inputWidth: Int, inputHeight: Int): Size {
+    override fun configure(
+        inputWidth: Int,
+        inputHeight: Int,
+    ): Size {
         if (width == inputWidth && height == inputHeight && intermediateTextures[0] != 0) {
             return Size(inputWidth, inputHeight)
         }
@@ -78,7 +84,10 @@ private class Anime4kRestoreShaderProgram(context: Context) : BaseGlShaderProgra
         return Size(inputWidth, inputHeight)
     }
 
-    override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
+    override fun drawFrame(
+        inputTexId: Int,
+        presentationTimeUs: Long,
+    ) {
         // Выходной кадр базовый класс уже привязал: запоминаем его, чтобы вернуться после промежуточных проходов.
         val outputFramebuffer = IntArray(1)
         GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, outputFramebuffer, 0)
@@ -92,7 +101,12 @@ private class Anime4kRestoreShaderProgram(context: Context) : BaseGlShaderProgra
         }
     }
 
-    private fun drawPass(program: GlProgram, inputTexId: Int, framebuffer: Int, originalTexId: Int? = null) {
+    private fun drawPass(
+        program: GlProgram,
+        inputTexId: Int,
+        framebuffer: Int,
+        originalTexId: Int? = null,
+    ) {
         GlUtil.focusFramebufferUsingCurrentContext(framebuffer, width, height)
         program.use()
         program.setSamplerTexIdUniform("uTexSampler", inputTexId, INPUT_TEXTURE_UNIT)
@@ -142,13 +156,13 @@ private class Anime4kRestoreShaderProgram(context: Context) : BaseGlShaderProgra
             "restore_pass_4.frag",
         )
 
-        fun Context.readShader(name: String): String =
-            assets.open("$SHADER_DIRECTORY/$name").bufferedReader().use { it.readText() }
+        fun Context.readShader(name: String): String = assets.open("$SHADER_DIRECTORY/$name").bufferedReader().use {
+            it.readText()
+        }
 
         /** Тела проходов mpv-шейдера: всё после строки `//!DESC` без служебных `//!`-директив. */
-        fun String.passBodies(): List<String> =
-            split(Regex("(?m)^//!DESC ")).drop(1).map { section ->
-                section.lineSequence().drop(1).filterNot { it.startsWith("//!") }.joinToString("\n")
-            }
+        fun String.passBodies(): List<String> = split(Regex("(?m)^//!DESC ")).drop(1).map { section ->
+            section.lineSequence().drop(1).filterNot { it.startsWith("//!") }.joinToString("\n")
+        }
     }
 }

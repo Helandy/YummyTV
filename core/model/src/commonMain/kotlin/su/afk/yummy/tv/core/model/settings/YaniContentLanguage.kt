@@ -17,5 +17,4 @@ enum class YaniContentLanguage(val apiCode: String) {
     }
 }
 
-fun String.withYaniContentLanguage(language: YaniContentLanguage): String =
-    "${this}_lang_${language.apiCode}"
+fun String.withYaniContentLanguage(language: YaniContentLanguage): String = "${this}_lang_${language.apiCode}"

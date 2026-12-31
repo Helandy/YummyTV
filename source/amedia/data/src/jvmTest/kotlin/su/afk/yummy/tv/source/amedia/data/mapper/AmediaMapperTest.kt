@@ -13,16 +13,32 @@ import su.afk.yummy.tv.source.availability.domain.model.SourceVariant
 
 class AmediaMapperTest : BaseUnitTest() {
 
-    private fun availability(url: String = "https://amd.online/1-x.html", vararg episodes: SourceEpisode) = SourceAvailability(
-        sourceId = "amedia", key = "1-x", url = url, episodesAvailable = episodes.size, episodesTotal = 12, ongoing = true,
-        qualities = emptyList(), variants = listOf(SourceVariant("1", false, episodes.toList())),
+    private fun availability(
+        url: String = "https://amd.online/1-x.html",
+        vararg episodes: SourceEpisode,
+    ) = SourceAvailability(
+        sourceId = "amedia",
+        key = "1-x",
+        url = url,
+        episodesAvailable = episodes.size,
+        episodesTotal = 12,
+        ongoing = true,
+        qualities = emptyList(),
+        variants = listOf(SourceVariant("1", false, episodes.toList())),
     )
 
-    private fun episode(number: Int, id: String? = null, url: String? = null) = SourceEpisode(number, null, null, null, id, url)
+    private fun episode(
+        number: Int,
+        id: String? = null,
+        url: String? = null,
+    ) = SourceEpisode(number, null, null, null, id, url)
 
     @Test
     fun `only an amd online page becomes a title`() {
-        assertEquals(AmediaTitle("https://amd.online/1-x.html", emptyList()), AmediaMapper.toTitle(availability(" https://amd.online/1-x.html ")))
+        assertEquals(
+            AmediaTitle("https://amd.online/1-x.html", emptyList()),
+            AmediaMapper.toTitle(availability(" https://amd.online/1-x.html ")),
+        )
         assertNull(AmediaMapper.toTitle(availability("https://evil.example/1-x.html")))
     }
 
@@ -44,7 +60,10 @@ class AmediaMapperTest : BaseUnitTest() {
         )
 
         assertEquals(
-            listOf(AmediaEpisode(1, AmediaEpisodeSource.Vod(47997)), AmediaEpisode(2, AmediaEpisodeSource.Rutube(embed))),
+            listOf(
+                AmediaEpisode(1, AmediaEpisodeSource.Vod(47997)),
+                AmediaEpisode(2, AmediaEpisodeSource.Rutube(embed)),
+            ),
             title!!.episodes,
         )
     }

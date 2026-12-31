@@ -1,7 +1,9 @@
 package su.afk.yummy.tv.di.core.storage
 
+import kotlinx.coroutines.flow.first
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.model.mutation.PendingMutationQueue
+import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.account.AccountStorageStore
 import su.afk.yummy.tv.core.storage.account.di.AccountStorageModule
@@ -21,8 +23,6 @@ import su.afk.yummy.tv.core.storage.db.AppDatabase
 import su.afk.yummy.tv.core.storage.di.StorageModule
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStore
-import kotlinx.coroutines.flow.first
-import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.storage.document.UserScopedCache
 import su.afk.yummy.tv.core.storage.document.di.DocumentStorageModule
 import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStorage
@@ -67,12 +67,16 @@ val coreStorageModule = module {
     }
     single<AccountStorageStore> { AccountStorageModule.provideAccountStorageStore(db = get()) }
     single<AccountStorage> { AccountStorageModule.provideAccountStorage(store = get()) }
-    single<AllohaTrackPreferenceStore> { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStore(
+    single<AllohaTrackPreferenceStore> {
+        AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStore(
             db = get(),
-        ) }
-    single<AllohaTrackPreferenceStorage> { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(
+        )
+    }
+    single<AllohaTrackPreferenceStorage> {
+        AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(
             store = get(),
-        ) }
+        )
+    }
     single<AnimeStorageStore> { AnimeStorageModule.provideAnimeStorageStore(db = get()) }
     single<AnimeStorage> { AnimeStorageModule.provideAnimeStorage(store = get()) }
     single<CollectionStorageStore> { CollectionStorageModule.provideCollectionStorageStore(db = get()) }
@@ -90,15 +94,19 @@ val coreStorageModule = module {
     single<LibraryStorage> { LibraryStorageModule.provideLibraryStorage(store = get()) }
     single<StorageCleanupStore> { MaintenanceStorageModule.provideStorageCleanupStore(db = get()) }
     single<StorageCleanup> { MaintenanceStorageModule.provideStorageCleanup(store = get()) }
-    single<PendingMutationStore> { PendingMutationStorageModule.providePendingMutationStore(
+    single<PendingMutationStore> {
+        PendingMutationStorageModule.providePendingMutationStore(
             db = get(),
             settings = get(),
-        ) }
+        )
+    }
     single<PendingMutationOutbox> { PendingMutationStorageModule.providePendingMutationOutbox(store = get()) }
-    single<PendingMutationQueue> { PendingMutationStorageModule.providePendingMutationQueue(
+    single<PendingMutationQueue> {
+        PendingMutationStorageModule.providePendingMutationQueue(
             outbox = get(),
             scheduler = get(),
-        ) }
+        )
+    }
     single<AnimeScheduleStore> { ScheduleStorageModule.provideAnimeScheduleStore(db = get()) }
     single<AnimeScheduleStorage> { ScheduleStorageModule.provideAnimeScheduleStorage(store = get()) }
     single<SearchStorageStore> { SearchStorageModule.provideSearchStorageStore(db = get()) }

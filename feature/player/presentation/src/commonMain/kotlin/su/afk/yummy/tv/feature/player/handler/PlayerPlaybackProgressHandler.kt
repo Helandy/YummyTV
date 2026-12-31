@@ -30,36 +30,32 @@ internal class PlayerPlaybackProgressHandler(
         snapshot: PlayerProgressSnapshot,
         forceRemoteSync: Boolean = false,
         leaving: Boolean = false,
-    ): PlayerProgressSaveRequest =
-        PlayerProgressSaveRequest(
-            context = state.progressContext(),
-            snapshot = snapshot,
-            remoteVideoId = state.remoteVideoId(),
-            forceRemoteSync = forceRemoteSync,
-            leaving = leaving,
-        )
+    ): PlayerProgressSaveRequest = PlayerProgressSaveRequest(
+        context = state.progressContext(),
+        snapshot = snapshot,
+        remoteVideoId = state.remoteVideoId(),
+        forceRemoteSync = forceRemoteSync,
+        leaving = leaving,
+    )
 
     /**
      * Создает запрос на сохранение текущего прогресса перед уходом с экрана.
      *
      * Возвращает `null`, если активный источник неполный и сохранять нечего.
      */
-    fun currentProgressSaveRequest(
-        state: PlayerState.State,
-    ): PlayerProgressSaveRequest? =
-        state.progressSnapshot(
-            positionMs = state.playbackPositionMs.takeIf { it > 0L }
-                ?: state.resumeFromMs.coerceAtLeast(0L),
-            durationMs = state.playbackDurationMs,
-        )?.let { snapshot ->
-            PlayerProgressSaveRequest(
-                context = state.progressContext(),
-                snapshot = snapshot,
-                remoteVideoId = state.remoteVideoId(),
-                forceRemoteSync = true,
-                leaving = true,
-            )
-        }
+    fun currentProgressSaveRequest(state: PlayerState.State): PlayerProgressSaveRequest? = state.progressSnapshot(
+        positionMs = state.playbackPositionMs.takeIf { it > 0L }
+            ?: state.resumeFromMs.coerceAtLeast(0L),
+        durationMs = state.playbackDurationMs,
+    )?.let { snapshot ->
+        PlayerProgressSaveRequest(
+            context = state.progressContext(),
+            snapshot = snapshot,
+            remoteVideoId = state.remoteVideoId(),
+            forceRemoteSync = true,
+            leaving = true,
+        )
+    }
 
     /**
      * Создает запрос на continue target для следующей серии.
@@ -126,7 +122,11 @@ internal class PlayerPlaybackProgressHandler(
     }
 
     /** Копит реально проигранную секунду активного видео (тик плеера ~1с). */
-    fun recordWatchedTick(state: PlayerState.State, positionMs: Long, durationMs: Long) {
+    fun recordWatchedTick(
+        state: PlayerState.State,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         progressHandler.recordWatchedSecond(
             videoId = state.remoteVideoId(),
             positionMs = positionMs,
@@ -160,8 +160,7 @@ internal class PlayerPlaybackProgressHandler(
         progressHandler.suppressContinueWatchingDisplay(state.progressContext())
     }
 
-    suspend fun shouldSuggestNextEpisodeOnWatched(): Boolean =
-        progressHandler.shouldSuggestNextEpisodeOnWatched()
+    suspend fun shouldSuggestNextEpisodeOnWatched(): Boolean = progressHandler.shouldSuggestNextEpisodeOnWatched()
 }
 
 /** Запрос на сохранение прогресса просмотра. */

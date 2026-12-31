@@ -8,7 +8,10 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 
-fun JsonObject.optString(key: String, default: String = ""): String {
+fun JsonObject.optString(
+    key: String,
+    default: String = "",
+): String {
     val element = this[key] ?: return default
     if (element is JsonNull) return default
     return (element as? JsonPrimitive)?.content ?: default
@@ -24,7 +27,10 @@ fun JsonObject.optJsonObject(key: String): JsonObject? = this[key] as? JsonObjec
 
 fun JsonObject.optJsonArray(key: String): JsonArray? = this[key] as? JsonArray
 
-fun JsonObject.optInt(key: String, default: Int = 0): Int {
+fun JsonObject.optInt(
+    key: String,
+    default: Int = 0,
+): Int {
     val element = this[key] as? JsonPrimitive ?: return default
     return element.intOrNull ?: default
 }
@@ -39,20 +45,29 @@ fun JsonObject.optLongOrNull(key: String): Long? {
     return element.longOrNull
 }
 
-fun JsonObject.optBoolean(key: String, default: Boolean = false): Boolean {
+fun JsonObject.optBoolean(
+    key: String,
+    default: Boolean = false,
+): Boolean {
     val element = this[key] as? JsonPrimitive ?: return default
     return element.booleanOrNull ?: default
 }
 
 fun JsonArray.optJsonObject(index: Int): JsonObject? = getOrNull(index) as? JsonObject
 
-fun JsonArray.optString(index: Int, default: String = ""): String {
+fun JsonArray.optString(
+    index: Int,
+    default: String = "",
+): String {
     val element = getOrNull(index) ?: return default
     if (element is JsonNull) return default
     return (element as? JsonPrimitive)?.content ?: default
 }
 
-fun JsonArray.optInt(index: Int, default: Int = 0): Int {
+fun JsonArray.optInt(
+    index: Int,
+    default: Int = 0,
+): Int {
     val element = getOrNull(index) as? JsonPrimitive ?: return default
     return element.intOrNull ?: default
 }

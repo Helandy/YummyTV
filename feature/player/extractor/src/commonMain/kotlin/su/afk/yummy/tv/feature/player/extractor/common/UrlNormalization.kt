@@ -13,19 +13,21 @@ fun normalizeUrlScheme(url: String): String = when {
     else -> "https://$url"
 }
 
-fun String.hasKnownUrlScheme(): Boolean =
-    startsWith("//") || startsWith("http://") || startsWith("https://")
+fun String.hasKnownUrlScheme(): Boolean = startsWith("//") || startsWith("http://") || startsWith("https://")
 
 /**
  * Resolves [raw] as relative to [baseUrl] (RFC 3986 resolution). Falls back to
  * [fallback] when [baseUrl] is blank or resolution fails.
  */
-fun resolveRelativeUrl(raw: String, baseUrl: String, fallback: () -> String): String =
-    if (baseUrl.isBlank()) {
-        fallback()
-    } else {
-        resolveRelativeUrlPlatform(raw = raw, baseUrl = baseUrl) ?: fallback()
-    }
+fun resolveRelativeUrl(
+    raw: String,
+    baseUrl: String,
+    fallback: () -> String,
+): String = if (baseUrl.isBlank()) {
+    fallback()
+} else {
+    resolveRelativeUrlPlatform(raw = raw, baseUrl = baseUrl) ?: fallback()
+}
 
 /** Decodes JSON/JS-style `\uXXXX` unicode escapes embedded in scraped HTML/JSON payloads. */
 fun decodeUnicodeEscapes(text: String): String {
@@ -61,4 +63,7 @@ fun decodeUnicodeEscapes(text: String): String {
 
 expect fun ByteArray.decodeCharset(charsetName: String): String
 
-internal expect fun resolveRelativeUrlPlatform(raw: String, baseUrl: String): String?
+internal expect fun resolveRelativeUrlPlatform(
+    raw: String,
+    baseUrl: String,
+): String?

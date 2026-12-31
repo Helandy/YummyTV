@@ -16,8 +16,26 @@ class WatchProgressBackupAgentTest : BaseUnitTest() {
 
     @Test
     fun `buildBackupSnapshot collects per-owner entries with version 2`() = runTest {
-        val entryA = WatchProgressEntry(animeId = 1, episode = "1", episodeUrl = "u1", positionMs = 1000, durationMs = 2000, updatedAt = 10, ownerId = 101)
-        val entryB = WatchProgressEntry(animeId = 2, episode = "3", episodeUrl = "u2", positionMs = 500, durationMs = 2000, updatedAt = 20, ownerId = 202)
+        val entryA =
+            WatchProgressEntry(
+                animeId = 1,
+                episode = "1",
+                episodeUrl = "u1",
+                positionMs = 1000,
+                durationMs = 2000,
+                updatedAt = 10,
+                ownerId = 101,
+            )
+        val entryB =
+            WatchProgressEntry(
+                animeId = 2,
+                episode = "3",
+                episodeUrl = "u2",
+                positionMs = 500,
+                durationMs = 2000,
+                updatedAt = 20,
+                ownerId = 202,
+            )
         val suppressionA = ContinueWatchingSuppressionEntry(animeId = 1, suppressedAt = 15, ownerId = 101)
 
         coEvery { dao.backupOwnerIds() } returns listOf(101, 202)
@@ -76,8 +94,26 @@ class WatchProgressBackupAgentTest : BaseUnitTest() {
 
     @Test
     fun `restoreBackupSnapshot preserves explicit ownerIds in v2 snapshot`() = runTest {
-        val entryGuest = WatchProgressEntry(animeId = 10, episode = "1", episodeUrl = "u0", positionMs = 100, durationMs = 200, updatedAt = 10, ownerId = 0)
-        val entryUser = WatchProgressEntry(animeId = 20, episode = "2", episodeUrl = "u1", positionMs = 300, durationMs = 400, updatedAt = 20, ownerId = 55)
+        val entryGuest =
+            WatchProgressEntry(
+                animeId = 10,
+                episode = "1",
+                episodeUrl = "u0",
+                positionMs = 100,
+                durationMs = 200,
+                updatedAt = 10,
+                ownerId = 0,
+            )
+        val entryUser =
+            WatchProgressEntry(
+                animeId = 20,
+                episode = "2",
+                episodeUrl = "u1",
+                positionMs = 300,
+                durationMs = 400,
+                updatedAt = 20,
+                ownerId = 55,
+            )
         val payload = Json { encodeDefaults = true }.encodeToString(
             WatchProgressBackupSnapshot.Snapshot(
                 version = 2,

@@ -4,7 +4,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -24,6 +23,7 @@ import su.afk.yummy.tv.domain.update.model.AppRelease
 import su.afk.yummy.tv.domain.update.repository.UpdatePrefetchRepository
 import su.afk.yummy.tv.domain.update.usecase.CheckAppUpdateUseCase
 import su.afk.yummy.tv.domain.update.usecase.GetLatestAppReleaseUseCase
+import kotlin.time.Duration.Companion.hours
 
 class MainSideEffectsHandlerTest : BaseUnitTest() {
 
@@ -135,7 +135,8 @@ class MainSideEffectsHandlerTest : BaseUnitTest() {
 
     @Test
     fun `unread counter is stored without messages`() = runTest {
-        coEvery { getNotificationCounts() } returns listOf(NotificationCount("episode", 3), NotificationCount("message", 4))
+        coEvery { getNotificationCounts() } returns
+            listOf(NotificationCount("episode", 3), NotificationCount("message", 4))
         coEvery { settingsStore.setYaniUnreadNotificationsCount(any()) } returns Unit
 
         createHandler().refreshUnreadNotifications()

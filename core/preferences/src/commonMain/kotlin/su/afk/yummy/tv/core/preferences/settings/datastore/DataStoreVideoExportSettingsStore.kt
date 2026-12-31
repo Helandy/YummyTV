@@ -6,9 +6,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.videoExp
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.videoExportDirectoryUriKey
 import su.afk.yummy.tv.core.preferences.settings.VideoExportSettingsStore
 
-internal class DataStoreVideoExportSettingsStore(
-    private val store: SettingsDataStore,
-) : VideoExportSettingsStore {
+internal class DataStoreVideoExportSettingsStore(private val store: SettingsDataStore) : VideoExportSettingsStore {
 
     override val videoExportDirectoryUri: Flow<String> = store.string(videoExportDirectoryUriKey)
 
@@ -17,7 +15,10 @@ internal class DataStoreVideoExportSettingsStore(
     override val videoExportAutoEnabled: Flow<Boolean> =
         store.boolean(videoExportAutoEnabledKey, false)
 
-    override suspend fun setVideoExportDirectory(uri: String, displayName: String) {
+    override suspend fun setVideoExportDirectory(
+        uri: String,
+        displayName: String,
+    ) {
         store.edit { prefs ->
             prefs[videoExportDirectoryUriKey] = uri
             prefs[videoExportDirectoryNameKey] = displayName

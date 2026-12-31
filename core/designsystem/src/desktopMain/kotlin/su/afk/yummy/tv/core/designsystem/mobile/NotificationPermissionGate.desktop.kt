@@ -7,14 +7,13 @@ import androidx.compose.runtime.remember
 actual fun rememberNotificationPermissionGranted(refreshKey: Any?): Boolean = true
 
 @Composable
-actual fun rememberNotificationPermissionGate(
-    runActionWhenDenied: Boolean,
-): NotificationPermissionGateState = remember(runActionWhenDenied) {
-    NotificationPermissionGateState(
-        needsPermission = { false },
-        runActionWhenDenied = runActionWhenDenied,
-    )
-}
+actual fun rememberNotificationPermissionGate(runActionWhenDenied: Boolean): NotificationPermissionGateState =
+    remember(runActionWhenDenied) {
+        NotificationPermissionGateState(
+            needsPermission = { false },
+            runActionWhenDenied = runActionWhenDenied,
+        )
+    }
 
 @Composable
 actual fun NotificationPermissionGateHost(

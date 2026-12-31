@@ -22,7 +22,5 @@ internal fun createErrorViewModel(
 )
 
 internal fun interface ErrorViewModelFactory {
-    fun create(
-        dest: CommonScreenDestination.ErrorNavigatorDest,
-    ): ErrorViewModel
+    fun create(dest: CommonScreenDestination.ErrorNavigatorDest): ErrorViewModel
 }

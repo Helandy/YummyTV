@@ -8,27 +8,29 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.messages.IDesktopMessagesEntry
 import su.afk.yummy.tv.feature.messages.chat.ChatViewModel
-import su.afk.yummy.tv.feature.messages.ui.desktop.chat.ChatDesktopScreen
-import su.afk.yummy.tv.feature.messages.ui.desktop.dialogs.DialogsDesktopScreen
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsViewModel
 import su.afk.yummy.tv.feature.messages.navigator.ChatDestination
 import su.afk.yummy.tv.feature.messages.navigator.DialogsDestination
+import su.afk.yummy.tv.feature.messages.ui.desktop.chat.ChatDesktopScreen
+import su.afk.yummy.tv.feature.messages.ui.desktop.dialogs.DialogsDesktopScreen
 
 class MessagesDesktopNavRegistrar : IDesktopMessagesEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<DialogsDestination> {
-                val viewModel = appViewModel<DialogsViewModel>()
-                val state by viewModel.state.collectAsState()
-                DialogsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
-            }
-            entry<ChatDestination> { dest ->
-                val viewModel = appViewModel<ChatViewModel, ChatViewModel.Factory>(
-                    key = "chat-${dest.userId}",
-                    creationCallback = { it.create(dest.userId, dest.nickname, dest.avatarUrl) },
-                )
-                val state by viewModel.state.collectAsState()
-                ChatDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<DialogsDestination> {
+            val viewModel = appViewModel<DialogsViewModel>()
+            val state by viewModel.state.collectAsState()
+            DialogsDesktopScreen(state, viewModel.effect, viewModel::setEvent)
         }
+        entry<ChatDestination> { dest ->
+            val viewModel = appViewModel<ChatViewModel, ChatViewModel.Factory>(
+                key = "chat-${dest.userId}",
+                creationCallback = { it.create(dest.userId, dest.nickname, dest.avatarUrl) },
+            )
+            val state by viewModel.state.collectAsState()
+            ChatDesktopScreen(state = state, effect = viewModel.effect, onEvent = viewModel::setEvent)
+        }
+    }
 }

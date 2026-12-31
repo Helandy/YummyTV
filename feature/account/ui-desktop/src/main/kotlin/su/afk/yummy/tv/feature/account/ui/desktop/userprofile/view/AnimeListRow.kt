@@ -18,12 +18,29 @@ import coil3.compose.AsyncImage
 import su.afk.yummy.tv.domain.account.model.UserAnimeListItem
 
 @Composable
-internal fun AnimeListRow(item: UserAnimeListItem, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        item.posterUrl?.let { AsyncImage(model = it, contentDescription = null, modifier = Modifier.size(58.dp, 82.dp)) }
+internal fun AnimeListRow(
+    item: UserAnimeListItem,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        item.posterUrl?.let {
+            AsyncImage(model = it, contentDescription = null, modifier = Modifier.size(58.dp, 82.dp))
+        }
         Column {
             Text(item.title, style = MaterialTheme.typography.titleMedium)
-            Text(listOfNotNull(item.year?.toString(), item.rating?.let { "★ $it" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            Text(
+                listOfNotNull(
+                    item.year?.toString(),
+                    item.rating?.let {
+                        "★ $it"
+                    },
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }

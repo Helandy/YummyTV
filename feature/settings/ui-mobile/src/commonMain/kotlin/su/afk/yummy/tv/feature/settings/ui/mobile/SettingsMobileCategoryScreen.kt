@@ -7,33 +7,31 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
 import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePicker
 import su.afk.yummy.tv.feature.settings.ui.mobile.model.titleRes
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileDialogsHost
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileEffects
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileAboutContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileApiContent
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileTorrentContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileAppearanceContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileGeneralContent
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileNotificationsContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobilePlaybackContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobilePlayerContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileStorageContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileSubtitlesContent
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileNotificationsContent
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileTorrentContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.category.SettingsMobileWatchProgressContent
 import su.afk.yummy.tv.feature.settings.ui.mobile.view.rememberSettingsMobileDialogs
-import su.afk.yummy.tv.feature.settings.navigator.SettingsCategory
-
-
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

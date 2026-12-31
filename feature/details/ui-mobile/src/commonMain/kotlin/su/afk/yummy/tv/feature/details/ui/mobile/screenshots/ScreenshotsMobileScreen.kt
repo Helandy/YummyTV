@@ -9,10 +9,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -22,9 +22,9 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.feature.details.resources.details_screenshots_title
+import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsState
 import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotLazyKey
 import su.afk.yummy.tv.feature.details.ui.mobile.screenshots.view.ScreenshotMobileCard
-import su.afk.yummy.tv.feature.details.screenshots.ScreenshotsState
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

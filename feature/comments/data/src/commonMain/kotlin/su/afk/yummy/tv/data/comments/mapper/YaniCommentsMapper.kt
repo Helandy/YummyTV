@@ -16,34 +16,32 @@ import su.afk.yummy.tv.domain.comments.model.CommentsPage
 
 private const val ROLE_SEPARATOR = "|"
 
-internal fun YaniCommentDto.toComment(): Comment =
-    Comment(
-        id = id,
-        author = CommentAuthor(
-            id = userId,
-            name = name,
-            avatarSmallUrl = avatars.small.toHttpsUrlOrNull(),
-            avatarBigUrl = avatars.big.toHttpsUrlOrNull(),
-            avatarFullUrl = avatars.full.toHttpsUrlOrNull(),
-        ),
-        text = text,
-        createdAtEpochSeconds = time,
-        parentId = parentId.takeIf { it > 0 },
-        childrenCount = childrenCount.coerceAtLeast(0),
-        likes = likes.coerceAtLeast(0),
-        dislikes = dislikes.coerceAtLeast(0),
-        vote = CommentVote.fromApi(vote),
-        roles = roles,
-        deletedAtEpochSeconds = deletedAt.takeIf { it > 0 },
-        item = toCommentItem(),
-    )
+internal fun YaniCommentDto.toComment(): Comment = Comment(
+    id = id,
+    author = CommentAuthor(
+        id = userId,
+        name = name,
+        avatarSmallUrl = avatars.small.toHttpsUrlOrNull(),
+        avatarBigUrl = avatars.big.toHttpsUrlOrNull(),
+        avatarFullUrl = avatars.full.toHttpsUrlOrNull(),
+    ),
+    text = text,
+    createdAtEpochSeconds = time,
+    parentId = parentId.takeIf { it > 0 },
+    childrenCount = childrenCount.coerceAtLeast(0),
+    likes = likes.coerceAtLeast(0),
+    dislikes = dislikes.coerceAtLeast(0),
+    vote = CommentVote.fromApi(vote),
+    roles = roles,
+    deletedAtEpochSeconds = deletedAt.takeIf { it > 0 },
+    item = toCommentItem(),
+)
 
-internal fun YaniVoteCommentPayloadDto.toCommentVoteResult(): CommentVoteResult =
-    CommentVoteResult(
-        likes = likes.coerceAtLeast(0),
-        dislikes = dislikes.coerceAtLeast(0),
-        success = success,
-    )
+internal fun YaniVoteCommentPayloadDto.toCommentVoteResult(): CommentVoteResult = CommentVoteResult(
+    likes = likes.coerceAtLeast(0),
+    dislikes = dislikes.coerceAtLeast(0),
+    success = success,
+)
 
 internal fun YaniCommentsResponseDto.toCommentsPageCache(
     scopeType: String,
@@ -52,35 +50,33 @@ internal fun YaniCommentsResponseDto.toCommentsPageCache(
     limit: Int,
     skip: Int,
     cachedAt: Long,
-): CommentsPageCache =
-    CommentsPageCache(
-        entry = CommentPageEntry(
+): CommentsPageCache = CommentsPageCache(
+    entry = CommentPageEntry(
+        scopeType = scopeType,
+        ownerId = ownerId,
+        sort = sort,
+        limit = limit,
+        skip = skip,
+        responseSize = response.comments.size,
+        isModerator = response.isModerator,
+        cachedAt = cachedAt,
+    ),
+    items = response.comments.mapIndexed { index, comment ->
+        comment.toCommentItemEntry(
             scopeType = scopeType,
             ownerId = ownerId,
             sort = sort,
             limit = limit,
             skip = skip,
-            responseSize = response.comments.size,
-            isModerator = response.isModerator,
-            cachedAt = cachedAt,
-        ),
-        items = response.comments.mapIndexed { index, comment ->
-            comment.toCommentItemEntry(
-                scopeType = scopeType,
-                ownerId = ownerId,
-                sort = sort,
-                limit = limit,
-                skip = skip,
-                position = index,
-            )
-        },
-    )
+            position = index,
+        )
+    },
+)
 
-internal fun CommentsPageCache.toCommentsPage(): CommentsPage =
-    CommentsPage(
-        comments = items.map { it.toComment() },
-        isModerator = entry.isModerator,
-    )
+internal fun CommentsPageCache.toCommentsPage(): CommentsPage = CommentsPage(
+    comments = items.map { it.toComment() },
+    isModerator = entry.isModerator,
+)
 
 internal fun YaniCommentDto.toCommentItemEntry(
     scopeType: String,
@@ -119,29 +115,28 @@ internal fun YaniCommentDto.toCommentItemEntry(
     )
 }
 
-private fun CommentItemEntry.toComment(): Comment =
-    Comment(
-        id = commentId,
-        author = CommentAuthor(
-            id = authorId,
-            name = authorName,
-            avatarSmallUrl = avatarSmallUrl,
-            avatarBigUrl = avatarBigUrl,
-            avatarFullUrl = avatarFullUrl,
-        ),
-        text = text,
-        createdAtEpochSeconds = createdAtEpochSeconds,
-        parentId = parentId,
-        childrenCount = childrenCount,
-        likes = likes,
-        dislikes = dislikes,
-        vote = CommentVote.fromApi(vote),
-        roles = roles.split(ROLE_SEPARATOR).filter { it.isNotBlank() },
-        deletedAtEpochSeconds = deletedAtEpochSeconds,
-        item = itemObjectId?.takeIf { it > 0 }?.let { animeId ->
-            CommentItem(animeId = animeId, title = itemTitle.orEmpty(), posterUrl = itemPosterUrl)
-        },
-    )
+private fun CommentItemEntry.toComment(): Comment = Comment(
+    id = commentId,
+    author = CommentAuthor(
+        id = authorId,
+        name = authorName,
+        avatarSmallUrl = avatarSmallUrl,
+        avatarBigUrl = avatarBigUrl,
+        avatarFullUrl = avatarFullUrl,
+    ),
+    text = text,
+    createdAtEpochSeconds = createdAtEpochSeconds,
+    parentId = parentId,
+    childrenCount = childrenCount,
+    likes = likes,
+    dislikes = dislikes,
+    vote = CommentVote.fromApi(vote),
+    roles = roles.split(ROLE_SEPARATOR).filter { it.isNotBlank() },
+    deletedAtEpochSeconds = deletedAtEpochSeconds,
+    item = itemObjectId?.takeIf { it > 0 }?.let { animeId ->
+        CommentItem(animeId = animeId, title = itemTitle.orEmpty(), posterUrl = itemPosterUrl)
+    },
+)
 
 private fun YaniCommentDto.toCommentItem(): CommentItem? {
     val data = itemData ?: return null
@@ -152,4 +147,3 @@ private fun YaniCommentDto.toCommentItem(): CommentItem? {
         posterUrl = data.posters.medium.toHttpsUrlOrNull(),
     )
 }
-

@@ -16,9 +16,7 @@ import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
  * 3. Если создание отклонено (например, достигнут лимит приложений), пробует подключить токен
  *    первого существующего приложения пользователя из `GET /apps`.
  */
-class EnsureYaniDevAppTokenUseCase(
-    private val repository: DeveloperAppsRepository,
-) {
+class EnsureYaniDevAppTokenUseCase(private val repository: DeveloperAppsRepository) {
     suspend operator fun invoke(): YaniDevAppTokenResult {
         val existingApps = runCatchingNonCancellation { repository.getApps() }.getOrElse { emptyList() }
 
@@ -34,26 +32,8 @@ class EnsureYaniDevAppTokenUseCase(
             }
         }
 
-        val createError = try {
-            val createdId = repository.createApp(
-                name = DEFAULT_APP_NAME,
-                description = DEFAULT_APP_DESCRIPTION,
-            )
-            val details = repository.getAppById(createdId)
-            val token = details.publicToken.trim()
-            if (token.isEmpty()) {
-                throw YaniDevAppException("Created application returned an empty public token")
-            }
-            saveAndRefreshQuota(token)
-            return YaniDevAppTokenResult.Created(
-                appName = details.name.ifBlank { DEFAULT_APP_NAME },
-                publicToken = token,
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Throwable) {
-            e
-        }
+        val createResult = runCatchingNonCancellation { createNewApp() }
+        createResult.getOrNull()?.let { return it }
 
         val fallback = findFirstUsableExistingApp(existingApps, excludeId = existingYummy?.appId)
         if (fallback != null) {
@@ -64,7 +44,24 @@ class EnsureYaniDevAppTokenUseCase(
             )
         }
 
-        throw createError
+        throw checkNotNull(createResult.exceptionOrNull())
+    }
+
+    private suspend fun createNewApp(): YaniDevAppTokenResult.Created {
+        val createdId = repository.createApp(
+            name = DEFAULT_APP_NAME,
+            description = DEFAULT_APP_DESCRIPTION,
+        )
+        val details = repository.getAppById(createdId)
+        val token = details.publicToken.trim()
+        if (token.isEmpty()) {
+            throw YaniDevAppException("Created application returned an empty public token")
+        }
+        saveAndRefreshQuota(token)
+        return YaniDevAppTokenResult.Created(
+            appName = details.name.ifBlank { DEFAULT_APP_NAME },
+            publicToken = token,
+        )
     }
 
     private suspend fun saveAndRefreshQuota(token: String) {
@@ -90,14 +87,13 @@ class EnsureYaniDevAppTokenUseCase(
         return if (token.isNotEmpty()) details.copy(publicToken = token) else null
     }
 
-    private inline fun <T> runCatchingNonCancellation(block: () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Throwable) {
-            Result.failure(e)
-        }
+    private inline fun <T> runCatchingNonCancellation(block: () -> T): Result<T> = try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
 
     companion object {
         const val DEFAULT_APP_NAME = "YummyTV"

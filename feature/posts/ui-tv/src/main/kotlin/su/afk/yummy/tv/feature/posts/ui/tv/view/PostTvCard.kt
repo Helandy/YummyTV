@@ -37,7 +37,11 @@ private val CardHeight = 196.dp
 private val PreviewWidth = 320.dp
 
 @Composable
-fun PostTvCard(post: PostSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PostTvCard(
+    post: PostSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier
             .fillMaxWidth()

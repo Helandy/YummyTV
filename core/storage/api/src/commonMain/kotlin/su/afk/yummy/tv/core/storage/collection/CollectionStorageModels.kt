@@ -9,8 +9,7 @@ data class CollectionDetailCache(
     val cachedAt: Long get() = entry.cachedAt
 }
 
-fun CollectionDetailCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun CollectionDetailCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)
 
 data class CollectionCatalogPageCache(
     val entry: CollectionCatalogPageEntry,
@@ -19,5 +18,4 @@ data class CollectionCatalogPageCache(
     val cachedAt: Long get() = entry.cachedAt
 }
 
-fun CollectionCatalogPageCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun CollectionCatalogPageCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)

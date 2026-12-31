@@ -47,15 +47,13 @@ import su.afk.yummy.tv.core.designsystem.focus.rememberTvGridStartExtent
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvLazyFocusRestoreState
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvTopAnchoredGridBringIntoViewSpec
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
-import su.afk.yummy.tv.core.designsystem.focus.tvLazyGridRowFocusNavigation
-import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.collection.model.CollectionDetail
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
-import su.afk.yummy.tv.feature.collection.presentation.R
+import su.afk.yummy.tv.feature.collection.ui.tv.view.grid.CollectionGridItemCell
 import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
@@ -177,14 +175,13 @@ private fun CollectionGrid(
         return focusRestoreState.targetIndex(animeIds)?.coerceIn(0, animes.lastIndex) ?: 0
     }
 
-    fun gridFallbackFocusRequester(): FocusRequester =
-        if (returnToComments) {
-            commentsFocusRequester
-        } else if (firstEntry) {
-            headerFocusRequester
-        } else {
-            focusRequesters.getOrNull(restoreTargetIndex()) ?: headerFocusRequester
-        }
+    fun gridFallbackFocusRequester(): FocusRequester = if (returnToComments) {
+        commentsFocusRequester
+    } else if (firstEntry) {
+        headerFocusRequester
+    } else {
+        focusRequesters.getOrNull(restoreTargetIndex()) ?: headerFocusRequester
+    }
 
     fun requestAnimeFocus(
         index: Int,
@@ -300,46 +297,24 @@ private fun CollectionGrid(
                     )
                 }
 
-                itemsIndexed(animes, key = { index, anime -> lazyKey("collectionanime", anime.id, index) }) { index, anime ->
-                    val stableOnClick = remember(anime.id, index) {
-                        {
-                            rememberFocusedAnime(index)
-                            onAnimeSelected(anime.id)
-                        }
-                    }
-                    val stableOnFocused =
-                        remember(anime.id, index) { { rememberFocusedAnime(index) } }
-                    CollectionAnimeCard(
-                        modifier = Modifier
-                            .focusRequester(focusRequesters[index])
-                            .tvWholeItemBringIntoView(gridStartExtent.takeIf { index < gridColumnCount })
-                            .tvLazyGridRowFocusNavigation(
-                                index = index,
-                                columnCount = gridColumnCount,
-                                itemCount = animes.size,
-                                gridState = gridState,
-                                scope = scope,
-                                focusRequesterAt = focusRequesters::getOrNull,
-                                // нулевой lazy-индекс занимает шапка коллекции
-                                lazyIndexOffset = 1,
-                            )
-                            .focusProperties {
-                                if (index % gridColumnCount == 0) {
-                                    mainMenuFocusRequester?.let { left = it }
-                                }
-                                if (index < gridColumnCount) {
-                                    up = headerFocusRequester
-                                }
-                            }
-                            .onFocusChanged { state ->
-                                if (state.hasFocus && !isRestoringFocus) {
-                                    rememberFocusedAnime(index)
-                                }
-                            },
-                        item = anime,
+                itemsIndexed(animes, key = { index, anime ->
+                    lazyKey("collectionanime", anime.id, index)
+                }) { index, anime ->
+                    CollectionGridItemCell(
+                        anime = anime,
+                        index = index,
+                        itemCount = animes.size,
+                        gridColumnCount = gridColumnCount,
                         isRowLayout = isRowLayout,
-                        onClick = stableOnClick,
-                        onFocused = stableOnFocused,
+                        gridState = gridState,
+                        scope = scope,
+                        gridStartExtent = gridStartExtent,
+                        focusRequesters = focusRequesters,
+                        headerFocusRequester = headerFocusRequester,
+                        mainMenuFocusRequester = mainMenuFocusRequester,
+                        isRestoringFocus = isRestoringFocus,
+                        onRememberFocused = ::rememberFocusedAnime,
+                        onAnimeSelected = onAnimeSelected,
                     )
                 }
             }

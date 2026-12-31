@@ -82,9 +82,7 @@ class PlayerPreferencesBinderTest {
             assertFalse(host.state.showVideoDiagnostics)
         }
 
-    private class FakePlayerStateHost(
-        override val scope: CoroutineScope,
-    ) : PlayerStateHost {
+    private class FakePlayerStateHost(override val scope: CoroutineScope) : PlayerStateHost {
         override var state: PlayerState.State = PlayerState.State()
             private set
 

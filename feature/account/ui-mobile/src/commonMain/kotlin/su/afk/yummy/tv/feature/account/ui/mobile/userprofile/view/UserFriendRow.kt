@@ -16,21 +16,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.account.model.UserFriend
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_unknown_user
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.isOnlineAt
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.lastOnlineLabel
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileOnlineDot
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
-import su.afk.yummy.tv.feature.account.resources.Res
-import su.afk.yummy.tv.feature.account.resources.account_unknown_user
 /** Друг в профиле: аватар с точкой статуса (зелёная/красная), ник и последний визит. */
 @Composable
-internal fun UserFriendRow(item: UserFriend, nowEpochSeconds: Long, onClick: () -> Unit) {
+internal fun UserFriendRow(
+    item: UserFriend,
+    nowEpochSeconds: Long,
+    onClick: () -> Unit,
+) {
     val isOnline = item.lastOnlineSeconds.isOnlineAt(nowEpochSeconds)
     val lastOnline = item.lastOnlineSeconds.lastOnlineLabel(item.sex, nowEpochSeconds)
     AccountMobileSurfacePanel(

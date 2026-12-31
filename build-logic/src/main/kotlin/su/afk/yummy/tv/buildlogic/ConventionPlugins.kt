@@ -17,6 +17,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.library")
         pluginManager.apply("io.insert-koin.compiler.plugin")
+        pluginManager.apply("yummytv.ktlint")
         extensions.configure<LibraryExtension> {
             compileSdk {
                 version = release(libs.versionInt("android-compileSdk")) {
@@ -50,6 +51,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("com.android.application")
         pluginManager.apply("io.insert-koin.compiler.plugin")
+        pluginManager.apply("yummytv.ktlint")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         pluginManager.apply("com.github.skydoves.compose.stability.analyzer")
         configureComposeCompiler()

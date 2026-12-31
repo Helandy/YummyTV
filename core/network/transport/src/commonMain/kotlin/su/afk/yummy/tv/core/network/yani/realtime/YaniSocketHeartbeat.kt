@@ -12,9 +12,7 @@ import kotlinx.coroutines.launch
  * Если сервер не ответил `pong` за [pongTimeoutMs], вызывает [onTimeout] — это позволяет
  * обнаруживать «зависшие» полуоткрытые соединения, по которым ОС не прислала `onClosed`.
  */
-internal class YaniSocketHeartbeat(
-    private val scope: CoroutineScope,
-) {
+internal class YaniSocketHeartbeat(private val scope: CoroutineScope) {
     private val lock = RealtimeLock()
     private var pingJob: Job? = null
     private var pongJob: Job? = null
@@ -52,7 +50,10 @@ internal class YaniSocketHeartbeat(
         }
     }
 
-    private fun schedulePongWatchdog(pongTimeoutMs: Long, onTimeout: () -> Unit) {
+    private fun schedulePongWatchdog(
+        pongTimeoutMs: Long,
+        onTimeout: () -> Unit,
+    ) {
         lock.withLock {
             if (pongJob?.isActive == true) return@withLock
             pongJob = scope.launch {

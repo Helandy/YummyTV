@@ -7,16 +7,22 @@ import su.afk.yummy.tv.domain.update.model.UpdateDownloadState
 
 /** Состояние текущей загрузки обновления: сервис пишет сюда, репозиторий отдаёт наружу. */
 
-internal class UpdateDownloadStateHolder() {
+internal class UpdateDownloadStateHolder {
 
-    private data class Entry(val url: String, val state: UpdateDownloadState)
+    private data class Entry(
+        val url: String,
+        val state: UpdateDownloadState,
+    )
 
     private val current = MutableStateFlow<Entry?>(null)
 
     fun current(url: String): UpdateDownloadState =
         current.value?.takeIf { it.url == url }?.state ?: UpdateDownloadState.Idle
 
-    fun update(url: String, state: UpdateDownloadState) {
+    fun update(
+        url: String,
+        state: UpdateDownloadState,
+    ) {
         current.value = Entry(url, state)
     }
 

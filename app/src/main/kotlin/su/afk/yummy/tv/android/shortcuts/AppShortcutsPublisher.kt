@@ -47,26 +47,29 @@ class AppShortcutsPublisher(
 
     private suspend fun publish(titles: List<ShortcutTitle>) {
         val shortcuts = titles.mapIndexed { index, title -> continueShortcut(title, rank = index) } +
-                staticShortcut(
-                    id = SEARCH_SHORTCUT_ID,
-                    label = context.getString(R.string.shortcut_search),
-                    icon = R.drawable.ic_shortcut_search,
-                    intent = routerIntent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, ""),
-                    rank = titles.size,
-                ) +
-                staticShortcut(
-                    id = DOWNLOADS_SHORTCUT_ID,
-                    label = context.getString(R.string.shortcut_downloads),
-                    icon = R.drawable.ic_shortcut_downloads,
-                    intent = routerIntent(Intent.ACTION_VIEW).setData(DOWNLOADS_DEEP_LINK.toUri()),
-                    rank = titles.size + 1,
-                )
+            staticShortcut(
+                id = SEARCH_SHORTCUT_ID,
+                label = context.getString(R.string.shortcut_search),
+                icon = R.drawable.ic_shortcut_search,
+                intent = routerIntent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, ""),
+                rank = titles.size,
+            ) +
+            staticShortcut(
+                id = DOWNLOADS_SHORTCUT_ID,
+                label = context.getString(R.string.shortcut_downloads),
+                icon = R.drawable.ic_shortcut_downloads,
+                intent = routerIntent(Intent.ACTION_VIEW).setData(DOWNLOADS_DEEP_LINK.toUri()),
+                rank = titles.size + 1,
+            )
         // Лимит лаунчера не гарантирован: лишнее с конца (сперва постоянные) просто отбрасываем.
         val limit = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context)
         runCatching { ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts.take(limit)) }
     }
 
-    private suspend fun continueShortcut(title: ShortcutTitle, rank: Int): ShortcutInfoCompat {
+    private suspend fun continueShortcut(
+        title: ShortcutTitle,
+        rank: Int,
+    ): ShortcutInfoCompat {
         val poster = title.posterUrl?.let { loadSquareBitmap(it) }
         val icon = poster?.let(IconCompat::createWithAdaptiveBitmap)
             ?: IconCompat.createWithResource(context, R.mipmap.ic_launcher)
@@ -105,7 +108,11 @@ class AppShortcutsPublisher(
             .scale(ICON_SIZE_PX, ICON_SIZE_PX)
     }
 
-    private data class ShortcutTitle(val animeId: Int, val title: String, val posterUrl: String?)
+    private data class ShortcutTitle(
+        val animeId: Int,
+        val title: String,
+        val posterUrl: String?,
+    )
 
     private companion object {
         fun HomeContinueWatchingItem.toShortcutTitle() = ShortcutTitle(

@@ -28,8 +28,10 @@ class PlayerStepSeekToastState internal constructor(
         private set
     private var toastJob: Job? = null
 
-    fun nextOffsetMs(direction: StepSeekDirection, nowMs: Long): Long =
-        accumulator.next(direction, nowMs)
+    fun nextOffsetMs(
+        direction: StepSeekDirection,
+        nowMs: Long,
+    ): Long = accumulator.next(direction, nowMs)
 
     fun showToast(direction: StepSeekDirection) {
         text = accumulator.totalOffsetMs.formatSignedSeconds()

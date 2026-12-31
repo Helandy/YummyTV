@@ -22,5 +22,7 @@ internal fun YaniContentLanguage.setupLabel(): String = stringResource(
     },
 )
 
-internal fun YaniContentLanguage.next(): YaniContentLanguage =
-    YaniContentLanguage.entries[(ordinal + 1) % YaniContentLanguage.entries.size]
+internal fun YaniContentLanguage.next(): YaniContentLanguage = YaniContentLanguage.entries[
+    (ordinal + 1) %
+        YaniContentLanguage.entries.size,
+]

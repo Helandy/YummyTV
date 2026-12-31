@@ -15,8 +15,22 @@ class AnistarMapperTest {
         url: String = "https://v31.astar.bz/test/player2/videoas_p2p_new.php?id=2658",
         numbers: List<Int> = listOf(2, 1, 0),
     ) = SourceAvailability(
-        sourceId = "anistar", key = key, url = url, episodesAvailable = numbers.size, episodesTotal = 12, ongoing = true, qualities = emptyList(),
-        variants = listOf(SourceVariant(key, isDubbing = false, episodes = numbers.map { SourceEpisode(it, null, null, null) })),
+        sourceId = "anistar",
+        key = key,
+        url = url,
+        episodesAvailable = numbers.size,
+        episodesTotal = 12,
+        ongoing = true,
+        qualities = emptyList(),
+        variants = listOf(
+            SourceVariant(
+                key,
+                isDubbing = false,
+                episodes = numbers.map {
+                    SourceEpisode(it, null, null, null)
+                },
+            ),
+        ),
     )
 
     @Test

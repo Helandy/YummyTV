@@ -2,22 +2,17 @@
 package su.afk.yummy.tv.data.player.extractor.extra
 
 import su.afk.yummy.tv.core.common.player.isExtraSourceUrl
-import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.repository.ExtraStreamRepository
+import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 
 /** Передаёт `source://` подключённым модулям-источникам. Без модулей набор пуст, ссылка считается неподдерживаемой. */
-internal class ExtraSourceExtractor(
-    private val repositories: Set<ExtraStreamRepository>,
-) : PlayerStreamExtractor {
+internal class ExtraSourceExtractor(private val repositories: Set<ExtraStreamRepository>) : PlayerStreamExtractor {
 
-    override fun supports(url: String): Boolean =
-        url.isExtraSourceUrl() && repositories.any { it.supports(url) }
+    override fun supports(url: String): Boolean = url.isExtraSourceUrl() && repositories.any { it.supports(url) }
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult {
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult {
         val repository = repositories.firstOrNull { it.supports(request.iframeUrl) }
             ?: return PlayerStreamResolveResult.Unsupported
         return repository.resolve(request.iframeUrl, request.previousIframeUrl)

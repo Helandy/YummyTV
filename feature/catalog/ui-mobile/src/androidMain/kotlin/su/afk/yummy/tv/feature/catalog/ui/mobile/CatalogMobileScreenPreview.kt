@@ -11,7 +11,6 @@ import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun CatalogMobileScreenDefaultPreview() =
-    ScreenPreviewTheme {
-        CatalogMobileScreen(CatalogDestination(), CatalogState.State(), emptyFlow()) {}
-    }
+private fun CatalogMobileScreenDefaultPreview() = ScreenPreviewTheme {
+    CatalogMobileScreen(CatalogDestination(), CatalogState.State(), emptyFlow()) {}
+}

@@ -39,8 +39,7 @@ class RotatingHlsCacheKeyFactory(
     }
 
     companion object {
-        fun resourcePrefix(downloadCacheKey: String): String =
-            "$downloadCacheKey$ALLOHA_SEGMENT_SEPARATOR"
+        fun resourcePrefix(downloadCacheKey: String): String = "$downloadCacheKey$ALLOHA_SEGMENT_SEPARATOR"
 
         private const val ALLOHA_SEGMENT_SEPARATOR = "|alloha-segment|"
     }

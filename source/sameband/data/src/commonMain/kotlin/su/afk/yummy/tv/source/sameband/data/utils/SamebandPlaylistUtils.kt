@@ -47,7 +47,10 @@ internal fun parseSamebandPlaylist(text: String): List<SamebandPlaylistItemDto> 
         .getOrDefault(emptyList())
 
 /** Номер серии из HTML-подписи («Серия 03» / «3 серия»); при отсутствии — [fallback]. */
-internal fun samebandEpisodeNumber(title: String?, fallback: Int): Int {
+internal fun samebandEpisodeNumber(
+    title: String?,
+    fallback: Int,
+): Int {
     val text = title.orEmpty().replace(Regex("<[^>]*>"), " ")
     // «Серия 01» проверяется первой: «24:10 Серия 01» иначе даст 10 из длительности.
     val match = EPISODE_AFTER_WORD.find(text) ?: EPISODE_BEFORE_WORD.find(text) ?: return fallback
@@ -55,10 +58,9 @@ internal fun samebandEpisodeNumber(title: String?, fallback: Int): Int {
 }
 
 /** Качества из `[480p]a,[720p]b,[1080p]c` → «480p» → абсолютный адрес, по возрастанию высоты. */
-internal fun samebandQualities(file: String): Map<String, String> =
-    QUALITY_ENTRY.findAll(file)
-        .map { it.groupValues[1].toInt() to samebandAbsoluteUrl(it.groupValues[2]) }
-        .toMap()
-        .entries
-        .sortedBy { it.key }
-        .associateTo(LinkedHashMap()) { "${it.key}p" to it.value }
+internal fun samebandQualities(file: String): Map<String, String> = QUALITY_ENTRY.findAll(file)
+    .map { it.groupValues[1].toInt() to samebandAbsoluteUrl(it.groupValues[2]) }
+    .toMap()
+    .entries
+    .sortedBy { it.key }
+    .associateTo(LinkedHashMap()) { "${it.key}p" to it.value }

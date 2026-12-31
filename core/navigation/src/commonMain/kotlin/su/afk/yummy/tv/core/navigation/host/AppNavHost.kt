@@ -40,7 +40,7 @@ fun AppNavHost(
     popTransitionSpec: AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform =
         defaultPopTransitionSpec(),
     predictivePopTransitionSpec: AnimatedContentTransitionScope<Scene<NavKey>>.(
-        @NavigationEvent.SwipeEdge Int
+        @NavigationEvent.SwipeEdge Int,
     ) -> ContentTransform = defaultPredictivePopTransitionSpec(),
     extraSceneStrategies: List<SceneStrategy<NavKey>> = emptyList(),
 ) {
@@ -91,7 +91,7 @@ fun AppNavHost(
                 backStack = rootBackStacks.getValue(root),
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator()
+                    rememberViewModelStoreNavEntryDecorator(),
                 ),
                 entryProvider = provider,
             )
@@ -103,7 +103,7 @@ fun AppNavHost(
             backStack = appBackStack,
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator()
+                rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = provider,
         )

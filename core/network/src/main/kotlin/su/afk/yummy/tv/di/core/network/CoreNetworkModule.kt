@@ -27,7 +27,8 @@ val coreNetworkModule = module {
     single { YaniApiConfig() }
     single { YaniContactTracker() }
     single { YaniQuotaTracker() }
-    single { YaniHttpClientProvider(
+    single {
+        YaniHttpClientProvider(
             settingsStore = get(),
             yaniAuthPreferences = get(),
             okHttpClient = get(),
@@ -37,40 +38,51 @@ val coreNetworkModule = module {
             contactTracker = get(),
             quotaTracker = get(),
             scope = get(named("IoApplicationScope")),
-        ) }
+        )
+    }
     single<YaniClientProvider> { get<YaniHttpClientProvider>() }
-    single { YaniMirrorFallback(
+    single {
+        YaniMirrorFallback(
             staticMirrorSources = getAll<StaticMirrorYaniMirrorSource>().toSet(),
             staticMirrorCatalogSearchSources = getAll<StaticMirrorCatalogSearchSource>().toSet(),
             settingsStore = get(),
-        ) }
-    single { DefaultYaniRealtimeClient(
+        )
+    }
+    single {
+        DefaultYaniRealtimeClient(
             webSocketFactory = get(),
             config = get(),
             authPreferences = get(),
             settingsStore = get(),
             connectivityMonitor = get(),
             scope = get(named("IoApplicationScope")),
-        ) }
+        )
+    }
     single<NetworkConnectivityMonitor> { get<AndroidNetworkConnectivityMonitor>() }
     single<Json> { NetworkModule.provideJson() }
     single<OkHttpClient> { NetworkModule.provideOkHttpClient() }
     single<OkHttpClient>(named("StreamingOkHttp")) { NetworkModule.provideStreamingOkHttp(okHttpClient = get()) }
     single<OkHttpClient>(named("DownloadOkHttp")) { NetworkModule.provideDownloadOkHttp(okHttpClient = get()) }
     single<OkHttpClient>(named("AllohaOkHttp")) { NetworkModule.provideAllohaOkHttp(okHttpClient = get()) }
-    single<HttpClient>(named("PlayerResolveClient")) { NetworkModule.providePlayerResolveClient(
+    single<HttpClient>(named("PlayerResolveClient")) {
+        NetworkModule.providePlayerResolveClient(
             okHttpClient = get(),
-        ) }
-    single<HttpClient>(named("UnauthenticatedJsonClient")) { NetworkModule.provideUnauthenticatedJsonClient(
+        )
+    }
+    single<HttpClient>(named("UnauthenticatedJsonClient")) {
+        NetworkModule.provideUnauthenticatedJsonClient(
             okHttpClient = get(),
             json = get(),
             logRecordingSettings = get(),
-        ) }
+        )
+    }
     single<HttpClient>(named("KodikHttpClient")) { NetworkModule.provideKodikHttpClient(okHttpClient = get()) }
-    single<HttpClient>(named("TorrentHttpClient")) { NetworkModule.provideTorrentHttpClient(
+    single<HttpClient>(named("TorrentHttpClient")) {
+        NetworkModule.provideTorrentHttpClient(
             okHttpClient = get(),
             json = get(),
-        ) }
+        )
+    }
     single<YaniRealtimeClient> { get<DefaultYaniRealtimeClient>() }
     single<YaniWebSocketFactory> { RealtimeNetworkModule.provideYaniWebSocketFactory(okHttpClient = get()) }
     single<YaniRealtimeConfig> { RealtimeNetworkModule.provideYaniRealtimeConfig() }

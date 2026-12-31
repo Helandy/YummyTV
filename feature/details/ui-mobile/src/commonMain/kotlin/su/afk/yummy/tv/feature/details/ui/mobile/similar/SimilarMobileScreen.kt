@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.similar
 
-import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-
-import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -10,25 +7,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSwipeableTabsPager
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.rememberMobileSwipeableTabsState
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
+import su.afk.yummy.tv.feature.details.resources.Res
+import su.afk.yummy.tv.feature.details.resources.details_similar
+import su.afk.yummy.tv.feature.details.similar.SimilarState
 import su.afk.yummy.tv.feature.details.ui.mobile.similar.utils.SIMILAR_SOURCE_PAGE_COUNT
 import su.afk.yummy.tv.feature.details.ui.mobile.similar.utils.toSimilarSourceFromAi
 import su.afk.yummy.tv.feature.details.ui.mobile.similar.utils.toSimilarSourcePage
 import su.afk.yummy.tv.feature.details.ui.mobile.similar.view.MobileSimilarRecommendationVisibilityButton
 import su.afk.yummy.tv.feature.details.ui.mobile.similar.view.SimilarRecommendationsGrid
 import su.afk.yummy.tv.feature.details.ui.mobile.similar.view.SimilarSourceTabs
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_similar
-import su.afk.yummy.tv.feature.details.similar.SimilarState
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

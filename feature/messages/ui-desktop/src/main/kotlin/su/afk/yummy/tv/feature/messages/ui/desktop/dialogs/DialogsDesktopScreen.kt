@@ -54,7 +54,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
@@ -68,6 +67,7 @@ import su.afk.yummy.tv.feature.messages.resources.messages_global_chat
 import su.afk.yummy.tv.feature.messages.resources.messages_title
 import su.afk.yummy.tv.feature.messages.resources.messages_unknown_user
 import su.afk.yummy.tv.feature.messages.resources.messages_unread_count
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun DialogsDesktopScreen(
@@ -83,7 +83,13 @@ fun DialogsDesktopScreen(
     }
     BaseDesktopScreen(
         isLoading = !state.isAuthResolved,
-        error = if (state.isAuthResolved && state.isAuthorized && dialogs.loadState.refresh is LoadState.Error) stringResource(Res.string.messages_error) else null,
+        error = if (state.isAuthResolved && state.isAuthorized &&
+            dialogs.loadState.refresh is LoadState.Error
+        ) {
+            stringResource(Res.string.messages_error)
+        } else {
+            null
+        },
         onRetry = dialogs::retry,
         topBar = {
             Row(
@@ -140,10 +146,16 @@ fun DialogsDesktopScreen(
                     modifier = Modifier.testTag("messagesLogin"),
                 )
             }
-            dialogs.loadState.refresh is LoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            dialogs.loadState.refresh is LoadState.Loading -> Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
-            dialogs.loadState.refresh is LoadState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            dialogs.loadState.refresh is LoadState.Error -> Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
                 DesktopPrimaryPill(
                     text = stringResource(DesktopRes.string.desktop_retry),
                     icon = DesktopIcons.Refresh,
@@ -180,10 +192,20 @@ fun DialogsDesktopScreen(
                                     .pointerHoverIcon(PointerIcon.Hand)
                                     .testTag("dialog_${dialog.userId}")
                                     .clickable(interactionSource = interactionSource, indication = null) {
-                                        onEvent(DialogsState.Event.DialogSelected(dialog.userId, dialog.nickname, dialog.avatarUrl))
+                                        onEvent(
+                                            DialogsState.Event.DialogSelected(
+                                                dialog.userId,
+                                                dialog.nickname,
+                                                dialog.avatarUrl,
+                                            ),
+                                        )
                                     },
                                 shape = MaterialTheme.shapes.medium,
-                                color = if (hovered) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+                                color = if (hovered) {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainer
+                                },
                                 border = BorderStroke(if (hovered) 2.dp else 0.dp, borderColor),
                             ) {
                                 Row(
@@ -207,7 +229,13 @@ fun DialogsDesktopScreen(
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Icon(
-                                                imageVector = if (dialog.userId == GLOBAL_CHAT_USER_ID) DesktopIcons.Users else DesktopIcons.Account,
+                                                imageVector = if (dialog.userId ==
+                                                    GLOBAL_CHAT_USER_ID
+                                                ) {
+                                                    DesktopIcons.Users
+                                                } else {
+                                                    DesktopIcons.Account
+                                                },
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(22.dp),
@@ -218,7 +246,9 @@ fun DialogsDesktopScreen(
                                         val name = if (dialog.userId == GLOBAL_CHAT_USER_ID) {
                                             stringResource(Res.string.messages_global_chat)
                                         } else {
-                                            dialog.nickname.ifBlank { stringResource(Res.string.messages_unknown_user, dialog.userId) }
+                                            dialog.nickname.ifBlank {
+                                                stringResource(Res.string.messages_unknown_user, dialog.userId)
+                                            }
                                         }
                                         Text(
                                             text = name,
@@ -239,7 +269,10 @@ fun DialogsDesktopScreen(
                                             color = MaterialTheme.colorScheme.primary,
                                         ) {
                                             Text(
-                                                text = stringResource(Res.string.messages_unread_count, dialog.unreadCount),
+                                                text = stringResource(
+                                                    Res.string.messages_unread_count,
+                                                    dialog.unreadCount,
+                                                ),
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,

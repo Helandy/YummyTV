@@ -3,14 +3,9 @@ package su.afk.yummy.tv.feature.settings.ui.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toNextEpisodeSwitchDelayText
-import su.afk.yummy.tv.feature.settings.ui.mobile.utils.rememberIsDebugBuild
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSliderRow
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_play_next_episode_label
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_delay_label
@@ -24,6 +19,11 @@ import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_d
 import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_seconds
 import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toNextEpisodeSwitchDelayText
+import su.afk.yummy.tv.feature.settings.ui.mobile.utils.rememberIsDebugBuild
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSliderRow
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
 @Composable
 internal fun SettingsMobilePlaybackContent(
     state: SettingsState.State,
@@ -80,7 +80,10 @@ internal fun SettingsMobilePlaybackContent(
             SettingsMobileSliderRow(
                 label = stringResource(Res.string.settings_controls_auto_hide_label),
                 valueLabel = {
-                    stringResource(Res.string.settings_next_episode_switch_delay_seconds, it.fromControlsAutoHideSlider())
+                    stringResource(
+                        Res.string.settings_next_episode_switch_delay_seconds,
+                        it.fromControlsAutoHideSlider(),
+                    )
                 },
                 value = state.playerControlsAutoHideSeconds.toControlsAutoHideSlider(),
                 valueRange = 1..if (isDebug) CONTROLS_AUTO_HIDE_DEBUG_STEP else CONTROLS_AUTO_HIDE_MAX_STEP,
@@ -108,8 +111,18 @@ private const val DEBUG_CONTROLS_AUTO_HIDE_SECONDS = 30000
 private const val CONTROLS_AUTO_HIDE_MAX_STEP = 10
 private const val CONTROLS_AUTO_HIDE_DEBUG_STEP = CONTROLS_AUTO_HIDE_MAX_STEP + 1
 
-private fun Int.toControlsAutoHideSlider(): Int =
-    if (this >= DEBUG_CONTROLS_AUTO_HIDE_SECONDS) CONTROLS_AUTO_HIDE_DEBUG_STEP else coerceAtMost(CONTROLS_AUTO_HIDE_MAX_STEP)
+private fun Int.toControlsAutoHideSlider(): Int = if (this >=
+    DEBUG_CONTROLS_AUTO_HIDE_SECONDS
+) {
+    CONTROLS_AUTO_HIDE_DEBUG_STEP
+} else {
+    coerceAtMost(CONTROLS_AUTO_HIDE_MAX_STEP)
+}
 
-private fun Int.fromControlsAutoHideSlider(): Int =
-    if (this >= CONTROLS_AUTO_HIDE_DEBUG_STEP) DEBUG_CONTROLS_AUTO_HIDE_SECONDS else this
+private fun Int.fromControlsAutoHideSlider(): Int = if (this >=
+    CONTROLS_AUTO_HIDE_DEBUG_STEP
+) {
+    DEBUG_CONTROLS_AUTO_HIDE_SECONDS
+} else {
+    this
+}

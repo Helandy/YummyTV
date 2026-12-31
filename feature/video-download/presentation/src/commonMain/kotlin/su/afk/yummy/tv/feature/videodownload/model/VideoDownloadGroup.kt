@@ -1,11 +1,11 @@
 package su.afk.yummy.tv.feature.videodownload.model
 
 import androidx.compose.runtime.Immutable
+import kotlinx.collections.immutable.ImmutableList
 import su.afk.yummy.tv.domain.videodownload.model.DownloadQueueEntry
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
-import su.afk.yummy.tv.domain.videodownload.model.queueStatus
-import kotlinx.collections.immutable.ImmutableList
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
+import su.afk.yummy.tv.domain.videodownload.model.queueStatus
 import su.afk.yummy.tv.feature.videodownload.utils.isInProgress
 
 /** Сериал со всеми его скачанными сериями: строка списка, раскрываемая в серии. */

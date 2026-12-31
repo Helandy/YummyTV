@@ -13,6 +13,7 @@ class EpisodeJumpTest {
         assertEquals(4, episodeJumpListIndex(listOf("10", "01", "2"), "1"))
         assertEquals(3, episodeJumpListIndex(listOf(" OVA 1 "), "ova 1"))
     }
+
     @Test fun missingOrBlankEpisodeFallsBackToHeading() {
         assertEquals(2, episodeJumpListIndex(listOf("1"), "20"))
         assertEquals(2, episodeJumpListIndex(listOf("1"), null))

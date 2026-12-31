@@ -50,8 +50,7 @@ internal fun List<UserWatchHistoryDay>.buildWatchHistoryGrid(
 }
 
 /** 1970-01-01 was Thursday (ISO 4). */
-internal fun epochDayToDayOfWeekIso(epochDay: Long): Int =
-    (((epochDay + 3L) % 7L + 7L) % 7L).toInt() + 1
+internal fun epochDayToDayOfWeekIso(epochDay: Long): Int = (((epochDay + 3L) % 7L + 7L) % 7L).toInt() + 1
 
 /** Howard Hinnant's civil-from-days algorithm (Gregorian calendar). */
 internal fun epochDayToCalendarDate(epochDay: Long): CalendarDate {

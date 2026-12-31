@@ -7,9 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource as androidStringResource
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.R as CoreR
 import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
@@ -18,6 +16,8 @@ import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_confirm
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_confirm_message
 import su.afk.yummy.tv.feature.settings.resources.settings_clear_guest_data_confirm_title
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 internal fun TvClearGuestDataConfirmationDialog(

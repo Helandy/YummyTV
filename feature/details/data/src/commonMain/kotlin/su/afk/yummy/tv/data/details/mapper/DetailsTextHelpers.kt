@@ -8,7 +8,7 @@ internal fun String?.knownText(): String? {
     val value = this?.trim().orEmpty()
     return value.takeIf {
         it.isNotBlank() &&
-                !it.equals("unknown", ignoreCase = true) &&
-                !it.equals("unknow", ignoreCase = true)
+            !it.equals("unknown", ignoreCase = true) &&
+            !it.equals("unknow", ignoreCase = true)
     }
 }

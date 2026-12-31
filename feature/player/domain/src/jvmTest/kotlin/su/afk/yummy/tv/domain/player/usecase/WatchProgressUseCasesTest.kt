@@ -27,7 +27,9 @@ class WatchProgressUseCasesTest : BaseUnitTest() {
     fun `progress gets the current time`() = runTest {
         saveProgress()
 
-        coVerify { repository.save(ANIME_ID, "3", 7, "url", 60_000L, 1_440_000L, NOW, any(), any(), any(), any(), any()) }
+        coVerify {
+            repository.save(ANIME_ID, "3", 7, "url", 60_000L, 1_440_000L, NOW, any(), any(), any(), any(), any())
+        }
     }
 
     @Test
@@ -36,10 +38,17 @@ class WatchProgressUseCasesTest : BaseUnitTest() {
         coEvery { repository.get(ANIME_ID, "3") } returns progress(updatedAt = NOW + 500L)
 
         saveProgress()
-        SaveContinueTargetUseCase(repository, clock)(ANIME_ID, "3", 7, "url", "Title", "poster", "Kodik", "AniLibria", "shot")
+        SaveContinueTargetUseCase(
+            repository,
+            clock,
+        )(ANIME_ID, "3", 7, "url", "Title", "poster", "Kodik", "AniLibria", "shot")
 
-        coVerify { repository.save(any(), any(), any(), any(), any(), any(), NOW + 501L, any(), any(), any(), any(), any()) }
-        coVerify { repository.saveContinueTarget(any(), any(), any(), any(), NOW + 501L, any(), any(), any(), any(), any()) }
+        coVerify {
+            repository.save(any(), any(), any(), any(), any(), any(), NOW + 501L, any(), any(), any(), any(), any())
+        }
+        coVerify {
+            repository.saveContinueTarget(any(), any(), any(), any(), NOW + 501L, any(), any(), any(), any(), any())
+        }
     }
 
     @Test
@@ -51,9 +60,17 @@ class WatchProgressUseCasesTest : BaseUnitTest() {
 
     @Test
     fun `marking watched stores the full duration as the position`() = runTest {
-        MarkEpisodeWatchedLocallyUseCase(repository, clock)(ANIME_ID, "3", 7, "url", 1_440_000L, "Title", "poster", "Kodik", "AniLibria", "shot")
+        MarkEpisodeWatchedLocallyUseCase(
+            repository,
+            clock,
+        )(ANIME_ID, "3", 7, "url", 1_440_000L, "Title", "poster", "Kodik", "AniLibria", "shot")
 
-        coVerify { repository.save(ANIME_ID, "3", 7, "url", 1_440_000L, 1_440_000L, NOW, "Title", "poster", "Kodik", "AniLibria", "shot") }
+        coVerify {
+            repository.save(
+                ANIME_ID, "3", 7, "url", 1_440_000L, 1_440_000L, NOW,
+                "Title", "poster", "Kodik", "AniLibria", "shot",
+            )
+        }
     }
 
     @Test
@@ -64,11 +81,15 @@ class WatchProgressUseCasesTest : BaseUnitTest() {
         useCase(ANIME_ID, " ", 7, "url", 1_440_000L, "", "", "", "", "")
         useCase(ANIME_ID, "3", 7, "url", 0L, "", "", "", "", "")
 
-        coVerify(exactly = 0) { repository.save(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) {
+            repository.save(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
     }
 
-    private suspend fun saveProgress() =
-        SaveWatchProgressUseCase(repository, clock)(ANIME_ID, "3", 7, "url", 60_000L, 1_440_000L, "Title", "poster", "Kodik", "AniLibria", "shot")
+    private suspend fun saveProgress() = SaveWatchProgressUseCase(
+        repository,
+        clock,
+    )(ANIME_ID, "3", 7, "url", 60_000L, 1_440_000L, "Title", "poster", "Kodik", "AniLibria", "shot")
 
     private fun progress(updatedAt: Long) = AnimeWatchProgress(
         animeId = ANIME_ID,

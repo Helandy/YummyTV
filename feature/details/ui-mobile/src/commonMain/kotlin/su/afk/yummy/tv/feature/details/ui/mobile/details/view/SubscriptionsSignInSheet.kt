@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.details.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_sign_in
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -18,13 +14,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_sign_in
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_mobile_subscriptions_sign_in_description
 import su.afk.yummy.tv.feature.details.resources.details_mobile_subscriptions_sign_in_title
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 /** Тизер подписок для гостя: объясняет, что даст вход, и ведёт на вкладку профиля. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -4,9 +4,7 @@ import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.account.model.PasskeyLoginPrepareResult
 import su.afk.yummy.tv.feature.account.utils.AccountLoginCredentials
 
-internal class AccountSessionHandler(
-    private val authHandler: AccountAuthHandler,
-) {
+internal class AccountSessionHandler(private val authHandler: AccountAuthHandler) {
     private var loadedUserId: Int = 0
     private var isAuthorized = false
     private var missingProfileRefreshAttempted = false
@@ -41,7 +39,10 @@ internal class AccountSessionHandler(
 
     fun isHubLoadedFor(userId: Int): Boolean = userId > 0 && loadedUserId == userId
 
-    fun markHubLoadIfNeeded(state: AccountState.State, force: Boolean): Boolean {
+    fun markHubLoadIfNeeded(
+        state: AccountState.State,
+        force: Boolean,
+    ): Boolean {
         if (!state.isSignedIn || state.userId <= 0) return false
         if (!force && loadedUserId == state.userId) return false
         loadedUserId = state.userId
@@ -51,25 +52,20 @@ internal class AccountSessionHandler(
     suspend fun login(
         credentials: AccountLoginCredentials,
         captchaResponse: String?,
-    ): AccountLoginResult =
-        authHandler.login(credentials, captchaResponse)
+    ): AccountLoginResult = authHandler.login(credentials, captchaResponse)
 
-    suspend fun preparePasskeyLogin(): PasskeyLoginPrepareResult =
-        authHandler.preparePasskeyLogin()
+    suspend fun preparePasskeyLogin(): PasskeyLoginPrepareResult = authHandler.preparePasskeyLogin()
 
     suspend fun loginWithPasskey(
         challengeId: Long,
         authenticationResponseJson: String,
-    ): AccountLoginResult =
-        authHandler.loginWithPasskey(challengeId, authenticationResponseJson)
+    ): AccountLoginResult = authHandler.loginWithPasskey(challengeId, authenticationResponseJson)
 
-    suspend fun logout(): Boolean =
-        authHandler.logout().also { success ->
-            if (success) resetSession()
-        }
+    suspend fun logout(): Boolean = authHandler.logout().also { success ->
+        if (success) resetSession()
+    }
 
-    suspend fun refreshProfile(): AccountRefreshResult =
-        authHandler.refreshProfile()
+    suspend fun refreshProfile(): AccountRefreshResult = authHandler.refreshProfile()
 
     private fun resetSession() {
         isAuthorized = false

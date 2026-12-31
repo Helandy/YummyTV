@@ -55,7 +55,10 @@ class NewEpisodesSourceUtilsTest : BaseUnitTest() {
         assertFalse(libraryItem(listId = UserAnimeList.WATCHING.id).matches(NewEpisodesSource.FAVORITES))
     }
 
-    private fun libraryItem(listId: Int, isFavorite: Boolean = false) = LibraryItem(
+    private fun libraryItem(
+        listId: Int,
+        isFavorite: Boolean = false,
+    ) = LibraryItem(
         animeId = ANIME_ID,
         title = "Title",
         listId = listId,

@@ -60,11 +60,18 @@ internal actual fun AccountMobileHCaptcha(
                             return target.isForMainFrame && !target.url.host.isTrustedCaptchaHost()
                         }
 
-                        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                        override fun onPageStarted(
+                            view: WebView?,
+                            url: String?,
+                            favicon: Bitmap?,
+                        ) {
                             loading = true
                         }
 
-                        override fun onPageFinished(view: WebView?, url: String?) {
+                        override fun onPageFinished(
+                            view: WebView?,
+                            url: String?,
+                        ) {
                             loading = false
                         }
                     }

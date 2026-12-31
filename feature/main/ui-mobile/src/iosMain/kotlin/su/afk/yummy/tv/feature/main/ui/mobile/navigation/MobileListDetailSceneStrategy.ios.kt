@@ -7,6 +7,5 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 
 @Composable
-internal actual fun rememberMobileListDetailSceneStrategy(
-    currentDestination: NavKey?,
-): SceneStrategy<NavKey> = remember { SinglePaneSceneStrategy() }
+internal actual fun rememberMobileListDetailSceneStrategy(currentDestination: NavKey?): SceneStrategy<NavKey> =
+    remember { SinglePaneSceneStrategy() }

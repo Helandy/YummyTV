@@ -20,7 +20,11 @@ internal class RateLimitedDataSource(
     private val limiter: DownloadRateLimiter,
 ) : DataSource by upstream {
 
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+    override fun read(
+        buffer: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int {
         val read = upstream.read(buffer, offset, length)
         if (read > 0) limiter.acquire(read)
         return read
@@ -32,8 +36,7 @@ internal class RateLimitedDataSource(
     ) : DataSource.Factory {
         private val limiter = DownloadRateLimiter(bytesPerSecond)
 
-        override fun createDataSource(): DataSource =
-            RateLimitedDataSource(upstream.createDataSource(), limiter)
+        override fun createDataSource(): DataSource = RateLimitedDataSource(upstream.createDataSource(), limiter)
     }
 }
 

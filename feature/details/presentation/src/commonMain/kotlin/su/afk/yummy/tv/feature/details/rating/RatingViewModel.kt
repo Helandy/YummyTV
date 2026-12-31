@@ -62,7 +62,7 @@ class RatingViewModel internal constructor(
                     copy(
                         isLoading = false,
                         error = UiText.Failure(
-                            cause = error ?: IllegalStateException(),
+                            cause = error ?: IllegalStateException("Failed to load rating"),
                             fallback = UiText.ComposeRes(Res.string.details_load_error),
                         ),
                     )
@@ -123,5 +123,4 @@ class RatingViewModel internal constructor(
             setState { copy(ratingSummary = summary) }
         }
     }
-
 }

@@ -13,6 +13,5 @@ class PendingMutationSyncWorker(
     private val flushRunner: PendingMutationFlushRunner,
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result =
-        if (flushRunner.flush()) Result.success() else Result.retry()
+    override suspend fun doWork(): Result = if (flushRunner.flush()) Result.success() else Result.retry()
 }

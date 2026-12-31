@@ -14,20 +14,23 @@ abstract class CollectionStorageDao {
         SELECT * FROM collection_details
         WHERE collectionId = :collectionId AND language = :language
         LIMIT 1
-        """
+        """,
     )
-    abstract suspend fun getDetailEntry(collectionId: Int, language: String): CollectionDetailEntry?
+    abstract suspend fun getDetailEntry(
+        collectionId: Int,
+        language: String,
+    ): CollectionDetailEntry?
 
     @Query(
         """
         SELECT * FROM collection_anime_items
         WHERE collectionId = :collectionId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getItems(
         collectionId: Int,
-        language: String
+        language: String,
     ): List<CollectionAnimeItemEntry>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -37,10 +40,16 @@ abstract class CollectionStorageDao {
     abstract suspend fun insertItems(entries: List<CollectionAnimeItemEntry>)
 
     @Query("DELETE FROM collection_details WHERE collectionId = :collectionId AND language = :language")
-    abstract suspend fun deleteDetail(collectionId: Int, language: String)
+    abstract suspend fun deleteDetail(
+        collectionId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM collection_anime_items WHERE collectionId = :collectionId AND language = :language")
-    abstract suspend fun deleteItems(collectionId: Int, language: String)
+    abstract suspend fun deleteItems(
+        collectionId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM collection_details WHERE collectionId = :collectionId")
     abstract suspend fun deleteDetailsForCollection(collectionId: Int)
@@ -55,7 +64,7 @@ abstract class CollectionStorageDao {
             dislikes = :dislikes,
             vote = :vote
         WHERE collectionId = :collectionId AND language = :language
-        """
+        """,
     )
     abstract suspend fun updateDetailVote(
         collectionId: Int,
@@ -90,7 +99,10 @@ abstract class CollectionStorageDao {
     abstract suspend fun deleteAllCatalogItems()
 
     @Transaction
-    open suspend fun getCollection(collectionId: Int, language: String): CollectionDetailCache? {
+    open suspend fun getCollection(
+        collectionId: Int,
+        language: String,
+    ): CollectionDetailCache? {
         val entry = getDetailEntry(collectionId, language) ?: return null
         return CollectionDetailCache(
             entry = entry,

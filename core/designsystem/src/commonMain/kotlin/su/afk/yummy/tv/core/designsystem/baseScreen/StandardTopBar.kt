@@ -33,7 +33,7 @@ fun StandardTopBar(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(end = compensateEnd)
+                    .padding(end = compensateEnd),
             ) {
                 content()
             }

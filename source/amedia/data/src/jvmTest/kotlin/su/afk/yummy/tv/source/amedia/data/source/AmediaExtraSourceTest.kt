@@ -36,18 +36,44 @@ class AmediaExtraSourceTest : BaseUnitTest() {
     private fun details(malId: Int?) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Мстители", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2026, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(12, 3, null, null), otherTitles = listOf("Revengers"),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            12,
+            3,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Revengers"),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+        malId = malId,
     )
 
-    private fun availability(vararg episodes: SourceEpisode, url: String = "https://amd.online/5753-x.html") = SourceAvailability(
-        sourceId = "amedia", key = "5753-x", url = url, episodesAvailable = episodes.size, episodesTotal = 12, ongoing = true,
-        qualities = emptyList(), variants = listOf(SourceVariant("5753", false, episodes.toList())),
+    private fun availability(
+        vararg episodes: SourceEpisode,
+        url: String = "https://amd.online/5753-x.html",
+    ) = SourceAvailability(
+        sourceId = "amedia",
+        key = "5753-x",
+        url = url,
+        episodesAvailable = episodes.size,
+        episodesTotal = 12,
+        ongoing = true,
+        qualities = emptyList(),
+        variants = listOf(SourceVariant("5753", false, episodes.toList())),
     )
 
-    private fun vod(number: Int, vodId: Long) = SourceEpisode(number, null, null, null, id = vodId.toString())
+    private fun vod(
+        number: Int,
+        vodId: Long,
+    ) = SourceEpisode(number, null, null, null, id = vodId.toString())
 
-    private fun rutube(number: Int, url: String) = SourceEpisode(number, null, null, null, url = url)
+    private fun rutube(
+        number: Int,
+        url: String,
+    ) = SourceEpisode(number, null, null, null, url = url)
 
     private fun videoRepository() = AmediaExtraVideoRepository(findAvailability, GetAmediaEpisodesUseCase())
 
@@ -55,7 +81,9 @@ class AmediaExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `videos are built per episode and lookup carries the app data`() = runTest {
-        coEvery { findAvailability("amedia", AvailabilityLookup(59088, "Мстители", listOf("Revengers"), 2026, "tv", 12)) } returns
+        coEvery {
+            findAvailability("amedia", AvailabilityLookup(59088, "Мстители", listOf("Revengers"), 2026, "tv", 12))
+        } returns
             availability(vod(2, 48111), vod(1, 47997))
 
         val videos = videoRepository().videos(details(59088))

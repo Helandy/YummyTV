@@ -51,7 +51,9 @@ class AccountChooserViewModel(
         when (event) {
             is Event.Start -> start(event.isTelevision)
             Event.OpenChooser -> viewModelScope.launch { loadAccounts(openChooser = true) }
-            Event.AddAccount -> setState { copy(phase = Phase.SIGN_IN, failed = false, errorDetails = null, rejectedUserId = null) }
+            Event.AddAccount -> setState {
+                copy(phase = Phase.SIGN_IN, failed = false, errorDetails = null, rejectedUserId = null)
+            }
             Event.SignInCompleted -> viewModelScope.launch { loadAccounts(openChooser = false) }
             Event.DismissChooser -> setState {
                 copy(
@@ -96,7 +98,10 @@ class AccountChooserViewModel(
         }
     }
 
-    private suspend fun loadAccounts(openChooser: Boolean, coldStart: Boolean = false) {
+    private suspend fun loadAccounts(
+        openChooser: Boolean,
+        coldStart: Boolean = false,
+    ) {
         setState { copy(busy = true, failed = false, errorDetails = null) }
         runSuspendCatching {
             val accounts = getSavedAccounts()

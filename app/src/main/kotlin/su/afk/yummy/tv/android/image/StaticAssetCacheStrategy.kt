@@ -41,7 +41,9 @@ internal class StaticAssetCacheStrategy(
         // Иначе по истечении срока Coil шёл бы за ним в сеть, а при недоступном CDN постер пропадал бы, хотя файл есть.
         val isPoster = yaniPosterCacheKey(networkRequest.url) != null
         val isFresh = cacheResponse.code == 200 && (isPoster || age in 0..StaticFreshness.inWholeMilliseconds)
-        val isStableAsset = isPoster || staticPrefixes().any { isOwnStatic(networkRequest.url, it) } || isImage(cacheResponse.headers["Content-Type"])
+        val isStableAsset =
+            isPoster || staticPrefixes().any { isOwnStatic(networkRequest.url, it) } ||
+                isImage(cacheResponse.headers["Content-Type"])
         return if (isFresh && isStableAsset) {
             CacheStrategy.ReadResult(cacheResponse)
         } else {
@@ -66,7 +68,10 @@ internal class StaticAssetCacheStrategy(
     internal companion object {
         val StaticFreshness = 30.days
 
-        fun isOwnStatic(url: String, staticPrefix: String): Boolean = staticPrefix.isNotEmpty() && url.startsWith(staticPrefix)
+        fun isOwnStatic(
+            url: String,
+            staticPrefix: String,
+        ): Boolean = staticPrefix.isNotEmpty() && url.startsWith(staticPrefix)
 
         /** Длина тела из `Content-Length`; `null`, если заголовка нет или тело сжато (длина — сжатая). */
         fun expectedBodyLength(headers: NetworkHeaders): Long? {
@@ -75,7 +80,8 @@ internal class StaticAssetCacheStrategy(
             return headers["Content-Length"]?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
         }
 
-        fun isImage(contentType: String?): Boolean = contentType?.trimStart()?.startsWith("image/", ignoreCase = true) == true
+        fun isImage(contentType: String?): Boolean =
+            contentType?.trimStart()?.startsWith("image/", ignoreCase = true) == true
     }
 }
 
@@ -99,7 +105,10 @@ private class LengthCheckedBody(
         if (written in 0 until expectedLength) throw truncated(written)
     }
 
-    override suspend fun writeTo(fileSystem: FileSystem, path: Path) {
+    override suspend fun writeTo(
+        fileSystem: FileSystem,
+        path: Path,
+    ) {
         delegate.writeTo(fileSystem, path)
         val written = fileSystem.metadata(path).size ?: return
         if (written != expectedLength) {

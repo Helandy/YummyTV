@@ -1,3 +1,6 @@
+// Синхронный Android ContentProvider.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.feature.catalog.android
 
 import android.app.SearchManager
@@ -66,9 +69,16 @@ class SystemSearchProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? = null
 
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun insert(
+        uri: Uri,
+        values: ContentValues?,
+    ): Uri? = null
 
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
+    override fun delete(
+        uri: Uri,
+        selection: String?,
+        selectionArgs: Array<out String>?,
+    ): Int = 0
 
     override fun update(
         uri: Uri,
@@ -77,32 +87,30 @@ class SystemSearchProvider : ContentProvider() {
         selectionArgs: Array<out String>?,
     ): Int = 0
 
-    private fun List<SearchItem>.toCursor(context: Context): Cursor =
-        MatrixCursor(SUGGESTION_COLUMNS).apply {
-            forEach { item ->
-                addRow(
-                    arrayOf<Any?>(
-                        item.id,
-                        item.title,
-                        item.rating?.let { context.getString(R.string.search_suggest_rating, it) }
-                            ?: context.getString(R.string.search_suggest_anime),
-                        item.poster.defaultUrl(),
-                        CONTENT_TYPE_VIDEO,
-                        null,
-                        null,
-                        item.id.toString(),
-                    )
-                )
-            }
+    private fun List<SearchItem>.toCursor(context: Context): Cursor = MatrixCursor(SUGGESTION_COLUMNS).apply {
+        forEach { item ->
+            addRow(
+                arrayOf<Any?>(
+                    item.id,
+                    item.title,
+                    item.rating?.let { context.getString(R.string.search_suggest_rating, it) }
+                        ?: context.getString(R.string.search_suggest_anime),
+                    item.poster.defaultUrl(),
+                    CONTENT_TYPE_VIDEO,
+                    null,
+                    null,
+                    item.id.toString(),
+                ),
+            )
         }
+    }
 
     private fun emptyCursor(): Cursor = MatrixCursor(SUGGESTION_COLUMNS)
 
     private fun searchUseCase(context: Context): SearchUseCase =
         org.koin.core.context.GlobalContext.get().get<SearchUseCase>()
 
-    private fun appContext(): Context =
-        checkNotNull(context?.applicationContext) { "ContentProvider is not attached." }
+    private fun appContext(): Context = checkNotNull(context?.applicationContext) { "ContentProvider is not attached." }
 
     private companion object {
         const val SEARCH_LIMIT = 10

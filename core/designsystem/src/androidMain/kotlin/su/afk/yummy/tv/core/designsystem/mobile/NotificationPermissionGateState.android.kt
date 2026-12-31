@@ -33,22 +33,19 @@ actual fun rememberNotificationPermissionGranted(refreshKey: Any?): Boolean {
     return granted
 }
 
-private fun Context.hasNotificationPermission(): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
+private fun Context.hasNotificationPermission(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.POST_NOTIFICATIONS,
+    ) == PackageManager.PERMISSION_GRANTED
 
 @Composable
-actual fun rememberNotificationPermissionGate(
-    runActionWhenDenied: Boolean,
-): NotificationPermissionGateState {
+actual fun rememberNotificationPermissionGate(runActionWhenDenied: Boolean): NotificationPermissionGateState {
     val context = LocalContext.current
     return remember(context, runActionWhenDenied) {
         NotificationPermissionGateState(
             runActionWhenDenied = runActionWhenDenied,
-            needsPermission = { !context.hasNotificationPermission() }
+            needsPermission = { !context.hasNotificationPermission() },
         )
     }
 }

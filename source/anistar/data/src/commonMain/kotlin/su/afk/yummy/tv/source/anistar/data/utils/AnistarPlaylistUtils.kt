@@ -1,10 +1,10 @@
 // Part of YummyTV — https://github.com/Helandy/YummyTV (CC BY-NC 4.0, see NOTICE)
 package su.afk.yummy.tv.source.anistar.data.utils
 
-private val ENTRY_START = Regex("title:\\s*\"([^\"]*)\",\\s*media_id:")
+private val ENTRY_START = Regex("""title:\s*"([^"]*)",\s*media_id:""")
 private val FILES = Regex("(?<![A-Za-z_])files:\\s*\\[(.*?)]", RegexOption.DOT_MATCHES_ALL)
 private val FILES_AS = Regex("files_as:\\s*\\[(.*?)]", RegexOption.DOT_MATCHES_ALL)
-private val FILE = Regex("title:\\s*\"(\\d+)\",\\s*file:\\s*\"([^\"]+)\"")
+private val FILE = Regex("""title:\s*"(\d+)",\s*file:\s*"([^"]+)"""")
 private val NUMBER = Regex("\\d+")
 
 /**

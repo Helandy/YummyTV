@@ -2,16 +2,16 @@ package su.afk.yummy.tv.core.preferences.auth
 
 import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.attribute.PosixFilePermissions
 import java.nio.file.attribute.PosixFilePermission
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.Base64
 import java.util.Locale
 import java.util.Properties
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * Платформенное хранилище секретов Desktop (токены авторизации, API-токены).
@@ -23,22 +23,27 @@ interface DesktopSecretStore {
 
     fun read(account: String): String?
 
-    fun write(account: String, value: String)
+    fun write(
+        account: String,
+        value: String,
+    )
 
     fun delete(account: String)
 }
 
 /** Хранилище в памяти для тестов. */
-class InMemoryDesktopSecretStore(
-    override val storageMode: TokenStorageMode = TokenStorageMode.KEYSTORE,
-) : DesktopSecretStore {
+class InMemoryDesktopSecretStore(override val storageMode: TokenStorageMode = TokenStorageMode.KEYSTORE) :
+    DesktopSecretStore {
     private val map = LinkedHashMap<String, String>()
 
     @Synchronized
     override fun read(account: String): String? = map[account]
 
     @Synchronized
-    override fun write(account: String, value: String) {
+    override fun write(
+        account: String,
+        value: String,
+    ) {
         map[account] = value
     }
 
@@ -49,9 +54,7 @@ class InMemoryDesktopSecretStore(
 }
 
 /** Файловый фолбэк с правами доступа только для владельца (`0600`). */
-class FileDesktopSecretStore(
-    private val file: File = defaultDesktopSecretsFile(),
-) : DesktopSecretStore {
+class FileDesktopSecretStore(private val file: File = defaultDesktopSecretsFile()) : DesktopSecretStore {
     override val storageMode: TokenStorageMode = TokenStorageMode.FALLBACK
 
     @Synchronized
@@ -62,7 +65,10 @@ class FileDesktopSecretStore(
     }
 
     @Synchronized
-    override fun write(account: String, value: String) {
+    override fun write(
+        account: String,
+        value: String,
+    ) {
         val props = loadProperties()
         props.setProperty(account, Base64.getEncoder().encodeToString(value.toByteArray(Charsets.UTF_8)))
         saveProperties(props)
@@ -98,13 +104,21 @@ class FileDesktopSecretStore(
         return props
     }
 
-    private fun saveProperties(props: Properties, requireAtomic: Boolean = false) {
+    private fun saveProperties(
+        props: Properties,
+        requireAtomic: Boolean = false,
+    ) {
         val path = file.toPath().toAbsolutePath()
         Files.createDirectories(path.parent)
         val temp = if ("posix" in path.fileSystem.supportedFileAttributeViews()) {
-            Files.createTempFile(path.parent, ".yummytv-secrets-", ".tmp", PosixFilePermissions.asFileAttribute(
-                setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
-            ))
+            Files.createTempFile(
+                path.parent,
+                ".yummytv-secrets-",
+                ".tmp",
+                PosixFilePermissions.asFileAttribute(
+                    setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
+                ),
+            )
         } else {
             Files.createTempFile(path.parent, ".yummytv-secrets-", ".tmp").also { restrictToOwner(it.toFile()) }
         }
@@ -196,7 +210,10 @@ class OsKeychainSecretStore(
     }
 
     @Synchronized
-    override fun write(account: String, value: String) {
+    override fun write(
+        account: String,
+        value: String,
+    ) {
         val safeAccount = sanitizeAccount(account)
         if (backend == Backend.FALLBACK && fallback is WindowsDpapiSecretStore) {
             fallback.write(safeAccount, value)
@@ -249,8 +266,9 @@ class OsKeychainSecretStore(
     private fun dirtyKey(account: String): String = "__pending_keychain_$account"
 
     private fun readMacOs(account: String): KeychainResult {
-        val res = runProcess(listOf("/usr/bin/security", "find-generic-password", "-s", serviceName, "-a", account, "-w"))
-            ?: return KeychainResult.Unavailable
+        val res =
+            runProcess(listOf("/usr/bin/security", "find-generic-password", "-s", serviceName, "-a", account, "-w"))
+                ?: return KeychainResult.Unavailable
         return when (res.exitCode) {
             0 -> decodeSecret(res.stdout.trim())?.let { KeychainResult.Found(it) } ?: KeychainResult.NotFound
             44 -> KeychainResult.NotFound // errSecItemNotFound
@@ -258,7 +276,10 @@ class OsKeychainSecretStore(
         }
     }
 
-    private fun writeMacOs(account: String, value: String): Boolean {
+    private fun writeMacOs(
+        account: String,
+        value: String,
+    ): Boolean {
         val encoded = Base64.getEncoder().encodeToString(value.toByteArray(Charsets.UTF_8))
         val command = "add-generic-password -U -s \"$serviceName\" -a \"$account\" -w \"$encoded\"\n"
         val res = runProcess(listOf("/usr/bin/security", "-i"), stdin = command) ?: return false
@@ -266,7 +287,8 @@ class OsKeychainSecretStore(
     }
 
     private fun deleteMacOs(account: String): Boolean {
-        val result = runProcess(listOf("/usr/bin/security", "delete-generic-password", "-s", serviceName, "-a", account))
+        val result =
+            runProcess(listOf("/usr/bin/security", "delete-generic-password", "-s", serviceName, "-a", account))
         return result?.exitCode in setOf(0, 44)
     }
 
@@ -280,7 +302,10 @@ class OsKeychainSecretStore(
         }
     }
 
-    private fun writeLinux(account: String, value: String): Boolean {
+    private fun writeLinux(
+        account: String,
+        value: String,
+    ): Boolean {
         val encoded = Base64.getEncoder().encodeToString(value.toByteArray(Charsets.UTF_8))
         val res = runProcess(
             listOf(secretTool, "store", "--label=YummyTV $account", "service", serviceName, "account", account),
@@ -298,9 +323,15 @@ class OsKeychainSecretStore(
         data object Unavailable : KeychainResult
     }
 
-    private data class ProcessResult(val exitCode: Int, val stdout: String)
+    private data class ProcessResult(
+        val exitCode: Int,
+        val stdout: String,
+    )
 
-    private fun runProcess(command: List<String>, stdin: String? = null): ProcessResult? {
+    private fun runProcess(
+        command: List<String>,
+        stdin: String? = null,
+    ): ProcessResult? {
         val process = try {
             ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.DISCARD).start()
         } catch (_: Exception) {
@@ -342,9 +373,12 @@ class OsKeychainSecretStore(
         return runCatching { String(Base64.getDecoder().decode(raw), Charsets.UTF_8) }.getOrElse { raw }
     }
 
-    private fun sanitizeAccount(account: String): String =
-        account.filter { it.isLetterOrDigit() || it == '_' || it == '-' || it == '.' }
-            .ifEmpty { "default" }
+    private fun sanitizeAccount(account: String): String = account.filter {
+        it.isLetterOrDigit() || it == '_' ||
+            it == '-' ||
+            it == '.'
+    }
+        .ifEmpty { "default" }
 
     companion object {
         const val DEFAULT_SERVICE_NAME = "su.afk.yummy.tv.desktop"

@@ -1,14 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.tv.list
 
-import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListState
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_open_page
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all_bloggers
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -33,10 +24,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
@@ -46,8 +37,17 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
-import su.afk.yummy.tv.feature.bloggers.utils.labelRes
+import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListState
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_open_page
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all_bloggers
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
 import su.afk.yummy.tv.feature.bloggers.ui.tv.view.BloggerVideoTvCard
+import su.afk.yummy.tv.feature.bloggers.utils.labelRes
 
 private const val ALL_CATEGORY_ID = "all"
 
@@ -66,53 +66,66 @@ fun BloggerVideosListTvScreen(
                 horizontal = TvScreenPadding.Horizontal,
                 vertical = TvScreenPadding.Vertical,
             ),
-        verticalArrangement = Arrangement.spacedBy(TvCardSpacing.Vertical)
+        verticalArrangement = Arrangement.spacedBy(TvCardSpacing.Vertical),
     ) {
         Text(
-            stringResource(if (state.animeId == null) Res.string.blogger_videos_title else Res.string.blogger_videos_anime_title),
+            stringResource(
+                if (state.animeId ==
+                    null
+                ) {
+                    Res.string.blogger_videos_title
+                } else {
+                    Res.string.blogger_videos_anime_title
+                },
+            ),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
         if (state.animeId == null) {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal)
+                horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal),
             ) {
                 FilterChip(
                     state.selectedCategory == ALL_CATEGORY_ID,
                     { onEvent(BloggerVideosListState.Event.CategorySelected(ALL_CATEGORY_ID)) },
-                    { Text(stringResource(Res.string.blogger_videos_all)) })
+                    { Text(stringResource(Res.string.blogger_videos_all)) },
+                )
                 state.categories.forEach { category ->
                     FilterChip(
                         state.selectedCategory == category.id,
                         { onEvent(BloggerVideosListState.Event.CategorySelected(category.id)) },
-                        { Text(category.title) })
+                        { Text(category.title) },
+                    )
                 }
             }
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal)
+                horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal),
             ) {
                 BloggerVideoSort.entries.forEach { sort ->
                     FilterChip(
                         state.sort == sort,
                         { onEvent(BloggerVideosListState.Event.SortSelected(sort)) },
-                        { Text(stringResource(sort.labelRes())) })
+                        { Text(stringResource(sort.labelRes())) },
+                    )
                 }
             }
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal)
+                horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal),
             ) {
                 FilterChip(
                     state.selectedBloggerId == null,
                     { onEvent(BloggerVideosListState.Event.BloggerSelected(null)) },
-                    { Text(stringResource(Res.string.blogger_videos_all_bloggers)) })
+                    { Text(stringResource(Res.string.blogger_videos_all_bloggers)) },
+                )
                 state.bloggers.forEach { blogger ->
                     FilterChip(
                         state.selectedBloggerId == blogger.id,
                         { onEvent(BloggerVideosListState.Event.BloggerSelected(blogger.id)) },
-                        { Text(blogger.nickname) })
+                        { Text(blogger.nickname) },
+                    )
                 }
                 state.selectedBloggerId?.let { bloggerId ->
                     FilterChip(

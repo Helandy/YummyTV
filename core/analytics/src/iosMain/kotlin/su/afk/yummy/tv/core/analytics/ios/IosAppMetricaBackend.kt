@@ -2,11 +2,12 @@ package su.afk.yummy.tv.core.analytics.ios
 
 import su.afk.yummy.tv.core.analytics.backend.AnalyticsBackend
 
-internal class IosAppMetricaBackend(
-    private val bridge: IosAppMetricaBridge,
-) : AnalyticsBackend {
+internal class IosAppMetricaBackend(private val bridge: IosAppMetricaBridge) : AnalyticsBackend {
 
-    override fun reportEvent(name: String, params: Map<String, String>) {
+    override fun reportEvent(
+        name: String,
+        params: Map<String, String>,
+    ) {
         bridge.reportEvent(name = name, params = params)
     }
 

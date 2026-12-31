@@ -1,14 +1,11 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.profileedit.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -22,9 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.domain.account.model.ProfileImageKind
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_edit_banner_recommended_size
@@ -32,6 +30,7 @@ import su.afk.yummy.tv.feature.account.resources.profile_edit_choose_avatar
 import su.afk.yummy.tv.feature.account.resources.profile_edit_choose_banner
 import su.afk.yummy.tv.feature.account.resources.profile_edit_images
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 internal fun ProfileMediaSection(
@@ -45,7 +44,7 @@ internal fun ProfileMediaSection(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 stringResource(Res.string.profile_edit_images),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
             AsyncImage(
                 model = avatarUrl,
@@ -116,9 +115,12 @@ private fun ProfileImageActions(
         Button(onClick = { onPick(kind) }, enabled = enabled) {
             Text(
                 stringResource(
-                    if (kind == ProfileImageKind.AVATAR) Res.string.profile_edit_choose_avatar
-                    else Res.string.profile_edit_choose_banner
-                )
+                    if (kind == ProfileImageKind.AVATAR) {
+                        Res.string.profile_edit_choose_avatar
+                    } else {
+                        Res.string.profile_edit_choose_banner
+                    },
+                ),
             )
         }
         if (hasImage) {

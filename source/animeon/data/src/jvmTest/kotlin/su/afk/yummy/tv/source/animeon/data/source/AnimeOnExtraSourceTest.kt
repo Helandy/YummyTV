@@ -35,16 +35,42 @@ class AnimeOnExtraSourceTest : BaseUnitTest() {
     private fun details() = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2023, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(28, 12, null, null), otherTitles = listOf("Frieren"),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = 52991,
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            28,
+            12,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Frieren"),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+        malId = 52991,
     )
 
-    private fun variant(key: String, title: String?, episodes: Int) =
-        SourceVariant(key, isDubbing = false, episodes = (1..episodes).map { SourceEpisode(it, null, null, null) }, title = title)
+    private fun variant(
+        key: String,
+        title: String?,
+        episodes: Int,
+    ) = SourceVariant(
+        key,
+        isDubbing = false,
+        episodes = (1..episodes).map {
+            SourceEpisode(it, null, null, null)
+        },
+        title = title,
+    )
 
     private val availability = SourceAvailability(
-        sourceId = "animeon", key = "924", url = "https://animeon.club/anime/924-frieren", episodesAvailable = 2,
-        episodesTotal = 28, ongoing = false, qualities = emptyList(),
+        sourceId = "animeon",
+        key = "924",
+        url = "https://animeon.club/anime/924-frieren",
+        episodesAvailable = 2,
+        episodesTotal = 28,
+        ongoing = false,
+        qualities = emptyList(),
         variants = listOf(
             variant("1093:1209", "FanVoxUA (Ashdi)", 2),
             variant("1093:3917", "FanVoxUA (Moon)", 2),
@@ -87,7 +113,13 @@ class AnimeOnExtraSourceTest : BaseUnitTest() {
     fun `stream carries the quality map and plays the best one`() = runTest {
         coEvery { repository.getStreams(AnimeOnTarget("924", 1093, 1209, 2)) } returns
             AnimeOnStreamsResult.Success(
-                AnimeOnStreams("https://a/index.m3u8", linkedMapOf("480p" to "https://a/480.m3u8", "1080p" to "https://a/1080.m3u8")),
+                AnimeOnStreams(
+                    "https://a/index.m3u8",
+                    linkedMapOf(
+                        "480p" to "https://a/480.m3u8",
+                        "1080p" to "https://a/1080.m3u8",
+                    ),
+                ),
             )
 
         val result = streamRepository().resolve("source://animeon/924/2/1093/1209") as PlayerStreamResolveResult.Stream
@@ -98,7 +130,8 @@ class AnimeOnExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `master without variants plays adaptively`() = runTest {
-        coEvery { repository.getStreams(any()) } returns AnimeOnStreamsResult.Success(AnimeOnStreams("https://a/index.m3u8"))
+        coEvery { repository.getStreams(any()) } returns
+            AnimeOnStreamsResult.Success(AnimeOnStreams("https://a/index.m3u8"))
 
         val result = streamRepository().resolve("source://animeon/924/1/1093/1209") as PlayerStreamResolveResult.Stream
 
@@ -109,7 +142,9 @@ class AnimeOnExtraSourceTest : BaseUnitTest() {
     @Test
     fun `stream headers reach the player`() = runTest {
         coEvery { repository.getStreams(any()) } returns
-            AnimeOnStreamsResult.Success(AnimeOnStreams("https://s/v.m3u8", headers = mapOf("Referer" to "https://moonanime.art/iframe/a/")))
+            AnimeOnStreamsResult.Success(
+                AnimeOnStreams("https://s/v.m3u8", headers = mapOf("Referer" to "https://moonanime.art/iframe/a/")),
+            )
 
         val result = streamRepository().resolve("source://animeon/924/1/1093/3917") as PlayerStreamResolveResult.Stream
 

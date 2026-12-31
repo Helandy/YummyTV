@@ -107,9 +107,13 @@ class ReviewsListViewModel(
         }
     }
 
-    private fun vote(review: AnimeReviewSummary, target: ReviewVote) {
+    private fun vote(
+        review: AnimeReviewSummary,
+        target: ReviewVote,
+    ) {
         if (!currentState.isSignedIn) {
-            toast(UiText.ComposeRes(Res.string.reviews_auth_required)); return
+            toast(UiText.ComposeRes(Res.string.reviews_auth_required))
+            return
         }
         val old = currentState.reactionOverrides[review.id] ?: review.reactions
         val optimistic = old.optimistic(target)

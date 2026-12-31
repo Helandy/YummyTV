@@ -14,37 +14,36 @@ import su.afk.yummy.tv.feature.details.details.model.SubscriptionOption
  */
 internal fun List<AnimeVideo>.toSubscriptionOptions(
     pendingStates: Map<String, Boolean> = emptyMap(),
-): List<SubscriptionOption> =
-    filter { it.id > 0 && it.dubbing.isNotBlank() }
-        .groupBy { SubscriptionKeys.subscriptionKey(it.playerId, it.player, it.dubbing) }
-        .map { (key, videos) ->
-            val latest = videos.maxWith(
-                compareBy<AnimeVideo> { it.episode.toIntOrNull() ?: 0 }.thenBy { it.id }
-            )
-            SubscriptionOptionWithViews(
-                option = SubscriptionOption(
-                    key = key,
-                    playerId = latest.playerId,
-                    player = latest.player,
-                    dubbing = latest.dubbing,
-                    episodesCount = videos.size,
-                    // Отписываться безопаснее тем видео, которое сервер сам считает подписанным.
-                    subscriptionVideoId = videos.firstOrNull { it.isSubscribed }?.id ?: latest.id,
-                    isSubscribed = pendingStates[key] ?: videos.any { it.isSubscribed },
-                ),
-                totalViews = videos.sumOf { it.views ?: 0 },
-            )
-        }
-        .groupBy { it.option.dubbing.trim().lowercase() }
-        .values
-        .sortedByDescending { group -> group.sumOf { it.totalViews } }
-        .flatMap { group ->
-            group.sortedWith(
-                compareByDescending<SubscriptionOptionWithViews> { it.totalViews }
-                    .thenBy { it.option.player }
-            )
-        }
-        .map { it.option }
+): List<SubscriptionOption> = filter { it.id > 0 && it.dubbing.isNotBlank() }
+    .groupBy { SubscriptionKeys.subscriptionKey(it.playerId, it.player, it.dubbing) }
+    .map { (key, videos) ->
+        val latest = videos.maxWith(
+            compareBy<AnimeVideo> { it.episode.toIntOrNull() ?: 0 }.thenBy { it.id },
+        )
+        SubscriptionOptionWithViews(
+            option = SubscriptionOption(
+                key = key,
+                playerId = latest.playerId,
+                player = latest.player,
+                dubbing = latest.dubbing,
+                episodesCount = videos.size,
+                // Отписываться безопаснее тем видео, которое сервер сам считает подписанным.
+                subscriptionVideoId = videos.firstOrNull { it.isSubscribed }?.id ?: latest.id,
+                isSubscribed = pendingStates[key] ?: videos.any { it.isSubscribed },
+            ),
+            totalViews = videos.sumOf { it.views ?: 0 },
+        )
+    }
+    .groupBy { it.option.dubbing.trim().lowercase() }
+    .values
+    .sortedByDescending { group -> group.sumOf { it.totalViews } }
+    .flatMap { group ->
+        group.sortedWith(
+            compareByDescending<SubscriptionOptionWithViews> { it.totalViews }
+                .thenBy { it.option.player },
+        )
+    }
+    .map { it.option }
 
 private data class SubscriptionOptionWithViews(
     val option: SubscriptionOption,

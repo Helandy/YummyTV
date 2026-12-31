@@ -22,7 +22,8 @@ class AnimebesstRepositoryImplTest : BaseUnitTest() {
     private val masterUrl =
         "https://plus4.aff1best.org/content/vod/serials/kikansha_no_mahou_wa_tokubetsu_desu/s02/kikansha_no_mahou_wa_tokubetsu_desu_1/hls/index.m3u8"
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     private fun createRepository() = AnimebesstRepositoryImpl(api)
 
@@ -55,7 +56,9 @@ class AnimebesstRepositoryImplTest : BaseUnitTest() {
     @Test
     fun `network error on every host propagates, a missing page on every host is not found`() = runTest {
         coEvery { api.getText(any()) } throws IOException("down")
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { createRepository().getStreams(target) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { createRepository().getStreams(target) }
+        }
 
         coEvery { api.getText(any()) } returns null
         assertNull(createRepository().getStreams(target))

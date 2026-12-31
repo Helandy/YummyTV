@@ -9,6 +9,5 @@ object DocumentStorageModule {
     internal fun provideDocumentCacheStore(db: AppDatabase): DocumentCacheStore =
         DocumentCacheStore(db.documentCacheDao())
 
-    internal fun provideDocumentCacheStorage(store: DocumentCacheStore): DocumentCacheStorage =
-        store
+    internal fun provideDocumentCacheStorage(store: DocumentCacheStore): DocumentCacheStorage = store
 }

@@ -16,8 +16,12 @@ val sourceAnime4kDataModule = module {
     factory { Anime4kExtraStreamRepository(resolveStreams = get(), featureGate = get(), messages = get()) }
     factory { Anime4kExtraVideoRepository(getTitle = get(), featureGate = get()) }
     single<Anime4kRepository> { get<AvailabilityAnime4kRepository>() }
-    factory<ExtraVideoRepository>(named("SourceAnime4kData.bindExtraVideoRepository")) { get<Anime4kExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAnime4kData.bindExtraStreamRepository")) { get<Anime4kExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAnime4kData.bindExtraVideoRepository")) {
+        get<Anime4kExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAnime4kData.bindExtraStreamRepository")) {
+        get<Anime4kExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

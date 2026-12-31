@@ -4,9 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.analyticsType
 
-internal class CollectionAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class CollectionAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл экран коллекции.
      *
@@ -44,7 +42,11 @@ internal class CollectionAnalytics(
      *
      * Параметры: collection_id, anime_id, anime_name.
      */
-    fun eventAnimeSelected(collectionId: Int, animeId: Int, animeName: String? = null) {
+    fun eventAnimeSelected(
+        collectionId: Int,
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_ANIME_SELECTED,
             analyticsParamsOf(

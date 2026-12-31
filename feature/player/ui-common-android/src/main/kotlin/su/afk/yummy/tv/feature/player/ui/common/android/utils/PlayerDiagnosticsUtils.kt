@@ -61,7 +61,6 @@ fun playbackStateName(state: Int): String = when (state) {
 
 fun Long.toSecondsText(): String = String.format(Locale.US, "%.1f", this / 1000f)
 
-fun Long.toMbpsText(): String =
-    if (this <= 0L) "–" else String.format(Locale.US, "%.1f", this / 1_000_000f)
+fun Long.toMbpsText(): String = if (this <= 0L) "–" else String.format(Locale.US, "%.1f", this / 1_000_000f)
 
 fun Int.toMbpsText(): String = toLong().toMbpsText()

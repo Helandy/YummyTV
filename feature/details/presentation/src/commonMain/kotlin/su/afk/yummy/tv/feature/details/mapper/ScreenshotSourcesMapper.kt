@@ -12,7 +12,10 @@ private const val FIRST_EPISODE = "1"
 private const val SPARSE_TMDB_TARGET_COUNT = 6
 
 /** Стабильный ключ кэша картинок карточки: тайтл и позиция в ряду, не зависит от источника ссылки. */
-private fun screenshotCacheKey(animeId: Int, index: Int): String = "screenshot_v1:$animeId:$index"
+private fun screenshotCacheKey(
+    animeId: Int,
+    index: Int,
+): String = "screenshot_v1:$animeId:$index"
 
 /**
  * Скриншоты деталки из трёх источников по приоритету: кадры серии 1 из TMDB, их копия на нашем хосте, скриншоты Yani.

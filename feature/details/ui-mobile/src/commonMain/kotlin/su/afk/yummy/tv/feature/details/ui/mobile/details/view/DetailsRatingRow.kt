@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.details.view
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -31,20 +31,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.toRatingColor
 import su.afk.yummy.tv.core.designsystem.components.toRatingTextColor
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.utils.formatting.formatRating
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.RatingLabel
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_kinopoisk_rating
 import su.afk.yummy.tv.feature.details.resources.details_mal_rating
 import su.afk.yummy.tv.feature.details.resources.details_rating_button
 import su.afk.yummy.tv.feature.details.resources.details_shikimori_rating
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.RatingLabel
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DetailsRatingRow(

@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import su.afk.yummy.tv.feature.player.ui.mobile.currentScreenWidthDp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.feature.player.ui.mobile.currentScreenWidthDp
 
 @Composable
 internal fun MobilePlayerActionButton(

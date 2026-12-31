@@ -13,7 +13,8 @@ import su.afk.yummy.tv.source.fenix.data.model.FenixPage
 private const val DEFAULT_EDITION = "tv"
 private const val FENIX_ORIGIN = "https://fenixplay.xyz"
 
-private val PAGE_URL = Regex("""^https://fenixplay\.xyz(/(vod|embed)/[A-Za-z0-9_.-]{1,2048})(?:\?([^#\s]*))?(?:#.*)?$""")
+private val PAGE_URL =
+    Regex("""^https://fenixplay\.xyz(/(vod|embed)/[A-Za-z0-9_.-]{1,2048})(?:\?([^#\s]*))?(?:#.*)?$""")
 private val MEDIA_URL = Regex("""^https://(?:[a-z0-9-]+\.)*fenixplay\.xyz/""")
 private val SLUG = Regex("^[A-Za-z0-9_-]{1,200}$")
 private val PLAYLIST_MARKER = Regex("""FENIX_PLAYLIST\s*=\s*(?=\{)""")
@@ -57,7 +58,10 @@ internal fun fenixEdgeAccess(html: String): FenixEdgeAccess? {
  * Тот же мастер на запасном хосте: путь и query сохраняются, origin заменяется, вместо `token` идёт `edge` — так же делает
  * официальный плеер при медленном основном хосте. `null` для чужого адреса мастера.
  */
-internal fun signedFenixEdgeMaster(master: String, edge: FenixEdgeAccess): String? {
+internal fun signedFenixEdgeMaster(
+    master: String,
+    edge: FenixEdgeAccess,
+): String? {
     val match = MEDIA_URL.find(master) ?: return null
     val rest = master.substring(match.range.last)
     val base = rest.substringBefore('#')
@@ -70,14 +74,16 @@ internal fun signedFenixEdgeMaster(master: String, edge: FenixEdgeAccess): Strin
 /**
  * Серия страницы. На `/vod/` серия одна, на `/embed/` — по `ep` и `edition`. `null`, если серии нет.
  */
-internal fun fenixEpisode(playlist: FenixPlaylistDto, page: FenixPage): FenixEpisodeDto? =
-    if (page.isVod) {
-        playlist.episodes.firstOrNull()
-    } else {
-        val number = page.episode
-        val edition = page.edition ?: playlist.defaultEdition?.lowercase() ?: DEFAULT_EDITION
-        number?.let { playlist.episodes.firstOrNull { it.number == number && it.editionKey() == edition } }
-    }
+internal fun fenixEpisode(
+    playlist: FenixPlaylistDto,
+    page: FenixPage,
+): FenixEpisodeDto? = if (page.isVod) {
+    playlist.episodes.firstOrNull()
+} else {
+    val number = page.episode
+    val edition = page.edition ?: playlist.defaultEdition?.lowercase() ?: DEFAULT_EDITION
+    number?.let { playlist.episodes.firstOrNull { it.number == number && it.editionKey() == edition } }
+}
 
 /** Отдаёт ли серия потоки сама: у страниц нового вида в индексе серий их нет, они приходят отдельным запросом. */
 internal fun FenixEpisodeDto.hasStreams(): Boolean = hlsMasterUrl != null || tracks.any { it.hlsUrl != null }
@@ -86,7 +92,10 @@ internal fun FenixEpisodeDto.hasStreams(): Boolean = hlsMasterUrl != null || tra
 internal fun FenixEpisodeDto.editionKey(): String = (edition ?: DEFAULT_EDITION).lowercase()
 
 /** Путь запроса потоков серии; `null` для испорченного `slug` страницы. */
-internal fun fenixEpisodeDetailPath(slug: String?, episode: FenixEpisodeDto): String? =
+internal fun fenixEpisodeDetailPath(
+    slug: String?,
+    episode: FenixEpisodeDto,
+): String? =
     slug?.takeIf { SLUG.matches(it) }?.let { "/api/playback/$it/episodes/${episode.editionKey()}/${episode.number}" }
 
 /** Серия из ответа `GET /api/playback/…/episodes/…`; `null` для чужого вида ответа. */
@@ -96,7 +105,11 @@ internal fun fenixEpisodeDetail(body: String): FenixEpisodeDto? = decode<FenixEp
  * HLS-мастер выбранной озвучки серии. На `/vod/` озвучка — та, чей `vod_url` равен адресу страницы. На `/embed/` — по
  * названию [track] без учёта регистра. Без совпадения играет дорожка по умолчанию (оригинал). `null`, если потоков нет.
  */
-internal fun fenixEpisodeMaster(episode: FenixEpisodeDto, page: FenixPage, track: String?): String? {
+internal fun fenixEpisodeMaster(
+    episode: FenixEpisodeDto,
+    page: FenixPage,
+    track: String?,
+): String? {
     val chosen = episode.tracks.firstOrNull { page.isVod && it.vodUrl == page.path }
         ?: track?.let { wanted -> episode.tracks.firstOrNull { it.label.equals(wanted, ignoreCase = true) } }
         ?: episode.tracks.firstOrNull { it.isDefault }
@@ -105,25 +118,33 @@ internal fun fenixEpisodeMaster(episode: FenixEpisodeDto, page: FenixPage, track
 }
 
 /** Мастер серии прямо из индекса страницы (старый вид страниц); `null`, если серии или потоков в индексе нет. */
-internal fun fenixMasterUrl(playlist: FenixPlaylistDto, page: FenixPage, track: String?): String? =
-    fenixEpisode(playlist, page)?.let { fenixEpisodeMaster(it, page, track) }
+internal fun fenixMasterUrl(
+    playlist: FenixPlaylistDto,
+    page: FenixPage,
+    track: String?,
+): String? = fenixEpisode(playlist, page)?.let { fenixEpisodeMaster(it, page, track) }
 
 /** Мастер с токеном доступа в query. Токен уходит только на хосты Fenix: чужой адрес в плейлисте даёт `null`. */
-internal fun signedFenixMaster(master: String, token: String): String? {
+internal fun signedFenixMaster(
+    master: String,
+    token: String,
+): String? {
     if (!MEDIA_URL.containsMatchIn(master)) return null
     if (master.contains("token=")) return master
     return master + (if ('?' in master) "&" else "?") + "token=" + token
 }
 
-private inline fun <reified T> decode(source: String): T? =
-    try {
-        json.decodeFromString<T>(source)
-    } catch (_: SerializationException) {
-        null
-    }
+private inline fun <reified T> decode(source: String): T? = try {
+    json.decodeFromString<T>(source)
+} catch (_: SerializationException) {
+    null
+}
 
 /** Объект `{…}`, начинающийся сразу после первого совпадения [marker]: скобки считаются с учётом строк и экранирования. */
-private fun jsonObjectAfter(html: String, marker: Regex): String? {
+private fun jsonObjectAfter(
+    html: String,
+    marker: Regex,
+): String? {
     val start = marker.find(html)?.range?.last?.plus(1) ?: return null
     var depth = 0
     var inString = false

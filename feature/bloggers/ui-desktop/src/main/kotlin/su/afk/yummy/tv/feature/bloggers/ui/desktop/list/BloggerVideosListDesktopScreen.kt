@@ -36,7 +36,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopFilterPill
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopVideoCard
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
@@ -52,6 +51,7 @@ import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_sort_new
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_sort_old
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_sort_top
 import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun BloggerVideosListDesktopScreen(
@@ -64,8 +64,16 @@ fun BloggerVideosListDesktopScreen(
 
     BaseDesktopScreen(
         isLoading = videos.loadState.refresh is LoadState.Loading && videos.itemCount == 0,
-        isEmpty = videos.loadState.refresh !is LoadState.Loading && videos.itemCount == 0 && videos.loadState.refresh !is LoadState.Error,
-        error = if (videos.loadState.refresh is LoadState.Error && videos.itemCount == 0) stringResource(Res.string.blogger_videos_error) else null,
+        isEmpty =
+        videos.loadState.refresh !is LoadState.Loading && videos.itemCount == 0 &&
+            videos.loadState.refresh !is LoadState.Error,
+        error = if (videos.loadState.refresh is LoadState.Error &&
+            videos.itemCount == 0
+        ) {
+            stringResource(Res.string.blogger_videos_error)
+        } else {
+            null
+        },
         onRetry = videos::retry,
         emptyContent = {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -94,7 +102,15 @@ fun BloggerVideosListDesktopScreen(
                         modifier = Modifier.testTag("bloggerVideosBack"),
                     )
                     Text(
-                        text = stringResource(if (state.animeId == null) Res.string.blogger_videos_title else Res.string.blogger_videos_anime_title),
+                        text = stringResource(
+                            if (state.animeId ==
+                                null
+                            ) {
+                                Res.string.blogger_videos_title
+                            } else {
+                                Res.string.blogger_videos_anime_title
+                            },
+                        ),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -154,7 +170,10 @@ fun BloggerVideosListDesktopScreen(
                         }
                         if (state.selectedCategory != "all" || state.selectedBloggerId != null) {
                             TextButton(onClick = { onEvent(BloggerVideosListState.Event.FiltersReset) }) {
-                                Text(stringResource(Res.string.blogger_filters_reset), color = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    stringResource(Res.string.blogger_filters_reset),
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                             }
                         }
                     }

@@ -19,7 +19,10 @@ data class DownloadTask(
     val playerName: String = "",
     val maxHeight: Int? = null,
 ) : DownloadQueueEntry {
-    fun restoredStatus(fileExists: Boolean, hasSource: Boolean): DownloadStatus = when {
+    fun restoredStatus(
+        fileExists: Boolean,
+        hasSource: Boolean,
+    ): DownloadStatus = when {
         fileExists -> DownloadStatus.Done
         status == DownloadStatus.Done -> DownloadStatus.Missing
         !hasSource -> DownloadStatus.NeedsLink

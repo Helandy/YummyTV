@@ -1,5 +1,12 @@
 package su.afk.yummy.tv.data.videodownload.desktop
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
+import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
+import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
 import java.io.File
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -13,33 +20,43 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
-import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
-import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
 
 class DownloadDirectoriesTest {
-    private class FakeQueue(private val directory: File) : DesktopDownloadRepository, AutoCloseable {
+    private class FakeQueue(private val directory: File) :
+        DesktopDownloadRepository,
+        AutoCloseable {
         override val tasks = MutableStateFlow<List<DownloadTask>>(emptyList())
         var closed = false
-        override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?, videoId: Int?, playerName: String) {
-            tasks.value += DownloadTask(id = episode.toLong(), title = title, hls = false, status = DownloadStatus.Running)
+        override fun enqueue(
+            title: String,
+            url: String,
+            animeId: Int,
+            episode: String,
+            dubbing: String,
+            maxHeight: Int?,
+            videoId: Int?,
+            playerName: String,
+        ) {
+            tasks.value +=
+                DownloadTask(id = episode.toLong(), title = title, hls = false, status = DownloadStatus.Running)
         }
         override fun resume(id: Long) = Unit
         override fun pause(id: Long) = Unit
-        override fun delete(id: Long) { tasks.value = tasks.value.filterNot { it.id == id } }
+        override fun delete(id: Long) {
+            tasks.value = tasks.value.filterNot { it.id == id }
+        }
         override fun open(id: Long) = File(directory, "$id.mp4").toURI().toString()
-        override fun close() { closed = true }
+        override fun close() {
+            closed = true
+        }
     }
 
     @Test
     fun changeFolderKeepsOldManagerAliveAndRestoresBothDirectories() {
         val root = Files.createTempDirectory("download-directories").toFile().canonicalFile
         try {
-            val old = File(root, "old"); val new = File(root, "new")
+            val old = File(root, "old")
+            val new = File(root, "new")
             val registry = DownloadDirectoryRegistry(File(root, "registry"))
             var selected = old
             val queues = mutableMapOf<File, FakeQueue>()
@@ -54,9 +71,14 @@ class DownloadDirectoriesTest {
             manager.close()
             assertTrue(queues.values.all { it.closed })
             val restored = mutableListOf<File>()
-            DownloadDirectories({ new }, registry) { file -> restored += file; FakeQueue(file) }.close()
+            DownloadDirectories({ new }, registry) { file ->
+                restored += file
+                FakeQueue(file)
+            }.close()
             assertEquals(listOf(old, new), restored)
-        } finally { root.deleteRecursively() }
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test
@@ -76,7 +98,10 @@ class DownloadDirectoriesTest {
                         accepted.countDown()
                         check(release.await(10, TimeUnit.SECONDS))
                         socket.getOutputStream().write(
-                            "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc".toByteArray(),
+                            (
+                                "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\n" +
+                                    "Content-Length: 3\r\nConnection: close\r\n\r\nabc"
+                                ).toByteArray(),
                         )
                     }
                 }
@@ -87,7 +112,14 @@ class DownloadDirectoriesTest {
                     manager.enqueue("new", "invalid", 0, "", "")
                     release.countDown()
                     val done = runBlocking {
-                        withTimeout(10_000) { manager.tasks.first { rows -> rows.any { it.title == "active" && it.status == DownloadStatus.Done } } }
+                        withTimeout(10_000) {
+                            manager.tasks.first { rows ->
+                                rows.any {
+                                    it.title == "active" &&
+                                        it.status == DownloadStatus.Done
+                                }
+                            }
+                        }
                     }
                     val id = done.single { it.title == "active" }.id
                     assertEquals("abc", File(old, "$id.mp4").readText())
@@ -115,16 +147,32 @@ class DownloadDirectoriesTest {
             val registry = DownloadDirectoryRegistry(File(root, "registry"))
             var selected = old
             DownloadDirectories({ selected }, registry).use { manager ->
-                assertEquals(video.toURI().toString(), manager.open(manager.tasks.value.single { it.title == "old" }.id))
+                assertEquals(
+                    video.toURI().toString(),
+                    manager.open(
+                        manager.tasks.value.single {
+                            it.title == "old"
+                        }.id,
+                    ),
+                )
                 selected = new
                 manager.enqueue("new", "invalid url", 0, "", "")
                 assertEquals(2, manager.tasks.value.size)
             }
             DownloadDirectories({ selected }, registry).use { restored ->
-                assertEquals(video.toURI().toString(), restored.open(restored.tasks.value.single { it.title == "old" }.id))
+                assertEquals(
+                    video.toURI().toString(),
+                    restored.open(
+                        restored.tasks.value.single {
+                            it.title == "old"
+                        }.id,
+                    ),
+                )
                 assertEquals(setOf("old", "new"), restored.tasks.value.map { it.title }.toSet())
             }
-        } finally { root.deleteRecursively() }
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test
@@ -143,6 +191,8 @@ class DownloadDirectoriesTest {
             assertFails { manager.enqueue("second", "https://example.org/2", 0, "", "") }
             assertEquals(listOf(File(root, "old")), created)
             manager.close()
-        } finally { root.deleteRecursively() }
+        } finally {
+            root.deleteRecursively()
+        }
     }
 }

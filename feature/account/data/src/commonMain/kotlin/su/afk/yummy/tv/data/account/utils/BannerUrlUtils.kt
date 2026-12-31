@@ -7,8 +7,7 @@ private val croppedBannerRegex = Regex("""^(.*/banners/)cropped/([^/?]+)\.webp(\
  * API в поле `full` отдаёт тот же cropped-URL, поэтому адрес выводим из cropped.
  * Существует только в AVIF; null, если URL не похож на cropped-баннер.
  */
-internal fun String.toWideBannerUrl(): String? =
-    croppedBannerRegex.matchEntire(this)?.let { match ->
-        val (prefix, name, query) = match.destructured
-        "${prefix}full/$name.avif$query"
-    }
+internal fun String.toWideBannerUrl(): String? = croppedBannerRegex.matchEntire(this)?.let { match ->
+    val (prefix, name, query) = match.destructured
+    "${prefix}full/$name.avif$query"
+}

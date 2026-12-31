@@ -10,15 +10,12 @@ import su.afk.yummy.tv.source.anidub.domain.repository.AniDubRepository
  * плеера читаются в момент воспроизведения. Отсутствие тайтла, плеера или серии — [AniDubStreamsResult.NotFound], сбой сети —
  * [AniDubStreamsResult.Failed].
  */
-class ResolveAniDubStreamsUseCase(
-    private val repository: AniDubRepository,
-) {
-    suspend operator fun invoke(target: AniDubTarget): AniDubStreamsResult =
-        try {
-            repository.getStreams(target)?.let { AniDubStreamsResult.Success(it) } ?: AniDubStreamsResult.NotFound
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            AniDubStreamsResult.Failed(error.message)
-        }
+class ResolveAniDubStreamsUseCase(private val repository: AniDubRepository) {
+    suspend operator fun invoke(target: AniDubTarget): AniDubStreamsResult = try {
+        repository.getStreams(target)?.let { AniDubStreamsResult.Success(it) } ?: AniDubStreamsResult.NotFound
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        AniDubStreamsResult.Failed(error.message)
+    }
 }

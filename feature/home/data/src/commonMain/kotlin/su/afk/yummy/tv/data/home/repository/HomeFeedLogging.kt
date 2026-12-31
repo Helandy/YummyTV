@@ -21,40 +21,39 @@ internal fun YaniFeedDto.summaryForLog(): String {
         append(" bloggerVideos=${data.blogger.videos.items.size}")
         append(" collections=${data.collections.size}")
         append(" newVideoSamples=")
-        append(data.newVideos.take(LOG_SAMPLE_LIMIT).joinToString(prefix = "[", postfix = "]") {
-            it.summaryForLog()
-        })
+        append(
+            data.newVideos.take(LOG_SAMPLE_LIMIT).joinToString(prefix = "[", postfix = "]") {
+                it.summaryForLog()
+            },
+        )
     }
 }
 
-internal fun YaniVideoDto.summaryForLog(): String =
-    "video=$videoId anime=$animeId title=${title.safeForLog()} " +
-            "episode=${episodeTitle.safeForLog()} dub=${dubTitle.safeForLog()} " +
-            "player=${playerTitle.safeForLog()}"
+internal fun YaniVideoDto.summaryForLog(): String = "video=$videoId anime=$animeId title=${title.safeForLog()} " +
+    "episode=${episodeTitle.safeForLog()} dub=${dubTitle.safeForLog()} " +
+    "player=${playerTitle.safeForLog()}"
 
 internal fun HomeFeed.summaryForLog(): String =
     "continueWatching=${continueWatchingItems.size} hero=${heroItems.size} sections=" +
-            sections.joinToString(prefix = "[", postfix = "]") { section ->
-                "${section.type}:${section.items.size}"
-            }
+        sections.joinToString(prefix = "[", postfix = "]") { section ->
+            "${section.type}:${section.items.size}"
+        }
 
 internal fun List<HomeContinueWatchingItem>.summaryForLog(): String =
     take(LOG_SAMPLE_LIMIT).joinToString(prefix = "[", postfix = "]") {
         "anime=${it.animeId} episode=${it.episode.safeForLog()} video=${it.videoId} " +
-                "durationMs=${it.durationMs} screenshot=${it.screenshotSourceForLog()}"
+            "durationMs=${it.durationMs} screenshot=${it.screenshotSourceForLog()}"
     }
 
-internal fun HomeContinueWatchingItem.screenshotSourceForLog(): String =
-    when {
-        screenshotUrl.isBlank() -> "none"
-        screenshotUrl.contains("kodik", ignoreCase = true) -> "kodik"
-        screenshotUrl.isLikelyImageUrl() -> "direct"
-        else -> "source"
-    }
+internal fun HomeContinueWatchingItem.screenshotSourceForLog(): String = when {
+    screenshotUrl.isBlank() -> "none"
+    screenshotUrl.contains("kodik", ignoreCase = true) -> "kodik"
+    screenshotUrl.isLikelyImageUrl() -> "direct"
+    else -> "source"
+}
 
-internal fun String?.safeForLog(): String =
-    this
-        ?.lineSequence()
-        ?.joinToString(" ")
-        ?.take(LOG_TEXT_LIMIT)
-        ?: "null"
+internal fun String?.safeForLog(): String = this
+    ?.lineSequence()
+    ?.joinToString(" ")
+    ?.take(LOG_TEXT_LIMIT)
+    ?: "null"

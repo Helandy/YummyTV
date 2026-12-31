@@ -30,7 +30,6 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_user_search
@@ -40,6 +39,7 @@ import su.afk.yummy.tv.feature.account.resources.user_search_hint
 import su.afk.yummy.tv.feature.account.resources.user_search_initial
 import su.afk.yummy.tv.feature.account.resources.user_search_submit
 import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun UserSearchDesktopScreen(
@@ -50,15 +50,33 @@ fun UserSearchDesktopScreen(
     val results = state.results.collectAsLazyPagingItems()
     BaseDesktopScreen(
         isLoading = state.isSearchActive && results.loadState.refresh is LoadState.Loading && results.itemCount == 0,
-        isEmpty = state.isSearchActive && results.loadState.refresh !is LoadState.Loading && results.itemCount == 0 && results.loadState.refresh !is LoadState.Error,
-        error = if (state.isSearchActive && results.loadState.refresh is LoadState.Error && results.itemCount == 0) stringResource(Res.string.user_search_error) else null,
+        isEmpty =
+        state.isSearchActive && results.loadState.refresh !is LoadState.Loading && results.itemCount == 0 &&
+            results.loadState.refresh !is LoadState.Error,
+        error = if (state.isSearchActive && results.loadState.refresh is LoadState.Error &&
+            results.itemCount == 0
+        ) {
+            stringResource(Res.string.user_search_error)
+        } else {
+            null
+        },
         onRetry = results::retry,
         emptyContent = {
-            Text(stringResource(if (state.isSearchActive) Res.string.user_search_empty else Res.string.user_search_initial))
+            Text(
+                stringResource(
+                    if (state.isSearchActive) Res.string.user_search_empty else Res.string.user_search_initial,
+                ),
+            )
         },
         topBar = {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { onEvent(UserSearchState.Event.BackSelected) }, modifier = Modifier.testTag("userSearchBack")) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TextButton(onClick = {
+                    onEvent(UserSearchState.Event.BackSelected)
+                }, modifier = Modifier.testTag("userSearchBack")) {
                     Text(stringResource(DesktopRes.string.desktop_back))
                 }
                 Text(stringResource(Res.string.account_user_search), style = MaterialTheme.typography.headlineSmall)
@@ -71,7 +89,9 @@ fun UserSearchDesktopScreen(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { onEvent(UserSearchState.Event.SearchSubmitted) }),
                 )
-                OutlinedButton(onClick = { onEvent(UserSearchState.Event.SearchSubmitted) }, modifier = Modifier.testTag("submitUserSearch")) {
+                OutlinedButton(onClick = {
+                    onEvent(UserSearchState.Event.SearchSubmitted)
+                }, modifier = Modifier.testTag("submitUserSearch")) {
                     Text(stringResource(Res.string.user_search_submit))
                 }
             }
@@ -84,24 +104,36 @@ fun UserSearchDesktopScreen(
                 items(results.itemCount) { index ->
                     val user = results[index] ?: return@items
                     Row(
-                        Modifier.fillMaxWidth().clickable { onEvent(UserSearchState.Event.UserSelected(user.nickname, user.id)) }
+                        Modifier.fillMaxWidth().clickable {
+                            onEvent(UserSearchState.Event.UserSelected(user.nickname, user.id))
+                        }
                             .testTag("userSearchResult_${user.id}").padding(12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        user.avatarUrl?.let { AsyncImage(model = it, contentDescription = null, modifier = Modifier.size(48.dp)) }
+                        user.avatarUrl?.let {
+                            AsyncImage(model = it, contentDescription = null, modifier = Modifier.size(48.dp))
+                        }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(user.nickname, style = MaterialTheme.typography.titleMedium)
-                            Text("id${user.id}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "id${user.id}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
-                if (results.loadState.append is LoadState.Loading) item {
-                    CircularProgressIndicator(modifier = Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
+                if (results.loadState.append is LoadState.Loading) {
+                    item {
+                        CircularProgressIndicator(modifier = Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
+                    }
                 }
-                if (results.loadState.append is LoadState.Error) item {
-                    TextButton(onClick = results::retry, modifier = Modifier.testTag("retryUserSearchPage")) {
-                        Text(stringResource(Res.string.user_search_error))
+                if (results.loadState.append is LoadState.Error) {
+                    item {
+                        TextButton(onClick = results::retry, modifier = Modifier.testTag("retryUserSearchPage")) {
+                            Text(stringResource(Res.string.user_search_error))
+                        }
                     }
                 }
             }

@@ -1,19 +1,17 @@
 package su.afk.yummy.tv.source.torrent.domain.usecase
 
+import kotlinx.coroutines.CancellationException
 import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentResult
 import su.afk.yummy.tv.source.torrent.domain.model.sortedFor
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrentIndexerRepository
-import kotlinx.coroutines.CancellationException
 
 /**
  * Ищет раздачи по нескольким названиям тайтла (русское и латинское): запросы идут по очереди, результаты
  * объединяются без повторов по ссылке и сортируются по настройке пользователя ([TorrentSort], порядок можно перевернуть). Если упали все запросы, исключение
  * последнего пробрасывается; если часть отработала, ошибки остальных игнорируются.
  */
-class SearchTorrentsUseCase(
-    private val indexer: TorrentIndexerRepository,
-) {
+class SearchTorrentsUseCase(private val indexer: TorrentIndexerRepository) {
     suspend operator fun invoke(
         queries: List<String>,
         sort: TorrentSort = TorrentSort.SEEDERS,

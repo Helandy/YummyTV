@@ -32,5 +32,9 @@ class DesktopDownloadHandler(
         }
     }
 
-    suspend fun exportDownloads(ids: List<Long>, path: String, anotherCopy: Boolean = false) = exporter.export(ids, path, anotherCopy)
+    suspend fun exportDownloads(
+        ids: List<Long>,
+        path: String,
+        anotherCopy: Boolean = false,
+    ) = exporter.export(ids, path, anotherCopy)
 }

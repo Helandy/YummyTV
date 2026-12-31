@@ -11,5 +11,4 @@ class AccountDataOwner(val userId: Int) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<AccountDataOwner>
 }
 
-suspend fun Flow<Int>.currentAccountDataOwner(): Int =
-    currentCoroutineContext()[AccountDataOwner]?.userId ?: first()
+suspend fun Flow<Int>.currentAccountDataOwner(): Int = currentCoroutineContext()[AccountDataOwner]?.userId ?: first()

@@ -2,28 +2,26 @@ package su.afk.yummy.tv.feature.settings
 
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
+import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
-import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
 import su.afk.yummy.tv.core.model.settings.BrowserUserAgentProfile
-import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
+import su.afk.yummy.tv.core.model.settings.LibraryContinueWatchingCardSize
 import su.afk.yummy.tv.core.model.settings.LibraryTabKind
+import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
 import su.afk.yummy.tv.core.model.settings.PlayerBufferProfile
 import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
 import su.afk.yummy.tv.core.model.settings.TitleCardLayout
 import su.afk.yummy.tv.core.model.settings.WatchedThresholds
-import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 
-internal class SettingsAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class SettingsAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл экран настроек.
      */
@@ -387,7 +385,7 @@ internal class SettingsAnalytics(
      */
     fun eventLibraryTabMoved(
         tab: LibraryTabKind,
-        direction: DetailsButtonMoveDirection
+        direction: DetailsButtonMoveDirection,
     ) {
         tracker.track(
             EVENT_LIBRARY_TAB_ORDER_MOVED,
@@ -409,7 +407,10 @@ internal class SettingsAnalytics(
     }
 
     /** Пользователь изменил порядок блоков главной. Параметры: block, direction. */
-    fun eventHomeBlockMoved(block: HomeBlockKind, direction: DetailsButtonMoveDirection) {
+    fun eventHomeBlockMoved(
+        block: HomeBlockKind,
+        direction: DetailsButtonMoveDirection,
+    ) {
         tracker.track(
             EVENT_HOME_BLOCK_MOVED,
             analyticsParamsOf(
@@ -435,7 +436,10 @@ internal class SettingsAnalytics(
     }
 
     /** Пользователь изменил порядок блоков деталей. Параметры: block, direction. */
-    fun eventDetailsSectionMoved(section: DetailsSectionKind, direction: DetailsButtonMoveDirection) {
+    fun eventDetailsSectionMoved(
+        section: DetailsSectionKind,
+        direction: DetailsButtonMoveDirection,
+    ) {
         tracker.track(
             EVENT_DETAILS_SECTION_MOVED,
             analyticsParamsOf(

@@ -35,132 +35,134 @@ class YaniCollectionDetailRepository(
     private val dispatcher: CoroutineDispatcher,
 ) : CollectionRepository {
 
-    override suspend fun getCollection(id: Int): CollectionDetail =
-        withContext(dispatcher) {
-            val languageCode = currentLanguage()
-            offlineFirstCache(
-                read = { collectionStorage.getCollection(id, languageCode) },
-                isFresh = { it.isFresh(COLLECTION_TTL_MS) && it.entry.ownerId > 0 },
-                toDomain = { it.toCollectionDetail() },
-                fetchAndSave = { fetchCollection(id, languageCode) },
-            )
-        }
+    override suspend fun getCollection(id: Int): CollectionDetail = withContext(dispatcher) {
+        val languageCode = currentLanguage()
+        offlineFirstCache(
+            read = { collectionStorage.getCollection(id, languageCode) },
+            isFresh = { it.isFresh(COLLECTION_TTL_MS) && it.entry.ownerId > 0 },
+            toDomain = { it.toCollectionDetail() },
+            fetchAndSave = { fetchCollection(id, languageCode) },
+        )
+    }
 
     override suspend fun getCollections(
         limit: Int,
         offset: Int,
         sort: CollectionSort,
-    ): CollectionSummaryPage =
-        withContext(dispatcher) {
-            val languageCode = currentLanguage()
-            val pageKey = catalogPageKey(languageCode, sort, limit, offset)
-            offlineFirstCache(
-                read = { collectionStorage.getCatalogPage(pageKey) },
-                isFresh = { it.isFresh(COLLECTION_CATALOG_TTL_MS) },
-                toDomain = { it.toCollectionSummaryPage() },
-                fetchAndSave = {
-                    val response = api.getCollections(limit, offset, sort).response
-                    val cache = response.toCollectionCatalogPageCache(
-                        pageKey = pageKey,
-                        language = languageCode,
-                        limit = limit,
-                        offset = offset,
-                        responseSize = response.size,
-                        cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-                    )
-                    collectionStorage.saveCatalogPage(cache)
-                    cache
-                },
-            )
-        }
-
-    override suspend fun createCollection(request: CreateCollectionRequest): Int =
-        withContext(dispatcher) {
-            val languageCode = currentLanguage()
-            api.createCollection(
-                YaniCreateCollectionBodyDto(
-                    isPublic = request.isPublic,
+    ): CollectionSummaryPage = withContext(dispatcher) {
+        val languageCode = currentLanguage()
+        val pageKey = catalogPageKey(languageCode, sort, limit, offset)
+        offlineFirstCache(
+            read = { collectionStorage.getCatalogPage(pageKey) },
+            isFresh = { it.isFresh(COLLECTION_CATALOG_TTL_MS) },
+            toDomain = { it.toCollectionSummaryPage() },
+            fetchAndSave = {
+                val response = api.getCollections(limit, offset, sort).response
+                val cache = response.toCollectionCatalogPageCache(
+                    pageKey = pageKey,
                     language = languageCode,
-                    description = request.description,
-                    title = request.title,
+                    limit = limit,
+                    offset = offset,
+                    responseSize = response.size,
+                    cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
                 )
-            ).response.id.also { id ->
-                check(id > 0) { "Collection creation returned an invalid id" }
-                invalidateCollectionLists()
-            }
-        }
+                collectionStorage.saveCatalogPage(cache)
+                cache
+            },
+        )
+    }
 
-    override suspend fun updateCollection(id: Int, request: UpdateCollectionRequest): Boolean =
-        withContext(dispatcher) {
-            val languageCode = currentLanguage()
-            val updated = api.updateCollection(
-                id = id,
-                body = YaniUpdateCollectionBodyDto(
-                    isPublic = request.isPublic,
-                    description = request.description,
-                    title = request.title,
-                ),
-            ).response
-            if (updated) {
-                collectionStorage.getCollection(id, languageCode)?.let { stored ->
-                    collectionStorage.saveCollection(
-                        stored.copy(
-                            entry = stored.entry.copy(
-                                title = request.title,
-                                description = request.description,
-                                isPublic = request.isPublic,
-                                cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-                            ),
-                        )
-                    )
-                }
-                invalidateCollectionLists()
-            }
-            updated
-        }
-
-    override suspend fun deleteCollection(id: Int): Boolean =
-        withContext(dispatcher) {
-            val deleted = api.deleteCollection(id).response
-            if (deleted) {
-                collectionStorage.deleteCollection(id)
-                invalidateCollectionLists()
-            }
-            deleted
-        }
-
-    override suspend fun voteCollection(id: Int, vote: CollectionVote): CollectionVoteResult =
-        withContext(dispatcher) {
-            require(vote != CollectionVote.NEUTRAL)
-            val languageCode = currentLanguage()
-            val result = api.voteCollection(id, YaniCollectionVoteBodyDto(vote.apiValue))
-                .response
-                .toDomain()
-            collectionStorage.updateCollectionVote(
-                collectionId = id,
+    override suspend fun createCollection(request: CreateCollectionRequest): Int = withContext(dispatcher) {
+        val languageCode = currentLanguage()
+        api.createCollection(
+            YaniCreateCollectionBodyDto(
+                isPublic = request.isPublic,
                 language = languageCode,
-                likes = result.likes,
-                dislikes = result.dislikes,
-                vote = vote.apiValue,
-            )
-            result
+                description = request.description,
+                title = request.title,
+            ),
+        ).response.id.also { id ->
+            check(id > 0) { "Collection creation returned an invalid id" }
+            invalidateCollectionLists()
         }
+    }
 
-    override suspend fun removeCollectionVote(id: Int): CollectionVoteResult =
-        withContext(dispatcher) {
-            val languageCode = currentLanguage()
-            val result = api.removeCollectionVote(id).response.toDomain()
-            collectionStorage.updateCollectionVote(
-                collectionId = id,
-                language = languageCode,
-                likes = result.likes,
-                dislikes = result.dislikes,
-                vote = CollectionVote.NEUTRAL.apiValue,
-            )
-            result
+    override suspend fun updateCollection(
+        id: Int,
+        request: UpdateCollectionRequest,
+    ): Boolean = withContext(dispatcher) {
+        val languageCode = currentLanguage()
+        val updated = api.updateCollection(
+            id = id,
+            body = YaniUpdateCollectionBodyDto(
+                isPublic = request.isPublic,
+                description = request.description,
+                title = request.title,
+            ),
+        ).response
+        if (updated) {
+            collectionStorage.getCollection(id, languageCode)?.let { stored ->
+                collectionStorage.saveCollection(
+                    stored.copy(
+                        entry = stored.entry.copy(
+                            title = request.title,
+                            description = request.description,
+                            isPublic = request.isPublic,
+                            cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+                        ),
+                    ),
+                )
+            }
+            invalidateCollectionLists()
         }
+        updated
+    }
 
-    private suspend fun fetchCollection(id: Int, languageCode: String): CollectionDetailCache {
+    override suspend fun deleteCollection(id: Int): Boolean = withContext(dispatcher) {
+        val deleted = api.deleteCollection(id).response
+        if (deleted) {
+            collectionStorage.deleteCollection(id)
+            invalidateCollectionLists()
+        }
+        deleted
+    }
+
+    override suspend fun voteCollection(
+        id: Int,
+        vote: CollectionVote,
+    ): CollectionVoteResult = withContext(dispatcher) {
+        require(vote != CollectionVote.NEUTRAL)
+        val languageCode = currentLanguage()
+        val result = api.voteCollection(id, YaniCollectionVoteBodyDto(vote.apiValue))
+            .response
+            .toDomain()
+        collectionStorage.updateCollectionVote(
+            collectionId = id,
+            language = languageCode,
+            likes = result.likes,
+            dislikes = result.dislikes,
+            vote = vote.apiValue,
+        )
+        result
+    }
+
+    override suspend fun removeCollectionVote(id: Int): CollectionVoteResult = withContext(dispatcher) {
+        val languageCode = currentLanguage()
+        val result = api.removeCollectionVote(id).response.toDomain()
+        collectionStorage.updateCollectionVote(
+            collectionId = id,
+            language = languageCode,
+            likes = result.likes,
+            dislikes = result.dislikes,
+            vote = CollectionVote.NEUTRAL.apiValue,
+        )
+        result
+    }
+
+    private suspend fun fetchCollection(
+        id: Int,
+        languageCode: String,
+    ): CollectionDetailCache {
         val cache = api.getCollection(id).response.toCollectionDetailCache(
             fallbackId = id,
             language = languageCode,
@@ -170,8 +172,12 @@ class YaniCollectionDetailRepository(
         return cache
     }
 
-    private fun catalogPageKey(language: String, sort: CollectionSort, limit: Int, offset: Int): String =
-        "$language:${sort.apiValue}:$limit:$offset"
+    private fun catalogPageKey(
+        language: String,
+        sort: CollectionSort,
+        limit: Int,
+        offset: Int,
+    ): String = "$language:${sort.apiValue}:$limit:$offset"
 
     private suspend fun invalidateCollectionLists() {
         collectionStorage.invalidateCatalog()

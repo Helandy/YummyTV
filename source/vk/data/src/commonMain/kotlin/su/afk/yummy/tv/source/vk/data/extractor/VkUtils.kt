@@ -30,18 +30,16 @@ private const val VK_NOT_FOUND_FRAGMENT = "не найден"
  * Достаёт текст сообщения VK из страницы `video_ext.php`, которая приходит в windows-1251.
  * Клиент декодирует тело как UTF-8, поэтому русский текст читается только из сырых байтов.
  */
-internal fun ByteArray.vkUnavailableMessage(): String? =
-    VK_MESSAGE_PATTERN.find(decodeCharset(VK_PAGE_CHARSET))
-        ?.groupValues
-        ?.get(1)
-        ?.replace(HTML_TAG_PATTERN, " ")
-        ?.replace(WHITESPACE_PATTERN, " ")
-        ?.trim()
-        ?.takeIf { it.isNotEmpty() }
+internal fun ByteArray.vkUnavailableMessage(): String? = VK_MESSAGE_PATTERN.find(decodeCharset(VK_PAGE_CHARSET))
+    ?.groupValues
+    ?.get(1)
+    ?.replace(HTML_TAG_PATTERN, " ")
+    ?.replace(WHITESPACE_PATTERN, " ")
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
 
 /** VK сообщает, что видеофайла нет (удалён или никогда не существовал). */
-internal fun String.isVkVideoNotFoundMessage(): Boolean =
-    contains(VK_NOT_FOUND_FRAGMENT, ignoreCase = true)
+internal fun String.isVkVideoNotFoundMessage(): Boolean = contains(VK_NOT_FOUND_FRAGMENT, ignoreCase = true)
 
 /**
  * Новая страница `video_ext.php` (SPA) не кладёт ссылки в HTML, а ошибки доступа отдаёт в `apiPrefetchCache`
@@ -65,6 +63,5 @@ internal fun String.vkSpaWebToken(): VkSpaWebToken? {
 }
 
 /** Ответ `video.get` сообщает, что видео удалено или закрыто для анонимного просмотра. */
-internal fun String.isVkApiVideoUnavailable(): Boolean =
-    VK_API_UNAVAILABLE_ERROR_PATTERN.containsMatchIn(this) ||
-        VK_API_EMPTY_ITEMS_PATTERN.containsMatchIn(this)
+internal fun String.isVkApiVideoUnavailable(): Boolean = VK_API_UNAVAILABLE_ERROR_PATTERN.containsMatchIn(this) ||
+    VK_API_EMPTY_ITEMS_PATTERN.containsMatchIn(this)

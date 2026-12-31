@@ -12,39 +12,87 @@ internal object S3CatalogQueryEngine {
         entries: List<S3CatalogIndexEntry>,
         query: StaticMirrorCatalogSearchQuery,
     ): List<StaticMirrorCatalogSearchHit> {
-        val needle = query.q?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
-        val reqGenres = normalizeTokens(query.genres)
-        val exclGenres = normalizeTokens(query.excludeGenres)
-        val reqStudios = normalizeTokens(query.studios)
-        val reqDirectors = normalizeTokens(query.directors)
-        val reqTypes = normalizeTokens(query.types)
-        val reqStatuses = normalizeTokens(query.statuses)
-        val reqSeasons = query.seasons
-            .flatMap { it.split(',') }
-            .mapNotNull { t -> t.trim().lowercase().let { SEASONS[it] ?: it.toIntOrNull() } }
-            .toSet()
-        val reqMinAges = query.minAges
-            .flatMap { it.split(',') }
-            .mapNotNull { it.trim().toIntOrNull() }
-            .toSet()
+        val filter = buildFilter(query)
+        val filtered = entries.filter { filter.matches(it) }
+        val lang = normalizeLanguage(query.language)
+        val sorted = sortEntries(filtered, query, lang)
+        val offset = query.offset.coerceAtLeast(0)
+        val limit = query.limit.coerceIn(1, MAX_LIMIT)
+        return sorted.drop(offset).take(limit).map {
+            StaticMirrorCatalogSearchHit(
+                animeId = it.animeId,
+                title = it.displayTitle(lang),
+                posterId = it.posterId,
+                rating = it.rating,
+                year = it.year,
+            )
+        }
+    }
 
-        val fromYear = query.fromYear
-        val toYear = query.toYear
-        val filtered = entries.filter { e ->
-            if (needle != null && needle !in e.searchHaystack) return@filter false
-            if (fromYear != null && (e.year == null || e.year < fromYear)) return@filter false
-            if (toYear != null && (e.year == null || e.year > toYear)) return@filter false
-            if (reqGenres.isNotEmpty() && !reqGenres.all { it in e.genres }) return@filter false
-            if (exclGenres.isNotEmpty() && exclGenres.any { it in e.genres }) return@filter false
-            if (reqStudios.isNotEmpty() && reqStudios.none { it in e.studios }) return@filter false
-            if (reqDirectors.isNotEmpty() && reqDirectors.none { it in e.directors }) return@filter false
-            if (reqTypes.isNotEmpty() && reqTypes.none { it in e.types }) return@filter false
-            if (reqStatuses.isNotEmpty() && reqStatuses.none { it in e.statuses }) return@filter false
-            if (reqSeasons.isNotEmpty() && (e.season == null || e.season !in reqSeasons)) return@filter false
-            if (reqMinAges.isNotEmpty() && (e.minAge == null || e.minAge !in reqMinAges)) return@filter false
-            true
+    private data class NormalizedCatalogFilter(
+        val needle: String?,
+        val fromYear: Int?,
+        val toYear: Int?,
+        val reqGenres: List<String>,
+        val exclGenres: List<String>,
+        val reqStudios: List<String>,
+        val reqDirectors: List<String>,
+        val reqTypes: List<String>,
+        val reqStatuses: List<String>,
+        val reqSeasons: Set<Int>,
+        val reqMinAges: Set<Int>,
+    ) {
+        fun matches(e: S3CatalogIndexEntry): Boolean = matchesTextAndYear(e) && matchesTaxonomy(e) && matchesMetadata(e)
+
+        private fun matchesTextAndYear(e: S3CatalogIndexEntry): Boolean {
+            if (needle != null && needle !in e.searchHaystack) return false
+            if (fromYear != null && (e.year == null || e.year < fromYear)) return false
+            if (toYear != null && (e.year == null || e.year > toYear)) return false
+            return true
         }
 
+        private fun matchesTaxonomy(e: S3CatalogIndexEntry): Boolean {
+            if (reqGenres.isNotEmpty() && !reqGenres.all { it in e.genres }) return false
+            if (exclGenres.isNotEmpty() && exclGenres.any { it in e.genres }) return false
+            if (reqStudios.isNotEmpty() && reqStudios.none { it in e.studios }) return false
+            if (reqDirectors.isNotEmpty() && reqDirectors.none { it in e.directors }) return false
+            return true
+        }
+
+        private fun matchesMetadata(e: S3CatalogIndexEntry): Boolean {
+            if (reqTypes.isNotEmpty() && reqTypes.none { it in e.types }) return false
+            if (reqStatuses.isNotEmpty() && reqStatuses.none { it in e.statuses }) return false
+            if (reqSeasons.isNotEmpty() && (e.season == null || e.season !in reqSeasons)) return false
+            if (reqMinAges.isNotEmpty() && (e.minAge == null || e.minAge !in reqMinAges)) return false
+            return true
+        }
+    }
+
+    private fun buildFilter(query: StaticMirrorCatalogSearchQuery): NormalizedCatalogFilter = NormalizedCatalogFilter(
+        needle = query.q?.trim()?.lowercase()?.takeIf { it.isNotEmpty() },
+        fromYear = query.fromYear,
+        toYear = query.toYear,
+        reqGenres = normalizeTokens(query.genres),
+        exclGenres = normalizeTokens(query.excludeGenres),
+        reqStudios = normalizeTokens(query.studios),
+        reqDirectors = normalizeTokens(query.directors),
+        reqTypes = normalizeTokens(query.types),
+        reqStatuses = normalizeTokens(query.statuses),
+        reqSeasons = query.seasons
+            .flatMap { it.split(',') }
+            .mapNotNull { t -> t.trim().lowercase().let { SEASONS[it] ?: it.toIntOrNull() } }
+            .toSet(),
+        reqMinAges = query.minAges
+            .flatMap { it.split(',') }
+            .mapNotNull { it.trim().toIntOrNull() }
+            .toSet(),
+    )
+
+    private fun sortEntries(
+        filtered: List<S3CatalogIndexEntry>,
+        query: StaticMirrorCatalogSearchQuery,
+        lang: String,
+    ): List<S3CatalogIndexEntry> {
         val rawSort = query.sort.lowercase()
         val normalizedSort = when (rawSort) {
             "top", "rating_counters" -> "rating_counters"
@@ -52,9 +100,7 @@ internal object S3CatalogQueryEngine {
             else -> "id"
         }
         val forward = if (rawSort == "top") !query.sortForward else query.sortForward
-
-        val lang = normalizeLanguage(query.language)
-        val sorted = when (normalizedSort) {
+        return when (normalizedSort) {
             "random" -> filtered.shuffled()
             "rating" -> filtered.sortedWith(nullableComparator(forward, { it.rating }, { it.animeId }))
             "views" -> filtered.sortedWith(nullableComparator(forward, { it.views }, { it.animeId }))
@@ -67,21 +113,8 @@ internal object S3CatalogQueryEngine {
                     compareByDescending<S3CatalogIndexEntry> { it.displayTitle(lang) }.thenBy { it.animeId }
                 },
             )
-
             else -> filtered.sortedWith(
                 if (forward) compareBy { it.animeId } else compareByDescending { it.animeId },
-            )
-        }
-
-        val offset = query.offset.coerceAtLeast(0)
-        val limit = query.limit.coerceIn(1, MAX_LIMIT)
-        return sorted.drop(offset).take(limit).map {
-            StaticMirrorCatalogSearchHit(
-                animeId = it.animeId,
-                title = it.displayTitle(lang),
-                posterId = it.posterId,
-                rating = it.rating,
-                year = it.year,
             )
         }
     }

@@ -1,6 +1,15 @@
 package su.afk.yummy.tv.feature.playersetup.ui.mobile.utils
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.StayCurrentLandscape
+import androidx.compose.material.icons.rounded.StayCurrentPortrait
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
+import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
+import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 import su.afk.yummy.tv.feature.playersetup.resources.Res
 import su.afk.yummy.tv.feature.playersetup.resources.player_setup_language_english
 import su.afk.yummy.tv.feature.playersetup.resources.player_setup_language_russian
@@ -14,16 +23,6 @@ import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_orienta
 import su.afk.yummy.tv.feature.playersetup.resources.player_setup_mobile_quality_best_hint
 import su.afk.yummy.tv.feature.playersetup.resources.player_setup_quality_best
 import su.afk.yummy.tv.feature.playersetup.resources.player_setup_quality_hint
-
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.StayCurrentLandscape
-import androidx.compose.material.icons.rounded.StayCurrentPortrait
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
-import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
-import su.afk.yummy.tv.core.model.settings.PreferredVideoQuality
-import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
 
 @Composable
 internal fun PreferredVideoQuality.setupLabel(): String =

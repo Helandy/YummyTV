@@ -35,7 +35,10 @@ class AmediaHtmlUtilsTest : BaseUnitTest() {
         )
         assertEquals(
             emptyMap<Int, String>(),
-            parseAmediaMasterPlaylist("#EXT-X-STREAM-INF:RESOLUTION=1x720\nhttp://evil/720.m3u8", "https://aser.pro/a/hls/index.m3u8"),
+            parseAmediaMasterPlaylist(
+                "#EXT-X-STREAM-INF:RESOLUTION=1x720\nhttp://evil/720.m3u8",
+                "https://aser.pro/a/hls/index.m3u8",
+            ),
         )
         assertEquals(emptyMap<Int, String>(), parseAmediaMasterPlaylist("#EXTM3U", "https://aser.pro/a/hls/index.m3u8"))
     }

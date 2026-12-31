@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.player.extractor.testing
 
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import java.nio.charset.Charset
 
 /**
@@ -61,23 +61,40 @@ class FakePlayerHttpClient : su.afk.yummy.tv.feature.player.extractor.network.Pl
     val calls = mutableListOf<Call>()
     private val routes = mutableListOf<Route>()
 
-    fun get(urlPart: String, response: PlayerHttpResponse) = get(urlPart) { response }
+    fun get(
+        urlPart: String,
+        response: PlayerHttpResponse,
+    ) = get(urlPart) { response }
 
-    fun get(urlPart: String, respond: (Call) -> PlayerHttpResponse) {
+    fun get(
+        urlPart: String,
+        respond: (Call) -> PlayerHttpResponse,
+    ) {
         routes.add(0, Route("GET", urlPart, respond))
     }
 
-    fun post(urlPart: String, response: PlayerHttpResponse) {
+    fun post(
+        urlPart: String,
+        response: PlayerHttpResponse,
+    ) {
         routes.add(0, Route("POST", urlPart) { response })
     }
 
-    fun head(urlPart: String, response: PlayerHttpResponse) {
+    fun head(
+        urlPart: String,
+        response: PlayerHttpResponse,
+    ) {
         routes.add(0, Route("HEAD", urlPart) { response })
     }
 
     /** Запросы выбранного метода, чей URL содержит [urlPart]. */
-    fun callsTo(method: String, urlPart: String = ""): List<Call> =
-        calls.filter { it.method == method && it.url.contains(urlPart) }
+    fun callsTo(
+        method: String,
+        urlPart: String = "",
+    ): List<Call> = calls.filter {
+        it.method == method &&
+            it.url.contains(urlPart)
+    }
 
     override suspend fun getText(
         url: String,

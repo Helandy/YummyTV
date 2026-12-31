@@ -10,11 +10,13 @@ import kotlinx.io.IOException
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
 
 /** Сайт sameband.studio: страница тайтла, страница плеера и JSON-плейлист серий. */
-internal class SamebandApi(
-    private val client: HttpClient,
-) {
+internal class SamebandApi(private val client: HttpClient) {
     /** Текст ответа; `null` при 404. Сайт отвечает только с браузерным User-Agent и Referer страницы. */
-    suspend fun getText(url: String, referer: String, userAgent: String): String? {
+    suspend fun getText(
+        url: String,
+        referer: String,
+        userAgent: String,
+    ): String? {
         val response = client.get(url) {
             header("Referer", referer)
             header(HttpHeaderNames.USER_AGENT, userAgent)

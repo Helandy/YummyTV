@@ -60,7 +60,10 @@ internal fun rememberGarlandPhase(animated: Boolean): State<Float> {
 
 /** Новогодняя гирлянда: провисающий провод с мерцающими лампочками. Касания не перехватывает. */
 @Composable
-fun NewYearGarland(modifier: Modifier = Modifier, height: Dp = GarlandHeight) {
+fun NewYearGarland(
+    modifier: Modifier = Modifier,
+    height: Dp = GarlandHeight,
+) {
     // Без анимаций (системный флаг или слабое устройство) гирлянда статична: цикл не запускаем.
     // Фаза читается только в draw: мерцание перерисовывает слой, а не перекомпоновывает бар.
     val phase = rememberGarlandPhase(animated = rememberSeasonalOverlayEnabled())
@@ -118,7 +121,12 @@ private fun DrawScope.drawBulb(
     drawCircle(color.copy(alpha = alpha), radius, center)
 }
 
-internal fun quadraticPoint(p0: Offset, p1: Offset, p2: Offset, t: Float): Offset {
+internal fun quadraticPoint(
+    p0: Offset,
+    p1: Offset,
+    p2: Offset,
+    t: Float,
+): Offset {
     val u = 1f - t
     return Offset(
         u * u * p0.x + 2f * u * t * p1.x + t * t * p2.x,

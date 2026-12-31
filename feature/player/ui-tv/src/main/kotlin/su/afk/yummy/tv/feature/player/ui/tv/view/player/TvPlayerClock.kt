@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import java.util.Date
 
 @Composable
 internal fun TvPlayerClock() {
@@ -33,7 +32,7 @@ internal fun TvPlayerClock() {
     }
 
     Text(
-        text = DateFormat.getTimeFormat(context).format(Date(now)),
+        text = DateFormat.getTimeFormat(context).format(now),
         style = MaterialTheme.typography.labelMedium,
         color = Color.White,
         modifier = Modifier

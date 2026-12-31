@@ -48,8 +48,7 @@ internal class AllohaSourceBehavior(
         this.host = host
     }
 
-    override fun handles(state: PlayerState.State): Boolean =
-        !state.isOfflinePlayback && state.isAllohaSource()
+    override fun handles(state: PlayerState.State): Boolean = !state.isOfflinePlayback && state.isAllohaSource()
 
     override fun onPlaybackError(event: PlayerState.Event.PlaybackError): Boolean {
         if (event.errorCode.isDecoderErrorCode() || event.errorCode.isAudioOutputErrorCode()) return false
@@ -104,11 +103,9 @@ internal class AllohaSourceBehavior(
         }
     }
 
-    override fun keepsStreamWhileResolving(): Boolean =
-        recovery.isRecovering && host.state.streamUrl != null
+    override fun keepsStreamWhileResolving(): Boolean = recovery.isRecovering && host.state.streamUrl != null
 
-    override fun recoveryResumePositionMs(): Long? =
-        recovery.positionMs.takeIf { recovery.isRecovering && it > 0L }
+    override fun recoveryResumePositionMs(): Long? = recovery.positionMs.takeIf { recovery.isRecovering && it > 0L }
 
     override fun retriesFailedResolve(): Boolean {
         if (!recovery.isRecovering || !handles(host.state)) return false
@@ -121,7 +118,10 @@ internal class AllohaSourceBehavior(
         return true
     }
 
-    override fun onStreamResolved(result: PlayerStreamLoadResult.State, failed: Boolean): Boolean {
+    override fun onStreamResolved(
+        result: PlayerStreamLoadResult.State,
+        failed: Boolean,
+    ): Boolean {
         val completed = recovery.isRecovering && handles(host.state)
         val attempts = recovery.complete()
         recoveryJob?.cancel()
@@ -162,7 +162,10 @@ internal class AllohaSourceBehavior(
         }
     }
 
-    fun onAudioTrackSelected(audioId: String, positionMs: Long) {
+    fun onAudioTrackSelected(
+        audioId: String,
+        positionMs: Long,
+    ) {
         val position = positionMs.coerceAtLeast(0L)
         // Same loaded stream, different dubbing ladder - no re-extraction, like quality.
         val updated = host.state.withAllohaAudio(audioId) ?: return
@@ -173,7 +176,10 @@ internal class AllohaSourceBehavior(
         saveAudioPreference(audioId)
     }
 
-    fun onSubtitleSelected(index: Int?, positionMs: Long) {
+    fun onSubtitleSelected(
+        index: Int?,
+        positionMs: Long,
+    ) {
         val validIndex = index?.takeIf { it in host.state.allohaSubtitles.indices }
         val position = positionMs.coerceAtLeast(0L)
         // Субтитры живут в MediaItem, поэтому смена пересобирает поток: продолжаем с той же точки.
@@ -257,7 +263,10 @@ internal class AllohaSourceBehavior(
         }
     }
 
-    private fun giveUpRecovery(attempts: Int, positionMs: Long) {
+    private fun giveUpRecovery(
+        attempts: Int,
+        positionMs: Long,
+    ) {
         val lastFailure = recovery.lastFailure
         val lastXVd = recovery.lastXVd
         val isBlockedByCdn = lastXVd.isAllohaCdnBlock()
@@ -385,8 +394,7 @@ internal class AllohaSourceBehavior(
         // Дольше не ждём: монитор может ошибаться (VPN, captive portal), а попытка всё равно честно упадёт.
         private const val NETWORK_WAIT_TIMEOUT_MS = 30_000L
 
-        private fun String?.isAllohaCdnBlock(): Boolean =
-            equals(X_VD_CLIENT_BLOCKED, ignoreCase = true) ||
-                equals(X_VD_SESSION_BLOCKED, ignoreCase = true)
+        private fun String?.isAllohaCdnBlock(): Boolean = equals(X_VD_CLIENT_BLOCKED, ignoreCase = true) ||
+            equals(X_VD_SESSION_BLOCKED, ignoreCase = true)
     }
 }

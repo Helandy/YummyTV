@@ -49,7 +49,13 @@ internal fun <T> MobilePlayerIconChoiceRow(
                         .height(48.dp)
                         .clip(shape)
                         .background(
-                            if (isSelected) colors.primary.copy(alpha = 0.18f) else colors.surfaceVariant.copy(alpha = 0.58f),
+                            if (isSelected) {
+                                colors.primary.copy(
+                                    alpha = 0.18f,
+                                )
+                            } else {
+                                colors.surfaceVariant.copy(alpha = 0.58f)
+                            },
                         )
                         .border(1.dp, if (isSelected) colors.primary else Color.Transparent, shape)
                         .clickable(role = Role.RadioButton) { onSelected(option) },

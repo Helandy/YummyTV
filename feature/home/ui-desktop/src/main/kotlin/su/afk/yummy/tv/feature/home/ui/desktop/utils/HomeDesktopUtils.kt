@@ -1,6 +1,9 @@
 package su.afk.yummy.tv.feature.home.ui.desktop.utils
 
-internal fun formatContinueTime(positionMs: Long, durationMs: Long): String {
+internal fun formatContinueTime(
+    positionMs: Long,
+    durationMs: Long,
+): String {
     val pos = millisToClock(positionMs)
     return if (durationMs > 0L) "$pos / ${millisToClock(durationMs)}" else pos
 }

@@ -44,9 +44,10 @@ internal fun MobilePlayerMessage(
             .background(Color.Black),
     ) {
         IconButton(
-            onClick = onBack, modifier = Modifier
+            onClick = onBack,
+            modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(8.dp)
+                .padding(8.dp),
         ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White)
         }

@@ -11,7 +11,10 @@ internal fun normalizeBaseUrl(raw: String): String {
 }
 
 /** Basic-авторизация TorrServer; без логина заголовков нет. */
-internal fun basicAuthHeaders(user: String, password: String): Map<String, String> {
+internal fun basicAuthHeaders(
+    user: String,
+    password: String,
+): Map<String, String> {
     if (user.isBlank()) return emptyMap()
     val token = Base64.Default.encode("$user:$password".encodeToByteArray())
     return mapOf("Authorization" to "Basic $token")

@@ -128,42 +128,41 @@ class OffsetPagingSource<T : Any>(
 
     private val seenKeys = mutableSetOf<Any>()
 
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, T> =
-        runSuspendCatching {
-            val offset = params.key ?: initialOffset
-            val loadedKeys = mutableSetOf<Any>()
-            val previousKeys = if (params is LoadParams.Refresh) emptySet() else seenKeys
-            suspend fun loadUniquePage(pageOffset: Int): OffsetPage<T> {
-                val page = loadPage(params.loadSize, pageOffset)
-                val keyOf = itemKey ?: return page
-                return page.copy(
-                    items = page.items.filter { item ->
-                        val key = keyOf(item)
-                        key !in previousKeys && loadedKeys.add(key)
-                    },
-                )
-            }
-            var currentOffset = offset
-            var page = loadUniquePage(currentOffset)
-
-            while (page.items.isEmpty() && page.canLoadMore && page.nextOffset > currentOffset) {
-                currentOffset = page.nextOffset
-                page = loadUniquePage(currentOffset)
-            }
-
-            // Commit keys only after the entire load succeeds, so retry cannot lose items.
-            if (params is LoadParams.Refresh) seenKeys.clear()
-            seenKeys.addAll(loadedKeys)
-            LoadResult.Page(
-                data = page.items,
-                prevKey = null,
-                nextKey = if (page.canLoadMore && page.nextOffset > currentOffset) {
-                    page.nextOffset
-                } else {
-                    null
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, T> = runSuspendCatching {
+        val offset = params.key ?: initialOffset
+        val loadedKeys = mutableSetOf<Any>()
+        val previousKeys = if (params is LoadParams.Refresh) emptySet() else seenKeys
+        suspend fun loadUniquePage(pageOffset: Int): OffsetPage<T> {
+            val page = loadPage(params.loadSize, pageOffset)
+            val keyOf = itemKey ?: return page
+            return page.copy(
+                items = page.items.filter { item ->
+                    val key = keyOf(item)
+                    key !in previousKeys && loadedKeys.add(key)
                 },
             )
-        }.getOrElse { error -> LoadResult.Error(error) }
+        }
+        var currentOffset = offset
+        var page = loadUniquePage(currentOffset)
+
+        while (page.items.isEmpty() && page.canLoadMore && page.nextOffset > currentOffset) {
+            currentOffset = page.nextOffset
+            page = loadUniquePage(currentOffset)
+        }
+
+        // Commit keys only after the entire load succeeds, so retry cannot lose items.
+        if (params is LoadParams.Refresh) seenKeys.clear()
+        seenKeys.addAll(loadedKeys)
+        LoadResult.Page(
+            data = page.items,
+            prevKey = null,
+            nextKey = if (page.canLoadMore && page.nextOffset > currentOffset) {
+                page.nextOffset
+            } else {
+                null
+            },
+        )
+    }.getOrElse { error -> LoadResult.Error(error) }
 
     /**
      * Обновление всегда начинается с [initialOffset]. `anchorPosition` — индекс среди уже

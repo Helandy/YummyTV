@@ -31,12 +31,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_subscriptions_title
 import su.afk.yummy.tv.domain.account.model.commentSubjectTitle
 import su.afk.yummy.tv.domain.account.model.isExpandable
-import su.afk.yummy.tv.feature.account.ui.desktop.notifications.model.ConfirmAction
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_delete_all_notifications
@@ -53,6 +51,8 @@ import su.afk.yummy.tv.feature.account.resources.account_notification_expand
 import su.afk.yummy.tv.feature.account.resources.account_notifications_empty
 import su.afk.yummy.tv.feature.account.resources.account_notifications_load_more
 import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
+import su.afk.yummy.tv.feature.account.ui.desktop.notifications.model.ConfirmAction
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun AccountNotificationsDesktopScreen(
@@ -66,7 +66,13 @@ fun AccountNotificationsDesktopScreen(
     BaseDesktopScreen(
         isLoading = state.isNotificationsLoading && state.notifications.isEmpty(),
         isEmpty = !state.isNotificationsLoading && state.notifications.isEmpty() && state.error == null,
-        error = if (state.error != null && state.notifications.isEmpty()) stringResource(Res.string.account_error_load_notifications_failed) else null,
+        error = if (state.error != null &&
+            state.notifications.isEmpty()
+        ) {
+            stringResource(Res.string.account_error_load_notifications_failed)
+        } else {
+            null
+        },
         onRetry = { onEvent(NotificationsState.Event.RefreshSelected) },
         emptyContent = { Text(stringResource(Res.string.account_notifications_empty)) },
         topBar = {
@@ -75,15 +81,26 @@ fun AccountNotificationsDesktopScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { onEvent(NotificationsState.Event.BackSelected) }, modifier = Modifier.testTag("accountNotificationsBack")) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TextButton(onClick = {
+                        onEvent(NotificationsState.Event.BackSelected)
+                    }, modifier = Modifier.testTag("accountNotificationsBack")) {
                         Text(stringResource(DesktopRes.string.desktop_back))
                     }
-                    Text(stringResource(Res.string.account_tab_notifications), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(Res.string.account_tab_notifications),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                     Text("${state.unreadNotificationCount}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { onEvent(NotificationsState.Event.MySubscriptionsSelected) }, modifier = Modifier.testTag("accountNotificationSubscriptions")) {
+                    TextButton(onClick = {
+                        onEvent(NotificationsState.Event.MySubscriptionsSelected)
+                    }, modifier = Modifier.testTag("accountNotificationSubscriptions")) {
                         Text(stringResource(DesktopRes.string.desktop_subscriptions_title))
                     }
                     OutlinedButton(
@@ -99,7 +116,10 @@ fun AccountNotificationsDesktopScreen(
                 }
             }
             if (state.error != null && state.notifications.isNotEmpty()) {
-                Text(stringResource(Res.string.account_error_load_notifications_failed), color = MaterialTheme.colorScheme.error)
+                Text(
+                    stringResource(Res.string.account_error_load_notifications_failed),
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         },
     ) {
@@ -107,46 +127,90 @@ fun AccountNotificationsDesktopScreen(
             items(state.notifications, key = { it.id }) { notification ->
                 val expanded = notification.id in state.expandedNotificationIds
                 Surface(
-                    color = if (notification.viewed) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer,
+                    color = if (notification.viewed) {
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth().testTag("accountNotification_${notification.id}"),
                 ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
-                            Modifier.fillMaxWidth().clickable { onEvent(NotificationsState.Event.NotificationSelected(notification.id)) },
+                            Modifier.fillMaxWidth().clickable {
+                                onEvent(NotificationsState.Event.NotificationSelected(notification.id))
+                            },
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(notification.title, style = MaterialTheme.typography.titleMedium, fontWeight = if (notification.viewed) FontWeight.Normal else FontWeight.SemiBold)
-                                notification.commentSubjectTitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                                Text(
+                                    notification.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = if (notification.viewed) FontWeight.Normal else FontWeight.SemiBold,
+                                )
+                                notification.commentSubjectTitle?.let {
+                                    Text(
+                                        it,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             }
                             if (notification.isExpandable) {
-                                TextButton(onClick = { onEvent(NotificationsState.Event.NotificationExpandToggled(notification.id)) }) {
-                                    Text(stringResource(if (expanded) Res.string.account_notification_collapse else Res.string.account_notification_expand))
+                                TextButton(onClick = {
+                                    onEvent(NotificationsState.Event.NotificationExpandToggled(notification.id))
+                                }) {
+                                    Text(
+                                        stringResource(
+                                            if (expanded) {
+                                                Res.string.account_notification_collapse
+                                            } else {
+                                                Res.string.account_notification_expand
+                                            },
+                                        ),
+                                    )
                                 }
                             }
                         }
                         if (expanded && notification.text.isNotBlank()) Text(notification.text)
-                        if (expanded) notification.links.forEach { link ->
-                            TextButton(onClick = { onEvent(NotificationsState.Event.NotificationLinkSelected(notification.id, link.slug)) }) { Text(link.label) }
+                        if (expanded) {
+                            notification.links.forEach { link ->
+                                TextButton(onClick = {
+                                    onEvent(
+                                        NotificationsState.Event.NotificationLinkSelected(notification.id, link.slug),
+                                    )
+                                }) { Text(link.label) }
+                            }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (!notification.viewed) TextButton(onClick = { onEvent(NotificationsState.Event.NotificationReadSelected(notification.id)) }, modifier = Modifier.testTag("markNotificationRead_${notification.id}")) {
-                                Text(stringResource(Res.string.account_mark_read))
+                            if (!notification.viewed) {
+                                TextButton(onClick = {
+                                    onEvent(NotificationsState.Event.NotificationReadSelected(notification.id))
+                                }, modifier = Modifier.testTag("markNotificationRead_${notification.id}")) {
+                                    Text(stringResource(Res.string.account_mark_read))
+                                }
                             }
-                            TextButton(onClick = { onEvent(NotificationsState.Event.NotificationDeleteSelected(notification.id)) }, modifier = Modifier.testTag("deleteNotification_${notification.id}")) {
+                            TextButton(onClick = {
+                                onEvent(NotificationsState.Event.NotificationDeleteSelected(notification.id))
+                            }, modifier = Modifier.testTag("deleteNotification_${notification.id}")) {
                                 Text(stringResource(Res.string.account_delete_notification))
                             }
                         }
                     }
                 }
             }
-            if (state.isNotificationsLoadingMore) item {
-                CircularProgressIndicator(modifier = Modifier.padding(12.dp), strokeWidth = 2.dp)
-            } else if (state.hasMoreNotifications) item {
-                TextButton(onClick = { onEvent(NotificationsState.Event.NotificationsLoadMoreSelected) }, modifier = Modifier.testTag("loadMoreNotifications")) {
-                    Text(stringResource(Res.string.account_notifications_load_more))
+            if (state.isNotificationsLoadingMore) {
+                item {
+                    CircularProgressIndicator(modifier = Modifier.padding(12.dp), strokeWidth = 2.dp)
+                }
+            } else if (state.hasMoreNotifications) {
+                item {
+                    TextButton(onClick = {
+                        onEvent(NotificationsState.Event.NotificationsLoadMoreSelected)
+                    }, modifier = Modifier.testTag("loadMoreNotifications")) {
+                        Text(stringResource(Res.string.account_notifications_load_more))
+                    }
                 }
             }
         }
@@ -156,14 +220,48 @@ fun AccountNotificationsDesktopScreen(
         val isDelete = action == ConfirmAction.DeleteAll
         AlertDialog(
             onDismissRequest = { confirmAction = null },
-            title = { Text(stringResource(if (isDelete) Res.string.account_delete_all_notifications_title else Res.string.account_mark_all_read_title)) },
-            text = { Text(stringResource(if (isDelete) Res.string.account_delete_all_notifications_message else Res.string.account_mark_all_read_message)) },
+            title = {
+                Text(
+                    stringResource(
+                        if (isDelete) {
+                            Res.string.account_delete_all_notifications_title
+                        } else {
+                            Res.string.account_mark_all_read_title
+                        },
+                    ),
+                )
+            },
+            text = {
+                Text(
+                    stringResource(
+                        if (isDelete) {
+                            Res.string.account_delete_all_notifications_message
+                        } else {
+                            Res.string.account_mark_all_read_message
+                        },
+                    ),
+                )
+            },
             confirmButton = {
                 Button(onClick = {
                     confirmAction = null
-                    onEvent(if (isDelete) NotificationsState.Event.AllNotificationsDeleteSelected else NotificationsState.Event.AllNotificationsReadSelected)
+                    onEvent(
+                        if (isDelete) {
+                            NotificationsState.Event.AllNotificationsDeleteSelected
+                        } else {
+                            NotificationsState.Event.AllNotificationsReadSelected
+                        },
+                    )
                 }, modifier = Modifier.testTag("confirmNotificationBulkAction")) {
-                    Text(stringResource(if (isDelete) Res.string.account_delete_all_notifications else Res.string.account_mark_all_read))
+                    Text(
+                        stringResource(
+                            if (isDelete) {
+                                Res.string.account_delete_all_notifications
+                            } else {
+                                Res.string.account_mark_all_read
+                            },
+                        ),
+                    )
                 }
             },
             dismissButton = {

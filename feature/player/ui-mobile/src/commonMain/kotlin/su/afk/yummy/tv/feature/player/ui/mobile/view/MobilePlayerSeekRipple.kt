@@ -80,7 +80,11 @@ internal fun MobilePlayerSeekRipple(
 
 /** Капля: ровный край у границы экрана, выпуклая дуга в сторону центра. */
 private class SeekDropShape(private val backward: Boolean) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
         val w = size.width
         val h = size.height
         val path = Path().apply {

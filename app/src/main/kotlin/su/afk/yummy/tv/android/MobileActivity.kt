@@ -37,7 +37,9 @@ class MobileActivity : ComponentActivity() {
 
     val appShortcutsPublisher: AppShortcutsPublisher by lazy { org.koin.core.context.GlobalContext.get().get() }
 
-    val continueWatchingWidgetUpdater: ContinueWatchingWidgetUpdater by lazy { org.koin.core.context.GlobalContext.get().get() }
+    val continueWatchingWidgetUpdater: ContinueWatchingWidgetUpdater by lazy {
+        org.koin.core.context.GlobalContext.get().get()
+    }
 
     private var graphReady = false
     private var pendingIntent: Intent? = null
@@ -93,11 +95,15 @@ class MobileActivity : ComponentActivity() {
 
     // Android 12+: необработанный KEYCODE_CALL доходит до PhoneFallbackEventHandler, тот шлёт
     // CLOSE_SYSTEM_DIALOGS от имени приложения и система бросает SecurityException. Гасим клавишу.
-    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
-        keyCode == KeyEvent.KEYCODE_CALL || super.onKeyUp(keyCode, event)
+    override fun onKeyUp(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean = keyCode == KeyEvent.KEYCODE_CALL || super.onKeyUp(keyCode, event)
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
-        keyCode == KeyEvent.KEYCODE_CALL ||
-            keyboardShortcuts.handle(event, onBack = onBackPressedDispatcher::onBackPressed) ||
-            super.onKeyDown(keyCode, event)
+    override fun onKeyDown(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean = keyCode == KeyEvent.KEYCODE_CALL ||
+        keyboardShortcuts.handle(event, onBack = onBackPressedDispatcher::onBackPressed) ||
+        super.onKeyDown(keyCode, event)
 }

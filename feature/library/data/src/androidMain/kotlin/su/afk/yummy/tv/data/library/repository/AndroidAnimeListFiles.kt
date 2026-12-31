@@ -7,10 +7,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.IOException
-import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import su.afk.yummy.tv.data.library.utils.formatShikimoriJsonAnimeList
@@ -22,36 +18,40 @@ import su.afk.yummy.tv.domain.library.model.ExternalListParseException
 import su.afk.yummy.tv.domain.library.model.ParsedExternalList
 import su.afk.yummy.tv.domain.library.utils.MAX_IMPORT_RAW_BYTES
 import su.afk.yummy.tv.domain.library.utils.formatMalXmlAnimeList
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
 
 internal class AndroidAnimeListFiles(private val context: Context) : AnimeListFiles {
-    override suspend fun parseExternalListUri(uriString: String): ParsedExternalList =
-        withContext(Dispatchers.IO) {
-            val uri = uriString.toUri()
-            val input = context.contentResolver.openInputStream(uri)
-                ?: throw IOException("Cannot open input stream for $uri")
-            val bytes = input.use { readBytesBounded(it, MAX_IMPORT_RAW_BYTES) }
-            parseExternalListBytes(bytes)
-        }
+    override suspend fun parseExternalListUri(uriString: String): ParsedExternalList = withContext(Dispatchers.IO) {
+        val uri = uriString.toUri()
+        val input = context.contentResolver.openInputStream(uri)
+            ?: throw IOException("Cannot open input stream for $uri")
+        val bytes = input.use { readBytesBounded(it, MAX_IMPORT_RAW_BYTES) }
+        parseExternalListBytes(bytes)
+    }
 
     override fun formatExternalList(
         format: ExternalListFormat,
         userName: String,
         entries: List<ExternalListEntry>,
-    ): String =
-        when (format) {
-            ExternalListFormat.MAL_XML -> formatMalXmlAnimeList(userName = userName, entries = entries)
-            ExternalListFormat.SHIKIMORI_JSON -> formatShikimoriJsonAnimeList(entries)
-        }
+    ): String = when (format) {
+        ExternalListFormat.MAL_XML -> formatMalXmlAnimeList(userName = userName, entries = entries)
+        ExternalListFormat.SHIKIMORI_JSON -> formatShikimoriJsonAnimeList(entries)
+    }
 
-    override suspend fun writeExportToUri(uriString: String, content: String) =
-        withContext(Dispatchers.IO) {
-            val uri = uriString.toUri()
-            val resolver = context.contentResolver
-            val stream = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull()
-                ?: resolver.openOutputStream(uri)
-                ?: throw IOException("Cannot open output stream for $uri")
-            stream.bufferedWriter(Charsets.UTF_8).use { writer -> writer.write(content) }
-        }
+    override suspend fun writeExportToUri(
+        uriString: String,
+        content: String,
+    ) = withContext(Dispatchers.IO) {
+        val uri = uriString.toUri()
+        val resolver = context.contentResolver
+        val stream = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull()
+            ?: resolver.openOutputStream(uri)
+            ?: throw IOException("Cannot open output stream for $uri")
+        stream.bufferedWriter(Charsets.UTF_8).use { writer -> writer.write(content) }
+    }
 
     override suspend fun saveExportToStorage(
         fileName: String,
@@ -80,25 +80,27 @@ internal class AndroidAnimeListFiles(private val context: Context) : AnimeListFi
         } else {
             val dir = context.getExternalFilesDir(null)
                 ?: throw IOException("External storage directory is unavailable")
-            File(dir, fileName).also { it.writeBytes(bytes) }.absolutePath
+            File(dir, fileName).apply { writeBytes(bytes) }.absolutePath
         }
     }
 
-    override suspend fun createShareUri(fileName: String, content: String): String =
-        withContext(Dispatchers.IO) {
-            val exportDir = File(context.cacheDir, SHARE_EXPORT_DIR).apply {
-                deleteRecursively()
-                mkdirs()
-            }
-            val file = File(exportDir, fileName).also {
-                it.writeText(content, Charsets.UTF_8)
-            }
-            // Переиспользуем единственный FileProvider приложения из AndroidManifest.xml:
-            // исторически он зарегистрирован с authority `${applicationId}.logs` и путями из
-            // `app/src/main/res/xml/log_file_paths.xml`, где отдельно объявлен подкаталог `list_exports/`.
-            FileProvider.getUriForFile(context, "${context.packageName}$SHARE_PROVIDER_SUFFIX", file)
-                .toString()
+    override suspend fun createShareUri(
+        fileName: String,
+        content: String,
+    ): String = withContext(Dispatchers.IO) {
+        val exportDir = File(context.cacheDir, SHARE_EXPORT_DIR).apply {
+            deleteRecursively()
+            mkdirs()
         }
+        val file = File(exportDir, fileName).apply {
+            writeText(content, Charsets.UTF_8)
+        }
+        // Переиспользуем единственный FileProvider приложения из AndroidManifest.xml:
+        // исторически он зарегистрирован с authority `${applicationId}.logs` и путями из
+        // `app/src/main/res/xml/log_file_paths.xml`, где отдельно объявлен подкаталог `list_exports/`.
+        FileProvider.getUriForFile(context, "${context.packageName}$SHARE_PROVIDER_SUFFIX", file)
+            .toString()
+    }
 
     private companion object {
         const val SHARE_EXPORT_DIR = "list_exports"
@@ -107,7 +109,10 @@ internal class AndroidAnimeListFiles(private val context: Context) : AnimeListFi
         const val SHARE_PROVIDER_SUFFIX = ".logs"
         const val IO_BUFFER_SIZE = 8 * 1024
 
-        fun readBytesBounded(input: InputStream, maxBytes: Int): ByteArray {
+        fun readBytesBounded(
+            input: InputStream,
+            maxBytes: Int,
+        ): ByteArray {
             val output = ByteArrayOutputStream()
             val buffer = ByteArray(IO_BUFFER_SIZE)
             var total = 0

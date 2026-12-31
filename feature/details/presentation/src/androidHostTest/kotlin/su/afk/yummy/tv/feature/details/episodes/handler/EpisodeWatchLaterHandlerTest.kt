@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes.handler
 
-import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -8,6 +7,7 @@ import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.watchlater.usecase.AddWatchLaterEpisodeUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.RemoveWatchLaterEpisodeUseCase
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 
 class EpisodeWatchLaterHandlerTest : BaseUnitTest() {
 

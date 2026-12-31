@@ -8,7 +8,12 @@ private val EmptyVideoFrameFlow: StateFlow<VideoFrame?> = MutableStateFlow(null)
 interface PlaybackEngine : AutoCloseable {
     val state: StateFlow<PlaybackState>
     val videoFrame: StateFlow<VideoFrame?> get() = EmptyVideoFrameFlow
-    fun open(url: String, headers: Map<String, String> = emptyMap(), startSeconds: Double = 0.0, sessionId: Long = 0)
+    fun open(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+        startSeconds: Double = 0.0,
+        sessionId: Long = 0,
+    )
     fun togglePause()
     fun seek(seconds: Double)
     fun setSpeed(speed: Double)

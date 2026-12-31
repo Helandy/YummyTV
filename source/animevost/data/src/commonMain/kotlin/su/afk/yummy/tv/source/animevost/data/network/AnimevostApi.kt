@@ -8,9 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Сайт animevost.org: страница тайтла и плеер серии. Заголовков не нужно: страницы и mp4 отвечают без Referer. */
-internal class AnimevostApi(
-    private val client: HttpClient,
-) {
+internal class AnimevostApi(private val client: HttpClient) {
     /** Текст ответа; `null` при 404: страницы или серии там нет. */
     suspend fun getText(url: String): String? {
         val response = client.get(url)

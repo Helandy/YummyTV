@@ -15,16 +15,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
+import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_close
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.messages.model.MessageHistoryEntry
-import su.afk.yummy.tv.feature.messages.ui.mobile.utils.formatMessageDate
-import su.afk.yummy.tv.feature.messages.ui.mobile.utils.label
 import su.afk.yummy.tv.feature.messages.resources.Res
 import su.afk.yummy.tv.feature.messages.resources.messages_history_empty
 import su.afk.yummy.tv.feature.messages.resources.messages_history_error
@@ -32,6 +29,9 @@ import su.afk.yummy.tv.feature.messages.resources.messages_history_new_text
 import su.afk.yummy.tv.feature.messages.resources.messages_history_old_text
 import su.afk.yummy.tv.feature.messages.resources.messages_history_title
 import su.afk.yummy.tv.feature.messages.resources.messages_unknown_user
+import su.afk.yummy.tv.feature.messages.ui.mobile.utils.formatMessageDate
+import su.afk.yummy.tv.feature.messages.ui.mobile.utils.label
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun MessageHistoryMobileDialog(
     entries: List<MessageHistoryEntry>,

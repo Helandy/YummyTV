@@ -194,9 +194,8 @@ class UserProfileViewModel internal constructor(
                 friendshipError = false,
             )
         }
-        if (!ownership.isAuthorized || ownership.isOwnProfile ||
-            ownership.sessionUserId <= 0 || userId <= 0
-        ) {
+        val canLoadFriendship = ownership.isAuthorized && !ownership.isOwnProfile
+        if (!canLoadFriendship || ownership.sessionUserId <= 0 || userId <= 0) {
             return@launch
         }
         when (val result = friendshipHandler.fetchStatus(ownership.sessionUserId, userId)) {
@@ -302,7 +301,7 @@ class UserProfileViewModel internal constructor(
             UserProfileState.Tab.POSTS,
             UserProfileState.Tab.REVIEWS,
             UserProfileState.Tab.FRIENDS,
-                -> Unit
+            -> Unit
         }
     }
 
@@ -314,7 +313,7 @@ class UserProfileViewModel internal constructor(
             UserProfileState.Tab.POSTS,
             UserProfileState.Tab.REVIEWS,
             UserProfileState.Tab.FRIENDS,
-                -> Unit
+            -> Unit
         }
     }
 
@@ -342,37 +341,33 @@ class UserProfileViewModel internal constructor(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun createCollectionsFlow() =
-        collectionMutationNotifier.version.flatMapLatest {
-            createPagingFlow(
-                tab = UserProfileState.Tab.COLLECTIONS,
-                fetch = { limit, offset ->
-                    pagingFetchHandler.fetchCollections(
-                        userId,
-                        limit,
-                        offset,
-                    )
-                },
-            )
-        }.cachedIn(viewModelScope)
-
-    private fun createPostsFlow() =
+    private fun createCollectionsFlow() = collectionMutationNotifier.version.flatMapLatest {
         createPagingFlow(
-            tab = UserProfileState.Tab.POSTS,
-            fetch = { limit, offset -> pagingFetchHandler.fetchPosts(userId, limit, offset) },
-        ).cachedIn(viewModelScope)
+            tab = UserProfileState.Tab.COLLECTIONS,
+            fetch = { limit, offset ->
+                pagingFetchHandler.fetchCollections(
+                    userId,
+                    limit,
+                    offset,
+                )
+            },
+        )
+    }.cachedIn(viewModelScope)
 
-    private fun createReviewsFlow() =
-        createPagingFlow(
-            tab = UserProfileState.Tab.REVIEWS,
-            fetch = { limit, offset -> pagingFetchHandler.fetchReviews(userId, limit, offset) },
-        ).cachedIn(viewModelScope)
+    private fun createPostsFlow() = createPagingFlow(
+        tab = UserProfileState.Tab.POSTS,
+        fetch = { limit, offset -> pagingFetchHandler.fetchPosts(userId, limit, offset) },
+    ).cachedIn(viewModelScope)
 
-    private fun createFriendsFlow() =
-        createPagingFlow(
-            tab = UserProfileState.Tab.FRIENDS,
-            fetch = { limit, offset -> pagingFetchHandler.fetchFriends(userId, limit, offset) },
-        ).cachedIn(viewModelScope)
+    private fun createReviewsFlow() = createPagingFlow(
+        tab = UserProfileState.Tab.REVIEWS,
+        fetch = { limit, offset -> pagingFetchHandler.fetchReviews(userId, limit, offset) },
+    ).cachedIn(viewModelScope)
+
+    private fun createFriendsFlow() = createPagingFlow(
+        tab = UserProfileState.Tab.FRIENDS,
+        fetch = { limit, offset -> pagingFetchHandler.fetchFriends(userId, limit, offset) },
+    ).cachedIn(viewModelScope)
 
     private fun <T : Any> createPagingFlow(
         tab: UserProfileState.Tab,
@@ -402,25 +397,21 @@ class UserProfileViewModel internal constructor(
         },
     ).flow
 
-    private fun <T> UserProfileState.PagedContent<T>.startLoading() =
-        copy(
-            isLoading = true,
-            error = false,
-        )
+    private fun <T> UserProfileState.PagedContent<T>.startLoading() = copy(
+        isLoading = true,
+        error = false,
+    )
 
-    private fun <T> UserProfileState.PagedContent<T>.finish(
-        incoming: List<T>,
-    ) = copy(
+    private fun <T> UserProfileState.PagedContent<T>.finish(incoming: List<T>) = copy(
         items = incoming.toImmutableList(),
         isLoading = false,
         error = false,
         loaded = true,
     )
 
-    private fun <T> UserProfileState.PagedContent<T>.fail() =
-        copy(
-            isLoading = false,
-            error = true,
-            loaded = true,
-        )
+    private fun <T> UserProfileState.PagedContent<T>.fail() = copy(
+        isLoading = false,
+        error = true,
+        loaded = true,
+    )
 }

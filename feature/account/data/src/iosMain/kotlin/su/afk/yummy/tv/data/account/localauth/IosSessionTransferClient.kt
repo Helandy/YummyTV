@@ -20,10 +20,12 @@ import su.afk.yummy.tv.domain.account.model.LocalAuthError
 import su.afk.yummy.tv.domain.account.model.SessionTransferException
 
 /** Отправка зашифрованной сессии с iOS на выбранное устройство в локальной сети. */
-internal class IosSessionTransferClient(
-    private val httpClient: HttpClient,
-) {
-    suspend fun transfer(device: DiscoveredDevice, pin: String, refreshToken: String) {
+internal class IosSessionTransferClient(private val httpClient: HttpClient) {
+    suspend fun transfer(
+        device: DiscoveredDevice,
+        pin: String,
+        refreshToken: String,
+    ) {
         withContext(Dispatchers.IO) {
             val payload = IosLocalAuthCrypto.encrypt(refreshToken, pin)
             val url = "http://${device.host}:${device.port}${IosLocalAuthContract.TRANSFER_PATH}"

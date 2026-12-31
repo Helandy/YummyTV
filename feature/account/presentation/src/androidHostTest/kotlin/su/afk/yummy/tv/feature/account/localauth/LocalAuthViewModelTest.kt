@@ -54,8 +54,7 @@ class LocalAuthViewModelTest : BaseUnitTest() {
         analytics = analytics,
     )
 
-    private fun LocalAuthViewModel.startDiscovery() =
-        setEvent(LocalAuthState.Event.PermissionResult(granted = true))
+    private fun LocalAuthViewModel.startDiscovery() = setEvent(LocalAuthState.Event.PermissionResult(granted = true))
 
     @Test
     fun `granted permission starts the discovery`() {

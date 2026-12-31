@@ -14,8 +14,6 @@ import androidx.media3.common.Tracks
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.disambiguated
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.readableTrackLabel
 
-/** Одна выбираемая дорожка (озвучка или субтитр) в панели выбора. Индекс — позиция в списке опций. */
-
 /** Синтетический индекс опции "Выключено" для субтитров — всегда первый элемент [PlayerTrackSelectionState.textOptions]. */
 const val PLAYER_TEXT_TRACK_OFF_INDEX = 0
 
@@ -77,8 +75,8 @@ class PlayerTrackSelectionState internal constructor(
             .setOverrideForType(
                 TrackSelectionOverride(
                     group.mediaTrackGroup,
-                    group.preferredTrackIndex()
-                )
+                    group.preferredTrackIndex(),
+                ),
             )
             .build()
     }
@@ -100,14 +98,13 @@ class PlayerTrackSelectionState internal constructor(
             .setOverrideForType(
                 TrackSelectionOverride(
                     group.mediaTrackGroup,
-                    group.preferredTrackIndex()
-                )
+                    group.preferredTrackIndex(),
+                ),
             )
             .build()
     }
 
-    private fun Tracks.Group.preferredTrackIndex(): Int =
-        (0 until length).firstOrNull(::isTrackSupported) ?: 0
+    private fun Tracks.Group.preferredTrackIndex(): Int = (0 until length).firstOrNull(::isTrackSupported) ?: 0
 
     private fun Tracks.Group.label(index: Int): String {
         val format = (0 until length).firstOrNull(::isTrackSupported)?.let(::getTrackFormat)

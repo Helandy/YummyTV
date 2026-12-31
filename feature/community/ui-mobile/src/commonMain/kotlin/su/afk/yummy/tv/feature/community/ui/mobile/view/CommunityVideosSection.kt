@@ -47,7 +47,9 @@ internal fun CommunityVideosSection(
             items(videos, key = { lazyKey("communityvideo", it.id) }) { video ->
                 ElevatedCard(
                     shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
                     modifier = Modifier
                         .width(260.dp)
                         .clickable { onVideoSelected(video) },

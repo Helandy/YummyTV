@@ -58,128 +58,159 @@ class TransferGuestLibraryToAccountUseCase internal constructor(
         }
 
         return withContext(AccountDataOwner(userId)) {
-            val remote = loadRemoteSnapshot(userId, forceRefresh = true)
-            val localByAnimeId = libraryRepository.getAll().associateBy(LibraryItem::animeId).toMutableMap()
-            val remoteListAnimeIds = remote.lists.values
-                .flatten()
-                .mapTo(mutableSetOf(), UserAnimeListItem::animeId)
-            val remoteFavoriteAnimeIds = buildSet {
-                remote.favorites.forEach { add(it.animeId) }
-                remote.lists.values.flatten().forEach { if (it.isFavorite) add(it.animeId) }
-            }
-            val remoteRatedAnimeIds = buildSet {
-                remote.lists.values.flatten().forEach { item ->
-                    if ((item.userRating ?: 0) > 0) add(item.animeId)
-                }
-                remote.favorites.forEach { item ->
-                    if ((item.userRating ?: 0) > 0) add(item.animeId)
-                }
-            }
-
-            var transferredLibraryCount = 0
-            var skippedLibraryCount = 0
-            var failedLibraryCount = 0
-            var changedRemote = false
-            var mutationsSent = 0
-            val total = guestItems.size
-
-            onProgress(0, total)
-
-            guestItems.forEachIndexed { index, guest ->
-                val guestList = guest.userAnimeList()
-                val needList = guestList != null && guest.animeId !in remoteListAnimeIds
-                val needFavorite = guest.isFavorite && guest.animeId !in remoteFavoriteAnimeIds
-                val guestRating = guest.userRating?.takeIf { it in MIN_RATING..MAX_RATING }
-                val needRating = guestRating != null && guest.animeId !in remoteRatedAnimeIds
-
-                if (!needList && !needFavorite && !needRating) {
-                    skippedLibraryCount++
-                    onProgress(index + 1, total)
-                    return@forEachIndexed
-                }
-
-                var appliedList: UserAnimeList? = null
-                var appliedFavorite = false
-                var appliedRating: Int? = null
-                var itemFailed = false
-
-                if (needList) {
-                    if (mutationsSent > 0 && requestDelayMs > 0L) delay(requestDelayMs)
-                    mutationsSent++
-                    if (executeWithRetry { userListsRepository.setAnimeList(guest.animeId, guestList) }) {
-                        appliedList = guestList
-                        changedRemote = true
-                    } else {
-                        itemFailed = true
-                    }
-                }
-
-                if (needFavorite) {
-                    if (mutationsSent > 0 && requestDelayMs > 0L) delay(requestDelayMs)
-                    mutationsSent++
-                    if (executeWithRetry { userListsRepository.setFavorite(guest.animeId, true) }) {
-                        appliedFavorite = true
-                        changedRemote = true
-                    } else {
-                        itemFailed = true
-                    }
-                }
-
-                if (needRating) {
-                    if (mutationsSent > 0 && requestDelayMs > 0L) delay(requestDelayMs)
-                    mutationsSent++
-                    if (executeWithRetry { animeExtrasRepository.setRating(guest.animeId, guestRating) }) {
-                        appliedRating = guestRating
-                        changedRemote = true
-                    } else {
-                        itemFailed = true
-                    }
-                }
-
-                if (appliedList != null || appliedFavorite || appliedRating != null) {
-                    val existing = localByAnimeId[guest.animeId]
-                    val merged = LibraryItem(
-                        animeId = guest.animeId,
-                        title = existing?.title?.ifBlank { guest.title } ?: guest.title,
-                        poster = existing?.poster ?: guest.poster,
-                        addedAt = existing?.addedAt ?: guest.addedAt,
-                        listId = appliedList?.id ?: existing?.listId ?: FAVORITE_ONLY_LIBRARY_LIST_ID,
-                        isFavorite = existing?.isFavorite == true || appliedFavorite,
-                        listUpdatedAt = existing?.listUpdatedAt ?: guest.listUpdatedAt,
-                        favoriteUpdatedAt = existing?.favoriteUpdatedAt ?: guest.favoriteUpdatedAt,
-                        userRating = existing?.userRating ?: appliedRating,
-                        year = existing?.year ?: guest.year,
-                        rating = existing?.rating ?: guest.rating,
-                        nextEpisodeAtSeconds = existing?.nextEpisodeAtSeconds ?: guest.nextEpisodeAtSeconds,
-                        season = existing?.season ?: guest.season,
-                        kind = existing?.kind ?: guest.kind,
-                        releaseStatus = existing?.releaseStatus ?: guest.releaseStatus,
-                    )
-                    localByAnimeId[guest.animeId] = merged
-                    runSuspendCatching { libraryRepository.add(merged) }
-                }
-
-                if (itemFailed) {
-                    failedLibraryCount++
-                } else if (appliedList != null || appliedFavorite || appliedRating != null) {
-                    transferredLibraryCount++
-                }
-
-                onProgress(index + 1, total)
-            }
-
-            if (changedRemote) {
-                runSuspendCatching { syncRemoteLibrary(userId, forceRefresh = true) }
-            }
-
-            GuestLibraryTransferResult(
-                transferredLibraryCount = transferredLibraryCount,
-                skippedLibraryCount = skippedLibraryCount,
-                failedLibraryCount = failedLibraryCount,
-                transferredWatchProgressCount = copiedWatchProgress,
-                transferredWatchLaterCount = copiedWatchLater,
+            transferGuestLibraryLocked(
+                userId = userId,
+                guestItems = guestItems,
+                copiedWatchProgress = copiedWatchProgress,
+                copiedWatchLater = copiedWatchLater,
+                onProgress = onProgress,
             )
         }
+    }
+
+    private suspend fun transferGuestLibraryLocked(
+        userId: Int,
+        guestItems: List<LibraryItem>,
+        copiedWatchProgress: Int,
+        copiedWatchLater: Int,
+        onProgress: suspend (processed: Int, total: Int) -> Unit,
+    ): GuestLibraryTransferResult {
+        val remote = loadRemoteSnapshot(userId, forceRefresh = true)
+        val state = GuestTransferState(
+            localByAnimeId = libraryRepository.getAll().associateBy(LibraryItem::animeId).toMutableMap(),
+            remoteListAnimeIds = remote.lists.values.flatten().mapTo(mutableSetOf(), UserAnimeListItem::animeId),
+            remoteFavoriteAnimeIds = buildSet {
+                remote.favorites.forEach { add(it.animeId) }
+                remote.lists.values.flatten().forEach { if (it.isFavorite) add(it.animeId) }
+            },
+            remoteRatedAnimeIds = buildSet {
+                remote.lists.values.flatten().forEach { if ((it.userRating ?: 0) > 0) add(it.animeId) }
+                remote.favorites.forEach { if ((it.userRating ?: 0) > 0) add(it.animeId) }
+            },
+        )
+        val total = guestItems.size
+        onProgress(0, total)
+        guestItems.forEachIndexed { index, guest ->
+            transferSingleGuestItem(guest, state)
+            onProgress(index + 1, total)
+        }
+        if (state.changedRemote) {
+            runSuspendCatching { syncRemoteLibrary(userId, forceRefresh = true) }
+        }
+        return GuestLibraryTransferResult(
+            transferredLibraryCount = state.transferredLibraryCount,
+            skippedLibraryCount = state.skippedLibraryCount,
+            failedLibraryCount = state.failedLibraryCount,
+            transferredWatchProgressCount = copiedWatchProgress,
+            transferredWatchLaterCount = copiedWatchLater,
+        )
+    }
+
+    private suspend fun transferSingleGuestItem(
+        guest: LibraryItem,
+        state: GuestTransferState,
+    ) {
+        val guestList = guest.userAnimeList()
+        val needList = guestList != null && guest.animeId !in state.remoteListAnimeIds
+        val needFavorite = guest.isFavorite && guest.animeId !in state.remoteFavoriteAnimeIds
+        val guestRating = guest.userRating?.takeIf { it in MIN_RATING..MAX_RATING }
+        val needRating = guestRating != null && guest.animeId !in state.remoteRatedAnimeIds
+
+        if (!needList && !needFavorite && !needRating) {
+            state.skippedLibraryCount++
+            return
+        }
+
+        var appliedList: UserAnimeList? = null
+        var appliedFavorite = false
+        var appliedRating: Int? = null
+        var itemFailed = false
+
+        if (needList) {
+            if (sendThrottledMutation(state) { userListsRepository.setAnimeList(guest.animeId, guestList) }) {
+                appliedList = guestList
+            } else {
+                itemFailed = true
+            }
+        }
+        if (needFavorite) {
+            if (sendThrottledMutation(state) { userListsRepository.setFavorite(guest.animeId, true) }) {
+                appliedFavorite = true
+            } else {
+                itemFailed = true
+            }
+        }
+        if (needRating) {
+            if (sendThrottledMutation(state) { animeExtrasRepository.setRating(guest.animeId, guestRating) }) {
+                appliedRating = guestRating
+            } else {
+                itemFailed = true
+            }
+        }
+
+        val anyApplied = appliedList != null || appliedFavorite || appliedRating != null
+        if (anyApplied) {
+            val merged = mergeGuestLibraryItem(
+                guest = guest,
+                existing = state.localByAnimeId[guest.animeId],
+                appliedList = appliedList,
+                appliedFavorite = appliedFavorite,
+                appliedRating = appliedRating,
+            )
+            state.localByAnimeId[guest.animeId] = merged
+            runSuspendCatching { libraryRepository.add(merged) }
+        }
+        if (itemFailed) {
+            state.failedLibraryCount++
+        } else if (anyApplied) {
+            state.transferredLibraryCount++
+        }
+    }
+
+    private suspend fun sendThrottledMutation(
+        state: GuestTransferState,
+        block: suspend () -> Unit,
+    ): Boolean {
+        if (state.mutationsSent > 0 && requestDelayMs > 0L) delay(requestDelayMs)
+        state.mutationsSent++
+        return executeWithRetry(block).also { if (it) state.changedRemote = true }
+    }
+
+    private fun mergeGuestLibraryItem(
+        guest: LibraryItem,
+        existing: LibraryItem?,
+        appliedList: UserAnimeList?,
+        appliedFavorite: Boolean,
+        appliedRating: Int?,
+    ): LibraryItem = LibraryItem(
+        animeId = guest.animeId,
+        title = existing?.title?.ifBlank { guest.title } ?: guest.title,
+        poster = existing?.poster ?: guest.poster,
+        addedAt = existing?.addedAt ?: guest.addedAt,
+        listId = appliedList?.id ?: existing?.listId ?: FAVORITE_ONLY_LIBRARY_LIST_ID,
+        isFavorite = existing?.isFavorite == true || appliedFavorite,
+        listUpdatedAt = existing?.listUpdatedAt ?: guest.listUpdatedAt,
+        favoriteUpdatedAt = existing?.favoriteUpdatedAt ?: guest.favoriteUpdatedAt,
+        userRating = existing?.userRating ?: appliedRating,
+        year = existing?.year ?: guest.year,
+        rating = existing?.rating ?: guest.rating,
+        nextEpisodeAtSeconds = existing?.nextEpisodeAtSeconds ?: guest.nextEpisodeAtSeconds,
+        season = existing?.season ?: guest.season,
+        kind = existing?.kind ?: guest.kind,
+        releaseStatus = existing?.releaseStatus ?: guest.releaseStatus,
+    )
+
+    private class GuestTransferState(
+        val localByAnimeId: MutableMap<Int, LibraryItem>,
+        val remoteListAnimeIds: Set<Int>,
+        val remoteFavoriteAnimeIds: Set<Int>,
+        val remoteRatedAnimeIds: Set<Int>,
+    ) {
+        var transferredLibraryCount = 0
+        var skippedLibraryCount = 0
+        var failedLibraryCount = 0
+        var changedRemote = false
+        var mutationsSent = 0
     }
 
     private suspend fun executeWithRetry(block: suspend () -> Unit): Boolean {
@@ -199,7 +230,6 @@ class TransferGuestLibraryToAccountUseCase internal constructor(
         const val DEFAULT_REQUEST_DELAY_MS = 400L
         const val MAX_RETRY_ATTEMPTS = 3
 
-        fun LibraryItem.userAnimeList(): UserAnimeList? =
-            UserAnimeList.entries.firstOrNull { it.id == listId }
+        fun LibraryItem.userAnimeList(): UserAnimeList? = UserAnimeList.entries.firstOrNull { it.id == listId }
     }
 }

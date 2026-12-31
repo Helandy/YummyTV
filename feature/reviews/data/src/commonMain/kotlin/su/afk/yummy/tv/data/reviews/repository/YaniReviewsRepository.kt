@@ -23,8 +23,7 @@ class YaniReviewsRepository(
     private val api: YaniReviewsApi,
     private val cache: UserScopedCache,
     private val invalidateAnime: suspend (Int?) -> Unit,
-) :
-    ReviewsRepository {
+) : ReviewsRepository {
     private val reviewAnimeIds = mutableMapOf<Int, Int>()
     private val lock = Mutex()
 
@@ -46,7 +45,7 @@ class YaniReviewsRepository(
         animeId: Int,
         sort: ReviewSort,
         limit: Int,
-        offset: Int
+        offset: Int,
     ): ReviewPage {
         val page = cache.cached<YaniReviewsPageResponseDto>(
             namespace = REVIEW_CACHE_NAMESPACE,
@@ -76,11 +75,18 @@ class YaniReviewsRepository(
         return deleted
     }
 
-    override suspend fun vote(reviewId: Int, vote: ReviewVote): ReviewReactions {
-        val result = if (vote == ReviewVote.NONE) api.removeVote(reviewId).response else api.vote(
-            reviewId,
-            vote.apiValue
-        ).response
+    override suspend fun vote(
+        reviewId: Int,
+        vote: ReviewVote,
+    ): ReviewReactions {
+        val result = if (vote == ReviewVote.NONE) {
+            api.removeVote(reviewId).response
+        } else {
+            api.vote(
+                reviewId,
+                vote.apiValue,
+            ).response
+        }
         if (!result.success) throw ReviewVoteNotSavedException()
         // Голос затрагивает только конкретную рецензию: чистим её деталь, а не весь namespace.
         // Ленты имеют короткий TTL, а список применяет оптимистичный override поверх кэша.
@@ -91,10 +97,8 @@ class YaniReviewsRepository(
     private suspend fun rememberAnimeId(dto: YaniReviewDto) = lock.withLock {
         if (dto.reviewId > 0 && dto.animeId > 0) reviewAnimeIds[dto.reviewId] = dto.animeId
     }
-
 }
 
 private const val REVIEW_FEED_TTL_MS = 60 * 60 * 1000L
 private const val REVIEW_DETAIL_TTL_MS = 60 * 60 * 1000L
 private const val REVIEW_CACHE_NAMESPACE = "reviews"
-

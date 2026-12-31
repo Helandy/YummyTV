@@ -33,7 +33,7 @@ abstract class AccountCollectionsDao {
         WHERE pageKey IN (
             SELECT pageKey FROM account_collection_pages WHERE cachedAt < :minCachedAt
         )
-        """
+        """,
     )
     abstract suspend fun deleteCollectionItemsCachedBefore(minCachedAt: Long)
 

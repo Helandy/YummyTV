@@ -45,10 +45,9 @@ internal class GuestLocalDataStore(
         return (after - before).coerceAtLeast(0)
     }
 
-    override suspend fun hasGuestData(): Boolean =
-        libraryDao.getAll(ownerId = GUEST_OWNER_ID).isNotEmpty() ||
-            watchProgressDao.countByOwner(ownerId = GUEST_OWNER_ID) > 0 ||
-            watchLaterDao.countByOwner(ownerId = GUEST_OWNER_ID) > 0
+    override suspend fun hasGuestData(): Boolean = libraryDao.getAll(ownerId = GUEST_OWNER_ID).isNotEmpty() ||
+        watchProgressDao.countByOwner(ownerId = GUEST_OWNER_ID) > 0 ||
+        watchLaterDao.countByOwner(ownerId = GUEST_OWNER_ID) > 0
 
     override suspend fun clearGuestData() {
         libraryDao.deleteByOwner(ownerId = GUEST_OWNER_ID)

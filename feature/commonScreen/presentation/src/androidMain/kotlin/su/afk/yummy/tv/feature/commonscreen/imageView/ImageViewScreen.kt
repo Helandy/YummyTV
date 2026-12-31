@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.commonscreen.imageView
 
+import android.content.res.Configuration
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -18,16 +20,12 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import su.afk.yummy.tv.core.model.text.UiText
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import android.content.res.Configuration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -39,17 +37,19 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.error.asString
-import su.afk.yummy.tv.feature.commonscreen.resources.Res
-import su.afk.yummy.tv.feature.commonscreen.resources.download
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.commonscreen.imageView.view.NavigationControls
 import su.afk.yummy.tv.feature.commonscreen.imageView.view.ThumbnailStrip
 import su.afk.yummy.tv.feature.commonscreen.imageView.view.ZoomableImage
+import su.afk.yummy.tv.feature.commonscreen.resources.Res
+import su.afk.yummy.tv.feature.commonscreen.resources.download
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 internal fun ImageViewScreen(

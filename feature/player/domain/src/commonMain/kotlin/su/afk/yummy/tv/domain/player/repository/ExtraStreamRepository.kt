@@ -15,7 +15,10 @@ interface ExtraStreamRepository {
      * То же, но с [previousUrl] — ссылкой видео, игравшего в плеере перед этим. Источник отличает переход на соседнюю
      * серию своего же источника от входа в него из другой озвучки.
      */
-    suspend fun resolve(url: String, previousUrl: String?): PlayerStreamResolveResult = resolve(url)
+    suspend fun resolve(
+        url: String,
+        previousUrl: String?,
+    ): PlayerStreamResolveResult = resolve(url)
 
     /**
      * Забывает сохранённый выбор пользователя для [url], чтобы следующий [resolve] спросил его заново. `true` —

@@ -34,20 +34,17 @@ internal fun HomeFeed.withLocalOverrides(
     },
 )
 
-internal fun localContinueWatchingItems(
-    entries: List<WatchProgressEntry>,
-): List<HomeContinueWatchingItem> =
-    entries
-        .filter { it.animeId > 0 }
-        .groupBy { it.animeId }
-        .values
-        .mapNotNull { group ->
-            group.maxWithOrNull(
-                compareBy<WatchProgressEntry> { it.updatedAt }
-                    .thenBy { it.positionMs }
-                    .thenBy { it.videoId }
-                    .thenBy { it.episode },
-            )
-        }
-        .sortedByDescending { it.updatedAt }
-        .map { it.toHomeContinueWatchingItem() }
+internal fun localContinueWatchingItems(entries: List<WatchProgressEntry>): List<HomeContinueWatchingItem> = entries
+    .filter { it.animeId > 0 }
+    .groupBy { it.animeId }
+    .values
+    .mapNotNull { group ->
+        group.maxWithOrNull(
+            compareBy<WatchProgressEntry> { it.updatedAt }
+                .thenBy { it.positionMs }
+                .thenBy { it.videoId }
+                .thenBy { it.episode },
+        )
+    }
+    .sortedByDescending { it.updatedAt }
+    .map { it.toHomeContinueWatchingItem() }

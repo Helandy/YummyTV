@@ -33,7 +33,11 @@ internal class MediaStoreImageSaver(
         }
     }
 
-    private fun write(name: String, mime: String, copy: (java.io.OutputStream) -> Unit) {
+    private fun write(
+        name: String,
+        mime: String,
+        copy: (java.io.OutputStream) -> Unit,
+    ) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)

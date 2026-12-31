@@ -13,9 +13,7 @@ import su.afk.yummy.tv.feature.player.ui.common.android.PlayerLoudnessNormalizer
  * «Стабилизация громкости»: эффект пересобирается при смене либо настройки, либо аудио-сессии
  * (новая серия/переподключение плеера пересоздают session id).
  */
-internal class PlayerVolumeStabilization(
-    analyticsTracker: AnalyticsTracker,
-) : Player.Listener {
+internal class PlayerVolumeStabilization(analyticsTracker: AnalyticsTracker) : Player.Listener {
     private val loudnessNormalizer = PlayerLoudnessNormalizer(analyticsTracker)
     private var enabled = false
     private var audioSessionId = C.AUDIO_SESSION_ID_UNSET
@@ -24,7 +22,11 @@ internal class PlayerVolumeStabilization(
      * @param initialAudioSessionId начальная сессия: onAudioSessionIdChanged приходит не всегда
      *   до старта, поэтому текущее значение подхватывается сразу.
      */
-    fun start(scope: CoroutineScope, enabledFlow: Flow<Boolean>, initialAudioSessionId: Int) {
+    fun start(
+        scope: CoroutineScope,
+        enabledFlow: Flow<Boolean>,
+        initialAudioSessionId: Int,
+    ) {
         audioSessionId = initialAudioSessionId
         enabledFlow
             .onEach { value ->

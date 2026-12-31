@@ -11,13 +11,13 @@ import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
 import su.afk.yummy.tv.core.model.anime.AnimeRating
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
+import su.afk.yummy.tv.source.availability.domain.model.SourceAvailability
+import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirStreams
 import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirTarget
 import su.afk.yummy.tv.source.studiomir.domain.repository.StudioMirRepository
 import su.afk.yummy.tv.source.studiomir.domain.usecase.ResolveStudioMirStreamsUseCase
-import su.afk.yummy.tv.source.availability.domain.model.AvailabilityLookup
-import su.afk.yummy.tv.source.availability.domain.model.SourceAvailability
-import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import java.io.IOException
 
 class StudioMirExtraSourceTest : BaseUnitTest() {
@@ -31,18 +31,35 @@ class StudioMirExtraSourceTest : BaseUnitTest() {
     private fun details(malId: Int?) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2023, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(28, 12, null, null), otherTitles = listOf("Frieren"),
-        creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            28,
+            12,
+            null,
+            null,
+        ),
+        otherTitles = listOf("Frieren"),
+        creators = emptyList(),
+        studios = emptyList(),
+        viewingOrder = emptyList(),
+        screenshots = emptyList(),
+        malId = malId,
     )
 
     private val availability = SourceAvailability(
-        sourceId = "studiomir", key = "12294-frieren", url = "https://studiomir.club/anime/12294-frieren",
-        episodesAvailable = 3, episodesTotal = 28, ongoing = true, qualities = listOf("480p", "1080p"),
+        sourceId = "studiomir",
+        key = "12294-frieren",
+        url = "https://studiomir.club/anime/12294-frieren",
+        episodesAvailable = 3,
+        episodesTotal = 28,
+        ongoing = true,
+        qualities = listOf("480p", "1080p"),
     )
 
     private fun videoRepository() = StudioMirExtraVideoRepository(findAvailability)
 
-    private fun streamRepository() = StudioMirExtraStreamRepository(ResolveStudioMirStreamsUseCase(repository), messages)
+    private fun streamRepository() =
+        StudioMirExtraStreamRepository(ResolveStudioMirStreamsUseCase(repository), messages)
 
     @Test
     fun `videos are built per available episode and lookup carries the app data`() = runTest {
@@ -60,7 +77,10 @@ class StudioMirExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `title is looked up without mal id too`() = runTest {
-        coEvery { findAvailability("studiomir", AvailabilityLookup(null, "Фрирен", listOf("Frieren"), 2023, "tv", 28)) } returns availability
+        coEvery {
+            findAvailability("studiomir", AvailabilityLookup(null, "Фрирен", listOf("Frieren"), 2023, "tv", 28))
+        } returns
+            availability
 
         assertEquals(3, videoRepository().videos(details(null)).size)
     }
@@ -92,7 +112,8 @@ class StudioMirExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `master without parsed variants plays adaptively`() = runTest {
-        coEvery { repository.getStreams(any()) } returns StudioMirStreams(emptyMap(), "https://p/vid.php?v=/s1/x", mapOf("User-Agent" to "UA-TEST"))
+        coEvery { repository.getStreams(any()) } returns
+            StudioMirStreams(emptyMap(), "https://p/vid.php?v=/s1/x", mapOf("User-Agent" to "UA-TEST"))
 
         val result = streamRepository().resolve("source://studiomir/123-psyren/1") as PlayerStreamResolveResult.Stream
 

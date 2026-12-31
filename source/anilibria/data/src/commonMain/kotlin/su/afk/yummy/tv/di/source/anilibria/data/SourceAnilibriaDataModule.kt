@@ -18,8 +18,12 @@ val sourceAnilibriaDataModule = module {
     factory { AniLibriaExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { AniLibriaExtraVideoRepository(findAvailability = get()) }
     single<AniLibriaRepository> { get<AniLibriaRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceAnilibriaData.bindExtraVideoRepository")) { get<AniLibriaExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAnilibriaData.bindExtraStreamRepository")) { get<AniLibriaExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAnilibriaData.bindExtraVideoRepository")) {
+        get<AniLibriaExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAnilibriaData.bindExtraStreamRepository")) {
+        get<AniLibriaExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

@@ -6,7 +6,8 @@ import org.junit.Test
 
 class StudioMirPlaylistUtilsTest {
 
-    private fun page() = requireNotNull(javaClass.classLoader?.getResourceAsStream("studiomir-page.html")).readBytes().decodeToString()
+    private fun page() =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream("studiomir-page.html")).readBytes().decodeToString()
 
     @Test
     fun `variants of an episode go in ascending quality`() {

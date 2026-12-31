@@ -18,8 +18,12 @@ val sourceAnimevostDataModule = module {
     factory { AnimevostExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { AnimevostExtraVideoRepository(findAvailability = get()) }
     single<AnimevostRepository> { get<AnimevostRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceAnimevostData.bindExtraVideoRepository")) { get<AnimevostExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAnimevostData.bindExtraStreamRepository")) { get<AnimevostExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAnimevostData.bindExtraVideoRepository")) {
+        get<AnimevostExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAnimevostData.bindExtraStreamRepository")) {
+        get<AnimevostExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

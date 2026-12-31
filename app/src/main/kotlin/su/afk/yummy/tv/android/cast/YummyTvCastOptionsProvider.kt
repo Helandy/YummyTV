@@ -15,14 +15,13 @@ import com.google.android.gms.cast.framework.SessionProvider
  */
 class YummyTvCastOptionsProvider : OptionsProvider {
 
-    override fun getCastOptions(context: Context): CastOptions =
-        CastOptions.Builder()
-            .setResumeSavedSession(false)
-            .setEnableReconnectionService(false)
-            .setReceiverApplicationId(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)
-            .setStopReceiverApplicationWhenEndingSession(true)
-            .setRemoteToLocalEnabled(true)
-            .build()
+    override fun getCastOptions(context: Context): CastOptions = CastOptions.Builder()
+        .setResumeSavedSession(false)
+        .setEnableReconnectionService(false)
+        .setReceiverApplicationId(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)
+        .setStopReceiverApplicationWhenEndingSession(true)
+        .setRemoteToLocalEnabled(true)
+        .build()
 
     override fun getAdditionalSessionProviders(context: Context): List<SessionProvider>? = null
 }

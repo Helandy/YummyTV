@@ -31,7 +31,8 @@ class AvailabilityRepositoryImplTest : BaseUnitTest() {
         val staticMirror = object : StaticMirrorAvailabilitySource {
             override suspend fun fetchAvailabilityJson(malId: Int): String {
                 calls.incrementAndGet()
-                return """{"sources":[{"sourceId":"ailiberty","key":"k","url":"https://x/k","episodesAvailable":3}],"failed":[]}"""
+                return """{"sources":[{"sourceId":"ailiberty","key":"k",""" +
+                    """"url":"https://x/k","episodesAvailable":3}],"failed":[]}"""
             }
         }
         val repository = AvailabilityRepositoryImpl(setOf(staticMirror))

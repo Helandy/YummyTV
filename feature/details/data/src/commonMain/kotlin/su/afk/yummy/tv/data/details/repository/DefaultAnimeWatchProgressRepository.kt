@@ -10,10 +10,17 @@ import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.domain.anime.repository.AnimeWatchProgressRepository
 import su.afk.yummy.tv.domain.anime.repository.EpisodeMarkRepository
 
-internal class DefaultAnimeWatchProgressRepository(
-    private val watchProgressStore: WatchProgressStorage,
-) : AnimeWatchProgressRepository, EpisodeMarkRepository {
-    override suspend fun mark(animeId: Int, episode: String, video: AnimeVideo, duration: Long, title: String, poster: String) {
+internal class DefaultAnimeWatchProgressRepository(private val watchProgressStore: WatchProgressStorage) :
+    AnimeWatchProgressRepository,
+    EpisodeMarkRepository {
+    override suspend fun mark(
+        animeId: Int,
+        episode: String,
+        video: AnimeVideo,
+        duration: Long,
+        title: String,
+        poster: String,
+    ) {
         watchProgressStore.save(
             animeId = animeId, episode = episode, videoId = video.id, episodeUrl = video.iframeUrl,
             positionMs = duration, durationMs = duration, animeTitle = title, posterUrl = poster,
@@ -21,8 +28,10 @@ internal class DefaultAnimeWatchProgressRepository(
         )
     }
 
-    override suspend fun clear(animeId: Int, episode: String) = watchProgressStore.delete(animeId, episode)
-
+    override suspend fun clear(
+        animeId: Int,
+        episode: String,
+    ) = watchProgressStore.delete(animeId, episode)
 
     override suspend fun allMeaningfulVideoProgress(): List<AnimeWatchProgress> =
         watchProgressStore.allMeaningfulVideoProgress().map { it.toAnimeWatchProgress() }

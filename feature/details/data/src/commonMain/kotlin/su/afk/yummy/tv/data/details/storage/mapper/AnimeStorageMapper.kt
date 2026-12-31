@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.details.storage.mapper
 
-import su.afk.yummy.tv.core.utils.formatting.toShortAnimeTypeName
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -18,10 +17,10 @@ import su.afk.yummy.tv.core.model.anime.AnimeRecommendationVote
 import su.afk.yummy.tv.core.model.anime.AnimeScreenshot
 import su.afk.yummy.tv.core.model.anime.AnimeStudio
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
+import su.afk.yummy.tv.core.model.anime.AnimeTypeKind
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeVideoSkipSegment
 import su.afk.yummy.tv.core.model.anime.AnimeVideoSkips
-import su.afk.yummy.tv.core.model.anime.AnimeTypeKind
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
 import su.afk.yummy.tv.core.storage.account.AccountUserRatingEntry
 import su.afk.yummy.tv.core.storage.anime.ANIME_DETAIL_NAMED_KIND_CREATOR
@@ -42,15 +41,18 @@ import su.afk.yummy.tv.core.storage.anime.AnimeVideoCacheEntry
 import su.afk.yummy.tv.core.storage.anime.AnimeVideoEntry
 import su.afk.yummy.tv.core.storage.anime.AnimeVideosCache
 import su.afk.yummy.tv.core.storage.anime.AnimeViewingOrderEntry
-import su.afk.yummy.tv.data.details.mapper.toAnimeTypeKind
+import su.afk.yummy.tv.core.utils.formatting.toShortAnimeTypeName
 import su.afk.yummy.tv.core.utils.network.toHttpsUrl
 import su.afk.yummy.tv.data.details.dto.YaniAgeRatingDto
 import su.afk.yummy.tv.data.details.dto.YaniAnimeDetailsDto
+import su.afk.yummy.tv.data.details.dto.YaniAnimeResponseDto
 import su.afk.yummy.tv.data.details.dto.YaniAnimeVideoDto
+import su.afk.yummy.tv.data.details.dto.YaniNamedDto
 import su.afk.yummy.tv.data.details.dto.YaniRecommendationItemDto
 import su.afk.yummy.tv.data.details.dto.YaniScreenshotDto
 import su.afk.yummy.tv.data.details.dto.YaniTrailerDto
 import su.afk.yummy.tv.data.details.mapper.knownText
+import su.afk.yummy.tv.data.details.mapper.toAnimeTypeKind
 
 internal fun YaniAnimeDetailsDto.toAnimeDetailsCache(
     language: String,
@@ -59,118 +61,14 @@ internal fun YaniAnimeDetailsDto.toAnimeDetailsCache(
     val source = response
     val animeId = source.animeId ?: return null
     return AnimeDetailsCache(
-        entry = AnimeDetailsEntry(
-            animeId = animeId,
-            language = language,
-            animeUrl = source.animeUrl,
-            title = source.title,
-            description = source.description,
-            posterSmallUrl = source.poster?.small?.toHttpsUrl(),
-            posterMediumUrl = source.poster?.medium?.toHttpsUrl(),
-            posterBigUrl = source.poster?.big?.toHttpsUrl(),
-            posterFullsizeUrl = source.poster?.fullsize?.toHttpsUrl(),
-            posterMegaUrl = source.poster?.mega?.toHttpsUrl(),
-            ratingAverage = source.rating.average?.takeIf { it > 0.0 },
-            ratingCounters = source.rating.counters,
-            ratingKinopoisk = source.rating.kinopoisk?.takeIf { it > 0.0 },
-            ratingShikimori = source.rating.shikimori?.takeIf { it > 0.0 },
-            ratingMyAnimeList = source.rating.myAnimeList?.takeIf { it > 0.0 },
-            year = source.year?.takeIf { it > 0 },
-            ageRating = source.minAge.toShortAgeRating(),
-            views = source.views,
-            status = source.animeStatus?.title.knownText(),
-            type = source.type?.name.knownText() ?: source.type?.shortname.knownText(),
-            episodesCount = source.episodes?.count?.takeIf { it > 0 },
-            episodesAired = source.episodes?.aired?.takeIf { it > 0 },
-            episodesNextDateEpochSeconds = source.episodes?.nextDate?.takeIf { it > 0 },
-            episodesPrevDateEpochSeconds = source.episodes?.prevDate?.takeIf { it > 0 },
-            reviewsCount = source.reviewsCount,
-            commentsCount = source.commentsCount,
-            parentCommentsCount = source.parentCommentsCount,
-            postsCount = source.postsCount,
-            listsCount = source.listsCount,
-            trailersCount = source.trailersCount,
-            bloggerVideosCount = source.partnerVideosCount,
-            malId = source.remoteIds?.myAnimeListId?.takeIf { it > 0 },
-            cachedAt = cachedAt,
-        ),
+        entry = source.toAnimeDetailsEntry(animeId, language, cachedAt),
         otherTitles = source.otherTitles.filter { it.isNotBlank() }.mapIndexed { index, title ->
-            AnimeDetailTitleEntry(
-                animeId = animeId,
-                language = language,
-                position = index,
-                title = title,
-            )
+            AnimeDetailTitleEntry(animeId = animeId, language = language, position = index, title = title)
         },
-        genres = source.genres.mapNotNull { item ->
-            item.title.knownText()?.let { item to it }
-        }.mapIndexed { index, (genre, title) ->
-            AnimeDetailNamedEntry(
-                animeId = animeId,
-                language = language,
-                kind = ANIME_DETAIL_NAMED_KIND_GENRE,
-                position = index,
-                itemId = genre.id,
-                title = title,
-            )
-        },
-        creators = source.creators.mapNotNull { item ->
-            item.title.knownText()?.let { item to it }
-        }.mapIndexed { index, (creator, title) ->
-            AnimeDetailNamedEntry(
-                animeId = animeId,
-                language = language,
-                kind = ANIME_DETAIL_NAMED_KIND_CREATOR,
-                position = index,
-                itemId = creator.id,
-                title = title,
-            )
-        },
-        studios = source.studios.mapNotNull { item ->
-            item.title.knownText()?.let { item to it }
-        }.mapIndexed { index, (studio, title) ->
-            AnimeDetailNamedEntry(
-                animeId = animeId,
-                language = language,
-                kind = ANIME_DETAIL_NAMED_KIND_STUDIO,
-                position = index,
-                itemId = studio.id,
-                title = title,
-                itemUrl = studio.url,
-            )
-        },
-        viewingOrder = source.viewingOrder.mapNotNull { item ->
-            val relatedId = item.animeId ?: return@mapNotNull null
-            val title = item.title.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            Triple(relatedId, title, item)
-        }.mapIndexed { index, (relatedId, title, item) ->
-            AnimeViewingOrderEntry(
-                animeId = animeId,
-                language = language,
-                position = index,
-                relatedAnimeId = relatedId,
-                title = title,
-                relation = item.data?.text.knownText(),
-                type = item.type?.name.knownText() ?: item.type?.shortname.knownText(),
-                typeKind = item.type.toAnimeTypeKind()?.name,
-                // API не отдаёт количество серий для элементов viewing_order — только код типа
-                // (TV/OVA/фильм и т.д.). Для текущего тайтла берём реальное число серий из
-                // основного ответа; для остальных элементов честно оставляем null.
-                episodesCount = if (relatedId == animeId) {
-                    source.episodes?.count?.takeIf { it > 0 }
-                        ?: source.episodes?.aired?.takeIf { it > 0 }
-                } else {
-                    null
-                },
-                posterSmallUrl = item.poster?.small?.toHttpsUrl(),
-                posterMediumUrl = item.poster?.medium?.toHttpsUrl(),
-                posterBigUrl = item.poster?.big?.toHttpsUrl(),
-                posterFullsizeUrl = item.poster?.fullsize?.toHttpsUrl(),
-                posterMegaUrl = item.poster?.mega?.toHttpsUrl(),
-                year = item.year?.takeIf { it > 0 },
-                rating = item.rating?.takeIf { it > 0.0 },
-            )
-        },
+        genres = source.genres.toNamedEntries(animeId, language, ANIME_DETAIL_NAMED_KIND_GENRE),
+        creators = source.creators.toNamedEntries(animeId, language, ANIME_DETAIL_NAMED_KIND_CREATOR),
+        studios = source.studios.toNamedEntries(animeId, language, ANIME_DETAIL_NAMED_KIND_STUDIO, includeUrl = true),
+        viewingOrder = source.toViewingOrderEntries(animeId, language),
         screenshots = source.randomScreenshots.map { screenshot ->
             Triple(
                 screenshot,
@@ -191,17 +89,111 @@ internal fun YaniAnimeDetailsDto.toAnimeDetailsCache(
     )
 }
 
+private fun YaniAnimeResponseDto.toAnimeDetailsEntry(
+    animeId: Int,
+    language: String,
+    cachedAt: Long,
+): AnimeDetailsEntry = AnimeDetailsEntry(
+    animeId = animeId,
+    language = language,
+    animeUrl = animeUrl,
+    title = title,
+    description = description,
+    posterSmallUrl = poster?.small?.toHttpsUrl(),
+    posterMediumUrl = poster?.medium?.toHttpsUrl(),
+    posterBigUrl = poster?.big?.toHttpsUrl(),
+    posterFullsizeUrl = poster?.fullsize?.toHttpsUrl(),
+    posterMegaUrl = poster?.mega?.toHttpsUrl(),
+    ratingAverage = rating.average?.takeIf { it > 0.0 },
+    ratingCounters = rating.counters,
+    ratingKinopoisk = rating.kinopoisk?.takeIf { it > 0.0 },
+    ratingShikimori = rating.shikimori?.takeIf { it > 0.0 },
+    ratingMyAnimeList = rating.myAnimeList?.takeIf { it > 0.0 },
+    year = year?.takeIf { it > 0 },
+    ageRating = minAge.toShortAgeRating(),
+    views = views,
+    status = animeStatus?.title.knownText(),
+    type = type?.name.knownText() ?: type?.shortname.knownText(),
+    episodesCount = episodes?.count?.takeIf { it > 0 },
+    episodesAired = episodes?.aired?.takeIf { it > 0 },
+    episodesNextDateEpochSeconds = episodes?.nextDate?.takeIf { it > 0 },
+    episodesPrevDateEpochSeconds = episodes?.prevDate?.takeIf { it > 0 },
+    reviewsCount = reviewsCount,
+    commentsCount = commentsCount,
+    parentCommentsCount = parentCommentsCount,
+    postsCount = postsCount,
+    listsCount = listsCount,
+    trailersCount = trailersCount,
+    bloggerVideosCount = partnerVideosCount,
+    malId = remoteIds?.myAnimeListId?.takeIf { it > 0 },
+    cachedAt = cachedAt,
+)
+
+private fun List<YaniNamedDto>.toNamedEntries(
+    animeId: Int,
+    language: String,
+    kind: String,
+    includeUrl: Boolean = false,
+): List<AnimeDetailNamedEntry> = mapNotNull { item ->
+    item.title.knownText()?.let { item to it }
+}.mapIndexed { index, (item, title) ->
+    AnimeDetailNamedEntry(
+        animeId = animeId,
+        language = language,
+        kind = kind,
+        position = index,
+        itemId = item.id,
+        title = title,
+        itemUrl = if (includeUrl) item.url else null,
+    )
+}
+
+private fun YaniAnimeResponseDto.toViewingOrderEntries(
+    animeId: Int,
+    language: String,
+): List<AnimeViewingOrderEntry> = viewingOrder.mapNotNull { item ->
+    val relatedId = item.animeId ?: return@mapNotNull null
+    val title = item.title.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+    Triple(relatedId, title, item)
+}.mapIndexed { index, (relatedId, title, item) ->
+    AnimeViewingOrderEntry(
+        animeId = animeId,
+        language = language,
+        position = index,
+        relatedAnimeId = relatedId,
+        title = title,
+        relation = item.data?.text.knownText(),
+        type = item.type?.name.knownText() ?: item.type?.shortname.knownText(),
+        typeKind = item.type.toAnimeTypeKind()?.name,
+        // API не отдаёт количество серий для элементов viewing_order — только код типа
+        // (TV/OVA/фильм и т.д.). Для текущего тайтла берём реальное число серий из
+        // основного ответа; для остальных элементов честно оставляем null.
+        episodesCount = if (relatedId == animeId) {
+            episodes?.count?.takeIf { it > 0 }
+                ?: episodes?.aired?.takeIf { it > 0 }
+        } else {
+            null
+        },
+        posterSmallUrl = item.poster?.small?.toHttpsUrl(),
+        posterMediumUrl = item.poster?.medium?.toHttpsUrl(),
+        posterBigUrl = item.poster?.big?.toHttpsUrl(),
+        posterFullsizeUrl = item.poster?.fullsize?.toHttpsUrl(),
+        posterMegaUrl = item.poster?.mega?.toHttpsUrl(),
+        year = item.year?.takeIf { it > 0 },
+        rating = item.rating?.takeIf { it > 0.0 },
+    )
+}
+
 internal fun Int?.toAccountUserRatingEntry(
     userId: Int,
     animeId: Int,
     cachedAt: Long,
-): AccountUserRatingEntry =
-    AccountUserRatingEntry(
-        userId = userId,
-        animeId = animeId,
-        rating = this,
-        cachedAt = cachedAt,
-    )
+): AccountUserRatingEntry = AccountUserRatingEntry(
+    userId = userId,
+    animeId = animeId,
+    rating = this,
+    cachedAt = cachedAt,
+)
 
 internal fun AnimeDetailsCache.toAnimeDetails(): AnimeDetails {
     val source = entry
@@ -253,79 +245,76 @@ internal fun List<YaniAnimeVideoDto>.toAnimeVideosCache(
     animeId: Int,
     language: String,
     cachedAt: Long,
-): AnimeVideosCache =
-    AnimeVideosCache(
-        entry = AnimeVideoCacheEntry(
+): AnimeVideosCache = AnimeVideosCache(
+    entry = AnimeVideoCacheEntry(
+        animeId = animeId,
+        language = language,
+        cachedAt = cachedAt,
+    ),
+    videos = mapIndexed { index, video ->
+        val opening = video.skips?.opening.toSkipSegment()
+        val ending = video.skips?.ending.toSkipSegment()
+        AnimeVideoEntry(
             animeId = animeId,
             language = language,
-            cachedAt = cachedAt,
-        ),
-        videos = mapIndexed { index, video ->
-            val opening = video.skips?.opening.toSkipSegment()
-            val ending = video.skips?.ending.toSkipSegment()
-            AnimeVideoEntry(
-                animeId = animeId,
-                language = language,
-                position = index,
-                videoId = video.videoId,
-                episode = video.number,
-                dubbing = video.data.dubbing,
-                player = video.data.player,
-                playerId = video.data.playerId,
-                iframeUrl = video.iframeUrl.toHttpsUrl(),
-                durationSeconds = video.duration,
-                views = video.views,
-                watchedEndTimeSeconds = video.watched?.endTime,
-                watchedDateSeconds = video.watched?.date,
-                subscribed = video.subscribed,
-                openingStartMs = opening?.first,
-                openingEndMs = opening?.second,
-                endingStartMs = ending?.first,
-                endingEndMs = ending?.second,
-            )
-        },
-    )
+            position = index,
+            videoId = video.videoId,
+            episode = video.number,
+            dubbing = video.data.dubbing,
+            player = video.data.player,
+            playerId = video.data.playerId,
+            iframeUrl = video.iframeUrl.toHttpsUrl(),
+            durationSeconds = video.duration,
+            views = video.views,
+            watchedEndTimeSeconds = video.watched?.endTime,
+            watchedDateSeconds = video.watched?.date,
+            subscribed = video.subscribed,
+            openingStartMs = opening?.first,
+            openingEndMs = opening?.second,
+            endingStartMs = ending?.first,
+            endingEndMs = ending?.second,
+        )
+    },
+)
 
-internal fun AnimeVideosCache.toAnimeVideos(): List<AnimeVideo> =
-    videos.map { it.toAnimeVideo() }
+internal fun AnimeVideosCache.toAnimeVideos(): List<AnimeVideo> = videos.map { it.toAnimeVideo() }
 
 internal fun List<YaniRecommendationItemDto>.toAnimeRecommendationsCache(
     animeId: Int,
     language: String,
     fromAi: Boolean,
     cachedAt: Long,
-): AnimeRecommendationsCache =
-    AnimeRecommendationsCache(
-        entry = AnimeRecommendationCacheEntry(
+): AnimeRecommendationsCache = AnimeRecommendationsCache(
+    entry = AnimeRecommendationCacheEntry(
+        animeId = animeId,
+        language = language,
+        fromAi = fromAi,
+        cachedAt = cachedAt,
+    ),
+    recommendations = mapNotNull { item ->
+        val id = item.animeId ?: return@mapNotNull null
+        val title = item.title.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        Triple(id, title, item)
+    }.mapIndexed { index, (id, title, recommendation) ->
+        AnimeRecommendationEntry(
             animeId = animeId,
             language = language,
             fromAi = fromAi,
-            cachedAt = cachedAt,
-        ),
-        recommendations = mapNotNull { item ->
-            val id = item.animeId ?: return@mapNotNull null
-            val title = item.title.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            Triple(id, title, item)
-        }.mapIndexed { index, (id, title, recommendation) ->
-            AnimeRecommendationEntry(
-                animeId = animeId,
-                language = language,
-                fromAi = fromAi,
-                position = index,
-                recommendationAnimeId = id,
-                title = title,
-                posterSmallUrl = recommendation.poster?.small?.toHttpsUrl(),
-                posterMediumUrl = recommendation.poster?.medium?.toHttpsUrl(),
-                posterBigUrl = recommendation.poster?.big?.toHttpsUrl(),
-                posterFullsizeUrl = recommendation.poster?.fullsize?.toHttpsUrl(),
-                posterMegaUrl = recommendation.poster?.mega?.toHttpsUrl(),
-                rating = recommendation.rating.average?.takeIf { it > 0.0 },
-                type = recommendation.type?.name.knownText()
-                    ?: recommendation.type?.shortname.knownText(),
-                year = recommendation.year?.takeIf { it > 0 },
-            )
-        },
-    )
+            position = index,
+            recommendationAnimeId = id,
+            title = title,
+            posterSmallUrl = recommendation.poster?.small?.toHttpsUrl(),
+            posterMediumUrl = recommendation.poster?.medium?.toHttpsUrl(),
+            posterBigUrl = recommendation.poster?.big?.toHttpsUrl(),
+            posterFullsizeUrl = recommendation.poster?.fullsize?.toHttpsUrl(),
+            posterMegaUrl = recommendation.poster?.mega?.toHttpsUrl(),
+            rating = recommendation.rating.average?.takeIf { it > 0.0 },
+            type = recommendation.type?.name.knownText()
+                ?: recommendation.type?.shortname.knownText(),
+            year = recommendation.year?.takeIf { it > 0 },
+        )
+    },
+)
 
 /**
  * Рекомендации из ответа сервера в доменные модели: сначала через тот же cache-конверт, что и при
@@ -349,60 +338,61 @@ internal fun List<YaniRecommendationItemDto>.toAnimeRecommendationsWithReactions
     }.toMap()
     return cache.toAnimeRecommendations().map { recommendation ->
         val reaction = reactionsByAnimeId[recommendation.animeId]
-        if (reaction == null) recommendation else recommendation.copy(
-            likes = reaction.likes,
-            dislikes = reaction.dislikes,
-            vote = AnimeRecommendationVote.fromApi(reaction.vote),
-        )
+        if (reaction == null) {
+            recommendation
+        } else {
+            recommendation.copy(
+                likes = reaction.likes,
+                dislikes = reaction.dislikes,
+                vote = AnimeRecommendationVote.fromApi(reaction.vote),
+            )
+        }
     }
 }
 
-internal fun AnimeRecommendationsCache.toAnimeRecommendations(): List<AnimeRecommendation> =
-    recommendations
-        .sortedBy { it.position }
-        .map {
-            AnimeRecommendation(
-                animeId = it.recommendationAnimeId,
-                title = it.title,
-                poster = posterOrNull(
-                    small = it.posterSmallUrl,
-                    medium = it.posterMediumUrl,
-                    big = it.posterBigUrl,
-                    fullsize = it.posterFullsizeUrl,
-                    mega = it.posterMegaUrl,
-                ),
-                rating = it.rating,
-                type = it.type.toShortAnimeTypeName(),
-                year = it.year,
-            )
-        }
+internal fun AnimeRecommendationsCache.toAnimeRecommendations(): List<AnimeRecommendation> = recommendations
+    .sortedBy { it.position }
+    .map {
+        AnimeRecommendation(
+            animeId = it.recommendationAnimeId,
+            title = it.title,
+            poster = posterOrNull(
+                small = it.posterSmallUrl,
+                medium = it.posterMediumUrl,
+                big = it.posterBigUrl,
+                fullsize = it.posterFullsizeUrl,
+                mega = it.posterMegaUrl,
+            ),
+            rating = it.rating,
+            type = it.type.toShortAnimeTypeName(),
+            year = it.year,
+        )
+    }
 
 internal fun List<YaniTrailerDto>.toAnimeTrailersCache(
     animeId: Int,
     language: String,
     cachedAt: Long,
-): AnimeTrailersCache =
-    AnimeTrailersCache(
-        entry = AnimeTrailerCacheEntry(
+): AnimeTrailersCache = AnimeTrailersCache(
+    entry = AnimeTrailerCacheEntry(
+        animeId = animeId,
+        language = language,
+        cachedAt = cachedAt,
+    ),
+    trailers = map { it.iframeUrl.toHttpsUrl() }.distinct().mapIndexed { index, iframeUrl ->
+        AnimeTrailerEntry(
             animeId = animeId,
             language = language,
-            cachedAt = cachedAt,
-        ),
-        trailers = map { it.iframeUrl.toHttpsUrl() }.distinct().mapIndexed { index, iframeUrl ->
-            AnimeTrailerEntry(
-                animeId = animeId,
-                language = language,
-                position = index,
-                iframeUrl = iframeUrl,
-            )
-        },
-    )
+            position = index,
+            iframeUrl = iframeUrl,
+        )
+    },
+)
 
-internal fun AnimeTrailersCache.toAnimeTrailers(): List<AnimeTrailer> =
-    trailers
-        .sortedBy { it.position }
-        .map { AnimeTrailer(iframeUrl = it.iframeUrl) }
-        .distinctBy { it.iframeUrl }
+internal fun AnimeTrailersCache.toAnimeTrailers(): List<AnimeTrailer> = trailers
+    .sortedBy { it.position }
+    .map { AnimeTrailer(iframeUrl = it.iframeUrl) }
+    .distinctBy { it.iframeUrl }
 
 private fun List<Triple<YaniScreenshotDto, String?, String?>>.filterDistinctScreenshots():
     List<Triple<YaniScreenshotDto, String?, String?>> {
@@ -458,23 +448,17 @@ private fun String.toShortAgeRatingTitle(): String = when (val code = substringB
     else -> this
 }
 
-
-private fun AnimeDetailsEntry.toPosterOrNull(): AnimePoster? =
-    posterOrNull(
-        small = posterSmallUrl,
-        medium = posterMediumUrl,
-        big = posterBigUrl,
-        fullsize = posterFullsizeUrl,
-        mega = posterMegaUrl,
-    )
+private fun AnimeDetailsEntry.toPosterOrNull(): AnimePoster? = posterOrNull(
+    small = posterSmallUrl,
+    medium = posterMediumUrl,
+    big = posterBigUrl,
+    fullsize = posterFullsizeUrl,
+    mega = posterMegaUrl,
+)
 
 private fun AnimeDetailsEntry.toEpisodesOrNull(): AnimeEpisodes? {
-    if (
-        episodesCount == null &&
-        episodesAired == null &&
-        episodesNextDateEpochSeconds == null &&
-        episodesPrevDateEpochSeconds == null
-    ) {
+    val fields = listOf(episodesCount, episodesAired, episodesNextDateEpochSeconds, episodesPrevDateEpochSeconds)
+    if (fields.all { it == null }) {
         return null
     }
     return AnimeEpisodes(
@@ -485,45 +469,43 @@ private fun AnimeDetailsEntry.toEpisodesOrNull(): AnimeEpisodes? {
     )
 }
 
-private fun AnimeViewingOrderEntry.toAnimeViewingOrderItem(): AnimeViewingOrderItem =
-    AnimeViewingOrderItem(
-        animeId = relatedAnimeId,
-        title = title,
-        relation = relation,
-        type = type.toShortAnimeTypeName(),
-        typeKind = AnimeTypeKind.entries.firstOrNull { it.name == typeKind },
-        episodesCount = episodesCount,
-        poster = posterOrNull(
-            small = posterSmallUrl,
-            medium = posterMediumUrl,
-            big = posterBigUrl,
-            fullsize = posterFullsizeUrl,
-            mega = posterMegaUrl,
-        ),
-        year = year,
-        rating = rating,
-    )
+private fun AnimeViewingOrderEntry.toAnimeViewingOrderItem(): AnimeViewingOrderItem = AnimeViewingOrderItem(
+    animeId = relatedAnimeId,
+    title = title,
+    relation = relation,
+    type = type.toShortAnimeTypeName(),
+    typeKind = AnimeTypeKind.entries.firstOrNull { it.name == typeKind },
+    episodesCount = episodesCount,
+    poster = posterOrNull(
+        small = posterSmallUrl,
+        medium = posterMediumUrl,
+        big = posterBigUrl,
+        fullsize = posterFullsizeUrl,
+        mega = posterMegaUrl,
+    ),
+    year = year,
+    rating = rating,
+)
 
-private fun AnimeVideoEntry.toAnimeVideo(): AnimeVideo =
-    AnimeVideo(
-        id = videoId,
-        // Единственная точка входа видео в приложение: приводим номер серии к каноничному
-        // виду, иначе "02" и "2" от разных балансеров живут как две разные серии.
-        episode = episode.normalizedEpisodeNumber(),
-        dubbing = dubbing,
-        player = player,
-        playerId = playerId,
-        iframeUrl = iframeUrl,
-        durationSeconds = durationSeconds,
-        views = views,
-        watchedEndTimeSeconds = watchedEndTimeSeconds,
-        watchedDateSeconds = watchedDateSeconds,
-        isSubscribed = subscribed,
-        skips = AnimeVideoSkips(
-            opening = skipSegment(openingStartMs, openingEndMs),
-            ending = skipSegment(endingStartMs, endingEndMs),
-        ),
-    )
+private fun AnimeVideoEntry.toAnimeVideo(): AnimeVideo = AnimeVideo(
+    id = videoId,
+    // Единственная точка входа видео в приложение: приводим номер серии к каноничному
+    // виду, иначе "02" и "2" от разных балансеров живут как две разные серии.
+    episode = episode.normalizedEpisodeNumber(),
+    dubbing = dubbing,
+    player = player,
+    playerId = playerId,
+    iframeUrl = iframeUrl,
+    durationSeconds = durationSeconds,
+    views = views,
+    watchedEndTimeSeconds = watchedEndTimeSeconds,
+    watchedDateSeconds = watchedDateSeconds,
+    isSubscribed = subscribed,
+    skips = AnimeVideoSkips(
+        opening = skipSegment(openingStartMs, openingEndMs),
+        ending = skipSegment(endingStartMs, endingEndMs),
+    ),
+)
 
 private fun posterOrNull(
     small: String?,
@@ -532,7 +514,7 @@ private fun posterOrNull(
     fullsize: String?,
     mega: String?,
 ): AnimePoster? {
-    if (small == null && medium == null && big == null && fullsize == null && mega == null) {
+    if (listOf(small, medium, big, fullsize, mega).all { it == null }) {
         return null
     }
     return AnimePoster(
@@ -544,7 +526,10 @@ private fun posterOrNull(
     )
 }
 
-private fun skipSegment(startMs: Long?, endMs: Long?): AnimeVideoSkipSegment? {
+private fun skipSegment(
+    startMs: Long?,
+    endMs: Long?,
+): AnimeVideoSkipSegment? {
     if (startMs == null || endMs == null || endMs <= startMs) return null
     return AnimeVideoSkipSegment(startMs = startMs, endMs = endMs)
 }

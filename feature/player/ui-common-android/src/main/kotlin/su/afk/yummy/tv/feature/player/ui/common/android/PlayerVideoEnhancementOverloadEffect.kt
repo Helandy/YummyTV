@@ -41,7 +41,10 @@ fun PlayerVideoEnhancementOverloadEffect(
                 detector.reset(nowMs())
             }
 
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            override fun onMediaItemTransition(
+                mediaItem: MediaItem?,
+                reason: Int,
+            ) {
                 detector.reset(nowMs())
             }
 

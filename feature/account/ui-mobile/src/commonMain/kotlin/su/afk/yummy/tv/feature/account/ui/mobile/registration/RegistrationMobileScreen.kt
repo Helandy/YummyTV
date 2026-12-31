@@ -13,19 +13,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.feature.account.ui.mobile.registration.view.RegistrationForm
-import su.afk.yummy.tv.feature.account.ui.mobile.registration.view.RegistrationSuccessView
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
+import su.afk.yummy.tv.feature.account.registration.RegistrationState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
 import su.afk.yummy.tv.feature.account.resources.account_registration_title
-import su.afk.yummy.tv.feature.account.registration.RegistrationState
+import su.afk.yummy.tv.feature.account.ui.mobile.registration.view.RegistrationForm
+import su.afk.yummy.tv.feature.account.ui.mobile.registration.view.RegistrationSuccessView
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

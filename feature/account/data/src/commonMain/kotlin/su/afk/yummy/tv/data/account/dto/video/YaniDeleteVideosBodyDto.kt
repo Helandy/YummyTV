@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniDeleteVideosBodyDto(
-    @SerialName("video_ids") val videoIds: List<Int>,
-)
+data class YaniDeleteVideosBodyDto(@SerialName("video_ids") val videoIds: List<Int>)

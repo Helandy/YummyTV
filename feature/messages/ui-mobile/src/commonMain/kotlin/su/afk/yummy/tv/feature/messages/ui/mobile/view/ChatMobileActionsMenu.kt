@@ -31,7 +31,7 @@ internal fun ChatMobileActionsMenu(
         IconButton(onClick = { expanded = true }, enabled = enabled) {
             Icon(
                 Icons.Filled.MoreVert,
-                contentDescription = stringResource(Res.string.messages_dialog_actions)
+                contentDescription = stringResource(Res.string.messages_dialog_actions),
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

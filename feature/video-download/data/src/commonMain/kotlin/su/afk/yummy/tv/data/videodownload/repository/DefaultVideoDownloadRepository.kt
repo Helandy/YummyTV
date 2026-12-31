@@ -39,13 +39,12 @@ class DefaultVideoDownloadRepository internal constructor(
     private val orphanReconciliationMutex = Mutex()
     private val enqueueMutex = Mutex()
 
-    override fun observeDownloads(): Flow<List<VideoDownloadItem>> =
-        store.observeDownloads()
-            .onStart { reconcileOrphanedDownloads() }
-            .map { entries ->
-                entries.map { it.toDomain() }.visibleAfterLatestEpisodeDeletion()
-            }
-            .distinctUntilChanged()
+    override fun observeDownloads(): Flow<List<VideoDownloadItem>> = store.observeDownloads()
+        .onStart { reconcileOrphanedDownloads() }
+        .map { entries ->
+            entries.map { it.toDomain() }.visibleAfterLatestEpisodeDeletion()
+        }
+        .distinctUntilChanged()
 
     override fun observeStatuses(animeId: Int): Flow<Map<String, VideoDownloadItem>> =
         store.observeDownloadsForAnime(animeId)
@@ -58,8 +57,7 @@ class DefaultVideoDownloadRepository internal constructor(
             }
             .distinctUntilChanged()
 
-    override suspend fun getDownload(id: Long): VideoDownloadItem? =
-        store.getById(id)?.toDomain()
+    override suspend fun getDownload(id: Long): VideoDownloadItem? = store.getById(id)?.toDomain()
 
     override suspend fun submit(request: VideoDownloadRequest) {
         enqueue(request)
@@ -69,8 +67,9 @@ class DefaultVideoDownloadRepository internal constructor(
         updateStatus(id = id, status = VideoDownloadStatus.Failed, errorMessage = null)
     }
 
-    override suspend fun enqueue(request: VideoDownloadRequest): VideoDownloadItem =
-        enqueueMutex.withLock { enqueueLocked(request) }
+    override suspend fun enqueue(request: VideoDownloadRequest): VideoDownloadItem = enqueueMutex.withLock {
+        enqueueLocked(request)
+    }
 
     private suspend fun enqueueLocked(request: VideoDownloadRequest): VideoDownloadItem {
         val duplicate = store.findEpisodeDownload(
@@ -92,7 +91,7 @@ class DefaultVideoDownloadRepository internal constructor(
                         bytesDownloaded = duplicate.bytesDownloaded,
                         totalBytes = duplicate.totalBytes,
                         createdAt = duplicate.createdAt,
-                    )
+                    ),
                 )
                 scheduleWorker(
                     id = duplicate.id,
@@ -127,7 +126,7 @@ class DefaultVideoDownloadRepository internal constructor(
                 status = VideoDownloadStatus.Paused.storageName(),
                 errorMessage = null,
                 updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-            )
+            ),
         )
         store.getById(id)?.toDomain()?.let(showPaused)
     }
@@ -176,7 +175,10 @@ class DefaultVideoDownloadRepository internal constructor(
         // Осиротевшее подберёт LegacyStreamingCachePruner на старте, когда Legacy не останется.
     }
 
-    override suspend fun restart(id: Long, stream: VideoDownloadRestartStream?) {
+    override suspend fun restart(
+        id: Long,
+        stream: VideoDownloadRestartStream?,
+    ) {
         val entry = store.getById(id) ?: return
         val qualityLabel = stream?.qualityLabel ?: entry.qualityLabel
         // cacheKeyScheme сознательно не пересчитывается: сюда же приходит возобновление с паузы,
@@ -194,7 +196,7 @@ class DefaultVideoDownloadRepository internal constructor(
                 status = VideoDownloadStatus.Queued.storageName(),
                 errorMessage = null,
                 updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-            )
+            ),
         )
         dismissNotification(id)
         scheduleWorker(
@@ -204,7 +206,10 @@ class DefaultVideoDownloadRepository internal constructor(
         )
     }
 
-    override suspend fun updatePreparedStream(id: Long, stream: VideoDownloadRestartStream) {
+    override suspend fun updatePreparedStream(
+        id: Long,
+        stream: VideoDownloadRestartStream,
+    ) {
         val entry = store.getById(id) ?: return
         store.update(
             entry.copy(
@@ -218,7 +223,7 @@ class DefaultVideoDownloadRepository internal constructor(
                 headersJson = stream.headers.toVideoDownloadHeadersJson(),
                 errorMessage = null,
                 updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-            )
+            ),
         )
     }
 
@@ -270,7 +275,7 @@ class DefaultVideoDownloadRepository internal constructor(
                         latest.copy(
                             status = VideoDownloadStatus.Queued.storageName(),
                             updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-                        )
+                        ),
                     )
                 }
             }
@@ -301,7 +306,7 @@ class DefaultVideoDownloadRepository internal constructor(
                         status = VideoDownloadStatus.Failed.storageName(),
                         errorMessage = stoppedMessage(),
                         updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-                    )
+                    ),
                 )
                 dismissNotification(entry.id)
             }
@@ -322,19 +327,21 @@ class DefaultVideoDownloadRepository internal constructor(
 private val VideoDownloadItem.statusKey: String
     get() = listOf(animeId.toString(), videoId.toString(), iframeUrl).joinToString("|")
 
-private fun List<VideoDownloadItem>.visibleAfterLatestEpisodeDeletion(): List<VideoDownloadItem> =
-    groupBy { it.animeId to it.episode }
-        .values
-        .flatMap { episodeDownloads ->
-            val deletedAt = episodeDownloads
-                .filter { it.status == VideoDownloadStatus.Deleted }
-                .maxOfOrNull { it.updatedAt }
-            episodeDownloads.filter { item ->
-                item.status != VideoDownloadStatus.Deleted &&
-                    (deletedAt == null || item.updatedAt > deletedAt)
-            }
+private fun List<VideoDownloadItem>.visibleAfterLatestEpisodeDeletion(): List<VideoDownloadItem> = groupBy {
+    it.animeId to
+        it.episode
+}
+    .values
+    .flatMap { episodeDownloads ->
+        val deletedAt = episodeDownloads
+            .filter { it.status == VideoDownloadStatus.Deleted }
+            .maxOfOrNull { it.updatedAt }
+        episodeDownloads.filter { item ->
+            item.status != VideoDownloadStatus.Deleted &&
+                (deletedAt == null || item.updatedAt > deletedAt)
         }
-        // порядок задаёт момент добавления: прогресс параллельных загрузок не должен тасовать список
-        .sortedWith(
-            compareByDescending<VideoDownloadItem> { it.createdAt }.thenByDescending { it.id },
-        )
+    }
+    // порядок задаёт момент добавления: прогресс параллельных загрузок не должен тасовать список
+    .sortedWith(
+        compareByDescending<VideoDownloadItem> { it.createdAt }.thenByDescending { it.id },
+    )

@@ -1,10 +1,10 @@
 package su.afk.yummy.tv.feature.details.full
 
+import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
-import su.afk.yummy.tv.core.model.anime.AnimeDetails
 
 class FullDetailsState {
     data class State(
@@ -22,7 +22,10 @@ class FullDetailsState {
         data object RetrySelected : Event
 
         data class GenreSelected(val id: Int) : Event
-        data class StudioSelected(val id: Int, val url: String?) : Event
+        data class StudioSelected(
+            val id: Int,
+            val url: String?,
+        ) : Event
         data class DirectorSelected(val id: Int) : Event
     }
 

@@ -54,8 +54,12 @@ class HomeState {
         data object SiteLinkSelected : Event
         data object BloggersSelected : Event
         data object PostsSelected : Event
+
         /** Пользователь выбрал аниме из указанной секции главной ленты. */
-        data class AnimeSelected(val seriesId: Int, val animeName: String? = null) : Event
+        data class AnimeSelected(
+            val seriesId: Int,
+            val animeName: String? = null,
+        ) : Event
 
         /** Пользователь выбрал коллекцию из указанной секции главной ленты. */
         data class CollectionSelected(val collectionId: Int) : Event
@@ -129,9 +133,15 @@ class HomeState {
         data class OpenUri(val uri: String) : Effect
 
         /** Тайтл скрыт из рекомендаций, действие можно откатить. */
-        data class ShowRecommendationUndo(val message: UiText, val animeId: Int) : Effect
+        data class ShowRecommendationUndo(
+            val message: UiText,
+            val animeId: Int,
+        ) : Effect
 
         /** Тайтл убран из «Продолжить просмотр»; удаление ещё можно отменить. */
-        data class ShowContinueWatchingUndo(val message: UiText, val animeId: Int) : Effect
+        data class ShowContinueWatchingUndo(
+            val message: UiText,
+            val animeId: Int,
+        ) : Effect
     }
 }

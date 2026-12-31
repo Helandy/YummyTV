@@ -17,13 +17,13 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.desktop.utils.libraryTabLabel
-import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsStructureList
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_order_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_library_tabs_reset
+import su.afk.yummy.tv.feature.settings.ui.desktop.utils.libraryTabLabel
+import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsStructureList
 
 @Composable
 fun SettingsLibraryTabOrderDesktopScreen(
@@ -39,7 +39,9 @@ fun SettingsLibraryTabOrderDesktopScreen(
         onBack = { onEvent(SettingsState.Event.BackSelected) },
     ) {
         item {
-            OutlinedButton(onClick = { onEvent(SettingsState.Event.LibraryTabOrderReset) }, modifier = Modifier.testTag("resetLibraryTabOrder")) {
+            OutlinedButton(onClick = {
+                onEvent(SettingsState.Event.LibraryTabOrderReset)
+            }, modifier = Modifier.testTag("resetLibraryTabOrder")) {
                 Text(stringResource(Res.string.settings_library_tabs_reset))
             }
         }

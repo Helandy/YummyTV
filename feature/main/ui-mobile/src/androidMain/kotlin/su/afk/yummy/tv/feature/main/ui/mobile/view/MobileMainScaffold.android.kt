@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.main.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalOverlay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,6 +26,7 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileBottomBarUpFocusR
 import su.afk.yummy.tv.core.designsystem.mobile.bar.LocalMobileNavigationLayout
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileNavigationLayout
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalOverlay
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.feature.main.ui.mobile.model.MobileMenuItem
 

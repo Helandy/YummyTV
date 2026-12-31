@@ -38,15 +38,24 @@ fun TorrServerCheckStatus.hintText(): String = when (this) {
 }
 
 @Composable
-private fun indexerLine(indexer: TorrentIndexer, result: TorrentIndexerCheckResult): String {
+private fun indexerLine(
+    indexer: TorrentIndexer,
+    result: TorrentIndexerCheckResult,
+): String {
     val name = when (indexer) {
         TorrentIndexer.JACRED -> "JacRed"
         TorrentIndexer.JACKETT -> "Jackett"
     }
     return when (result) {
         TorrentIndexerCheckResult.Ok -> stringResource(Res.string.settings_torrent_check_indexer_ok, name)
-        TorrentIndexerCheckResult.Unreachable -> stringResource(Res.string.settings_torrent_check_indexer_unreachable, name)
-        TorrentIndexerCheckResult.Unauthorized -> stringResource(Res.string.settings_torrent_check_indexer_unauthorized, name)
+        TorrentIndexerCheckResult.Unreachable -> stringResource(
+            Res.string.settings_torrent_check_indexer_unreachable,
+            name,
+        )
+        TorrentIndexerCheckResult.Unauthorized -> stringResource(
+            Res.string.settings_torrent_check_indexer_unauthorized,
+            name,
+        )
         is TorrentIndexerCheckResult.UnexpectedResponse ->
             stringResource(Res.string.settings_torrent_check_indexer_unexpected, name, result.httpCode)
     }

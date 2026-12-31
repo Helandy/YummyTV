@@ -43,8 +43,8 @@ fun String.toDesktopArticle(): AnnotatedString {
                     "h1", "h2", "h3" -> withStyle(
                         SpanStyle(
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 20.sp
-                        )
+                            fontSize = 20.sp,
+                        ),
                     ) {
                         node.childNodes().forEach(::appendNode)
                         append('\n')
@@ -66,7 +66,9 @@ fun String.toDesktopArticle(): AnnotatedString {
                             ) {
                                 node.childNodes().forEach(::appendNode)
                             }
-                        } else node.childNodes().forEach(::appendNode)
+                        } else {
+                            node.childNodes().forEach(::appendNode)
+                        }
                     }
 
                     "li" -> {

@@ -7,10 +7,9 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.rootTabForLink
 
 /** Разбирает ссылки на корневые вкладки приложения (`yummytv://home`). */
-internal class RootTabDeepLinkResolver(
-    private val navManager: INavigationManager,
-) : DeepLinkResolver {
+internal class RootTabDeepLinkResolver(private val navManager: INavigationManager) : DeepLinkResolver {
 
-    override fun resolve(link: DeepLinkReference): NavKey? =
-        rootTabForLink(link.appLinkHost)?.let { navManager.roots[it] }
+    override fun resolve(link: DeepLinkReference): NavKey? = rootTabForLink(link.appLinkHost)?.let {
+        navManager.roots[it]
+    }
 }

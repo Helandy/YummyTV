@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
@@ -54,6 +53,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_episode
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_open
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_watch_later_empty
+import su.afk.yummy.tv.core.utils.episode.episodeThumbnailOf
 import su.afk.yummy.tv.feature.watchlater.WatchLaterState
 
 @Composable
@@ -107,7 +107,11 @@ fun WatchLaterDesktopScreen(
                     Surface(
                         modifier = Modifier.fillMaxWidth().hoverable(interactionSource),
                         shape = MaterialTheme.shapes.medium,
-                        color = if (hovered) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+                        color = if (hovered) {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainer
+                        },
                         border = BorderStroke(if (hovered) 2.dp else 0.dp, borderColor),
                     ) {
                         Row(

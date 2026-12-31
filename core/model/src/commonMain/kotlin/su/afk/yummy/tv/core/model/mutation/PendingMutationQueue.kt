@@ -8,7 +8,10 @@ interface PendingMutationQueue {
      * true: вызывающая сторона не откатывает оптимистичную запись. Для остальных ошибок ничего не
      * делает и возвращает false.
      */
-    suspend fun enqueueOnNetworkFailure(mutation: PendingMutation, error: Throwable): Boolean
+    suspend fun enqueueOnNetworkFailure(
+        mutation: PendingMutation,
+        error: Throwable,
+    ): Boolean
 
     /**
      * Ставит [mutation] в очередь, не пробуя отправить сразу, и запускает досылку через WorkManager.

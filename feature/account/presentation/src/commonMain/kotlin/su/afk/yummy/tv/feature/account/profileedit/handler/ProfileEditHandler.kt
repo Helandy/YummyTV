@@ -24,14 +24,18 @@ class ProfileEditHandler(
 ) {
     suspend fun load() = getProfile()
     suspend fun update(update: ProfileUpdate) = updateProfile(update)
-    suspend fun upload(kind: ProfileImageKind, bytes: ByteArray) = uploadImage(kind, bytes)
+    suspend fun upload(
+        kind: ProfileImageKind,
+        bytes: ByteArray,
+    ) = uploadImage(kind, bytes)
     suspend fun delete(kind: ProfileImageKind) = deleteImage(kind)
-    suspend fun changePassword(oldPassword: String, newPassword: String) =
-        changePasswordUseCase(oldPassword, newPassword)
+    suspend fun changePassword(
+        oldPassword: String,
+        newPassword: String,
+    ) = changePasswordUseCase(oldPassword, newPassword)
 
     suspend fun getPasskeyCreationOptions() = getPasskeyCreationOptionsUseCase()
-    suspend fun registerPasskey(registrationResponseJson: String) =
-        registerPasskeyUseCase(registrationResponseJson)
+    suspend fun registerPasskey(registrationResponseJson: String) = registerPasskeyUseCase(registrationResponseJson)
 
     suspend fun unlinkAccount(provider: LinkedAccountProvider) = unlinkAccountUseCase(provider)
 }

@@ -57,7 +57,7 @@ class CollectionsViewModel internal constructor(
                     copy(
                         isLoading = false,
                         collections = collections.distinctBy { it.id }.toImmutableList(),
-                        error = null
+                        error = null,
                     )
                 }
             },
@@ -67,11 +67,10 @@ class CollectionsViewModel internal constructor(
                     copy(
                         isLoading = false,
                         error = UiText.Failure(e),
-                        collections = persistentListOf()
+                        collections = persistentListOf(),
                     )
                 }
             },
         )
     }
-
 }

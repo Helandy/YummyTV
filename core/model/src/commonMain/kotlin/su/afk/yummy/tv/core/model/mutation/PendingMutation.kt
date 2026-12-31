@@ -12,15 +12,27 @@ sealed interface PendingMutation {
 
     data class RemoveWatched(val videoIds: List<Int>) : PendingMutation
 
-    data class SetList(val animeId: Int, val listId: Int) : PendingMutation
+    data class SetList(
+        val animeId: Int,
+        val listId: Int,
+    ) : PendingMutation
 
     data class RemoveList(val animeId: Int) : PendingMutation
 
-    data class SetFavorite(val animeId: Int, val favorite: Boolean) : PendingMutation
+    data class SetFavorite(
+        val animeId: Int,
+        val favorite: Boolean,
+    ) : PendingMutation
 
-    data class SetRating(val animeId: Int, val rating: Int) : PendingMutation
+    data class SetRating(
+        val animeId: Int,
+        val rating: Int,
+    ) : PendingMutation
 
     data class DeleteRating(val animeId: Int) : PendingMutation
 
-    data class VoteReview(val reviewId: Int, val voteApiValue: Int) : PendingMutation
+    data class VoteReview(
+        val reviewId: Int,
+        val voteApiValue: Int,
+    ) : PendingMutation
 }

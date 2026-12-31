@@ -3,7 +3,8 @@ package su.afk.yummy.tv.data.videodownload.worker.utils
 internal enum class StreamKind {
     Hls,
     Dash,
-    Progressive;
+    Progressive,
+    ;
 
     val isAdaptive: Boolean
         get() = this == Hls || this == Dash
@@ -18,7 +19,7 @@ internal fun String.streamKind(): StreamKind {
     }
 }
 
-internal fun StreamKind.throttleLabel(): String = "off"
+internal val StreamKind.throttleLabel: String
+    get() = "off"
 
-private fun String.cleanStreamUrl(): String =
-    substringBefore('?').substringBefore('#')
+private fun String.cleanStreamUrl(): String = substringBefore('?').substringBefore('#')

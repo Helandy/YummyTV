@@ -8,6 +8,5 @@ class GetUserFavoriteAnimeListUseCase(private val repository: UserListsRepositor
     suspend operator fun invoke(
         userId: Int,
         forceRefresh: Boolean = false,
-    ): List<UserAnimeListItem> =
-        repository.getUserFavorites(userId, forceRefresh)
+    ): List<UserAnimeListItem> = repository.getUserFavorites(userId, forceRefresh)
 }

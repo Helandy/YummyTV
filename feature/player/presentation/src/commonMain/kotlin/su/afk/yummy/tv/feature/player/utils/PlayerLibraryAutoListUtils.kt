@@ -29,9 +29,8 @@ internal fun autoLibraryTarget(
         .filter { it.episode.isNotBlank() }
         .groupBy { it.episode.episodeGroupKey() }
     val watchedCount = byEpisode.count { (_, list) -> list.any { it.isWatchedProgress() } }
-    if (status.isReleasedAnimeStatus() && totalEpisodes != null && totalEpisodes > 0 &&
-        watchedCount >= totalEpisodes
-    ) {
+    val knownTotal = totalEpisodes?.takeIf { it > 0 }
+    if (status.isReleasedAnimeStatus() && knownTotal != null && watchedCount >= knownTotal) {
         return UserAnimeList.COMPLETED
     }
     val halfWatchedCount = byEpisode.count { (_, list) ->
@@ -44,9 +43,8 @@ internal fun autoLibraryTarget(
  * Автоматика только повышает список: из «нет списка»/«Запланировано» в «Смотрю» или «Просмотрено»
  * и из «Смотрю» в «Просмотрено». Остальное — осознанный выбор пользователя.
  */
-internal fun UserAnimeList?.canAutoMoveTo(target: UserAnimeList): Boolean =
-    when (this) {
-        null, UserAnimeList.PLANNED -> true
-        UserAnimeList.WATCHING -> target == UserAnimeList.COMPLETED
-        UserAnimeList.COMPLETED, UserAnimeList.DROPPED, UserAnimeList.POSTPONED -> false
-    }
+internal fun UserAnimeList?.canAutoMoveTo(target: UserAnimeList): Boolean = when (this) {
+    null, UserAnimeList.PLANNED -> true
+    UserAnimeList.WATCHING -> target == UserAnimeList.COMPLETED
+    UserAnimeList.COMPLETED, UserAnimeList.DROPPED, UserAnimeList.POSTPONED -> false
+}

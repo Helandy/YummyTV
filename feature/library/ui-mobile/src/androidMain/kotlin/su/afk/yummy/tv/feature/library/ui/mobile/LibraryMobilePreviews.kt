@@ -19,10 +19,9 @@ import su.afk.yummy.tv.feature.library.ui.mobile.transfer.ListTransferMobileScre
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun LibraryMobileScreenDefaultPreview() =
-    ScreenPreviewTheme {
-        LibraryMobileScreen(LibraryState.State(), emptyFlow()) {}
-    }
+private fun LibraryMobileScreenDefaultPreview() = ScreenPreviewTheme {
+    LibraryMobileScreen(LibraryState.State(), emptyFlow()) {}
+}
 
 @Preview(name = "Transfer Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable

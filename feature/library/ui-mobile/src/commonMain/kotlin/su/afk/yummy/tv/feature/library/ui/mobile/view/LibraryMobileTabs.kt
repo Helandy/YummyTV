@@ -5,10 +5,10 @@ import androidx.compose.ui.Modifier
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTab
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTabs
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileTabTransition
+import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.library.ui.mobile.utils.mobileTitle
 import su.afk.yummy.tv.feature.library.ui.mobile.utils.tabColor
 import su.afk.yummy.tv.feature.library.ui.mobile.utils.tabIcon
-import su.afk.yummy.tv.feature.library.model.LibraryTab
 
 @Composable
 internal fun LibraryMobileTabs(

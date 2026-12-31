@@ -14,7 +14,10 @@ class GetTorrentContentUseCaseTest : BaseUnitTest() {
 
     private val torrServer: TorrServerRepository = mockk()
 
-    private fun file(index: Int, path: String) = TorrentFile(index, path, 1)
+    private fun file(
+        index: Int,
+        path: String,
+    ) = TorrentFile(index, path, 1)
 
     @Test
     fun `non video files are dropped and episode file goes first`() = runTest {

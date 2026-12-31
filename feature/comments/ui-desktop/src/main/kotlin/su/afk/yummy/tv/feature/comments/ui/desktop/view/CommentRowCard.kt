@@ -1,12 +1,10 @@
 package su.afk.yummy.tv.feature.comments.ui.desktop.view
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,17 +18,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.community_answer
-import su.afk.yummy.tv.core.designsystem.desktop.community_delete
 import su.afk.yummy.tv.core.designsystem.desktop.community_deleted
-import su.afk.yummy.tv.core.designsystem.desktop.community_edit
 import su.afk.yummy.tv.core.designsystem.desktop.community_error
 import su.afk.yummy.tv.core.designsystem.desktop.community_load_more_replies
-import su.afk.yummy.tv.core.designsystem.desktop.community_replies
-import su.afk.yummy.tv.core.designsystem.desktop.community_report
 import su.afk.yummy.tv.core.designsystem.desktop.community_retry_replies
-import su.afk.yummy.tv.domain.comments.model.CommentVote
 import su.afk.yummy.tv.feature.comments.CommentsState
+import su.afk.yummy.tv.feature.comments.ui.desktop.view.card.CommentRowActionsBar
 
 @Composable
 internal fun CommentRowCard(
@@ -91,65 +84,22 @@ internal fun CommentRowCard(
             Text(
                 text = if (isDeleted) stringResource(Res.string.community_deleted) else comment.text,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isDeleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                color = if (isDeleted) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
             )
 
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (comment.childrenCount > 0) {
-                    TextButton(
-                        onClick = { onEvent(CommentsState.Event.ChildrenToggleSelected(comment.id)) },
-                        enabled = !isLoading,
-                    ) {
-                        Text(stringResource(Res.string.community_replies, comment.childrenCount))
-                    }
-                }
-                if (!isDeleted) {
-                    TextButton(
-                        onClick = { onEvent(CommentsState.Event.VoteSelected(comment.id, CommentVote.LIKE)) },
-                        enabled = state.isSignedIn && !isLoading,
-                    ) {
-                        Text((if (comment.vote == CommentVote.LIKE) "✓ " else "") + "↑ ${comment.likes}")
-                    }
-                    TextButton(
-                        onClick = { onEvent(CommentsState.Event.VoteSelected(comment.id, CommentVote.DISLIKE)) },
-                        enabled = state.isSignedIn && !isLoading,
-                    ) {
-                        Text((if (comment.vote == CommentVote.DISLIKE) "✓ " else "") + "↓ ${comment.dislikes}")
-                    }
-                    if (state.isSignedIn) {
-                        TextButton(
-                            onClick = { onEvent(CommentsState.Event.ReplySelected(comment.id)) },
-                            enabled = !isLoading,
-                        ) {
-                            Text(stringResource(Res.string.community_answer))
-                        }
-                    }
-                }
-                if (state.isSignedIn && !isDeleted) {
-                    TextButton(
-                        onClick = { onEvent(CommentsState.Event.ReportSelected(comment.id)) },
-                        enabled = !isLoading,
-                        modifier = Modifier.testTag("discussion_report_${comment.id}"),
-                    ) { Text(stringResource(Res.string.community_report)) }
-                }
-                if ((isOwn || state.isModerator) && !isDeleted) {
-                    TextButton(
-                        onClick = { onEvent(CommentsState.Event.EditSelected(comment.id)) },
-                        enabled = !isLoading,
-                    ) {
-                        Text(stringResource(Res.string.community_edit))
-                    }
-                    TextButton(
-                        onClick = { onEvent(CommentsState.Event.DeleteSelected(comment.id)) },
-                        enabled = !isLoading,
-                    ) {
-                        Text(stringResource(Res.string.community_delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
+            CommentRowActionsBar(
+                comment = comment,
+                isDeleted = isDeleted,
+                isOwn = isOwn,
+                isSignedIn = state.isSignedIn,
+                isModerator = state.isModerator,
+                isLoading = isLoading,
+                onEvent = onEvent,
+            )
 
             if (item.childrenVisible) {
                 Column(
@@ -177,7 +127,11 @@ internal fun CommentRowCard(
                         ) {
                             Text(
                                 stringResource(
-                                    if (item.childrenError != null) Res.string.community_retry_replies else Res.string.community_load_more_replies,
+                                    if (item.childrenError != null) {
+                                        Res.string.community_retry_replies
+                                    } else {
+                                        Res.string.community_load_more_replies
+                                    },
                                 ),
                             )
                         }

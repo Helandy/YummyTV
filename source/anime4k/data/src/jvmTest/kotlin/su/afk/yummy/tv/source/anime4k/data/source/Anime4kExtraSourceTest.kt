@@ -50,10 +50,14 @@ class Anime4kExtraSourceTest : BaseUnitTest() {
         ),
     )
 
-    private fun videoRepository() = Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, false))
+    private fun videoRepository() =
+        Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, false))
 
-    private fun streamRepository() =
-        Anime4kExtraStreamRepository(ResolveAnime4kStreamsUseCase(repository), Anime4kFeatureGate(toggles, false), messages)
+    private fun streamRepository() = Anime4kExtraStreamRepository(
+        ResolveAnime4kStreamsUseCase(repository),
+        Anime4kFeatureGate(toggles, false),
+        messages,
+    )
 
     private fun enabled(value: Boolean) {
         every { toggles.isEnabled(any<FeatureFlag.BooleanFlag>()) } returns value
@@ -152,7 +156,8 @@ class Anime4kExtraSourceTest : BaseUnitTest() {
     fun `debug builds force the source on regardless of the remote flag`() = runTest {
         every { toggles.isEnabled(any<FeatureFlag.BooleanFlag>()) } returns false
         coEvery { repository.getTitle(any()) } returns title
-        val debugRepo = Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, true))
+        val debugRepo =
+            Anime4kExtraVideoRepository(GetAnime4kTitleUseCase(repository), Anime4kFeatureGate(toggles, true))
 
         assertEquals(3, debugRepo.videos(details(1735)).size)
     }

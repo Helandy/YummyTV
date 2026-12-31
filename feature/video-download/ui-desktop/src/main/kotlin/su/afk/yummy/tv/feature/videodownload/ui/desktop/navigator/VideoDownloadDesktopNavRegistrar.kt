@@ -12,16 +12,18 @@ import su.afk.yummy.tv.feature.videodownload.navigator.VideoDownloadDestination
 import su.afk.yummy.tv.feature.videodownload.ui.desktop.VideoDownloadDesktopScreen
 
 class VideoDownloadDesktopNavRegistrar : IDesktopVideoDownloadEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<VideoDownloadDestination> {
-                val viewModel = appViewModel<VideoDownloadViewModel>()
-                val state by viewModel.state.collectAsState()
-                VideoDownloadDesktopScreen(
-                    state = state,
-                    effect = viewModel.effect,
-                    onEvent = viewModel::setEvent,
-                )
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<VideoDownloadDestination> {
+            val viewModel = appViewModel<VideoDownloadViewModel>()
+            val state by viewModel.state.collectAsState()
+            VideoDownloadDesktopScreen(
+                state = state,
+                effect = viewModel.effect,
+                onEvent = viewModel::setEvent,
+            )
         }
+    }
 }

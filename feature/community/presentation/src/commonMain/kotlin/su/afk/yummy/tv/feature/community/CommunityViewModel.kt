@@ -117,7 +117,18 @@ class CommunityViewModel(
     private fun loadNews(forceRefresh: Boolean = false): Job = viewModelScope.launch {
         setState { copy(isNewsLoading = news.isEmpty(), newsError = null) }
         loadCommunityFeed(
-            cached = { if (currentState.news.isEmpty()) cachedPosts(null, PostSort.NEW.apiValue, COMMUNITY_FEED_LIMIT, 0) else null },
+            cached = {
+                if (currentState.news.isEmpty()) {
+                    cachedPosts(
+                        null,
+                        PostSort.NEW.apiValue,
+                        COMMUNITY_FEED_LIMIT,
+                        0,
+                    )
+                } else {
+                    null
+                }
+            },
             fetch = { getPosts(null, PostSort.NEW.apiValue, COMMUNITY_FEED_LIMIT, 0, forceRefresh) },
             show = { rows ->
                 setState { copy(news = rows.toImmutableList(), isNewsLoading = false) }
@@ -141,7 +152,19 @@ class CommunityViewModel(
     private fun loadVideos(forceRefresh: Boolean = false): Job = viewModelScope.launch {
         setState { copy(isVideosLoading = videos.isEmpty(), videosError = null) }
         loadCommunityFeed(
-            cached = { if (currentState.videos.isEmpty()) cachedBloggerVideos("all", null, BloggerVideoSort.NEW, COMMUNITY_FEED_LIMIT, 0) else null },
+            cached = {
+                if (currentState.videos.isEmpty()) {
+                    cachedBloggerVideos(
+                        "all",
+                        null,
+                        BloggerVideoSort.NEW,
+                        COMMUNITY_FEED_LIMIT,
+                        0,
+                    )
+                } else {
+                    null
+                }
+            },
             fetch = { getBloggerVideos(limit = COMMUNITY_FEED_LIMIT, forceRefresh = forceRefresh) },
             show = { rows ->
                 setState { copy(videos = rows.toImmutableList(), isVideosLoading = false) }

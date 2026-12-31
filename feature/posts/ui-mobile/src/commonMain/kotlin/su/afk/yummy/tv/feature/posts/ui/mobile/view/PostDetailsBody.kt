@@ -23,9 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.BlurredBackdropPoster
 import su.afk.yummy.tv.core.designsystem.components.CachedAsyncImage
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
@@ -107,7 +107,9 @@ internal fun PostDetailsBody(
                     items(details.relatedAnime, key = { lazyKey("postanime", it.id) }) { anime ->
                         ElevatedCard(
                             shape = MaterialTheme.shapes.medium,
-                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                            colors = CardDefaults.elevatedCardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            ),
                             onClick = { onEvent(PostDetailsState.Event.AnimeSelected(anime.id)) },
                             modifier = Modifier.width(150.dp),
                         ) {

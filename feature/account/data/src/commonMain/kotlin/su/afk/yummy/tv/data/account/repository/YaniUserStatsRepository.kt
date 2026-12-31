@@ -45,24 +45,26 @@ class YaniUserStatsRepository(
         accountStorage.getUserStats(userId, settingsStore.currentLanguageCode())?.toStoredUserStats()
     }
 
-    private suspend fun fetchUserStats(userId: Int, languageCode: String) =
-        coroutineScope {
-            val genres = async { api.getUserStatsGenres(userId) }
-            val ratings = async { api.getUserStatsRatings(userId) }
-            val lists = async { api.getUserStatsLists(userId) }
-            val types = async { api.getUserStatsTypes(userId) }
+    private suspend fun fetchUserStats(
+        userId: Int,
+        languageCode: String,
+    ) = coroutineScope {
+        val genres = async { api.getUserStatsGenres(userId) }
+        val ratings = async { api.getUserStatsRatings(userId) }
+        val lists = async { api.getUserStatsLists(userId) }
+        val types = async { api.getUserStatsTypes(userId) }
 
-            val cache = YaniUserStatsDtoBundle(
-                genres = genres.await(),
-                ratings = ratings.await(),
-                lists = lists.await(),
-                types = types.await(),
-            ).toUserStatsCache(
-                userId = userId,
-                language = languageCode,
-                cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-            )
-            accountStorage.saveUserStats(cache)
-            cache
-        }
+        val cache = YaniUserStatsDtoBundle(
+            genres = genres.await(),
+            ratings = ratings.await(),
+            lists = lists.await(),
+            types = types.await(),
+        ).toUserStatsCache(
+            userId = userId,
+            language = languageCode,
+            cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+        )
+        accountStorage.saveUserStats(cache)
+        cache
+    }
 }

@@ -29,7 +29,10 @@ class HomeRecommendationsState {
         data object RetrySelected : Event
 
         /** Пользователь выбрал аниме с указанным идентификатором. */
-        data class AnimeSelected(val animeId: Int, val animeName: String? = null) : Event
+        data class AnimeSelected(
+            val animeId: Int,
+            val animeName: String? = null,
+        ) : Event
     }
 
     sealed interface Effect : UiEffect

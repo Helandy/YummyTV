@@ -8,7 +8,8 @@ import org.junit.Test
 
 class AshdiUtilsTest {
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     @Test
     fun `only ashdi vod pages are accepted`() {
@@ -30,7 +31,8 @@ class AshdiUtilsTest {
 
     @Test
     fun `geo stub is recognised and a normal player page is not`() {
-        val stub = "<html><head><title>Змініть країну перегляду</title></head><body><h1>Плеєр недоступний для перегляду</h1>в цій країні</body></html>"
+        val stub = "<html><head><title>Змініть країну перегляду</title></head>" +
+            "<body><h1>Плеєр недоступний для перегляду</h1>в цій країні</body></html>"
 
         assertTrue(ashdiRegionBlocked(stub))
         assertFalse(ashdiRegionBlocked(resource("ashdi-page.html")))

@@ -1,10 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.episodes.dubbings
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
-import androidx.compose.foundation.lazy.rememberLazyListState
-import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,29 +7,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
+import su.afk.yummy.tv.core.designsystem.components.ScrollToTopOnChange
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.view.BalancerDialog
-import su.afk.yummy.tv.feature.details.ui.mobile.episodes.dubbings.view.EpisodeDubbingMobileRow
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_episode_number
 import su.afk.yummy.tv.feature.details.resources.details_load_error
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions_empty
+import su.afk.yummy.tv.feature.details.ui.mobile.details.view.BalancerDialog
+import su.afk.yummy.tv.feature.details.ui.mobile.episodes.dubbings.view.EpisodeDubbingMobileRow
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EpisodeDubbingsMobileScreen(
@@ -48,7 +47,7 @@ fun EpisodeDubbingsMobileScreen(
         onDismissRequest = { onEvent(EpisodeDubbingsState.Event.BackSelected) },
         title = stringResource(
             Res.string.details_episode_number,
-            state.episode
+            state.episode,
         ),
     ) {
         when {

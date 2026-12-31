@@ -12,12 +12,12 @@ import platform.CoreCrypto.CCCryptorCreateWithMode
 import platform.CoreCrypto.CCCryptorRefVar
 import platform.CoreCrypto.CCCryptorRelease
 import platform.CoreCrypto.CCCryptorUpdate
+import platform.CoreCrypto.ccNoPadding
 import platform.CoreCrypto.kCCAlgorithmAES
 import platform.CoreCrypto.kCCDecrypt
 import platform.CoreCrypto.kCCModeCTR
 import platform.CoreCrypto.kCCModeOptionCTR_BE
 import platform.CoreCrypto.kCCSuccess
-import platform.CoreCrypto.ccNoPadding
 import platform.posix.size_tVar
 import platform.zlib.Z_NO_FLUSH
 import platform.zlib.Z_OK
@@ -47,7 +47,11 @@ internal actual fun decryptMoonEnvelope(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun aesCtrDecrypt(key: ByteArray, counterIv: ByteArray, input: ByteArray): ByteArray = memScoped {
+private fun aesCtrDecrypt(
+    key: ByteArray,
+    counterIv: ByteArray,
+    input: ByteArray,
+): ByteArray = memScoped {
     val cryptorRef = alloc<CCCryptorRefVar>()
     val createStatus = key.usePinned { keyPinned ->
         counterIv.usePinned { ivPinned ->
@@ -103,7 +107,8 @@ private fun zlibInflate(input: ByteArray): ByteArray = memScoped {
             stream.avail_in = input.size.toUInt()
             val buf = ByteArray(16 * 1024)
             buf.usePinned { outPinned ->
-                while (true) {
+                var finished = false
+                while (!finished) {
                     stream.next_out = outPinned.addressOf(0).reinterpret()
                     stream.avail_out = buf.size.toUInt()
                     val status = inflate(stream.ptr, Z_NO_FLUSH)
@@ -113,8 +118,8 @@ private fun zlibInflate(input: ByteArray): ByteArray = memScoped {
                         total += produced
                     }
                     when (status) {
-                        Z_STREAM_END -> break
-                        Z_OK -> if (produced == 0 && stream.avail_in == 0u) break
+                        Z_STREAM_END -> finished = true
+                        Z_OK -> finished = produced == 0 && stream.avail_in == 0u
                         else -> error("zlib inflate failed: $status")
                     }
                 }

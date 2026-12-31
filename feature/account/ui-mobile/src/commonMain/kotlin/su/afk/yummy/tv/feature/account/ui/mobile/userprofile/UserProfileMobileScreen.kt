@@ -32,7 +32,6 @@ import su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view.UserProfileSti
 import su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view.UserProfileTabContent
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
 
-
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun UserProfileMobileScreen(

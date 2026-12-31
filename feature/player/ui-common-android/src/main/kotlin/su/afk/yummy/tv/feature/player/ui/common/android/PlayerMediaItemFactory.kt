@@ -55,8 +55,8 @@ object PlayerMediaItemFactory {
                                 .setLanguage(subtitleLanguage.nonBlank())
                                 .setLabel(subtitleLabel.nonBlank())
                                 .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
-                                .build()
-                        )
+                                .build(),
+                        ),
                     )
                 }
             }

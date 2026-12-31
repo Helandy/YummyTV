@@ -26,19 +26,19 @@ internal val MIGRATION_21_22 = object : Migration(21, 22) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(accountKey, language, animeId, targetKey)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_remote_continue_watching_account_language_updatedAt
             ON remote_continue_watching(accountKey, language, updatedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_remote_continue_watching_animeId
             ON remote_continue_watching(animeId)
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -58,19 +58,19 @@ internal val MIGRATION_22_23 = object : Migration(22, 23) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(scopeType, ownerId, sort, `limit`, skip)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_comment_pages_cachedAt
             ON comment_pages(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_comment_pages_scope
             ON comment_pages(scopeType, ownerId)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -98,19 +98,19 @@ internal val MIGRATION_22_23 = object : Migration(22, 23) {
                 deletedAtEpochSeconds INTEGER,
                 PRIMARY KEY(scopeType, ownerId, sort, `limit`, skip, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_comment_items_page
             ON comment_items(scopeType, ownerId, sort, `limit`, skip)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_comment_items_commentId
             ON comment_items(commentId)
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -128,19 +128,19 @@ internal val MIGRATION_23_24 = object : Migration(23, 24) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(userId, language, contentType, `limit`, `offset`)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_account_user_profile_content_pages_cachedAt
             ON account_user_profile_content_pages(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_account_user_profile_content_pages_scope
             ON account_user_profile_content_pages(userId, language, contentType)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -157,13 +157,13 @@ internal val MIGRATION_23_24 = object : Migration(23, 24) {
                 status TEXT NOT NULL,
                 PRIMARY KEY(userId, language, `limit`, `offset`, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_account_user_friends_page
             ON account_user_friends(userId, language, `limit`, `offset`)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -185,13 +185,13 @@ internal val MIGRATION_23_24 = object : Migration(23, 24) {
                 updatedAtSeconds INTEGER NOT NULL,
                 PRIMARY KEY(userId, language, `limit`, `offset`, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_account_user_reviews_page
             ON account_user_reviews(userId, language, `limit`, `offset`)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -209,13 +209,13 @@ internal val MIGRATION_23_24 = object : Migration(23, 24) {
                 createdAtSeconds INTEGER NOT NULL,
                 PRIMARY KEY(userId, language, `limit`, `offset`, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_account_user_posts_page
             ON account_user_posts(userId, language, `limit`, `offset`)
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -233,19 +233,19 @@ internal val MIGRATION_24_25 = object : Migration(24, 25) {
                 cachedAt INTEGER NOT NULL,
                 PRIMARY KEY(pageKey)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_collection_catalog_pages_language
             ON collection_catalog_pages(language)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_collection_catalog_pages_cachedAt
             ON collection_catalog_pages(cachedAt)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
@@ -258,13 +258,13 @@ internal val MIGRATION_24_25 = object : Migration(24, 25) {
                 posterUrl TEXT,
                 PRIMARY KEY(pageKey, position)
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE INDEX IF NOT EXISTS index_collection_catalog_items_pageKey
             ON collection_catalog_items(pageKey)
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -273,14 +273,14 @@ internal val MIGRATION_25_26 = object : Migration(25, 26) {
     override fun migrate(db: SupportSQLiteDatabase) {
         if (!db.hasColumn(
                 tableName = "collection_catalog_pages",
-                columnName = "responseSize"
+                columnName = "responseSize",
             )
         ) {
             db.execSQL(
                 """
                 ALTER TABLE collection_catalog_pages
                 ADD COLUMN responseSize INTEGER NOT NULL DEFAULT 0
-                """.trimIndent()
+                """.trimIndent(),
             )
         }
         db.execSQL(
@@ -288,7 +288,7 @@ internal val MIGRATION_25_26 = object : Migration(25, 26) {
             UPDATE collection_catalog_pages
             SET responseSize = pageLimit
             WHERE responseSize = 0
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
@@ -299,7 +299,7 @@ internal val MIGRATION_26_27 = object : Migration(26, 27) {
             """
             ALTER TABLE collection_catalog_items
             ADD COLUMN likes INTEGER NOT NULL DEFAULT 0
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("UPDATE collection_catalog_pages SET cachedAt = 0")
     }
@@ -311,19 +311,19 @@ internal val MIGRATION_27_28 = object : Migration(27, 28) {
             """
             ALTER TABLE collection_details
             ADD COLUMN likes INTEGER NOT NULL DEFAULT 0
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             ALTER TABLE collection_details
             ADD COLUMN dislikes INTEGER NOT NULL DEFAULT 0
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             ALTER TABLE collection_details
             ADD COLUMN vote INTEGER NOT NULL DEFAULT 0
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("UPDATE collection_details SET cachedAt = 0")
     }
@@ -371,13 +371,13 @@ internal val MIGRATION_30_31 = object : Migration(30, 31) {
                 createdAt INTEGER NOT NULL,
                 updatedAt INTEGER NOT NULL
             )
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL(
             """
             CREATE UNIQUE INDEX IF NOT EXISTS index_video_downloads_duplicate_key
             ON video_downloads(animeId, videoId, iframeUrl, qualityLabel)
-            """.trimIndent()
+            """.trimIndent(),
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS index_video_downloads_status ON video_downloads(status)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_video_downloads_updatedAt ON video_downloads(updatedAt)")

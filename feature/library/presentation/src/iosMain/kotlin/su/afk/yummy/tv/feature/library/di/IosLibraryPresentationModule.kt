@@ -17,7 +17,10 @@ val iosLibraryPresentationModule = module {
         object : LibraryTabStateStorage {
             override fun read(key: String): String? = defaults.stringForKey(prefix + key)
             override fun contains(key: String): Boolean = defaults.objectForKey(prefix + key) != null
-            override fun save(key: String, value: String) {
+            override fun save(
+                key: String,
+                value: String,
+            ) {
                 defaults.setObject(value, forKey = prefix + key)
             }
         }

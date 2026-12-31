@@ -1,8 +1,7 @@
 package su.afk.yummy.tv.core.utils.formatting
 
 /** Таймкод по миллисекундам: `m:ss`, а для длинных значений — `h:mm:ss`. Отрицательные значения считаются нулём. */
-fun Long.millisToClockTime(): String =
-    (coerceAtLeast(0L) / MILLIS_IN_SECOND).toInt().secondsToClockTime()
+fun Long.millisToClockTime(): String = (coerceAtLeast(0L) / MILLIS_IN_SECOND).toInt().secondsToClockTime()
 
 /** Таймкод по секундам: `m:ss`, а для длинных значений — `h:mm:ss`. Отрицательные значения считаются нулём. */
 fun Int.secondsToClockTime(): String {

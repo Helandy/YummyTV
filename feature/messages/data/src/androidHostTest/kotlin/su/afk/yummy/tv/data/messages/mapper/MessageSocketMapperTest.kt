@@ -13,7 +13,10 @@ import su.afk.yummy.tv.domain.messages.model.MessageRealtimeEvent
 
 class MessageSocketMapperTest : BaseUnitTest() {
 
-    private fun frame(event: String, rawJson: String): YaniSocketFrame = YaniSocketFrame(
+    private fun frame(
+        event: String,
+        rawJson: String,
+    ): YaniSocketFrame = YaniSocketFrame(
         event = event,
         payload = YaniApiJson.parseToJsonElement(rawJson).jsonObject,
     )

@@ -7,9 +7,21 @@ import su.afk.yummy.tv.domain.reviews.model.ReviewSort
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
 
 interface ReviewsRepository {
-    suspend fun getReviews(sort: ReviewSort, limit: Int, offset: Int): ReviewPage
-    suspend fun getAnimeReviews(animeId: Int, sort: ReviewSort, limit: Int, offset: Int): ReviewPage
+    suspend fun getReviews(
+        sort: ReviewSort,
+        limit: Int,
+        offset: Int,
+    ): ReviewPage
+    suspend fun getAnimeReviews(
+        animeId: Int,
+        sort: ReviewSort,
+        limit: Int,
+        offset: Int,
+    ): ReviewPage
     suspend fun getReview(reviewId: Int): AnimeReviewDetails
     suspend fun delete(reviewId: Int): Boolean
-    suspend fun vote(reviewId: Int, vote: ReviewVote): ReviewReactions
+    suspend fun vote(
+        reviewId: Int,
+        vote: ReviewVote,
+    ): ReviewReactions
 }

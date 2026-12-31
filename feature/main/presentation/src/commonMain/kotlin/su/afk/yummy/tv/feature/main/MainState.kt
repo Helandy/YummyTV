@@ -57,12 +57,13 @@ class MainState {
          * Корневая вкладка выбрана в меню (боковое на TV, бар или рейка на мобильном).
          * [popToRootOnReselect] — сбросить стек вкладки при повторном выборе текущей.
          */
-        data class RootSelected(val root: RootTab, val popToRootOnReselect: Boolean) : Event()
+        data class RootSelected(
+            val root: RootTab,
+            val popToRootOnReselect: Boolean,
+        ) : Event()
 
         /** Пользователь ответил на диалог о праздничном оформлении; [disable] — отключить его. */
         data class SeasonalPromptAnswered(val disable: Boolean) : Event()
-
-        /** Приветственные слайды закрыты (пройдены или пропущены). */
 
         /** Тур по главным вкладкам завершён или пропущен. */
         data object OnboardingMainTourFinished : Event()

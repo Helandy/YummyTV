@@ -79,7 +79,10 @@ internal fun MobileChoiceSheet(
 }
 
 @Composable
-private fun ChoiceRow(item: ChoiceDialogItem, onClick: () -> Unit) {
+private fun ChoiceRow(
+    item: ChoiceDialogItem,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
@@ -120,7 +123,11 @@ private fun ChoiceRow(item: ChoiceDialogItem, onClick: () -> Unit) {
 
 /** Кнопка внизу диалога: «Повторить» ([filled], акцентная) или «Отмена». */
 @Composable
-private fun ChoiceActionRow(text: String, filled: Boolean, onClick: () -> Unit) {
+private fun ChoiceActionRow(
+    text: String,
+    filled: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Text(
         text = text,

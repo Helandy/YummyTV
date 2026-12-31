@@ -1,11 +1,11 @@
 package su.afk.yummy.tv.data.settings.desktop
 
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.runBlocking
+import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
 import java.net.InetSocketAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.runBlocking
-import su.afk.yummy.tv.core.model.settings.TorrServerCheckResult
 
 class DesktopTorrServerProbeTest {
     @Test

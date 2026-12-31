@@ -30,7 +30,10 @@ actual fun ByteArray.decodeCharset(charsetName: String): String {
     return NSString.create(data = data, encoding = nsEncoding)?.toString() ?: decodeToString()
 }
 
-internal actual fun resolveRelativeUrlPlatform(raw: String, baseUrl: String): String? {
+internal actual fun resolveRelativeUrlPlatform(
+    raw: String,
+    baseUrl: String,
+): String? {
     val base = NSURL.URLWithString(baseUrl) ?: return null
     return NSURL.URLWithString(raw, relativeToURL = base)?.absoluteURL?.absoluteString
 }

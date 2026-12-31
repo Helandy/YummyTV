@@ -30,7 +30,7 @@ internal fun ReviewReactionsCard(
         },
         onDislikeClick = {
             onVote(
-                if (reactions.vote == ReviewVote.DISLIKE) ReviewVote.NONE else ReviewVote.DISLIKE
+                if (reactions.vote == ReviewVote.DISLIKE) ReviewVote.NONE else ReviewVote.DISLIKE,
             )
         },
         modifier = modifier,

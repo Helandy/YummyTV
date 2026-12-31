@@ -15,15 +15,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.feature.library.resources.Res
-import su.afk.yummy.tv.feature.library.resources.library_transfer_picker_unavailable
-import su.afk.yummy.tv.feature.library.utils.toExportErrorUi
-import su.afk.yummy.tv.feature.library.utils.toImportErrorUi
-import su.afk.yummy.tv.feature.library.utils.toParseErrorUi
-import su.afk.yummy.tv.feature.library.utils.toSaveErrorUi
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.testing.collectEmissions
@@ -48,10 +42,16 @@ import su.afk.yummy.tv.domain.library.usecase.ImportAnimeListUseCase
 import su.afk.yummy.tv.domain.library.usecase.ParseExternalAnimeListUseCase
 import su.afk.yummy.tv.domain.library.usecase.SaveExportedAnimeListUseCase
 import su.afk.yummy.tv.domain.library.usecase.ShareExportedAnimeListUseCase
+import su.afk.yummy.tv.feature.library.resources.Res
 import su.afk.yummy.tv.feature.library.resources.library_transfer_error_stage_guest_ids
 import su.afk.yummy.tv.feature.library.resources.library_transfer_error_unsupported_format
+import su.afk.yummy.tv.feature.library.resources.library_transfer_picker_unavailable
 import su.afk.yummy.tv.feature.library.transfer.ListTransferState.Effect
 import su.afk.yummy.tv.feature.library.transfer.ListTransferState.Event
+import su.afk.yummy.tv.feature.library.utils.toExportErrorUi
+import su.afk.yummy.tv.feature.library.utils.toImportErrorUi
+import su.afk.yummy.tv.feature.library.utils.toParseErrorUi
+import su.afk.yummy.tv.feature.library.utils.toSaveErrorUi
 import java.io.IOException
 
 class ListTransferViewModelTest : BaseUnitTest() {

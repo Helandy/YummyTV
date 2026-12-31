@@ -4,7 +4,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.feature.messages.resources.Res
@@ -19,6 +18,7 @@ import su.afk.yummy.tv.feature.messages.resources.messages_delete_title
 import su.afk.yummy.tv.feature.messages.resources.messages_unban
 import su.afk.yummy.tv.feature.messages.resources.messages_unban_confirmation
 import su.afk.yummy.tv.feature.messages.resources.messages_unban_title
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun ChatManagementMobileDialogs(
     showDeleteConfirmation: Boolean,
@@ -76,9 +76,12 @@ internal fun ChatManagementMobileDialogs(
             content = {
                 Text(
                     stringResource(
-                        if (isBanned) Res.string.messages_unban_confirmation
-                        else Res.string.messages_ban_confirmation
-                    )
+                        if (isBanned) {
+                            Res.string.messages_unban_confirmation
+                        } else {
+                            Res.string.messages_ban_confirmation
+                        },
+                    ),
                 )
             },
         )

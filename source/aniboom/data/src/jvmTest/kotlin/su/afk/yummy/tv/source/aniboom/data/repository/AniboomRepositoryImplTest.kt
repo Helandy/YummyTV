@@ -21,8 +21,17 @@ class AniboomRepositoryImplTest : BaseUnitTest() {
     @Test
     fun `stream comes from the embed and 404 is null`() = runTest {
         val html = requireNotNull(javaClass.getResourceAsStream("/aniboom-embed.html")).readBytes().decodeToString()
-        coEvery { api.getEmbed("https://aniboom.one/embed/0BzM07Pq71J?episode=1&translation=16&episodes=1", "https://animego.me/") } returns html
-        coEvery { api.getEmbed("https://aniboom.one/embed/0BzM07Pq71J?episode=9&translation=16&episodes=1", any()) } returns null
+        coEvery {
+            api.getEmbed(
+                "https://aniboom.one/embed/0BzM07Pq71J?episode=1&translation=16&episodes=1",
+                "https://animego.me/",
+            )
+        } returns
+            html
+        coEvery {
+            api.getEmbed("https://aniboom.one/embed/0BzM07Pq71J?episode=9&translation=16&episodes=1", any())
+        } returns
+            null
 
         val repository = createRepository()
 
@@ -37,7 +46,8 @@ class AniboomRepositoryImplTest : BaseUnitTest() {
     fun `stream resolves via POST sourceEndpoint when embed has no inline hls`() = runTest {
         val embedUrl = "https://aniboom.one/embed/yWmMZGYXO8a?episode=1&translation=41&episodes=1"
         val endpoint = "https://aniboom.one/embed/media/x6ldxRl0MJn/sources?_expiration=1&_hash=abc"
-        val html = """<video data-parameters="{&quot;id&quot;:&quot;x6ldxRl0MJn&quot;,&quot;sourceEndpoint&quot;:&quot;https:\/\/aniboom.one\/embed\/media\/x6ldxRl0MJn\/sources?_expiration=1&amp;_hash=abc&quot;}"></video>"""
+        val html = """<video data-parameters="{&quot;id&quot;:&quot;x6ldxRl0MJn&quot;,&quot;sourceEndpoint&quot;:""" +
+            """&quot;https:\/\/aniboom.one\/embed\/media\/x6ldxRl0MJn\/sources?_expiration=1&amp;_hash=abc&quot;}"></video>"""
         coEvery { api.getEmbed(embedUrl, "https://animego.me/") } returns html
         coEvery { api.postSources(endpoint, embedUrl) } returns
             """{"dash":{"src":"https://cdn/a.mpd"},"hls":{"src":"https://cdn/master.m3u8"},"fallbackDash":null,"fallbackHls":null}"""
@@ -53,7 +63,8 @@ class AniboomRepositoryImplTest : BaseUnitTest() {
     fun `dash-only sourceEndpoint skips HLS playlist fetch`() = runTest {
         val embedUrl = "https://aniboom.one/embed/yWmMZGYXO8a?episode=1&translation=41&episodes=1"
         val endpoint = "https://aniboom.one/embed/media/x6ldxRl0MJn/sources?_expiration=1"
-        val html = """<video data-parameters="{&quot;sourceEndpoint&quot;:&quot;https:\/\/aniboom.one\/embed\/media\/x6ldxRl0MJn\/sources?_expiration=1&quot;}"></video>"""
+        val html = """<video data-parameters="{&quot;sourceEndpoint&quot;:""" +
+            """&quot;https:\/\/aniboom.one\/embed\/media\/x6ldxRl0MJn\/sources?_expiration=1&quot;}"></video>"""
         coEvery { api.getEmbed(embedUrl, "https://animego.me/") } returns html
         coEvery { api.postSources(endpoint, embedUrl) } returns
             """{"dash":{"src":"https://cdn/video.mpd"},"hls":null,"fallbackDash":null,"fallbackHls":null}"""

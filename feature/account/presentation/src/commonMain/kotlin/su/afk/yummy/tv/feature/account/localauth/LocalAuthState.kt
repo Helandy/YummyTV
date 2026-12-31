@@ -40,7 +40,10 @@ class LocalAuthState {
          * нужное разрешение может вообще не выдаваться, и без этого в аналитике не разобрать,
          * какое именно.
          */
-        data class PermissionResult(val granted: Boolean, val missing: String = "") : Event
+        data class PermissionResult(
+            val granted: Boolean,
+            val missing: String = "",
+        ) : Event
 
         /** Повтор поиска с самого экрана: сам запуск придёт из [PermissionResult]. */
         data object RetrySearchSelected : Event

@@ -24,22 +24,30 @@ val featureCommonScreenPresentationModule = module {
     factory { CommonScreenAnalytics(tracker = get()) }
     factory { ErrorNavigator() }
     factory { ErrorNavigatorRegister() }
-    factory { ErrorViewModelFactory { dest -> createErrorViewModel(
-            dest = dest,
-            errorHandler = get(),
-            retryStorage = get(),
-            navManager = get(),
-            analytics = get(),
-        ) } }
+    factory {
+        ErrorViewModelFactory { dest ->
+            createErrorViewModel(
+                dest = dest,
+                errorHandler = get(),
+                retryStorage = get(),
+                navManager = get(),
+                analytics = get(),
+            )
+        }
+    }
     factory { MediaStoreImageSaver(context = get(), okHttpClient = get(named("DownloadOkHttp"))) }
-    factory { ImageViewViewModelFactory { dest -> createImageViewViewModel(
-            dest = dest,
-            errorHandler = get(),
-            retryStorage = get(),
-            navManager = get(),
-            analytics = get(),
-            imageSaver = get(),
-        ) } }
+    factory {
+        ImageViewViewModelFactory { dest ->
+            createImageViewViewModel(
+                dest = dest,
+                errorHandler = get(),
+                retryStorage = get(),
+                navManager = get(),
+                analytics = get(),
+                imageSaver = get(),
+            )
+        }
+    }
     factory { ImageViewNavigator() }
     factory { ImageViewNavigatorRegister() }
     factory<ImageSaver> { get<MediaStoreImageSaver>() }

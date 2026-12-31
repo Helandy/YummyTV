@@ -42,15 +42,13 @@ internal expect fun WatchHistoryCell.dayLabel(): String
 
 /** «1 ч 20 мин», «21 мин»; null для дня без времени просмотра. */
 @Composable
-fun WatchHistoryCell.durationLabel(): String? =
-    durationSeconds.takeIf { it > 0L }?.watchDurationLabel()
+fun WatchHistoryCell.durationLabel(): String? = durationSeconds.takeIf { it > 0L }?.watchDurationLabel()
 
 /** «7 серий»; null для дня без серий. */
 @Composable
-fun WatchHistoryCell.episodesLabel(): String? =
-    episodeCount.takeIf { it > 0 }?.let {
-        pluralStringResource(Res.plurals.account_mobile_heatmap_episodes, it, it)
-    }
+fun WatchHistoryCell.episodesLabel(): String? = episodeCount.takeIf { it > 0 }?.let {
+    pluralStringResource(Res.plurals.account_mobile_heatmap_episodes, it, it)
+}
 
 @Composable
 private fun Long.watchDurationLabel(): String {

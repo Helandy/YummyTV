@@ -6,9 +6,7 @@ import su.afk.yummy.tv.core.deeplink.api.DeepLinkResolver
 import su.afk.yummy.tv.feature.videodownload.IVideoDownloadNavigator
 
 /** Разбирает `yummytv://downloads` в экран загрузок. */
-class VideoDownloadDeepLinkResolver(
-    private val videoDownloadNavigator: IVideoDownloadNavigator,
-) : DeepLinkResolver {
+class VideoDownloadDeepLinkResolver(private val videoDownloadNavigator: IVideoDownloadNavigator) : DeepLinkResolver {
 
     override fun resolve(link: DeepLinkReference): NavKey? =
         if (link.appLinkHost == "downloads") videoDownloadNavigator.getVideoDownloadDest() else null

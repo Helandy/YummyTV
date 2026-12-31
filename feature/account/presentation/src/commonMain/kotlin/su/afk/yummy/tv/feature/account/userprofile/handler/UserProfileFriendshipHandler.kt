@@ -23,11 +23,13 @@ internal class UserProfileFriendshipHandler(
         )
     }
 
-    suspend fun fetchStatus(sessionUserId: Int, userId: Int): FriendshipFetchResult =
-        runSuspendCatching { getFriendship(sessionUserId, userId) }.fold(
-            onSuccess = { status -> FriendshipFetchResult.Success(status) },
-            onFailure = { FriendshipFetchResult.Failure },
-        )
+    suspend fun fetchStatus(
+        sessionUserId: Int,
+        userId: Int,
+    ): FriendshipFetchResult = runSuspendCatching { getFriendship(sessionUserId, userId) }.fold(
+        onSuccess = { status -> FriendshipFetchResult.Success(status) },
+        onFailure = { FriendshipFetchResult.Failure },
+    )
 
     suspend fun updateFriendship(
         sessionUserId: Int,
@@ -37,11 +39,13 @@ internal class UserProfileFriendshipHandler(
         val mutation = when (currentStatus) {
             FriendshipStatus.NONE,
             FriendshipStatus.FOLLOWERS,
-            FriendshipStatus.REQUESTS -> suspend { addFriend(sessionUserId, userId) }
+            FriendshipStatus.REQUESTS,
+            -> suspend { addFriend(sessionUserId, userId) }
 
             FriendshipStatus.FRIENDS,
             FriendshipStatus.FOLLOWING,
-            FriendshipStatus.SENT_REQUESTS -> suspend { removeFriend(sessionUserId, userId) }
+            FriendshipStatus.SENT_REQUESTS,
+            -> suspend { removeFriend(sessionUserId, userId) }
         }
         return runSuspendCatching {
             mutation()

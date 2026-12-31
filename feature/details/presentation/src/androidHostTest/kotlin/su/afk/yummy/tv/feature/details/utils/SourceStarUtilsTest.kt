@@ -54,7 +54,10 @@ class SourceStarUtilsTest : BaseUnitTest() {
         assertEquals(listOf("B", "A"), items.withDubbingStars(setOf("b")).map { it.name })
     }
 
-    private fun dubbingItem(name: String, index: Int) = EpisodeDubbingsState.DubbingItem(
+    private fun dubbingItem(
+        name: String,
+        index: Int,
+    ) = EpisodeDubbingsState.DubbingItem(
         name = name,
         views = 0,
         episodeCount = 1,
@@ -62,11 +65,15 @@ class SourceStarUtilsTest : BaseUnitTest() {
         baseIndex = index,
     )
 
-    private fun dubbingOption(name: String, index: Int) =
-        DubbingOption(video = video(name), item = dubbingItem(name, index))
+    private fun dubbingOption(
+        name: String,
+        index: Int,
+    ) = DubbingOption(video = video(name), item = dubbingItem(name, index))
 
-    private fun balancerOption(name: String, index: Int) =
-        BalancerOption(playerName = name, video = video(name), baseIndex = index)
+    private fun balancerOption(
+        name: String,
+        index: Int,
+    ) = BalancerOption(playerName = name, video = video(name), baseIndex = index)
 
     private fun video(name: String) = AnimeVideo(
         id = 1,

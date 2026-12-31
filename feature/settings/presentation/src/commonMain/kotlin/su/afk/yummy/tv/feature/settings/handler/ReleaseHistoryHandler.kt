@@ -12,20 +12,18 @@ internal class ReleaseHistoryHandler(private val getAppReleaseHistory: GetAppRel
         loaded: ReleaseNotesStatus.Loaded?,
         page: Int,
         beta: suspend () -> Boolean,
-    ): ReleaseNotesStatus {
-        return runSuspendCatching {
-            getAppReleaseHistory(versionName, beta(), page)
-        }.fold(
-            onSuccess = { history ->
-                val items = loaded?.items.orEmpty() + history.items.map { it.toReleaseNoteItem(versionName) }
-                ReleaseNotesStatus.Loaded(
-                    items = items.distinctBy { it.version to it.isPrerelease }.toImmutableList(),
-                    nextPage = if (history.hasNext) page + 1 else null,
-                )
-            },
-            onFailure = {
-                loaded?.copy(loadingMore = false, loadMoreFailed = true) ?: ReleaseNotesStatus.Error
-            },
-        )
-    }
+    ): ReleaseNotesStatus = runSuspendCatching {
+        getAppReleaseHistory(versionName, beta(), page)
+    }.fold(
+        onSuccess = { history ->
+            val items = loaded?.items.orEmpty() + history.items.map { it.toReleaseNoteItem(versionName) }
+            ReleaseNotesStatus.Loaded(
+                items = items.distinctBy { it.version to it.isPrerelease }.toImmutableList(),
+                nextPage = if (history.hasNext) page + 1 else null,
+            )
+        },
+        onFailure = {
+            loaded?.copy(loadingMore = false, loadMoreFailed = true) ?: ReleaseNotesStatus.Error
+        },
+    )
 }

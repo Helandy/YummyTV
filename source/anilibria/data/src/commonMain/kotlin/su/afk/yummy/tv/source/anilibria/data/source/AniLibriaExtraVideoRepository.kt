@@ -15,9 +15,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * Добавляет балансер «AniLibria» с родными потоками релизов (озвучка и новый дубляж). Показывается только внутри озвучки AniLibria,
  * которая уже есть у Yani ([requiresMatchingDubbing]). Ссылок на файлы здесь нет.
  */
-internal class AniLibriaExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class AniLibriaExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 
@@ -34,7 +33,9 @@ internal class AniLibriaExtraVideoRepository(
             episodes = details.episodes?.count,
         )
         // Релизы (озвучка и новый дубляж) приходят вариантами общей ручки наличия, AniLibria здесь не опрашивается.
-        val releases = findAvailability(SOURCE_ID, lookup)?.variants.orEmpty().mapNotNull { AniLibriaMapper.toRelease(malId, it) }
+        val releases = findAvailability(SOURCE_ID, lookup)?.variants.orEmpty().mapNotNull {
+            AniLibriaMapper.toRelease(malId, it)
+        }
 
         return releases.flatMap { release ->
             // Имена как у Yani: у тайтла рядом стоят «Озвучка AniLibria» и «Дубляж AniLibria», по голому «AniLibria» их не различить.
@@ -51,7 +52,9 @@ internal class AniLibriaExtraVideoRepository(
                     iframeUrl = url,
                     durationSeconds = episode.durationSec,
                     skips = AnimeVideoSkips(
-                        opening = episode.opening?.let { AnimeVideoSkipSegment(it.startSec * 1000L, it.endSec * 1000L) },
+                        opening = episode.opening?.let {
+                            AnimeVideoSkipSegment(it.startSec * 1000L, it.endSec * 1000L)
+                        },
                     ),
                 )
             }

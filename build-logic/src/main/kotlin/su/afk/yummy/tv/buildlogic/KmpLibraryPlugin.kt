@@ -27,6 +27,7 @@ class MultiplatformComposePlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.pluginManager.apply("org.jetbrains.compose")
         target.pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+        target.pluginManager.apply("yummytv.ktlint")
     }
 }
 
@@ -61,6 +62,7 @@ class JvmLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
         pluginManager.apply("io.insert-koin.compiler.plugin")
+        pluginManager.apply("yummytv.ktlint")
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(21)
         }
@@ -74,6 +76,7 @@ class DesktopComposeLibraryPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
         pluginManager.apply("yummytv.compose.multiplatform")
         pluginManager.apply("io.insert-koin.compiler.plugin")
+        pluginManager.apply("yummytv.ktlint")
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(21)
         }
@@ -86,6 +89,7 @@ class KmpDomainPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.multiplatform")
         pluginManager.apply("io.insert-koin.compiler.plugin")
+        pluginManager.apply("yummytv.ktlint")
         extensions.configure<KotlinMultiplatformExtension> {
             jvmToolchain(21)
             jvm()
@@ -104,6 +108,7 @@ private fun Project.configureKmpLibrary(
     pluginManager.apply("org.jetbrains.kotlin.multiplatform")
     pluginManager.apply("com.android.kotlin.multiplatform.library")
     pluginManager.apply("io.insert-koin.compiler.plugin")
+    pluginManager.apply("yummytv.ktlint")
     extensions.configure<KotlinMultiplatformExtension> {
         jvmToolchain(21)
         if (includeDesktop) {

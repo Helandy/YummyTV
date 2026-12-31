@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.main.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalNavigationBarItemColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,13 +16,14 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
+import su.afk.yummy.tv.core.designsystem.mobile.input.clickablePointer
 import su.afk.yummy.tv.core.designsystem.onboarding.onboardingTarget
-import su.afk.yummy.tv.feature.main.ui.mobile.utils.mobileMainTabTargetId
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalBarDecoration
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalNavigationBarItemColors
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.feature.main.ui.mobile.model.MobileMenuItem
+import su.afk.yummy.tv.feature.main.ui.mobile.utils.mobileMainTabTargetId
 
 @Composable
 internal fun <T> MobileMainNavigationBar(

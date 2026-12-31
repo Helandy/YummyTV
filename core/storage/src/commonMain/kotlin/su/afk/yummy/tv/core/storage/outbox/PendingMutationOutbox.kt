@@ -5,7 +5,10 @@ import kotlinx.coroutines.flow.Flow
 /** Durable-очередь мутаций, не доехавших до сервера из-за офлайна. */
 interface PendingMutationOutbox {
 
-    suspend fun enqueue(type: String, payloadJson: String)
+    suspend fun enqueue(
+        type: String,
+        payloadJson: String,
+    )
 
     suspend fun pending(): List<PendingMutationEntry>
 

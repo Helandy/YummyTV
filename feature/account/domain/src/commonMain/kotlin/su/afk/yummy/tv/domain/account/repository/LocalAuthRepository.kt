@@ -35,5 +35,9 @@ interface LocalAuthRepository {
      * @param pin Код сопряжения с экрана ТВ.
      * @param refreshToken The session refresh token to transfer.
      */
-    suspend fun transferSession(device: DiscoveredDevice, pin: String, refreshToken: String)
+    suspend fun transferSession(
+        device: DiscoveredDevice,
+        pin: String,
+        refreshToken: String,
+    )
 }

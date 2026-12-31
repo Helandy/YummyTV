@@ -8,15 +8,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import okio.IOException
 import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchHistory
 import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchHistoryStorage
 import su.afk.yummy.tv.data.catalog.storage.searchHistoryKey
 import su.afk.yummy.tv.domain.catalog.repository.SearchHistoryRepository
-import okio.IOException
 
-internal class DataStoreSearchHistoryRepository(
-    private val dataStore: DataStore<Preferences>,
-) : SearchHistoryRepository {
+internal class DataStoreSearchHistoryRepository(private val dataStore: DataStore<Preferences>) :
+    SearchHistoryRepository {
 
     override fun observe(): Flow<List<String>> = dataStore.data
         .catch { cause -> if (cause is IOException) emit(emptyPreferences()) else throw cause }

@@ -20,19 +20,23 @@ internal class UpdateInstallHandler(
 
     fun observeDownload(apkUrl: String): Flow<UpdateDownloadState> = observeUpdateDownload(apkUrl)
 
-    fun reportDownloadError(version: String?, message: String?) =
-        analytics.eventDownloadError(version, UpdateDownloadException(message))
+    fun reportDownloadError(
+        version: String?,
+        message: String?,
+    ) = analytics.eventDownloadError(version, UpdateDownloadException(message))
 
-    suspend fun install(file: String, version: String?): UpdateInstallResult =
-        runSuspendCatching {
-            apkInstallRepository.install(file)
-        }.fold(
-            onSuccess = { UpdateInstallResult.Success(file) },
-            onFailure = { error ->
-                analytics.eventInstallError(version, error)
-                UpdateInstallResult.Failure(error)
-            },
-        )
+    suspend fun install(
+        file: String,
+        version: String?,
+    ): UpdateInstallResult = runSuspendCatching {
+        apkInstallRepository.install(file)
+    }.fold(
+        onSuccess = { UpdateInstallResult.Success(file) },
+        onFailure = { error ->
+            analytics.eventInstallError(version, error)
+            UpdateInstallResult.Failure(error)
+        },
+    )
 }
 
 /** Outcome of installing an update APK. */

@@ -3,8 +3,8 @@ package su.afk.yummy.tv.feature.player.ui.mobile.utils
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.ui.graphics.vector.ImageVector
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobileVerticalGestureZone
 import kotlin.math.roundToInt
@@ -18,8 +18,7 @@ internal fun readSystemBrightnessFraction(context: Context): Float = try {
     0.5f
 }
 
-internal fun Float.toGesturePercentText(): String =
-    "${(coerceIn(0f, 1f) * 100f).roundToInt()}%"
+internal fun Float.toGesturePercentText(): String = "${(coerceIn(0f, 1f) * 100f).roundToInt()}%"
 
 internal val MobileVerticalGestureZone.gestureIcon: ImageVector
     get() = when (this) {

@@ -60,7 +60,10 @@ internal class IosPlayerGestureController(
         indicatorFraction = dragStartValue
     }
 
-    fun onVerticalDrag(zone: MobileVerticalGestureZone, deltaFraction: Float) {
+    fun onVerticalDrag(
+        zone: MobileVerticalGestureZone,
+        deltaFraction: Float,
+    ) {
         if (activeZone != zone) onVerticalDragStart(zone)
         accumulatedDelta += deltaFraction
         val next = (dragStartValue + accumulatedDelta).coerceIn(0f, 1f)
@@ -84,7 +87,11 @@ internal class IosPlayerGestureController(
         isZooming = true
     }
 
-    fun onTransform(centroid: Offset, pan: Offset, zoomChange: Float) {
+    fun onTransform(
+        centroid: Offset,
+        pan: Offset,
+        zoomChange: Float,
+    ) {
         val next = calculateMobileVideoTransform(
             currentScale = currentTransform.scale,
             currentOffset = currentTransform.offset,

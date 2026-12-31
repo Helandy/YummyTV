@@ -23,11 +23,17 @@ class AniboomApiTest : BaseUnitTest() {
 
     private val requests = mutableListOf<HttpRequestData>()
 
-    private fun api(status: HttpStatusCode = HttpStatusCode.OK, body: String = "{}"): AniboomApi {
+    private fun api(
+        status: HttpStatusCode = HttpStatusCode.OK,
+        body: String = "{}",
+    ): AniboomApi {
         val engine = MockEngine { request ->
             requests += request
-            if (status.value in 200..299) respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
-            else respondError(status)
+            if (status.value in 200..299) {
+                respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+            } else {
+                respondError(status)
+            }
         }
         val client = HttpClient(engine) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } }
         return AniboomApi(client)
@@ -35,7 +41,9 @@ class AniboomApiTest : BaseUnitTest() {
 
     @Test
     fun `embed request carries the referer and returns the page text`() = runTest {
-        val html = api(body = "<html>ok</html>").getEmbed("https://aniboom.one/embed/x?episode=1", "https://animego.me/")
+        val html = api(
+            body = "<html>ok</html>",
+        ).getEmbed("https://aniboom.one/embed/x?episode=1", "https://animego.me/")
 
         assertEquals("https://animego.me/", requests.single().headers["Referer"])
         assertEquals("<html>ok</html>", html)
@@ -45,7 +53,9 @@ class AniboomApiTest : BaseUnitTest() {
     fun `missing embed is null and other errors throw`() = runTest {
         assertNull(api(HttpStatusCode.NotFound).getEmbed("https://aniboom.one/embed/x", "https://animego.me/"))
         assertThrows(IOException::class.java) {
-            kotlinx.coroutines.runBlocking { api(HttpStatusCode.BadGateway).getEmbed("https://aniboom.one/embed/x", "https://animego.me/") }
+            kotlinx.coroutines.runBlocking {
+                api(HttpStatusCode.BadGateway).getEmbed("https://aniboom.one/embed/x", "https://animego.me/")
+            }
         }
     }
 }

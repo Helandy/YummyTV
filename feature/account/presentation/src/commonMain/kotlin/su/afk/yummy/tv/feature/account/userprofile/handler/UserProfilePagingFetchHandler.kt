@@ -19,16 +19,24 @@ internal class UserProfilePagingFetchHandler(
     suspend fun fetchCollections(
         userId: Int,
         limit: Int,
-        offset: Int
-    ): List<AnimeCollectionSummary> =
-        getUserCollections(userId, limit, offset)
+        offset: Int,
+    ): List<AnimeCollectionSummary> = getUserCollections(userId, limit, offset)
 
-    suspend fun fetchPosts(userId: Int, limit: Int, offset: Int): List<UserPostSummary> =
-        getUserPosts(userId, limit, offset)
+    suspend fun fetchPosts(
+        userId: Int,
+        limit: Int,
+        offset: Int,
+    ): List<UserPostSummary> = getUserPosts(userId, limit, offset)
 
-    suspend fun fetchReviews(userId: Int, limit: Int, offset: Int): List<UserReviewSummary> =
-        getUserReviews(userId, limit, offset)
+    suspend fun fetchReviews(
+        userId: Int,
+        limit: Int,
+        offset: Int,
+    ): List<UserReviewSummary> = getUserReviews(userId, limit, offset)
 
-    suspend fun fetchFriends(userId: Int, limit: Int, offset: Int): List<UserFriend> =
-        getUserFriends(userId, limit, offset)
+    suspend fun fetchFriends(
+        userId: Int,
+        limit: Int,
+        offset: Int,
+    ): List<UserFriend> = getUserFriends(userId, limit, offset)
 }

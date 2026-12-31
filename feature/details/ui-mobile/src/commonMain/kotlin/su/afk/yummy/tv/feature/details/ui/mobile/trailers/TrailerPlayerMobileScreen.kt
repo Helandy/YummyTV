@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.trailers
 
-import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,11 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformOpenUrl
 import su.afk.yummy.tv.core.designsystem.video.TrailerWebPlayer
 import su.afk.yummy.tv.core.designsystem.video.TrailerWebPlayerController
-import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformOpenUrl
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_trailer_open_external
 import su.afk.yummy.tv.feature.details.resources.details_trailer_player_error

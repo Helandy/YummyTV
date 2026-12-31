@@ -8,7 +8,10 @@ const val PRERELEASE_VERSION_SUFFIX = "-beta"
  * (недостающие = 0), при равенстве стабильная версия старше pre-release (любой суффикс после `-`).
  * Порядок: `1.21.1` < `1.21.1.2-beta` < `1.21.1.10-beta` < `1.21.2`.
  */
-fun compareVersions(a: String, b: String): Int {
+fun compareVersions(
+    a: String,
+    b: String,
+): Int {
     val left = ParsedVersion.parse(a)
     val right = ParsedVersion.parse(b)
     val len = maxOf(left.parts.size, right.parts.size)
@@ -19,9 +22,15 @@ fun compareVersions(a: String, b: String): Int {
     return right.isPrerelease.compareTo(left.isPrerelease)
 }
 
-fun isVersionNewer(current: String, remote: String): Boolean = compareVersions(remote, current) > 0
+fun isVersionNewer(
+    current: String,
+    remote: String,
+): Boolean = compareVersions(remote, current) > 0
 
-private class ParsedVersion(val parts: List<Int>, val isPrerelease: Boolean) {
+private class ParsedVersion(
+    val parts: List<Int>,
+    val isPrerelease: Boolean,
+) {
     companion object {
         fun parse(version: String): ParsedVersion {
             val trimmed = version.trim()

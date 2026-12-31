@@ -23,9 +23,9 @@ import platform.Security.SecItemCopyMatching
 import platform.Security.SecItemDelete
 import platform.Security.SecItemUpdate
 import platform.Security.errSecSuccess
-import platform.Security.kSecAttrAccount
 import platform.Security.kSecAttrAccessible
 import platform.Security.kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+import platform.Security.kSecAttrAccount
 import platform.Security.kSecAttrService
 import platform.Security.kSecClass
 import platform.Security.kSecClassGenericPassword
@@ -39,9 +39,7 @@ import su.afk.yummy.tv.core.preferences.api.TokenStorageMode
  * Хранение секретов iOS в системном Keychain (Generic Password).
  */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-class IosKeychainSecretStore(
-    private val service: String = DEFAULT_SERVICE,
-) {
+class IosKeychainSecretStore(private val service: String = DEFAULT_SERVICE) {
     val storageMode: TokenStorageMode = TokenStorageMode.KEYSTORE
 
     fun read(key: String): String? = memScoped {
@@ -56,7 +54,10 @@ class IosKeychainSecretStore(
         NSString.create(data = data, encoding = NSUTF8StringEncoding)?.toString()
     }
 
-    fun write(key: String, value: String) {
+    fun write(
+        key: String,
+        value: String,
+    ) {
         val data = NSString.create(string = value).dataUsingEncoding(NSUTF8StringEncoding) ?: return
         val dataRef = CFBridgingRetain(data)
         try {

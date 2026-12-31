@@ -40,58 +40,59 @@ class TransferGuestLibraryToAccountUseCaseTest : BaseUnitTest() {
     }
 
     @Test
-    fun `transfers guest library items, favorites, ratings, progress and watch later without clearing guest db`() = runTest {
-        val observedOwnerIds = mutableListOf<Int?>()
-        coEvery { libraryRepository.getAll() } coAnswers {
-            val ownerId = currentCoroutineContext()[AccountDataOwner]?.userId
-            observedOwnerIds += ownerId
-            if (ownerId == 0) {
-                listOf(
-                    LibraryItem(
-                        animeId = 10,
-                        title = "Anime 10",
-                        listId = UserAnimeList.WATCHING.id,
-                        isFavorite = true,
-                        userRating = 9,
-                    ),
-                    LibraryItem(
-                        animeId = 20,
-                        title = "Anime 20",
-                        listId = FAVORITE_ONLY_LIBRARY_LIST_ID,
-                        isFavorite = true,
-                    ),
-                )
-            } else {
-                emptyList()
+    fun `transfers guest library items, favorites, ratings, progress and watch later without clearing guest db`() =
+        runTest {
+            val observedOwnerIds = mutableListOf<Int?>()
+            coEvery { libraryRepository.getAll() } coAnswers {
+                val ownerId = currentCoroutineContext()[AccountDataOwner]?.userId
+                observedOwnerIds += ownerId
+                if (ownerId == 0) {
+                    listOf(
+                        LibraryItem(
+                            animeId = 10,
+                            title = "Anime 10",
+                            listId = UserAnimeList.WATCHING.id,
+                            isFavorite = true,
+                            userRating = 9,
+                        ),
+                        LibraryItem(
+                            animeId = 20,
+                            title = "Anime 20",
+                            listId = FAVORITE_ONLY_LIBRARY_LIST_ID,
+                            isFavorite = true,
+                        ),
+                    )
+                } else {
+                    emptyList()
+                }
             }
+            coEvery { guestDataTransferRepository.copyMissingWatchProgressFromGuest(USER_ID) } returns 4
+            coEvery { guestDataTransferRepository.copyMissingWatchLaterFromGuest(USER_ID) } returns 2
+            val progressEvents = mutableListOf<Pair<Int, Int>>()
+
+            val result = createUseCase()(USER_ID) { processed, total ->
+                progressEvents += processed to total
+            }
+
+            assertEquals(listOf(0, USER_ID), observedOwnerIds)
+            assertEquals(listOf(0 to 2, 1 to 2, 2 to 2), progressEvents)
+            assertEquals(2, result.transferredLibraryCount)
+            assertEquals(0, result.skippedLibraryCount)
+            assertEquals(0, result.failedLibraryCount)
+            assertEquals(4, result.transferredWatchProgressCount)
+            assertEquals(2, result.transferredWatchLaterCount)
+            assertFalse(result.hasFailures)
+
+            coVerify(exactly = 1) { userListsRepository.setAnimeList(10, UserAnimeList.WATCHING) }
+            coVerify(exactly = 1) { userListsRepository.setFavorite(10, true) }
+            coVerify(exactly = 1) { animeExtrasRepository.setRating(10, 9) }
+            coVerify(exactly = 1) { userListsRepository.setFavorite(20, true) }
+            coVerify(exactly = 0) { userListsRepository.setAnimeList(20, any()) }
+            coVerify(exactly = 2) { libraryRepository.add(any()) }
+            coVerify(exactly = 1) { syncRemoteLibrary(USER_ID, true) }
+            coVerify(exactly = 0) { libraryRepository.delete(any()) }
+            coVerify(exactly = 0) { libraryRepository.remove(any()) }
         }
-        coEvery { guestDataTransferRepository.copyMissingWatchProgressFromGuest(USER_ID) } returns 4
-        coEvery { guestDataTransferRepository.copyMissingWatchLaterFromGuest(USER_ID) } returns 2
-        val progressEvents = mutableListOf<Pair<Int, Int>>()
-
-        val result = createUseCase()(USER_ID) { processed, total ->
-            progressEvents += processed to total
-        }
-
-        assertEquals(listOf(0, USER_ID), observedOwnerIds)
-        assertEquals(listOf(0 to 2, 1 to 2, 2 to 2), progressEvents)
-        assertEquals(2, result.transferredLibraryCount)
-        assertEquals(0, result.skippedLibraryCount)
-        assertEquals(0, result.failedLibraryCount)
-        assertEquals(4, result.transferredWatchProgressCount)
-        assertEquals(2, result.transferredWatchLaterCount)
-        assertFalse(result.hasFailures)
-
-        coVerify(exactly = 1) { userListsRepository.setAnimeList(10, UserAnimeList.WATCHING) }
-        coVerify(exactly = 1) { userListsRepository.setFavorite(10, true) }
-        coVerify(exactly = 1) { animeExtrasRepository.setRating(10, 9) }
-        coVerify(exactly = 1) { userListsRepository.setFavorite(20, true) }
-        coVerify(exactly = 0) { userListsRepository.setAnimeList(20, any()) }
-        coVerify(exactly = 2) { libraryRepository.add(any()) }
-        coVerify(exactly = 1) { syncRemoteLibrary(USER_ID, true) }
-        coVerify(exactly = 0) { libraryRepository.delete(any()) }
-        coVerify(exactly = 0) { libraryRepository.remove(any()) }
-    }
 
     @Test
     fun `supplements account without overwriting existing list or rating and merges favorite`() = runTest {

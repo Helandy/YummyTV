@@ -3,21 +3,13 @@ package su.afk.yummy.tv.feature.details.ui.tv.details.view
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,36 +21,32 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
-import su.afk.yummy.tv.core.designsystem.components.UserRatingChip
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
-import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.core.model.settings.DetailsButtonAction
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
-import su.afk.yummy.tv.feature.details.ui.tv.details.utils.localTopOf
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
+import su.afk.yummy.tv.feature.details.ui.tv.details.utils.localTopOf
+import su.afk.yummy.tv.feature.details.ui.tv.details.view.hero.DetailsHeroPosterColumn
+import su.afk.yummy.tv.feature.details.ui.tv.details.view.hero.DetailsHeroTitleRow
+import su.afk.yummy.tv.feature.details.ui.tv.details.view.hero.splitHeroDescription
 
 @Composable
 internal fun DetailsHero(
@@ -114,10 +102,6 @@ internal fun DetailsHero(
     showChips: Boolean = true,
     showDescription: Boolean = true,
 ) {
-    val titleFocusRequester = remember { FocusRequester() }
-
-    var titleFocused by remember { mutableStateOf(false) }
-
     var appeared by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { appeared = true }
     val infoAlpha by animateFloatAsState(
@@ -141,7 +125,8 @@ internal fun DetailsHero(
     val density = LocalDensity.current
     val infoShiftPx = with(density) { HERO_APPEAR_SHIFT.toPx() }
 
-    // Высота хиро — минимум: если контент (длинное название, чипы, подсказка) не влезает, хиро растёт, а не наезжает на описание.
+    // Высота хиро — минимум: если контент (длинное название, чипы, подсказка) не влезает, хиро растёт,
+    // а не наезжает на описание.
     // Позиции — в координатах самого хиро, а не экрана: при прокрутке ленты они не меняются. Экранные
     // уходили в минус, когда верх описания скрывался за кромкой, и прокрутка к хвосту описания
     // переключалась на весь хиро — лента качалась вверх-вниз. NaN — ещё не измерено.
@@ -167,11 +152,7 @@ internal fun DetailsHero(
         Box(modifier = Modifier.matchParentSize()) { HeroBackdrop(details) }
 
         val isCompactHeight = minHeight < 560.dp
-        val horizontalPadding = 20.dp
-        val verticalPadding = when {
-            isCompactHeight -> 20.dp
-            else -> 32.dp
-        }
+        val verticalPadding = if (isCompactHeight) 20.dp else 32.dp
         val rowSpacing = if (isCompactHeight) 22.dp else 28.dp
         val columnSpacing = if (isCompactHeight) 8.dp else 12.dp
         val titleFontSize = if (isCompactHeight) 34.sp else 40.sp
@@ -186,37 +167,29 @@ internal fun DetailsHero(
         var posterBottom by remember { mutableFloatStateOf(Float.NaN) }
         var headSize by remember { mutableStateOf(IntSize.Zero) }
         val paddingPx = with(density) { DetailsDescriptionPadding.toPx() }
-        // Описание «обтекает» постер: сколько строк влезает рядом с ним, столько в голове, остальное — под постером.
-        val splitIndex = remember(description, descriptionStyle, headSize, posterBottom, descriptionTop) {
-            val availableHeight = posterBottom - descriptionTop - 2 * paddingPx
-            val textWidth = (headSize.width - 2 * paddingPx).toInt()
-            if (description.isEmpty() || textWidth <= 0 || availableHeight.isNaN() || availableHeight <= 0f) {
-                description.length
-            } else {
-                val layout = textMeasurer.measure(
-                    text = description,
-                    style = descriptionStyle,
-                    constraints = Constraints(maxWidth = textWidth),
-                )
-                val fitting = (0 until layout.lineCount).count { layout.getLineBottom(it) <= availableHeight }
-                when {
-                    fitting <= 0 || fitting >= layout.lineCount -> description.length
-                    else -> layout.getLineEnd(fitting - 1)
-                }
-            }
+        // Описание «обтекает» постер: сколько строк влезает рядом с ним, столько в голове,
+        // остальное — под постером.
+        val descriptionSplit = remember(description, descriptionStyle, headSize, posterBottom, descriptionTop) {
+            splitHeroDescription(
+                description = description,
+                textMeasurer = textMeasurer,
+                descriptionStyle = descriptionStyle,
+                headSize = headSize,
+                posterBottom = posterBottom,
+                descriptionTop = descriptionTop,
+                paddingPx = paddingPx,
+            )
         }
-        val descriptionHead = description.substring(0, splitIndex).trimEnd()
-        val descriptionTail = description.substring(splitIndex).trimStart()
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    start = horizontalPadding,
-                    end = horizontalPadding,
+                    start = 20.dp,
+                    end = 20.dp,
                     top = verticalPadding,
                     // С остатком описания снизу блок кончается текстом: большой отступ до «Видео» не нужен.
-                    bottom = if (descriptionTail.isNotEmpty()) 8.dp else verticalPadding,
+                    bottom = if (descriptionSplit.tail.isNotEmpty()) 8.dp else verticalPadding,
                 ),
         ) {
             Row(
@@ -233,48 +206,14 @@ internal fun DetailsHero(
                         },
                     verticalArrangement = Arrangement.spacedBy(columnSpacing),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        DetailsHeroTitle(
-                            title = details.title,
-                            style = MaterialTheme.typography.displaySmall.copy(
-                                fontSize = titleFontSize,
-                                lineHeight = titleFontSize * 1.1f,
-                                letterSpacing = (-0.5).sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (titleFocused) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                            ),
-                            tailFontSize = titleTailFontSize,
-                            tailLineHeight = titleTailFontSize * 1.2f,
-                            modifier = Modifier
-                                .weight(1f)
-                                .alignByBaseline()
-                                .border(
-                                    width = 2.dp,
-                                    color = if (titleFocused) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
-                                    shape = RoundedCornerShape(8.dp),
-                                )
-                                .focusRequester(titleFocusRequester)
-                                .focusProperties { down = downFocusRequester }
-                                .onFocusChanged { fs -> titleFocused = fs.isFocused }
-                                .clickable(onClick = onInfoSelected)
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
-                        userRating?.let { userRating ->
-                            // По первой строке заголовка, а не по центру двух строк.
-                            UserRatingChip(
-                                rating = userRating,
-                                textStyle = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.alignByBaseline(),
-                            )
-                        }
-                    }
+                    DetailsHeroTitleRow(
+                        title = details.title,
+                        userRating = userRating,
+                        titleFontSize = titleFontSize,
+                        titleTailFontSize = titleTailFontSize,
+                        downFocusRequester = downFocusRequester,
+                        onInfoSelected = onInfoSelected,
+                    )
 
                     HeroMetaRow(details)
                     HeroEpisodesRow(details)
@@ -346,9 +285,9 @@ internal fun DetailsHero(
                     }
 
                     // Описание занимает свободное место под кнопками рядом с постером; по OK раскрывается.
-                    if (descriptionHead.isNotEmpty()) {
+                    if (descriptionSplit.head.isNotEmpty()) {
                         DetailsDescriptionHead(
-                            text = descriptionHead,
+                            text = descriptionSplit.head,
                             onToggle = { descriptionExpanded = !descriptionExpanded },
                             modifier = descriptionFocusModifier
                                 .onSizeChanged { headSize = it }
@@ -359,53 +298,17 @@ internal fun DetailsHero(
                     }
                 }
 
-                Column(
-                    modifier = Modifier
-                        .width(posterWidth)
-                        .onGloballyPositioned { coordinates ->
-                            heroCoordinates.value?.let {
-                                posterBottom = it.localTopOf(coordinates) + coordinates.size.height
-                            }
-                        }
-                        .graphicsLayer { alpha = posterAlpha },
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    val posterShape = RoundedCornerShape(HERO_POSTER_CORNER)
-                    val posterGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(2f / 3f)
-                            .shadow(
-                                elevation = HERO_POSTER_ELEVATION,
-                                shape = posterShape,
-                                ambientColor = posterGlow,
-                                spotColor = posterGlow,
-                            )
-                            .border(
-                                1.dp,
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
-                                posterShape,
-                            ),
-                        shape = posterShape,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        ),
-                    ) {
-                        FallbackAsyncImage(
-                            models = details.poster.posterUrls(),
-                            contentDescription = details.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-
-                    HeroRatingRow(details.rating)
-                }
+                DetailsHeroPosterColumn(
+                    details = details,
+                    posterWidth = posterWidth,
+                    posterAlpha = posterAlpha,
+                    heroCoordinatesProvider = { heroCoordinates.value },
+                    onPosterBottomChanged = { posterBottom = it },
+                )
             }
-            if (descriptionTail.isNotEmpty()) {
+            if (descriptionSplit.tail.isNotEmpty()) {
                 DetailsDescriptionTail(
-                    text = descriptionTail,
+                    text = descriptionSplit.tail,
                     expanded = descriptionExpanded,
                     overflows = tailOverflows,
                     onOverflowChanged = { tailOverflows = it },
@@ -423,7 +326,5 @@ internal fun DetailsHero(
 internal val HERO_BACKDROP_BLUR = 26.dp
 private val HERO_POSTER_WIDTH = 340.dp
 private val HERO_POSTER_WIDTH_COMPACT = 300.dp
-private val HERO_POSTER_CORNER = 20.dp
-private val HERO_POSTER_ELEVATION = 24.dp
 internal val HERO_APPEAR_SHIFT = 18.dp
 internal const val HERO_POSTER_APPEAR_DELAY_MILLIS = 100

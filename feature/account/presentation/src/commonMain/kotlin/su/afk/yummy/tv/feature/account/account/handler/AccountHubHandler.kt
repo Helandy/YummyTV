@@ -47,20 +47,19 @@ internal class AccountHubHandler(
     suspend fun loadCachedNotifications(): List<ProfileNotification>? =
         runSuspendCatching { getCachedNotifications(NOTIFICATIONS_PAGE_LIMIT) }.getOrNull()
 
-    suspend fun loadProfileSummary(userId: Int): Result<UserProfileSummary> =
-        runSuspendCatching { getUserProfileSummary(userId) }
+    suspend fun loadProfileSummary(userId: Int): Result<UserProfileSummary> = runSuspendCatching {
+        getUserProfileSummary(userId)
+    }
 
-    suspend fun loadStats(userId: Int): Result<UserStats> =
-        runSuspendCatching { getUserStats(userId) }
+    suspend fun loadStats(userId: Int): Result<UserStats> = runSuspendCatching { getUserStats(userId) }
 
     suspend fun loadNotifications(offset: Int = 0): Result<List<ProfileNotification>> =
         runSuspendCatching { getNotifications(limit = NOTIFICATIONS_PAGE_LIMIT, offset = offset) }
 
     /** Counts are derived from the full notification list, so they are loaded apart from the first page. */
-    suspend fun loadNotificationCounts(): Result<List<NotificationCount>> =
-        runSuspendCatching {
-            getNotificationCounts().also { settingsStore.setYaniUnreadNotificationsCount(it.totalUnreadCount()) }
-        }
+    suspend fun loadNotificationCounts(): Result<List<NotificationCount>> = runSuspendCatching {
+        getNotificationCounts().also { settingsStore.setYaniUnreadNotificationsCount(it.totalUnreadCount()) }
+    }
 }
 
 /** Hub data found in the local cache; a part is `null` when nothing is stored for it. */

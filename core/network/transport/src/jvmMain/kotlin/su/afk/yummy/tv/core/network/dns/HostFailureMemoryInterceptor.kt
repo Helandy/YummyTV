@@ -62,7 +62,11 @@ class HostFailureMemoryInterceptor(
                 if (isProbe) state.probing = false
                 if (!chain.call().isCanceled() && e.isHostFailure()) {
                     state.consecutiveFailures++
-                    if (isProbe || state.consecutiveFailures >= failureThreshold) state.downUntilMs = nowMillis() + downMillis
+                    if (isProbe ||
+                        state.consecutiveFailures >= failureThreshold
+                    ) {
+                        state.downUntilMs = nowMillis() + downMillis
+                    }
                 }
             }
             throw e
@@ -76,7 +80,8 @@ class HostFailureMemoryInterceptor(
     }
 
     private fun IOException.isHostFailure(): Boolean =
-        this is SocketTimeoutException || this is ConnectException || this is NoRouteToHostException || this is SSLException
+        this is SocketTimeoutException || this is ConnectException || this is NoRouteToHostException ||
+            this is SSLException
 
     private companion object {
         const val DEFAULT_FAILURE_THRESHOLD = 2

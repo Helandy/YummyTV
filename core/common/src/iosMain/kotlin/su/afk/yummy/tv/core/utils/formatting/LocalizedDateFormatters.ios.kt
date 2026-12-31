@@ -27,8 +27,7 @@ actual fun Long.formatLocalizedShortDateSeconds(): String {
     return formatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(this.toDouble()))
 }
 
-actual fun Long.formatLocalizedDateSeconds(): String =
-    (this * 1_000L).formatLocalizedDateMillis()
+actual fun Long.formatLocalizedDateSeconds(): String = (this * 1_000L).formatLocalizedDateMillis()
 
 actual fun Long.formatLocalizedDateMillis(): String {
     val formatter = NSDateFormatter().apply {

@@ -13,7 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
  * вернулся на место и после смены конфигурации. Решения о фокусе принимает NotificationsTabState.
  */
 @Stable
-internal class NotificationsPendingFocus internal constructor(
+internal class NotificationsPendingFocus(
     private val pendingOpenNotificationIdState: MutableState<Int?>,
     private val awaitingOpenReturnState: MutableState<Boolean>,
     private val pendingReadFocusIdState: MutableState<Int?>,
@@ -37,7 +37,7 @@ internal class NotificationsPendingFocus internal constructor(
             return PendingNotificationDeleteFocus(
                 id,
                 fallbackIndex,
-                pendingDeleteSawLoadingState.value
+                pendingDeleteSawLoadingState.value,
             )
         }
 
@@ -69,7 +69,10 @@ internal class NotificationsPendingFocus internal constructor(
         pendingReadSawLoadingState.value = false
     }
 
-    fun beginPendingDeleteFocus(notificationId: Int, fallbackIndex: Int) {
+    fun beginPendingDeleteFocus(
+        notificationId: Int,
+        fallbackIndex: Int,
+    ) {
         pendingDeletedNotificationIdState.value = notificationId
         pendingDeleteFallbackIndexState.value = fallbackIndex
         pendingDeleteSawLoadingState.value = false

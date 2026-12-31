@@ -33,8 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -42,16 +40,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_mobile_activity_title
+import su.afk.yummy.tv.feature.account.resources.account_mobile_streak_days
 import su.afk.yummy.tv.feature.account.ui.common.android.mapper.WATCH_HISTORY_GRID_COLUMNS
 import su.afk.yummy.tv.feature.account.ui.common.android.mapper.toCurrentWatchHistoryGrid
 import su.afk.yummy.tv.feature.account.ui.common.android.model.WatchHistoryCell
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.currentLocaleWeekdayLabels
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.detailsLabel
-import su.afk.yummy.tv.feature.account.resources.Res
-import su.afk.yummy.tv.feature.account.resources.account_mobile_activity_title
-import su.afk.yummy.tv.feature.account.resources.account_mobile_streak_days
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSectionLabel
 
 /** Секция «Активность»: стрик и календарь последних 4 недель с выбором дня. */

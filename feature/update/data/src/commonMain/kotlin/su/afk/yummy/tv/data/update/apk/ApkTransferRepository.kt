@@ -26,48 +26,51 @@ internal class ApkTransferRepository(
     private val httpError: (Int) -> String,
     private val incomplete: (Long, Long) -> String,
     private val installer: suspend (String) -> Unit,
-) : ApkDownloadRepository, ApkInstallRepository {
+) : ApkDownloadRepository,
+    ApkInstallRepository {
     override suspend fun install(apkPath: String) = installer(apkPath)
 
-    override suspend fun download(url: String, onProgress: suspend (Float) -> Unit): String =
-        withContext(Dispatchers.IO) {
-            prepare()
-            try {
-                // prepareGet стримит тело: обычный get() целиком буферизовал бы APK в памяти.
-                httpClient.prepareGet(url) {
-                    timeout {
-                        // Общий клиент ограничивает весь запрос 20 с, а длительность скачивания APK
-                        // зависит от сети — ограничиваем только простой сокета, а не всю загрузку.
-                        requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
-                        socketTimeoutMillis = DOWNLOAD_SOCKET_TIMEOUT_MS
-                    }
-                    onDownload { bytesSentTotal, contentLength ->
-                        if (contentLength != null && contentLength > 0) {
-                            onProgress((bytesSentTotal.toFloat() / contentLength).coerceIn(0f, 1f))
-                        }
-                    }
-                }.execute { response ->
-                    if (!response.status.isSuccess()) {
-                        throw IOException(httpError(response.status.value))
-                    }
-
-                    val written = write(response.bodyAsChannel())
-
-                    // Длина сжатого ответа не равна числу записанных байт, поэтому сверяем только без кодирования.
-                    val expected = response.contentLength()
-                    val isEncoded = response.headers[HttpHeaders.ContentEncoding] != null
-                    if (!isEncoded && expected != null && expected > 0 && written != expected) {
-                        throw IOException(
-                            incomplete(written, expected),
-                        )
+    override suspend fun download(
+        url: String,
+        onProgress: suspend (Float) -> Unit,
+    ): String = withContext(Dispatchers.IO) {
+        prepare()
+        try {
+            // prepareGet стримит тело: обычный get() целиком буферизовал бы APK в памяти.
+            httpClient.prepareGet(url) {
+                timeout {
+                    // Общий клиент ограничивает весь запрос 20 с, а длительность скачивания APK
+                    // зависит от сети — ограничиваем только простой сокета, а не всю загрузку.
+                    requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                    socketTimeoutMillis = DOWNLOAD_SOCKET_TIMEOUT_MS
+                }
+                onDownload { bytesSentTotal, contentLength ->
+                    if (contentLength != null && contentLength > 0) {
+                        onProgress((bytesSentTotal.toFloat() / contentLength).coerceIn(0f, 1f))
                     }
                 }
+            }.execute { response ->
+                if (!response.status.isSuccess()) {
+                    throw IOException(httpError(response.status.value))
+                }
 
-                finish()
-            } finally {
-                cleanup()
+                val written = write(response.bodyAsChannel())
+
+                // Длина сжатого ответа не равна числу записанных байт, поэтому сверяем только без кодирования.
+                val expected = response.contentLength()?.takeIf { it > 0 }
+                val isEncoded = response.headers[HttpHeaders.ContentEncoding] != null
+                if (!isEncoded && expected != null && written != expected) {
+                    throw IOException(
+                        incomplete(written, expected),
+                    )
+                }
             }
+
+            finish()
+        } finally {
+            cleanup()
         }
+    }
 
     private companion object {
         const val DOWNLOAD_SOCKET_TIMEOUT_MS = 30_000L

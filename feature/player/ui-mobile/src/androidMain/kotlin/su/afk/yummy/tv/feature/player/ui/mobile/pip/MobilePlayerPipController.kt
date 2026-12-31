@@ -30,11 +30,10 @@ object MobilePlayerPipController {
     var isInPictureInPictureMode by mutableStateOf(false)
         private set
 
-    internal fun createSession(): MobilePlayerPipSession =
-        MobilePlayerPipSession(
-            canEnterPictureInPicture = ::canEnter,
-            isInPictureInPictureMode = { isInPictureInPictureMode },
-        )
+    internal fun createSession(): MobilePlayerPipSession = MobilePlayerPipSession(
+        canEnterPictureInPicture = ::canEnter,
+        isInPictureInPictureMode = { isInPictureInPictureMode },
+    )
 
     internal fun registerSession(session: MobilePlayerPipSession) {
         currentSession?.takeUnless { it === session }?.release()
@@ -54,12 +53,10 @@ object MobilePlayerPipController {
         currentSession?.onPictureInPictureModeChanged()
     }
 
-    fun shouldKeepPlayingOnPause(): Boolean =
-        currentSession?.shouldKeepPlayingOnPause() == true
+    fun shouldKeepPlayingOnPause(): Boolean = currentSession?.shouldKeepPlayingOnPause() == true
 
-    fun canEnter(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    fun canEnter(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
     /** Отмечает начало взаимодействия с системным Cast-пикером, см. [CAST_PICKER_SUPPRESSION_WINDOW_MS]. */
     fun suppressAutoEnterForCastPicker() {
@@ -77,11 +74,9 @@ object MobilePlayerPipController {
      * Назад из играющего плеера сворачивает его в PiP (если он включён в настройках), а не закрывает.
      * `false` - PiP недоступен или видео не играет: вызывающий выполняет обычный выход.
      */
-    fun enterOnBack(context: Context): Boolean =
-        findActivity(context)?.let(::enterIfPlaying) == true
+    fun enterOnBack(context: Context): Boolean = findActivity(context)?.let(::enterIfPlaying) == true
 
-    fun enter(activity: Activity): Boolean =
-        currentSession?.enter(activity) == true
+    fun enter(activity: Activity): Boolean = currentSession?.enter(activity) == true
 
     fun handleAction(action: String?) {
         currentSession?.handleAction(action)

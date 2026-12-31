@@ -34,9 +34,6 @@ internal class EpisodeWatchedHandler(
     private val nowSeconds: () -> Int = { (currentEpochMillis() / 1_000L).toInt().coerceAtLeast(1) },
 ) {
 
-    /** Метаданные тайтла и серии для карточки Continue Watching. */
-
-
     /**
      * Возвращает false, если серверная часть не удалась. Локальная отметка при этом уже проставлена:
      * расхождение подчистится ближайшим перезапросом списка серий.
@@ -99,12 +96,11 @@ internal class EpisodeWatchedHandler(
     private suspend fun runCatchingMutation(
         mutation: PendingMutation,
         block: suspend () -> Boolean,
-    ): Boolean =
-        runSuspendCatching {
-            block()
-        }.getOrElse { error ->
-            pendingMutationQueue.enqueueOnNetworkFailure(mutation, error)
-        }
+    ): Boolean = runSuspendCatching {
+        block()
+    }.getOrElse { error ->
+        pendingMutationQueue.enqueueOnNetworkFailure(mutation, error)
+    }
 
     /**
      * Длительность нужна обязательно: правило "просмотрено" не работает при нулевой длительности.
@@ -114,12 +110,11 @@ internal class EpisodeWatchedHandler(
     private fun resolveDurationMs(
         existing: AnimeWatchProgress?,
         videos: List<AnimeVideo>,
-    ): Long =
-        existing?.durationMs?.takeIf { it > 0L }
-            ?: videos.firstNotNullOfOrNull { video ->
-                video.durationSeconds?.takeIf { it > 0 }?.times(1_000L)
-            }
-            ?: FALLBACK_EPISODE_DURATION_MS
+    ): Long = existing?.durationMs?.takeIf { it > 0L }
+        ?: videos.firstNotNullOfOrNull { video ->
+            video.durationSeconds?.takeIf { it > 0 }?.times(1_000L)
+        }
+        ?: FALLBACK_EPISODE_DURATION_MS
 
     /**
      * Видео, к которому привязывается отметка: сначала то, по которому прогресс уже есть, затем
@@ -128,10 +123,9 @@ internal class EpisodeWatchedHandler(
     private fun List<AnimeVideo>.representativeVideo(
         bestDubbing: String,
         existing: AnimeWatchProgress?,
-    ): AnimeVideo? =
-        firstOrNull { existing != null && existing.videoId > 0 && it.id == existing.videoId }
-            ?: firstOrNull { bestDubbing.isNotBlank() && it.dubbing == bestDubbing }
-            ?: firstOrNull()
+    ): AnimeVideo? = firstOrNull { existing != null && existing.videoId > 0 && it.id == existing.videoId }
+        ?: firstOrNull { bestDubbing.isNotBlank() && it.dubbing == bestDubbing }
+        ?: firstOrNull()
 
     private companion object {
         /** Тот же допуск до конца серии, что использует прогресс плеера. */
@@ -179,70 +173,104 @@ internal class EpisodeWatchedHandler(
         }
         if (toChange.isEmpty()) return true
 
-        if (watched) {
-            if (toChange.size == 1) {
-                val group = toChange.first()
-                val episode = group.videos.firstOrNull()?.episode ?: return true
-                return markWatched(
-                    animeId = animeId,
-                    episode = episode,
-                    videos = group.videos,
-                    bestDubbing = bestDubbing,
-                    existing = progress.bestFor(group.videos),
-                    meta = meta,
-                    isSignedIn = isSignedIn,
-                )
-            }
-            val bulkItems = mutableListOf<BulkMarkItem>()
-            for (group in toChange) {
-                val episode = group.videos.firstOrNull()?.episode ?: continue
-                val existing = progress.bestFor(group.videos)
-                val target = group.videos.representativeVideo(bestDubbing, existing) ?: continue
+        return if (watched) {
+            markGroupsWatched(
+                animeId = animeId,
+                toChange = toChange,
+                progress = progress,
+                context = BulkMarkContext(bestDubbing = bestDubbing, meta = meta, isSignedIn = isSignedIn),
+            )
+        } else {
+            unmarkGroupsWatched(animeId, toChange, isSignedIn)
+        }
+    }
+
+    private data class BulkMarkContext(
+        val bestDubbing: String,
+        val meta: EpisodeMeta,
+        val isSignedIn: Boolean,
+    )
+
+    private suspend fun markGroupsWatched(
+        animeId: Int,
+        toChange: List<EpisodesState.EpisodeGroup>,
+        progress: DetailsWatchProgressIndex,
+        context: BulkMarkContext,
+    ): Boolean {
+        if (toChange.size == 1) {
+            val group = toChange.first()
+            val episode = group.videos.firstOrNull()?.episode ?: return true
+            return markWatched(
+                animeId = animeId,
+                episode = episode,
+                videos = group.videos,
+                bestDubbing = context.bestDubbing,
+                existing = progress.bestFor(group.videos),
+                meta = context.meta,
+                isSignedIn = context.isSignedIn,
+            )
+        }
+        val bulkItems = mutableListOf<BulkMarkItem>()
+        for (group in toChange) {
+            val episode = group.videos.firstOrNull()?.episode
+            val existing = progress.bestFor(group.videos)
+            val target = if (episode != null) group.videos.representativeVideo(context.bestDubbing, existing) else null
+            if (episode != null && target != null) {
                 val durationMs = resolveDurationMs(existing, group.videos)
-                markEpisodeWatchedLocally(animeId, episode, target, durationMs, meta)
-                if (isSignedIn && target.id > 0) {
+                markEpisodeWatchedLocally(animeId, episode, target, durationMs, context.meta)
+                if (context.isSignedIn && target.id > 0) {
                     val durationSeconds = (durationMs / 1_000L).toInt()
                     val timeSeconds = (durationSeconds - WATCH_END_TOLERANCE_SECONDS).coerceAtLeast(1)
                     bulkItems += BulkMarkItem(target.id, timeSeconds, durationSeconds)
                 }
             }
-            if (!isSignedIn || bulkItems.isEmpty()) return true
-            val dateSeconds = nowSeconds()
-            var succeeded = true
-            for (chunk in bulkItems.chunked(BULK_SYNC_CHUNK_SIZE)) {
-                val chunkSucceeded = runSuspendCatching {
-                    syncVideoWatches(
-                        chunk.map { item ->
-                            VideoWatchSyncItem(
-                                videoId = item.videoId,
-                                timeSeconds = item.timeSeconds,
-                                dateSeconds = dateSeconds,
-                            )
-                        },
-                    )
-                }.getOrElse { error ->
-                    chunk.all { item ->
-                        pendingMutationQueue.enqueueOnNetworkFailure(
-                            PendingMutation.MarkWatched(item.videoId, item.timeSeconds, item.durationSeconds),
-                            error,
+        }
+        if (!context.isSignedIn || bulkItems.isEmpty()) return true
+        return syncBulkWatchedChunks(bulkItems)
+    }
+
+    private suspend fun syncBulkWatchedChunks(bulkItems: List<BulkMarkItem>): Boolean {
+        val dateSeconds = nowSeconds()
+        var succeeded = true
+        for (chunk in bulkItems.chunked(BULK_SYNC_CHUNK_SIZE)) {
+            val chunkSucceeded = runSuspendCatching {
+                syncVideoWatches(
+                    chunk.map { item ->
+                        VideoWatchSyncItem(
+                            videoId = item.videoId,
+                            timeSeconds = item.timeSeconds,
+                            dateSeconds = dateSeconds,
                         )
-                    }
+                    },
+                )
+            }.getOrElse { error ->
+                chunk.all { item ->
+                    pendingMutationQueue.enqueueOnNetworkFailure(
+                        PendingMutation.MarkWatched(item.videoId, item.timeSeconds, item.durationSeconds),
+                        error,
+                    )
                 }
-                succeeded = chunkSucceeded && succeeded
             }
-            return succeeded
-        } else {
-            val videoIds = linkedSetOf<Int>()
-            for (group in toChange) {
-                val episode = group.videos.firstOrNull()?.episode ?: continue
-                clearEpisodeWatchProgress(animeId, episode)
-                group.videos.forEach { video -> if (video.id > 0) videoIds += video.id }
-            }
-            if (!isSignedIn || videoIds.isEmpty()) return true
-            val ids = videoIds.toList()
-            return runCatchingMutation(PendingMutation.RemoveWatched(ids)) {
-                removeWatchedVideos(ids)
-            }
+            succeeded = chunkSucceeded && succeeded
+        }
+        return succeeded
+    }
+
+    private suspend fun unmarkGroupsWatched(
+        animeId: Int,
+        toChange: List<EpisodesState.EpisodeGroup>,
+        isSignedIn: Boolean,
+    ): Boolean {
+        val videoIds = linkedSetOf<Int>()
+        for (group in toChange) {
+            val episode = group.videos.firstOrNull()?.episode ?: continue
+            clearEpisodeWatchProgress(animeId, episode)
+            group.videos.forEach { video -> if (video.id > 0) videoIds += video.id }
+        }
+        if (!isSignedIn || videoIds.isEmpty()) return true
+        val ids = videoIds.toList()
+        return runCatchingMutation(PendingMutation.RemoveWatched(ids)) {
+            removeWatchedVideos(ids)
         }
     }
 }

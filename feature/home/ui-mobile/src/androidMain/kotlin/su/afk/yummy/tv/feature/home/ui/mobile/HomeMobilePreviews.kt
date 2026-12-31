@@ -14,13 +14,12 @@ import su.afk.yummy.tv.feature.home.ui.mobile.view.HomeQuickActionsSection
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun HomeMobileScreenDefaultPreview() =
-    ScreenPreviewTheme {
-        HomeMobileScreen(
-            HomeState.State(isLoading = false, isContinueWatchingLoaded = true),
-            emptyFlow(),
-        ) {}
-    }
+private fun HomeMobileScreenDefaultPreview() = ScreenPreviewTheme {
+    HomeMobileScreen(
+        HomeState.State(isLoading = false, isContinueWatchingLoaded = true),
+        emptyFlow(),
+    ) {}
+}
 
 @Composable
 @Preview(name = "Loading", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)

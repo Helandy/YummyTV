@@ -9,9 +9,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Воронка экспорта: выбор папки → постановка в очередь → результат. */
 
-class VideoExportAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+class VideoExportAnalytics(private val tracker: AnalyticsTracker) {
     // Same worker-retry duplication risk as VideoDownloadAnalytics.reportFailed - dedupe per
     // download id until a success clears it.
     private val reportedFailureIds = ConcurrentHashMap.newKeySet<Long>()
@@ -30,7 +28,11 @@ class VideoExportAnalytics(
      * Экспорт поставлен в очередь: вручную из списка загрузок или автоматически после скачивания.
      * Для одиночного экспорта добавляем параметры серии — у массового они бессмысленны.
      */
-    fun reportEnqueued(count: Int, source: VideoExportSource, item: VideoDownloadItem?) {
+    fun reportEnqueued(
+        count: Int,
+        source: VideoExportSource,
+        item: VideoDownloadItem?,
+    ) {
         val itemParams = if (count == 1) item?.analyticsParams().orEmpty() else emptyMap()
         tracker.track(
             EVENT_ENQUEUED,
@@ -41,7 +43,11 @@ class VideoExportAnalytics(
         )
     }
 
-    fun reportSucceeded(item: VideoDownloadItem, durationMs: Long, bytes: Long) {
+    fun reportSucceeded(
+        item: VideoDownloadItem,
+        durationMs: Long,
+        bytes: Long,
+    ) {
         reportedFailureIds.remove(item.id)
         tracker.track(
             EVENT_SUCCEEDED,
@@ -52,7 +58,10 @@ class VideoExportAnalytics(
         )
     }
 
-    fun logRetryingWithSplitTracks(item: VideoDownloadItem, throwable: Throwable) {
+    fun logRetryingWithSplitTracks(
+        item: VideoDownloadItem,
+        throwable: Throwable,
+    ) {
         tracker.log(PersistedLogTags.VIDEO_EXPORT, throwable) {
             "Muxer timeout during single-pass export (${item.analyticsParamsSummary()}), retrying with split tracks"
         }

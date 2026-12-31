@@ -10,22 +10,37 @@ import kotlinx.coroutines.flow.Flow
 interface WatchProgressDao {
 
     @Query("SELECT * FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId AND episode = :episode")
-    suspend fun get(animeId: Int, episode: String, ownerId: Int = 0): WatchProgressEntry?
+    suspend fun get(
+        animeId: Int,
+        episode: String,
+        ownerId: Int = 0,
+    ): WatchProgressEntry?
 
     @Query("SELECT DISTINCT ownerId FROM watch_progress ORDER BY ownerId")
     suspend fun backupOwnerIds(): List<Int>
 
-    @Query("SELECT * FROM watch_progress WHERE ownerId = :ownerId ORDER BY updatedAt DESC, animeId, episode LIMIT :limit")
-    suspend fun latestForBackup(ownerId: Int, limit: Int = 100): List<WatchProgressEntry>
+    @Query(
+        "SELECT * FROM watch_progress WHERE ownerId = :ownerId ORDER BY updatedAt DESC, animeId, episode LIMIT :limit",
+    )
+    suspend fun latestForBackup(
+        ownerId: Int,
+        limit: Int = 100,
+    ): List<WatchProgressEntry>
 
     @Query("SELECT * FROM continue_watching_suppressions WHERE ownerId = :ownerId AND animeId IN (:animeIds)")
-    suspend fun suppressionsFor(animeIds: List<Int>, ownerId: Int = 0): List<ContinueWatchingSuppressionEntry>
+    suspend fun suppressionsFor(
+        animeIds: List<Int>,
+        ownerId: Int = 0,
+    ): List<ContinueWatchingSuppressionEntry>
 
     @Query("SELECT * FROM watch_progress WHERE ownerId = :ownerId")
     fun observeAll(ownerId: Int = 0): Flow<List<WatchProgressEntry>>
 
     @Query("SELECT * FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId")
-    fun observeByAnimeId(animeId: Int, ownerId: Int = 0): Flow<List<WatchProgressEntry>>
+    fun observeByAnimeId(
+        animeId: Int,
+        ownerId: Int = 0,
+    ): Flow<List<WatchProgressEntry>>
 
     @Query(
         """
@@ -207,16 +222,26 @@ interface WatchProgressDao {
     ): List<WatchProgressEntry>
 
     @Query("DELETE FROM continue_watching_suppressions WHERE ownerId = :ownerId AND animeId = :animeId")
-    suspend fun deleteSuppression(animeId: Int, ownerId: Int = 0)
+    suspend fun deleteSuppression(
+        animeId: Int,
+        ownerId: Int = 0,
+    )
 
     @Query("DELETE FROM continue_watching_suppressions WHERE ownerId = :ownerId")
     suspend fun deleteSuppressionsByOwner(ownerId: Int)
 
     @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId AND episode = :episode")
-    suspend fun delete(animeId: Int, episode: String, ownerId: Int = 0)
+    suspend fun delete(
+        animeId: Int,
+        episode: String,
+        ownerId: Int = 0,
+    )
 
     @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId AND animeId = :animeId")
-    suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
+    suspend fun deleteByAnimeId(
+        animeId: Int,
+        ownerId: Int = 0,
+    )
 
     @Query("DELETE FROM watch_progress WHERE ownerId = :ownerId")
     suspend fun deleteByOwner(ownerId: Int)

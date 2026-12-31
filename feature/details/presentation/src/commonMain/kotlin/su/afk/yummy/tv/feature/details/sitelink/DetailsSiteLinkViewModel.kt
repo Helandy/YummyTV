@@ -35,7 +35,8 @@ class DetailsSiteLinkViewModel internal constructor(
     override fun onEvent(event: DetailsSiteLinkState.Event) {
         when (event) {
             DetailsSiteLinkState.Event.ScreenShown,
-            DetailsSiteLinkState.Event.RetrySelected -> resolve()
+            DetailsSiteLinkState.Event.RetrySelected,
+            -> resolve()
             DetailsSiteLinkState.Event.BackSelected -> nav.back()
         }
     }

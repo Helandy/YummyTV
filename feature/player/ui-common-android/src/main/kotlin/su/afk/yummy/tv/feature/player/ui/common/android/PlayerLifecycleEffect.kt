@@ -58,7 +58,10 @@ fun PlayerLifecycleEffect(
         var released = false
         var resumeAfterPause = false
 
-        fun saveProgress(activePlayer: Player, leaving: Boolean = false) {
+        fun saveProgress(
+            activePlayer: Player,
+            leaving: Boolean = false,
+        ) {
             if (activePlayer.mediaItemCount == 0) return
             val snapshot = activePlayer.positionSnapshot(currentFallbackDuration())
             reporter.notifyPositionChanged(snapshot.positionMs, snapshot.durationMs)

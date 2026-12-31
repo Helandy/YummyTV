@@ -53,11 +53,16 @@ class MobileCollapsingHeaderState internal constructor(initialOffset: Float = 0f
     }
 
     val nestedScrollConnection: NestedScrollConnection = object : NestedScrollConnection {
-        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
-            if (available.y < 0f) Offset(0f, consume(available.y)) else Offset.Zero
+        override fun onPreScroll(
+            available: Offset,
+            source: NestedScrollSource,
+        ): Offset = if (available.y < 0f) Offset(0f, consume(available.y)) else Offset.Zero
 
-        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-            if (available.y > 0f) Offset(0f, consume(available.y)) else Offset.Zero
+        override fun onPostScroll(
+            consumed: Offset,
+            available: Offset,
+            source: NestedScrollSource,
+        ): Offset = if (available.y > 0f) Offset(0f, consume(available.y)) else Offset.Zero
     }
 
     internal companion object {

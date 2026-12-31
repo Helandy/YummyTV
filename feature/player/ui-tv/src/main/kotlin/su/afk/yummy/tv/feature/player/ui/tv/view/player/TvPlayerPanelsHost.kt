@@ -14,13 +14,13 @@ import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
-import su.afk.yummy.tv.feature.player.ui.tv.model.PanelReturnFocusTarget
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.tv.model.PanelReturnFocusTarget
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvOpenSubtitlesActions
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerFocusRequesters
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerPanel
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerPanelsState
-import su.afk.yummy.tv.feature.player.presentation.R
 
 /** Панели выбора (качество, озвучка, балансер, Alloha) и боковое меню настроек плеера справа. */
 @Composable

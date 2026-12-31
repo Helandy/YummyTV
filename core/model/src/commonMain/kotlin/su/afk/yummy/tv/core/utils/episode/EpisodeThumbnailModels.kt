@@ -30,5 +30,7 @@ fun episodeThumbnailModels(
 ): List<Any> = listOfNotNull<Any>(thumbnail.takeIf { it.isResolvable }) + posterUrls
 
 /** Ссылка на обложку серии для мест без Coil (Watch Next, медиа-уведомление): кадр серии, иначе [posterUrl]. */
-suspend fun EpisodeThumbnailResolver.resolveArtworkUrl(thumbnail: EpisodeThumbnail, posterUrl: String?): String? =
-    (thumbnail.takeIf { it.isResolvable }?.let { resolveUrl(it) }) ?: posterUrl
+suspend fun EpisodeThumbnailResolver.resolveArtworkUrl(
+    thumbnail: EpisodeThumbnail,
+    posterUrl: String?,
+): String? = (thumbnail.takeIf { it.isResolvable }?.let { resolveUrl(it) }) ?: posterUrl

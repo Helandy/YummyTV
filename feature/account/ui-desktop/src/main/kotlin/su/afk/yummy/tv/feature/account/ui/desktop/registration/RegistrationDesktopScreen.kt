@@ -27,10 +27,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.account_sign_in
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
-import su.afk.yummy.tv.feature.account.ui.desktop.view.CaptchaChallenge
 import su.afk.yummy.tv.feature.account.registration.RegistrationState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_error_registration_failed
@@ -43,6 +41,8 @@ import su.afk.yummy.tv.feature.account.resources.account_registration_terms_noti
 import su.afk.yummy.tv.feature.account.resources.account_registration_title
 import su.afk.yummy.tv.feature.account.resources.account_username_placeholder
 import su.afk.yummy.tv.feature.account.resources.password_reset_email
+import su.afk.yummy.tv.feature.account.ui.desktop.view.CaptchaChallenge
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun RegistrationDesktopScreen(
@@ -62,17 +62,27 @@ fun RegistrationDesktopScreen(
     BaseDesktopScreen(
         topBar = {
             androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                TextButton(onClick = { onEvent(RegistrationState.Event.BackSelected) }, modifier = Modifier.testTag("registrationBack")) {
+                TextButton(onClick = {
+                    onEvent(RegistrationState.Event.BackSelected)
+                }, modifier = Modifier.testTag("registrationBack")) {
                     Text(stringResource(DesktopRes.string.desktop_back))
                 }
-                Text(stringResource(Res.string.account_registration_title), style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    stringResource(Res.string.account_registration_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
             }
         },
     ) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.isSuccess) {
-                Text(stringResource(Res.string.account_registration_success_hint), style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = { onEvent(RegistrationState.Event.BackSelected) }, modifier = Modifier.testTag("registrationBackToLogin")) {
+                Text(
+                    stringResource(Res.string.account_registration_success_hint),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                TextButton(onClick = {
+                    onEvent(RegistrationState.Event.BackSelected)
+                }, modifier = Modifier.testTag("registrationBackToLogin")) {
                     Text(stringResource(DesktopRes.string.account_sign_in))
                 }
             } else {
@@ -105,23 +115,45 @@ fun RegistrationDesktopScreen(
                 if (registrationErrorMessage != null) {
                     Text(registrationErrorMessage, color = MaterialTheme.colorScheme.error)
                 } else if (state.error != null) {
-                    Text(stringResource(Res.string.account_error_registration_failed), color = MaterialTheme.colorScheme.error)
+                    Text(
+                        stringResource(Res.string.account_error_registration_failed),
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
-                if (state.isCaptchaRequired) CaptchaChallenge(state.captchaChallengeId, state.isLoading) { onEvent(RegistrationState.Event.CaptchaSolved(it)) }
+                if (state.isCaptchaRequired) {
+                    CaptchaChallenge(state.captchaChallengeId, state.isLoading) {
+                        onEvent(RegistrationState.Event.CaptchaSolved(it))
+                    }
+                }
                 val termsLink = stringResource(Res.string.account_registration_terms_link_text)
                 val termsNotice = stringResource(Res.string.account_registration_terms_notice, termsLink)
                 val termsLinkStart = termsNotice.indexOf(termsLink)
                 val termsText = buildAnnotatedString {
-                    if (termsLinkStart < 0) append(termsNotice) else {
+                    if (termsLinkStart < 0) {
+                        append(termsNotice)
+                    } else {
                         append(termsNotice.substring(0, termsLinkStart))
-                        withLink(LinkAnnotation.Url(url = "https://ru.yummyani.me", styles = TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)))) {
+                        withLink(
+                            LinkAnnotation.Url(
+                                url = "https://ru.yummyani.me",
+                                styles = TextLinkStyles(
+                                    style = SpanStyle(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        textDecoration = TextDecoration.Underline,
+                                    ),
+                                ),
+                            ),
+                        ) {
                             append(termsLink)
                         }
                         append(termsNotice.substring(termsLinkStart + termsLink.length))
                     }
                 }
                 Text(termsText, style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(Res.string.account_registration_site_fallback_hint), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(Res.string.account_registration_site_fallback_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 if (state.isLoading) CircularProgressIndicator()
                 Button(
                     onClick = { onEvent(RegistrationState.Event.RegisterSelected) },

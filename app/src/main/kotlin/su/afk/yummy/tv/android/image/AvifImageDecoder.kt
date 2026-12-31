@@ -81,7 +81,11 @@ internal class AvifImageDecoder(
     }
 }
 
-private fun Size.targetMultiplier(srcWidth: Int, srcHeight: Int, options: Options): Double {
+private fun Size.targetMultiplier(
+    srcWidth: Int,
+    srcHeight: Int,
+    options: Options,
+): Double {
     if (this == Size.ORIGINAL) return 1.0
     val dstWidth = width.pxOrElse { srcWidth }
     val dstHeight = height.pxOrElse { srcHeight }

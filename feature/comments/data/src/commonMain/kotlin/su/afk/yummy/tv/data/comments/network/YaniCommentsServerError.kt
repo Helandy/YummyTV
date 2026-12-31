@@ -13,13 +13,12 @@ private val errorJson = Json { ignoreUnknownKeys = true }
  * бросает [YaniCommentsServerException] с этим текстом — его покажет тост. Ответы без
  * разбираемого тела остаются исходным исключением.
  */
-internal suspend inline fun <T> withServerMessage(block: () -> T): T =
-    try {
-        block()
-    } catch (e: ResponseException) {
-        val message = e.serverMessage()
-        if (message == null) throw e else throw YaniCommentsServerException(message, e)
-    }
+internal suspend inline fun <T> withServerMessage(block: () -> T): T = try {
+    block()
+} catch (e: ResponseException) {
+    val message = e.serverMessage()
+    if (message == null) throw e else throw YaniCommentsServerException(message, e)
+}
 
 private suspend fun ResponseException.serverMessage(): String? =
     runSuspendCatching { errorJson.decodeFromString<YaniCommentErrorDto>(response.bodyAsText()) }

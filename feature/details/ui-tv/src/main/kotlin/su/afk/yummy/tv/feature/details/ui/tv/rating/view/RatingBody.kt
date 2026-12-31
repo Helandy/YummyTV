@@ -21,10 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.domain.account.model.AnimeListStats
@@ -54,7 +54,15 @@ internal fun RatingBody(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (embedded) Modifier else Modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.98f)))
+            .then(
+                if (embedded) {
+                    Modifier
+                } else {
+                    Modifier.background(
+                        MaterialTheme.colorScheme.background.copy(alpha = 0.98f),
+                    )
+                },
+            )
             .padding(horizontal = TvScreenPadding.Horizontal, vertical = TvScreenPadding.Vertical),
     ) {
         Column(
@@ -84,7 +92,7 @@ internal fun RatingBody(
                     )
                     RatingAction(
                         label = stringResource(Res.string.details_rating_delete),
-                        onClick = onRatingDeleted
+                        onClick = onRatingDeleted,
                     )
                 } ?: RatingSummaryPill(stringResource(Res.string.details_rating_not_set))
             }
@@ -94,7 +102,7 @@ internal fun RatingBody(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                (1..10).forEach { rating ->
+                for (rating in 1..10) {
                     RatingAction(
                         label = rating.toString(),
                         onClick = { onRatingSelected(rating) },

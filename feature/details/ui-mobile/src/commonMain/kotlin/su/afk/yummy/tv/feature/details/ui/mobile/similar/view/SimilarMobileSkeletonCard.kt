@@ -8,24 +8,27 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTextPadding
-import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTitleStyle
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.dimensions.TITLE_POSTER_ASPECT_RATIO
+import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTextPadding
+import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterTitleStyle
 
 @Composable
-internal fun SimilarMobileSkeletonCard(alpha: Float, color: Color) {
+internal fun SimilarMobileSkeletonCard(
+    alpha: Float,
+    color: Color,
+) {
     val titleLineHeight = with(LocalDensity.current) {
         currentMobilePosterTitleStyle().lineHeight.takeIf { it.isSp }?.toDp() ?: 20.dp
     }

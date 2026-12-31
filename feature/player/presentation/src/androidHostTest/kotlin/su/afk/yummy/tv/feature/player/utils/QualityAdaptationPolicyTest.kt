@@ -10,7 +10,11 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
     fun `adaptive playback limits stalled master before watchdog and restores one step at a time`() {
         val abr = QualityAdaptationPolicy(master = true)
         val variants = listOf("480p", "720p", "1080p")
-        fun evaluate(label: String, ms: Long, buffer: Long = 0L) = abr.evaluate(label, variants, buffer, ms)
+        fun evaluate(
+            label: String,
+            ms: Long,
+            buffer: Long = 0L,
+        ) = abr.evaluate(label, variants, buffer, ms)
         abr.syncBuffering(true, 0)
         assertEquals(QualityAdaptationDecision.Keep, evaluate("1080p", 7999))
         assertEquals(QualityAdaptationDecision.Switch("720p", true), evaluate("1080p", 8000))
@@ -30,8 +34,11 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
     private val policy = QualityAdaptationPolicy()
     private val levels = listOf("360p", "480p", "720p", "1080p")
 
-    private fun decide(current: String, now: Long, buffered: Long = 30_000L) =
-        policy.evaluate(current, levels, buffered, now)
+    private fun decide(
+        current: String,
+        now: Long,
+        buffered: Long = 30_000L,
+    ) = policy.evaluate(current, levels, buffered, now)
 
     /** Сеть с заданной полосой: оценка приходит один раз, дальше политика опрашивается раз в 5 с. */
     private fun network(
@@ -51,7 +58,12 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
     }
 
     /** Одна оценка и дальше тишина: полный буфер почти не качает, оценка протухает. */
-    private fun staleNetwork(bps: Long, current: String, from: Long, to: Long) {
+    private fun staleNetwork(
+        bps: Long,
+        current: String,
+        from: Long,
+        to: Long,
+    ) {
         policy.onBandwidth(bps)
         var t = from
         while (t <= to) {
@@ -60,8 +72,11 @@ class QualityAdaptationPolicyTest : BaseUnitTest() {
         }
     }
 
-    private fun goodNetwork(current: String, from: Long, to: Long) =
-        network(50_000_000L, current, from, to)
+    private fun goodNetwork(
+        current: String,
+        from: Long,
+        to: Long,
+    ) = network(50_000_000L, current, from, to)
 
     @Test
     fun `healthy playback keeps the quality`() {

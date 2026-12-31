@@ -8,7 +8,11 @@ import su.afk.yummy.tv.domain.account.model.UserRegistration
 import su.afk.yummy.tv.domain.account.model.YaniAccount
 
 interface AccountRepository {
-    suspend fun login(login: String, password: String, captchaResponse: String? = null): YaniAccount
+    suspend fun login(
+        login: String,
+        password: String,
+        captchaResponse: String? = null,
+    ): YaniAccount
     suspend fun register(registration: UserRegistration)
 
     /** Завершает вход по уже полученному токену: профиль, настройки аккаунта, очистка чужого кэша. */

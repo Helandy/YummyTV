@@ -7,6 +7,4 @@ package su.afk.yummy.tv.domain.account.model
  *   (бинарные поля `challenge`, `user.id` и `excludeCredentials.id` закодированы в Base64URL без паддинга)
  *   для передачи в Android Credential Manager.
  */
-data class PasskeyCreationOptions(
-    val requestJson: String,
-)
+data class PasskeyCreationOptions(val requestJson: String)

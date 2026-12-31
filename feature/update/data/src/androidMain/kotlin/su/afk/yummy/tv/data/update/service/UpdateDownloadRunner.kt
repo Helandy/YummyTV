@@ -1,8 +1,6 @@
 package su.afk.yummy.tv.data.update.service
 
 import android.content.Context
-import java.io.File
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -15,6 +13,8 @@ import su.afk.yummy.tv.data.update.apk.PrefetchedApk
 import su.afk.yummy.tv.data.update.utils.matchesReleaseVersion
 import su.afk.yummy.tv.domain.update.model.UpdateDownloadState
 import su.afk.yummy.tv.domain.update.repository.ApkDownloadRepository
+import java.io.File
+import kotlin.math.roundToInt
 
 /** Скачивает APK и публикует прогресс и итог в [UpdateDownloadStateHolder]; общий для сервиса и запасного пути. */
 
@@ -78,7 +78,10 @@ internal class UpdateDownloadRunner(
         }.let(::File)
     }
 
-    private fun fallbackUrl(primary: String, targetVersion: String?): String? {
+    private fun fallbackUrl(
+        primary: String,
+        targetVersion: String?,
+    ): String? {
         if (targetVersion != null) {
             val betaVersion = featureToggleProvider.getString(FeatureFlags.updateFallbackBetaVersion).trim()
             if (betaVersion.isNotEmpty() && matchesReleaseVersion(betaVersion, targetVersion)) {

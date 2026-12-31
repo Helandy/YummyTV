@@ -12,30 +12,27 @@ import su.afk.yummy.tv.feature.account.ui.common.android.utils.listProfileColor
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.profileRatingColor
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.watchSlices
 
-internal fun Long.formatUserListDate(): String =
-    if (this <= 0L) "" else formatLocalizedDateSeconds()
+internal fun Long.formatUserListDate(): String = if (this <= 0L) "" else formatLocalizedDateSeconds()
 
 @Composable
-internal fun UserProfileSummary.watchStatSlices(): PersistentList<ProfileStatSlice> =
-    watchSlices().map { slice ->
+internal fun UserProfileSummary.watchStatSlices(): PersistentList<ProfileStatSlice> = watchSlices().map { slice ->
+    ProfileStatSlice(
+        title = slice.shortName,
+        value = slice.seconds,
+        color = slice.color,
+    )
+}.toPersistentList()
+
+internal fun UserStats.listDurationSlices(): PersistentList<ProfileStatSlice> = lists
+    .filter { it.seconds > 0L }
+    .sortedByDescending { it.seconds }
+    .mapIndexed { index, item ->
         ProfileStatSlice(
-            title = slice.shortName,
-            value = slice.seconds,
-            color = slice.color,
+            title = item.title,
+            value = item.seconds,
+            color = item.listProfileColor(index),
         )
     }.toPersistentList()
-
-internal fun UserStats.listDurationSlices(): PersistentList<ProfileStatSlice> =
-    lists
-        .filter { it.seconds > 0L }
-        .sortedByDescending { it.seconds }
-        .mapIndexed { index, item ->
-            ProfileStatSlice(
-                title = item.title,
-                value = item.seconds,
-                color = item.listProfileColor(index),
-            )
-        }.toPersistentList()
 
 internal fun UserStats.ratingCountSlices(): PersistentList<ProfileStatSlice> {
     val byRating = ratingsByValue

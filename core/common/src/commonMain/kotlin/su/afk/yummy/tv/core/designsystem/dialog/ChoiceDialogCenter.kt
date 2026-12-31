@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.designsystem.dialog
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,14 +56,15 @@ object ChoiceDialogCenter {
                     watcher.cancel()
                 }
             }
-        } catch (e: CancellationException) {
-            throw e
         } finally {
             if (pendingState.value === request) pendingState.value = null
         }
     }
 
-    fun answer(request: ChoiceDialogRequest, id: String?) {
+    fun answer(
+        request: ChoiceDialogRequest,
+        id: String?,
+    ) {
         request.result.complete(id)
         if (pendingState.value === request) pendingState.value = null
     }

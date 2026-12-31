@@ -7,9 +7,7 @@ import kotlinx.coroutines.isActive
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.domain.messages.usecase.GetMessagesUseCase
 
-class ChatPollingHandler(
-    private val getMessages: GetMessagesUseCase,
-) {
+class ChatPollingHandler(private val getMessages: GetMessagesUseCase) {
     fun updates(userId: Int) = flow {
         while (currentCoroutineContext().isActive) {
             delay(POLLING_INTERVAL_MS)

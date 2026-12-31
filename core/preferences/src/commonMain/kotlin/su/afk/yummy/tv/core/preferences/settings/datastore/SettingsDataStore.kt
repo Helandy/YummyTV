@@ -35,28 +35,39 @@ internal class SettingsDataStore(
         dataStore.edit(transform)
     }
 
-    fun boolean(key: Preferences.Key<Boolean>, default: Boolean): Flow<Boolean> =
-        data.map { prefs -> prefs[key] ?: default }
+    fun boolean(
+        key: Preferences.Key<Boolean>,
+        default: Boolean,
+    ): Flow<Boolean> = data.map { prefs ->
+        prefs[key]
+            ?: default
+    }
 
-    fun string(key: Preferences.Key<String>): Flow<String> =
-        data.map { prefs -> prefs[key].orEmpty() }
+    fun string(key: Preferences.Key<String>): Flow<String> = data.map { prefs -> prefs[key].orEmpty() }
 
-    fun int(key: Preferences.Key<Int>, default: Int = 0): Flow<Int> =
-        data.map { prefs -> prefs[key] ?: default }
+    fun int(
+        key: Preferences.Key<Int>,
+        default: Int = 0,
+    ): Flow<Int> = data.map { prefs -> prefs[key] ?: default }
 
-    fun stringSet(key: Preferences.Key<Set<String>>): Flow<Set<String>> =
-        data.map { prefs -> prefs[key].orEmpty() }
+    fun stringSet(key: Preferences.Key<Set<String>>): Flow<Set<String>> = data.map { prefs -> prefs[key].orEmpty() }
 
     inline fun <reified T : Enum<T>> enumFlow(
         key: Preferences.Key<String>,
         default: T,
     ): Flow<T> = data.map { prefs -> prefs.enum(key, default) }
 
-    suspend fun <T : Enum<T>> setEnum(key: Preferences.Key<String>, value: T) {
+    suspend fun <T : Enum<T>> setEnum(
+        key: Preferences.Key<String>,
+        value: T,
+    ) {
         edit { prefs -> prefs[key] = value.name }
     }
 
-    suspend fun setBoolean(key: Preferences.Key<Boolean>, value: Boolean) {
+    suspend fun setBoolean(
+        key: Preferences.Key<Boolean>,
+        value: Boolean,
+    ) {
         edit { prefs -> prefs[key] = value }
     }
 

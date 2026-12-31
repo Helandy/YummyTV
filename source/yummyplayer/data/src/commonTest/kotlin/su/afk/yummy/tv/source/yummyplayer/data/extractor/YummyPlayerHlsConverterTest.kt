@@ -49,7 +49,12 @@ class YummyPlayerHlsConverterTest {
 
         val master = bundle.buildMasterPlaylist()
         assertTrue(master.contains("#EXT-X-VERSION:7"))
-        assertTrue(master.contains("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"AniLibria\",LANGUAGE=\"ru\",DEFAULT=YES,AUTOSELECT=YES,URI=\"audio/a1.m3u8\""))
+        assertTrue(
+            master.contains(
+                """#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="AniLibria",LANGUAGE="ru",""" +
+                    """DEFAULT=YES,AUTOSELECT=YES,URI="audio/a1.m3u8"""",
+            ),
+        )
         assertTrue(master.contains("RESOLUTION=1280x720"))
         assertTrue(master.contains("RESOLUTION=1920x1080"))
 

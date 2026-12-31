@@ -3,9 +3,7 @@ package su.afk.yummy.tv.android.image
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 
-class ImageFormatAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+class ImageFormatAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Декодирует ли устройство AVIF (по пробе): от этого зависит, придёт ли в постерах AVIF или JPEG.
      * Шлётся один раз на процесс при холодном старте.

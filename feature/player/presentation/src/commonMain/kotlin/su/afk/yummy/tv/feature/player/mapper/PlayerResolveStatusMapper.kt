@@ -1,5 +1,7 @@
 package su.afk.yummy.tv.feature.player.mapper
 
+import org.jetbrains.compose.resources.StringResource
+import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.feature.player.resources.Res
 import su.afk.yummy.tv.feature.player.resources.player_loading_stream
 import su.afk.yummy.tv.feature.player.resources.player_problem_episode_not_found
@@ -32,9 +34,6 @@ import su.afk.yummy.tv.feature.player.resources.player_resolve_selecting_dubbing
 import su.afk.yummy.tv.feature.player.resources.player_resolve_waiting_for_ad
 import su.afk.yummy.tv.feature.player.resources.player_resolve_waiting_for_torrent
 import su.afk.yummy.tv.feature.player.resources.player_resolve_waiting_for_torrent_file
-import org.jetbrains.compose.resources.StringResource
-
-import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 
 /** Текст шага на экране ожидания потока. */
 fun PlayerStreamResolveStatus?.loadingTextRes(): StringResource = when (this) {
@@ -64,7 +63,7 @@ fun PlayerStreamResolveStatus?.loadingTextRes(): StringResource = when (this) {
 fun PlayerStreamResolveStatus.failedStepTextRes(): StringResource = when (this) {
     PlayerStreamResolveStatus.Preparing,
     PlayerStreamResolveStatus.FetchingPage,
-        -> Res.string.player_resolve_failed_fetching_page
+    -> Res.string.player_resolve_failed_fetching_page
 
     PlayerStreamResolveStatus.ParsingPage -> Res.string.player_resolve_failed_parsing_page
     PlayerStreamResolveStatus.RequestingStream,
@@ -72,7 +71,7 @@ fun PlayerStreamResolveStatus.failedStepTextRes(): StringResource = when (this) 
     PlayerStreamResolveStatus.WaitingForAd,
     PlayerStreamResolveStatus.WaitingForTorrent,
     PlayerStreamResolveStatus.WaitingForTorrentFile,
-        -> Res.string.player_resolve_failed_requesting_stream
+    -> Res.string.player_resolve_failed_requesting_stream
 
     PlayerStreamResolveStatus.ResponseError -> Res.string.player_resolve_failed_response_error
     PlayerStreamResolveStatus.CheckingQualities -> Res.string.player_resolve_failed_checking_qualities

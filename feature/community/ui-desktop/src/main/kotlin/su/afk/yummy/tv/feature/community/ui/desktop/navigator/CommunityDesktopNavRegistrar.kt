@@ -8,16 +8,18 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.community.CommunityViewModel
 import su.afk.yummy.tv.feature.community.IDesktopCommunityEntry
-import su.afk.yummy.tv.feature.community.ui.desktop.CommunityDesktopScreen
 import su.afk.yummy.tv.feature.community.navigator.CommunityDestination
+import su.afk.yummy.tv.feature.community.ui.desktop.CommunityDesktopScreen
 
 class CommunityDesktopNavRegistrar : IDesktopCommunityEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<CommunityDestination> {
-                val viewModel = appViewModel<CommunityViewModel>()
-                val state by viewModel.state.collectAsState()
-                CommunityDesktopScreen(state = state, onEvent = viewModel::setEvent)
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<CommunityDestination> {
+            val viewModel = appViewModel<CommunityViewModel>()
+            val state by viewModel.state.collectAsState()
+            CommunityDesktopScreen(state = state, onEvent = viewModel::setEvent)
         }
+    }
 }

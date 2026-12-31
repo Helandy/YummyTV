@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.tv.view.common
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -27,8 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
-
 
 /**
  * Общий вид плитки профиля: анимированные фон, рамка и лёгкое увеличение при фокусе.

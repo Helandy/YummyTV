@@ -5,7 +5,11 @@ import kotlin.time.Clock
 /** Абстракция над локальным хранилищем выбора Alloha-дорожек — позволяет подменять реализацию в тестах. */
 interface AllohaTrackPreferenceStorage {
 
-    suspend fun get(animeId: Int, dubbing: String, player: String): AllohaTrackPreferenceEntry?
+    suspend fun get(
+        animeId: Int,
+        dubbing: String,
+        player: String,
+    ): AllohaTrackPreferenceEntry?
 
     suspend fun save(
         animeId: Int,

@@ -289,7 +289,13 @@ internal class IosAvPlayerEngine(
             val value = entry as? NSValue ?: continue
             val endSec = value.CMTimeRangeValue.useContents {
                 val startS = if (start.timescale != 0) start.value.toDouble() / start.timescale.toDouble() else 0.0
-                val durS = if (duration.timescale != 0) duration.value.toDouble() / duration.timescale.toDouble() else 0.0
+                val durS = if (duration.timescale !=
+                    0
+                ) {
+                    duration.value.toDouble() / duration.timescale.toDouble()
+                } else {
+                    0.0
+                }
                 startS + durS
             }
             if (!endSec.isNaN() && !endSec.isInfinite()) {
@@ -377,14 +383,7 @@ internal class IosAvPlayerEngine(
         useHlsProxy: Boolean,
     ): AVURLAsset? {
         if (url.startsWith(INLINE_HLS_DATA_PREFIX, ignoreCase = true)) {
-            val encoded = url.substring(INLINE_HLS_DATA_PREFIX.length)
-            val bytes = runCatching { Base64.Default.decode(encoded) }.getOrNull() ?: return null
-            val inlineUrl = NSURL.URLWithString(INLINE_HLS_CUSTOM_URL) ?: return null
-            val delegate = InlineHlsResourceLoaderDelegate(bytes)
-            resourceLoaderDelegate = delegate
-            return AVURLAsset(uRL = inlineUrl, options = options).apply {
-                resourceLoader.setDelegate(delegate, queue = dispatch_get_main_queue())
-            }
+            return createInlineHlsAsset(url, options)
         }
         val localPath = when {
             url.startsWith("file://", ignoreCase = true) ->
@@ -392,43 +391,61 @@ internal class IosAvPlayerEngine(
             url.startsWith("/") -> url
             else -> null
         }
-        if (localPath != null) {
-            val resolvedPath = resolveExistingLocalPath(localPath) ?: return null
-            if (resolvedPath.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
-                val baseDir = resolvedPath.substringBeforeLast('/')
-                val fileName = resolvedPath.substringAfterLast('/')
-                val server = IosLocalHlsHttpServer(baseDir)
-                runCatching { server.start() }.getOrElse {
-                    server.stop()
-                    return null
-                }
-                localHlsServer = server
-                val httpUrl = NSURL.URLWithString(server.urlFor(fileName)) ?: run {
-                    server.stop()
-                    localHlsServer = null
-                    return null
-                }
-                return AVURLAsset(uRL = httpUrl, options = null)
-            }
-            val fileUrl = NSURL.fileURLWithPath(resolvedPath)
-            return AVURLAsset(uRL = fileUrl, options = null)
+        return when {
+            localPath != null -> createLocalAsset(localPath)
+            useHlsProxy -> createProxyAsset(url, headers, isAlloha)
+            else -> NSURL.URLWithString(url)?.let { AVURLAsset(uRL = it, options = options) }
         }
-        if (useHlsProxy) {
-            val proxy = IosHlsProxyHttpServer(baseHeaders = headers, isAlloha = isAlloha)
-            runCatching { proxy.start() }.getOrElse {
-                proxy.stop()
-                return null
-            }
-            hlsProxyServer = proxy
-            val proxyUrl = NSURL.URLWithString(proxy.proxyUrlFor(url)) ?: run {
-                proxy.stop()
-                hlsProxyServer = null
-                return null
-            }
-            return AVURLAsset(uRL = proxyUrl, options = null)
+    }
+
+    private fun createInlineHlsAsset(
+        url: String,
+        options: Map<Any?, Any?>?,
+    ): AVURLAsset? {
+        val encoded = url.substring(INLINE_HLS_DATA_PREFIX.length)
+        val bytes = runCatching { Base64.Default.decode(encoded) }.getOrNull() ?: return null
+        val inlineUrl = NSURL.URLWithString(INLINE_HLS_CUSTOM_URL) ?: return null
+        val delegate = InlineHlsResourceLoaderDelegate(bytes)
+        resourceLoaderDelegate = delegate
+        return AVURLAsset(uRL = inlineUrl, options = options).apply {
+            resourceLoader.setDelegate(delegate, queue = dispatch_get_main_queue())
         }
-        val nsUrl = NSURL.URLWithString(url) ?: return null
-        return AVURLAsset(uRL = nsUrl, options = options)
+    }
+
+    private fun createLocalAsset(localPath: String): AVURLAsset? {
+        val resolvedPath = resolveExistingLocalPath(localPath) ?: return null
+        if (!resolvedPath.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+            return AVURLAsset(uRL = NSURL.fileURLWithPath(resolvedPath), options = null)
+        }
+        val baseDir = resolvedPath.substringBeforeLast('/')
+        val fileName = resolvedPath.substringAfterLast('/')
+        val server = IosLocalHlsHttpServer(baseDir)
+        val httpUrl = runCatching { server.start() }
+            .getOrNull()
+            ?.let { NSURL.URLWithString(server.urlFor(fileName)) }
+        if (httpUrl == null) {
+            server.stop()
+            return null
+        }
+        localHlsServer = server
+        return AVURLAsset(uRL = httpUrl, options = null)
+    }
+
+    private fun createProxyAsset(
+        url: String,
+        headers: Map<String, String>,
+        isAlloha: Boolean,
+    ): AVURLAsset? {
+        val proxy = IosHlsProxyHttpServer(baseHeaders = headers, isAlloha = isAlloha)
+        val proxyUrl = runCatching { proxy.start() }
+            .getOrNull()
+            ?.let { NSURL.URLWithString(proxy.proxyUrlFor(url)) }
+        if (proxyUrl == null) {
+            proxy.stop()
+            return null
+        }
+        hlsProxyServer = proxy
+        return AVURLAsset(uRL = proxyUrl, options = null)
     }
 
     private fun shouldUseHlsProxy(
@@ -436,9 +453,10 @@ internal class IosAvPlayerEngine(
         headers: Map<String, String>,
         isAlloha: Boolean,
     ): Boolean {
-        val isRemoteHttp = (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)) &&
-            !url.startsWith("http://127.0.0.1", ignoreCase = true) &&
-            !url.startsWith("http://localhost", ignoreCase = true)
+        val isRemoteHttp =
+            (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)) &&
+                !url.startsWith("http://127.0.0.1", ignoreCase = true) &&
+                !url.startsWith("http://localhost", ignoreCase = true)
         if (!isRemoteHttp) return false
         if (isAlloha) return true
         if (headers.isEmpty()) return false
@@ -486,9 +504,8 @@ internal class IosAvPlayerEngine(
 }
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-private class InlineHlsResourceLoaderDelegate(
-    private val playlistBytes: ByteArray,
-) : NSObject(),
+private class InlineHlsResourceLoaderDelegate(private val playlistBytes: ByteArray) :
+    NSObject(),
     AVAssetResourceLoaderDelegateProtocol {
     override fun resourceLoader(
         resourceLoader: AVAssetResourceLoader,

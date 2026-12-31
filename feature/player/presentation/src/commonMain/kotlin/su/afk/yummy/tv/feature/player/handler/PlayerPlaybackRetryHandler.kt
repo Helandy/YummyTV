@@ -7,7 +7,7 @@ package su.afk.yummy.tv.feature.player.handler
  * ([reset] по STATE_READY) и при смене эпизода/озвучки/качества/балансера. После исчерпания лимита
  * юзеру показывается обычный оверлей ошибки.
  */
-internal class PlayerPlaybackRetryHandler() {
+internal class PlayerPlaybackRetryHandler {
     var attempts: Int = 0
         private set
 

@@ -26,19 +26,23 @@ import su.afk.yummy.tv.domain.library.usecase.UpsertLibraryItemUseCase
 
 val featureLibraryDomainModule = module {
     factory { ExportAnimeListUseCase(repository = get(), clock = get()) }
-    factory { GetGuestLibrarySummaryUseCase(
+    factory {
+        GetGuestLibrarySummaryUseCase(
             libraryRepository = get(),
             guestDataTransferRepository = get(),
-        ) }
+        )
+    }
     factory { GetWatchHistoryPageUseCase(repository = get()) }
     factory { HydrateLocalLibraryUseCase(libraryRepository = get(), clock = get()) }
-    factory { ImportAnimeListUseCase(
+    factory {
+        ImportAnimeListUseCase(
             transferRepository = get(),
             libraryRepository = get(),
             userListsRepository = get(),
             animeExtrasRepository = get(),
             clock = get(),
-        ) }
+        )
+    }
     factory { LoadRemoteLibrarySnapshotUseCase(getAllUserAnimeLists = get()) }
     factory { ObserveAnimeLibraryStateUseCase(repository = get()) }
     factory { ObserveLibraryAnimeIdsUseCase(repository = get()) }
@@ -46,18 +50,21 @@ val featureLibraryDomainModule = module {
     factory { ObserveLibraryListStatusesUseCase(repository = get()) }
     factory { ObserveLibraryUserRatingsUseCase(repository = get()) }
     factory { ParseExternalAnimeListUseCase(repository = get()) }
-    factory { PushLocalLibraryChangesUseCase(
+    factory {
+        PushLocalLibraryChangesUseCase(
             libraryRepository = get(),
             setAnimeList = get(),
             setAnimeFavorite = get(),
-        ) }
+        )
+    }
     factory { RefreshLibraryMetadataUseCase(repository = get()) }
     factory { RemoveLibraryItemUseCase(repository = get()) }
     factory { SaveExportedAnimeListUseCase(repository = get()) }
     factory { SetLibraryFavoriteUseCase(repository = get()) }
     factory { SetLibraryUserRatingUseCase(repository = get()) }
     factory { ShareExportedAnimeListUseCase(repository = get()) }
-    factory { SyncRemoteLibraryUseCase(
+    factory {
+        SyncRemoteLibraryUseCase(
             libraryRepository = get(),
             hasCachedUserLists = get(),
             loadRemoteSnapshot = get(),
@@ -65,14 +72,17 @@ val featureLibraryDomainModule = module {
             hydrateLocalLibrary = get(),
             clock = get(),
             pendingMutationFlusher = get(),
-        ) }
-    factory { TransferGuestLibraryToAccountUseCase(
+        )
+    }
+    factory {
+        TransferGuestLibraryToAccountUseCase(
             libraryRepository = get(),
             guestDataTransferRepository = get(),
             loadRemoteSnapshot = get(),
             userListsRepository = get(),
             animeExtrasRepository = get(),
             syncRemoteLibrary = get(),
-        ) }
+        )
+    }
     factory { UpsertLibraryItemUseCase(repository = get(), clock = get()) }
 }

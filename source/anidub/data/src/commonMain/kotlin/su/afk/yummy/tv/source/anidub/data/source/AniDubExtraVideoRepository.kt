@@ -13,9 +13,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * сервере YummyTV (одним запросом на все балансеры); сервер отдаёт только тайтлы с плеером ladonyvesna. Ссылок на файлы здесь нет:
  * подписанный HLS забирается со страницы тайтла при открытии плеера.
  */
-internal class AniDubExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class AniDubExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

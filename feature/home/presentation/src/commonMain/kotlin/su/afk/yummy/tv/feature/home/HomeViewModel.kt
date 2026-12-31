@@ -1,22 +1,13 @@
 package su.afk.yummy.tv.feature.home
 
-import kotlin.random.Random
-import kotlinx.collections.immutable.minus
-import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,8 +17,6 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.settings.HomeBlockKind
 import su.afk.yummy.tv.core.model.text.UiText
-import su.afk.yummy.tv.core.model.watching.ContinueWatchingLaunch
-import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
@@ -59,32 +48,28 @@ import su.afk.yummy.tv.feature.details.navigator.DetailsSiteLinkInputDestination
 import su.afk.yummy.tv.feature.home.di.HomePreviewChannelBridge
 import su.afk.yummy.tv.feature.home.handler.HomeAnnouncementHandler
 import su.afk.yummy.tv.feature.home.handler.HomeContinueWatchingHandler
+import su.afk.yummy.tv.feature.home.handler.HomeDialogsHandler
 import su.afk.yummy.tv.feature.home.handler.HomePromptsHandler
 import su.afk.yummy.tv.feature.home.handler.HomeRecommendationHandler
-import su.afk.yummy.tv.feature.home.model.HomeAnnouncementResult
+import su.afk.yummy.tv.feature.home.handler.HomeRecommendationVisibilityHandler
 import su.afk.yummy.tv.feature.home.model.HomeFeedVisibilityParams
-import su.afk.yummy.tv.feature.home.model.PromptSchedule
 import su.afk.yummy.tv.feature.home.navigator.HomeRecommendationsDestination
 import su.afk.yummy.tv.feature.home.resources.Res
 import su.afk.yummy.tv.feature.home.resources.home_continue_watching_removed
 import su.afk.yummy.tv.feature.home.resources.home_load_error
 import su.afk.yummy.tv.feature.home.resources.home_next_episode_unavailable_toast
-import su.afk.yummy.tv.feature.home.resources.home_recommendation_auth_required
-import su.afk.yummy.tv.feature.home.resources.home_recommendation_error
-import su.afk.yummy.tv.feature.home.resources.home_recommendation_hidden
 import su.afk.yummy.tv.feature.home.resources.home_refresh_error
 import su.afk.yummy.tv.feature.home.resources.home_remote_continue_progress_toast
 import su.afk.yummy.tv.feature.home.utils.enabledKinds
-import su.afk.yummy.tv.feature.home.utils.shouldOfferPreviewChannel
 import su.afk.yummy.tv.feature.home.utils.toVisibleFeed
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.player.getPlayerDest
 import su.afk.yummy.tv.feature.posts.navigator.PostsDestination
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 import su.afk.yummy.tv.feature.schedule.IScheduleNavigator
+import kotlin.random.Random
 
 @OptIn(ExperimentalCoroutinesApi::class)
-
 class HomeViewModel internal constructor(
     override val errorHandler: ErrorHandler,
     override val retryStorage: RetryStorage,
@@ -118,18 +103,6 @@ class HomeViewModel internal constructor(
     /** Пустое состояние до первой загрузки: лента ещё не пришла, показывается лоадер. */
     override fun createInitialState() = HomeState.State()
 
-    private var supportPromptDisplayedThisSession = false
-
-    /** Срок приглашения в сообщество наступил и оно ещё не показано — ждёт свободного экрана. */
-    private var communityPromptDue = false
-
-    /** Срок предложения Boosty наступил и оно ещё не показано — ждёт свободного экрана. */
-    private var boostyPromptDue = false
-
-    /** Ответ на предложение preview-канала не пришёл из хранилища — до него не показываем. */
-    private var previewChannelPromptAnswered = true
-    private var previewChannelBrowsable = false
-
     /** Лента без скрытых рекомендаций — из неё тайтл возвращается при откате. */
     private var rawFeed: HomeFeed? = null
 
@@ -152,8 +125,27 @@ class HomeViewModel internal constructor(
 
     /** Отложенные удаления из «Продолжить просмотр»: id тайтла → таймер окна отмены. */
     private val continueWatchingRemovalJobs = mutableMapOf<Int, Job>()
-    private var latestHiddenRecommendations: Set<Int>? = null
-    private val optimisticRecommendationChanges = mutableMapOf<Int, Boolean>()
+
+    private val dialogsHandler = HomeDialogsHandler(
+        scope = viewModelScope,
+        promptsHandler = promptsHandler,
+        announcementHandler = announcementHandler,
+        previewChannel = previewChannel,
+        lifecycle = lifecycle,
+        currentState = { currentState },
+        updateState = ::setState,
+    )
+
+    private val recommendationVisibilityHandler = HomeRecommendationVisibilityHandler(
+        scope = viewModelScope,
+        settingsStore = settingsStore,
+        recommendationHandler = recommendationHandler,
+        analytics = analytics,
+        currentState = { currentState },
+        updateState = ::setState,
+        emitEffect = ::setEffect,
+        onVisibilityChanged = ::applyHiddenRecommendations,
+    )
 
     init {
         analytics.eventScreenOpened()
@@ -166,17 +158,13 @@ class HomeViewModel internal constructor(
                         isContinueWatchingLoaded = true,
                     )
                 }
-                updatePreviewChannelPrompt()
+                dialogsHandler.updatePreviewChannelPrompt()
             }
             .launchIn(viewModelScope)
         observeLibraryAnimeIds()
         loadRecentlyAired()
-        observeHiddenRecommendations()
-        observeSupportPrompt()
-        observeAnnouncement()
-        observePreviewChannelPrompt()
-        observeCommunityPrompt()
-        observeBoostyPrompt()
+        recommendationVisibilityHandler.observeHidden()
+        dialogsHandler.observeAll()
         observeConnectivityRecovery()
         load()
         reloadOnContentLanguageChange()
@@ -236,7 +224,8 @@ class HomeViewModel internal constructor(
             }
 
             HomeState.Event.ScreenResumed -> {
-                if (currentState.feed == null && currentState.error != null && loadJob?.isActive != true && !connectivityMonitor.isOffline.value) {
+                val shouldRetryLoad = currentState.feed == null && currentState.error != null
+                if (shouldRetryLoad && loadJob?.isActive != true && !connectivityMonitor.isOffline.value) {
                     load()
                 }
                 refreshRemoteContinueWatching()
@@ -265,29 +254,32 @@ class HomeViewModel internal constructor(
 
             HomeState.Event.SearchSelected -> catalogSearchOpener.openSearch()
 
-            HomeState.Event.SupportPromptDismissed -> dismissSupportPrompt()
-            HomeState.Event.CommunityPromptDismissed -> hideCommunityPrompt()
+            HomeState.Event.SupportPromptDismissed -> dialogsHandler.dismissSupportPrompt()
+            HomeState.Event.CommunityPromptDismissed -> dialogsHandler.hideCommunityPrompt()
             HomeState.Event.CommunityPromptJoinClicked -> {
-                hideCommunityPrompt()
+                dialogsHandler.hideCommunityPrompt()
                 setEffect(HomeState.Effect.OpenUri(COMMUNITY_TELEGRAM_URL))
             }
 
-            HomeState.Event.BoostyPromptDismissed -> hideBoostyPrompt()
+            HomeState.Event.BoostyPromptDismissed -> dialogsHandler.hideBoostyPrompt()
             HomeState.Event.BoostyPromptSupportClicked -> {
-                hideBoostyPrompt()
+                dialogsHandler.hideBoostyPrompt()
                 setEffect(HomeState.Effect.OpenUri(BOOSTY_URL))
             }
 
-            HomeState.Event.PreviewChannelPromptAccepted -> answerPreviewChannelPrompt(accepted = true)
-            HomeState.Event.PreviewChannelPromptDismissed -> answerPreviewChannelPrompt(accepted = false)
+            HomeState.Event.PreviewChannelPromptAccepted ->
+                dialogsHandler.answerPreviewChannelPrompt(accepted = true)
 
-            HomeState.Event.AnnouncementDismissed -> dismissAnnouncement()
+            HomeState.Event.PreviewChannelPromptDismissed ->
+                dialogsHandler.answerPreviewChannelPrompt(accepted = false)
+
+            HomeState.Event.AnnouncementDismissed -> dialogsHandler.dismissAnnouncement()
 
             is HomeState.Event.RecommendationHideRequested ->
-                setRecommendationHidden(event.animeId, hidden = true)
+                recommendationVisibilityHandler.setHidden(event.animeId, hidden = true, ::findFeedAnimeTitle)
 
             is HomeState.Event.RecommendationRestoreRequested ->
-                setRecommendationHidden(event.animeId, hidden = false)
+                recommendationVisibilityHandler.setHidden(event.animeId, hidden = false, ::findFeedAnimeTitle)
 
             is HomeState.Event.ContinueWatchingRemoveRequested ->
                 requestContinueWatchingRemoval(event.entry)
@@ -297,8 +289,9 @@ class HomeViewModel internal constructor(
         }
     }
 
-    private fun visibleContinueWatching(hiddenIds: Set<Int>) =
-        rawContinueWatching.filterNot { it.animeId in hiddenIds }.toImmutableList()
+    private fun visibleContinueWatching(hiddenIds: Set<Int>) = rawContinueWatching.filterNot {
+        it.animeId in hiddenIds
+    }.toImmutableList()
 
     /**
      * Сразу прячет тайтл из «Продолжить просмотр», а насовсем убирает только по истечении окна
@@ -332,7 +325,10 @@ class HomeViewModel internal constructor(
         setContinueWatchingRemovalPending(animeId, pending = false)
     }
 
-    private fun setContinueWatchingRemovalPending(animeId: Int, pending: Boolean) {
+    private fun setContinueWatchingRemovalPending(
+        animeId: Int,
+        pending: Boolean,
+    ) {
         setState {
             val ids = if (pending) {
                 pendingContinueWatchingRemovalIds.adding(animeId)
@@ -387,93 +383,10 @@ class HomeViewModel internal constructor(
         }
     }
 
-    // Скрытия приходят и с других экранов («Похожее» в деталях), поэтому набор берём из стора.
-    private fun observeHiddenRecommendations() {
-        settingsStore.hiddenRecommendationIds
-            .onEach { hiddenIds ->
-                latestHiddenRecommendations = hiddenIds.toSet()
-                val visibleState = hiddenIds.toMutableSet()
-                optimisticRecommendationChanges.forEach { (id, hidden) ->
-                    if (hidden) visibleState.add(id) else visibleState.remove(id)
-                }
-                setState { copy(hiddenRecommendationIds = visibleState.toPersistentSet()) }
-                applyHiddenRecommendations()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    /** Скрывает тайтл из рекомендаций или возвращает обратно, откатываясь при отказе сервера. */
-    private fun setRecommendationHidden(animeId: Int, hidden: Boolean) {
-        if (animeId in currentState.pendingRecommendationIds) return
-        // Reserve before waiting for the account flow, so rapid clicks cannot enqueue duplicates.
-        setState { copy(pendingRecommendationIds = pendingRecommendationIds + animeId) }
-        viewModelScope.launch {
-            try {
-                val authorization = runSuspendCatching { recommendationHandler.isAuthorized() }
-                currentCoroutineContext().ensureActive()
-                if (authorization.isFailure) {
-                    setEffect(HomeState.Effect.ShowToast(UiText.ComposeRes(Res.string.home_recommendation_error)))
-                    return@launch
-                }
-                if (!authorization.getOrThrow()) {
-                    setEffect(HomeState.Effect.ShowToast(UiText.ComposeRes(Res.string.home_recommendation_auth_required)))
-                    return@launch
-                }
-                val wasHidden = animeId in currentState.hiddenRecommendationIds
-                optimisticRecommendationChanges[animeId] = hidden
-                setState {
-                    copy(hiddenRecommendationIds = if (hidden) hiddenRecommendationIds + animeId else hiddenRecommendationIds - animeId)
-                }
-                applyHiddenRecommendations()
-                val succeeded = recommendationHandler.setIgnored(animeId, hidden)
-                currentCoroutineContext().ensureActive()
-                if (succeeded) {
-                    val animeName = rawFeed?.sections?.asSequence()
-                        ?.flatMap { it.items.asSequence() }
-                        ?.firstOrNull { it.action == HomeFeedItemAction.OpenSeries(animeId) }
-                        ?.title
-                    if (hidden) {
-                        analytics.eventRecommendationHidden(animeId, animeName)
-                        setEffect(
-                            HomeState.Effect.ShowRecommendationUndo(
-                                UiText.ComposeRes(Res.string.home_recommendation_hidden),
-                                animeId,
-                            ),
-                        )
-                    } else {
-                        analytics.eventRecommendationRestored(animeId, animeName)
-                    }
-                } else {
-                    optimisticRecommendationChanges.remove(animeId)
-                    rollbackRecommendation(animeId, wasHidden)
-                }
-            } finally {
-                optimisticRecommendationChanges.remove(animeId)
-                setState { copy(pendingRecommendationIds = pendingRecommendationIds - animeId) }
-            }
-        }
-    }
-
-    /** Возвращает тайтл в исходное состояние, если сервер не принял изменение. */
-    private fun rollbackRecommendation(animeId: Int, wasHidden: Boolean) {
-        val restoreHidden = latestHiddenRecommendations?.contains(animeId) ?: wasHidden
-        setState {
-            copy(
-                hiddenRecommendationIds = if (restoreHidden) {
-                    hiddenRecommendationIds + animeId
-                } else {
-                    hiddenRecommendationIds - animeId
-                },
-                pendingRecommendationIds = pendingRecommendationIds - animeId,
-            )
-        }
-        applyHiddenRecommendations()
-        setEffect(
-            HomeState.Effect.ShowToast(
-                UiText.ComposeRes(Res.string.home_recommendation_error),
-            ),
-        )
-    }
+    private fun findFeedAnimeTitle(animeId: Int): String? = rawFeed?.sections?.asSequence()
+        ?.flatMap { it.items.asSequence() }
+        ?.firstOrNull { it.action == HomeFeedItemAction.OpenSeries(animeId) }
+        ?.title
 
     /** Пересобирает видимую ленту из [rawFeed] с учётом скрытых рекомендаций. */
     private fun applyHiddenRecommendations() {
@@ -482,176 +395,6 @@ class HomeViewModel internal constructor(
         setState {
             copy(feed = feed.toVisibleFeed(hiddenIds))
         }
-    }
-
-    /** Следит за тем, когда окно поддержки проекта станет доступно к показу. */
-    private fun observeSupportPrompt() {
-        viewModelScope.launch { promptsHandler.ensureSupportInitialized() }
-        promptsHandler.supportSchedule()
-            .onEach(::applySupportPromptSchedule)
-            .launchIn(viewModelScope)
-    }
-
-    private fun applySupportPromptSchedule(schedule: PromptSchedule) {
-        when (schedule) {
-            PromptSchedule.Dismissed -> if (!supportPromptDisplayedThisSession) {
-                setState { copy(supportPromptVisible = false) }
-            }
-
-            PromptSchedule.Waiting -> setState { copy(supportPromptVisible = false) }
-            PromptSchedule.Due -> showSupportPromptOnce()
-        }
-    }
-
-    /** Показывает окно поддержки один раз за сессию и сразу помечает его отработавшим. */
-    private fun showSupportPromptOnce() {
-        supportPromptDisplayedThisSession = true
-        setState { copy(supportPromptVisible = true) }
-        updatePreviewChannelPrompt()
-        viewModelScope.launch { promptsHandler.markSupportHandled() }
-    }
-
-    /** Закрывает окно поддержки и запоминает отказ, чтобы больше не показывать. */
-    private fun dismissSupportPrompt() {
-        setState { copy(supportPromptVisible = false) }
-        updatePreviewChannelPrompt()
-        viewModelScope.launch { promptsHandler.markSupportHandled() }
-    }
-
-    /** Следит за тем, когда приглашение в сообщество станет доступно к показу. */
-    private fun observeCommunityPrompt() {
-        viewModelScope.launch { promptsHandler.ensureCommunityInitialized() }
-        promptsHandler.communitySchedule()
-            .onEach { schedule ->
-                communityPromptDue = schedule == PromptSchedule.Due
-                if (communityPromptDue) updateCommunityPrompt()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    /** Показывает приглашение один раз, когда оно созрело и поверх главной нет других диалогов. */
-    private fun updateCommunityPrompt() {
-        if (!communityPromptDue || currentState.communityPromptVisible) return
-        if (currentState.supportPromptVisible ||
-            currentState.boostyPromptVisible ||
-            currentState.announcement != null ||
-            currentState.previewChannelPromptVisible
-        ) {
-            return
-        }
-        communityPromptDue = false
-        setState { copy(communityPromptVisible = true) }
-        viewModelScope.launch { promptsHandler.markCommunityHandled() }
-    }
-
-    /** Следит за тем, когда предложение поддержать на Boosty станет доступно к показу. */
-    private fun observeBoostyPrompt() {
-        promptsHandler.boostySchedule()
-            .onEach { schedule ->
-                boostyPromptDue = schedule == PromptSchedule.Due
-                if (boostyPromptDue) updateBoostyPrompt()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    /** Показывает предложение один раз, когда оно созрело и поверх главной нет других диалогов. */
-    private fun updateBoostyPrompt() {
-        if (!boostyPromptDue || currentState.boostyPromptVisible) return
-        if (currentState.supportPromptVisible ||
-            currentState.communityPromptVisible ||
-            currentState.announcement != null ||
-            currentState.previewChannelPromptVisible
-        ) {
-            return
-        }
-        boostyPromptDue = false
-        setState { copy(boostyPromptVisible = true) }
-        viewModelScope.launch { promptsHandler.markBoostyHandled() }
-    }
-
-    /** Закрывает предложение; показанным оно уже помечено при появлении. */
-    private fun hideBoostyPrompt() {
-        setState { copy(boostyPromptVisible = false) }
-        updatePreviewChannelPrompt()
-    }
-
-    /** Закрывает приглашение; показанным оно уже помечено при появлении. */
-    private fun hideCommunityPrompt() {
-        setState { copy(communityPromptVisible = false) }
-        updatePreviewChannelPrompt()
-    }
-
-    /** Следит за ответом пользователя и статусом preview-канала; только на телевизоре. */
-    private fun observePreviewChannelPrompt() {
-        if (!previewChannel.isSupported) return
-        combine(
-            lifecycle.previewChannelPromptAnswered,
-            previewChannel.previewChannelBrowsable,
-        ) { answered, browsable -> answered to browsable }
-            .onEach { (answered, browsable) ->
-                previewChannelPromptAnswered = answered
-                previewChannelBrowsable = browsable
-                updatePreviewChannelPrompt()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    /** Показывает предложение, когда оно уместно и не перекрывает другие диалоги главной. */
-    private fun updatePreviewChannelPrompt() {
-        val visible = shouldOfferPreviewChannel(
-            isSupported = previewChannel.isSupported,
-            answered = previewChannelPromptAnswered,
-            browsable = previewChannelBrowsable,
-            hasContinueWatching = currentState.continueWatching.isNotEmpty(),
-            otherDialogVisible = currentState.supportPromptVisible ||
-                currentState.communityPromptVisible ||
-                currentState.boostyPromptVisible ||
-                currentState.announcement != null,
-        )
-        if (visible != currentState.previewChannelPromptVisible) {
-            setState { copy(previewChannelPromptVisible = visible) }
-        }
-        updateCommunityPrompt()
-        updateBoostyPrompt()
-    }
-
-    /** Запоминает ответ; при согласии открывает системный запрос на добавление канала. */
-    private fun answerPreviewChannelPrompt(accepted: Boolean) {
-        previewChannelPromptAnswered = true
-        setState { copy(previewChannelPromptVisible = false) }
-        if (accepted) previewChannel.requestPreviewChannelBrowsable()
-        viewModelScope.launch {
-            lifecycle.markPreviewChannelPromptAnswered()
-        }
-    }
-
-    /** Перепроверяет объявление при старте и после каждого обновления фичефлагов. */
-    private fun observeAnnouncement() {
-        val updates = announcementHandler.updates()
-        viewModelScope.launch {
-            updates.onStart { emit(Unit) }.collectLatest { checkAnnouncement() }
-        }
-    }
-
-    /** Пересчитывает показ по текущему конфигу, включая закрытие устаревшего объявления. */
-    private suspend fun checkAnnouncement() {
-        setState { copy(statusMessage = announcementHandler.statusMessage()) }
-        val announcement = when (val result = announcementHandler.resolve()) {
-            HomeAnnouncementResult.Disabled, HomeAnnouncementResult.AlreadySeen -> null
-            is HomeAnnouncementResult.Show -> result.announcement
-        }
-        if (currentState.announcement != announcement) {
-            setState { copy(announcement = announcement) }
-            updatePreviewChannelPrompt()
-        }
-    }
-
-    /** Закрывает объявление и запоминает его прочитанным. */
-    private fun dismissAnnouncement() {
-        val id = currentState.announcement?.id ?: return
-        setState { copy(announcement = null) }
-        updatePreviewChannelPrompt()
-        viewModelScope.launch { announcementHandler.markSeen(id) }
     }
 
     /**
@@ -788,7 +531,10 @@ class HomeViewModel internal constructor(
     }
 
     /** Запоминает исходную ленту и кладёт в состояние её видимую версию. */
-    private fun applyFeed(feed: HomeFeed, isLoading: Boolean) {
+    private fun applyFeed(
+        feed: HomeFeed,
+        isLoading: Boolean,
+    ) {
         rawFeed = feed
         setState {
             copy(

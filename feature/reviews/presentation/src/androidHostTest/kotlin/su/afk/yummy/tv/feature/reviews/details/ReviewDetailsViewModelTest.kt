@@ -36,12 +36,12 @@ import su.afk.yummy.tv.domain.reviews.usecase.VoteReviewUseCase
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState.Effect
+import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState.Event
 import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.reviews_auth_required
 import su.afk.yummy.tv.feature.reviews.resources.reviews_delete_error
 import su.afk.yummy.tv.feature.reviews.resources.reviews_vote_error
-import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState.Effect
-import su.afk.yummy.tv.feature.reviews.details.ReviewDetailsState.Event
 import su.afk.yummy.tv.feature.reviews.reviewDetails
 
 class ReviewDetailsViewModelTest : BaseUnitTest() {
@@ -62,7 +62,8 @@ class ReviewDetailsViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns
+            ErrorItem(title = "title", message = "parsed message")
         every { strings.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { settingsStore.yaniUserId } returns userId
         every { accountNavigator.getUserProfileDest(any()) } returns navKey

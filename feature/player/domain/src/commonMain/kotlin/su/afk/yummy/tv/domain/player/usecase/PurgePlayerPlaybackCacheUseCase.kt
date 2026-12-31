@@ -10,8 +10,6 @@ import su.afk.yummy.tv.domain.player.repository.PlayerPlaybackCacheRepository
  * кэша по тому же ключу при любом перерезолве и смене узла CDN, поэтому единственный способ
  * перечитать файл целиком — убрать их. Кэш офлайн-загрузок не затрагивается.
  */
-class PurgePlayerPlaybackCacheUseCase(
-    private val repository: PlayerPlaybackCacheRepository,
-) {
+class PurgePlayerPlaybackCacheUseCase(private val repository: PlayerPlaybackCacheRepository) {
     suspend operator fun invoke(): PlayerCachePurgeResult = repository.purge()
 }

@@ -7,9 +7,16 @@ package su.afk.yummy.tv.core.analytics.ios
 interface IosAppMetricaBridge {
     fun activate(apiKey: String)
 
-    fun reportEvent(name: String, params: Map<String, String>)
+    fun reportEvent(
+        name: String,
+        params: Map<String, String>,
+    )
 
-    fun reportError(identifier: String, message: String, stackTrace: String)
+    fun reportError(
+        identifier: String,
+        message: String,
+        stackTrace: String,
+    )
 
     fun sendEventsBuffer()
 

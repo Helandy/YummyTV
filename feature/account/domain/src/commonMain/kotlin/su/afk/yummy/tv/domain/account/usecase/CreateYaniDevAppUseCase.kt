@@ -10,9 +10,7 @@ import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
  * получает его `public_token` (`GET /apps/{id}`), сохраняет как активный `X-Application`
  * и обновляет квоту для нового токена.
  */
-class CreateYaniDevAppUseCase(
-    private val repository: DeveloperAppsRepository,
-) {
+class CreateYaniDevAppUseCase(private val repository: DeveloperAppsRepository) {
     suspend operator fun invoke(
         name: String = EnsureYaniDevAppTokenUseCase.DEFAULT_APP_NAME,
         description: String = EnsureYaniDevAppTokenUseCase.DEFAULT_APP_DESCRIPTION,

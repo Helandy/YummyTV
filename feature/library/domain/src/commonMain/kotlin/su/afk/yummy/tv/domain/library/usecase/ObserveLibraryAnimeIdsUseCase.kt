@@ -15,9 +15,7 @@ import su.afk.yummy.tv.domain.library.utils.toLibraryAnimeIds
  * «Запланировано») и избранное, исключая «Брошено», «Отложено» и «Просмотрено».
  * Работает без сетевых запросов.
  */
-class ObserveLibraryAnimeIdsUseCase(
-    private val repository: LibraryRepository,
-) {
+class ObserveLibraryAnimeIdsUseCase(private val repository: LibraryRepository) {
     operator fun invoke(
         statuses: Set<CardListStatus> = ACTIVE_LIBRARY_LIST_STATUSES,
         includeFavorites: Boolean = true,

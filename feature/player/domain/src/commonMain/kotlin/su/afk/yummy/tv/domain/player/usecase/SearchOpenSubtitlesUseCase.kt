@@ -5,9 +5,7 @@ import su.afk.yummy.tv.domain.player.model.opensubtitles.OpenSubtitlesSearchResu
 import su.afk.yummy.tv.domain.player.repository.OpenSubtitlesRepository
 
 /** Выполняет поиск субтитров в OpenSubtitles v3 по IMDb id или названию тайтла с фильтрацией по языку. */
-class SearchOpenSubtitlesUseCase(
-    private val repositories: Set<OpenSubtitlesRepository>,
-) {
+class SearchOpenSubtitlesUseCase(private val repositories: Set<OpenSubtitlesRepository>) {
     /** Доступен ли подключённый модуль `:external:opensubtitles`. */
     val isAvailable: Boolean get() = repositories.isNotEmpty()
 

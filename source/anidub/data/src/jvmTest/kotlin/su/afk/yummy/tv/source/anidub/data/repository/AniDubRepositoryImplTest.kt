@@ -26,7 +26,8 @@ class AniDubRepositoryImplTest : BaseUnitTest() {
     private val site = "https://online.anidub.com/"
     private val masterUrl = "$host/vid.php?v=/s11/8bb973f5692359d62675ab918277b609"
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     private fun createRepository() = AniDubRepositoryImpl(api, userAgents)
 
@@ -42,17 +43,24 @@ class AniDubRepositoryImplTest : BaseUnitTest() {
     private fun fhd(node: String) = "https://$node/vod9/s11/x/fhd.mp4/chunk.m3u8?md5=A&expires=1"
 
     private fun givenPageAndPlaylist() {
-        coEvery { api.getText("https://online.anidub.com/12254-blich.html", null, "UA-TEST") } returns resource("anidub-page.html")
-        coEvery { api.getText("$host/index.php?v=/s10/87925c141377bb17a5ecd1a06374b524&playlist", site, "UA-TEST") } returns
+        coEvery { api.getText("https://online.anidub.com/12254-blich.html", null, "UA-TEST") } returns
+            resource("anidub-page.html")
+        coEvery {
+            api.getText("$host/index.php?v=/s10/87925c141377bb17a5ecd1a06374b524&playlist", site, "UA-TEST")
+        } returns
             resource("anidub-playlist.html")
     }
 
     private fun givenMasters(vararg nodes: String) {
         var index = 0
-        coEvery { api.getText(masterUrl, "$host/", "UA-TEST") } answers { master(nodes[minOf(index++, nodes.lastIndex)]) }
+        coEvery { api.getText(masterUrl, "$host/", "UA-TEST") } answers
+            { master(nodes[minOf(index++, nodes.lastIndex)]) }
     }
 
-    private fun givenProbe(node: String, body: String?) {
+    private fun givenProbe(
+        node: String,
+        body: String?,
+    ) {
         coEvery { api.getText(fhd(node), "$host/", "UA-TEST") } returns body
     }
 
@@ -116,7 +124,8 @@ class AniDubRepositoryImplTest : BaseUnitTest() {
         coEvery { api.getText(any(), any(), any()) } returns null
         assertNull(createRepository().getStreams(target))
 
-        coEvery { api.getText("https://online.anidub.com/12254-blich.html", null, "UA-TEST") } returns "<html>sibnet only</html>"
+        coEvery { api.getText("https://online.anidub.com/12254-blich.html", null, "UA-TEST") } returns
+            "<html>sibnet only</html>"
         assertNull(createRepository().getStreams(target))
 
         givenPageAndPlaylist()
@@ -128,6 +137,8 @@ class AniDubRepositoryImplTest : BaseUnitTest() {
         givenPageAndPlaylist()
         coEvery { api.getText(masterUrl, "$host/", "UA-TEST") } throws IOException("down")
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { createRepository().getStreams(target) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { createRepository().getStreams(target) }
+        }
     }
 }

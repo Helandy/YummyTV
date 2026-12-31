@@ -41,7 +41,10 @@ fun PlayerListenerEffect(
     DisposableEffect(player) {
         player.playWhenReady = currentWantsPlay()
         val listener = object : Player.Listener {
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            override fun onPlayWhenReadyChanged(
+                playWhenReady: Boolean,
+                reason: Int,
+            ) {
                 currentOnWantsPlayChanged(playWhenReady)
                 currentAutoHide(playWhenReady)
             }

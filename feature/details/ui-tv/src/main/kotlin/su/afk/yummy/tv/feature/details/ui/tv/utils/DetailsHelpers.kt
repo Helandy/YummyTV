@@ -3,11 +3,11 @@ package su.afk.yummy.tv.feature.details.ui.tv.utils
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.core.common.anime.isReleasedAnimeStatus
 import su.afk.yummy.tv.core.common.episode.EpisodeReleaseCountdown
 import su.afk.yummy.tv.core.common.episode.releaseCountdown
 import su.afk.yummy.tv.core.common.player.isAllohaPlayerUrl
+import su.afk.yummy.tv.core.designsystem.time.rememberNowEpochSeconds
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.feature.details.resources.Res
@@ -29,7 +29,7 @@ import su.afk.yummy.tv.feature.details.utils.nextEpisodeNumber
 internal fun Int.formatViews(): String = when {
     this >= 1_000_000 -> stringResource(
         Res.string.details_count_millions,
-        "%.1f".format(this / 1_000_000f)
+        "%.1f".format(this / 1_000_000f),
     )
 
     this >= 1_000 -> stringResource(Res.string.details_views_thousands, this / 1_000)
@@ -46,7 +46,7 @@ internal fun AnimeEpisodes.formatAiredProgress(status: String? = null): String? 
     val totalCount = count?.toString() ?: stringResource(Res.string.details_unknown_count)
     val progress = stringResource(
         Res.string.details_aired,
-        stringResource(Res.string.details_aired_progress, airedCount, totalCount)
+        stringResource(Res.string.details_aired_progress, airedCount, totalCount),
     )
     val releaseCountdown = formatReleaseCountdown() ?: return progress
     return stringResource(Res.string.details_aired_with_release, progress, releaseCountdown)
@@ -77,6 +77,4 @@ private fun AnimeEpisodes.formatReleaseCountdown(): String? {
     return pluralStringResource(resource, countdown.value, countdown.value)
 }
 
-
-internal fun AnimeVideo.isAlloha(): Boolean =
-    player.isAllohaPlayerUrl() || iframeUrl.isAllohaPlayerUrl()
+internal fun AnimeVideo.isAlloha(): Boolean = player.isAllohaPlayerUrl() || iframeUrl.isAllohaPlayerUrl()

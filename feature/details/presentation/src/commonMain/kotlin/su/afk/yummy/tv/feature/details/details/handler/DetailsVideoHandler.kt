@@ -19,26 +19,23 @@ internal class DetailsVideoHandler(
     suspend fun loadCached(
         animeId: Int,
         pendingSubscriptionStates: Map<String, Boolean> = emptyMap(),
-    ): DetailsVideosResult? =
-        runSuspendCatching { getCachedAnimeVideos(animeId) }
-            .getOrNull()
-            ?.toDetailsVideosResult(pendingSubscriptionStates)
+    ): DetailsVideosResult? = runSuspendCatching { getCachedAnimeVideos(animeId) }
+        .getOrNull()
+        ?.toDetailsVideosResult(pendingSubscriptionStates)
 
     suspend fun load(
         animeId: Int,
         pendingSubscriptionStates: Map<String, Boolean> = emptyMap(),
-    ): Result<DetailsVideosResult> =
-        runSuspendCatching {
-            getAnimeVideos(animeId).toDetailsVideosResult(pendingSubscriptionStates)
-        }
+    ): Result<DetailsVideosResult> = runSuspendCatching {
+        getAnimeVideos(animeId).toDetailsVideosResult(pendingSubscriptionStates)
+    }
 
     suspend fun refresh(
         animeId: Int,
         pendingSubscriptionStates: Map<String, Boolean> = emptyMap(),
-    ): Result<DetailsVideosResult> =
-        runSuspendCatching {
-            refreshAnimeVideos(animeId).toDetailsVideosResult(pendingSubscriptionStates)
-        }
+    ): Result<DetailsVideosResult> = runSuspendCatching {
+        refreshAnimeVideos(animeId).toDetailsVideosResult(pendingSubscriptionStates)
+    }
 
     fun resolveWatchTarget(
         animeId: Int,

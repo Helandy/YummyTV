@@ -4,8 +4,6 @@ import su.afk.yummy.tv.domain.home.model.HomeFeed
 import su.afk.yummy.tv.domain.home.repository.HomeFeedRepository
 
 /** Читает кешированную главную ленту без сетевого обновления. */
-class GetCachedHomeFeedUseCase(
-    private val homeFeedRepository: HomeFeedRepository,
-) {
+class GetCachedHomeFeedUseCase(private val homeFeedRepository: HomeFeedRepository) {
     suspend operator fun invoke(): HomeFeed? = homeFeedRepository.getCachedHomeFeed()
 }

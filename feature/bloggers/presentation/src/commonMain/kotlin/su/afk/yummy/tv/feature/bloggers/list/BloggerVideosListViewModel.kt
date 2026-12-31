@@ -84,24 +84,27 @@ class BloggerVideosListViewModel(
         setState { copy(videos = createFlow(selectedCategory, selectedBloggerId, sort)) }
     }
 
-    private fun createFlow(category: String, bloggerId: Int?, sort: BloggerVideoSort) =
-        pagingFlow(
-            viewModelScope,
-            pageSize = BLOGGER_VIDEOS_PAGE_SIZE,
-            itemKey = { it.id },
-        ) { limit, offset ->
-            if (animeId != null) {
-                getAnimeVideos(animeId, limit, offset)
-            } else {
-                getVideos(
-                    category = category,
-                    bloggerId = bloggerId,
-                    sort = sort,
-                    limit = limit,
-                    offset = offset,
-                )
-            }
+    private fun createFlow(
+        category: String,
+        bloggerId: Int?,
+        sort: BloggerVideoSort,
+    ) = pagingFlow(
+        viewModelScope,
+        pageSize = BLOGGER_VIDEOS_PAGE_SIZE,
+        itemKey = { it.id },
+    ) { limit, offset ->
+        if (animeId != null) {
+            getAnimeVideos(animeId, limit, offset)
+        } else {
+            getVideos(
+                category = category,
+                bloggerId = bloggerId,
+                sort = sort,
+                limit = limit,
+                offset = offset,
+            )
         }
+    }
 
     fun interface Factory {
         fun create(animeId: Int?): BloggerVideosListViewModel

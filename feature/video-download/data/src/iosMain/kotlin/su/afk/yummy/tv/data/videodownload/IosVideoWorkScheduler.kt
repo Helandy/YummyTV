@@ -52,7 +52,10 @@ internal class IosVideoWorkScheduler(
         }
     }
 
-    override fun scheduleExport(id: Long, uri: String) {
+    override fun scheduleExport(
+        id: Long,
+        uri: String,
+    ) {
         val name = DefaultVideoDownloadExportRepository.uniqueWorkName(id)
         scope.launch {
             mutex.withLock {
@@ -78,6 +81,5 @@ internal class IosVideoWorkScheduler(
         job?.cancel()
     }
 
-    override suspend fun isActive(name: String): Boolean =
-        mutex.withLock { jobs[name]?.isActive == true }
+    override suspend fun isActive(name: String): Boolean = mutex.withLock { jobs[name]?.isActive == true }
 }

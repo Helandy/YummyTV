@@ -48,14 +48,19 @@ fun isTelevisionDevice(): Boolean {
     return uiModeManager.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
 }
 
-internal fun MacrobenchmarkScope.waitFor(selector: BySelector, timeoutMs: Long = SCREEN_TIMEOUT_MS): Boolean =
-    device.wait(Until.hasObject(selector), timeoutMs)
+internal fun MacrobenchmarkScope.waitFor(
+    selector: BySelector,
+    timeoutMs: Long = SCREEN_TIMEOUT_MS,
+): Boolean = device.wait(Until.hasObject(selector), timeoutMs)
 
 /**
  * Серия fling-жестов по списку. Списки пересоздаются, когда догружаются данные, —
  * поэтому список ищется заново перед каждым жестом.
  */
-internal fun MacrobenchmarkScope.flingList(selector: BySelector, vararg directions: Direction) {
+internal fun MacrobenchmarkScope.flingList(
+    selector: BySelector,
+    vararg directions: Direction,
+) {
     directions.forEach { direction ->
         val list = device.findObject(selector) ?: return
         try {

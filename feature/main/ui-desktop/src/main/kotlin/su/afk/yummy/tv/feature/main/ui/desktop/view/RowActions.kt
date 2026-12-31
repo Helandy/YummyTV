@@ -14,7 +14,10 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 
 @Composable
-internal fun RowActions(onBack: () -> Unit, onRetry: (() -> Unit)?) {
+internal fun RowActions(
+    onBack: () -> Unit,
+    onRetry: (() -> Unit)?,
+) {
     androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(onClick = onBack, modifier = Modifier.testTag("desktopErrorBack")) {
             Text(stringResource(Res.string.desktop_back))

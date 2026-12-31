@@ -57,10 +57,13 @@ class ObserveLibraryNewEpisodeAnimeIdsUseCaseTest : BaseUnitTest() {
         assertEquals(emptySet<Int>(), createUseCase()(NewEpisodesSource.DEFAULT).first())
     }
 
-    private fun createUseCase() =
-        ObserveLibraryNewEpisodeAnimeIdsUseCase(ObserveLibraryItemsUseCase(repository))
+    private fun createUseCase() = ObserveLibraryNewEpisodeAnimeIdsUseCase(ObserveLibraryItemsUseCase(repository))
 
-    private fun libraryItem(animeId: Int, listId: Int, isFavorite: Boolean = false) = LibraryItem(
+    private fun libraryItem(
+        animeId: Int,
+        listId: Int,
+        isFavorite: Boolean = false,
+    ) = LibraryItem(
         animeId = animeId,
         title = "Title $animeId",
         listId = listId,

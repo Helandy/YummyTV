@@ -15,7 +15,7 @@ class CatalogSearchOpenerTest : BaseUnitTest() {
     private val nav: INavigationManager = mockk(relaxed = true)
 
     @Test
-    fun `open search switches to the catalog tab and resets home and catalog stacks and keeps the request until consumed`() {
+    fun `open search switches to catalog tab resets home and catalog stacks and keeps request`() {
         val opener = CatalogSearchOpener(nav)
 
         opener.openSearch()

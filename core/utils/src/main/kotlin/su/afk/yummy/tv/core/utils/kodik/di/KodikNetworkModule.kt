@@ -11,11 +11,10 @@ internal object KodikNetworkModule {
      * от пользовательской настройки общего кэша картинок (см. CoilImageLoaderInstaller).
      */
 
-    fun provideKodikThumbnailDiskCache(context: Context): DiskCache =
-        DiskCache.Builder()
-            .directory(context.cacheDir.resolve(THUMBNAIL_CACHE_DIR_NAME))
-            .maxSizeBytes(THUMBNAIL_DISK_CACHE_BYTES)
-            .build()
+    fun provideKodikThumbnailDiskCache(context: Context): DiskCache = DiskCache.Builder()
+        .directory(context.cacheDir.resolve(THUMBNAIL_CACHE_DIR_NAME))
+        .maxSizeBytes(THUMBNAIL_DISK_CACHE_BYTES)
+        .build()
 
     private const val THUMBNAIL_CACHE_DIR_NAME = "kodik_thumbnail_cache"
     private const val THUMBNAIL_DISK_CACHE_BYTES = 15L * 1024 * 1024

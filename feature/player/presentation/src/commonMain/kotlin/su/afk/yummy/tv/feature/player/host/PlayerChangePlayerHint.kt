@@ -23,7 +23,10 @@ internal class PlayerChangePlayerHint(
     val isRunning: Boolean get() = job?.isActive == true
 
     /** Показывает подсказку через [delayMs], если к тому моменту [condition] ещё выполняется. */
-    fun start(delayMs: Long, condition: () -> Boolean = { true }) {
+    fun start(
+        delayMs: Long,
+        condition: () -> Boolean = { true },
+    ) {
         job?.cancel()
         job = scope.launch {
             delay(delayMs)

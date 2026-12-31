@@ -15,9 +15,7 @@ import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
  * in analytics - see the Alloha decoder NO_MEMORY loop this was added to diagnose.
  */
 @OptIn(UnstableApi::class)
-internal class PlayerDecoderAnalyticsListener(
-    private val tracker: AnalyticsTracker,
-) : AnalyticsListener {
+internal class PlayerDecoderAnalyticsListener(private val tracker: AnalyticsTracker) : AnalyticsListener {
 
     // A format change can make MediaCodecRenderer walk several candidates before one succeeds
     // (or all fail). Counting the errors since the last successful init lets the initialized
@@ -76,7 +74,6 @@ internal class PlayerDecoderAnalyticsListener(
         // Pixel) is hardware-accelerated. Media3 has the exact answer via
         // MediaCodecInfo.hardwareAccelerated, but that flag isn't exposed on this callback -
         // only the decoder name is.
-        fun String.isHardwareDecoderName(): Boolean =
-            !startsWith("c2.android.") && !startsWith("OMX.google.")
+        fun String.isHardwareDecoderName(): Boolean = !startsWith("c2.android.") && !startsWith("OMX.google.")
     }
 }

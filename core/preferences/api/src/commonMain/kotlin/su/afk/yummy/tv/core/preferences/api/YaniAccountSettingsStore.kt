@@ -38,19 +38,31 @@ interface YaniAccountSettingsStore {
 
     /** Сохранённый стартовый `offset` страницы `GET /apps`, где впервые найдены приложения пользователя. */
     suspend fun getYaniDevAppsOffset(userId: Int): Int = 0
-    suspend fun setYaniDevAppsOffset(userId: Int, offset: Int) {}
+    suspend fun setYaniDevAppsOffset(
+        userId: Int,
+        offset: Int,
+    ) {}
 
     /** Время последней попытки `POST /profile/online` (epoch ms) для конкретного аккаунта. */
     suspend fun getYaniOnlinePingAtMs(userId: Int): Long = 0L
-    suspend fun setYaniOnlinePingAtMs(userId: Int, timestampMs: Long) {}
+    suspend fun setYaniOnlinePingAtMs(
+        userId: Int,
+        timestampMs: Long,
+    ) {}
 
     /** Пользователь уже принял или отклонил предложение перенести гостевые данные в этот аккаунт. */
     suspend fun isGuestLibraryTransferHandled(userId: Int): Boolean = false
-    suspend fun setGuestLibraryTransferHandled(userId: Int, handled: Boolean) {}
+    suspend fun setGuestLibraryTransferHandled(
+        userId: Int,
+        handled: Boolean,
+    ) {}
 
     /** Перенос гостевых данных был запущен для [userId] и ещё не завершён (для автодокачки после убийства процесса). */
     suspend fun isGuestLibraryTransferInProgress(userId: Int): Boolean = false
-    suspend fun setGuestLibraryTransferInProgress(userId: Int, inProgress: Boolean) {}
+    suspend fun setGuestLibraryTransferInProgress(
+        userId: Int,
+        inProgress: Boolean,
+    ) {}
 
     suspend fun recordGuestAuthPromptFirstSeenIfEmpty(nowMillis: Long) {}
     suspend fun setGuestAuthPromptDismissed(dismissed: Boolean) {}
@@ -63,7 +75,10 @@ interface YaniAccountSettingsStore {
     )
 
     suspend fun clearLegacyYaniAccessToken()
-    suspend fun setRecommendationHidden(animeId: Int, hidden: Boolean)
+    suspend fun setRecommendationHidden(
+        animeId: Int,
+        hidden: Boolean,
+    )
     suspend fun clearYaniAccount()
     suspend fun clearUserAccountSettings(userId: Int) {}
     suspend fun setYaniUnreadNotificationsCount(count: Int)

@@ -13,9 +13,6 @@ import io.ktor.http.Url
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readAvailable
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.io.encoding.Base64
-import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.ensureActive
@@ -29,6 +26,9 @@ import su.afk.yummy.tv.core.network.connectivity.NetworkConnectivityMonitor
 import su.afk.yummy.tv.core.storage.videodownload.VideoDownloadEntry
 import su.afk.yummy.tv.core.storage.videodownload.VideoDownloadStorage
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.io.encoding.Base64
+import kotlin.time.Clock
 
 internal class IosVideoDownloadExecutor(
     private val store: VideoDownloadStorage,
@@ -38,7 +38,10 @@ internal class IosVideoDownloadExecutor(
     private val fileSystem: FileSystem = FileSystem.SYSTEM
     private val headersJson = Json
 
-    suspend fun execute(id: Long, unmetered: Boolean): Boolean = withContext(Dispatchers.IO) {
+    suspend fun execute(
+        id: Long,
+        unmetered: Boolean,
+    ): Boolean = withContext(Dispatchers.IO) {
         val initial = store.getById(id) ?: return@withContext false
         if (initial.status == VideoDownloadStatus.Downloaded.name) return@withContext true
         if (initial.status == VideoDownloadStatus.Deleted.name) return@withContext false
@@ -156,25 +159,26 @@ internal class IosVideoDownloadExecutor(
                     kotlin.coroutines.coroutineContext.ensureActive()
                     val read = channel.readAvailable(buffer, 0, buffer.size)
                     if (read < 0) break
-                    if (read == 0) continue
-                    sink.write(buffer, 0, read)
-                    downloaded += read
-                    val now = nowMs()
-                    if (now - lastReportMs >= PROGRESS_INTERVAL_MS) {
-                        lastReportMs = now
-                        val progress = if (totalBytes != null && totalBytes > 0L) {
-                            (downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 0.99f)
-                        } else {
-                            0f
-                        }
-                        updateEntry(id) {
-                            it.copy(
-                                status = VideoDownloadStatus.Downloading.name,
-                                progress = progress,
-                                bytesDownloaded = downloaded,
-                                totalBytes = totalBytes,
-                                updatedAt = now,
-                            )
+                    if (read > 0) {
+                        sink.write(buffer, 0, read)
+                        downloaded += read
+                        val now = nowMs()
+                        if (now - lastReportMs >= PROGRESS_INTERVAL_MS) {
+                            lastReportMs = now
+                            val progress = if (totalBytes != null && totalBytes > 0L) {
+                                (downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 0.99f)
+                            } else {
+                                0f
+                            }
+                            updateEntry(id) {
+                                it.copy(
+                                    status = VideoDownloadStatus.Downloading.name,
+                                    progress = progress,
+                                    bytesDownloaded = downloaded,
+                                    totalBytes = totalBytes,
+                                    updatedAt = now,
+                                )
+                            }
                         }
                     }
                 }
@@ -194,27 +198,14 @@ internal class IosVideoDownloadExecutor(
         targetDir: Path,
         qualityLabel: String,
     ): Path {
-        val initialText = if (url.startsWith(INLINE_HLS_DATA_PREFIX, ignoreCase = true)) {
-            Base64.Default.decode(url.substring(INLINE_HLS_DATA_PREFIX.length)).decodeToString()
-        } else {
-            fetchText(url, headers)
-        }
-        val (mediaPlaylistUrl, mediaPlaylistText) = if (initialText.contains("#EXT-X-STREAM-INF")) {
-            val chosenVariant = pickHlsVariant(initialText, url, qualityLabel)
-                ?: error("No playable HLS variant found")
-            chosenVariant to fetchText(chosenVariant, headers)
-        } else {
-            url to initialText
-        }
-
+        val (mediaPlaylistUrl, mediaPlaylistText) = resolveMediaPlaylist(url, headers, qualityLabel)
         val lines = mediaPlaylistText.lines()
-        val segmentLines = lines.filter { it.isNotBlank() && !it.startsWith("#") }
-        if (segmentLines.isEmpty()) error("HLS playlist contains no media segments")
+        val totalSegments = lines.count { it.isNotBlank() && !it.startsWith("#") }
+        if (totalSegments == 0) error("HLS playlist contains no media segments")
 
         val rewrittenLines = ArrayList<String>(lines.size)
         var downloadedBytes = 0L
         var completedSegments = 0
-        val totalSegments = segmentLines.size
         var keyIndex = 0
         var mapIndex = 0
         var segmentIndex = 0
@@ -225,41 +216,29 @@ internal class IosVideoDownloadExecutor(
             val trimmed = rawLine.trim()
             when {
                 trimmed.startsWith("#EXT-X-KEY") && trimmed.contains("URI=\"") -> {
-                    val keyUri = extractAttributeUri(trimmed)
-                    if (keyUri != null) {
-                        val resolvedKey = resolveRelativeUrl(mediaPlaylistUrl, keyUri)
-                        val localKeyName = "key_${keyIndex++}.bin"
-                        val keyPath = targetDir / localKeyName
-                        if (!fileSystem.exists(keyPath)) {
-                            val bytes = fetchBytes(resolvedKey, headers)
-                            fileSystem.write(keyPath) { write(bytes) }
-                            downloadedBytes += bytes.size
-                        } else {
-                            downloadedBytes += fileSystem.metadata(keyPath).size ?: 0L
-                        }
-                        rewrittenLines += replaceAttributeUri(trimmed, localKeyName)
-                    } else {
-                        rewrittenLines += rawLine
-                    }
+                    val (line, bytes) = downloadHlsAttributeAsset(
+                        rawLine = rawLine,
+                        trimmed = trimmed,
+                        mediaPlaylistUrl = mediaPlaylistUrl,
+                        targetDir = targetDir,
+                        headers = headers,
+                        nextLocalName = { "key_${keyIndex++}.bin" },
+                    )
+                    downloadedBytes += bytes
+                    rewrittenLines += line
                 }
 
                 trimmed.startsWith("#EXT-X-MAP") && trimmed.contains("URI=\"") -> {
-                    val mapUri = extractAttributeUri(trimmed)
-                    if (mapUri != null) {
-                        val resolvedMap = resolveRelativeUrl(mediaPlaylistUrl, mapUri)
-                        val localMapName = "init_${mapIndex++}.mp4"
-                        val mapPath = targetDir / localMapName
-                        if (!fileSystem.exists(mapPath)) {
-                            val bytes = fetchBytes(resolvedMap, headers)
-                            fileSystem.write(mapPath) { write(bytes) }
-                            downloadedBytes += bytes.size
-                        } else {
-                            downloadedBytes += fileSystem.metadata(mapPath).size ?: 0L
-                        }
-                        rewrittenLines += replaceAttributeUri(trimmed, localMapName)
-                    } else {
-                        rewrittenLines += rawLine
-                    }
+                    val (line, bytes) = downloadHlsAttributeAsset(
+                        rawLine = rawLine,
+                        trimmed = trimmed,
+                        mediaPlaylistUrl = mediaPlaylistUrl,
+                        targetDir = targetDir,
+                        headers = headers,
+                        nextLocalName = { "init_${mapIndex++}.mp4" },
+                    )
+                    downloadedBytes += bytes
+                    rewrittenLines += line
                 }
 
                 trimmed.isNotEmpty() && !trimmed.startsWith("#") -> {
@@ -268,34 +247,13 @@ internal class IosVideoDownloadExecutor(
                         .takeIf { it in KNOWN_MEDIA_EXTENSIONS } ?: "ts"
                     val localSegName = "seg_${segmentIndex.toString().padStart(5, '0')}.$ext"
                     segmentIndex++
-                    val segPath = targetDir / localSegName
-                    if (!fileSystem.exists(segPath)) {
-                        val bytes = fetchBytes(resolvedSegment, headers)
-                        fileSystem.write(segPath) { write(bytes) }
-                        downloadedBytes += bytes.size
-                    } else {
-                        downloadedBytes += fileSystem.metadata(segPath).size ?: 0L
-                    }
+                    downloadedBytes += downloadAssetIfMissing(resolvedSegment, targetDir / localSegName, headers)
                     rewrittenLines += localSegName
                     completedSegments++
                     val now = nowMs()
                     if (now - lastReportMs >= PROGRESS_INTERVAL_MS || completedSegments == totalSegments) {
                         lastReportMs = now
-                        val progress = (completedSegments.toFloat() / totalSegments.toFloat()).coerceIn(0f, 0.99f)
-                        val estimatedTotal = if (completedSegments > 0) {
-                            (downloadedBytes * totalSegments) / completedSegments
-                        } else {
-                            null
-                        }
-                        updateEntry(id) {
-                            it.copy(
-                                status = VideoDownloadStatus.Downloading.name,
-                                progress = progress,
-                                bytesDownloaded = downloadedBytes,
-                                totalBytes = estimatedTotal,
-                                updatedAt = now,
-                            )
-                        }
+                        reportHlsProgress(id, completedSegments, totalSegments, downloadedBytes, now)
                     }
                 }
 
@@ -314,7 +272,82 @@ internal class IosVideoDownloadExecutor(
         return playlistPath
     }
 
-    private fun pickHlsVariant(masterText: String, baseUrl: String, qualityLabel: String): String? {
+    private suspend fun resolveMediaPlaylist(
+        url: String,
+        headers: Map<String, String>,
+        qualityLabel: String,
+    ): Pair<String, String> {
+        val initialText = if (url.startsWith(INLINE_HLS_DATA_PREFIX, ignoreCase = true)) {
+            Base64.Default.decode(url.substring(INLINE_HLS_DATA_PREFIX.length)).decodeToString()
+        } else {
+            fetchText(url, headers)
+        }
+        return if (initialText.contains("#EXT-X-STREAM-INF")) {
+            val chosenVariant = pickHlsVariant(initialText, url, qualityLabel)
+                ?: error("No playable HLS variant found")
+            chosenVariant to fetchText(chosenVariant, headers)
+        } else {
+            url to initialText
+        }
+    }
+
+    private suspend fun downloadHlsAttributeAsset(
+        rawLine: String,
+        trimmed: String,
+        mediaPlaylistUrl: String,
+        targetDir: Path,
+        headers: Map<String, String>,
+        nextLocalName: () -> String,
+    ): Pair<String, Long> {
+        val uri = extractAttributeUri(trimmed) ?: return rawLine to 0L
+        val resolvedUrl = resolveRelativeUrl(mediaPlaylistUrl, uri)
+        val localName = nextLocalName()
+        val bytes = downloadAssetIfMissing(resolvedUrl, targetDir / localName, headers)
+        return replaceAttributeUri(trimmed, localName) to bytes
+    }
+
+    private suspend fun downloadAssetIfMissing(
+        url: String,
+        targetPath: Path,
+        headers: Map<String, String>,
+    ): Long {
+        if (fileSystem.exists(targetPath)) {
+            return fileSystem.metadata(targetPath).size ?: 0L
+        }
+        val bytes = fetchBytes(url, headers)
+        fileSystem.write(targetPath) { write(bytes) }
+        return bytes.size.toLong()
+    }
+
+    private suspend fun reportHlsProgress(
+        id: Long,
+        completedSegments: Int,
+        totalSegments: Int,
+        downloadedBytes: Long,
+        now: Long,
+    ) {
+        val progress = (completedSegments.toFloat() / totalSegments.toFloat()).coerceIn(0f, 0.99f)
+        val estimatedTotal = if (completedSegments > 0) {
+            (downloadedBytes * totalSegments) / completedSegments
+        } else {
+            null
+        }
+        updateEntry(id) {
+            it.copy(
+                status = VideoDownloadStatus.Downloading.name,
+                progress = progress,
+                bytesDownloaded = downloadedBytes,
+                totalBytes = estimatedTotal,
+                updatedAt = now,
+            )
+        }
+    }
+
+    private fun pickHlsVariant(
+        masterText: String,
+        baseUrl: String,
+        qualityLabel: String,
+    ): String? {
         val targetHeight = qualityLabel.filter(Char::isDigit).toIntOrNull()
         val lines = masterText.lines()
         val variants = mutableListOf<Triple<Int, Int, String>>() // bandwidth, height, url
@@ -338,7 +371,10 @@ internal class IosVideoDownloadExecutor(
         return variants.maxByOrNull { it.first }?.third
     }
 
-    private suspend fun fetchText(url: String, headers: Map<String, String>): String {
+    private suspend fun fetchText(
+        url: String,
+        headers: Map<String, String>,
+    ): String {
         val response = httpClient.get(url) {
             headers.forEach { (k, v) -> header(k, v) }
         }
@@ -348,7 +384,10 @@ internal class IosVideoDownloadExecutor(
         return response.bodyAsText()
     }
 
-    private suspend fun fetchBytes(url: String, headers: Map<String, String>): ByteArray {
+    private suspend fun fetchBytes(
+        url: String,
+        headers: Map<String, String>,
+    ): ByteArray {
         val response = httpClient.get(url) {
             headers.forEach { (k, v) -> header(k, v) }
         }
@@ -364,13 +403,17 @@ internal class IosVideoDownloadExecutor(
         return path.endsWith(".m3u8") || path.contains(".m3u8/")
     }
 
-    private fun extractAttributeUri(line: String): String? =
-        Regex("URI=\"([^\"]+)\"").find(line)?.groupValues?.get(1)
+    private fun extractAttributeUri(line: String): String? = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.get(1)
 
-    private fun replaceAttributeUri(line: String, replacement: String): String =
-        Regex("URI=\"[^\"]+\"").replace(line, "URI=\"$replacement\"")
+    private fun replaceAttributeUri(
+        line: String,
+        replacement: String,
+    ): String = Regex("URI=\"[^\"]+\"").replace(line, "URI=\"$replacement\"")
 
-    private fun resolveRelativeUrl(baseUrl: String, relative: String): String {
+    private fun resolveRelativeUrl(
+        baseUrl: String,
+        relative: String,
+    ): String {
         if (relative.startsWith("http://") || relative.startsWith("https://")) return relative
         if (relative.startsWith("//")) return "https:$relative"
         val parsed = runCatching { Url(baseUrl) }.getOrNull() ?: return relative
@@ -387,12 +430,14 @@ internal class IosVideoDownloadExecutor(
         return "$basePath/$relative"
     }
 
-    private fun computeDirectoryBytes(dir: Path): Long =
-        runCatching {
-            fileSystem.list(dir).sumOf { child -> fileSystem.metadata(child).size ?: 0L }
-        }.getOrDefault(0L)
+    private fun computeDirectoryBytes(dir: Path): Long = runCatching {
+        fileSystem.list(dir).sumOf { child -> fileSystem.metadata(child).size ?: 0L }
+    }.getOrDefault(0L)
 
-    private suspend fun updateEntry(id: Long, transform: (VideoDownloadEntry) -> VideoDownloadEntry) {
+    private suspend fun updateEntry(
+        id: Long,
+        transform: (VideoDownloadEntry) -> VideoDownloadEntry,
+    ) {
         val current = store.getById(id) ?: return
         store.update(transform(current))
     }

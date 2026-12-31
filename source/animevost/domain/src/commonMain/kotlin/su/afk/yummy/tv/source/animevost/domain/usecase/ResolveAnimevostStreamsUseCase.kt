@@ -10,15 +10,12 @@ import su.afk.yummy.tv.source.animevost.domain.repository.AnimevostRepository
  * ссылки подписаны и живут недолго. Отсутствие серии или ссылок — [AnimevostStreamsResult.NotFound], сбой сети —
  * [AnimevostStreamsResult.Failed].
  */
-class ResolveAnimevostStreamsUseCase(
-    private val repository: AnimevostRepository,
-) {
-    suspend operator fun invoke(target: AnimevostTarget): AnimevostStreamsResult =
-        try {
-            repository.getStreams(target)?.let { AnimevostStreamsResult.Success(it) } ?: AnimevostStreamsResult.NotFound
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            AnimevostStreamsResult.Failed(error.message)
-        }
+class ResolveAnimevostStreamsUseCase(private val repository: AnimevostRepository) {
+    suspend operator fun invoke(target: AnimevostTarget): AnimevostStreamsResult = try {
+        repository.getStreams(target)?.let { AnimevostStreamsResult.Success(it) } ?: AnimevostStreamsResult.NotFound
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        AnimevostStreamsResult.Failed(error.message)
+    }
 }

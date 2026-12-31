@@ -8,7 +8,10 @@ private class InMemoryLibraryTabStateStorage : LibraryTabStateStorage {
     private val map = HashMap<String, String>()
     override fun read(key: String): String? = map[key]
     override fun contains(key: String): Boolean = map.containsKey(key)
-    override fun save(key: String, value: String) {
+    override fun save(
+        key: String,
+        value: String,
+    ) {
         map[key] = value
     }
 }

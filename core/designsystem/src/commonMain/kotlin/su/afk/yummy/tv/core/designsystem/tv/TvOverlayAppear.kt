@@ -1,17 +1,17 @@
 package su.afk.yummy.tv.core.designsystem.tv
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalPanelDecor
-import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalPanelDecor
 
 /** Smooth appearance (fade + scale) for dialog/picker cards shown above a screen. */
 @Composable
@@ -25,10 +25,10 @@ fun TvOverlayAppear(
     AnimatedVisibility(
         visibleState = visibleState,
         enter = fadeIn(tween(YummyMotion.Short)) +
-                scaleIn(
-                    initialScale = TV_OVERLAY_APPEAR_INITIAL_SCALE,
-                    animationSpec = tween(YummyMotion.Short),
-                ),
+            scaleIn(
+                initialScale = TV_OVERLAY_APPEAR_INITIAL_SCALE,
+                animationSpec = tween(YummyMotion.Short),
+            ),
         exit = ExitTransition.None,
         modifier = modifier,
     ) {

@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniApprovedCountDto(
-    val approved: Int = 0,
-)
+data class YaniApprovedCountDto(val approved: Int = 0)

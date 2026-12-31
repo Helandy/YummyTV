@@ -4,7 +4,10 @@ import su.afk.yummy.tv.domain.account.model.NotificationCount
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
 
 interface ProfileNotificationsRepository {
-    suspend fun getNotifications(limit: Int = 50, offset: Int = 0): List<ProfileNotification>
+    suspend fun getNotifications(
+        limit: Int = 50,
+        offset: Int = 0,
+    ): List<ProfileNotification>
     suspend fun getNotificationCounts(): List<NotificationCount>
 
     /** Первая страница уведомлений из локального кэша независимо от его возраста; `null`, если её там нет. */

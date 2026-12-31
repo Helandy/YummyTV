@@ -14,21 +14,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
 import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.consumeLongPressRelease
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.feature.home.resources.Res
 import su.afk.yummy.tv.feature.home.resources.home_tv_continue_watching_remove
 import su.afk.yummy.tv.feature.home.resources.home_tv_continue_watching_remove_message
 import su.afk.yummy.tv.feature.home.resources.home_tv_continue_watching_remove_title
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
-import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /** Подтверждение удаления тайтла из ряда «Продолжить просмотр» на главной; открывается удержанием OK. */
 @Composable

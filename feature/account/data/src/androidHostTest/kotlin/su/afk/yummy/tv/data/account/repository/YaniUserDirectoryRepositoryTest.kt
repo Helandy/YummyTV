@@ -4,7 +4,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import java.io.IOException
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -18,6 +17,7 @@ import su.afk.yummy.tv.core.storage.account.AccountUserProfileSummaryCacheEntry
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
+import java.io.IOException
 
 class YaniUserDirectoryRepositoryTest : BaseUnitTest() {
     private val api: YaniAccountApi = mockk()

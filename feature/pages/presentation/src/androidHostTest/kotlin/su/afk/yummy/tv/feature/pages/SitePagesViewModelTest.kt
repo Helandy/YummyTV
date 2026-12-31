@@ -1,13 +1,13 @@
 package su.afk.yummy.tv.feature.pages
 
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -154,5 +154,4 @@ class SitePagesViewModelTest : BaseUnitTest() {
         assertEquals(SitePageType.RULES, vm.currentState.selectedType)
         assertEquals(SitePage("new", "new text"), vm.currentState.page)
     }
-
 }

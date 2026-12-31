@@ -12,7 +12,9 @@ internal data class TvSideMenuMetrics(
     val accountGap: Dp,
 ) {
     companion object {
-        val Regular = TvSideMenuMetrics(itemHeight = 48.dp, itemSpacing = 4.dp, verticalPadding = 16.dp, accountGap = 8.dp)
-        val Compact = TvSideMenuMetrics(itemHeight = 40.dp, itemSpacing = 2.dp, verticalPadding = 8.dp, accountGap = 4.dp)
+        val Regular =
+            TvSideMenuMetrics(itemHeight = 48.dp, itemSpacing = 4.dp, verticalPadding = 16.dp, accountGap = 8.dp)
+        val Compact =
+            TvSideMenuMetrics(itemHeight = 40.dp, itemSpacing = 2.dp, verticalPadding = 8.dp, accountGap = 4.dp)
     }
 }

@@ -43,12 +43,13 @@ fun Intent.toStartupEntry(): StartupEntry = when {
 }
 
 /** Системная запись о последнем старте процесса (API 35+) — подтверждает, что старт холодный. */
-fun ActivityManager.lastProcessStartInfo(): ApplicationStartInfo? =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-        runCatching { getHistoricalProcessStartReasons(1).firstOrNull() }.getOrNull()
-    } else {
-        null
-    }
+fun ActivityManager.lastProcessStartInfo(): ApplicationStartInfo? = if (Build.VERSION.SDK_INT >=
+    Build.VERSION_CODES.VANILLA_ICE_CREAM
+) {
+    runCatching { getHistoricalProcessStartReasons(1).firstOrNull() }.getOrNull()
+} else {
+    null
+}
 
 fun ApplicationStartInfo?.startTypeName(): String? {
     if (this == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return null

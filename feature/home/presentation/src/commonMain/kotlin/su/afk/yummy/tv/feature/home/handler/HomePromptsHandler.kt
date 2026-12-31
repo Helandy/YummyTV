@@ -17,27 +17,22 @@ import kotlin.time.Duration.Companion.milliseconds
  * новый снимок настроек отменяет ожидание предыдущего.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class HomePromptsHandler(
-    private val settingsStore: AppLifecycleSettingsStore,
-) {
+internal class HomePromptsHandler(private val settingsStore: AppLifecycleSettingsStore) {
     suspend fun ensureSupportInitialized() = settingsStore.ensureSupportPromptInstallTimeInitialized()
 
     suspend fun ensureCommunityInitialized() = settingsStore.ensureCommunityPromptFirstUseInitialized()
 
-    fun supportSchedule(): Flow<PromptSchedule> =
-        settingsStore.supportPromptSnapshot.flatMapLatest { snapshot ->
-            schedule(snapshot.dismissed) { snapshot.supportPromptRemainingMs(nowMs = it) }
-        }
+    fun supportSchedule(): Flow<PromptSchedule> = settingsStore.supportPromptSnapshot.flatMapLatest { snapshot ->
+        schedule(snapshot.dismissed) { snapshot.supportPromptRemainingMs(nowMs = it) }
+    }
 
-    fun communitySchedule(): Flow<PromptSchedule> =
-        settingsStore.communityPromptSnapshot.flatMapLatest { snapshot ->
-            schedule(snapshot.dismissed) { snapshot.communityPromptRemainingMs(nowMs = it) }
-        }
+    fun communitySchedule(): Flow<PromptSchedule> = settingsStore.communityPromptSnapshot.flatMapLatest { snapshot ->
+        schedule(snapshot.dismissed) { snapshot.communityPromptRemainingMs(nowMs = it) }
+    }
 
-    fun boostySchedule(): Flow<PromptSchedule> =
-        settingsStore.boostyPromptSnapshot.flatMapLatest { snapshot ->
-            schedule(snapshot.dismissed) { snapshot.boostyPromptRemainingMs(nowMs = it) }
-        }
+    fun boostySchedule(): Flow<PromptSchedule> = settingsStore.boostyPromptSnapshot.flatMapLatest { snapshot ->
+        schedule(snapshot.dismissed) { snapshot.boostyPromptRemainingMs(nowMs = it) }
+    }
 
     /** Помечает диалог отработавшим, чтобы больше не показывать. */
     suspend fun markSupportHandled() = settingsStore.dismissSupportPrompt()
@@ -46,7 +41,10 @@ internal class HomePromptsHandler(
 
     suspend fun markBoostyHandled() = settingsStore.dismissBoostyPrompt()
 
-    private fun schedule(dismissed: Boolean, remainingMs: (nowMs: Long) -> Long): Flow<PromptSchedule> = flow {
+    private fun schedule(
+        dismissed: Boolean,
+        remainingMs: (nowMs: Long) -> Long,
+    ): Flow<PromptSchedule> = flow {
         if (dismissed) {
             emit(PromptSchedule.Dismissed)
             return@flow

@@ -19,6 +19,7 @@ import androidx.compose.ui.window.Dialog
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dialog.ConfirmDialogRequest
 import su.afk.yummy.tv.core.designsystem.dialog.TvConfirmDialog
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.ui.resources.Res
 import su.afk.yummy.tv.core.designsystem.ui.resources.seasonal_prompt_disable
 import su.afk.yummy.tv.core.designsystem.ui.resources.seasonal_prompt_halloween
@@ -26,7 +27,6 @@ import su.afk.yummy.tv.core.designsystem.ui.resources.seasonal_prompt_keep
 import su.afk.yummy.tv.core.designsystem.ui.resources.seasonal_prompt_new_year
 import su.afk.yummy.tv.core.designsystem.ui.resources.seasonal_prompt_title
 import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 
 /**
  * Один раз сообщает, что включилось праздничное оформление [theme], и даёт сразу отключить его.
@@ -43,7 +43,13 @@ fun SeasonalPrompt(
     if (theme == null || theme == SeasonalTheme.NONE || !ready) return
     val title = stringResource(Res.string.seasonal_prompt_title)
     val message = stringResource(
-        if (theme == SeasonalTheme.HALLOWEEN) Res.string.seasonal_prompt_halloween else Res.string.seasonal_prompt_new_year,
+        if (theme ==
+            SeasonalTheme.HALLOWEEN
+        ) {
+            Res.string.seasonal_prompt_halloween
+        } else {
+            Res.string.seasonal_prompt_new_year
+        },
     )
     val keep = stringResource(Res.string.seasonal_prompt_keep)
     val disable = stringResource(Res.string.seasonal_prompt_disable)

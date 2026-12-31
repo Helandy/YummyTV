@@ -416,7 +416,9 @@ class AccountViewModelTest : BaseUnitTest() {
             effects,
         )
 
-        vm.setEvent(Event.PasskeyCredentialReceived(challengeId = 77L, authenticationResponseJson = """{"id":"cred-1"}"""))
+        vm.setEvent(
+            Event.PasskeyCredentialReceived(challengeId = 77L, authenticationResponseJson = """{"id":"cred-1"}"""),
+        )
 
         assertFalse(vm.currentState.isPasskeyLoading)
         assertTrue(vm.currentState.isSignedIn)

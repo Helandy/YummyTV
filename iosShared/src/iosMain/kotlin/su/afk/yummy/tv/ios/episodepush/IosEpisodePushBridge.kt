@@ -21,7 +21,10 @@ object IosEpisodePushBridge {
     @Volatile
     private var scope: CoroutineScope? = null
 
-    internal fun attach(runner: IosEpisodePushRunner, scope: CoroutineScope) {
+    internal fun attach(
+        runner: IosEpisodePushRunner,
+        scope: CoroutineScope,
+    ) {
         this.runner = runner
         this.scope = scope
     }

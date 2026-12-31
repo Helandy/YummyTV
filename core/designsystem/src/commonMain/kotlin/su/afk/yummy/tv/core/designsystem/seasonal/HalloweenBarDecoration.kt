@@ -25,7 +25,10 @@ private const val BubbleMillis = 3_000
  * Хэллоуин на верхней кромке бара: тыква в левом углу, котёл с булькающим зельем и паутина в правом. Касания не перехватывает.
  */
 @Composable
-fun HalloweenBarDecoration(modifier: Modifier = Modifier, height: Dp = DecorationHeight) {
+fun HalloweenBarDecoration(
+    modifier: Modifier = Modifier,
+    height: Dp = DecorationHeight,
+) {
     val bubbles: State<Float> = if (rememberAnimationsEnabled()) {
         rememberInfiniteTransition(label = "barCauldron").animateFloat(
             initialValue = 0f,

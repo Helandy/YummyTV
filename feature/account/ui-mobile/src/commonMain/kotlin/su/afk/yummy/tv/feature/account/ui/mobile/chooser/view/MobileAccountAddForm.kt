@@ -6,16 +6,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
 import su.afk.yummy.tv.feature.account.account.AccountState
+import su.afk.yummy.tv.feature.account.resources.Res
+import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.launchPasskeyLoginFlow
 import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.rememberPasskeyAuthenticator
 import su.afk.yummy.tv.feature.account.ui.mobile.view.auth.AccountMobileLoginCard
-import su.afk.yummy.tv.feature.account.resources.Res
-import su.afk.yummy.tv.feature.account.resources.account_captcha_required_toast
 @Composable
 internal fun MobileAccountAddForm(
     state: AccountState.State,

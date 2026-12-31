@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.tv.similar
 
-import su.afk.yummy.tv.core.model.text.effectText
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.details.similar.SimilarState
 import su.afk.yummy.tv.feature.details.ui.tv.similar.view.SimilarTab
 
@@ -22,7 +22,7 @@ import su.afk.yummy.tv.feature.details.ui.tv.similar.view.SimilarTab
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun SimilarTvScreenDefaultPreview() = ScreenPreviewTheme {

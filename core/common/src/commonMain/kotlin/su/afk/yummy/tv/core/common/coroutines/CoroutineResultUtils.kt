@@ -8,10 +8,9 @@ import kotlinx.coroutines.ensureActive
  * всё остальное (включая чужую CancellationException, например таймаут внутри блока)
  * отдаёт в [Result.failure].
  */
-suspend inline fun <T> runSuspendCatching(block: () -> T): Result<T> =
-    try {
-        Result.success(block())
-    } catch (error: Throwable) {
-        currentCoroutineContext().ensureActive()
-        Result.failure(error)
-    }
+suspend inline fun <T> runSuspendCatching(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (error: Throwable) {
+    currentCoroutineContext().ensureActive()
+    Result.failure(error)
+}

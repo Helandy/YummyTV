@@ -47,7 +47,10 @@ internal class WindowsDpapiSecretStore(
     }
 
     @Synchronized
-    override fun write(account: String, value: String) = delegate.write(account, encrypt(value))
+    override fun write(
+        account: String,
+        value: String,
+    ) = delegate.write(account, encrypt(value))
 
     @Synchronized
     override fun delete(account: String) = delegate.delete(account)
@@ -55,5 +58,7 @@ internal class WindowsDpapiSecretStore(
     private fun encrypt(value: String): String = PREFIX +
         Base64.getEncoder().encodeToString(protector.protect(value.toByteArray(Charsets.UTF_8)))
 
-    private companion object { const val PREFIX = "dpapi:v1:" }
+    private companion object {
+        const val PREFIX = "dpapi:v1:"
+    }
 }

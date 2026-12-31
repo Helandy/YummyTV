@@ -22,7 +22,10 @@ class OffsetPagingSourceTest : BaseUnitTest() {
         },
     )
 
-    private suspend fun PagingSource<Int, Item>.page(offset: Int?, limit: Int) = load(
+    private suspend fun PagingSource<Int, Item>.page(
+        offset: Int?,
+        limit: Int,
+    ) = load(
         if (offset == null) {
             PagingSource.LoadParams.Refresh(null, limit, false)
         } else {

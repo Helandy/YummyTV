@@ -15,10 +15,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.catalog.resources.Res
 import su.afk.yummy.tv.feature.catalog.resources.search_mobile_history_clear
 /** Последние запросы чипами в горизонтальной ленте под пустым полем поиска и кнопка очистки справа. */

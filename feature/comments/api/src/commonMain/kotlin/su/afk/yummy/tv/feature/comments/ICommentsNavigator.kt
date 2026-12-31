@@ -16,6 +16,9 @@ interface ICommentsNavigator {
         showDetailsAction: Boolean = false,
     ): NavKey
 
-    fun getAnimeCommentsDest(animeId: Int, totalCount: Int? = null, showDetailsAction: Boolean = false): NavKey =
-        getCommentsDest(CommentTargetType.ANIME, animeId, totalCount, showDetailsAction)
+    fun getAnimeCommentsDest(
+        animeId: Int,
+        totalCount: Int? = null,
+        showDetailsAction: Boolean = false,
+    ): NavKey = getCommentsDest(CommentTargetType.ANIME, animeId, totalCount, showDetailsAction)
 }

@@ -1,17 +1,17 @@
 package su.afk.yummy.tv.feature.catalog
 
 import androidx.navigation3.runtime.NavKey
-import androidx.recyclerview.widget.ListUpdateCallback
 import androidx.paging.AsyncPagingDataDiffer
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListUpdateCallback
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -37,14 +37,14 @@ import su.afk.yummy.tv.domain.catalog.repository.SearchHistoryRepository
 import su.afk.yummy.tv.domain.catalog.repository.SearchRepository
 import su.afk.yummy.tv.domain.catalog.usecase.AddSearchHistoryQueryUseCase
 import su.afk.yummy.tv.domain.catalog.usecase.ClearSearchHistoryUseCase
+import su.afk.yummy.tv.domain.catalog.usecase.GetCachedSearchPageUseCase
 import su.afk.yummy.tv.domain.catalog.usecase.GetRandomAnimeUseCase
 import su.afk.yummy.tv.domain.catalog.usecase.GetSearchFilterOptionsUseCase
 import su.afk.yummy.tv.domain.catalog.usecase.ObserveSearchHistoryUseCase
-import su.afk.yummy.tv.domain.catalog.usecase.GetCachedSearchPageUseCase
 import su.afk.yummy.tv.domain.catalog.usecase.SearchUseCase
-import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.catalog.CatalogState.Event
 import su.afk.yummy.tv.feature.catalog.navigator.CatalogSearchOpener
+import su.afk.yummy.tv.feature.details.IDetailsNavigator
 
 class CatalogViewModelTest : BaseUnitTest() {
 
@@ -110,14 +110,33 @@ class CatalogViewModelTest : BaseUnitTest() {
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
         val differ = AsyncPagingDataDiffer(
             diffCallback = object : DiffUtil.ItemCallback<SearchItem>() {
-                override fun areItemsTheSame(a: SearchItem, b: SearchItem) = a.id == b.id
-                override fun areContentsTheSame(a: SearchItem, b: SearchItem) = a == b
+                override fun areItemsTheSame(
+                    a: SearchItem,
+                    b: SearchItem,
+                ) = a.id == b.id
+                override fun areContentsTheSame(
+                    a: SearchItem,
+                    b: SearchItem,
+                ) = a == b
             },
             updateCallback = object : ListUpdateCallback {
-                override fun onInserted(position: Int, count: Int) = Unit
-                override fun onRemoved(position: Int, count: Int) = Unit
-                override fun onMoved(fromPosition: Int, toPosition: Int) = Unit
-                override fun onChanged(position: Int, count: Int, payload: Any?) = Unit
+                override fun onInserted(
+                    position: Int,
+                    count: Int,
+                ) = Unit
+                override fun onRemoved(
+                    position: Int,
+                    count: Int,
+                ) = Unit
+                override fun onMoved(
+                    fromPosition: Int,
+                    toPosition: Int,
+                ) = Unit
+                override fun onChanged(
+                    position: Int,
+                    count: Int,
+                    payload: Any?,
+                ) = Unit
             },
             mainDispatcher = dispatcher,
             workerDispatcher = dispatcher,
@@ -437,7 +456,8 @@ class CatalogViewModelTest : BaseUnitTest() {
 
     @Test
     fun `random anime opens its details`() {
-        coEvery { repository.getRandomAnime() } returns SearchItem(id = 9, title = "Random", poster = null, rating = null, year = null)
+        coEvery { repository.getRandomAnime() } returns
+            SearchItem(id = 9, title = "Random", poster = null, rating = null, year = null)
         val vm = createViewModel()
 
         vm.setEvent(Event.RandomAnimeSelected)
@@ -478,6 +498,7 @@ class CatalogViewModelTest : BaseUnitTest() {
         assertFalse(vm.currentState.isFilterPanelOpen)
         assertEquals(SearchFilters.EMPTY, vm.currentState.filters)
     }
+
     @Test
     fun `search focus request from another feature is shown until the screen handles it`() {
         val vm = createViewModel()

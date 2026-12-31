@@ -13,13 +13,13 @@ import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
-import su.afk.yummy.tv.feature.details.ui.mobile.details.view.MobilePickerItems
-import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.blocksNewDownload
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_episode_dubbings_title
 import su.afk.yummy.tv.feature.details.resources.details_mobile_download_dubbing_empty
 import su.afk.yummy.tv.feature.details.resources.details_mobile_download_other_dubbing_empty
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobilePickerItem
+import su.afk.yummy.tv.feature.details.ui.mobile.details.view.MobilePickerItems
+import su.afk.yummy.tv.feature.details.ui.mobile.episodes.utils.blocksNewDownload
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EpisodeDownloadDubbingSheet(
@@ -45,7 +45,7 @@ internal fun EpisodeDownloadDubbingSheet(
                         Res.string.details_mobile_download_other_dubbing_empty
                     } else {
                         Res.string.details_mobile_download_dubbing_empty
-                    }
+                    },
                 ),
                 icon = Icons.Filled.Info,
                 fillMaxSize = false,

@@ -7,9 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import su.afk.yummy.tv.android.view.InterfaceModeDialog
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
 import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguageContext
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 
 /**
  * Единая точка входа для обычного launcher, Android TV launcher и диплинков.
@@ -20,7 +20,9 @@ import su.afk.yummy.tv.core.preferences.interfacelanguage.AppInterfaceLanguageCo
 
 class InterfaceRouterActivity : ComponentActivity() {
 
-    val interfaceModePreferences: AppInterfaceModePreferences by lazy { org.koin.core.context.GlobalContext.get().get() }
+    val interfaceModePreferences: AppInterfaceModePreferences by lazy {
+        org.koin.core.context.GlobalContext.get().get()
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppInterfaceLanguageContext.wrap(newBase))

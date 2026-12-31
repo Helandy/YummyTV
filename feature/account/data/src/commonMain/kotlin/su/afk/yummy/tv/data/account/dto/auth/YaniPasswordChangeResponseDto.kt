@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniPasswordChangeResponseDto(
-    val response: YaniPasswordChangeResultDto = YaniPasswordChangeResultDto(),
-)
+data class YaniPasswordChangeResponseDto(val response: YaniPasswordChangeResultDto = YaniPasswordChangeResultDto())

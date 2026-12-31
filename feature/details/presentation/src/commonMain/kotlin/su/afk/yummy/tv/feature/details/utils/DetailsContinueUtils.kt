@@ -60,9 +60,7 @@ fun resolveDetailsWatchRestart(
     return if (status.isOngoingAnimeStatus()) DetailsWatchRestart.Again else DetailsWatchRestart.Restart
 }
 
-private fun List<PlayerVideoSource>.selectNextEpisodeAfter(
-    entry: AnimeWatchProgress,
-): PlayerVideoSource? {
+private fun List<PlayerVideoSource>.selectNextEpisodeAfter(entry: AnimeWatchProgress): PlayerVideoSource? {
     val currentEpisode = findProgressVideo(entry)
         ?.episode
         ?.takeUnless { it.isPlaceholderEpisode() }
@@ -83,9 +81,7 @@ private fun List<PlayerVideoSource>.selectNextEpisodeAfter(
     }
 }
 
-private fun List<PlayerVideoSource>.findProgressVideo(
-    entry: AnimeWatchProgress,
-): PlayerVideoSource? =
+private fun List<PlayerVideoSource>.findProgressVideo(entry: AnimeWatchProgress): PlayerVideoSource? =
     firstOrNull { entry.episodeUrl.isExtraSourceUrl() && it.iframeUrl == entry.episodeUrl }
         ?: firstOrNull { entry.videoId > 0 && it.id == entry.videoId }
         ?: firstOrNull { entry.episodeUrl.isNotBlank() && it.iframeUrl == entry.episodeUrl }
@@ -117,9 +113,8 @@ private fun List<PlayerVideoSource>.nextAfter(episode: String): PlayerVideoSourc
     }
 }
 
-private fun List<PlayerVideoSource>.sortedByEpisode(): List<PlayerVideoSource> =
-    sortedWith(compareBy<PlayerVideoSource> {
+private fun List<PlayerVideoSource>.sortedByEpisode(): List<PlayerVideoSource> = sortedWith(
+    compareBy<PlayerVideoSource> {
         it.episode.toDoubleOrNull() ?: Double.MAX_VALUE
-    }.thenBy { it.episode })
-
-/** Постер для просмотра на весь экран: та же версия `mega`, что в списках. */
+    }.thenBy { it.episode },
+)

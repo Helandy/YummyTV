@@ -15,6 +15,7 @@ val DownloadQueueEntry.queueStatus: VideoDownloadStatus
             DownloadStatus.Done -> VideoDownloadStatus.Downloaded
             DownloadStatus.Paused -> VideoDownloadStatus.Paused
             DownloadStatus.Failed, DownloadStatus.Missing, DownloadStatus.NeedsFfmpeg,
-            DownloadStatus.NeedsLink -> VideoDownloadStatus.Failed
+            DownloadStatus.NeedsLink,
+            -> VideoDownloadStatus.Failed
         }
     }

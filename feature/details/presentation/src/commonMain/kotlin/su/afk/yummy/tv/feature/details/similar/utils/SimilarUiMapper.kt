@@ -6,9 +6,11 @@ import su.afk.yummy.tv.feature.details.details.model.SimilarUiState
 
 internal fun SimilarUiState.updateItem(item: AnimeRecommendation): SimilarUiState =
     if (this is SimilarUiState.Content) {
-        copy(items = items.map { current ->
-            if (current.animeId == item.animeId) item else current
-        }.toImmutableList())
+        copy(
+            items = items.map { current ->
+                if (current.animeId == item.animeId) item else current
+            }.toImmutableList(),
+        )
     } else {
         this
     }

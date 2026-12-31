@@ -1,11 +1,5 @@
 package su.afk.yummy.tv.feature.main.ui.tv.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
-import su.afk.yummy.tv.feature.main.ui.tv.utils.tvSideMenuMetrics
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalSideMenuDecor
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -17,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
@@ -37,16 +33,20 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalSideMenuDecor
 import su.afk.yummy.tv.core.navigation.root.RootTab
 import su.afk.yummy.tv.feature.main.MainState
-import su.afk.yummy.tv.feature.main.ui.tv.model.TvMenuItem
 import su.afk.yummy.tv.feature.main.resources.Res
 import su.afk.yummy.tv.feature.main.resources.main_settings_content_description
+import su.afk.yummy.tv.feature.main.ui.tv.model.TvMenuItem
+import su.afk.yummy.tv.feature.main.ui.tv.utils.tvSideMenuMetrics
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun TvSideMenu(
@@ -66,8 +66,8 @@ internal fun TvSideMenu(
     onMoveToContent: (RootTab) -> Unit,
 ) {
     val rowFocusRequesters = listOf(rootFocusRequesters.getValue(RootTab.ACCOUNT)) +
-            menuItems.map { rootFocusRequesters.getValue(it.destination) } +
-            rootFocusRequesters.getValue(RootTab.SETTINGS)
+        menuItems.map { rootFocusRequesters.getValue(it.destination) } +
+        rootFocusRequesters.getValue(RootTab.SETTINGS)
 
     fun focusedIndexFor(root: RootTab): Int = when (root) {
         RootTab.ACCOUNT -> 0
@@ -151,7 +151,8 @@ internal fun TvSideMenu(
                     Key.DirectionRight,
                     Key.DirectionCenter,
                     Key.Enter,
-                    Key.NumPadEnter -> {
+                    Key.NumPadEnter,
+                    -> {
                         enterRootContent(rootForFocusedIndex(focusedIndex))
                         true
                     }
@@ -229,7 +230,6 @@ internal fun TvSideMenu(
                     itemHeight = metrics.itemHeight,
                 )
             }
-
         }
 
         Spacer(modifier = Modifier.height(metrics.itemSpacing))

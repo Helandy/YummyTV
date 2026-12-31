@@ -32,32 +32,33 @@ internal class YaniAnimeTrailersRelationsRepository(
     private val settingsStore: YaniAccountSettingsStore,
     private val documentCache: DocumentCacheStorage,
 ) : AnimeTrailersRelationsRepository {
-    override suspend fun getAnimeTrailers(animeId: Int, forceRefresh: Boolean): List<AnimeTrailer> =
-        withContext(Dispatchers.IO) {
-            val languageCode = settingsStore.currentLanguageCode()
-            offlineFirstCache(
-                forceRefresh = forceRefresh,
-                read = { animeStorage.getTrailers(animeId, languageCode) },
-                isFresh = { it.isFresh(ANIME_TRAILERS_TTL_MS) },
-                toDomain = { it.toStoredAnimeTrailers() },
-                fetchAndSave = { fetchTrailersFromNetwork(animeId, languageCode) },
-                onMissing = { error -> if (forceRefresh) throw error else emptyList() },
-            )
-        }
+    override suspend fun getAnimeTrailers(
+        animeId: Int,
+        forceRefresh: Boolean,
+    ): List<AnimeTrailer> = withContext(Dispatchers.IO) {
+        val languageCode = settingsStore.currentLanguageCode()
+        offlineFirstCache(
+            forceRefresh = forceRefresh,
+            read = { animeStorage.getTrailers(animeId, languageCode) },
+            isFresh = { it.isFresh(ANIME_TRAILERS_TTL_MS) },
+            toDomain = { it.toStoredAnimeTrailers() },
+            fetchAndSave = { fetchTrailersFromNetwork(animeId, languageCode) },
+            onMissing = { error -> if (forceRefresh) throw error else emptyList() },
+        )
+    }
 
     override suspend fun getAnimeRelation(reference: AnimeRelationReference): AnimeRelation =
         withContext(Dispatchers.IO) {
             val language = settingsStore.currentLanguageCode()
-            val referenceKey = when (reference.kind) {
-                AnimeRelationKind.STUDIO ->
-                    reference.url
-                        ?.substringBefore('?')
-                        ?.trimEnd('/')
-                        ?.substringAfterLast('/')
-                        ?.takeIf { it.isNotBlank() }
-                        ?: throw StudioUrlUnavailableException()
-
-                else -> reference.id.toString()
+            val referenceKey = if (reference.kind == AnimeRelationKind.STUDIO) {
+                reference.url
+                    ?.substringBefore('?')
+                    ?.trimEnd('/')
+                    ?.substringAfterLast('/')
+                    ?.takeIf { it.isNotBlank() }
+                    ?: throw StudioUrlUnavailableException()
+            } else {
+                reference.id.toString()
             }
             documentCache.getOrFetchJson<AnimeRelationCachePayload>(
                 cacheKey = "anime-relation:$language:${reference.kind.name}:$referenceKey",
@@ -106,7 +107,9 @@ internal class YaniAnimeTrailersRelationsRepository(
             cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
         )
         // Пустой список не заменяет сохранённые трейлеры.
-        if (cache.trailers.isEmpty() && animeStorage.getTrailers(animeId, languageCode)?.trailers?.isNotEmpty() == true) {
+        if (cache.trailers.isEmpty() &&
+            animeStorage.getTrailers(animeId, languageCode)?.trailers?.isNotEmpty() == true
+        ) {
             throw MirrorDataSkippedException()
         }
         animeStorage.saveTrailers(cache)

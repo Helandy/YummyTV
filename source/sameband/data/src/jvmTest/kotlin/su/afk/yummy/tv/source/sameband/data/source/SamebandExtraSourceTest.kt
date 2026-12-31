@@ -11,13 +11,13 @@ import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
 import su.afk.yummy.tv.core.model.anime.AnimeRating
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.source.availability.domain.model.SourceAvailability
+import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import su.afk.yummy.tv.source.sameband.domain.model.SamebandStreams
 import su.afk.yummy.tv.source.sameband.domain.model.SamebandTarget
 import su.afk.yummy.tv.source.sameband.domain.repository.SamebandRepository
 import su.afk.yummy.tv.source.sameband.domain.usecase.ListSamebandEpisodesUseCase
 import su.afk.yummy.tv.source.sameband.domain.usecase.ResolveSamebandStreamsUseCase
-import su.afk.yummy.tv.source.availability.domain.model.SourceAvailability
-import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
 import java.io.IOException
 
 class SamebandExtraSourceTest : BaseUnitTest() {
@@ -31,16 +31,29 @@ class SamebandExtraSourceTest : BaseUnitTest() {
     private val details = AnimeDetails(
         id = 1, animeUrl = "u", title = "Необъятный океан 3", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = 2026, ageRating = null,
-        views = null, status = null, type = "tv", episodes = AnimeEpisodes(null, 0, null, null), otherTitles = emptyList(),
+        views = null, status = null, type = "tv",
+        episodes = AnimeEpisodes(
+            null,
+            0,
+            null,
+            null,
+        ),
+        otherTitles = emptyList(),
         creators = emptyList(), studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = 1,
     )
 
     private val availability = SourceAvailability(
-        sourceId = "sameband", key = "1234-grand-blue-3", url = "https://sameband.studio/anime/1234-grand-blue-3.html",
-        episodesAvailable = 0, episodesTotal = null, ongoing = true, qualities = emptyList(),
+        sourceId = "sameband",
+        key = "1234-grand-blue-3",
+        url = "https://sameband.studio/anime/1234-grand-blue-3.html",
+        episodesAvailable = 0,
+        episodesTotal = null,
+        ongoing = true,
+        qualities = emptyList(),
     )
 
-    private fun videoRepository() = SamebandExtraVideoRepository(findAvailability, ListSamebandEpisodesUseCase(repository))
+    private fun videoRepository() =
+        SamebandExtraVideoRepository(findAvailability, ListSamebandEpisodesUseCase(repository))
 
     private fun streamRepository() = SamebandExtraStreamRepository(ResolveSamebandStreamsUseCase(repository), messages)
 
@@ -69,7 +82,10 @@ class SamebandExtraSourceTest : BaseUnitTest() {
     @Test
     fun `stream carries the quality map and plays the best one`() = runTest {
         coEvery { repository.getStreams(SamebandTarget("1234-x", 2)) } returns
-            SamebandStreams(linkedMapOf("480p" to "https://s/480.m3u8", "1080p" to "https://s/1080.m3u8"), mapOf("Referer" to "https://s/"))
+            SamebandStreams(
+                linkedMapOf("480p" to "https://s/480.m3u8", "1080p" to "https://s/1080.m3u8"),
+                mapOf("Referer" to "https://s/"),
+            )
 
         val result = streamRepository().resolve("source://sameband/1234-x/2") as PlayerStreamResolveResult.Stream
 
@@ -81,7 +97,10 @@ class SamebandExtraSourceTest : BaseUnitTest() {
     @Test
     fun `missing episode is unavailable, network error and bad url fail`() = runTest {
         coEvery { repository.getStreams(any()) } returns null
-        assertEquals("nf-text", (streamRepository().resolve("source://sameband/1234-x/9") as PlayerStreamResolveResult.Unavailable).message)
+        assertEquals(
+            "nf-text",
+            (streamRepository().resolve("source://sameband/1234-x/9") as PlayerStreamResolveResult.Unavailable).message,
+        )
 
         coEvery { repository.getStreams(any()) } throws IOException("down")
         assertTrue(streamRepository().resolve("source://sameband/1234-x/1") is PlayerStreamResolveResult.Failed)

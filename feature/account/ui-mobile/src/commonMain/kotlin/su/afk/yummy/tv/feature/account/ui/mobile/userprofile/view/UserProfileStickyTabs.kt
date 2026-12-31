@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view
 
-import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -21,9 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileTabTransition
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /**
  * Прилипшие вкладки профиля. Когда шапка со стрелкой «назад» уехала, стрелка появляется

@@ -25,9 +25,15 @@ class RegistrationViewModel(
     override fun onEvent(event: RegistrationState.Event) {
         when (event) {
             RegistrationState.Event.BackSelected -> nav.back()
-            is RegistrationState.Event.EmailChanged -> setState { copy(email = event.email, error = null, errorMessage = null) }
-            is RegistrationState.Event.UsernameChanged -> setState { copy(username = event.username, error = null, errorMessage = null) }
-            is RegistrationState.Event.PasswordChanged -> setState { copy(password = event.password, error = null, errorMessage = null) }
+            is RegistrationState.Event.EmailChanged -> setState {
+                copy(email = event.email, error = null, errorMessage = null)
+            }
+            is RegistrationState.Event.UsernameChanged -> setState {
+                copy(username = event.username, error = null, errorMessage = null)
+            }
+            is RegistrationState.Event.PasswordChanged -> setState {
+                copy(password = event.password, error = null, errorMessage = null)
+            }
             RegistrationState.Event.RegisterSelected -> register()
             is RegistrationState.Event.CaptchaSolved -> {
                 setState { copy(error = null, errorMessage = null) }

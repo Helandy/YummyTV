@@ -23,7 +23,10 @@ internal class AnimevostExtraStreamRepository(
         return when (val result = resolveStreams(target)) {
             is AnimevostStreamsResult.Success ->
                 // Конвенция плеера: карта идёт по возрастанию качества, последнее считается лучшим.
-                PlayerStreamResolveResult.Stream(url = result.streams.qualities.values.last(), qualities = LinkedHashMap(result.streams.qualities))
+                PlayerStreamResolveResult.Stream(
+                    url = result.streams.qualities.values.last(),
+                    qualities = LinkedHashMap(result.streams.qualities),
+                )
 
             AnimevostStreamsResult.NotFound -> PlayerStreamResolveResult.Unavailable(messages.notFound)
             is AnimevostStreamsResult.Failed -> PlayerStreamResolveResult.Failed(result.reason)

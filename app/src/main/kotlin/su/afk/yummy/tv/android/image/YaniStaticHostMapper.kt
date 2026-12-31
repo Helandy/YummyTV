@@ -10,6 +10,8 @@ import su.afk.yummy.tv.core.model.anime.utils.normalizeYaniStaticUrl
  * Для верных ссылок возвращает `null`, чтобы Coil шёл дальше по обычной цепочке.
  */
 internal class YaniStaticHostMapper : Mapper<String, String> {
-    override fun map(data: String, options: Options): String? =
-        normalizeYaniStaticUrl(data).takeIf { it != data }
+    override fun map(
+        data: String,
+        options: Options,
+    ): String? = normalizeYaniStaticUrl(data).takeIf { it != data }
 }

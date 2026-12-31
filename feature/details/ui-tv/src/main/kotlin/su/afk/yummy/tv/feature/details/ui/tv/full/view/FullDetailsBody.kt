@@ -3,9 +3,6 @@ package su.afk.yummy.tv.feature.details.ui.tv.full.view
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,24 +21,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
-import su.afk.yummy.tv.feature.details.ui.tv.full.model.FullDetailsFocusOrder
-import su.afk.yummy.tv.feature.details.ui.tv.full.model.LocalFullDetailsFocusOrder
-import su.afk.yummy.tv.feature.details.ui.tv.full.utils.formatEpochSeconds
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_full_age_rating
 import su.afk.yummy.tv.feature.details.resources.details_full_episodes_progress
@@ -52,26 +41,39 @@ import su.afk.yummy.tv.feature.details.resources.details_full_type
 import su.afk.yummy.tv.feature.details.resources.details_full_year
 import su.afk.yummy.tv.feature.details.resources.details_relation_director
 import su.afk.yummy.tv.feature.details.resources.details_relation_studio
+import su.afk.yummy.tv.feature.details.ui.tv.full.model.FullDetailsFocusOrder
+import su.afk.yummy.tv.feature.details.ui.tv.full.model.LocalFullDetailsFocusOrder
+import su.afk.yummy.tv.feature.details.ui.tv.full.utils.formatEpochSeconds
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.CreatorChipPrefix
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.FullDetailsChipItem
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.GenreChipPrefix
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.StudioChipPrefix
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.fullDetailsChipSection
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.fullDetailsHeaderSection
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.fullDetailsTextSection
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.sections.rememberFullDetailsChipFocusRequesters
 import su.afk.yummy.tv.feature.details.ui.tv.utils.formatAiredProgress
 
-private const val GenreChipPrefix = "genre:"
-private const val StudioChipPrefix = "studio:"
-private const val CreatorChipPrefix = "creator:"
+private const val DescriptionScrollStepPx = 240f
 
 /**
  * Индекс ряда чипов в [FullDetailsBody] по ключу чипа. Порядок рядов тот же, что в [LazyColumn]:
  * тайтл, описание, жанры, тип, возраст, статус, год, студии, режиссёры.
  */
-private fun chipRowIndex(details: AnimeDetails, chipKey: String): Int? {
-    var index = 1
-    if (details.description.isNotBlank()) index++
-    if (chipKey.startsWith(GenreChipPrefix)) return index.takeIf { details.genres.isNotEmpty() }
-    if (details.genres.isNotEmpty()) index++
-    listOf(details.type, details.ageRating, details.status, details.year).forEach { if (it != null) index++ }
-    if (chipKey.startsWith(StudioChipPrefix)) return index.takeIf { details.studios.isNotEmpty() }
-    if (details.studios.isNotEmpty()) index++
-    if (chipKey.startsWith(CreatorChipPrefix)) return index.takeIf { details.creators.isNotEmpty() }
-    return null
+private fun chipRowIndex(
+    details: AnimeDetails,
+    chipKey: String,
+): Int? {
+    val genreIndex = 1 + if (details.description.isNotBlank()) 1 else 0
+    val infoCount = listOf(details.type, details.ageRating, details.status, details.year).count { it != null }
+    val studioIndex = genreIndex + (if (details.genres.isNotEmpty()) 1 else 0) + infoCount
+    val creatorIndex = studioIndex + if (details.studios.isNotEmpty()) 1 else 0
+    return when {
+        chipKey.startsWith(GenreChipPrefix) -> genreIndex.takeIf { details.genres.isNotEmpty() }
+        chipKey.startsWith(StudioChipPrefix) -> studioIndex.takeIf { details.studios.isNotEmpty() }
+        chipKey.startsWith(CreatorChipPrefix) -> creatorIndex.takeIf { details.creators.isNotEmpty() }
+        else -> null
+    }
 }
 
 private suspend fun restoreChipFocus(
@@ -97,19 +99,14 @@ private fun scrollWithinItemKeyEvent(
         val viewportEnd = listState.layoutInfo.viewportEndOffset
         when (event.key) {
             Key.DirectionDown -> {
-                val canScrollDown =
-                    itemInfo != null && itemInfo.offset + itemInfo.size > viewportEnd
-                if (canScrollDown) {
-                    scope.launch { listState.animateScrollBy(DescriptionScrollStepPx) }
-                }
+                val canScrollDown = itemInfo != null && itemInfo.offset + itemInfo.size > viewportEnd
+                if (canScrollDown) scope.launch { listState.animateScrollBy(DescriptionScrollStepPx) }
                 canScrollDown
             }
 
             Key.DirectionUp -> {
                 val canScrollUp = itemInfo != null && itemInfo.offset < viewportStart
-                if (canScrollUp) {
-                    scope.launch { listState.animateScrollBy(-DescriptionScrollStepPx) }
-                }
+                if (canScrollUp) scope.launch { listState.animateScrollBy(-DescriptionScrollStepPx) }
                 canScrollUp
             }
 
@@ -118,9 +115,6 @@ private fun scrollWithinItemKeyEvent(
     }
 }
 
-private const val DescriptionScrollStepPx = 240f
-
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FullDetailsBody(
     details: AnimeDetails,
@@ -137,13 +131,7 @@ internal fun FullDetailsBody(
     // Запоминаем чип, с которого ушли на экран жанра/студии/режиссёра, чтобы при возврате назад
     // вернуть фокус именно на него, а не на первый фокусируемый элемент.
     var lastSelectedChip by rememberSaveable(details.id) { mutableStateOf<String?>(null) }
-    val chipFocusRequesters = remember(details.genres, details.studios, details.creators) {
-        buildMap {
-            details.genres.forEach { g -> g.id?.let { put("$GenreChipPrefix$it", FocusRequester()) } }
-            details.studios.forEach { st -> st.id?.let { put("$StudioChipPrefix$it", FocusRequester()) } }
-            details.creators.forEach { c -> c.id?.let { put("$CreatorChipPrefix$it", FocusRequester()) } }
-        }
-    }
+    val chipFocusRequesters = rememberFullDetailsChipFocusRequesters(details)
 
     LaunchedEffect(details.id) {
         val chipIndex = lastSelectedChip?.let { chipRowIndex(details, it) }
@@ -169,45 +157,15 @@ internal fun FullDetailsBody(
             var itemIndex = 0
             fun nextIndex() = itemIndex++
 
-            val rowIndex0 = nextIndex()
-            item {
-                FocusableDetailsItem(
-                    index = rowIndex0,
-                    listState = listState,
-                    firstFocusRequester = firstFocusRequester,
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FullRatingRow(details)
-                        Text(
-                            text = details.title,
-                            style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp),
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        if (details.otherTitles.isNotEmpty()) {
-                            Text(
-                                text = details.otherTitles.joinToString(" | "),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-            }
+            fullDetailsHeaderSection(nextIndex(), listState, firstFocusRequester, details)
 
             if (details.description.isNotBlank()) {
-                val rowIndex1 = nextIndex()
+                val descriptionIndex = nextIndex()
                 item {
                     FocusableDetailsItem(
-                        index = rowIndex1,
+                        index = descriptionIndex,
                         listState = listState,
-                        onPreviewKeyEvent = scrollWithinItemKeyEvent(
-                            scope,
-                            listState,
-                            rowIndex1,
-                        ),
+                        onPreviewKeyEvent = scrollWithinItemKeyEvent(scope, listState, descriptionIndex),
                     ) {
                         Text(
                             text = details.description,
@@ -219,155 +177,74 @@ internal fun FullDetailsBody(
             }
 
             if (details.genres.isNotEmpty()) {
-                val rowIndex2 = nextIndex()
-                item {
-                    FocusableDetailsItem(
-                        index = rowIndex2,
-                        listState = listState,
-                        focusable = false
-                    ) {
-                        FullDetailsRow(label = stringResource(Res.string.details_full_genres)) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                details.genres.forEach { genre ->
-                                    FullDetailsChip(
-                                        label = genre.title,
-                                        onClick = genre.id?.let { id ->
-                                            {
-                                                lastSelectedChip = "$GenreChipPrefix$id"
-                                                onGenreSelected(id)
-                                            }
-                                        },
-                                        modifier = genre.id?.let { id ->
-                                            chipFocusRequesters["$GenreChipPrefix$id"]
-                                                ?.let { Modifier.focusRequester(it) }
-                                        } ?: Modifier,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                fullDetailsChipSection(
+                    index = nextIndex(),
+                    listState = listState,
+                    labelRes = Res.string.details_full_genres,
+                    chipPrefix = GenreChipPrefix,
+                    items = details.genres.map { genre ->
+                        FullDetailsChipItem(genre.id, genre.title, genre.id?.let { id -> { onGenreSelected(id) } })
+                    },
+                    chipFocusRequesters = chipFocusRequesters,
+                    onChipSelected = { lastSelectedChip = it },
+                )
             }
 
-            details.type?.let { value ->
-                val rowIndex3 = nextIndex()
-                item {
-                    FocusableDetailsItem(index = rowIndex3, listState = listState) {
-                        FullDetailsTextRow(stringResource(Res.string.details_full_type), value)
-                    }
-                }
+            details.type?.let { fullDetailsTextSection(nextIndex(), listState, Res.string.details_full_type, it) }
+            details.ageRating?.let {
+                fullDetailsTextSection(nextIndex(), listState, Res.string.details_full_age_rating, it)
             }
-            details.ageRating?.let { value ->
-                val rowIndex4 = nextIndex()
-                item {
-                    FocusableDetailsItem(index = rowIndex4, listState = listState) {
-                        FullDetailsTextRow(stringResource(Res.string.details_full_age_rating), value)
-                    }
-                }
+            details.status?.let { fullDetailsTextSection(nextIndex(), listState, Res.string.details_full_status, it) }
+            details.year?.let {
+                fullDetailsTextSection(nextIndex(), listState, Res.string.details_full_year, it.toString())
             }
-            details.status?.let { value ->
-                val rowIndex5 = nextIndex()
-                item {
-                    FocusableDetailsItem(index = rowIndex5, listState = listState) {
-                        FullDetailsTextRow(stringResource(Res.string.details_full_status), value)
-                    }
-                }
-            }
-            details.year?.let { value ->
-                val rowIndex6 = nextIndex()
-                item {
-                    FocusableDetailsItem(index = rowIndex6, listState = listState) {
-                        FullDetailsTextRow(stringResource(Res.string.details_full_year), value.toString())
-                    }
-                }
-            }
+
             if (details.studios.isNotEmpty()) {
-                val rowIndex7 = nextIndex()
-                item {
-                    FocusableDetailsItem(
-                        index = rowIndex7,
-                        listState = listState,
-                        focusable = false
-                    ) {
-                        FullDetailsRow(label = stringResource(Res.string.details_relation_studio)) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                details.studios.forEach { studio ->
-                                    FullDetailsChip(
-                                        label = studio.title,
-                                        onClick = studio.id?.let { id ->
-                                            {
-                                                lastSelectedChip = "$StudioChipPrefix$id"
-                                                onStudioSelected(id, studio.url)
-                                            }
-                                        },
-                                        modifier = studio.id?.let { id ->
-                                            chipFocusRequesters["$StudioChipPrefix$id"]
-                                                ?.let { Modifier.focusRequester(it) }
-                                        } ?: Modifier,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                fullDetailsChipSection(
+                    index = nextIndex(),
+                    listState = listState,
+                    labelRes = Res.string.details_relation_studio,
+                    chipPrefix = StudioChipPrefix,
+                    items = details.studios.map { studio ->
+                        FullDetailsChipItem(
+                            studio.id,
+                            studio.title,
+                            studio.id?.let { id -> { onStudioSelected(id, studio.url) } },
+                        )
+                    },
+                    chipFocusRequesters = chipFocusRequesters,
+                    onChipSelected = { lastSelectedChip = it },
+                )
             }
+
             if (details.creators.isNotEmpty()) {
-                val rowIndex8 = nextIndex()
-                item {
-                    FocusableDetailsItem(
-                        index = rowIndex8,
-                        listState = listState,
-                        focusable = false
-                    ) {
-                        FullDetailsRow(label = stringResource(Res.string.details_relation_director)) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                details.creators.forEach { creator ->
-                                    FullDetailsChip(
-                                        label = creator.title,
-                                        onClick = creator.id?.let { id ->
-                                            {
-                                                lastSelectedChip = "$CreatorChipPrefix$id"
-                                                onDirectorSelected(id)
-                                            }
-                                        },
-                                        modifier = creator.id?.let { id ->
-                                            chipFocusRequesters["$CreatorChipPrefix$id"]
-                                                ?.let { Modifier.focusRequester(it) }
-                                        } ?: Modifier,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                fullDetailsChipSection(
+                    index = nextIndex(),
+                    listState = listState,
+                    labelRes = Res.string.details_relation_director,
+                    chipPrefix = CreatorChipPrefix,
+                    items = details.creators.map { creator ->
+                        FullDetailsChipItem(
+                            creator.id,
+                            creator.title,
+                            creator.id?.let { id -> { onDirectorSelected(id) } },
+                        )
+                    },
+                    chipFocusRequesters = chipFocusRequesters,
+                    onChipSelected = { lastSelectedChip = it },
+                )
             }
+
             episodeProgress?.let {
-                val rowIndex9 = nextIndex()
-                item {
-                    FocusableDetailsItem(index = rowIndex9, listState = listState) {
-                        FullDetailsTextRow(stringResource(Res.string.details_full_episodes_progress), it)
-                    }
-                }
+                fullDetailsTextSection(nextIndex(), listState, Res.string.details_full_episodes_progress, it)
             }
             details.episodes?.nextDateEpochSeconds?.let {
-                val rowIndex10 = nextIndex()
-                item {
-                    FocusableDetailsItem(index = rowIndex10, listState = listState) {
-                        FullDetailsTextRow(
-                            stringResource(Res.string.details_full_next_episode),
-                            it.formatEpochSeconds()
-                        )
-                    }
-                }
+                fullDetailsTextSection(
+                    nextIndex(),
+                    listState,
+                    Res.string.details_full_next_episode,
+                    it.formatEpochSeconds(),
+                )
             }
         }
     }

@@ -77,8 +77,7 @@ object CastSupport {
     fun isSupported(context: Context): Boolean = decision(context).isSupported
 
     /** Решение с причиной. Считается один раз и кешируется на процесс. */
-    fun decision(context: Context): Decision =
-        cached ?: evaluate(context).also { cached = it }
+    fun decision(context: Context): Decision = cached ?: evaluate(context).also { cached = it }
 
     private fun evaluate(context: Context): Decision {
         // На ТВ кастовать некуда - и ровно там чаще всего живут древние GMS кастомных прошивок

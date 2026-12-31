@@ -12,9 +12,7 @@ private const val SEED_KEY = "seed"
 private const val TABLET_MIN_WIDTH_DP = 600
 private const val FALLBACK_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0"
 
-internal class AndroidAllohaPlatformEnvironment(
-    private val context: Context,
-) : AllohaPlatformEnvironment {
+internal class AndroidAllohaPlatformEnvironment(private val context: Context) : AllohaPlatformEnvironment {
 
     private val seed: Long by lazy {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

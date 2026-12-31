@@ -18,8 +18,6 @@ data class SearchFilterOptionsCache(
     val cachedAt: Long get() = entry.cachedAt
 }
 
-fun SearchPageCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun SearchPageCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)
 
-fun SearchFilterOptionsCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun SearchFilterOptionsCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)

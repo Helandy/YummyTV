@@ -6,7 +6,8 @@ import su.afk.yummy.tv.feature.main.ui.tv.navigation.TvNavigationHolder
 
 val featureMainUiTvModule = module {
     single { TvMainGraph(appClock = get(), navManager = get(), backStackHost = get(), navigationHolder = get()) }
-    single { TvNavigationHolder(
+    single {
+        TvNavigationHolder(
             account = get(),
             bloggerVideos = get(),
             collection = get(),
@@ -24,5 +25,6 @@ val featureMainUiTvModule = module {
             update = get(),
             errorScreen = get(),
             imageView = get(),
-        ) }
+        )
+    }
 }

@@ -24,23 +24,21 @@ fun IPlayerNavigator.getPlayerDest(
     animeId: Int,
     posterUrl: String = "",
     resumeFromMs: Long = 0L,
-): NavKey {
-    return getPlayerDest(
-        iframeUrl = video.iframeUrl,
-        animeTitle = animeTitle,
-        episode = video.episode,
-        playerName = video.player,
-        dubbing = video.dubbing,
-        selectedVideoId = video.id,
-        selectedPlayerId = video.playerId,
-        selectedScreenshotUrl = video.iframeUrl
-            .takeIf { it.isKodikPlayerUrl() }
-            .orEmpty(),
-        animeId = animeId,
-        posterUrl = posterUrl,
-        resumeFromMs = resumeFromMs,
-    )
-}
+): NavKey = getPlayerDest(
+    iframeUrl = video.iframeUrl,
+    animeTitle = animeTitle,
+    episode = video.episode,
+    playerName = video.player,
+    dubbing = video.dubbing,
+    selectedVideoId = video.id,
+    selectedPlayerId = video.playerId,
+    selectedScreenshotUrl = video.iframeUrl
+        .takeIf { it.isKodikPlayerUrl() }
+        .orEmpty(),
+    animeId = animeId,
+    posterUrl = posterUrl,
+    resumeFromMs = resumeFromMs,
+)
 
 fun List<PlayerVideoSource>.selectContinueWatchingVideo(
     videoId: Int,
@@ -56,13 +54,13 @@ fun List<PlayerVideoSource>.selectContinueWatchingVideo(
         ?: firstOrNull { episodeUrl.isNotBlank() && it.iframeUrl == episodeUrl }
         ?: firstOrNull {
             !episode.isPlaceholderEpisode() &&
-                    it.episode.episodeGroupKey() == episode.episodeGroupKey() &&
-                    it.player == playerName &&
-                    it.dubbing == dubbing
+                it.episode.episodeGroupKey() == episode.episodeGroupKey() &&
+                it.player == playerName &&
+                it.dubbing == dubbing
         }
         ?: firstOrNull {
             !episode.isPlaceholderEpisode() &&
-                    it.episode.episodeGroupKey() == episode.episodeGroupKey()
+                it.episode.episodeGroupKey() == episode.episodeGroupKey()
         }
 
     if (exact?.iframeUrl?.isSupportedPlayerUrl() == true) return exact

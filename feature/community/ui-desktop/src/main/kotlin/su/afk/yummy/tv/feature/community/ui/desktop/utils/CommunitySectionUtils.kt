@@ -12,8 +12,8 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_glossary_title
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_schedule
 import su.afk.yummy.tv.core.designsystem.desktop.site_pages_title
 import su.afk.yummy.tv.feature.community.model.CommunitySection
-import su.afk.yummy.tv.feature.messages.resources.Res as MessagesRes
 import su.afk.yummy.tv.feature.messages.resources.messages_title
+import su.afk.yummy.tv.feature.messages.resources.Res as MessagesRes
 
 internal fun CommunitySection.desktopLabelRes(): StringResource = when (this) {
     CommunitySection.ABOUT -> Res.string.site_pages_title

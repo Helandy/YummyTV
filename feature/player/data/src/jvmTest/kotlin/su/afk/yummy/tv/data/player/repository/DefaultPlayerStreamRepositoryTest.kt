@@ -4,9 +4,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 
 /**
  * Кэш resolve (3 минуты TTL, LRU на 8 записей) и выбор экстрактора. Истечение TTL не проверяем:
@@ -197,9 +197,7 @@ class DefaultPlayerStreamRepositoryTest : BaseUnitTest() {
             return hasSession.also { hasSession = false }
         }
 
-        override suspend fun extract(
-            request: PlayerStreamRequest,
-        ): PlayerStreamResolveResult {
+        override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult {
             extractCalls++
             return result
         }

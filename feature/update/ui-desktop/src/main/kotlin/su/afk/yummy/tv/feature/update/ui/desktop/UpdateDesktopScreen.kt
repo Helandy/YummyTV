@@ -96,7 +96,11 @@ fun UpdateDesktopScreen(
                 }
                 Text(
                     text = stringResource(
-                        if (destination.version.isBlank()) Res.string.desktop_updates_title else Res.string.desktop_update_title,
+                        if (destination.version.isBlank()) {
+                            Res.string.desktop_updates_title
+                        } else {
+                            Res.string.desktop_update_title
+                        },
                     ),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
@@ -146,7 +150,9 @@ fun UpdateDesktopScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     is ReleaseCheck.Available -> DesktopPrimaryPill(
-                        text = stringResource(if (check.installer) Res.string.update_get else Res.string.update_page) + " · " + check.version,
+                        text =
+                        stringResource(if (check.installer) Res.string.update_get else Res.string.update_page) + " · " +
+                            check.version,
                         icon = DesktopIcons.Downloads,
                         onClick = { onEvent(ReleaseHistoryEvent.OpenLatest) },
                         modifier = Modifier.testTag("getUpdate"),
@@ -168,10 +174,16 @@ fun UpdateDesktopScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             if (destination.required) {
-                                Text(stringResource(Res.string.desktop_update_required), color = MaterialTheme.colorScheme.error)
+                                Text(
+                                    stringResource(Res.string.desktop_update_required),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
                             }
                             if (destination.isPrerelease) {
-                                Text(stringResource(Res.string.desktop_update_prerelease), color = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    stringResource(Res.string.desktop_update_prerelease),
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                             }
                             if (destination.updatesCount > 0) {
                                 Text(stringResource(Res.string.desktop_update_count, destination.updatesCount))

@@ -45,7 +45,10 @@ class ContinueWatchingLaunchViewModelTest : BaseUnitTest() {
     fun setUp() {
         every { nav.backStack } returns listOf(ContinueWatchingLaunchDestination(ANIME_ID))
         every { detailsNavigator.getDetailsDest(ANIME_ID) } returns detailsKey
-        every { playerNavigator.getPlayerDest(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns playerKey
+        every {
+            playerNavigator.getPlayerDest(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns
+            playerKey
         every { settingsStore.yaniUserId } returns flowOf(1)
         coEvery { resolveLaunch(any(), any()) } returns launch()
     }
@@ -118,7 +121,8 @@ class ContinueWatchingLaunchViewModelTest : BaseUnitTest() {
 
     @Test
     fun `entry without a playable target opens details`() {
-        every { observeContinueWatching() } returns flowOf(listOf(entry(ANIME_ID, videoId = 0, episode = "", episodeUrl = "")))
+        every { observeContinueWatching() } returns
+            flowOf(listOf(entry(ANIME_ID, videoId = 0, episode = "", episodeUrl = "")))
 
         createViewModel()
 

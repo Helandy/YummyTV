@@ -49,7 +49,10 @@ internal class SecureYaniAuthPreferences(
         tokenStorage(KEY_SAVED_ACCOUNTS, KEY_SAVED_ACCOUNTS_MODE)
     }
 
-    private fun tokenStorage(recordKey: String, modeKey: String) = AuthTokenStorage(
+    private fun tokenStorage(
+        recordKey: String,
+        modeKey: String,
+    ) = AuthTokenStorage(
         store = prefsRecordStore(recordKey, modeKey),
         cipherFactory = cipherFactory::create,
         onStorageFailure = ::reportStorageFailure,
@@ -131,22 +134,25 @@ internal class SecureYaniAuthPreferences(
         cachedSessions?.let { return SavedSessionsReadResult.Present(it) }
         if (!prefs.contains(KEY_SAVED_ACCOUNTS)) return SavedSessionsReadResult.Absent
         val record = accountStorage.read()
-        if (record.isBlank()) {
+        return if (record.isBlank()) {
             // Битую запись AuthTokenStorage удалил сам (после успешного selfTest) — начинаем чисто.
-            if (!prefs.contains(KEY_SAVED_ACCOUNTS)) return SavedSessionsReadResult.Absent
-            // Шифр недоступен (selfTest() == false): AuthTokenStorage уже однократно отправил
-            // репорт и запомнил unreadableRecord — не дублируем ошибку на каждом чтении.
-            return SavedSessionsReadResult.Unavailable
-        }
-        return runCatching { SavedYaniSessionsCodec.decode(record) }
-            .onFailure { error ->
-                reportStorageFailure("Corrupt saved account sessions payload", error)
-                accountStorage.clear()
+            // Иначе шифр недоступен: AuthTokenStorage уже однократно отправил репорт.
+            if (!prefs.contains(KEY_SAVED_ACCOUNTS)) {
+                SavedSessionsReadResult.Absent
+            } else {
+                SavedSessionsReadResult.Unavailable
             }
-            .getOrNull()
-            ?.also { cachedSessions = it }
-            ?.let(SavedSessionsReadResult::Present)
-            ?: SavedSessionsReadResult.Absent
+        } else {
+            runCatching { SavedYaniSessionsCodec.decode(record) }
+                .onFailure { error ->
+                    reportStorageFailure("Corrupt saved account sessions payload", error)
+                    accountStorage.clear()
+                }
+                .getOrNull()
+                ?.also { cachedSessions = it }
+                ?.let(SavedSessionsReadResult::Present)
+                ?: SavedSessionsReadResult.Absent
+        }
     }
 
     private suspend fun readActiveSession(): YaniSessionSnapshot = storageMutex.withLock {
@@ -174,7 +180,10 @@ internal class SecureYaniAuthPreferences(
         }
     }
 
-    private fun prefsRecordStore(recordKey: String, modeKey: String) = object : TokenRecordStore {
+    private fun prefsRecordStore(
+        recordKey: String,
+        modeKey: String,
+    ) = object : TokenRecordStore {
         override fun readRecord(): String? = prefs.getString(recordKey, null)
 
         override fun writeRecord(record: String) {
@@ -194,13 +203,15 @@ internal class SecureYaniAuthPreferences(
         }
     }
 
-    private fun readPersistedMode(modeKey: String = KEY_STORAGE_MODE): TokenStorageMode =
-        prefs.getString(modeKey, null)
-            ?.let { name -> TokenStorageMode.entries.firstOrNull { it.name == name } }
-            ?: TokenStorageMode.KEYSTORE
+    private fun readPersistedMode(modeKey: String = KEY_STORAGE_MODE): TokenStorageMode = prefs.getString(modeKey, null)
+        ?.let { name -> TokenStorageMode.entries.firstOrNull { it.name == name } }
+        ?: TokenStorageMode.KEYSTORE
 
     /** Отказ keystore при успешном запасном режиме — событие, а не ошибка: токен сохранён. */
-    private fun trackStorageDegraded(message: String, error: Throwable?) {
+    private fun trackStorageDegraded(
+        message: String,
+        error: Throwable?,
+    ) {
         runCatching {
             analyticsTracker.track(
                 STORAGE_DEGRADED_EVENT,
@@ -215,7 +226,10 @@ internal class SecureYaniAuthPreferences(
     }
 
     /** Прошивка важнее стектрейса: по ней видно, что отказ keystore — не единичный случай. */
-    private fun reportStorageFailure(message: String, error: Throwable?) {
+    private fun reportStorageFailure(
+        message: String,
+        error: Throwable?,
+    ) {
         val details = buildString {
             append(message)
             append(" | ").append(Build.MANUFACTURER).append('/').append(Build.MODEL)

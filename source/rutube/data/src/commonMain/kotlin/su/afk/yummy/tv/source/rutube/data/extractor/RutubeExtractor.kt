@@ -35,23 +35,16 @@ internal class RutubeExtractor(
     private val userAgents: BrowserUserAgentProvider,
 ) : PlayerStreamExtractor {
 
-    private val RUTUBE_ORIGIN = "https://rutube.ru"
-    private val VIDEO_ID_PATTERN = Regex("(?i)([a-f0-9]{32})")
-    private val RESOLUTION_PATTERN = Regex("(?i)RESOLUTION=(\\d+)x(\\d+)")
-
     override fun supports(url: String): Boolean = url.isRutubePlayerUrl()
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult =
-        extractStream(
-            iframeUrl = request.iframeUrl,
-            autoQualityLabel = request.autoQualityLabel,
-        )?.toResolveResult() ?: PlayerStreamResolveResult.Failed("Rutube: no stream found")
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult = extractStream(
+        iframeUrl = request.iframeUrl,
+        autoQualityLabel = request.autoQualityLabel,
+    )?.toResolveResult() ?: PlayerStreamResolveResult.Failed("Rutube: no stream found")
 
     private suspend fun extractStream(
         iframeUrl: String,
-        autoQualityLabel: String = "auto"
+        autoQualityLabel: String = "auto",
     ): ExtractedStream? = withContext(Dispatchers.IO) {
         val normalizedUrl = normalizeUrl(iframeUrl)
 
@@ -78,7 +71,7 @@ internal class RutubeExtractor(
                     analyticsTracker.logExtractorFailure(
                         "Rutube",
                         normalizedUrl,
-                        "video_balancer stream not found"
+                        "video_balancer stream not found",
                     )
                     return@withContext null
                 }
@@ -100,7 +93,7 @@ internal class RutubeExtractor(
                 "Rutube",
                 normalizedUrl,
                 "unexpected extractor error",
-                e
+                e,
             )
             null
         }
@@ -116,14 +109,14 @@ internal class RutubeExtractor(
             httpClient.fetchText(
                 url = streamUrl,
                 headers = fetchHeaders(referer),
-                throwOnFailure = true
+                throwOnFailure = true,
             )
         }.getOrElse {
             analyticsTracker.logExtractorFailure(
                 "Rutube",
                 streamUrl,
                 "failed to load master playlist, fallback to auto",
-                it
+                it,
             )
             return candidates.withAutoQualityLabel(autoQualityLabel)
         }
@@ -180,7 +173,10 @@ internal class RutubeExtractor(
         return VIDEO_ID_PATTERN.find(url)?.groupValues?.getOrNull(1)
     }
 
-    private fun normalizeUrl(url: String, baseUrl: String = ""): String {
+    private fun normalizeUrl(
+        url: String,
+        baseUrl: String = "",
+    ): String {
         val trimmed = url.trim().trim('"').trim('\'')
         if (trimmed.isBlank()) return ""
 
@@ -199,6 +195,11 @@ internal class RutubeExtractor(
         HttpHeaderNames.USER_AGENT to userAgents.userAgent,
     )
 
-    private fun fetchHeaders(referer: String): Map<String, String> =
-        streamHeaders(referer) + ("Accept" to "*/*")
+    private fun fetchHeaders(referer: String): Map<String, String> = streamHeaders(referer) + ("Accept" to "*/*")
+
+    private companion object {
+        const val RUTUBE_ORIGIN = "https://rutube.ru"
+        val VIDEO_ID_PATTERN = Regex("(?i)([a-f0-9]{32})")
+        val RESOLUTION_PATTERN = Regex("""(?i)RESOLUTION=(\d+)x(\d+)""")
+    }
 }

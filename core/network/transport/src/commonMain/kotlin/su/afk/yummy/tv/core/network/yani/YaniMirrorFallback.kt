@@ -64,7 +64,10 @@ class YaniMirrorFallback(
     internal fun staticMirrorSourceOrNull(): StaticMirrorYaniMirrorSource? = staticMirrorSources.firstOrNull()
 
     @PublishedApi
-    internal suspend fun fetchStaticMirrorText(source: StaticMirrorYaniMirrorSource, path: String): String? {
+    internal suspend fun fetchStaticMirrorText(
+        source: StaticMirrorYaniMirrorSource,
+        path: String,
+    ): String? {
         val raw = source.fetchMirrorJson(path) ?: return null
         lastCopyUpdatedSec = source.lastUpdatedAtSec ?: lastCopyUpdatedSec
         return raw
@@ -94,21 +97,19 @@ class YaniMirrorFallback(
         return hits
     }
 
-    private suspend fun currentLanguageCodeOrNull(): String? =
-        runCatching { settingsStore.yaniContentLanguage.first().apiCode }.getOrNull()
+    private suspend fun currentLanguageCodeOrNull(): String? = runCatching {
+        settingsStore.yaniContentLanguage.first().apiCode
+    }.getOrNull()
 
     /** Выполняет [primary] (yani), а при его недоступности — [mirror] (статическая копия, если подключена). */
-    suspend fun <T> call(primary: suspend () -> T, mirror: suspend () -> T): T {
+    suspend fun <T> call(
+        primary: suspend () -> T,
+        mirror: suspend () -> T,
+    ): T {
         if (!hasStaticMirror) return primary()
         val trace = currentCoroutineContext()[MirrorTrace]
         if (now() < openUntil) {
-            return try {
-                mirror().also { markCopy(trace) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                runPrimary(primary)
-            }
+            return callWhenOpen(primary, mirror, trace)
         }
         return try {
             runPrimary(primary)
@@ -116,26 +117,43 @@ class YaniMirrorFallback(
             throw e
         } catch (e: Exception) {
             if (!e.isYaniOutage()) throw e
-            try {
-                mirror().also {
-                    recordYaniOutage()
-                    markCopy(trace)
-                }
-            } catch (m: CancellationException) {
-                throw m
-            } catch (_: Exception) {
-                throw e
-            }
+            fallbackToMirror(mirror, trace, originalError = e)
         }
     }
 
-    /** Выполняет [primary]; при успехе закрывает автомат и сбрасывает плашку копии. */
-    private suspend fun <T> runPrimary(primary: suspend () -> T): T =
-        primary().also {
-            failures = 0
-            openUntil = 0L
-            _state.value = MirrorState()
+    private suspend fun <T> callWhenOpen(
+        primary: suspend () -> T,
+        mirror: suspend () -> T,
+        trace: MirrorTrace?,
+    ): T = try {
+        mirror().also { markCopy(trace) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        runPrimary(primary)
+    }
+
+    private suspend fun <T> fallbackToMirror(
+        mirror: suspend () -> T,
+        trace: MirrorTrace?,
+        originalError: Exception,
+    ): T = try {
+        mirror().also {
+            recordYaniOutage()
+            markCopy(trace)
         }
+    } catch (m: CancellationException) {
+        throw m
+    } catch (_: Exception) {
+        throw originalError
+    }
+
+    /** Выполняет [primary]; при успехе закрывает автомат и сбрасывает плашку копии. */
+    private suspend fun <T> runPrimary(primary: suspend () -> T): T = primary().also {
+        failures = 0
+        openUntil = 0L
+        _state.value = MirrorState()
+    }
 
     /**
      * Учитывает сбой yani только когда копия смогла ответить — значит интернет на устройстве есть,
@@ -159,4 +177,7 @@ class YaniMirrorFallback(
 }
 
 /** [active] — ответы сейчас идут из статической копии, а не из yani; [copyUpdatedAtSec] — когда копия собрана (эпоха, секунды), если известно. */
-data class MirrorState(val active: Boolean = false, val copyUpdatedAtSec: Long? = null)
+data class MirrorState(
+    val active: Boolean = false,
+    val copyUpdatedAtSec: Long? = null,
+)

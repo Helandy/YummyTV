@@ -1,5 +1,6 @@
 package su.afk.yummy.tv.source.animebesst.data.repository
 
+import kotlinx.io.IOException
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.reportResolveStep
 import su.afk.yummy.tv.source.animebesst.data.network.AnimebesstApi
@@ -10,12 +11,9 @@ import su.afk.yummy.tv.source.animebesst.data.utils.animebesstQualities
 import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstStreams
 import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstTarget
 import su.afk.yummy.tv.source.animebesst.domain.repository.AnimebesstRepository
-import kotlinx.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-internal class AnimebesstRepositoryImpl(
-    private val api: AnimebesstApi,
-) : AnimebesstRepository {
+internal class AnimebesstRepositoryImpl(private val api: AnimebesstApi) : AnimebesstRepository {
 
     /**
      * Цепочка: страница тайтла (основной хост, при сбое сети зеркала по очереди) → `var videoList` → страница плеера серии →
@@ -23,14 +21,25 @@ internal class AnimebesstRepositoryImpl(
      * блокировки не затрагивает; ссылки CDN не подписаны.
      */
     override suspend fun getStreams(target: AnimebesstTarget): AnimebesstStreams? {
-        val page = page(target) ?: return null
-        reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
-        val playerUrl = animebesstPlayerUrl(page, target.episode) ?: run { reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound); return null }
-        reportResolveStep(PlayerStreamResolveStatus.ExtractingLink)
-        val masterUrl = animebesstMaster(api.getText(playerUrl) ?: return null) ?: run { reportResolveStep(PlayerStreamResolveStatus.LinkNotFound); return null }
+        val masterUrl = resolveMasterUrl(target) ?: return null
         reportResolveStep(PlayerStreamResolveStatus.LoadingPlaylist)
         val master = api.getText(masterUrl) ?: return null
         return AnimebesstStreams(qualities = animebesstQualities(master, masterUrl), masterUrl = masterUrl)
+    }
+
+    private suspend fun resolveMasterUrl(target: AnimebesstTarget): String? {
+        val page = page(target) ?: return null
+        reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
+        val playerUrl = animebesstPlayerUrl(page, target.episode)
+        if (playerUrl == null) {
+            reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound)
+            return null
+        }
+        reportResolveStep(PlayerStreamResolveStatus.ExtractingLink)
+        val playerHtml = api.getText(playerUrl) ?: return null
+        return animebesstMaster(playerHtml).also {
+            if (it == null) reportResolveStep(PlayerStreamResolveStatus.LinkNotFound)
+        }
     }
 
     /**

@@ -31,8 +31,8 @@ import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_viewing_order
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_viewing_order_current
 import su.afk.yummy.tv.core.model.anime.AnimeViewingOrderItem
-import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 import su.afk.yummy.tv.feature.details.resources.details_mobile_universe_show_all
+import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 
 /**
  * TV-лента «Хронология франшизы» (`viewing-order.webp` / `DetailsUniverseRow`):
@@ -69,7 +69,7 @@ internal fun DetailsUniverseRow(
         )
 
         DesktopHorizontalCarousel(horizontalSpacing = 14.dp) {
-            itemsIndexed(items, key = { index, it -> "vo_${it.animeId}_$index" }) { index, item ->
+            itemsIndexed(items, key = { index, item -> "vo_${item.animeId}_$index" }) { index, item ->
                 val isCurrent = item.animeId == currentAnimeId
                 val posterUrl = item.poster?.big ?: item.poster?.medium ?: item.poster?.small
                 Column(
@@ -85,7 +85,11 @@ internal fun DetailsUniverseRow(
                         },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isCurrent) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
 
                     Row(
@@ -121,7 +125,11 @@ internal fun DetailsUniverseRow(
                                 text = "${index + 1}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                color = if (isCurrent) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
                             )
                         }
                         Box(

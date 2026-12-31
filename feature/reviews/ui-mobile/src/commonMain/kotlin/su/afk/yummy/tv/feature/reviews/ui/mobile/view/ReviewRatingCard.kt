@@ -15,14 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.domain.reviews.model.ReviewRating
-import su.afk.yummy.tv.feature.reviews.ui.mobile.utils.reviewScoreColor
 import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.review_rating_title
+import su.afk.yummy.tv.feature.reviews.ui.mobile.utils.reviewScoreColor
 @Composable
 internal fun ReviewRatingCard(
     rating: ReviewRating,

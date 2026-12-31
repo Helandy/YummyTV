@@ -43,5 +43,7 @@ data class EpisodeThumbnail(
  * (`episode_thumb:`, `tenrai_thumb:`, `kodik_thumb:`) больше не читаем: иначе диск отдал бы их мимо резолвера.
  * v3: в цепочке появилась своя копия кадра в AVIF (свой хост статики), старые снимки диска отдаются мимо неё.
  */
-fun episodeThumbnailCacheKey(animeId: Int, episode: String): String =
-    "episode_thumb_v3:$animeId:${episode.episodeGroupKey()}"
+fun episodeThumbnailCacheKey(
+    animeId: Int,
+    episode: String,
+): String = "episode_thumb_v3:$animeId:${episode.episodeGroupKey()}"

@@ -6,7 +6,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.common.coroutines.AppClock
 import su.afk.yummy.tv.core.designsystem.baseScreen.ScreenNavigator
 import su.afk.yummy.tv.core.designsystem.components.rememberGlobalToastState
@@ -28,6 +27,7 @@ import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalDecorationsEnable
 import su.afk.yummy.tv.core.designsystem.seasonal.LocalSeasonalThemeOverride
 import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalPrompt
 import su.afk.yummy.tv.core.designsystem.theme.YummyTvTheme
+import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.host.AppNavHost
 import su.afk.yummy.tv.core.navigation.manager.BackStackHost
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -122,14 +122,21 @@ class MobileMainGraph internal constructor(
                     )
                     GuestAuthPromptMobileDialog(
                         visible = state.showGuestAuthPrompt,
-                        ready = tabRootReady && state.seasonalPrompt == null && !state.showMainOnboardingTour && !state.showYaniAppLimitDialog,
+                        ready =
+                        tabRootReady && state.seasonalPrompt == null && !state.showMainOnboardingTour &&
+                            !state.showYaniAppLimitDialog,
                         onSignIn = { onEvent(MainState.Event.GuestAuthPromptSignInSelected) },
                         onDismiss = { onEvent(MainState.Event.GuestAuthPromptDismissed) },
                     )
                     GuestLibraryTransferMobileDialog(
                         prompt = state.guestLibraryTransferPrompt,
                         ready = state.guestLibraryTransferPrompt?.isManualRequest == true ||
-                            (tabRootReady && state.seasonalPrompt == null && !state.showMainOnboardingTour && !state.showYaniAppLimitDialog),
+                            (
+                                tabRootReady &&
+                                    state.seasonalPrompt == null &&
+                                    !state.showMainOnboardingTour &&
+                                    !state.showYaniAppLimitDialog
+                                ),
                         onConfirm = { onEvent(MainState.Event.GuestLibraryTransferConfirmed) },
                         onDismiss = { onEvent(MainState.Event.GuestLibraryTransferDismissed) },
                     )

@@ -8,9 +8,8 @@ private const val PREFIX = "source://torrent/"
 internal fun isTorrentSourceUrl(url: String): Boolean = url.startsWith(PREFIX, ignoreCase = true)
 
 /** `source://torrent/{animeId}/{episode}?q={запрос}&q={запрос}`: серия и запросы закодированы. */
-internal fun TorrentTarget.toSourceUrl(): String =
-    PREFIX + animeId + "/" + episode.urlEncoded() +
-        queries.joinToString(separator = "&", prefix = "?") { "q=" + it.urlEncoded() }
+internal fun TorrentTarget.toSourceUrl(): String = PREFIX + animeId + "/" + episode.urlEncoded() +
+    queries.joinToString(separator = "&", prefix = "?") { "q=" + it.urlEncoded() }
 
 internal fun parseTorrentSourceUrl(url: String): TorrentTarget? {
     if (!isTorrentSourceUrl(url)) return null

@@ -47,5 +47,7 @@ val featureVideoDownloadPresentationModule = module {
     factory { VideoDownloadEpisodeFlagsHandler(observeEpisodeFlags = get(), appearanceSettings = get()) }
     factory { VideoDownloadNavigator() }
     single<IVideoDownloadNavigator> { get<VideoDownloadNavigator>() }
-    factory<DeepLinkResolver>(named("FeatureVideoDownloadPresentation.bindVideoDownloadDeepLinkResolver")) { get<VideoDownloadDeepLinkResolver>() }
+    factory<DeepLinkResolver>(named("FeatureVideoDownloadPresentation.bindVideoDownloadDeepLinkResolver")) {
+        get<VideoDownloadDeepLinkResolver>()
+    }
 }

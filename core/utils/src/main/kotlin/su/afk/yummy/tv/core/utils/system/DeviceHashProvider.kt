@@ -11,9 +11,7 @@ import java.security.MessageDigest
  * устройство, а не на приложение).
  */
 
-class DeviceHashProvider(
-    private val context: Context,
-) {
+class DeviceHashProvider(private val context: Context) {
     fun get(): String? {
         val androidId = Settings.Secure.getString(
             context.contentResolver,

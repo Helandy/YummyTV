@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 
 @Composable
-internal fun FullDetailsTextRow(label: String, value: String) {
+internal fun FullDetailsTextRow(
+    label: String,
+    value: String,
+) {
     FullDetailsRow(label = label) {
         Text(
             text = value,

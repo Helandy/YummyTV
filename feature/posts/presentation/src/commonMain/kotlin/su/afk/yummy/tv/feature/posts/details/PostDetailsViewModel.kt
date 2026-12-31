@@ -95,7 +95,7 @@ class PostDetailsViewModel(
                 setState {
                     copy(
                         loading = false,
-                        error = UiText.Failure(it)
+                        error = UiText.Failure(it),
                     )
                 }
             },
@@ -104,7 +104,8 @@ class PostDetailsViewModel(
 
     private fun vote(target: PostVote) {
         if (currentState.currentUserId <= 0) {
-            toast(UiText.ComposeRes(Res.string.posts_auth_required)); return
+            toast(UiText.ComposeRes(Res.string.posts_auth_required))
+            return
         }
         if (currentState.voting) return
         val old = currentState.details ?: return
@@ -112,21 +113,25 @@ class PostDetailsViewModel(
         setState {
             copy(
                 details = old.copy(reaction = old.reaction.optimistic(actualTarget)),
-                voting = true
+                voting = true,
             )
         }
         viewModelScope.launch {
             runSuspendCatching {
-                if (actualTarget == PostVote.NONE) removePostVote(postId) else votePost(
-                    postId,
-                    actualTarget
-                )
+                if (actualTarget == PostVote.NONE) {
+                    removePostVote(postId)
+                } else {
+                    votePost(
+                        postId,
+                        actualTarget,
+                    )
+                }
             }.fold(
                 { saved ->
                     setState {
                         copy(
                             details = details?.copy(reaction = saved),
-                            voting = false
+                            voting = false,
                         )
                     }
                 },

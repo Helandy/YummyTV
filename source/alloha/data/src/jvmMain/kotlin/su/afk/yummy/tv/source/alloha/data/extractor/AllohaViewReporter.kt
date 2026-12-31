@@ -162,7 +162,11 @@ internal class AllohaViewReporter(
     }
 
     @Synchronized
-    private fun emit(type: String, vararg extra: Pair<String, Any?>, paused: Boolean = false) {
+    private fun emit(
+        type: String,
+        vararg extra: Pair<String, Any?>,
+        paused: Boolean = false,
+    ) {
         val now = System.currentTimeMillis()
         val duration = durationMs()
         val event = JSONObject()
@@ -225,7 +229,10 @@ internal class AllohaViewReporter(
         post("/stat", body.build())
     }
 
-    private fun post(path: String, body: FormBody) {
+    private fun post(
+        path: String,
+        body: FormBody,
+    ) {
         if (restricted) return
         val request = Request.Builder().url(origin + path).post(body)
             .header(HttpHeaderNames.USER_AGENT, userAgent)

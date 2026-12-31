@@ -19,25 +19,23 @@ internal class UserProfileContentHandler(
     private val getUserFavoriteAnimeList: GetUserFavoriteAnimeListUseCase,
     private val getUserAnimeList: GetUserAnimeListUseCase,
 ) {
-    suspend fun loadOverview(userId: Int): Result<Pair<UserProfileSummary, UserStats>> =
-        runSuspendCatching {
-            coroutineScope {
-                val profile = async { getUserProfileSummary(userId) }
-                val stats = async { getUserStats(userId) }
-                profile.await() to stats.await()
-            }
+    suspend fun loadOverview(userId: Int): Result<Pair<UserProfileSummary, UserStats>> = runSuspendCatching {
+        coroutineScope {
+            val profile = async { getUserProfileSummary(userId) }
+            val stats = async { getUserStats(userId) }
+            profile.await() to stats.await()
         }
+    }
 
     suspend fun loadLists(
         userId: Int,
         filter: UserProfileState.ListFilter,
         force: Boolean,
-    ): Result<List<UserAnimeListItem>> =
-        runSuspendCatching {
-            if (filter == UserProfileState.ListFilter.FAVORITES) {
-                getUserFavoriteAnimeList(userId, forceRefresh = force)
-            } else {
-                getUserAnimeList(userId, requireNotNull(filter.list), forceRefresh = force)
-            }
+    ): Result<List<UserAnimeListItem>> = runSuspendCatching {
+        if (filter == UserProfileState.ListFilter.FAVORITES) {
+            getUserFavoriteAnimeList(userId, forceRefresh = force)
+        } else {
+            getUserAnimeList(userId, requireNotNull(filter.list), forceRefresh = force)
         }
+    }
 }

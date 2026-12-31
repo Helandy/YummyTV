@@ -9,8 +9,7 @@ import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-private fun WatchHistoryCell.toJavaLocalDate(): LocalDate =
-    LocalDate.ofEpochDay(date.epochDay)
+private fun WatchHistoryCell.toJavaLocalDate(): LocalDate = LocalDate.ofEpochDay(date.epochDay)
 
 actual fun WatchHistoryCell.dayTitle(): String = dayTitle(Locale.getDefault())
 

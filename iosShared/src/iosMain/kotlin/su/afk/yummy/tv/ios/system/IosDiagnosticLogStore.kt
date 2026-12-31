@@ -26,12 +26,18 @@ import su.afk.yummy.tv.ios.IosBuildInfo
  * Кольцевое хранилище диагностических логов iOS в `Caches/yummytv_diagnostics.log`
  * с экспортом дампа для шаринга или сохранения в `Documents`.
  */
-internal class IosDiagnosticLogStore : DiagnosticLogSink, DiagnosticLogExporter {
+internal class IosDiagnosticLogStore :
+    DiagnosticLogSink,
+    DiagnosticLogExporter {
 
     private val fileSystem: FileSystem = FileSystem.SYSTEM
     private val inMemoryTail = ArrayDeque<String>(MAX_MEMORY_LINES)
 
-    override fun write(tag: String, throwable: Throwable?, message: String) {
+    override fun write(
+        tag: String,
+        throwable: Throwable?,
+        message: String,
+    ) {
         val line = buildString {
             append(formatTimestamp(currentEpochMillis()))
             append(" [")
@@ -106,23 +112,21 @@ internal class IosDiagnosticLogStore : DiagnosticLogSink, DiagnosticLogExporter 
 
     private fun logFilePath(): Path = "${cachesDir()}/yummytv_diagnostics.log".toPath()
 
-    private fun cachesDir(): String =
-        NSFileManager.defaultManager.URLForDirectory(
-            directory = NSCachesDirectory,
-            inDomain = NSUserDomainMask,
-            appropriateForURL = null,
-            create = true,
-            error = null,
-        )?.path ?: "/tmp"
+    private fun cachesDir(): String = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSCachesDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = true,
+        error = null,
+    )?.path ?: "/tmp"
 
-    private fun documentsDir(): String =
-        NSFileManager.defaultManager.URLForDirectory(
-            directory = NSDocumentDirectory,
-            inDomain = NSUserDomainMask,
-            appropriateForURL = null,
-            create = true,
-            error = null,
-        )?.path ?: cachesDir()
+    private fun documentsDir(): String = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSDocumentDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = true,
+        error = null,
+    )?.path ?: cachesDir()
 
     private fun formatTimestamp(epochMillis: Long): String {
         val formatter = NSDateFormatter().apply {

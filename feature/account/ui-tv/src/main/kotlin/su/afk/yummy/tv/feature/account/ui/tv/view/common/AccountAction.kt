@@ -34,9 +34,47 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
 
 private const val FOCUSED_SCALE = 1.015f
+
+private data class AccountActionColors(
+    val container: Color,
+    val content: Color,
+    val hint: Color,
+    val border: Color,
+)
+
+@Composable
+private fun resolveAccountActionColors(
+    focused: Boolean,
+    selected: Boolean,
+    enabled: Boolean,
+): AccountActionColors {
+    val activeFocus = focused && enabled
+    val container = when {
+        activeFocus -> MaterialTheme.colorScheme.primary
+        selected && enabled -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.025f)
+        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+    }
+    val content = when {
+        activeFocus -> MaterialTheme.colorScheme.onPrimary
+        selected && enabled -> MaterialTheme.colorScheme.primary
+        enabled -> MaterialTheme.colorScheme.onBackground
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val hint = if (activeFocus) {
+        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val border = if (activeFocus) {
+        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f)
+    } else {
+        Color.Transparent
+    }
+    return AccountActionColors(container, content, hint, border)
+}
 
 @Composable
 internal fun AccountAction(
@@ -57,22 +95,7 @@ internal fun AccountAction(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(10.dp)
-    val containerColor = when {
-        focused && enabled -> MaterialTheme.colorScheme.primary
-        selected && enabled -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.025f)
-        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
-    }
-    val contentColor = when {
-        focused && enabled -> MaterialTheme.colorScheme.onPrimary
-        selected && enabled -> MaterialTheme.colorScheme.primary
-        enabled -> MaterialTheme.colorScheme.onBackground
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val hintColor = when {
-        focused && enabled -> MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val colors = resolveAccountActionColors(focused = focused, selected = selected, enabled = enabled)
     val actionModifier = modifier
         .let { if (iconOnly) it else it.fillMaxWidth() }
         .let {
@@ -89,32 +112,19 @@ internal fun AccountAction(
                 it
             }
         }
-        .accountActionKeyEvents(
-            onDirectionLeft = onDirectionLeft,
-            onDirectionRight = onDirectionRight,
-        )
+        .accountActionKeyEvents(onDirectionLeft = onDirectionLeft, onDirectionRight = onDirectionRight)
         .clip(shape)
-        .background(
-            color = containerColor,
-            shape = shape,
-        )
-        .border(
-            width = if (focused && enabled) 3.dp else 2.dp,
-            color = if (focused && enabled) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f)
-            else Color.Transparent,
-            shape = shape,
-        )
-        .padding(
-            horizontal = if (iconOnly) 12.dp else 16.dp,
-            vertical = 14.dp,
-        )
+        .background(color = colors.container, shape = shape)
+        .border(width = if (focused && enabled) 3.dp else 2.dp, color = colors.border, shape = shape)
+        .padding(horizontal = if (iconOnly) 12.dp else 16.dp, vertical = 14.dp)
+
     if (iconOnly) {
         Box(modifier = actionModifier, contentAlignment = Alignment.Center) {
             icon?.let {
                 Icon(
                     imageVector = it,
                     contentDescription = label,
-                    tint = contentColor,
+                    tint = colors.content,
                     modifier = Modifier.size(26.dp),
                 )
             }
@@ -130,7 +140,7 @@ internal fun AccountAction(
             Icon(
                 imageVector = it,
                 contentDescription = null,
-                tint = contentColor,
+                tint = colors.content,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -139,7 +149,7 @@ internal fun AccountAction(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = contentColor,
+                color = colors.content,
                 maxLines = labelMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -147,7 +157,7 @@ internal fun AccountAction(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = hintColor,
+                    color = colors.hint,
                     minLines = hintMinLines,
                     maxLines = maxOf(2, hintMinLines),
                     overflow = TextOverflow.Ellipsis,
@@ -163,17 +173,9 @@ private fun Modifier.accountActionKeyEvents(
 ): Modifier {
     if (onDirectionLeft == null && onDirectionRight == null) return this
     return onPreviewKeyEvent { event ->
-        handleAccountActionKeyEvent(
-            event = event,
-            onDirectionLeft = onDirectionLeft,
-            onDirectionRight = onDirectionRight,
-        )
+        handleAccountActionKeyEvent(event, onDirectionLeft, onDirectionRight)
     }.onKeyEvent { event ->
-        handleAccountActionKeyEvent(
-            event = event,
-            onDirectionLeft = onDirectionLeft,
-            onDirectionRight = onDirectionRight,
-        )
+        handleAccountActionKeyEvent(event, onDirectionLeft, onDirectionRight)
     }
 }
 

@@ -5,7 +5,6 @@ import android.media.tv.TvContract
 import android.os.Build
 import androidx.activity.result.ActivityResultCaller
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -21,6 +20,7 @@ import su.afk.yummy.tv.core.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.tv.api.ITvIntegration
 import su.afk.yummy.tv.core.tv.api.TvChannelContentProvider
+import kotlin.time.Duration.Companion.seconds
 
 internal class TvIntegration(
     private val watchProgressStore: WatchProgressStorage,
@@ -69,7 +69,7 @@ internal class TvIntegration(
         scope: CoroutineScope,
     ) {
         val launcher = activityResultCaller.registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
+            ActivityResultContracts.StartActivityForResult(),
         ) { refreshPreviewChannelStatus() }
 
         scope.launch {
@@ -78,7 +78,7 @@ internal class TvIntegration(
                 runCatching {
                     launcher.launch(
                         Intent(TvContract.ACTION_REQUEST_CHANNEL_BROWSABLE)
-                            .putExtra(TvContract.EXTRA_CHANNEL_ID, channelId)
+                            .putExtra(TvContract.EXTRA_CHANNEL_ID, channelId),
                     )
                 }
             }

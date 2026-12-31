@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.kotlinSerialization)
+    id("yummytv.ktlint")
 }
 
 val yaniApplicationTokenValue = Properties().apply {

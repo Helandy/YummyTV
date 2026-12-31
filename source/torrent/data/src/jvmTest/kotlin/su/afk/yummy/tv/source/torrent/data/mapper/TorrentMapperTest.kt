@@ -1,13 +1,13 @@
 package su.afk.yummy.tv.source.torrent.data.mapper
 
+import kotlinx.serialization.decodeFromString
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import su.afk.yummy.tv.core.testing.BaseUnitTest
-import su.afk.yummy.tv.source.torrent.data.dto.JackettResponseDto
 import su.afk.yummy.tv.source.torrent.data.dto.JacRedTorrentDto
+import su.afk.yummy.tv.source.torrent.data.dto.JackettResponseDto
 import su.afk.yummy.tv.source.torrent.data.dto.TorrServerTorrentDto
 import su.afk.yummy.tv.source.torrent.data.utils.torrentJson
-import kotlinx.serialization.decodeFromString
 
 class TorrentMapperTest : BaseUnitTest() {
 
@@ -30,7 +30,8 @@ class TorrentMapperTest : BaseUnitTest() {
 
     @Test
     fun `jackett uses magnet uri then link`() {
-        val json = """{"Results":[{"Tracker":"t","Title":"A","Size":5,"Seeders":7,"Peers":2,"MagnetUri":null,"Link":"http://l"}],"Indexers":[]}"""
+        val json = """{"Results":[{"Tracker":"t","Title":"A","Size":5,"Seeders":7,"Peers":2,""" +
+            """"MagnetUri":null,"Link":"http://l"}],"Indexers":[]}"""
 
         val result = torrentJson.decodeFromString<JackettResponseDto>(json).toDomain().single()
 

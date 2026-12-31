@@ -14,9 +14,8 @@ import su.afk.yummy.tv.source.dreamerscast.domain.model.DreamerscastTarget
  * ручки наличия на сервере YummyTV: `key` — `{id}-{slug}`, `url` — страница релиза. Ссылок на файлы здесь нет: HLS берётся из
  * плеера страницы при открытии.
  */
-internal class DreamerscastExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class DreamerscastExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

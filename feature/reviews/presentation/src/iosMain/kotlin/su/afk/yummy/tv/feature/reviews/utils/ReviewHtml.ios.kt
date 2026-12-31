@@ -49,5 +49,6 @@ actual fun parseReviewBlocks(html: String): List<ReviewContentBlock> {
     return result.ifEmpty { listOf(ReviewContentBlock.Paragraph(1, "")) }
 }
 
-actual fun reviewAnnotatedText(block: ReviewContentBlock.Paragraph): AnnotatedString =
-    buildAnnotatedString { append(block.text) }
+actual fun reviewAnnotatedText(block: ReviewContentBlock.Paragraph): AnnotatedString = buildAnnotatedString {
+    append(block.text)
+}

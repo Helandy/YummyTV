@@ -139,7 +139,10 @@ internal fun SidebarNavItem(
         itemContent()
     } else {
         TooltipBox(
-            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.End, spacingBetweenTooltipAndAnchor = 8.dp),
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                TooltipAnchorPosition.End,
+                spacingBetweenTooltipAndAnchor = 8.dp,
+            ),
             tooltip = {
                 PlainTooltip(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,

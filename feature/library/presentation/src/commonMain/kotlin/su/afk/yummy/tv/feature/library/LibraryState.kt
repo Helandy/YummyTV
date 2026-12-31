@@ -58,8 +58,12 @@ class LibraryState {
     /** Пользовательские действия на экране библиотеки. */
     sealed interface Event : UiEvent {
         data object ListTransferSelected : Event
+
         /** Пользователь выбрал аниме с указанным идентификатором. */
-        data class AnimeSelected(val animeId: Int, val animeName: String? = null) : Event
+        data class AnimeSelected(
+            val animeId: Int,
+            val animeName: String? = null,
+        ) : Event
 
         /** Пользователь выбрал элемент продолжения просмотра. */
         data class ContinueWatchingSelected(val entry: HomeContinueWatchingItem) : Event
@@ -90,7 +94,10 @@ class LibraryState {
         data object RetrySelected : Event
 
         /** Пользователь удалил тайтл из указанной части библиотеки. */
-        data class RemoveEntry(val animeId: Int, val target: LibraryRemoveTarget) : Event
+        data class RemoveEntry(
+            val animeId: Int,
+            val target: LibraryRemoveTarget,
+        ) : Event
 
         /** Пользователь скрыл запись продолжения просмотра. */
         data class RemoveWatchProgress(val entry: HomeContinueWatchingItem) : Event

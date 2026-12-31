@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.domain.account.usecase
 
-import su.afk.yummy.tv.domain.account.utils.notifyBooleanMutationFailure
 import su.afk.yummy.tv.domain.account.model.AccountMutationAction
 import su.afk.yummy.tv.domain.account.repository.AccountMutationErrorRepository
 import su.afk.yummy.tv.domain.account.repository.VideoWatchesRepository
+import su.afk.yummy.tv.domain.account.utils.notifyBooleanMutationFailure
 
 /** Удаляет отметки просмотра для удалённых видео. */
 class RemoveWatchedVideosUseCase(
@@ -15,7 +15,7 @@ class RemoveWatchedVideosUseCase(
         if (ids.isEmpty()) return true
         return notifyBooleanMutationFailure(
             mutationErrorNotifier,
-            AccountMutationAction.REMOVE_WATCHED
+            AccountMutationAction.REMOVE_WATCHED,
         ) {
             repository.removeWatched(ids)
         }

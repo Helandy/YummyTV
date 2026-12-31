@@ -17,10 +17,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.captcha_phone
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
-import su.afk.yummy.tv.feature.account.ui.desktop.view.CaptchaChallenge
 import su.afk.yummy.tv.feature.account.passwordreset.PasswordResetState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_captcha_hint_tv
@@ -33,6 +31,8 @@ import su.afk.yummy.tv.feature.account.resources.password_reset_send
 import su.afk.yummy.tv.feature.account.resources.password_reset_success
 import su.afk.yummy.tv.feature.account.resources.password_reset_success_description
 import su.afk.yummy.tv.feature.account.resources.password_reset_title
+import su.afk.yummy.tv.feature.account.ui.desktop.view.CaptchaChallenge
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun PasswordResetDesktopScreen(
@@ -43,7 +43,9 @@ fun PasswordResetDesktopScreen(
     BaseDesktopScreen(
         topBar = {
             androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                TextButton(onClick = { onEvent(PasswordResetState.Event.BackSelected) }, modifier = Modifier.testTag("passwordResetBack")) {
+                TextButton(onClick = {
+                    onEvent(PasswordResetState.Event.BackSelected)
+                }, modifier = Modifier.testTag("passwordResetBack")) {
                     Text(stringResource(DesktopRes.string.desktop_back))
                 }
                 Text(stringResource(Res.string.password_reset_title), style = MaterialTheme.typography.headlineSmall)
@@ -64,10 +66,29 @@ fun PasswordResetDesktopScreen(
                     singleLine = true,
                     enabled = !state.isLoading,
                 )
-                if (state.validationError) Text(stringResource(Res.string.password_reset_invalid_email), color = MaterialTheme.colorScheme.error)
-                if (state.requestError) Text(stringResource(Res.string.password_reset_error), color = MaterialTheme.colorScheme.error)
-                if (state.captchaError) Text(stringResource(Res.string.password_reset_captcha_error), color = MaterialTheme.colorScheme.error)
-                if (state.isCaptchaRequired) CaptchaChallenge(state.captchaChallengeId, state.isLoading) { onEvent(PasswordResetState.Event.CaptchaSolved(it)) }
+                if (state.validationError) {
+                    Text(
+                        stringResource(Res.string.password_reset_invalid_email),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (state.requestError) {
+                    Text(
+                        stringResource(Res.string.password_reset_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (state.captchaError) {
+                    Text(
+                        stringResource(Res.string.password_reset_captcha_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (state.isCaptchaRequired) {
+                    CaptchaChallenge(state.captchaChallengeId, state.isLoading) {
+                        onEvent(PasswordResetState.Event.CaptchaSolved(it))
+                    }
+                }
                 if (state.isLoading) CircularProgressIndicator()
                 Button(
                     onClick = { onEvent(PasswordResetState.Event.SubmitSelected) },

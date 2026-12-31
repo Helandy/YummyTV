@@ -7,9 +7,11 @@ import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 
 val featureScheduleDataModule = module {
     single<YaniScheduleApi> { ScheduleDataModule.provideYaniScheduleApi(clientProvider = get(), fallback = get()) }
-    single<AnimeScheduleRepository> { ScheduleDataModule.provideScheduleRepository(
+    single<AnimeScheduleRepository> {
+        ScheduleDataModule.provideScheduleRepository(
             api = get(),
             scheduleStore = get(),
             settingsStore = get(),
-        ) }
+        )
+    }
 }

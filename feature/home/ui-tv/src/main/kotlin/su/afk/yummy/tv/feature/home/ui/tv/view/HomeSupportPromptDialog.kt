@@ -12,24 +12,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.GithubStarIcon
 import su.afk.yummy.tv.core.designsystem.dialog.TvDialogActionsFlow
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 import su.afk.yummy.tv.feature.home.resources.Res
 import su.afk.yummy.tv.feature.home.resources.home_support_prompt_message
 import su.afk.yummy.tv.feature.home.resources.home_support_prompt_ok
 import su.afk.yummy.tv.feature.home.resources.home_support_prompt_title
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
-import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 @Composable
-internal fun HomeSupportPromptDialog(
-    onDismiss: () -> Unit,
-) {
+internal fun HomeSupportPromptDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.large,

@@ -35,13 +35,12 @@ internal class AnimeOnRepositoryImpl(
      * приходит без карты качеств: плеер играет мастер адаптивно, а гео-блока у Fenix и Moon нет.
      */
     override suspend fun getStreams(target: AnimeOnTarget): AnimeOnStreamsResult {
-        reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
-        val episodes = api.getText(animeOnEpisodesUrl(target.titleKey, target.playerId, target.translationId, target.episode))
-            ?: return AnimeOnStreamsResult.NotFound
-        val episodeId = animeOnEpisodeId(episodes, target.episode) ?: run { reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound); return AnimeOnStreamsResult.NotFound }
-        reportResolveStep(PlayerStreamResolveStatus.ExtractingLink)
-        val video = api.getText(animeOnVideoUrl(episodeId)) ?: return AnimeOnStreamsResult.NotFound
-        val playerUrl = animeOnPlayerUrl(video) ?: run { reportResolveStep(PlayerStreamResolveStatus.PlayerNotFound); return AnimeOnStreamsResult.NotFound }
+        val video = fetchEpisodeVideo(target) ?: return AnimeOnStreamsResult.NotFound
+        val playerUrl = animeOnPlayerUrl(video)
+        if (playerUrl == null) {
+            reportResolveStep(PlayerStreamResolveStatus.PlayerNotFound)
+            return AnimeOnStreamsResult.NotFound
+        }
         return when {
             isMoonPlayerUrl(playerUrl) -> getMoonStreams(playerUrl)
             isFenixPlayerUrl(playerUrl) -> getFenixStreams(playerUrl, animeOnPlayerTrack(video))
@@ -49,20 +48,38 @@ internal class AnimeOnRepositoryImpl(
         }
     }
 
+    private suspend fun fetchEpisodeVideo(target: AnimeOnTarget): String? {
+        reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
+        val episodes =
+            api.getText(animeOnEpisodesUrl(target.titleKey, target.playerId, target.translationId, target.episode))
+                ?: return null
+        val episodeId = animeOnEpisodeId(episodes, target.episode)
+        if (episodeId == null) {
+            reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound)
+            return null
+        }
+        reportResolveStep(PlayerStreamResolveStatus.ExtractingLink)
+        return api.getText(animeOnVideoUrl(episodeId))
+    }
+
     private suspend fun getAshdiStreams(playerUrl: String): AnimeOnStreamsResult =
         when (val result = ashdi.getStreams(playerUrl)) {
-            is AshdiStreamsResult.Success -> AnimeOnStreamsResult.Success(AnimeOnStreams(result.streams.masterUrl, result.streams.qualities))
+            is AshdiStreamsResult.Success -> AnimeOnStreamsResult.Success(
+                AnimeOnStreams(result.streams.masterUrl, result.streams.qualities),
+            )
             AshdiStreamsResult.NotFound -> AnimeOnStreamsResult.NotFound
             AshdiStreamsResult.RegionBlocked -> AnimeOnStreamsResult.RegionBlocked
             is AshdiStreamsResult.Failed -> AnimeOnStreamsResult.Failed(result.reason)
         }
 
-    private suspend fun getFenixStreams(playerUrl: String, track: String?): AnimeOnStreamsResult =
-        when (val result = fenix.getStreams(playerUrl, track)) {
-            is FenixStreamsResult.Success -> AnimeOnStreamsResult.Success(AnimeOnStreams(result.streams.masterUrl))
-            FenixStreamsResult.NotFound -> AnimeOnStreamsResult.NotFound
-            is FenixStreamsResult.Failed -> AnimeOnStreamsResult.Failed(result.reason)
-        }
+    private suspend fun getFenixStreams(
+        playerUrl: String,
+        track: String?,
+    ): AnimeOnStreamsResult = when (val result = fenix.getStreams(playerUrl, track)) {
+        is FenixStreamsResult.Success -> AnimeOnStreamsResult.Success(AnimeOnStreams(result.streams.masterUrl))
+        FenixStreamsResult.NotFound -> AnimeOnStreamsResult.NotFound
+        is FenixStreamsResult.Failed -> AnimeOnStreamsResult.Failed(result.reason)
+    }
 
     private suspend fun getMoonStreams(playerUrl: String): AnimeOnStreamsResult =
         when (val result = moon.getStreams(playerUrl)) {

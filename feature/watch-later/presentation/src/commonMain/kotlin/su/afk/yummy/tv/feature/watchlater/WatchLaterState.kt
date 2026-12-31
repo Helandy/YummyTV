@@ -8,14 +8,18 @@ import su.afk.yummy.tv.core.mvi.UiState
 import su.afk.yummy.tv.domain.watchlater.model.WatchLaterItem
 
 class WatchLaterState {
-    data class State(
-        val items: ImmutableList<WatchLaterItem> = persistentListOf(),
-    ) : UiState
+    data class State(val items: ImmutableList<WatchLaterItem> = persistentListOf()) : UiState
 
     sealed interface Event : UiEvent {
         data object BackSelected : Event
-        data class ItemSelected(val animeId: Int, val episode: String) : Event
-        data class RemoveSelected(val animeId: Int, val episode: String) : Event
+        data class ItemSelected(
+            val animeId: Int,
+            val episode: String,
+        ) : Event
+        data class RemoveSelected(
+            val animeId: Int,
+            val episode: String,
+        ) : Event
     }
 
     /** Экран обходится состоянием — эффектов пока нет. */

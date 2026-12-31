@@ -18,12 +18,15 @@ internal fun HomeContinueWatchingItem.surfacePosterUrl(): String? = poster.defau
  * Постер software-bitmap'ом через синглтон Coil (общий дисковый кэш с приложением).
  * Hardware-bitmap не годится: ни иконка ярлыка, ни RemoteViews виджета его не сериализуют.
  */
-internal suspend fun loadSoftwarePoster(context: Context, url: String, sizePx: Int): Bitmap? =
-    runSuspendCatching {
-        val request = ImageRequest.Builder(context)
-            .data(url)
-            .size(sizePx)
-            .allowHardware(false)
-            .build()
-        (context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
-    }.getOrNull()
+internal suspend fun loadSoftwarePoster(
+    context: Context,
+    url: String,
+    sizePx: Int,
+): Bitmap? = runSuspendCatching {
+    val request = ImageRequest.Builder(context)
+        .data(url)
+        .size(sizePx)
+        .allowHardware(false)
+        .build()
+    (context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
+}.getOrNull()

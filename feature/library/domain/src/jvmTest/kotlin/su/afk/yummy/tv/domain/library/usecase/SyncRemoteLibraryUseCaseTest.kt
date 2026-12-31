@@ -38,7 +38,8 @@ class SyncRemoteLibraryUseCaseTest : BaseUnitTest() {
         coEvery { repository.hasSyncState(USER_ID) } returns true
         coEvery { hasCachedUserLists(USER_ID) } returns false
         coEvery { loadRemoteSnapshot(USER_ID, any()) } returns initial
-        coEvery { pushLocalChanges(any(), any(), any()) } returns LocalLibraryPushResult(changedRemote = false, errors = emptyList())
+        coEvery { pushLocalChanges(any(), any(), any()) } returns
+            LocalLibraryPushResult(changedRemote = false, errors = emptyList())
     }
 
     @Test
@@ -61,7 +62,8 @@ class SyncRemoteLibraryUseCaseTest : BaseUnitTest() {
 
     @Test
     fun `pushed changes are re-read before hydrating`() = runTest {
-        coEvery { pushLocalChanges(any(), any(), any()) } returns LocalLibraryPushResult(changedRemote = true, errors = emptyList())
+        coEvery { pushLocalChanges(any(), any(), any()) } returns
+            LocalLibraryPushResult(changedRemote = true, errors = emptyList())
         coEvery { loadRemoteSnapshot(USER_ID, true) } returns refreshed
 
         createUseCase()(USER_ID, forceRefresh = false)
@@ -72,7 +74,8 @@ class SyncRemoteLibraryUseCaseTest : BaseUnitTest() {
     @Test
     fun `push errors are reported and keep the account unsynced`() = runTest {
         val error = IllegalStateException("500")
-        coEvery { pushLocalChanges(any(), any(), any()) } returns LocalLibraryPushResult(changedRemote = false, errors = listOf(error))
+        coEvery { pushLocalChanges(any(), any(), any()) } returns
+            LocalLibraryPushResult(changedRemote = false, errors = listOf(error))
 
         val result = createUseCase()(USER_ID)
 

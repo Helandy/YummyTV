@@ -98,7 +98,14 @@ class RegistrationViewModelTest : BaseUnitTest() {
         assertTrue(vm.currentState.isSuccess)
         assertFalse(vm.currentState.isLoading)
         coVerify(exactly = 1) {
-            repository.register(UserRegistration(email = "user@example.com", username = "user", password = "secret123", captchaResponse = null))
+            repository.register(
+                UserRegistration(
+                    email = "user@example.com",
+                    username = "user",
+                    password = "secret123",
+                    captchaResponse = null,
+                ),
+            )
         }
     }
 

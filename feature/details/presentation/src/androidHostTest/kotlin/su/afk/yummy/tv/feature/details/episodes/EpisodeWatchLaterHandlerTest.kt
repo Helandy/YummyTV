@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.details.episodes
 
-import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -13,6 +12,7 @@ import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.watchlater.repository.WatchLaterRepository
 import su.afk.yummy.tv.domain.watchlater.usecase.AddWatchLaterEpisodeUseCase
 import su.afk.yummy.tv.domain.watchlater.usecase.RemoveWatchLaterEpisodeUseCase
+import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchLaterHandler
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeWatchedHandler
 

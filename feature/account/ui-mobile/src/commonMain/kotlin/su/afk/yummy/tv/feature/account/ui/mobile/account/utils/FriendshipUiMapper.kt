@@ -10,8 +10,8 @@ import su.afk.yummy.tv.domain.account.model.FriendshipStatus
 internal fun FriendshipStatus.actionIcon(isAuthorized: Boolean): ImageVector = when {
     !isAuthorized -> Icons.AutoMirrored.Filled.Login
     this == FriendshipStatus.FRIENDS ||
-            this == FriendshipStatus.FOLLOWING ||
-            this == FriendshipStatus.SENT_REQUESTS -> Icons.Filled.PersonRemove
+        this == FriendshipStatus.FOLLOWING ||
+        this == FriendshipStatus.SENT_REQUESTS -> Icons.Filled.PersonRemove
 
     else -> Icons.Filled.PersonAdd
 }

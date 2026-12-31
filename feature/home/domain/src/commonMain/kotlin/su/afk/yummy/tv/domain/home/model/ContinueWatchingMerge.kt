@@ -87,18 +87,17 @@ fun List<HomeContinueWatchingItem>.reconcileWithEpisodeProgress(
     }
 }
 
-private fun HomeContinueWatchingItem.toWatchProgress(): AnimeWatchProgress =
-    AnimeWatchProgress(
-        animeId = animeId,
-        episode = episode,
-        videoId = videoId,
-        episodeUrl = episodeUrl,
-        positionMs = positionMs,
-        durationMs = durationMs,
-        updatedAt = updatedAt,
-        playerName = playerName,
-        dubbing = dubbing,
-    )
+private fun HomeContinueWatchingItem.toWatchProgress(): AnimeWatchProgress = AnimeWatchProgress(
+    animeId = animeId,
+    episode = episode,
+    videoId = videoId,
+    episodeUrl = episodeUrl,
+    positionMs = positionMs,
+    durationMs = durationMs,
+    updatedAt = updatedAt,
+    playerName = playerName,
+    dubbing = dubbing,
+)
 
 private fun HomeContinueWatchingItem.withEchoDate(
     historyByEpisode: Map<Pair<Int, String>, List<HomeContinueWatchingItem>>,
@@ -158,8 +157,7 @@ private fun HomeContinueWatchingItem.toNextEpisodeCard(maxEpisode: Int?): HomeCo
 private fun HomeContinueWatchingItem.isResumable(): Boolean =
     isMeaningfulProgress(positionMs, durationMs) && !isWatchedProgress(positionMs, durationMs)
 
-private fun HomeContinueWatchingItem.isWatched(): Boolean =
-    isWatchedProgress(positionMs, durationMs)
+private fun HomeContinueWatchingItem.isWatched(): Boolean = isWatchedProgress(positionMs, durationMs)
 
 private fun HomeContinueWatchingItem.isNotBeforeEpisodeOf(other: HomeContinueWatchingItem): Boolean {
     val episode = episode.episodeNumberOrNull() ?: return false

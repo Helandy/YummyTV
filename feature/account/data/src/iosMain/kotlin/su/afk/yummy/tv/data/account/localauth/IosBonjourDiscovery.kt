@@ -106,21 +106,15 @@ internal class IosBonjourDiscovery {
         }
     }
 
-    private fun extractIpv4Address(addresses: List<*>?): String? {
-        if (addresses == null) return null
-        for (item in addresses) {
-            val data = item as? NSData ?: continue
-            val bytes = data.bytes ?: continue
-            val sa = bytes.reinterpret<sockaddr>().pointed
-            if (sa.sa_family.toInt() != AF_INET) continue
-            val addr = bytes.reinterpret<sockaddr_in>().pointed.sin_addr.s_addr
-            val b0 = addr and 0xFFu
-            val b1 = (addr shr 8) and 0xFFu
-            val b2 = (addr shr 16) and 0xFFu
-            val b3 = (addr shr 24) and 0xFFu
-            val ip = "$b0.$b1.$b2.$b3"
-            if (ip != "0.0.0.0") return ip
-        }
-        return null
+    private fun extractIpv4Address(addresses: List<*>?): String? = addresses?.firstNotNullOfOrNull { item ->
+        val bytes = (item as? NSData)?.bytes ?: return@firstNotNullOfOrNull null
+        val sa = bytes.reinterpret<sockaddr>().pointed
+        if (sa.sa_family.toInt() != AF_INET) return@firstNotNullOfOrNull null
+        val addr = bytes.reinterpret<sockaddr_in>().pointed.sin_addr.s_addr
+        val b0 = addr and 0xFFu
+        val b1 = (addr shr 8) and 0xFFu
+        val b2 = (addr shr 16) and 0xFFu
+        val b3 = (addr shr 24) and 0xFFu
+        "$b0.$b1.$b2.$b3".takeIf { it != "0.0.0.0" }
     }
 }

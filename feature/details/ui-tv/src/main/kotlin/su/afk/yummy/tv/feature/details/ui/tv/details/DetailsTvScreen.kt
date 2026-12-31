@@ -72,12 +72,10 @@ private fun DetailsTvScreenErrorPreview() = ScreenPreviewTheme {
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun DetailsTvScreen(
-
     state: DetailsState.State,
     effect: Flow<DetailsState.Effect>,
     onEvent: (DetailsState.Event) -> Unit,
-
-    ) {
+) {
     var restoreButtonFocusRequest by remember { mutableIntStateOf(0) }
     fun restoreButtonFocus() {
         restoreButtonFocusRequest += 1

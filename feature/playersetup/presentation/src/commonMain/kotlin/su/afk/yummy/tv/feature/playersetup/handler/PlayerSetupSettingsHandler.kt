@@ -60,20 +60,15 @@ internal class PlayerSetupSettingsHandler(
 
     suspend fun setAutoPlayNextEpisode(enabled: Boolean) = store.setAutoPlayNextEpisode(enabled)
 
-    suspend fun setSuggestNextEpisodeOnWatched(enabled: Boolean) =
-        store.setSuggestNextEpisodeOnWatched(enabled)
+    suspend fun setSuggestNextEpisodeOnWatched(enabled: Boolean) = store.setSuggestNextEpisodeOnWatched(enabled)
 
     suspend fun setPictureInPictureEnabled(enabled: Boolean) = store.setPictureInPictureEnabled(enabled)
 
-    suspend fun setContentLanguage(language: YaniContentLanguage) =
-        accountStore.setYaniContentLanguage(language)
+    suspend fun setContentLanguage(language: YaniContentLanguage) = accountStore.setYaniContentLanguage(language)
 
-    suspend fun setAdaptiveVideoQualityEnabled(enabled: Boolean) =
-        store.setAdaptiveVideoQualityEnabled(enabled)
+    suspend fun setAdaptiveVideoQualityEnabled(enabled: Boolean) = store.setAdaptiveVideoQualityEnabled(enabled)
 
-    suspend fun setPreferredVideoQuality(quality: PreferredVideoQuality) =
-        store.setPreferredVideoQuality(quality)
+    suspend fun setPreferredVideoQuality(quality: PreferredVideoQuality) = store.setPreferredVideoQuality(quality)
 
-    suspend fun setPlayerOrientationMode(mode: PlayerOrientationMode) =
-        store.setPlayerOrientationMode(mode)
+    suspend fun setPlayerOrientationMode(mode: PlayerOrientationMode) = store.setPlayerOrientationMode(mode)
 }

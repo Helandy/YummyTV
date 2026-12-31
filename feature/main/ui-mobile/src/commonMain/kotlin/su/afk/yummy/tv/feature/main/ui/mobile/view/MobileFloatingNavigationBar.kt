@@ -80,7 +80,12 @@ internal fun <T> MobileFloatingNavigationBar(
             // при переходе от короткого названия к длинному и обратно.
             val labelWidths = menuItems.map { item ->
                 with(density) {
-                    textMeasurer.measure(item.label, style = textStyle, maxLines = 1, softWrap = false).size.width.toDp()
+                    textMeasurer.measure(
+                        item.label,
+                        style = textStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                    ).size.width.toDp()
                 }
             }
             val longestLabel = labelWidths.maxOrNull() ?: 0.dp
@@ -122,11 +127,14 @@ internal fun <T> MobileFloatingNavigationBar(
                             .focusProperties { upFocusRequester?.takeIf { selected }?.let { up = it } }
                             .clip(CircleShape)
                             .background(indicator)
-                            .selectable(selected = selected, onClick = { onDestinationSelected(item.destination) }, role = Role.Tab),
+                            .selectable(selected = selected, onClick = {
+                                onDestinationSelected(item.destination)
+                            }, role = Role.Tab),
                         contentAlignment = Alignment.Center,
                     ) {
                         CompositionLocalProvider(
-                            LocalContentColor provides if (selected) colors.selectedIconColor else colors.unselectedIconColor,
+                            LocalContentColor provides
+                                if (selected) colors.selectedIconColor else colors.unselectedIconColor,
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp),
@@ -136,13 +144,18 @@ internal fun <T> MobileFloatingNavigationBar(
                                 AnimatedVisibility(
                                     visible = selected,
                                     modifier = Modifier.weight(1f, fill = false),
-                                    enter = expandHorizontally(animationSpec = tween(220)) + fadeIn(animationSpec = tween(220)),
-                                    exit = shrinkHorizontally(animationSpec = tween(220)) + fadeOut(animationSpec = tween(220)),
+                                    enter =
+                                    expandHorizontally(animationSpec = tween(220)) +
+                                        fadeIn(animationSpec = tween(220)),
+                                    exit =
+                                    shrinkHorizontally(animationSpec = tween(220)) +
+                                        fadeOut(animationSpec = tween(220)),
                                 ) {
                                     // У иконки уже есть contentDescription; не озвучивать название дважды.
                                     Text(
                                         text = item.label,
-                                        modifier = Modifier.padding(start = 6.dp).clearAndSetSemantics {}.sizeIn(minWidth = 0.dp),
+                                        modifier = Modifier.padding(start = 6.dp).clearAndSetSemantics {
+                                        }.sizeIn(minWidth = 0.dp),
                                         style = textStyle.copy(fontSize = textStyle.fontSize * textScale),
                                         maxLines = 1,
                                         softWrap = false,
@@ -160,9 +173,16 @@ internal fun <T> MobileFloatingNavigationBar(
 }
 
 /** Ширина выбранного пункта зависит от самой длинной подписи, а не от текущей вкладки. */
-internal data class FloatingNavigationWidths(val selected: Dp, val unselected: Dp)
+internal data class FloatingNavigationWidths(
+    val selected: Dp,
+    val unselected: Dp,
+)
 
-internal fun floatingNavigationWidths(available: Dp, count: Int, longestLabel: Dp): FloatingNavigationWidths {
+internal fun floatingNavigationWidths(
+    available: Dp,
+    count: Int,
+    longestLabel: Dp,
+): FloatingNavigationWidths {
     if (count <= 0) return FloatingNavigationWidths(0.dp, 0.dp)
     if (count == 1) return FloatingNavigationWidths(available, 0.dp)
 

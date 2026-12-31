@@ -11,9 +11,7 @@ import java.io.File
  * поэтому «раздувшаяся» папка будет видна, даже если её имя нам неизвестно.
  */
 
-class CacheStorageInspector(
-    private val context: Context,
-) {
+class CacheStorageInspector(private val context: Context) {
     suspend fun inspect(): CacheStorageReport = withContext(Dispatchers.IO) {
         val roots = buildList {
             add(context.cacheDir)
@@ -40,10 +38,9 @@ class CacheStorageInspector(
         )
     }
 
-    private fun File.sizeRecursive(): Long =
-        if (isFile) {
-            length()
-        } else {
-            walkBottomUp().filter { it.isFile }.sumOf { it.length() }
-        }
+    private fun File.sizeRecursive(): Long = if (isFile) {
+        length()
+    } else {
+        walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+    }
 }

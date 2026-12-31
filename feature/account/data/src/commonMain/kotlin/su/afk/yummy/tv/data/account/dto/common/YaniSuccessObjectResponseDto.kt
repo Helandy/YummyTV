@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniSuccessObjectResponseDto(
-    val response: YaniSuccessObjectDto = YaniSuccessObjectDto(),
-)
+data class YaniSuccessObjectResponseDto(val response: YaniSuccessObjectDto = YaniSuccessObjectDto())

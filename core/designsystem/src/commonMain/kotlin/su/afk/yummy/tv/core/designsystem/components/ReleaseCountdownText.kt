@@ -11,7 +11,10 @@ import su.afk.yummy.tv.core.designsystem.ui.resources.core_release_in_minutes
 
 /** «До выхода серии 2 дня»; `null`, если даты нет или серия уже вышла. */
 @Composable
-fun releaseCountdownText(nextEpisodeAtSeconds: Long?, nowEpochSeconds: Long): String? {
+fun releaseCountdownText(
+    nextEpisodeAtSeconds: Long?,
+    nowEpochSeconds: Long,
+): String? {
     val countdown = releaseCountdown(nextEpisodeAtSeconds, nowEpochSeconds) ?: return null
     val resource = when (countdown.unit) {
         EpisodeReleaseCountdown.TimeUnit.DAYS -> Res.plurals.core_release_in_days
@@ -26,4 +29,7 @@ fun releaseCountdownText(nextEpisodeAtSeconds: Long?, nowEpochSeconds: Long): St
  * `null`, если даты нет или серия уже вышла.
  */
 @Composable
-expect fun releaseDateText(nextEpisodeAtSeconds: Long?, nowEpochSeconds: Long): String?
+expect fun releaseDateText(
+    nextEpisodeAtSeconds: Long?,
+    nowEpochSeconds: Long,
+): String?

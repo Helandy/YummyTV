@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.comments.ui.mobile
 
-import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,11 +23,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import org.jetbrains.compose.resources.stringResource
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.uiMessage
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSwipeableTabsPager
@@ -36,7 +35,13 @@ import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.rememberMobileSwipeableTabsState
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.comments.CommentsState
+import su.afk.yummy.tv.feature.comments.resources.Res
+import su.afk.yummy.tv.feature.comments.resources.comments_empty
+import su.afk.yummy.tv.feature.comments.resources.comments_open_details
+import su.afk.yummy.tv.feature.comments.resources.comments_title
 import su.afk.yummy.tv.feature.comments.ui.mobile.view.CommentSortOverlay
 import su.afk.yummy.tv.feature.comments.ui.mobile.view.CommentSortRowHeight
 import su.afk.yummy.tv.feature.comments.ui.mobile.view.CommentsComposer
@@ -44,11 +49,6 @@ import su.afk.yummy.tv.feature.comments.ui.mobile.view.CommentsDialogs
 import su.afk.yummy.tv.feature.comments.ui.mobile.view.CommentsList
 import su.afk.yummy.tv.feature.comments.ui.mobile.view.CommentsNeighborPage
 import su.afk.yummy.tv.feature.comments.ui.mobile.view.commentSortOrder
-import su.afk.yummy.tv.feature.comments.resources.Res
-import su.afk.yummy.tv.feature.comments.resources.comments_empty
-import su.afk.yummy.tv.feature.comments.resources.comments_open_details
-import su.afk.yummy.tv.feature.comments.resources.comments_title
-import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
 import su.afk.yummy.tv.feature.comments.utils.buildVisibleComments
 
 private const val SORT_ROW_SCROLL_THRESHOLD = 6f
@@ -81,7 +81,11 @@ fun CommentsMobileScreen(
     val sortRowScrollConnection = remember(listState) {
         object : NestedScrollConnection {
             // Реагируем только на жесты пальца: сдвиги из-за подгрузки картинок/высот не должны показывать шапку.
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
                 when {
                     !listState.canScrollBackward -> sortRowVisible = true
                     consumed.y < -SORT_ROW_SCROLL_THRESHOLD -> sortRowVisible = false
@@ -144,7 +148,7 @@ fun CommentsMobileScreen(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .nestedScroll(sortRowScrollConnection)
+                    .nestedScroll(sortRowScrollConnection),
             ) {
                 MobileSwipeableTabsPager(
                     state = tabsState,

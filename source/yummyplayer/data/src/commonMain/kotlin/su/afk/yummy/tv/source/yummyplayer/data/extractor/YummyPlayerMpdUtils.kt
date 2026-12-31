@@ -43,7 +43,10 @@ internal object YummyPlayerMpdUtils {
      * независимо от системной локали устройства.
      * Если совпадения нет — возвращает MPD без изменений.
      */
-    fun filterAudioByAlias(mpdXml: String, targetAlias: String?): String {
+    fun filterAudioByAlias(
+        mpdXml: String,
+        targetAlias: String?,
+    ): String {
         val alias = targetAlias?.takeIf { it.isNotBlank() } ?: return mpdXml
         val aliasMarker = """value="alias:$alias""""
 
@@ -72,17 +75,18 @@ internal object YummyPlayerMpdUtils {
      * Оставляет в видео `<AdaptationSet>` только `<Representation>` с указанной высотой [targetHeight].
      * Если ни одна дорожка не совпала — возвращает MPD без изменений.
      */
-    fun filterVideoByHeight(mpdXml: String, targetHeight: Int?): String {
+    fun filterVideoByHeight(
+        mpdXml: String,
+        targetHeight: Int?,
+    ): String {
         if (targetHeight == null || targetHeight <= 0) return mpdXml
 
         val sb = StringBuilder(mpdXml.length)
         var cursor = 0
         var changed = false
 
-        for (match in ADAPTATION_SET_REGEX.findAll(mpdXml)) {
+        for (match in ADAPTATION_SET_REGEX.findAll(mpdXml).filter { isVideoAdaptationSet(it.value) }) {
             val block = match.value
-            if (!isVideoAdaptationSet(block)) continue
-
             val reps = REPRESENTATION_REGEX.findAll(block).toList()
             val matchingReps = reps.filter { rep ->
                 HEIGHT_ATTR_REGEX.find(rep.value)?.groupValues?.getOrNull(1)?.toIntOrNull() == targetHeight

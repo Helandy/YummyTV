@@ -221,11 +221,15 @@ class IosYaniRealtimeClient(
         }
     }
 
-    private fun openSocket(token: String, lang: String) {
+    private fun openSocket(
+        token: String,
+        lang: String,
+    ) {
         lock.withLock {
             connectJob = null
             latestToken = token
-            if (subscriberCount <= 0 || token.isBlank() || deniedToken == token || activeTask != null) {
+            val tokenBlocked = token.isBlank() || deniedToken == token
+            if (subscriberCount <= 0 || tokenBlocked || activeTask != null) {
                 mutableConnectionState.value = YaniSocketConnectionState.DISCONNECTED
                 return@withLock
             }
@@ -283,7 +287,10 @@ class IosYaniRealtimeClient(
         receiveNext(task, socketToken)
     }
 
-    private fun receiveNext(task: NSURLSessionWebSocketTask, token: String) {
+    private fun receiveNext(
+        task: NSURLSessionWebSocketTask,
+        token: String,
+    ) {
         task.receiveMessageWithCompletionHandler { message, error ->
             if (error != null) {
                 handleDrop(task, token, closeCode = null)
@@ -306,7 +313,10 @@ class IosYaniRealtimeClient(
         return isActive
     }
 
-    private fun handleTextMessage(task: NSURLSessionWebSocketTask, text: String) {
+    private fun handleTextMessage(
+        task: NSURLSessionWebSocketTask,
+        text: String,
+    ) {
         val isCurrent = lock.withLock { activeTask === task }
         if (!isCurrent) return
         when (val parsed = YaniSocketProtocol.parseFrame(text)) {
@@ -316,7 +326,11 @@ class IosYaniRealtimeClient(
         }
     }
 
-    private fun handleDrop(task: NSURLSessionWebSocketTask, token: String, closeCode: Int?) {
+    private fun handleDrop(
+        task: NSURLSessionWebSocketTask,
+        token: String,
+        closeCode: Int?,
+    ) {
         val old = lock.withLock {
             if (activeTask !== task) return@withLock null
             val wasConnected = mutableConnectionState.value == YaniSocketConnectionState.CONNECTED
@@ -366,9 +380,9 @@ class IosYaniRealtimeClient(
         sendMessage(NSURLSessionWebSocketMessage(string = text)) { _ -> }
     }
 
-    private inner class SocketDelegate(
-        private val token: String,
-    ) : NSObject(), NSURLSessionWebSocketDelegateProtocol {
+    private inner class SocketDelegate(private val token: String) :
+        NSObject(),
+        NSURLSessionWebSocketDelegateProtocol {
 
         override fun URLSession(
             session: NSURLSession,

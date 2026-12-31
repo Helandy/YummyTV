@@ -11,6 +11,7 @@ internal enum class TvPlayerPanel {
     Dubbing,
     Balancer,
     Episodes,
+
     /** Боковое меню справа: скорость, масштаб, субтитры и звук. */
     PlayerSettings,
 
@@ -41,5 +42,4 @@ internal class TvPlayerPanelsState {
 }
 
 @Composable
-internal fun rememberTvPlayerPanelsState(): TvPlayerPanelsState =
-    remember { TvPlayerPanelsState() }
+internal fun rememberTvPlayerPanelsState(): TvPlayerPanelsState = remember { TvPlayerPanelsState() }

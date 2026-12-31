@@ -2,7 +2,10 @@ package su.afk.yummy.tv.feature.schedule.ui.mobile.utils
 
 import su.afk.yummy.tv.feature.schedule.model.ScheduleRemainingLabels
 
-internal expect fun formatScheduleTime(epochSeconds: Long, zoneId: String): String
+internal expect fun formatScheduleTime(
+    epochSeconds: Long,
+    zoneId: String,
+): String
 
 internal fun formatScheduleRemaining(
     epochSeconds: Long,
@@ -27,7 +30,11 @@ internal fun formatScheduleRemaining(
     }
 }
 
-private fun Int.ruUnit(one: String, few: String, many: String): String {
+private fun Int.ruUnit(
+    one: String,
+    few: String,
+    many: String,
+): String {
     val mod100 = this % 100
     val mod10 = this % 10
     val unit = when {

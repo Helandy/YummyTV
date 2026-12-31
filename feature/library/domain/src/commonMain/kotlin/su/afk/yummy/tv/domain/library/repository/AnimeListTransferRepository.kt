@@ -24,7 +24,10 @@ interface AnimeListTransferRepository {
     ): String
 
     /** Записывает текст экспорта в выбранный пользователем документ SAF (`content://`). */
-    suspend fun writeExportToUri(uriString: String, content: String)
+    suspend fun writeExportToUri(
+        uriString: String,
+        content: String,
+    )
 
     /** Сохраняет экспорт в папку `Downloads` (или внешнюю папку приложения) и возвращает путь. */
     suspend fun saveExportToStorage(
@@ -34,7 +37,10 @@ interface AnimeListTransferRepository {
     ): String
 
     /** Создаёт временный файл экспорта и возвращает `content://` URI для системного «Поделиться». */
-    suspend fun createShareUri(fileName: String, content: String): String
+    suspend fun createShareUri(
+        fileName: String,
+        content: String,
+    ): String
 
     /**
      * Загружает библиотеку со связанными ID Shikimori и MyAnimeList: для авторизованного

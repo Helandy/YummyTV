@@ -19,6 +19,7 @@ dependencies {
     implementation(libs.koin.compiler.gradle.plugin)
     implementation(libs.stability.analyzer.gradle.plugin)
     implementation(libs.baselineprofile.gradle.plugin)
+    implementation(libs.ktlint.gradle.plugin)
 }
 
 gradlePlugin {
@@ -74,6 +75,10 @@ gradlePlugin {
         register("baselineProfileTasks") {
             id = "yummytv.baselineprofile.tasks"
             implementationClass = "su.afk.yummy.tv.buildlogic.BaselineProfileTasksPlugin"
+        }
+        register("ktlint") {
+            id = "yummytv.ktlint"
+            implementationClass = "su.afk.yummy.tv.buildlogic.KtlintConventionPlugin"
         }
     }
 }

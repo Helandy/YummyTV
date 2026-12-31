@@ -43,11 +43,11 @@ import su.afk.yummy.tv.feature.details.resources.details_download_enqueue_error
 import su.afk.yummy.tv.feature.details.resources.details_download_replace_delete_error
 import su.afk.yummy.tv.feature.details.resources.details_download_resolve_error
 import su.afk.yummy.tv.feature.details.resources.details_download_resolving_quality
-import su.afk.yummy.tv.feature.details.resources.details_quality_auto
 import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_added
 import su.afk.yummy.tv.feature.details.resources.details_episode_watch_later_removed
 import su.afk.yummy.tv.feature.details.resources.details_episode_watched_sync_failed
 import su.afk.yummy.tv.feature.details.resources.details_load_error
+import su.afk.yummy.tv.feature.details.resources.details_quality_auto
 import su.afk.yummy.tv.feature.details.resources.details_rating_auth_required
 import su.afk.yummy.tv.feature.details.resources.details_similar_auth_required
 import su.afk.yummy.tv.feature.details.resources.details_similar_mutation_error
@@ -73,7 +73,9 @@ val desktopDetailsPresentationModule = module {
             downloadSettings = get<SettingsStore>(),
             resolutionError = { strings.getString(Res.string.details_download_resolve_error) },
             thumbnail = { id, episode, url ->
-                thumbnailResolver.resolveUrl(EpisodeThumbnail(animeId = id, episode = episode, iframeUrl = url)).orEmpty()
+                thumbnailResolver.resolveUrl(
+                    EpisodeThumbnail(animeId = id, episode = episode, iframeUrl = url),
+                ).orEmpty()
             },
             resolveStream = { url ->
                 val autoLabel = strings.getString(Res.string.details_quality_auto)
@@ -83,11 +85,14 @@ val desktopDetailsPresentationModule = module {
                         EpisodeStream.Ready(result.url, result.headers, result.qualities, result.qualityHeaders)
                     is PlayerStreamResolveResult.KodikBlocked -> EpisodeStream.Failed(result.message)
                     is PlayerStreamResolveResult.Unavailable ->
-                        EpisodeStream.Failed(result.message ?: strings.getString(Res.string.details_download_dubbing_unavailable))
+                        EpisodeStream.Failed(
+                            result.message ?: strings.getString(Res.string.details_download_dubbing_unavailable),
+                        )
                     is PlayerStreamResolveResult.Failed -> EpisodeStream.Failed(null)
                     PlayerStreamResolveResult.Unsupported -> {
                         val path = url.substringBefore('?').lowercase()
-                        if (path.endsWith(".m3u8") || path.endsWith(".mp4") || path.endsWith(".webm") || path.endsWith(".mkv")) {
+                        val isDirectMedia = listOf(".m3u8", ".mp4", ".webm", ".mkv").any(path::endsWith)
+                        if (isDirectMedia) {
                             val options = linkedMapOf(autoLabel to url)
                             if (path.endsWith(".m3u8")) {
                                 runSuspendCatching { queue.heights(url) }.getOrDefault(emptyList()).forEach {
@@ -306,8 +311,9 @@ val desktopDetailsPresentationModule = module {
             },
             openDownload = { id ->
                 val uri = downloads.open(id)
-                if (uri == null) nav.switchRoot(RootTab.DOWNLOADS)
-                else {
+                if (uri == null) {
+                    nav.switchRoot(RootTab.DOWNLOADS)
+                } else {
                     val title = downloads.tasks.value.firstOrNull { it.id == id }?.title.orEmpty()
                     nav.navigate(playerNavigator.getLocalFilePlayerDest(uri, title))
                 }

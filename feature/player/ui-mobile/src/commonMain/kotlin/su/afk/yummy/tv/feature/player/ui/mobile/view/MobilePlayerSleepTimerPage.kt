@@ -1,16 +1,15 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_sleep_hour
-import su.afk.yummy.tv.feature.player.resources.player_sleep_minutes
-import su.afk.yummy.tv.feature.player.resources.player_sleep_off
-import su.afk.yummy.tv.feature.player.resources.player_sleep_title
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_sleep_hour
+import su.afk.yummy.tv.feature.player.resources.player_sleep_minutes
+import su.afk.yummy.tv.feature.player.resources.player_sleep_off
+import su.afk.yummy.tv.feature.player.resources.player_sleep_title
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerSleepTimerOptions
 
 /** Страница «Автовыключение»: «Отключено» и список интервалов; активный — отмечен галочкой. */
@@ -44,9 +43,8 @@ internal fun MobilePlayerSleepTimerPage(
 }
 
 @Composable
-internal fun sleepTimerLabel(minutes: Int): String =
-    if (minutes == 60) {
-        stringResource(Res.string.player_sleep_hour)
-    } else {
-        stringResource(Res.string.player_sleep_minutes, minutes)
-    }
+internal fun sleepTimerLabel(minutes: Int): String = if (minutes == 60) {
+    stringResource(Res.string.player_sleep_hour)
+} else {
+    stringResource(Res.string.player_sleep_minutes, minutes)
+}

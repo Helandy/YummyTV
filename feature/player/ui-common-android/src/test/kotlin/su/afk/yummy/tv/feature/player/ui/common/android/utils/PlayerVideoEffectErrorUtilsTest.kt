@@ -70,6 +70,16 @@ class PlayerVideoEffectErrorUtilsTest : BaseUnitTest() {
         assertFalse(error.isVideoEffectFailure())
     }
 
-    private fun playbackError(errorCode: Int, cause: Throwable? = null): PlaybackException =
-        object : PlaybackException(/* message = */ null, cause, errorCode, mockk<Bundle>(), /* timestampMs = */ 0L) {}
+    private fun playbackError(
+        errorCode: Int,
+        cause: Throwable? = null,
+    ): PlaybackException = object : PlaybackException(
+        /* message = */
+        null,
+        cause,
+        errorCode,
+        mockk<Bundle>(),
+        /* timestampMs = */
+        0L,
+    ) {}
 }

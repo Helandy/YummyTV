@@ -44,7 +44,9 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
     fun `progress without a duration is not saved`() = runTest {
         createHandler().saveProgress(context, snapshot(positionMs = 60_000L, durationMs = 0L))
 
-        coVerify(exactly = 0) { saveWatchProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) {
+            saveWatchProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
         coVerify(exactly = 0) { saveVideoWatchProgress(any(), any(), any(), any()) }
     }
 
@@ -74,7 +76,19 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
         createHandler().saveProgress(context, snapshot(positionMs = DURATION_MS - 60_000L))
 
         coVerify {
-            saveWatchProgress(any(), any(), any(), any(), positionMs = DURATION_MS, durationMs = DURATION_MS, any(), any(), any(), any(), any())
+            saveWatchProgress(
+                any(),
+                any(),
+                any(),
+                any(),
+                positionMs = DURATION_MS,
+                durationMs = DURATION_MS,
+                any(),
+                any(),
+                any(),
+                any(),
+                any(),
+            )
         }
     }
 
@@ -304,17 +318,20 @@ class PlayerProgressHandlerTest : BaseUnitTest() {
         forceRemoteSync: Boolean = false,
     ) = saveProgress(context, snapshot, remoteVideoId = snapshot.videoId, forceRemoteSync = forceRemoteSync)
 
-    private fun snapshot(positionMs: Long, durationMs: Long = DURATION_MS, videoId: Int = VIDEO_ID) =
-        PlayerProgressSnapshot(
-            episode = "3",
-            episodeUrl = "url",
-            videoId = videoId,
-            playerName = "Kodik",
-            dubbing = "AniLibria",
-            screenshotUrl = "shot",
-            positionMs = positionMs,
-            durationMs = durationMs,
-        )
+    private fun snapshot(
+        positionMs: Long,
+        durationMs: Long = DURATION_MS,
+        videoId: Int = VIDEO_ID,
+    ) = PlayerProgressSnapshot(
+        episode = "3",
+        episodeUrl = "url",
+        videoId = videoId,
+        playerName = "Kodik",
+        dubbing = "AniLibria",
+        screenshotUrl = "shot",
+        positionMs = positionMs,
+        durationMs = durationMs,
+    )
 
     private fun createHandler() = PlayerProgressHandler(
         saveWatchProgress = saveWatchProgress,

@@ -12,8 +12,8 @@ import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.reportResolveStep
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogCenter
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogItem
-import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogState
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogStat
+import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogState
 import su.afk.yummy.tv.core.designsystem.dialog.ChoiceDialogTone
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.source.torrent.data.utils.logSummary
@@ -50,10 +50,13 @@ internal class TorrentPicker(
      * [reuseTorrent] — переход на соседнюю серию внутри торрента: раздача не спрашивается заново, остаётся выбрать файл
      * нужной серии (обычно автоматически).
      */
-    suspend fun pick(target: TorrentTarget, reuseTorrent: Boolean = false): TorrentSelection? {
+    suspend fun pick(
+        target: TorrentTarget,
+        reuseTorrent: Boolean = false,
+    ): TorrentSelection? {
         val remembered = if (reuseTorrent) selections.torrentFor(target.animeId) else null
         val torrent = remembered ?: pickTorrent(target)?.also { selections.rememberTorrent(target.animeId, it) }
-        ?: return null
+            ?: return null
         return pickFile(torrent, target.episode)
     }
 
@@ -84,7 +87,14 @@ internal class TorrentPicker(
                 if (results.isEmpty()) {
                     ChoiceDialogState.Message(messages.nothingFound)
                 } else {
-                    ChoiceDialogState.Items(results.mapIndexed { index, item -> item.toChoiceItem(index, item.infoHash in knownHashes) })
+                    ChoiceDialogState.Items(
+                        results.mapIndexed { index, item ->
+                            item.toChoiceItem(
+                                index,
+                                item.infoHash in knownHashes,
+                            )
+                        },
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -102,14 +112,20 @@ internal class TorrentPicker(
         }
     }
 
-    private suspend fun pickFile(torrent: TorrentResult, episode: String): TorrentSelection? {
+    private suspend fun pickFile(
+        torrent: TorrentResult,
+        episode: String,
+    ): TorrentSelection? {
         while (true) {
             val outcome = pickFileOnce(torrent, episode)
             if (outcome != RETRY) return outcome.takeIf { it !== NO_CHOICE }?.let { it as TorrentSelection }
         }
     }
 
-    private suspend fun pickFileOnce(torrent: TorrentResult, episode: String): Any? = coroutineScope {
+    private suspend fun pickFileOnce(
+        torrent: TorrentResult,
+        episode: String,
+    ): Any? = coroutineScope {
         reportResolveStep(PlayerStreamResolveStatus.WaitingForTorrentFile)
         val state = MutableStateFlow<ChoiceDialogState>(
             ChoiceDialogState.Progress(messages.stepFetchingFilesPeers(0, 0, torrent.seeders)),
@@ -150,7 +166,7 @@ internal class TorrentPicker(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: TorrentMetadataUnavailableException) {
+            } catch (_: TorrentMetadataUnavailableException) {
                 analyticsTracker.log(LOG_TAG) { "Torrent files: no metadata/peers" }
                 ChoiceDialogState.Message(messages.noPeers, retryText = messages.retry)
             } catch (e: Exception) {
@@ -166,13 +182,19 @@ internal class TorrentPicker(
         TorrentSelection(hash = loaded.hash, title = loaded.title.ifBlank { torrent.title }, file = file)
     }
 
-    private fun TorrentResult.toChoiceItem(index: Int, onServer: Boolean): ChoiceDialogItem = ChoiceDialogItem(
+    private fun TorrentResult.toChoiceItem(
+        index: Int,
+        onServer: Boolean,
+    ): ChoiceDialogItem = ChoiceDialogItem(
         id = index.toString(),
         title = title,
         badges = parseTorrentTags(title).toBadges(messages.subtitlesBadge),
         markers = listOfNotNull(messages.inTorrServerBadge.takeIf { onServer }),
         warnings = listOfNotNull(
-            messages.hevcUnsupportedWarning.takeIf { parseTorrentTags(title).codec == "HEVC" && !decoders.supportsHevcMain10() },
+            messages.hevcUnsupportedWarning.takeIf {
+                parseTorrentTags(title).codec == "HEVC" &&
+                    !decoders.supportsHevcMain10()
+            },
         ),
         stats = listOfNotNull(
             messages.sizeText(sizeBytes).takeIf { it.isNotEmpty() }?.let { ChoiceDialogStat(it) },

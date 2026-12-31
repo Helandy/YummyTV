@@ -17,9 +17,7 @@ import java.nio.ByteBuffer
  * декод успешен и уложился в [AVIF_MAX_DECODE_MS] — на слабой приставке медленный декодер хуже, чем полный JPEG.
  */
 
-class ImageFormatProbe(
-    private val context: Context,
-) : ImageFormatSupport {
+class ImageFormatProbe(private val context: Context) : ImageFormatSupport {
 
     private val avifMutex = Mutex()
 
@@ -28,23 +26,24 @@ class ImageFormatProbe(
 
     // Результат нужен при каждом запросе к yani и при каждом показе постеров, а проба декодирует
     // картинку: считаем один раз за процесс.
-    override suspend fun isAvifSupported(): Boolean =
-        avifSupported ?: avifMutex.withLock {
-            avifSupported ?: withContext(Dispatchers.Default) { probe(AVIF_ASSET, ::decodeAvif) }
-                .also { avifSupported = it }
-        }
+    override suspend fun isAvifSupported(): Boolean = avifSupported ?: avifMutex.withLock {
+        avifSupported ?: withContext(Dispatchers.Default) { probe(AVIF_ASSET, ::decodeAvif) }
+            .also { avifSupported = it }
+    }
 
     // Проба не должна ронять процесс: UnsatisfiedLinkError на чужой ABI, OOM, битый ассет.
-    private fun probe(asset: String, decode: (ByteArray) -> Boolean): Boolean =
-        try {
-            decode(context.assets.open(asset).use { it.readBytes() })
-        } catch (_: Exception) {
-            false
-        } catch (_: LinkageError) {
-            false
-        } catch (_: OutOfMemoryError) {
-            false
-        }
+    private fun probe(
+        asset: String,
+        decode: (ByteArray) -> Boolean,
+    ): Boolean = try {
+        decode(context.assets.open(asset).use { it.readBytes() })
+    } catch (_: Exception) {
+        false
+    } catch (_: LinkageError) {
+        false
+    } catch (_: OutOfMemoryError) {
+        false
+    }
 
     private fun decodeAvif(bytes: ByteArray): Boolean {
         val buffer = ByteBuffer.allocateDirect(bytes.size).apply {

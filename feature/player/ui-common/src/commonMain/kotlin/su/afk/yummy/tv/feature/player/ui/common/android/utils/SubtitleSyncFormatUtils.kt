@@ -10,7 +10,10 @@ const val SUBTITLE_SYNC_MIN_OFFSET_MS: Long = -30_000L
 const val SUBTITLE_SYNC_MAX_OFFSET_MS: Long = 30_000L
 
 /** Форматирует сдвиг тайминга субтитров в секундах: `0.0 с`, `+0.5 с`, `-1.5 с`. */
-fun formatSubtitleSyncOffsetSeconds(offsetMs: Long, secondsSuffix: String): String {
+fun formatSubtitleSyncOffsetSeconds(
+    offsetMs: Long,
+    secondsSuffix: String,
+): String {
     val tenths = (abs(offsetMs) + 50L) / 100L
     val formatted = "${tenths / 10}.${tenths % 10}"
     val sign = when {

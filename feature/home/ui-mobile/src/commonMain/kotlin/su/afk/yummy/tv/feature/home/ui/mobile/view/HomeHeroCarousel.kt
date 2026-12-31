@@ -43,8 +43,10 @@ private const val HERO_INACTIVE_ALPHA = 0.75f
 private val HERO_MAX_PAGE_WIDTH = 520.dp
 
 private object HeroPageSize : PageSize {
-    override fun Density.calculateMainAxisPageSize(availableSpace: Int, pageSpacing: Int): Int =
-        minOf(availableSpace, HERO_MAX_PAGE_WIDTH.roundToPx())
+    override fun Density.calculateMainAxisPageSize(
+        availableSpace: Int,
+        pageSpacing: Int,
+    ): Int = minOf(availableSpace, HERO_MAX_PAGE_WIDTH.roundToPx())
 }
 
 @Composable

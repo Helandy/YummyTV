@@ -76,11 +76,18 @@ class ReportingAnalyticsTrackerTest {
         val errors = mutableListOf<ReportedError>()
         var flushCount = 0
 
-        override fun reportEvent(name: String, params: Map<String, String>) {
+        override fun reportEvent(
+            name: String,
+            params: Map<String, String>,
+        ) {
             events += name to params
         }
 
-        override fun reportError(message: String, throwable: Throwable, groupIdentifier: String?) {
+        override fun reportError(
+            message: String,
+            throwable: Throwable,
+            groupIdentifier: String?,
+        ) {
             errors += ReportedError(message, groupIdentifier, throwable)
         }
 
@@ -92,7 +99,11 @@ class ReportingAnalyticsTrackerTest {
     private class FakeDiagnosticLogSink : DiagnosticLogSink {
         val entries = mutableListOf<Pair<String, String>>()
 
-        override fun write(tag: String, throwable: Throwable?, message: String) {
+        override fun write(
+            tag: String,
+            throwable: Throwable?,
+            message: String,
+        ) {
             entries += tag to message
         }
     }

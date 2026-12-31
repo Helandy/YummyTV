@@ -8,29 +8,27 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileStateContent
-import su.afk.yummy.tv.feature.details.ui.mobile.trailers.view.TrailerMobileCard
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_trailers
 import su.afk.yummy.tv.feature.details.trailers.TrailersState
+import su.afk.yummy.tv.feature.details.ui.mobile.trailers.view.TrailerMobileCard
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun TrailersMobileScreen(
-
     state: TrailersState.State,
     effect: Flow<TrailersState.Effect>,
     onEvent: (TrailersState.Event) -> Unit,
-
-    ) {
+) {
     BaseScreen(
         contentModifier = Modifier.navigationBarsPadding(),
         isScroll = false,
@@ -45,7 +43,7 @@ fun TrailersMobileScreen(
             isLoading = state.isLoading,
             error = state.error?.asString(),
             onRetry = { onEvent(TrailersState.Event.RetrySelected) },
-            empty = state.trailers.isEmpty()
+            empty = state.trailers.isEmpty(),
         ) {
             LazyColumn(
                 modifier = Modifier.mobileContentMaxWidth(),

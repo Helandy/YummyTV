@@ -28,8 +28,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.cast.MediaRouteButton
-import su.afk.yummy.tv.feature.player.ui.mobile.pip.MobilePlayerPipController
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.mobile.pip.MobilePlayerPipController
 
 /**
  * Строка Cast: настоящая невидимая [MediaRouteButton] растянута на всю строку - только она умеет

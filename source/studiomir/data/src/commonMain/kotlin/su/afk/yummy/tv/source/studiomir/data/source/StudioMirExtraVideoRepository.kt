@@ -13,9 +13,8 @@ import su.afk.yummy.tv.source.studiomir.domain.model.StudioMirTarget
  * на сервере YummyTV (одним запросом на все балансеры). Ссылок на файлы здесь нет: плейлист серий забирается со страницы тайтла
  * при открытии плеера.
  */
-internal class StudioMirExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class StudioMirExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

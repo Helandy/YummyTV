@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.reviews.list
 
-import su.afk.yummy.tv.core.model.text.UiText
 import androidx.paging.PagingData
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentMap
@@ -8,6 +7,7 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
@@ -29,10 +29,14 @@ class ReviewsListState {
     ) : UiState {
         val isSignedIn get() = currentUserId > 0
         val availableSorts: ImmutableList<ReviewSort>
-            get() = if (isGeneralFeed) listOf(
-                ReviewSort.NEW,
-                ReviewSort.TOP
-            ).toImmutableList() else ReviewSort.entries.toImmutableList()
+            get() = if (isGeneralFeed) {
+                listOf(
+                    ReviewSort.NEW,
+                    ReviewSort.TOP,
+                ).toImmutableList()
+            } else {
+                ReviewSort.entries.toImmutableList()
+            }
     }
 
     sealed interface Event : UiEvent {
@@ -40,7 +44,10 @@ class ReviewsListState {
         data class ReviewSelected(val id: Int) : Event
         data class AuthorSelected(val userId: Int) : Event
         data class SortSelected(val sort: ReviewSort) : Event
-        data class VoteSelected(val review: AnimeReviewSummary, val vote: ReviewVote) : Event
+        data class VoteSelected(
+            val review: AnimeReviewSummary,
+            val vote: ReviewVote,
+        ) : Event
     }
 
     sealed interface Effect : UiEffect {

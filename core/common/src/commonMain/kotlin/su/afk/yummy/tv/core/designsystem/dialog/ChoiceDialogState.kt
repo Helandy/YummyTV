@@ -14,7 +14,10 @@ sealed interface ChoiceDialogState {
     data class AutoSelect(val id: String) : ChoiceDialogState
 
     /** Сообщение; если задан [retryText], под ним показывается кнопка повтора (ответ [ChoiceDialogCenter.RETRY_ID]). */
-    data class Message(val text: String, val retryText: String? = null) : ChoiceDialogState
+    data class Message(
+        val text: String,
+        val retryText: String? = null,
+    ) : ChoiceDialogState
 
     data class Items(val items: List<ChoiceDialogItem>) : ChoiceDialogState
 }

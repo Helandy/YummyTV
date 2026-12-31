@@ -4,14 +4,40 @@ import com.sun.jna.Library
 import com.sun.jna.Pointer
 import com.sun.jna.StringArray
 
+@Suppress("ktlint:standard:function-naming", "FunctionNaming")
 internal interface Vlc : Library {
-    fun libvlc_video_set_format_callbacks(player: Pointer, setup: SetupFormat, cleanup: CleanupFormat?)
-    fun libvlc_video_set_callbacks(player: Pointer, lock: LockFrame, unlock: Pointer?, display: DisplayFrame, opaque: Pointer?)
-    fun libvlc_video_set_format(player: Pointer, chroma: String, width: Int, height: Int, pitch: Int)
-    fun libvlc_new(argc: Int, argv: StringArray): Pointer?
+    fun libvlc_video_set_format_callbacks(
+        player: Pointer,
+        setup: SetupFormat,
+        cleanup: CleanupFormat?,
+    )
+    fun libvlc_video_set_callbacks(
+        player: Pointer,
+        lock: LockFrame,
+        unlock: Pointer?,
+        display: DisplayFrame,
+        opaque: Pointer?,
+    )
+    fun libvlc_video_set_format(
+        player: Pointer,
+        chroma: String,
+        width: Int,
+        height: Int,
+        pitch: Int,
+    )
+    fun libvlc_new(
+        argc: Int,
+        argv: StringArray,
+    ): Pointer?
     fun libvlc_release(instance: Pointer)
-    fun libvlc_media_new_location(instance: Pointer, url: String): Pointer?
-    fun libvlc_media_add_option(media: Pointer, option: String)
+    fun libvlc_media_new_location(
+        instance: Pointer,
+        url: String,
+    ): Pointer?
+    fun libvlc_media_add_option(
+        media: Pointer,
+        option: String,
+    )
     fun libvlc_media_release(media: Pointer)
     fun libvlc_media_player_new_from_media(media: Pointer): Pointer?
     fun libvlc_media_player_release(player: Pointer)
@@ -21,10 +47,24 @@ internal interface Vlc : Library {
     fun libvlc_media_player_get_state(player: Pointer): Int
     fun libvlc_media_player_get_time(player: Pointer): Long
     fun libvlc_media_player_get_length(player: Pointer): Long
-    fun libvlc_media_player_set_time(player: Pointer, time: Long)
-    fun libvlc_media_player_set_rate(player: Pointer, speed: Float): Int
-    fun libvlc_audio_set_volume(player: Pointer, volume: Int): Int
-    fun libvlc_media_player_add_slave(player: Pointer, type: Int, uri: String, select: Byte): Int
+    fun libvlc_media_player_set_time(
+        player: Pointer,
+        time: Long,
+    )
+    fun libvlc_media_player_set_rate(
+        player: Pointer,
+        speed: Float,
+    ): Int
+    fun libvlc_audio_set_volume(
+        player: Pointer,
+        volume: Int,
+    ): Int
+    fun libvlc_media_player_add_slave(
+        player: Pointer,
+        type: Int,
+        uri: String,
+        select: Byte,
+    ): Int
 }
 
 internal class VlcStreamException : RuntimeException("VLC stream error")
@@ -53,7 +93,11 @@ internal class VlcSession(
         instance = checkNotNull(vlc.libvlc_new(args.size, StringArray(args)))
     }
 
-    fun open(uri: String, headers: Map<String, String>, start: Double) {
+    fun open(
+        uri: String,
+        headers: Map<String, String>,
+        start: Double,
+    ) {
         VlcHttpHeaderProxy.validateHeaders(headers)
         val useProxy = uri.startsWith("http", ignoreCase = true) && VlcHttpHeaderProxy.needsProxy(headers)
         val effectiveUri = if (useProxy) {

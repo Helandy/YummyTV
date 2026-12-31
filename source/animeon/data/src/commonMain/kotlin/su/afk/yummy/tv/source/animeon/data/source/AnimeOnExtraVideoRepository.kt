@@ -17,9 +17,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * (плеер)»). Играются плееры Ashdi, Fenix и Moon, остальные варианты пропускаются. Ссылок на файлы здесь нет: поток берётся
  * со страницы плеера при открытии.
  */
-internal class AnimeOnExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class AnimeOnExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

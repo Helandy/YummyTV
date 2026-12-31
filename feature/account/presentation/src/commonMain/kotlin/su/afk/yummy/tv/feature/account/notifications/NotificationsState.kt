@@ -59,7 +59,10 @@ class NotificationsState {
         data class NotificationExpandToggled(val id: Int) : Event
 
         /** Пользователь выбрал ссылку на аниме [slug] в тексте уведомления [notificationId]. */
-        data class NotificationLinkSelected(val notificationId: Int, val slug: String) : Event
+        data class NotificationLinkSelected(
+            val notificationId: Int,
+            val slug: String,
+        ) : Event
 
         /** Пользователь отметил уведомление с указанным идентификатором прочитанным. */
         data class NotificationReadSelected(val id: Int) : Event

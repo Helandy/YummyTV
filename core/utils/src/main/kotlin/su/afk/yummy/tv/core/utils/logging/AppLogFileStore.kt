@@ -11,9 +11,7 @@ import java.io.FileWriter
  * читатель logcat, и обработчик необработанных исключений.
  */
 
-class AppLogFileStore(
-    context: Context,
-) {
+class AppLogFileStore(context: Context) {
     val directory: File = File(context.cacheDir, LOGS_DIR)
 
     private val currentFile = File(directory, CURRENT_FILE)

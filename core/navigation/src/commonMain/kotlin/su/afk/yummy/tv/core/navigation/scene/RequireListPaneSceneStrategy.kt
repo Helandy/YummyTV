@@ -21,9 +21,7 @@ fun listPaneAnchor(): Map<String, Any> = metadata {
  * Material list-detail стратегия строит сцену и из одной детали — например, рецензии,
  * открытой со страницы аниме, — и рисует слева пустую панель вместо полноэкранной детали.
  */
-class RequireListPaneSceneStrategy<T : Any>(
-    private val delegate: SceneStrategy<T>,
-) : SceneStrategy<T> {
+class RequireListPaneSceneStrategy<T : Any>(private val delegate: SceneStrategy<T>) : SceneStrategy<T> {
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
         val scope = this
         val scene = with(delegate) { scope.calculateScene(entries) } ?: return null

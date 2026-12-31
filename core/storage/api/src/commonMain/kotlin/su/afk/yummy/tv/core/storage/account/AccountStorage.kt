@@ -28,7 +28,10 @@ interface AccountStorage {
     /** Помечает кэш списков устаревшим, не стирая: без сети он остаётся доступным. */
     suspend fun markUserListsStale(userId: Int)
 
-    suspend fun getAnimeListState(userId: Int, animeId: Int): AccountAnimeListStateEntry?
+    suspend fun getAnimeListState(
+        userId: Int,
+        animeId: Int,
+    ): AccountAnimeListStateEntry?
 
     suspend fun saveAnimeListState(entry: AccountAnimeListStateEntry)
 
@@ -39,9 +42,15 @@ interface AccountStorage {
     /** Инвалидирует кэш: помечает устаревшим, записи остаются запасными, пока перезагрузка не удалась. */
     suspend fun deleteRatingBuckets(animeId: Int)
 
-    suspend fun getUserRating(userId: Int, animeId: Int): AccountUserRatingEntry?
+    suspend fun getUserRating(
+        userId: Int,
+        animeId: Int,
+    ): AccountUserRatingEntry?
 
-    fun observeUserRating(userId: Int, animeId: Int): Flow<AccountUserRatingEntry?>
+    fun observeUserRating(
+        userId: Int,
+        animeId: Int,
+    ): Flow<AccountUserRatingEntry?>
 
     suspend fun saveUserRating(entry: AccountUserRatingEntry)
 
@@ -126,7 +135,10 @@ interface AccountStorage {
 
     suspend fun saveNotificationAnime(entry: AccountNotificationAnimeEntry)
 
-    suspend fun getUserStats(userId: Int, language: String): AccountUserStatsCache?
+    suspend fun getUserStats(
+        userId: Int,
+        language: String,
+    ): AccountUserStatsCache?
 
     suspend fun saveUserStats(cache: AccountUserStatsCache)
 

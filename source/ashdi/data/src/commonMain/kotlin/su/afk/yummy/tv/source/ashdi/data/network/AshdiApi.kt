@@ -8,9 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Страницы плеера Ashdi и его HLS-плейлисты. Заголовков не нужно: плеер и CDN отвечают без Referer. */
-internal class AshdiApi(
-    private val client: HttpClient,
-) {
+internal class AshdiApi(private val client: HttpClient) {
     /** Текст ответа; `null` при 404. */
     suspend fun getText(url: String): String? {
         val response = client.get(url)

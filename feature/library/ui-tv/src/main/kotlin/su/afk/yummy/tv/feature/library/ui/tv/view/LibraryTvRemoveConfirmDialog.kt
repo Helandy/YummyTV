@@ -1,23 +1,23 @@
 package su.afk.yummy.tv.feature.library.ui.tv.view
 
 import androidx.compose.material3.Text
-import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
-import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource as androidStringResource
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.R as CoreR
-import su.afk.yummy.tv.feature.library.resources.Res
-import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_message
-import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_title
+import su.afk.yummy.tv.core.designsystem.dialog.TvAlertDialog
+import su.afk.yummy.tv.core.designsystem.focus.TvDialogButton
 import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
 import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
+import su.afk.yummy.tv.feature.library.resources.Res
+import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_message
+import su.afk.yummy.tv.feature.library.resources.library_mobile_remove_title
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 /** Подтверждение удаления тайтла из списка Библиотеки на ТВ; по умолчанию фокус на «Удалить». */
 @Composable

@@ -48,10 +48,10 @@ object MobileBottomBarDefaults {
             MobileNavigationLayout.BottomBar -> ExtraContentBottomPadding
             MobileNavigationLayout.Rail -> navigationBarsInset() + ExtraContentBottomPadding
             MobileNavigationLayout.FloatingBottomBar,
-            MobileNavigationLayout.Hidden -> navigationBarsInset() + BarHeight + ExtraContentBottomPadding
+            MobileNavigationLayout.Hidden,
+            -> navigationBarsInset() + BarHeight + ExtraContentBottomPadding
         }
 
     @Composable
-    private fun navigationBarsInset(): Dp =
-        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    private fun navigationBarsInset(): Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 }

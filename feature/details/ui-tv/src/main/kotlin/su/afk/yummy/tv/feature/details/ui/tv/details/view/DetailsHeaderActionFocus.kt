@@ -55,7 +55,10 @@ internal fun rememberHeaderActionFocus(): HeaderActionFocus {
  * Стрелки, уводящие на «Показать все» с карточки ряда: первая карточка — влево, последняя — вправо
  * (единственная — обе).
  */
-internal fun edgeKeys(index: Int, lastIndex: Int): List<Key> = buildList {
+internal fun edgeKeys(
+    index: Int,
+    lastIndex: Int,
+): List<Key> = buildList {
     if (index == 0) add(Key.DirectionLeft)
     if (index == lastIndex) add(Key.DirectionRight)
 }

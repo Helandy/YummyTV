@@ -57,7 +57,10 @@ fun FallbackAsyncImage(
     )
 }
 
-private fun shouldFallback(next: Any, error: Throwable): Boolean {
+private fun shouldFallback(
+    next: Any,
+    error: Throwable,
+): Boolean {
     if (next !is String || (!isStaticMirrorPosterUrl(next) && !isStaticMirrorStillUrl(next))) return true
     if (error is HttpException) return error.response.code.let { it == 403 || it == 404 || it in 500..599 }
     return isIoException(error)

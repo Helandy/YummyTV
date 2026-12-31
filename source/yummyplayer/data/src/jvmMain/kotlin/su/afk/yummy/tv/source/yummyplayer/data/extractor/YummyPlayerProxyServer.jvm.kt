@@ -13,23 +13,24 @@ internal actual fun createYummyPlayerProxy(
     ),
 )
 
-private class JvmYummyPlayerProxyServer(
-    private val delegate: YummyPlayerLoopbackProxy,
-) : YummyPlayerProxyServer {
+private class JvmYummyPlayerProxyServer(private val delegate: YummyPlayerLoopbackProxy) : YummyPlayerProxyServer {
 
-    override fun registerSession(session: YummyPlayerProxySession): Int =
-        delegate.registerSession(
-            YummyPlayerLoopbackProxy.Session(
-                id = session.id,
-                manifestRelPath = session.manifestRelPath,
-                episodePrefix = session.episodePrefix,
-                manifestXml = session.manifestXml,
-                bases = session.bases,
-                aesKey = session.aesKey,
-            ),
-        )
+    override fun registerSession(session: YummyPlayerProxySession): Int = delegate.registerSession(
+        YummyPlayerLoopbackProxy.Session(
+            id = session.id,
+            manifestRelPath = session.manifestRelPath,
+            episodePrefix = session.episodePrefix,
+            manifestXml = session.manifestXml,
+            bases = session.bases,
+            aesKey = session.aesKey,
+        ),
+    )
 
-    override fun manifestUrl(port: Int, session: YummyPlayerProxySession, targetHeight: Int?): String {
+    override fun manifestUrl(
+        port: Int,
+        session: YummyPlayerProxySession,
+        targetHeight: Int?,
+    ): String {
         val base = "http://127.0.0.1:$port/s/${session.id}/${session.manifestRelPath}"
         return if (targetHeight != null && targetHeight > 0) "$base?h=$targetHeight" else base
     }

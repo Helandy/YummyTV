@@ -12,4 +12,5 @@ data class ChatDestination(
     val userId: Int,
     val nickname: String = "",
     val avatarUrl: String? = null,
-) : NavKey, CompactListPaneDestination
+) : NavKey,
+    CompactListPaneDestination

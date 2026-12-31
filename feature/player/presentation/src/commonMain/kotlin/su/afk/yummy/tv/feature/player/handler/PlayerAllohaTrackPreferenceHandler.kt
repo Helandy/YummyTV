@@ -78,25 +78,27 @@ internal class PlayerAllohaTrackPreferenceHandler(
         language: String?,
         subtitles: List<AllohaSubtitleTrack>,
     ): Int? {
-        if (label != null && language != null) {
-            val composite = subtitles.indexOfFirst {
-                it.label.equals(label, ignoreCase = true) && it.language.equals(
-                    language,
-                    ignoreCase = true
-                )
-            }
-            if (composite >= 0) return composite
+        val composite = if (label != null && language != null) {
+            subtitles.indexOfFirst {
+                it.label.equals(label, ignoreCase = true) && it.language.equals(language, ignoreCase = true)
+            }.takeIf { it >= 0 }
+        } else {
+            null
         }
-        if (label != null) {
-            val byLabel = subtitles.indexOfFirst { it.label.equals(label, ignoreCase = true) }
-            if (byLabel >= 0) return byLabel
+        val byLabel = if (composite == null && label != null) {
+            subtitles.indexOfFirst { it.label.equals(label, ignoreCase = true) }.takeIf { it >= 0 }
+        } else {
+            null
         }
-        if (language != null) {
-            val candidates = subtitles.withIndex()
+        val byLanguage = if (composite == null && byLabel == null && language != null) {
+            subtitles.withIndex()
                 .filter { (_, subtitle) -> subtitle.language.equals(language, ignoreCase = true) }
-            if (candidates.size == 1) return candidates.single().index
+                .singleOrNull()
+                ?.index
+        } else {
+            null
         }
-        return null
+        return composite ?: byLabel ?: byLanguage
     }
 
     /** Сохраняет выбор аудиодорожки, не трогая ранее запомненный выбор субтитров. */

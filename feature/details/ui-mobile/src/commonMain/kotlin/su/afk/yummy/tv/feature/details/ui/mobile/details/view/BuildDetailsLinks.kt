@@ -6,11 +6,11 @@ import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.DetailsLink
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_mobile_recommended_title
 import su.afk.yummy.tv.feature.details.resources.details_mobile_show_comments
 import su.afk.yummy.tv.feature.details.resources.details_reviews
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.DetailsLink
 /** Рецензии показываются только когда они есть ([reviewsCount] > 0). */
 @Composable
 internal fun buildDetailsLinks(
@@ -29,7 +29,10 @@ internal fun buildDetailsLinks(
 )
 
 @Composable
-internal fun commentsDetailsLink(commentsBadge: String?, onCommentsSelected: () -> Unit) = DetailsLink(
+internal fun commentsDetailsLink(
+    commentsBadge: String?,
+    onCommentsSelected: () -> Unit,
+) = DetailsLink(
     label = stringResource(Res.string.details_mobile_show_comments),
     icon = Icons.Filled.ChatBubbleOutline,
     testTag = "details_link_comments",

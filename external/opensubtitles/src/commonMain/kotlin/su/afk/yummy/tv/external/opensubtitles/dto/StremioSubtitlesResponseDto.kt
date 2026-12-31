@@ -3,9 +3,7 @@ package su.afk.yummy.tv.external.opensubtitles.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class StremioSubtitlesResponseDto(
-    val subtitles: List<StremioSubtitleDto> = emptyList(),
-)
+internal data class StremioSubtitlesResponseDto(val subtitles: List<StremioSubtitleDto> = emptyList())
 
 @Serializable
 internal data class StremioSubtitleDto(

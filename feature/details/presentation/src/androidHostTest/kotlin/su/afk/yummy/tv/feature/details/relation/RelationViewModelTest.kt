@@ -15,7 +15,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
-import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.error.api.StringProvider
@@ -24,6 +23,7 @@ import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
+import su.afk.yummy.tv.domain.anime.model.AnimeRelationKind
 import su.afk.yummy.tv.domain.anime.model.AnimeRelationReference
 import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeRelationUseCase
@@ -45,7 +45,8 @@ class RelationViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns
+            ErrorItem(title = "title", message = "parsed message")
         every { detailsNavigator.getDetailsDest(any()) } returns navKey
         every { detailsNavigator.getRelationDest(any(), any(), any()) } returns navKey
         coEvery { repository.getAnimeRelation(any()) } returns relation

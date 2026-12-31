@@ -18,31 +18,33 @@ internal class MobilePlayerPipParamsFactory {
         activity: Activity,
         aspectRatio: Rational,
         playing: Boolean,
-    ): PictureInPictureParams =
-        PictureInPictureParams.Builder()
-            .setAspectRatio(aspectRatio)
-            .setActions(
-                listOf(
-                    action(
-                        activity = activity,
-                        action = MobilePlayerPipController.ACTION_SEEK_BACKWARD,
-                        requestCode = 0,
-                        labelRes = R.string.player_mobile_pip_rewind_10,
-                        iconRes = android.R.drawable.ic_media_rew,
-                    ),
-                    playPauseAction(activity, playing),
-                    action(
-                        activity = activity,
-                        action = MobilePlayerPipController.ACTION_SEEK_FORWARD,
-                        requestCode = 2,
-                        labelRes = R.string.player_mobile_pip_forward_10,
-                        iconRes = android.R.drawable.ic_media_ff,
-                    ),
-                )
-            )
-            .build()
+    ): PictureInPictureParams = PictureInPictureParams.Builder()
+        .setAspectRatio(aspectRatio)
+        .setActions(
+            listOf(
+                action(
+                    activity = activity,
+                    action = MobilePlayerPipController.ACTION_SEEK_BACKWARD,
+                    requestCode = 0,
+                    labelRes = R.string.player_mobile_pip_rewind_10,
+                    iconRes = android.R.drawable.ic_media_rew,
+                ),
+                playPauseAction(activity, playing),
+                action(
+                    activity = activity,
+                    action = MobilePlayerPipController.ACTION_SEEK_FORWARD,
+                    requestCode = 2,
+                    labelRes = R.string.player_mobile_pip_forward_10,
+                    iconRes = android.R.drawable.ic_media_ff,
+                ),
+            ),
+        )
+        .build()
 
-    private fun playPauseAction(activity: Activity, playing: Boolean): RemoteAction {
+    private fun playPauseAction(
+        activity: Activity,
+        playing: Boolean,
+    ): RemoteAction {
         val label = activity.getString(
             if (playing) R.string.player_mobile_pip_pause else R.string.player_mobile_pip_play,
         )
@@ -63,14 +65,13 @@ internal class MobilePlayerPipParamsFactory {
         requestCode: Int,
         labelRes: Int,
         iconRes: Int,
-    ): RemoteAction =
-        action(
-            activity = activity,
-            action = action,
-            requestCode = requestCode,
-            label = activity.getString(labelRes),
-            iconRes = iconRes,
-        )
+    ): RemoteAction = action(
+        activity = activity,
+        action = action,
+        requestCode = requestCode,
+        label = activity.getString(labelRes),
+        iconRes = iconRes,
+    )
 
     private fun action(
         activity: Activity,

@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.mobile.list
 
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -21,9 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSwipeableTabsPager
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -31,6 +27,10 @@ import su.afk.yummy.tv.core.designsystem.mobile.rememberMobileSwipeableTabsState
 import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
 import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListState
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_anime_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_title
 import su.afk.yummy.tv.feature.bloggers.ui.mobile.view.BloggerVideosFilters
 import su.afk.yummy.tv.feature.bloggers.ui.mobile.view.BloggerVideosPagedList
 
@@ -60,7 +60,15 @@ fun BloggerVideosListMobileScreen(
         isScroll = false,
         customTopBar = {
             MobileTopBar(
-                title = stringResource(if (state.animeId == null) Res.string.blogger_videos_title else Res.string.blogger_videos_anime_title),
+                title = stringResource(
+                    if (state.animeId ==
+                        null
+                    ) {
+                        Res.string.blogger_videos_title
+                    } else {
+                        Res.string.blogger_videos_anime_title
+                    },
+                ),
                 onBack = { onEvent(BloggerVideosListState.Event.BackSelected) },
                 actions = {
                     if (state.animeId == null) {
@@ -82,7 +90,7 @@ fun BloggerVideosListMobileScreen(
         Column(
             Modifier
                 .fillMaxSize()
-                .navigationBarsPadding()
+                .navigationBarsPadding(),
         ) {
             if (state.animeId == null) {
                 BloggerVideosFilters(

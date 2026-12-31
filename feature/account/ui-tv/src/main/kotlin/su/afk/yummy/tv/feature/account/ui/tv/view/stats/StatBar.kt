@@ -21,7 +21,11 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
 
 @Composable
-internal fun StatBar(label: String, valueLabel: String, fraction: Float) {
+internal fun StatBar(
+    label: String,
+    valueLabel: String,
+    fraction: Float,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

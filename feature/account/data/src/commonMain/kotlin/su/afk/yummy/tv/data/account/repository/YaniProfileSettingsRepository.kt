@@ -31,66 +31,70 @@ class YaniProfileSettingsRepository(
         accountRepository.refreshProfile()
     }
 
-    override suspend fun updateProfile(update: ProfileUpdate): EditableProfile =
-        withContext(Dispatchers.IO) {
-            api.updateProfile(
-                YaniProfileUpdateBodyDto(
-                    about = update.about,
-                    birthDate = update.birthDate,
-                    sex = update.sex.apiValue(),
-                    listsPrivacy = update.listPrivacy.apiValue(),
-                    hide = YaniProfileHideBodyDto(
-                        shiki = !update.showShikimori,
-                        tg = !update.showTelegram,
-                        vk = !update.showVk,
-                        discord = !update.showDiscord,
-                    ),
-                    notifications = YaniProfileNotificationsBodyDto(
-                        tg = update.notifyTelegram,
-                        vk = update.notifyVk,
-                    ),
+    override suspend fun updateProfile(update: ProfileUpdate): EditableProfile = withContext(Dispatchers.IO) {
+        api.updateProfile(
+            YaniProfileUpdateBodyDto(
+                about = update.about,
+                birthDate = update.birthDate,
+                sex = update.sex.apiValue(),
+                listsPrivacy = update.listPrivacy.apiValue(),
+                hide = YaniProfileHideBodyDto(
+                    shiki = !update.showShikimori,
+                    tg = !update.showTelegram,
+                    vk = !update.showVk,
+                    discord = !update.showDiscord,
                 ),
-            )
-            accountRepository.refreshProfile()
-        }
+                notifications = YaniProfileNotificationsBodyDto(
+                    tg = update.notifyTelegram,
+                    vk = update.notifyVk,
+                ),
+            ),
+        )
+        accountRepository.refreshProfile()
+    }
 
-    override suspend fun uploadImage(kind: ProfileImageKind, bytes: ByteArray): EditableProfile =
-        withContext(Dispatchers.IO) {
-            val profile = accountRepository.refreshProfile()
-            when (kind) {
-                ProfileImageKind.AVATAR -> api.uploadAvatar(profile.userId, bytes)
-                ProfileImageKind.BANNER -> api.uploadBanner(profile.userId, bytes)
-            }
-            accountRepository.refreshProfile()
+    override suspend fun uploadImage(
+        kind: ProfileImageKind,
+        bytes: ByteArray,
+    ): EditableProfile = withContext(Dispatchers.IO) {
+        val profile = accountRepository.refreshProfile()
+        when (kind) {
+            ProfileImageKind.AVATAR -> api.uploadAvatar(profile.userId, bytes)
+            ProfileImageKind.BANNER -> api.uploadBanner(profile.userId, bytes)
         }
+        accountRepository.refreshProfile()
+    }
 
-    override suspend fun deleteImage(kind: ProfileImageKind): EditableProfile =
-        withContext(Dispatchers.IO) {
-            val profile = accountRepository.refreshProfile()
-            when (kind) {
-                ProfileImageKind.AVATAR -> api.deleteAvatar(profile.userId)
-                ProfileImageKind.BANNER -> api.deleteBanner(profile.userId)
-            }
-            accountRepository.refreshProfile()
+    override suspend fun deleteImage(kind: ProfileImageKind): EditableProfile = withContext(Dispatchers.IO) {
+        val profile = accountRepository.refreshProfile()
+        when (kind) {
+            ProfileImageKind.AVATAR -> api.deleteAvatar(profile.userId)
+            ProfileImageKind.BANNER -> api.deleteBanner(profile.userId)
         }
+        accountRepository.refreshProfile()
+    }
 
-    override suspend fun changePassword(oldPassword: String, newPassword: String) =
-        withContext(Dispatchers.IO) {
-            AccountSessionLock.mutex.withLock {
-                val token = api.changePassword(oldPassword, newPassword)
-                authPreferences.setRefreshToken(token)
-                authTokenBackup.save(token)
-            }
+    override suspend fun changePassword(
+        oldPassword: String,
+        newPassword: String,
+    ) = withContext(Dispatchers.IO) {
+        AccountSessionLock.mutex.withLock {
+            val token = api.changePassword(oldPassword, newPassword)
+            authPreferences.setRefreshToken(token)
+            authTokenBackup.save(token)
         }
+    }
 
-    override suspend fun requestPasswordReset(email: String, captchaResponse: String?) =
-        withContext(Dispatchers.IO) {
-            try {
-                api.requestPasswordReset(email, captchaResponse)
-            } catch (_: YaniCaptchaRequiredException) {
-                throw AccountCaptchaRequiredException()
-            }
+    override suspend fun requestPasswordReset(
+        email: String,
+        captchaResponse: String?,
+    ) = withContext(Dispatchers.IO) {
+        try {
+            api.requestPasswordReset(email, captchaResponse)
+        } catch (_: YaniCaptchaRequiredException) {
+            throw AccountCaptchaRequiredException()
         }
+    }
 
     private fun UserProfileSex.apiValue() = when (this) {
         UserProfileSex.MALE -> 1

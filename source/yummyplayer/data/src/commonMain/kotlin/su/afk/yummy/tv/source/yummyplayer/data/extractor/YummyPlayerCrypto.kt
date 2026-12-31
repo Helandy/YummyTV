@@ -5,7 +5,11 @@ import kotlin.io.encoding.Base64
 
 internal expect fun sha256(bytes: ByteArray): ByteArray
 
-internal expect fun aes128CtrDecrypt(ciphertext: ByteArray, key: ByteArray, iv: ByteArray): ByteArray
+internal expect fun aes128CtrDecrypt(
+    ciphertext: ByteArray,
+    key: ByteArray,
+    iv: ByteArray,
+): ByteArray
 
 internal object YummyPlayerCrypto {
 
@@ -54,7 +58,10 @@ internal object YummyPlayerCrypto {
     /**
      * Расшифровывает сегмент AES-128-CTR: первые 16 байт — counter/IV, остальные — шифротекст.
      */
-    fun decryptSegment(bytes: ByteArray, aesKey: ByteArray): ByteArray {
+    fun decryptSegment(
+        bytes: ByteArray,
+        aesKey: ByteArray,
+    ): ByteArray {
         require(bytes.size > IV_LENGTH) {
             "Encrypted segment too short: ${bytes.size} bytes"
         }
@@ -66,8 +73,7 @@ internal object YummyPlayerCrypto {
         return aes128CtrDecrypt(ciphertext = ciphertext, key = aesKey, iv = iv)
     }
 
-    fun shouldRewriteToBmp(path: String): Boolean =
-        BMP_REWRITE_PATTERN.containsMatchIn(path)
+    fun shouldRewriteToBmp(path: String): Boolean = BMP_REWRITE_PATTERN.containsMatchIn(path)
 
     fun toBmpPath(path: String): String = when {
         path.endsWith(".m4s", ignoreCase = true) -> path.dropLast(4) + ".bmp"

@@ -62,22 +62,21 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
         }
     }
 
-    private fun createRepository(
-        extraVideoRepositories: Set<ExtraVideoRepository> = emptySet(),
-    ) = YaniAnimeVideosRepository(
-        api = api,
-        animeStorage = animeStorage,
-        settingsStore = settingsStore,
-        documentCache = passThroughDocumentCache(),
-        extraVideoRepositories = extraVideoRepositories,
-        detailsRepository = testDetailsRepository(
+    private fun createRepository(extraVideoRepositories: Set<ExtraVideoRepository> = emptySet()) =
+        YaniAnimeVideosRepository(
             api = api,
             animeStorage = animeStorage,
-            accountStorage = mockk<AccountStorage>(relaxed = true),
             settingsStore = settingsStore,
-        ),
-        detailsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-    )
+            documentCache = passThroughDocumentCache(),
+            extraVideoRepositories = extraVideoRepositories,
+            detailsRepository = testDetailsRepository(
+                api = api,
+                animeStorage = animeStorage,
+                accountStorage = mockk<AccountStorage>(relaxed = true),
+                settingsStore = settingsStore,
+            ),
+            detailsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        )
 
     private fun passThroughDocumentCache(): DocumentCacheStorage = object : DocumentCacheStorage {
         override suspend fun <T> getOrFetch(

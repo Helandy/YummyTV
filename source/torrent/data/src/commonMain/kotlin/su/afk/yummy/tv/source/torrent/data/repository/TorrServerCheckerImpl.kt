@@ -17,9 +17,7 @@ import su.afk.yummy.tv.source.torrent.data.utils.basicAuthHeaders
 import su.afk.yummy.tv.source.torrent.data.utils.normalizeBaseUrl
 
 /** Проверяет TorrServer запросом `GET /echo`: он отвечает версией сервера и требует авторизацию, если она включена. */
-internal class TorrServerCheckerImpl(
-    private val client: HttpClient,
-) : TorrServerChecker {
+internal class TorrServerCheckerImpl(private val client: HttpClient) : TorrServerChecker {
 
     override suspend fun check(settings: TorrentSettings): TorrServerCheckResult {
         val base = normalizeBaseUrl(settings.torrServerUrl)
@@ -34,12 +32,14 @@ internal class TorrServerCheckerImpl(
                 response.status == HttpStatusCode.Unauthorized || response.status == HttpStatusCode.Forbidden ->
                     TorrServerCheckResult.Unauthorized
 
-                response.status.value in 200..299 -> TorrServerCheckResult.Ok(response.bodyAsText().trim().take(MAX_VERSION_LENGTH))
+                response.status.value in 200..299 -> TorrServerCheckResult.Ok(
+                    response.bodyAsText().trim().take(MAX_VERSION_LENGTH),
+                )
                 else -> TorrServerCheckResult.UnexpectedResponse(response.status.value)
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             TorrServerCheckResult.Unreachable
         }
     }
@@ -48,7 +48,10 @@ internal class TorrServerCheckerImpl(
      * JacRed — тем же запросом, что и поиск (короткая строка); Jackett — лёгким `t=caps` без опроса трекеров,
      * он же проверяет API-ключ: при неверном ключе отвечает `<error code="100">`.
      */
-    override suspend fun checkIndexer(settings: TorrentSettings, indexer: TorrentIndexer): TorrentIndexerCheckResult {
+    override suspend fun checkIndexer(
+        settings: TorrentSettings,
+        indexer: TorrentIndexer,
+    ): TorrentIndexerCheckResult {
         val base = normalizeBaseUrl(
             if (indexer == TorrentIndexer.JACRED) settings.effectiveJacRedUrl else settings.jackettUrl,
         )
@@ -77,7 +80,7 @@ internal class TorrServerCheckerImpl(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             TorrentIndexerCheckResult.Unreachable
         }
     }

@@ -27,6 +27,8 @@ private fun YummyEpisodesDto.episodeUrls(select: (YummyEpisodeDto) -> String?): 
     episodes.asSequence()
         .filter { it.episodeNumber > 0 }
         .mapNotNull { episode ->
-            select(episode)?.takeIf { it.isNotBlank() }?.let { episode.episodeNumber.toString().episodeGroupKey() to it }
+            select(episode)?.takeIf {
+                it.isNotBlank()
+            }?.let { episode.episodeNumber.toString().episodeGroupKey() to it }
         }
         .toMap()

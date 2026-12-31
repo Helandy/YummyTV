@@ -11,11 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.focus.TvStatePlaceholder
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvStateFocusHandoff
@@ -29,12 +28,13 @@ import su.afk.yummy.tv.feature.schedule.resources.Res
 import su.afk.yummy.tv.feature.schedule.resources.schedule_empty
 import su.afk.yummy.tv.feature.schedule.ui.tv.view.ScheduleLoadingState
 import su.afk.yummy.tv.feature.schedule.ui.tv.view.ScheduleTimeline
+import java.io.IOException
 
 @Preview(
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun ScheduleTvScreenDefaultPreview() = ScreenPreviewTheme {
@@ -46,7 +46,7 @@ private fun ScheduleTvScreenDefaultPreview() = ScreenPreviewTheme {
     name = "Loading",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 private fun ScheduleTvScreenLoadingPreview() = ScreenPreviewTheme {
     ScheduleTvScreen(ScheduleState.State(isLoading = true), emptyFlow()) {}
@@ -56,15 +56,16 @@ private fun ScheduleTvScreenLoadingPreview() = ScreenPreviewTheme {
     name = "Error",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun ScheduleTvScreenErrorPreview() = ScreenPreviewTheme {
     ScheduleTvScreen(
         ScheduleState.State(
             isLoading = false,
-            error = UiText.Failure(IOException())
-        ), emptyFlow()
+            error = UiText.Failure(IOException()),
+        ),
+        emptyFlow(),
     ) {}
 }
 

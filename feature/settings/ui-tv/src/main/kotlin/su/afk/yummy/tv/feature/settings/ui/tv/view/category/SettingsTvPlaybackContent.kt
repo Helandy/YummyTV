@@ -5,9 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.feature.settings.ui.tv.BuildConfig
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toNextEpisodeSwitchDelayText
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_play_next_episode_label
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_skip_delay_label
@@ -19,6 +17,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_d
 import su.afk.yummy.tv.feature.settings.resources.settings_next_episode_switch_delay_seconds
 import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_enabled
 import su.afk.yummy.tv.feature.settings.resources.settings_show_opening_on_timeline_label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toNextEpisodeSwitchDelayText
+import su.afk.yummy.tv.feature.settings.ui.tv.BuildConfig
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsDivider
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsSliderRow
@@ -109,8 +109,18 @@ private const val DEBUG_CONTROLS_AUTO_HIDE_SECONDS = 30000
 private const val CONTROLS_AUTO_HIDE_MAX_STEP = 10
 private const val CONTROLS_AUTO_HIDE_DEBUG_STEP = CONTROLS_AUTO_HIDE_MAX_STEP + 1
 
-private fun Int.toControlsAutoHideSlider(): Int =
-    if (this >= DEBUG_CONTROLS_AUTO_HIDE_SECONDS) CONTROLS_AUTO_HIDE_DEBUG_STEP else coerceAtMost(CONTROLS_AUTO_HIDE_MAX_STEP)
+private fun Int.toControlsAutoHideSlider(): Int = if (this >=
+    DEBUG_CONTROLS_AUTO_HIDE_SECONDS
+) {
+    CONTROLS_AUTO_HIDE_DEBUG_STEP
+} else {
+    coerceAtMost(CONTROLS_AUTO_HIDE_MAX_STEP)
+}
 
-private fun Int.fromControlsAutoHideSlider(): Int =
-    if (this >= CONTROLS_AUTO_HIDE_DEBUG_STEP) DEBUG_CONTROLS_AUTO_HIDE_SECONDS else this
+private fun Int.fromControlsAutoHideSlider(): Int = if (this >=
+    CONTROLS_AUTO_HIDE_DEBUG_STEP
+) {
+    DEBUG_CONTROLS_AUTO_HIDE_SECONDS
+} else {
+    this
+}

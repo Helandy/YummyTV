@@ -58,7 +58,10 @@ fun RatingBadge(
     }
 }
 
-private fun formatFixedDecimals(value: Double, decimals: Int): String {
+private fun formatFixedDecimals(
+    value: Double,
+    decimals: Int,
+): String {
     if (decimals == 0) return value.roundToLong().toString()
     val factor = 10.0.pow(decimals)
     val scaled = (value * factor).roundToLong()

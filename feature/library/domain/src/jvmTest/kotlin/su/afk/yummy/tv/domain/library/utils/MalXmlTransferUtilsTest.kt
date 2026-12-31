@@ -163,7 +163,10 @@ class MalXmlTransferUtilsTest : BaseUnitTest() {
         }
     }
 
-    private fun assertParseError(expected: ExternalListParseError, block: () -> Unit) {
+    private fun assertParseError(
+        expected: ExternalListParseError,
+        block: () -> Unit,
+    ) {
         try {
             block()
             fail("Expected $expected")

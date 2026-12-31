@@ -40,9 +40,7 @@ internal class TvPlayerVolumeKeysState(
 }
 
 @Composable
-internal fun rememberTvPlayerVolumeKeysState(
-    indicatorDuration: Duration,
-): TvPlayerVolumeKeysState {
+internal fun rememberTvPlayerVolumeKeysState(indicatorDuration: Duration): TvPlayerVolumeKeysState {
     val scope = rememberCoroutineScope()
     return remember {
         TvPlayerVolumeKeysState(

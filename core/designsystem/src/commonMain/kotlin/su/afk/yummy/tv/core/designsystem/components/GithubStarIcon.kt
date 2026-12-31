@@ -8,9 +8,7 @@ import su.afk.yummy.tv.core.designsystem.ui.resources.Res
 import su.afk.yummy.tv.core.designsystem.ui.resources.ic_github_star
 
 @Composable
-fun GithubStarIcon(
-    modifier: Modifier = Modifier,
-) {
+fun GithubStarIcon(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(Res.drawable.ic_github_star),
         contentDescription = null,

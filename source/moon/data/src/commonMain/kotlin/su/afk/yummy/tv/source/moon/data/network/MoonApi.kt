@@ -10,9 +10,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Страницы плеера Moon (moonanime.art и зеркала). Страница отдаётся с Referer сайта Mikai, на котором плеер встроен. */
-internal class MoonApi(
-    private val client: HttpClient,
-) {
+internal class MoonApi(private val client: HttpClient) {
     /** Текст страницы; `null` при 404. */
     suspend fun getPage(url: String): String? {
         val response = client.get(url) {
@@ -33,19 +31,22 @@ internal class MoonApi(
             "Sec-Fetch-Dest" to "empty",
             "Sec-Fetch-Mode" to "cors",
             "Sec-Fetch-Site" to "same-site",
-            "sec-ch-ua" to "\"Chromium\";v=\"124\", \"Not:A-Brand\";v=\"8\"",
+            "sec-ch-ua" to """"Chromium";v="124", "Not:A-Brand";v="8"""",
             "sec-ch-ua-mobile" to "?0",
             "sec-ch-ua-platform" to "\"Linux\"",
         )
 
-        const val USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        const val USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
         /** Заголовки потока: CDN принимает только запрос «со страницы плеера» ([origin] — хост этой страницы). */
-        fun streamHeaders(pageUrl: String, origin: String): Map<String, String> =
-            CLIENT_HEADERS + mapOf(
-                HttpHeaders.UserAgent to USER_AGENT,
-                "Referer" to pageUrl,
-                "Origin" to origin,
-            )
+        fun streamHeaders(
+            pageUrl: String,
+            origin: String,
+        ): Map<String, String> = CLIENT_HEADERS + mapOf(
+            HttpHeaders.UserAgent to USER_AGENT,
+            "Referer" to pageUrl,
+            "Origin" to origin,
+        )
     }
 }

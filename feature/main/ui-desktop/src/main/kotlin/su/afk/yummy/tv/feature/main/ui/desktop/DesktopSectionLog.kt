@@ -1,12 +1,12 @@
 package su.afk.yummy.tv.feature.main.ui.desktop
 
-import java.nio.file.StandardOpenOption
-import java.nio.file.Files
-import java.io.File
-import java.net.URI
-import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
+import java.time.Instant
 
 /** Bounded session diagnostics. Only root section names are recorded, never titles or credentials. */
 internal class DesktopSectionLog {
@@ -37,6 +37,8 @@ internal class DesktopSectionLog {
 
     suspend fun save(uri: String) {
         val snapshot = snapshot()
-        withContext(Dispatchers.IO) { Files.writeString(File(URI(uri)).toPath(), snapshot, StandardOpenOption.CREATE_NEW) }
+        withContext(Dispatchers.IO) {
+            Files.writeString(File(URI(uri)).toPath(), snapshot, StandardOpenOption.CREATE_NEW)
+        }
     }
 }

@@ -64,7 +64,9 @@ class SubscriptionsViewModel internal constructor(
 
         when (val result = subscriptionHandler.loadScreenSubscriptionBase(animeId)) {
             ScreenSubscriptionBaseResult.SignedOut -> {
-                setState { copy(isLoading = false, isSignedIn = false, error = null, subscriptions = persistentListOf()) }
+                setState {
+                    copy(isLoading = false, isSignedIn = false, error = null, subscriptions = persistentListOf())
+                }
             }
 
             is ScreenSubscriptionBaseResult.Content -> {
@@ -125,7 +127,10 @@ class SubscriptionsViewModel internal constructor(
         }
     }
 
-    private fun setSubscriptionState(key: String, subscribed: Boolean) {
+    private fun setSubscriptionState(
+        key: String,
+        subscribed: Boolean,
+    ) {
         setState {
             copy(
                 subscriptions = subscriptions.map {
@@ -134,5 +139,4 @@ class SubscriptionsViewModel internal constructor(
             )
         }
     }
-
 }

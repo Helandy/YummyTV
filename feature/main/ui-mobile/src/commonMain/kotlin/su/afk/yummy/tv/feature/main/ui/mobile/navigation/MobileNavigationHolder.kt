@@ -3,11 +3,12 @@ package su.afk.yummy.tv.feature.main.ui.mobile.navigation
 import su.afk.yummy.tv.core.navigation.registrar.NavRegistrar
 import su.afk.yummy.tv.feature.account.IMobileAccountEntry
 import su.afk.yummy.tv.feature.bloggers.IMobileBloggerVideosEntry
+import su.afk.yummy.tv.feature.catalog.IMobileCatalogEntry
 import su.afk.yummy.tv.feature.collection.IMobileCollectionEntry
-import su.afk.yummy.tv.feature.community.IMobileCommunityEntry
 import su.afk.yummy.tv.feature.comments.IMobileCommentsEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IErrorScreenEntry
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewEntry
+import su.afk.yummy.tv.feature.community.IMobileCommunityEntry
 import su.afk.yummy.tv.feature.details.IMobileDetailsEntry
 import su.afk.yummy.tv.feature.faq.IMobileFaqEntry
 import su.afk.yummy.tv.feature.glossary.IMobileGlossaryEntry
@@ -20,7 +21,6 @@ import su.afk.yummy.tv.feature.playersetup.navigator.IMobilePlayerSetupEntry
 import su.afk.yummy.tv.feature.posts.IMobilePostsEntry
 import su.afk.yummy.tv.feature.reviews.IMobileReviewsEntry
 import su.afk.yummy.tv.feature.schedule.IMobileScheduleEntry
-import su.afk.yummy.tv.feature.catalog.IMobileCatalogEntry
 import su.afk.yummy.tv.feature.settings.IMobileSettingsEntry
 import su.afk.yummy.tv.feature.update.navigator.IUpdateEntry
 import su.afk.yummy.tv.feature.videodownload.IMobileVideoDownloadEntry

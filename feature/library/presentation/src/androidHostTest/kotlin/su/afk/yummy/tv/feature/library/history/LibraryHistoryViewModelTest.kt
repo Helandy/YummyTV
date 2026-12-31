@@ -88,7 +88,10 @@ class LibraryHistoryViewModelTest : BaseUnitTest() {
         coVerify(exactly = 2) { getMeaningfulVideoProgress() }
     }
 
-    private fun entry(animeId: Int, episode: String) = WatchHistoryEntry(
+    private fun entry(
+        animeId: Int,
+        episode: String,
+    ) = WatchHistoryEntry(
         animeId = animeId,
         animeUrl = "",
         title = "",
@@ -100,7 +103,10 @@ class LibraryHistoryViewModelTest : BaseUnitTest() {
         durationSeconds = 0,
     )
 
-    private fun progress(animeId: Int, episode: String) = AnimeWatchProgress(
+    private fun progress(
+        animeId: Int,
+        episode: String,
+    ) = AnimeWatchProgress(
         animeId = animeId,
         episode = episode,
         episodeUrl = "",

@@ -15,6 +15,7 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.io.IOException
 import kotlinx.serialization.encodeToString
 import su.afk.yummy.tv.core.preferences.settings.TorrentSettingsStore
 import su.afk.yummy.tv.source.torrent.data.dto.TorrServerAddRequestDto
@@ -32,7 +33,6 @@ import su.afk.yummy.tv.source.torrent.domain.model.TorrentProgress
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentStream
 import su.afk.yummy.tv.source.torrent.domain.model.fileName
 import su.afk.yummy.tv.source.torrent.domain.repository.TorrServerRepository
-import kotlinx.io.IOException
 
 /** TorrServer: `POST /torrents` добавляет раздачу и отдаёт файлы, поток играется с `GET /stream/{имя}?link={hash}&index={n}&play`. */
 internal class TorrServerRepositoryImpl(
@@ -40,19 +40,41 @@ internal class TorrServerRepositoryImpl(
     private val settingsStore: TorrentSettingsStore,
 ) : TorrServerRepository {
 
-    override suspend fun addTorrent(link: String, title: String, onProgress: (TorrentProgress) -> Unit): TorrentContent {
+    override suspend fun addTorrent(
+        link: String,
+        title: String,
+        onProgress: (TorrentProgress) -> Unit,
+    ): TorrentContent {
         val settings = settingsStore.torrentSettings.first()
         val base = normalizeBaseUrl(settings.torrServerUrl)
         if (base.isEmpty()) throw IOException("TorrServer address is empty")
         val headers = basicAuthHeaders(settings.torrServerUser, settings.torrServerPassword)
 
-        var dto = post(base, headers, TorrServerAddRequestDto(action = "add", link = link, title = title.takeIf { it.isNotBlank() }))
-        var content = dto.toDomain() ?: throw IOException("TorrServer returned no hash")
+        val initialDto = post(
+            base,
+            headers,
+            TorrServerAddRequestDto(
+                action = "add",
+                link = link,
+                title = title.takeIf { it.isNotBlank() },
+            ),
+        )
+        val initialContent = initialDto.toDomain() ?: throw IOException("TorrServer returned no hash")
+        return awaitTorrentMetadata(base, headers, initialContent, onProgress)
+    }
+
+    private suspend fun awaitTorrentMetadata(
+        base: String,
+        headers: Map<String, String>,
+        initial: TorrentContent,
+        onProgress: (TorrentProgress) -> Unit,
+    ): TorrentContent {
         // Метаданные приходят не сразу: пока список файлов пуст, переспрашиваем состояние по хешу.
+        var content = initial
         var attempts = 0
         while (content.files.isEmpty() && attempts < METADATA_POLL_ATTEMPTS) {
             delay(METADATA_POLL_DELAY_MS)
-            dto = post(base, headers, TorrServerAddRequestDto(action = "get", hash = content.hash))
+            val dto = post(base, headers, TorrServerAddRequestDto(action = "get", hash = content.hash))
             content = dto.toDomain() ?: content
             onProgress(dto.toProgress())
             attempts++
@@ -62,7 +84,10 @@ internal class TorrServerRepositoryImpl(
         return content
     }
 
-    override suspend fun streamFor(hash: String, file: TorrentFile): TorrentStream {
+    override suspend fun streamFor(
+        hash: String,
+        file: TorrentFile,
+    ): TorrentStream {
         val settings = settingsStore.torrentSettings.first()
         val base = normalizeBaseUrl(settings.torrServerUrl)
         val name = file.fileName.ifBlank { "video" }.urlEncoded()
@@ -84,7 +109,7 @@ internal class TorrServerRepositoryImpl(
         response.status.isSuccess()
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         false
     }
 
@@ -111,7 +136,7 @@ internal class TorrServerRepositoryImpl(
         }
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         emptySet()
     }
 

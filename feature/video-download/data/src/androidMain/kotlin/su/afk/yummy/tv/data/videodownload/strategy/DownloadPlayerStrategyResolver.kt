@@ -14,7 +14,10 @@ internal class DownloadPlayerStrategyResolver(
     fun resolve(item: VideoDownloadItem): DownloadPlayerStrategy =
         resolve(iframeUrl = item.iframeUrl, playerName = item.playerName)
 
-    fun resolve(iframeUrl: String, playerName: String): DownloadPlayerStrategy = when {
+    fun resolve(
+        iframeUrl: String,
+        playerName: String,
+    ): DownloadPlayerStrategy = when {
         iframeUrl.isAllohaPlayerUrl() || playerName.isAllohaPlayerUrl() -> allohaStrategy
         iframeUrl.isCvhPlayerUrl() -> cvhStrategy
         else -> DefaultDownloadStrategy

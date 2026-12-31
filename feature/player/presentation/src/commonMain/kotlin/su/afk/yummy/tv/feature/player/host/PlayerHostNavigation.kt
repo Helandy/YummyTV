@@ -10,9 +10,7 @@ import kotlin.concurrent.Volatile
  * ([PlayerActivityHost]). ViewModel и делегат навигации работают только через этот класс.
  */
 
-class PlayerHostNavigation internal constructor(
-    private val nav: INavigationManager,
-) {
+class PlayerHostNavigation internal constructor(private val nav: INavigationManager) {
     @Volatile
     private var activityHost: PlayerActivityHost? = null
 
@@ -48,7 +46,10 @@ class PlayerHostNavigation internal constructor(
         host.finishPlayer()
     }
 
-    fun openChild(details: NavKey, child: NavKey) {
+    fun openChild(
+        details: NavKey,
+        child: NavKey,
+    ) {
         val host = activityHost
         if (host != null) {
             // Плеера в стеке нет: под ним лежит экран, с которого его открыли.

@@ -8,23 +8,20 @@ import su.afk.yummy.tv.feature.account.userprofile.mapper.toUserProfileCommentPr
 import su.afk.yummy.tv.feature.account.userprofile.model.UserProfileCommentPreview
 
 /** Загружает несколько свежих комментариев пользователя под тайтлами (вместе с ответами) для превью в обзоре. */
-internal class UserProfileCommentsHandler(
-    private val getComments: GetCommentsUseCase,
-) {
-    suspend fun loadPreview(userId: Int): Result<List<UserProfileCommentPreview>> =
-        runSuspendCatching {
-            getComments(
-                targetType = CommentTargetType.USER,
-                targetId = userId,
-                limit = COMMENTS_PREVIEW_FETCH_LIMIT,
-                skip = 0,
-                sort = CommentSort.NEW,
-            ).comments
-                .filter { it.deletedAtEpochSeconds == null && it.text.isNotBlank() }
-                .take(COMMENTS_PREVIEW_SIZE)
-                .map { it.toUserProfileCommentPreview() }
-                .filter { it.text.isNotBlank() }
-        }
+internal class UserProfileCommentsHandler(private val getComments: GetCommentsUseCase) {
+    suspend fun loadPreview(userId: Int): Result<List<UserProfileCommentPreview>> = runSuspendCatching {
+        getComments(
+            targetType = CommentTargetType.USER,
+            targetId = userId,
+            limit = COMMENTS_PREVIEW_FETCH_LIMIT,
+            skip = 0,
+            sort = CommentSort.NEW,
+        ).comments
+            .filter { it.deletedAtEpochSeconds == null && it.text.isNotBlank() }
+            .take(COMMENTS_PREVIEW_SIZE)
+            .map { it.toUserProfileCommentPreview() }
+            .filter { it.text.isNotBlank() }
+    }
 }
 
 private const val COMMENTS_PREVIEW_SIZE = 3

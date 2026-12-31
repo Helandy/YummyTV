@@ -29,58 +29,50 @@ class YaniCommentsApi(
         limit: Int,
         skip: Int,
         sort: String,
-    ): YaniCommentsResponseDto =
-        api().comments(targetType, targetId, limit, skip, sort).body()
+    ): YaniCommentsResponseDto = api().comments(targetType, targetId, limit, skip, sort).body()
 
     suspend fun getCommentChildren(
         commentId: Int,
         skip: Int,
-    ): YaniCommentsResponseDto =
-        api().children(commentId, skip).body()
+    ): YaniCommentsResponseDto = api().children(commentId, skip).body()
 
     suspend fun addComment(
         targetType: String,
         targetId: Int,
         body: YaniPostCommentBodyDto,
-    ): YaniCommentResponseDto =
-        withServerMessage {
-            api().post(targetType, targetId, body.text, body.parentComment, body.replyToComment).body()
-        }
+    ): YaniCommentResponseDto = withServerMessage {
+        api().post(targetType, targetId, body.text, body.parentComment, body.replyToComment).body()
+    }
 
     suspend fun updateComment(
         commentId: Int,
         body: YaniPatchCommentBodyDto,
-    ): YaniCommentResponseDto =
-        withServerMessage {
-            api().edit(commentId, body.text).body()
-        }
+    ): YaniCommentResponseDto = withServerMessage {
+        api().edit(commentId, body.text).body()
+    }
 
-    suspend fun deleteComment(commentId: Int): YaniBooleanResponseDto =
-        withServerMessage {
-            api().remove(commentId, review = false).body()
-        }
+    suspend fun deleteComment(commentId: Int): YaniBooleanResponseDto = withServerMessage {
+        api().remove(commentId, review = false).body()
+    }
 
     suspend fun voteComment(
         commentId: Int,
         body: YaniVoteCommentBodyDto,
-    ): YaniVoteCommentResponseDto =
-        withServerMessage {
-            api().vote(commentId, review = false, action = body.action).body()
-        }
+    ): YaniVoteCommentResponseDto = withServerMessage {
+        api().vote(commentId, review = false, action = body.action).body()
+    }
 
-    suspend fun removeCommentVote(commentId: Int): YaniVoteCommentResponseDto =
-        withServerMessage {
-            api().vote(commentId, review = false, action = null).body()
-        }
+    suspend fun removeCommentVote(commentId: Int): YaniVoteCommentResponseDto = withServerMessage {
+        api().vote(commentId, review = false, action = null).body()
+    }
 
     suspend fun reportComment(
         commentId: Int,
         body: YaniClaimCommentBodyDto,
-    ): YaniBooleanResponseDto =
-        withServerMessage {
-            clientProvider().put("$base/comments/$commentId/claim") {
-                contentType(ContentType.Application.Json)
-                setBody(body)
-            }.body()
-        }
+    ): YaniBooleanResponseDto = withServerMessage {
+        clientProvider().put("$base/comments/$commentId/claim") {
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }.body()
+    }
 }

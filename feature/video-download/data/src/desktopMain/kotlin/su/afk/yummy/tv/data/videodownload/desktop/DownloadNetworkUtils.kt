@@ -30,5 +30,7 @@ private val macWifiAdapters by lazy {
             input.readLines().zipWithNext().filter { (line, _) -> line.endsWith("Wi-Fi") }
                 .map { (_, line) -> line.substringAfter(": ").trim() }.toSet()
         }
-    } finally { if (process.isAlive) process.destroyForcibly() }
+    } finally {
+        if (process.isAlive) process.destroyForcibly()
+    }
 }

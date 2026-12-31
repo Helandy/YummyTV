@@ -13,7 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun SitePageRow(title: String, onClick: () -> Unit) {
+internal fun SitePageRow(
+    title: String,
+    onClick: () -> Unit,
+) {
     ListItem(
         headlineContent = { Text(title) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },

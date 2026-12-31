@@ -32,9 +32,7 @@ internal fun YaniTransferUserAnimeDto.toExportableLibraryAnime(): ExportableLibr
     )
 }
 
-internal fun LibraryEntry.toExportableLibraryAnime(
-    lookup: YaniTransferLookupAnimeDto?,
-): ExportableLibraryAnime =
+internal fun LibraryEntry.toExportableLibraryAnime(lookup: YaniTransferLookupAnimeDto?): ExportableLibraryAnime =
     ExportableLibraryAnime(
         animeId = animeId,
         title = title.ifBlank { lookup?.title.orEmpty() },
@@ -47,15 +45,12 @@ internal fun LibraryEntry.toExportableLibraryAnime(
     )
 
 /** Возвращает внешний ID из ответа каталога строго для выбранного [format], без кросс-fallback. */
-internal fun YaniTransferLookupAnimeDto.externalIdFor(format: ExternalListFormat): Int? =
-    when (format) {
-        ExternalListFormat.SHIKIMORI_JSON -> remoteIds?.shikimoriId?.takeIf { it > 0 }
-        ExternalListFormat.MAL_XML -> remoteIds?.myAnimeListId?.takeIf { it > 0 }
-    }
+internal fun YaniTransferLookupAnimeDto.externalIdFor(format: ExternalListFormat): Int? = when (format) {
+    ExternalListFormat.SHIKIMORI_JSON -> remoteIds?.shikimoriId?.takeIf { it > 0 }
+    ExternalListFormat.MAL_XML -> remoteIds?.myAnimeListId?.takeIf { it > 0 }
+}
 
-internal fun YaniTransferLookupAnimeDto.toResolvedExternalAnime(
-    externalId: Int,
-): ResolvedExternalAnime? {
+internal fun YaniTransferLookupAnimeDto.toResolvedExternalAnime(externalId: Int): ResolvedExternalAnime? {
     val id = animeId?.takeIf { it > 0 } ?: return null
     return ResolvedExternalAnime(
         externalId = externalId,

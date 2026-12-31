@@ -57,7 +57,7 @@ abstract class SearchStorageDao {
         WHERE pageKey IN (
             SELECT pageKey FROM search_pages WHERE cachedAt < :minCachedAt
         )
-        """
+        """,
     )
     abstract suspend fun deletePageItemsCachedBefore(minCachedAt: Long)
 

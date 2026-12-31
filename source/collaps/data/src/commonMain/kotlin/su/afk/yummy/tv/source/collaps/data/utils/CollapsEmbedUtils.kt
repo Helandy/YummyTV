@@ -21,7 +21,10 @@ internal data class CollapsParsedEpisode(
 )
 
 internal object CollapsEmbedUtils {
-    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
     private val hlsRegex = Regex("""hls\s*:\s*"(https?://[^"]+\.m3u[^"]*)"""")
     private val dashRegex = Regex("""\bdash\s*:\s*"(https?://[^"]+\.mp[^"]*)"""")
     private val dashaRegex = Regex("""\bdasha\s*:\s*"(https?://[^"]+\.mp[^"]*)"""")
@@ -42,7 +45,10 @@ internal object CollapsEmbedUtils {
     }
 
     /** Подбирает индекс аудиодорожки по имени озвучки; при отсутствии совпадения возвращает 0. */
-    fun resolveAudioIndex(audioNames: List<String>, requestedDubbing: String): Int {
+    fun resolveAudioIndex(
+        audioNames: List<String>,
+        requestedDubbing: String,
+    ): Int {
         if (audioNames.isEmpty()) return 0
         val target = requestedDubbing.trim()
         val exact = audioNames.indexOfFirst { it.equals(target, ignoreCase = true) }
@@ -52,42 +58,47 @@ internal object CollapsEmbedUtils {
         return if (fuzzy >= 0) fuzzy else 0
     }
 
-    private fun parseSeries(body: String, seasonsIdx: Int): List<CollapsParsedEpisode> {
+    private fun parseSeries(
+        body: String,
+        seasonsIdx: Int,
+    ): List<CollapsParsedEpisode> {
         val rawArray = extractJsonArray(body, seasonsIdx + "seasons:".length) ?: return emptyList()
         val array = runCatching { json.parseToJsonElement(rawArray).jsonArray }.getOrNull() ?: return emptyList()
-
-        val result = mutableListOf<CollapsParsedEpisode>()
-        for (seasonEl in array) {
-            val seasonObj = seasonEl as? JsonObject ?: continue
-            if (seasonObj["blocked"]?.jsonPrimitive?.booleanOrNull == true) continue
-            val seasonNum = seasonObj["season"]?.jsonPrimitive?.intOrNull ?: continue
-            val episodesArr = seasonObj["episodes"] as? JsonArray ?: continue
-            for (epEl in episodesArr) {
-                val epObj = epEl as? JsonObject ?: continue
-                val epLabel = epObj["episode"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: continue
-                val hls = epObj["hls"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl()
-                val dash = epObj["dash"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl()
-                val dasha = epObj["dasha"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl()
-                if (hls == null && dash == null && dasha == null) continue
-
-                val audioNames = (epObj["audio"] as? JsonObject)
-                    ?.get("names")
-                    ?.let { it as? JsonArray }
-                    ?.let(::parseAudioNames)
-                    .orEmpty()
-                val subtitles = (epObj["cc"] as? JsonArray)?.let(::parseSubtitles).orEmpty()
-                result += CollapsParsedEpisode(
-                    season = seasonNum,
-                    episode = epLabel,
-                    hls = hls,
-                    dash = dash,
-                    dasha = dasha,
-                    audioNames = audioNames,
-                    subtitles = subtitles,
-                )
-            }
+        return array.flatMap { seasonEl ->
+            val seasonObj = seasonEl as? JsonObject ?: return@flatMap emptyList()
+            if (seasonObj["blocked"]?.jsonPrimitive?.booleanOrNull == true) return@flatMap emptyList()
+            val seasonNum = seasonObj["season"]?.jsonPrimitive?.intOrNull ?: return@flatMap emptyList()
+            val episodesArr = seasonObj["episodes"] as? JsonArray ?: return@flatMap emptyList()
+            episodesArr.mapNotNull { epEl -> parseSeasonEpisode(seasonNum, epEl as? JsonObject) }
         }
-        return result
+    }
+
+    private fun parseSeasonEpisode(
+        seasonNum: Int,
+        epObj: JsonObject?,
+    ): CollapsParsedEpisode? {
+        if (epObj == null) return null
+        val epLabel = epObj["episode"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val hls = epObj["hls"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl()
+        val dash = epObj["dash"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl()
+        val dasha = epObj["dasha"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl()
+        if (hls == null && dash == null && dasha == null) return null
+
+        val audioNames = (epObj["audio"] as? JsonObject)
+            ?.get("names")
+            ?.let { it as? JsonArray }
+            ?.let(::parseAudioNames)
+            .orEmpty()
+        val subtitles = (epObj["cc"] as? JsonArray)?.let(::parseSubtitles).orEmpty()
+        return CollapsParsedEpisode(
+            season = seasonNum,
+            episode = epLabel,
+            hls = hls,
+            dash = dash,
+            dasha = dasha,
+            audioNames = audioNames,
+            subtitles = subtitles,
+        )
     }
 
     private fun parseMovie(body: String): CollapsParsedEpisode? {
@@ -115,16 +126,16 @@ internal object CollapsEmbedUtils {
         )
     }
 
-    private fun parseAudioNames(array: JsonArray): List<String> =
-        array.map { el -> el.jsonPrimitive.contentOrNull.orEmpty().trim() }
+    private fun parseAudioNames(array: JsonArray): List<String> = array.map { el ->
+        el.jsonPrimitive.contentOrNull.orEmpty().trim()
+    }
 
-    private fun parseSubtitles(array: JsonArray): List<CollapsSubtitle> =
-        array.mapNotNull { el ->
-            val obj = el as? JsonObject ?: return@mapNotNull null
-            val url = obj["url"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl() ?: return@mapNotNull null
-            val name = obj["name"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: "Subtitles"
-            CollapsSubtitle(name = name, url = url, language = inferLanguage(name))
-        }
+    private fun parseSubtitles(array: JsonArray): List<CollapsSubtitle> = array.mapNotNull { el ->
+        val obj = el as? JsonObject ?: return@mapNotNull null
+        val url = obj["url"]?.jsonPrimitive?.contentOrNull?.cleanStreamUrl() ?: return@mapNotNull null
+        val name = obj["name"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: "Subtitles"
+        CollapsSubtitle(name = name, url = url, language = inferLanguage(name))
+    }
 
     private fun inferLanguage(label: String): String? {
         val lower = label.lowercase()
@@ -137,13 +148,16 @@ internal object CollapsEmbedUtils {
         }
     }
 
-    private fun String.cleanStreamUrl(): String? =
-        replace("\\u0026", "&").replace("\\/", "/").trim().takeIf { it.startsWith("http") }
+    private fun String.cleanStreamUrl(): String? = replace("\\u0026", "&").replace("\\/", "/").trim().takeIf {
+        it.startsWith("http")
+    }
 
-    private fun normalizeName(value: String): String =
-        value.lowercase().filter { it.isLetterOrDigit() }
+    private fun normalizeName(value: String): String = value.lowercase().filter { it.isLetterOrDigit() }
 
-    private fun extractJsonArray(text: String, startIdx: Int): String? {
+    private fun extractJsonArray(
+        text: String,
+        startIdx: Int,
+    ): String? {
         val open = text.indexOf('[', startIdx)
         if (open < 0) return null
         var depth = 0
@@ -152,9 +166,13 @@ internal object CollapsEmbedUtils {
         for (i in open until text.length) {
             val ch = text[i]
             if (inString) {
-                if (escaped) escaped = false
-                else if (ch == '\\') escaped = true
-                else if (ch == '"') inString = false
+                if (escaped) {
+                    escaped = false
+                } else if (ch == '\\') {
+                    escaped = true
+                } else if (ch == '"') {
+                    inString = false
+                }
             } else {
                 when (ch) {
                     '"' -> inString = true

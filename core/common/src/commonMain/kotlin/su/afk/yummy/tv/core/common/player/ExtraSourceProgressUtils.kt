@@ -16,7 +16,6 @@ fun isServerMirrorOfExtraSource(
     localPositionMs: Long,
     serverEpisodeUrl: String,
     serverPositionMs: Long,
-): Boolean =
-    localEpisodeUrl.isExtraSourceUrl() &&
-        !serverEpisodeUrl.isExtraSourceUrl() &&
-        serverPositionMs <= localPositionMs + MIRROR_POSITION_TOLERANCE_MS
+): Boolean = localEpisodeUrl.isExtraSourceUrl() &&
+    !serverEpisodeUrl.isExtraSourceUrl() &&
+    serverPositionMs <= localPositionMs + MIRROR_POSITION_TOLERANCE_MS

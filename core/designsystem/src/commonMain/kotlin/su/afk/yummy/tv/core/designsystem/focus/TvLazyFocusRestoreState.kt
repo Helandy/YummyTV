@@ -20,7 +20,10 @@ class TvLazyFocusRestoreState<Key : Any> internal constructor(
     val savedIndex: Int
         get() = savedIndexState.intValue
 
-    fun onItemFocused(key: Key, index: Int) {
+    fun onItemFocused(
+        key: Key,
+        index: Int,
+    ) {
         savedKeyState.value = key
         savedIndexState.intValue = index
     }
@@ -42,9 +45,7 @@ class TvLazyFocusRestoreState<Key : Any> internal constructor(
 }
 
 @Composable
-fun <Key : Any> rememberTvLazyFocusRestoreState(
-    vararg inputs: Any?,
-): TvLazyFocusRestoreState<Key> {
+fun <Key : Any> rememberTvLazyFocusRestoreState(vararg inputs: Any?): TvLazyFocusRestoreState<Key> {
     val savedKeyState = rememberSaveable(*inputs) { mutableStateOf<Key?>(null) }
     val savedIndexState = rememberSaveable(*inputs) { mutableIntStateOf(0) }
     return remember(*inputs) { TvLazyFocusRestoreState(savedKeyState, savedIndexState) }

@@ -15,7 +15,10 @@ internal class DownloadQueueHandler<Item : Any>(
     private val pending = MutableStateFlow<Item?>(null)
     val pendingDelete = pending.asStateFlow()
 
-    fun requestDelete(items: List<Item>, id: Long) {
+    fun requestDelete(
+        items: List<Item>,
+        id: Long,
+    ) {
         pending.value = items.firstOrNull { idOf(it) == id }
         onPendingChanged(pending.value)
     }

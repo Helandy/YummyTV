@@ -1,9 +1,11 @@
 package su.afk.yummy.tv.source.aniboom.data.repository
 
+import kotlinx.io.IOException
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.reportResolveStep
 import su.afk.yummy.tv.source.aniboom.data.network.AniboomApi
 import su.afk.yummy.tv.source.aniboom.data.utils.ANIBOOM_REFERER
+import su.afk.yummy.tv.source.aniboom.data.utils.AniboomMediaLink
 import su.afk.yummy.tv.source.aniboom.data.utils.aniboomEmbedUrl
 import su.afk.yummy.tv.source.aniboom.data.utils.aniboomQualities
 import su.afk.yummy.tv.source.aniboom.data.utils.diagnoseAniboomMissingMedia
@@ -13,28 +15,15 @@ import su.afk.yummy.tv.source.aniboom.data.utils.parseAniboomSourcesJson
 import su.afk.yummy.tv.source.aniboom.domain.model.AniboomStreams
 import su.afk.yummy.tv.source.aniboom.domain.model.AniboomTarget
 import su.afk.yummy.tv.source.aniboom.domain.repository.AniboomRepository
-import kotlinx.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-internal class AniboomRepositoryImpl(
-    private val api: AniboomApi,
-) : AniboomRepository {
+internal class AniboomRepositoryImpl(private val api: AniboomApi) : AniboomRepository {
 
     override suspend fun getStreams(target: AniboomTarget): AniboomStreams? {
         val embedUrl = aniboomEmbedUrl(target.aniboomId, target.episode, target.translation)
         val html = api.getEmbed(embedUrl, ANIBOOM_REFERER) ?: return null
         reportResolveStep(PlayerStreamResolveStatus.ExtractingLink)
-        val media = parseAniboomEmbedMedia(html) ?: run {
-            val sourceEndpoint = parseAniboomSourceEndpoint(html) ?: run {
-                reportResolveStep(PlayerStreamResolveStatus.LinkNotFound)
-                throw IOException("Aniboom embed: нет ссылки (${diagnoseAniboomMissingMedia(html)})")
-            }
-            val sourcesJson = api.postSources(sourceEndpoint, embedUrl) ?: return null
-            parseAniboomSourcesJson(sourcesJson) ?: run {
-                reportResolveStep(PlayerStreamResolveStatus.LinkNotFound)
-                throw IOException("Aniboom sources: нет ссылки на поток")
-            }
-        }
+        val media = resolveMedia(html, embedUrl) ?: return null
         if (!media.isHls) {
             return AniboomStreams(media.url, emptyMap())
         }
@@ -48,5 +37,20 @@ internal class AniboomRepositoryImpl(
             emptyMap()
         }
         return AniboomStreams(media.url, qualities)
+    }
+
+    private suspend fun resolveMedia(
+        html: String,
+        embedUrl: String,
+    ): AniboomMediaLink? = parseAniboomEmbedMedia(html) ?: run {
+        val sourceEndpoint = parseAniboomSourceEndpoint(html) ?: run {
+            reportResolveStep(PlayerStreamResolveStatus.LinkNotFound)
+            throw IOException("Aniboom embed: нет ссылки (${diagnoseAniboomMissingMedia(html)})")
+        }
+        val sourcesJson = api.postSources(sourceEndpoint, embedUrl) ?: return null
+        parseAniboomSourcesJson(sourcesJson) ?: run {
+            reportResolveStep(PlayerStreamResolveStatus.LinkNotFound)
+            throw IOException("Aniboom sources: нет ссылки на поток")
+        }
     }
 }

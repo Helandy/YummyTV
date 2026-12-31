@@ -9,12 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusRequester
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileQuickAction
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_downloaded_episodes
 import su.afk.yummy.tv.feature.account.resources.account_faq_group
 import su.afk.yummy.tv.feature.account.resources.account_settings
 import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
+import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileQuickAction
 /**
  * Быстрые действия верхнего ряда экрана аккаунта: FAQ, настройки, скачанное, а для вошедшего
  * пользователя ещё и уведомления. [lastActionFocusRequester] получает последняя кнопка ряда,

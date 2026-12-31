@@ -8,24 +8,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.theme.previewColor
+import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.BackgroundStyle
 import su.afk.yummy.tv.core.model.settings.MobileNavigationBarStyle
 import su.afk.yummy.tv.core.model.settings.NavTransitionStyle
-import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.NewEpisodesSource
 import su.afk.yummy.tv.core.model.settings.PlayerOrientationMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleBackground
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleEdge
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
-import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
+import su.afk.yummy.tv.core.model.settings.TorrentSort
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePicker
-import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePickerOption
-import su.afk.yummy.tv.feature.settings.ui.mobile.utils.hint
-import su.afk.yummy.tv.feature.settings.ui.mobile.utils.icon
-import su.afk.yummy.tv.feature.settings.ui.mobile.utils.label
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_content_language_title
 import su.afk.yummy.tv.feature.settings.resources.settings_interface_language_title
@@ -39,12 +35,16 @@ import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_edge_title
 import su.afk.yummy.tv.feature.settings.resources.settings_tab_background
 import su.afk.yummy.tv.feature.settings.resources.settings_tab_theme
 import su.afk.yummy.tv.feature.settings.resources.settings_torrent_sort_title
-import su.afk.yummy.tv.core.designsystem.theme.previewColor
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.availableAppThemes
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.icon
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePicker
+import su.afk.yummy.tv.feature.settings.ui.mobile.model.SettingsMobilePickerOption
+import su.afk.yummy.tv.feature.settings.ui.mobile.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.mobile.utils.icon
+import su.afk.yummy.tv.feature.settings.ui.mobile.utils.label
 
 /** Состояние шторок и диалогов, общее для всех категорий мобильных настроек. */
 @Stable

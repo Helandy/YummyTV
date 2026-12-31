@@ -100,7 +100,11 @@ class DetailsSubscriptionHandlerTest : BaseUnitTest() {
         coEvery { getAccountSession() } returns AccountSession(isAuthorized = true, userId = 5)
     }
 
-    private fun video(id: Int, episode: String, subscribed: Boolean = false) = AnimeVideo(
+    private fun video(
+        id: Int,
+        episode: String,
+        subscribed: Boolean = false,
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = "AniLibria",

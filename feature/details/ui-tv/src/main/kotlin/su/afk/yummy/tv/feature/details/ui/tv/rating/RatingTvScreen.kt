@@ -26,7 +26,7 @@ import java.io.IOException
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun RatingTvScreenDefaultPreview() = ScreenPreviewTheme {
@@ -38,7 +38,7 @@ private fun RatingTvScreenDefaultPreview() = ScreenPreviewTheme {
     name = "Loading",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 private fun RatingTvScreenLoadingPreview() = ScreenPreviewTheme {
     RatingTvScreen(RatingState.State(isLoading = true), emptyFlow()) {}
@@ -48,13 +48,13 @@ private fun RatingTvScreenLoadingPreview() = ScreenPreviewTheme {
     name = "Error",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun RatingTvScreenErrorPreview() = ScreenPreviewTheme {
     RatingTvScreen(
         RatingState.State(isLoading = false, error = UiText.Failure(IOException())),
-        emptyFlow()
+        emptyFlow(),
     ) {}
 }
 

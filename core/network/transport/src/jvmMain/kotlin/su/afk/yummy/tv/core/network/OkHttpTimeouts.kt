@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.core.network
 
-import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
 /** Применяет [timeouts] к OkHttp: соединение и чтение. */
 fun OkHttpClient.Builder.applyTimeouts(timeouts: HttpTimeouts): OkHttpClient.Builder =

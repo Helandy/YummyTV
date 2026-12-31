@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.collection.catalog
 
-import su.afk.yummy.tv.core.model.text.UiText
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
@@ -10,6 +9,7 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.utils.paging.OffsetPage
@@ -38,8 +38,7 @@ class CollectionsCatalogViewModel internal constructor(
     private val getAccountSession: GetAccountSessionUseCase,
 ) : BaseViewModel<CollectionsCatalogState.State, CollectionsCatalogState.Event, CollectionsCatalogState.Effect>() {
 
-    override fun createInitialState() =
-        CollectionsCatalogState.State(items = createPagingFlow(CollectionSort.NEW))
+    override fun createInitialState() = CollectionsCatalogState.State(items = createPagingFlow(CollectionSort.NEW))
 
     override fun onEvent(event: CollectionsCatalogState.Event) {
         when (event) {
@@ -79,8 +78,8 @@ class CollectionsCatalogViewModel internal constructor(
             if (!session.isAuthorized || session.userId <= 0) {
                 setEffect(
                     CollectionsCatalogState.Effect.ShowToast(
-                        UiText.ComposeRes(Res.string.collection_create_auth_required)
-                    )
+                        UiText.ComposeRes(Res.string.collection_create_auth_required),
+                    ),
                 )
                 return@launch
             }
@@ -119,8 +118,8 @@ class CollectionsCatalogViewModel internal constructor(
                     setState { copy(isCreating = false) }
                     setEffect(
                         CollectionsCatalogState.Effect.ShowToast(
-                            UiText.ComposeRes(Res.string.collection_create_error)
-                        )
+                            UiText.ComposeRes(Res.string.collection_create_error),
+                        ),
                     )
                 },
             )
@@ -128,27 +127,25 @@ class CollectionsCatalogViewModel internal constructor(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun createPagingFlow(sort: CollectionSort) =
-        mutationNotifier.version
-            .flatMapLatest { createPagerFlow(sort) }
-            .cachedIn(viewModelScope)
+    private fun createPagingFlow(sort: CollectionSort) = mutationNotifier.version
+        .flatMapLatest { createPagerFlow(sort) }
+        .cachedIn(viewModelScope)
 
-    private fun createPagerFlow(sort: CollectionSort) =
-        Pager(
-            config = PagingConfig(
-                pageSize = COLLECTIONS_PAGE_SIZE,
-                initialLoadSize = COLLECTIONS_PAGE_SIZE,
-                enablePlaceholders = false,
-            ),
-            pagingSourceFactory = {
-                OffsetPagingSource(itemKey = { it.id }) { limit, offset ->
-                    val page = getCollections(limit, offset, sort)
-                    OffsetPage(
-                        items = page.items,
-                        nextOffset = page.nextOffset,
-                        canLoadMore = page.canLoadMore,
-                    )
-                }
-            },
-        ).flow
+    private fun createPagerFlow(sort: CollectionSort) = Pager(
+        config = PagingConfig(
+            pageSize = COLLECTIONS_PAGE_SIZE,
+            initialLoadSize = COLLECTIONS_PAGE_SIZE,
+            enablePlaceholders = false,
+        ),
+        pagingSourceFactory = {
+            OffsetPagingSource(itemKey = { it.id }) { limit, offset ->
+                val page = getCollections(limit, offset, sort)
+                OffsetPage(
+                    items = page.items,
+                    nextOffset = page.nextOffset,
+                    canLoadMore = page.canLoadMore,
+                )
+            }
+        },
+    ).flow
 }

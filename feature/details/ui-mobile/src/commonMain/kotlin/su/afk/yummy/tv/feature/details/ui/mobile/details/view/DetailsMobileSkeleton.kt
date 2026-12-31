@@ -30,8 +30,8 @@ import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.skeleton.SkeletonBlock
 import su.afk.yummy.tv.core.designsystem.skeleton.SkeletonShimmer
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberSkeletonShimmer
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 private const val DESCRIPTION_SKELETON_LINES = 4
 
@@ -40,7 +40,10 @@ private const val DESCRIPTION_SKELETON_LINES = 4
  * [DetailsPrimaryActions], [DetailsSecondaryActions] и [DetailsDescriptionBlock].
  */
 @Composable
-internal fun DetailsMobileSkeleton(onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DetailsMobileSkeleton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val shimmer = rememberSkeletonShimmer()
     val screenWidthDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val posterWidth = (screenWidthDp * 0.46f).coerceIn(150.dp, 210.dp)
@@ -219,7 +222,10 @@ internal fun DetailsMobileSkeleton(onBack: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-private fun InfoRowSkeleton(shimmer: SkeletonShimmer, lines: List<Float>) {
+private fun InfoRowSkeleton(
+    shimmer: SkeletonShimmer,
+    lines: List<Float>,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),

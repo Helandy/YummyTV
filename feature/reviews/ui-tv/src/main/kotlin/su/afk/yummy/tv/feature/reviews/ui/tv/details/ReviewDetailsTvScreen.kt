@@ -48,13 +48,13 @@ import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.review_comments
 import su.afk.yummy.tv.feature.reviews.resources.reviews_empty
 import su.afk.yummy.tv.feature.reviews.resources.reviews_error
-import su.afk.yummy.tv.feature.reviews.utils.parseReviewBlocks
 import su.afk.yummy.tv.feature.reviews.ui.tv.utils.reviewStatusColor
 import su.afk.yummy.tv.feature.reviews.ui.tv.utils.reviewStatusLabel
 import su.afk.yummy.tv.feature.reviews.ui.tv.view.ReviewActionButton
 import su.afk.yummy.tv.feature.reviews.ui.tv.view.ReviewReactionButton
 import su.afk.yummy.tv.feature.reviews.ui.tv.view.ReviewRemoteImage
 import su.afk.yummy.tv.feature.reviews.ui.tv.view.ReviewRichParagraph
+import su.afk.yummy.tv.feature.reviews.utils.parseReviewBlocks
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -195,7 +195,13 @@ fun ReviewDetailsTvScreen(
                                 onClick = {
                                     onEvent(
                                         ReviewDetailsState.Event.VoteSelected(
-                                            if (reactions.vote == ReviewVote.DISLIKE) ReviewVote.NONE else ReviewVote.DISLIKE,
+                                            if (reactions.vote ==
+                                                ReviewVote.DISLIKE
+                                            ) {
+                                                ReviewVote.NONE
+                                            } else {
+                                                ReviewVote.DISLIKE
+                                            },
                                         ),
                                     )
                                 },

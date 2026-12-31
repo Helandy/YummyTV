@@ -85,7 +85,12 @@ class DetailsVideoHandlerTest : BaseUnitTest() {
         assertNull(createHandler().resolveWatchTarget(ANIME_ID, emptyList(), DetailsWatchProgressIndex()))
     }
 
-    private fun video(id: Int, episode: String, dubbing: String, views: Int) = AnimeVideo(
+    private fun video(
+        id: Int,
+        episode: String,
+        dubbing: String,
+        views: Int,
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = dubbing,

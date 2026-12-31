@@ -116,65 +116,67 @@ internal class YaniDeveloperAppsRepository(
         }
     }
 
-    override suspend fun createApp(name: String, description: String): Int =
-        withContext(Dispatchers.IO) {
-            try {
-                api.createDevApp(YaniCreateAppBodyDto(name = name, description = description))
-            } catch (e: YaniAccountException) {
-                throw YaniDevAppException(
-                    message = e.message ?: "Could not create application",
-                    cause = e,
-                    httpStatus = e.httpStatus,
-                )
-            }
+    override suspend fun createApp(
+        name: String,
+        description: String,
+    ): Int = withContext(Dispatchers.IO) {
+        try {
+            api.createDevApp(YaniCreateAppBodyDto(name = name, description = description))
+        } catch (e: YaniAccountException) {
+            throw YaniDevAppException(
+                message = e.message ?: "Could not create application",
+                cause = e,
+                httpStatus = e.httpStatus,
+            )
         }
+    }
 
-    override suspend fun getAppById(appId: Int): YaniDevAppDetails =
-        withContext(Dispatchers.IO) {
-            try {
-                val details = api.getDevAppById(appId).toDomain()
-                val currentUserId = settingsStore.yaniUserId.first()
-                if (currentUserId > 0 && details.appId > 0) {
-                    cacheMutex.withLock {
-                        val existing = cachedApps
-                        if (cachedUserId == currentUserId && existing != null && existing.none { it.appId == details.appId }) {
-                            cachedApps = existing + YaniDevAppSummary(
-                                appId = details.appId,
-                                name = details.name,
-                                description = details.description,
-                                ownerId = currentUserId,
-                            )
-                        }
+    override suspend fun getAppById(appId: Int): YaniDevAppDetails = withContext(Dispatchers.IO) {
+        try {
+            val details = api.getDevAppById(appId).toDomain()
+            val currentUserId = settingsStore.yaniUserId.first()
+            if (currentUserId > 0 && details.appId > 0) {
+                cacheMutex.withLock {
+                    val existing = cachedApps
+                    if (cachedUserId == currentUserId && existing != null &&
+                        existing.none { it.appId == details.appId }
+                    ) {
+                        cachedApps = existing + YaniDevAppSummary(
+                            appId = details.appId,
+                            name = details.name,
+                            description = details.description,
+                            ownerId = currentUserId,
+                        )
                     }
                 }
-                details
-            } catch (e: YaniAccountException) {
-                throw YaniDevAppException(
-                    message = e.message ?: "Could not load application",
-                    cause = e,
-                    httpStatus = e.httpStatus,
-                )
             }
+            details
+        } catch (e: YaniAccountException) {
+            throw YaniDevAppException(
+                message = e.message ?: "Could not load application",
+                cause = e,
+                httpStatus = e.httpStatus,
+            )
         }
+    }
 
-    override suspend fun deleteApp(appId: Int): Boolean =
-        withContext(Dispatchers.IO) {
-            try {
-                val deleted = api.deleteDevApp(appId)
-                if (deleted) {
-                    cacheMutex.withLock {
-                        cachedApps = cachedApps?.filterNot { it.appId == appId }
-                    }
+    override suspend fun deleteApp(appId: Int): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val deleted = api.deleteDevApp(appId)
+            if (deleted) {
+                cacheMutex.withLock {
+                    cachedApps = cachedApps?.filterNot { it.appId == appId }
                 }
-                deleted
-            } catch (e: YaniAccountException) {
-                throw YaniDevAppException(
-                    message = e.message ?: "Could not delete application",
-                    cause = e,
-                    httpStatus = e.httpStatus,
-                )
             }
+            deleted
+        } catch (e: YaniAccountException) {
+            throw YaniDevAppException(
+                message = e.message ?: "Could not delete application",
+                cause = e,
+                httpStatus = e.httpStatus,
+            )
         }
+    }
 
     override suspend fun saveApplicationToken(token: String) {
         val trimmed = token.trim()

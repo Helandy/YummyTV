@@ -70,7 +70,10 @@ internal interface PlayerSourceBehavior {
      *
      * @return true, если этим резолвом завершилось фоновое восстановление.
      */
-    fun onStreamResolved(result: PlayerStreamLoadResult.State, failed: Boolean): Boolean = false
+    fun onStreamResolved(
+        result: PlayerStreamLoadResult.State,
+        failed: Boolean,
+    ): Boolean = false
 
     /** Успешный результат уже в состоянии экрана. */
     suspend fun afterStreamApplied(result: PlayerStreamLoadResult.State) {}

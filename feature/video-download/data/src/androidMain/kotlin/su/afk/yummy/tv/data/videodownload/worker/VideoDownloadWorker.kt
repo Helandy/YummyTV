@@ -38,7 +38,6 @@ import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadStreamRefres
 import java.security.MessageDigest
 
 @OptIn(UnstableApi::class)
-
 class VideoDownloadWorker internal constructor(
     appContext: Context,
     params: WorkerParameters,
@@ -70,7 +69,10 @@ class VideoDownloadWorker internal constructor(
         }
     }
 
-    private suspend fun downloadWithRetries(id: Long, initialItem: VideoDownloadItem): Result {
+    private suspend fun downloadWithRetries(
+        id: Long,
+        initialItem: VideoDownloadItem,
+    ): Result {
         var item = initialItem
         // Полный внутренний диск на ТВ-боксе ломает не только загрузку, но и Room/DataStore приложения.
         if (applicationContext.filesDir.usableSpace < MIN_FREE_STORAGE_BYTES) {
@@ -100,7 +102,7 @@ class VideoDownloadWorker internal constructor(
                     id = id,
                     item = item,
                     strategy = strategy,
-                    reason = reason
+                    reason = reason,
                 )
             ) {
                 is DownloadStreamRefresh.Success -> {
@@ -119,149 +121,130 @@ class VideoDownloadWorker internal constructor(
             }
         }
 
-        var retriedAfterForbidden = false
-        var transientRetryCount = 0
+        var state = DownloadAttemptState(
+            item = item,
+            strategy = strategy,
+            retriedAfterForbidden = false,
+            transientRetryCount = 0,
+        )
         while (true) {
-            try {
-                executor.download(
+            val outcome = executeDownloadAttempt(id, state)
+            when (outcome) {
+                is DownloadAttemptOutcome.Finished -> return outcome.result
+                is DownloadAttemptOutcome.Retry -> {
+                    state = outcome.nextState
+                    delay(TRANSIENT_RETRY_DELAY_MS)
+                }
+            }
+        }
+    }
+
+    private data class DownloadAttemptState(
+        val item: VideoDownloadItem,
+        val strategy: DownloadPlayerStrategy,
+        val retriedAfterForbidden: Boolean,
+        val transientRetryCount: Int,
+    )
+
+    private sealed interface DownloadAttemptOutcome {
+        data class Finished(val result: Result) : DownloadAttemptOutcome
+        data class Retry(val nextState: DownloadAttemptState) : DownloadAttemptOutcome
+    }
+
+    private suspend fun executeDownloadAttempt(
+        id: Long,
+        state: DownloadAttemptState,
+    ): DownloadAttemptOutcome = try {
+        executor.download(
+            id = id,
+            item = state.item,
+            strategy = state.strategy,
+            retriedAfterForbidden = state.retriedAfterForbidden,
+            onProgressPercent = { percent -> publishProgress(state.item, percent) },
+        )
+        ensureDownloadIntegrity(id, state.item, state.strategy, state.retriedAfterForbidden)
+        repository.updateStatus(
+            id = id,
+            status = VideoDownloadStatus.Downloaded,
+            progress = 1f,
+            errorMessage = null,
+        )
+        analytics.reportSucceeded(state.item)
+        analyticsTracker.logDownloadInfo { "Completed download id=$id retryUsed=${state.retriedAfterForbidden}" }
+        exportRepository.enqueueAutoExportIfEnabled(id)
+        DownloadAttemptOutcome.Finished(Result.success())
+    } catch (throwable: Throwable) {
+        handleDownloadFailure(id, state, throwable)
+    }
+
+    private suspend fun handleDownloadFailure(
+        id: Long,
+        state: DownloadAttemptState,
+        throwable: Throwable,
+    ): DownloadAttemptOutcome {
+        currentCoroutineContext().ensureActive()
+        if (isStopped) {
+            analyticsTracker.logDownloadInfo { "Stopped download id=$id retryUsed=${state.retriedAfterForbidden}" }
+            return DownloadAttemptOutcome.Finished(Result.failure())
+        }
+        val details = throwable.downloadFailureDetails()
+        val item = state.item
+        val strategy = state.strategy
+        return when {
+            !state.retriedAfterForbidden && throwable.isForbiddenHttpResponse() ->
+                refreshForRetry(
                     id = id,
-                    item = item,
-                    strategy = strategy,
-                    retriedAfterForbidden = retriedAfterForbidden,
-                    onProgressPercent = { percent -> publishProgress(item, percent) },
+                    state = state.copy(retriedAfterForbidden = true),
+                    reason = DownloadRestartReason.Forbidden,
+                    details = details,
+                    throwable = throwable,
                 )
-                ensureDownloadIntegrity(id, item, strategy, retriedAfterForbidden)
+
+            state.retriedAfterForbidden &&
+                throwable.isForbiddenHttpResponse() &&
+                runAttemptCount < MAX_STREAM_REFRESH_WORK_RETRIES -> {
+                val retryDetails = "$details; retryUsed=true; " +
+                    "workRetry=${runAttemptCount.nextRetryAttempt()}/$MAX_STREAM_REFRESH_WORK_RETRIES"
+                analyticsTracker.logDownloadWarning(throwable) {
+                    "Download id=$id will retry because refreshed ${strategy.playerLabel} " +
+                        "stream is still forbidden. " +
+                        "details=$retryDetails"
+                }
                 repository.updateStatus(
                     id = id,
-                    status = VideoDownloadStatus.Downloaded,
-                    progress = 1f,
-                    errorMessage = null,
+                    status = VideoDownloadStatus.Queued,
+                    errorMessage = retryDetails,
                 )
-                analytics.reportSucceeded(item)
-                analyticsTracker.logDownloadInfo { "Completed download id=$id retryUsed=$retriedAfterForbidden" }
-                exportRepository.enqueueAutoExportIfEnabled(id)
-                return Result.success()
-            } catch (throwable: Throwable) {
-                currentCoroutineContext().ensureActive()
-                if (isStopped) {
-                    analyticsTracker.logDownloadInfo { "Stopped download id=$id retryUsed=$retriedAfterForbidden" }
-                    return Result.failure()
+                DownloadAttemptOutcome.Finished(Result.retry())
+            }
+
+            state.transientRetryCount < MAX_TRANSIENT_DOWNLOAD_RETRIES && throwable.isTransientDownloadFailure() ->
+                refreshForRetry(
+                    id = id,
+                    state = state.copy(transientRetryCount = state.transientRetryCount + 1),
+                    reason = DownloadRestartReason.TransientFailure,
+                    details = details,
+                    throwable = throwable,
+                )
+
+            throwable.isTransientDownloadFailure() && runAttemptCount < MAX_STREAM_REFRESH_WORK_RETRIES -> {
+                val retryDetails = "$details; localRetries=${state.transientRetryCount}; " +
+                    "workRetry=${runAttemptCount.nextRetryAttempt()}/" +
+                    MAX_STREAM_REFRESH_WORK_RETRIES
+                analyticsTracker.logDownloadWarning(throwable) {
+                    "Download id=$id exhausted local ${strategy.playerLabel} retries; scheduling worker retry. " +
+                        "details=$retryDetails"
                 }
-                val details = throwable.downloadFailureDetails()
-                if (
-                    !retriedAfterForbidden &&
-                    throwable.isForbiddenHttpResponse()
-                ) {
-                    retriedAfterForbidden = true
-                    analyticsTracker.logDownloadWarning(throwable) {
-                        "Download id=$id got 403 from ${strategy.playerLabel}; " +
-                                "refreshing iframe and stream before retry. " +
-                                "details=$details"
-                    }
-                    when (
-                        val refreshResult = refreshDownloadStream(
-                            id = id,
-                            item = item,
-                            strategy = strategy,
-                            reason = DownloadRestartReason.Forbidden,
-                        )
-                    ) {
-                        is DownloadStreamRefresh.Success -> {
-                            item = refreshResult.item
-                            strategy = strategyResolver.resolve(item)
-                            delay(TRANSIENT_RETRY_DELAY_MS)
-                            continue
-                        }
+                repository.updateStatus(
+                    id = id,
+                    status = VideoDownloadStatus.Queued,
+                    errorMessage = retryDetails,
+                )
+                DownloadAttemptOutcome.Finished(Result.retry())
+            }
 
-                        is DownloadStreamRefresh.Failure -> return finishAfterRefreshFailure(
-                            id = id,
-                            item = item,
-                            strategy = strategy,
-                            reason = DownloadRestartReason.Forbidden,
-                            message = "$details; ${refreshResult.message}",
-                            throwable = throwable,
-                        )
-                    }
-                }
-
-                if (
-                    retriedAfterForbidden &&
-                    throwable.isForbiddenHttpResponse() &&
-                    runAttemptCount < MAX_STREAM_REFRESH_WORK_RETRIES
-                ) {
-                    val retryDetails = "$details; retryUsed=true; " +
-                            "workRetry=${runAttemptCount.nextRetryAttempt()}/$MAX_STREAM_REFRESH_WORK_RETRIES"
-                    analyticsTracker.logDownloadWarning(throwable) {
-                        "Download id=$id will retry because refreshed ${strategy.playerLabel} stream is still forbidden. " +
-                                "details=$retryDetails"
-                    }
-                    repository.updateStatus(
-                        id = id,
-                        status = VideoDownloadStatus.Queued,
-                        errorMessage = retryDetails,
-                    )
-                    return Result.retry()
-                }
-
-                if (
-                    transientRetryCount < MAX_TRANSIENT_DOWNLOAD_RETRIES &&
-                    throwable.isTransientDownloadFailure()
-                ) {
-                    transientRetryCount += 1
-                    val nodeRefused = throwable.isOkCdnNodeRefusal()
-                    analyticsTracker.logDownloadWarning(throwable) {
-                        "Download id=$id got transient ${strategy.playerLabel} failure; " +
-                                "refreshing iframe and stream before retry. " +
-                                "attempt=$transientRetryCount/$MAX_TRANSIENT_DOWNLOAD_RETRIES " +
-                                "details=$details"
-                    }
-                    when (
-                        val refreshResult = refreshDownloadStream(
-                            id = id,
-                            item = item,
-                            strategy = strategy,
-                            reason = DownloadRestartReason.TransientFailure,
-                            forceRefresh = nodeRefused,
-                        )
-                    ) {
-                        is DownloadStreamRefresh.Success -> {
-                            item = refreshResult.item
-                            strategy = strategyResolver.resolve(item)
-                            delay(TRANSIENT_RETRY_DELAY_MS)
-                            continue
-                        }
-
-                        is DownloadStreamRefresh.Failure -> return finishAfterRefreshFailure(
-                            id = id,
-                            item = item,
-                            strategy = strategy,
-                            reason = DownloadRestartReason.TransientFailure,
-                            message = "$details; ${refreshResult.message}",
-                            throwable = throwable,
-                        )
-                    }
-                }
-
-                if (
-                    throwable.isTransientDownloadFailure() &&
-                    runAttemptCount < MAX_STREAM_REFRESH_WORK_RETRIES
-                ) {
-                    val retryDetails = "$details; localRetries=$transientRetryCount; " +
-                            "workRetry=${runAttemptCount.nextRetryAttempt()}/" +
-                            MAX_STREAM_REFRESH_WORK_RETRIES
-                    analyticsTracker.logDownloadWarning(throwable) {
-                        "Download id=$id exhausted local ${strategy.playerLabel} retries; scheduling worker retry. " +
-                                "details=$retryDetails"
-                    }
-                    repository.updateStatus(
-                        id = id,
-                        status = VideoDownloadStatus.Queued,
-                        errorMessage = retryDetails,
-                    )
-                    return Result.retry()
-                }
-
-                val failedDetails = "$details; retryUsed=$retriedAfterForbidden"
+            else -> {
+                val failedDetails = "$details; retryUsed=${state.retriedAfterForbidden}"
                 analyticsTracker.logDownloadWarning(throwable) {
                     "Failed download id=$id details=$failedDetails"
                 }
@@ -271,8 +254,55 @@ class VideoDownloadWorker internal constructor(
                     errorMessage = failedDetails,
                 )
                 analytics.reportFailed(item, failedDetails, throwable)
-                return Result.failure()
+                DownloadAttemptOutcome.Finished(Result.failure())
             }
+        }
+    }
+
+    private suspend fun refreshForRetry(
+        id: Long,
+        state: DownloadAttemptState,
+        reason: DownloadRestartReason,
+        details: String,
+        throwable: Throwable,
+    ): DownloadAttemptOutcome {
+        val forceRefresh = reason == DownloadRestartReason.TransientFailure && throwable.isOkCdnNodeRefusal()
+        analyticsTracker.logDownloadWarning(throwable) {
+            if (reason == DownloadRestartReason.Forbidden) {
+                "Download id=$id got 403 from ${state.strategy.playerLabel}; " +
+                    "refreshing iframe and stream before retry. details=$details"
+            } else {
+                "Download id=$id got transient ${state.strategy.playerLabel} failure; " +
+                    "refreshing iframe and stream before retry. " +
+                    "attempt=${state.transientRetryCount}/$MAX_TRANSIENT_DOWNLOAD_RETRIES details=$details"
+            }
+        }
+        return when (
+            val refreshResult = refreshDownloadStream(
+                id = id,
+                item = state.item,
+                strategy = state.strategy,
+                reason = reason,
+                forceRefresh = forceRefresh,
+            )
+        ) {
+            is DownloadStreamRefresh.Success -> DownloadAttemptOutcome.Retry(
+                state.copy(
+                    item = refreshResult.item,
+                    strategy = strategyResolver.resolve(refreshResult.item),
+                ),
+            )
+
+            is DownloadStreamRefresh.Failure -> DownloadAttemptOutcome.Finished(
+                finishAfterRefreshFailure(
+                    id = id,
+                    item = state.item,
+                    strategy = state.strategy,
+                    reason = reason,
+                    message = "$details; ${refreshResult.message}",
+                    throwable = throwable,
+                ),
+            )
         }
     }
 
@@ -343,9 +373,9 @@ class VideoDownloadWorker internal constructor(
 
     private fun shouldRefreshBeforeStart(item: VideoDownloadItem): Boolean =
         inputData.getBoolean(KEY_FORCE_STREAM_REFRESH, false) ||
-                item.progress > 0f ||
-                runAttemptCount > 0 ||
-                item.errorMessage != null
+            item.progress > 0f ||
+            runAttemptCount > 0 ||
+            item.errorMessage != null
 
     private suspend fun finishAfterRefreshFailure(
         id: Long,
@@ -356,11 +386,11 @@ class VideoDownloadWorker internal constructor(
         throwable: Throwable? = null,
     ): Result {
         val failedDetails = "refreshReason=$reason; refreshFailed=$message; " +
-                "workRetry=${runAttemptCount.nextRetryAttempt()}/$MAX_STREAM_REFRESH_WORK_RETRIES"
+            "workRetry=${runAttemptCount.nextRetryAttempt()}/$MAX_STREAM_REFRESH_WORK_RETRIES"
         if (runAttemptCount < MAX_STREAM_REFRESH_WORK_RETRIES) {
             analyticsTracker.logDownloadWarning(throwable) {
                 "Download id=$id will retry because fresh ${strategy.playerLabel} source is not ready. " +
-                        "details=$failedDetails"
+                    "details=$failedDetails"
             }
             repository.updateStatus(
                 id = id,
@@ -402,8 +432,8 @@ class VideoDownloadWorker internal constructor(
         )
         analyticsTracker.logDownloadInfo {
             "Refreshing download source id=$id reason=$reason " +
-                    "workAttempt=${runAttemptCount + 1} player=${strategy.playerLabel} " +
-                    "iframe=${item.iframeUrl.shortFingerprint()}"
+                "workAttempt=${runAttemptCount + 1} player=${strategy.playerLabel} " +
+                "iframe=${item.iframeUrl.shortFingerprint()}"
         }
         return when (
             val refreshResult = streamRefresher.refresh(
@@ -442,8 +472,9 @@ class VideoDownloadWorker internal constructor(
                 val refreshedIframeFingerprint = stream.iframeUrl.shortFingerprint()
                 analyticsTracker.logDownloadInfo {
                     "Refreshed download source id=$id reason=$reason player=${stream.playerName} " +
-                            "quality=${stream.qualityLabel} iframe=$previousIframeFingerprint->$refreshedIframeFingerprint " +
-                            "changed=${previousIframeFingerprint != refreshedIframeFingerprint}"
+                        "quality=${stream.qualityLabel} " +
+                        "iframe=$previousIframeFingerprint->$refreshedIframeFingerprint " +
+                        "changed=${previousIframeFingerprint != refreshedIframeFingerprint}"
                 }
                 DownloadStreamRefresh.Success(refreshedItem)
             }
@@ -457,23 +488,28 @@ class VideoDownloadWorker internal constructor(
         }
     }
 
-    private fun publishProgress(item: VideoDownloadItem, progressPercent: Int) {
+    private fun publishProgress(
+        item: VideoDownloadItem,
+        progressPercent: Int,
+    ) {
         setForegroundAsync(notificationService.createForegroundInfo(item, progressPercent))
         setProgressAsync(workDataOf(KEY_PROGRESS to progressPercent))
     }
 
-    private fun String.shortFingerprint(): String =
-        MessageDigest.getInstance("SHA-256")
-            .digest(toByteArray())
-            .take(FINGERPRINT_BYTES)
-            .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    private fun String.shortFingerprint(): String = MessageDigest.getInstance("SHA-256")
+        .digest(toByteArray())
+        .take(FINGERPRINT_BYTES)
+        .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
 
     /** Файл скачан целиком, но не разбирается как mp4 даже после перекачки. */
     private class DownloadIntegrityException(message: String) : java.io.IOException(message)
 
     private sealed interface DownloadStreamRefresh {
         data class Success(val item: VideoDownloadItem) : DownloadStreamRefresh
-        data class Failure(val message: String, val cause: Throwable? = null) : DownloadStreamRefresh
+        data class Failure(
+            val message: String,
+            val cause: Throwable? = null,
+        ) : DownloadStreamRefresh
     }
 
     private enum class DownloadRestartReason {

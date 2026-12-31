@@ -26,9 +26,9 @@ import su.afk.yummy.tv.di.feature.pages.data.featurePagesDataModule
 import su.afk.yummy.tv.di.feature.pages.domain.featurePagesDomainModule
 import su.afk.yummy.tv.di.feature.player.data.featurePlayerDataModule
 import su.afk.yummy.tv.di.feature.player.desktop.desktopPlaybackModule
-import su.afk.yummy.tv.di.feature.player.presentation.featurePlayerPresentationModule
 import su.afk.yummy.tv.di.feature.player.domain.featurePlayerDomainModule
 import su.afk.yummy.tv.di.feature.player.extractor.featurePlayerExtractorModule
+import su.afk.yummy.tv.di.feature.player.presentation.featurePlayerPresentationModule
 import su.afk.yummy.tv.di.feature.posts.data.featurePostsDataModule
 import su.afk.yummy.tv.di.feature.posts.domain.featurePostsDomainModule
 import su.afk.yummy.tv.di.feature.reviews.data.featureReviewsDataModule

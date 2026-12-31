@@ -12,14 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_close
 import su.afk.yummy.tv.core.utils.system.CacheStorageEntry
-import su.afk.yummy.tv.feature.settings.ui.mobile.utils.formatShortFileSize
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_empty
 import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_loading
@@ -29,6 +27,8 @@ import su.afk.yummy.tv.feature.settings.resources.settings_cache_storage_total
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.cacheStorageFolderLabel
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.mobile.utils.formatShortFileSize
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 internal fun CacheStorageMobileDialog(
@@ -42,12 +42,12 @@ internal fun CacheStorageMobileDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_cache_storage_title)) },
         confirmText = stringResource(
-                        if (isLoading) {
-                            Res.string.settings_cache_storage_loading
-                        } else {
-                            Res.string.settings_cache_storage_refresh
-                        },
-                    ),
+            if (isLoading) {
+                Res.string.settings_cache_storage_loading
+            } else {
+                Res.string.settings_cache_storage_refresh
+            },
+        ),
         onConfirm = onRefresh,
         confirmEnabled = !isLoading,
         dismissText = stringResource(CoreRes.string.common_close),

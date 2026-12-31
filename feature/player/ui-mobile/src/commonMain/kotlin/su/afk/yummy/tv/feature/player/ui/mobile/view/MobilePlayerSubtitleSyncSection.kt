@@ -1,12 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_minus_step
-import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_plus_step
-import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_reset
-import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_seconds_short
-import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_title
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +13,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_minus_step
+import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_plus_step
+import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_reset
+import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_seconds_short
+import su.afk.yummy.tv.feature.player.resources.player_subtitle_sync_title
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.SUBTITLE_SYNC_MAX_OFFSET_MS
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.SUBTITLE_SYNC_MIN_OFFSET_MS
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.SUBTITLE_SYNC_OFFSET_STEP_MS

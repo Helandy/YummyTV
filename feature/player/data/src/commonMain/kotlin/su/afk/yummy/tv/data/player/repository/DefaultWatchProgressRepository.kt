@@ -9,12 +9,12 @@ import su.afk.yummy.tv.core.storage.mapper.toAnimeWatchProgress
 import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.domain.player.repository.WatchProgressRepository
 
-internal class DefaultWatchProgressRepository(
-    private val store: WatchProgressStorage,
-) : WatchProgressRepository {
+internal class DefaultWatchProgressRepository(private val store: WatchProgressStorage) : WatchProgressRepository {
 
-    override suspend fun get(animeId: Int, episode: String): AnimeWatchProgress? =
-        store.get(animeId, episode)?.toAnimeWatchProgress()
+    override suspend fun get(
+        animeId: Int,
+        episode: String,
+    ): AnimeWatchProgress? = store.get(animeId, episode)?.toAnimeWatchProgress()
 
     override fun observeAll(): Flow<List<AnimeWatchProgress>> =
         store.observeAll().map { entries -> entries.map { it.toAnimeWatchProgress() } }.distinctUntilChanged()
@@ -74,10 +74,15 @@ internal class DefaultWatchProgressRepository(
         screenshotUrl = screenshotUrl,
     )
 
-    override suspend fun delete(animeId: Int, episode: String) = store.delete(animeId, episode)
+    override suspend fun delete(
+        animeId: Int,
+        episode: String,
+    ) = store.delete(animeId, episode)
 
-    override suspend fun suppressContinueWatchingDisplay(animeId: Int, suppressedAt: Long) =
-        store.suppressContinueWatchingDisplay(animeId, suppressedAt)
+    override suspend fun suppressContinueWatchingDisplay(
+        animeId: Int,
+        suppressedAt: Long,
+    ) = store.suppressContinueWatchingDisplay(animeId, suppressedAt)
 
     override suspend fun allMeaningfulVideoProgress(): List<AnimeWatchProgress> =
         store.allMeaningfulVideoProgress().map { it.toAnimeWatchProgress() }

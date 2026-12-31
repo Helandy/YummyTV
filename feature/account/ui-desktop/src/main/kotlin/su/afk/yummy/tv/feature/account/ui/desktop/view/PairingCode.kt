@@ -14,7 +14,10 @@ import com.google.zxing.qrcode.QRCodeWriter
 import su.afk.yummy.tv.domain.account.utils.encodeLocalAuthPairingPayload
 
 @Composable
-internal fun PairingCode(name: String, pin: String) {
+internal fun PairingCode(
+    name: String,
+    pin: String,
+) {
     val qr = remember(name, pin) {
         QRCodeWriter().encode(encodeLocalAuthPairingPayload(name, pin), BarcodeFormat.QR_CODE, 1, 1)
     }
@@ -22,8 +25,12 @@ internal fun PairingCode(name: String, pin: String) {
         drawRect(Color.White)
         val step = (size.width / qr.width).toInt().toFloat()
         val margin = (size.width - step * qr.width) / 2
-        for (x in 0 until qr.width) for (y in 0 until qr.height) if (qr[x, y]) {
-            drawRect(Color.Black, Offset(margin + x * step, margin + y * step), Size(step, step))
+        for (x in 0 until qr.width) {
+            for (y in 0 until qr.height) {
+                if (qr[x, y]) {
+                    drawRect(Color.Black, Offset(margin + x * step, margin + y * step), Size(step, step))
+                }
+            }
         }
     }
 }

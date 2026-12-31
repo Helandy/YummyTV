@@ -10,9 +10,8 @@ import su.afk.yummy.tv.feature.details.resources.details_episodes_range_label
  * показывается полоса быстрого перехода.
  */
 @Composable
-fun EpisodeRange.chipLabel(): String =
-    if (firstEpisode == lastEpisode) {
-        firstEpisode
-    } else {
-        stringResource(Res.string.details_episodes_range_label, firstEpisode, lastEpisode)
-    }
+fun EpisodeRange.chipLabel(): String = if (firstEpisode == lastEpisode) {
+    firstEpisode
+} else {
+    stringResource(Res.string.details_episodes_range_label, firstEpisode, lastEpisode)
+}

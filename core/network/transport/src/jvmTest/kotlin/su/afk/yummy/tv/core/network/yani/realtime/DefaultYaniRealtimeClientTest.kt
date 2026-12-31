@@ -198,7 +198,10 @@ class DefaultYaniRealtimeClientTest : BaseUnitTest() {
 
         fun simulateMessage(text: String) = listener.onMessage(this, text)
 
-        fun simulateClosing(code: Int, reason: String) {
+        fun simulateClosing(
+            code: Int,
+            reason: String,
+        ) {
             listener.onClosing(this, code, reason)
             listener.onClosed(this, code, reason)
         }
@@ -211,7 +214,10 @@ class DefaultYaniRealtimeClientTest : BaseUnitTest() {
         }
 
         override fun send(bytes: ByteString): Boolean = true
-        override fun close(code: Int, reason: String?): Boolean {
+        override fun close(
+            code: Int,
+            reason: String?,
+        ): Boolean {
             closedCode = code
             return true
         }

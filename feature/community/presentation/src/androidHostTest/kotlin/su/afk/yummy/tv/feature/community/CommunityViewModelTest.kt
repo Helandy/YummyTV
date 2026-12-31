@@ -3,9 +3,9 @@ package su.afk.yummy.tv.feature.community
 import androidx.navigation3.runtime.NavKey
 import io.mockk.coEvery
 import io.mockk.every
-import kotlinx.coroutines.flow.MutableStateFlow
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -18,9 +18,6 @@ import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.navigation.root.RootTab
-import su.afk.yummy.tv.feature.community.resources.Res
-import su.afk.yummy.tv.feature.community.resources.community_news_load_error
-import su.afk.yummy.tv.feature.community.resources.community_videos_load_error
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.account.model.AccountSession
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
@@ -37,6 +34,9 @@ import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.bloggers.IBloggerVideosNavigator
 import su.afk.yummy.tv.feature.collection.ICollectionNavigator
 import su.afk.yummy.tv.feature.community.model.CommunitySection
+import su.afk.yummy.tv.feature.community.resources.Res
+import su.afk.yummy.tv.feature.community.resources.community_news_load_error
+import su.afk.yummy.tv.feature.community.resources.community_videos_load_error
 import su.afk.yummy.tv.feature.glossary.IGlossaryNavigator
 import su.afk.yummy.tv.feature.messages.IMessagesNavigator
 import su.afk.yummy.tv.feature.pages.ISitePagesNavigator
@@ -136,7 +136,8 @@ class CommunityViewModelTest : BaseUnitTest() {
 
     @Test
     fun `failed videos load shows an error and retry recovers`() {
-        coEvery { videosRepository.getVideos(any(), any(), any(), any(), any(), any()) } throws IllegalStateException("boom")
+        coEvery { videosRepository.getVideos(any(), any(), any(), any(), any(), any()) } throws
+            IllegalStateException("boom")
         val vm = createViewModel()
 
         assertTrue(vm.currentState.videos.isEmpty())
@@ -153,7 +154,8 @@ class CommunityViewModelTest : BaseUnitTest() {
     fun `failed refresh keeps the feeds that are already shown`() {
         val vm = createViewModel()
         coEvery { postsRepository.posts(any(), any(), any(), any(), any()) } throws IllegalStateException("boom")
-        coEvery { videosRepository.getVideos(any(), any(), any(), any(), any(), any()) } throws IllegalStateException("boom")
+        coEvery { videosRepository.getVideos(any(), any(), any(), any(), any(), any()) } throws
+            IllegalStateException("boom")
 
         vm.setEvent(CommunityState.Event.RefreshSelected)
 

@@ -18,7 +18,8 @@ class FenixRepositoryImplTest : BaseUnitTest() {
 
     private val api: FenixApi = mockk()
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     private fun createRepository() = FenixRepositoryImpl(api)
 
@@ -35,7 +36,9 @@ class FenixRepositoryImplTest : BaseUnitTest() {
 
         assertEquals(
             FenixStreamsResult.Success(
-                FenixStreams("https://media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&token=media.tok.sig"),
+                FenixStreams(
+                    "https://media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&token=media.tok.sig",
+                ),
             ),
             result,
         )
@@ -44,14 +47,28 @@ class FenixRepositoryImplTest : BaseUnitTest() {
     @Test
     fun `slow main host gives the master on the edge host`() = runTest {
         coEvery { api.getText("https://fenixplay.xyz/embed/abc.def") } returns resource("fenix-embed-page.html")
-        coEvery { api.isReachable("https://media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&token=media.tok.sig", any()) } returns false
-        coEvery { api.isReachable("https://cf-media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&edge=edge.tok.sig", any()) } returns true
+        coEvery {
+            api.isReachable(
+                "https://media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&token=media.tok.sig",
+                any(),
+            )
+        } returns
+            false
+        coEvery {
+            api.isReachable(
+                "https://cf-media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&edge=edge.tok.sig",
+                any(),
+            )
+        } returns
+            true
 
         val result = createRepository().getStreams("https://fenixplay.xyz/embed/abc.def?ep=2&edition=tv", "FanVoxUa")
 
         assertEquals(
             FenixStreamsResult.Success(
-                FenixStreams("https://cf-media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&edge=edge.tok.sig"),
+                FenixStreams(
+                    "https://cf-media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&edge=edge.tok.sig",
+                ),
             ),
             result,
         )
@@ -66,7 +83,9 @@ class FenixRepositoryImplTest : BaseUnitTest() {
 
         assertEquals(
             FenixStreamsResult.Success(
-                FenixStreams("https://media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&token=media.tok.sig"),
+                FenixStreams(
+                    "https://media.fenixplay.xyz/anime/friren/ep002/fanvox/master.m3u8?v=2&token=media.tok.sig",
+                ),
             ),
             result,
         )
@@ -123,20 +142,35 @@ class FenixRepositoryImplTest : BaseUnitTest() {
         coEvery { api.getText("https://fenixplay.xyz/vod/own.sig") } returns resource("fenix-vod-page-indexed.html")
         coEvery { api.getPlayback(any(), any()) } returns null
 
-        assertEquals(FenixStreamsResult.NotFound, createRepository().getStreams("https://fenixplay.xyz/vod/own.sig", null))
+        assertEquals(
+            FenixStreamsResult.NotFound,
+            createRepository().getStreams("https://fenixplay.xyz/vod/own.sig", null),
+        )
     }
 
     @Test
     fun `missing page, unknown episode, page without a player and a foreign url mean not found`() = runTest {
         coEvery { api.getText("https://fenixplay.xyz/embed/abc.def") } returns null
-        assertEquals(FenixStreamsResult.NotFound, createRepository().getStreams("https://fenixplay.xyz/embed/abc.def?ep=1", null))
+        assertEquals(
+            FenixStreamsResult.NotFound,
+            createRepository().getStreams("https://fenixplay.xyz/embed/abc.def?ep=1", null),
+        )
 
         coEvery { api.getText("https://fenixplay.xyz/embed/abc.def") } returns resource("fenix-embed-page.html")
-        assertEquals(FenixStreamsResult.NotFound, createRepository().getStreams("https://fenixplay.xyz/embed/abc.def?ep=99", null))
-        assertEquals(FenixStreamsResult.NotFound, createRepository().getStreams("https://fenixplay.xyz/embed/abc.def", null))
+        assertEquals(
+            FenixStreamsResult.NotFound,
+            createRepository().getStreams("https://fenixplay.xyz/embed/abc.def?ep=99", null),
+        )
+        assertEquals(
+            FenixStreamsResult.NotFound,
+            createRepository().getStreams("https://fenixplay.xyz/embed/abc.def", null),
+        )
 
         coEvery { api.getText("https://fenixplay.xyz/embed/abc.def") } returns "<html>nothing here</html>"
-        assertEquals(FenixStreamsResult.NotFound, createRepository().getStreams("https://fenixplay.xyz/embed/abc.def?ep=1", null))
+        assertEquals(
+            FenixStreamsResult.NotFound,
+            createRepository().getStreams("https://fenixplay.xyz/embed/abc.def?ep=1", null),
+        )
 
         assertEquals(FenixStreamsResult.NotFound, createRepository().getStreams("https://evil.example/embed/abc", null))
     }

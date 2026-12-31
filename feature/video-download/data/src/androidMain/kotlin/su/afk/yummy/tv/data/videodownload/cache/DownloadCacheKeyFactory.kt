@@ -46,8 +46,7 @@ class DownloadCacheKeyFactory(
     }
 
     companion object {
-        fun resourcePrefix(downloadCacheKey: String): String =
-            "$downloadCacheKey$DOWNLOAD_RESOURCE_SEPARATOR"
+        fun resourcePrefix(downloadCacheKey: String): String = "$downloadCacheKey$DOWNLOAD_RESOURCE_SEPARATOR"
 
         private const val DOWNLOAD_RESOURCE_SEPARATOR = "|dl-res|"
     }

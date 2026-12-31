@@ -15,8 +15,7 @@ internal sealed interface PendingLibraryMobileRemoval {
         override val listTitle: String,
     ) : PendingLibraryMobileRemoval {
         override val title = entry.animeTitle.ifBlank { entry.episode }
-        override fun event(): LibraryState.Event =
-            LibraryState.Event.RemoveWatchProgress(entry)
+        override fun event(): LibraryState.Event = LibraryState.Event.RemoveWatchProgress(entry)
     }
 
     data class Favorite(
@@ -24,8 +23,7 @@ internal sealed interface PendingLibraryMobileRemoval {
         override val title: String,
         override val listTitle: String,
     ) : PendingLibraryMobileRemoval {
-        override fun event(): LibraryState.Event =
-            LibraryState.Event.RemoveEntry(animeId, LibraryRemoveTarget.FAVORITE)
+        override fun event(): LibraryState.Event = LibraryState.Event.RemoveEntry(animeId, LibraryRemoveTarget.FAVORITE)
     }
 
     data class ListEntry(
@@ -33,7 +31,6 @@ internal sealed interface PendingLibraryMobileRemoval {
         override val title: String,
         override val listTitle: String,
     ) : PendingLibraryMobileRemoval {
-        override fun event(): LibraryState.Event =
-            LibraryState.Event.RemoveEntry(animeId, LibraryRemoveTarget.LIST)
+        override fun event(): LibraryState.Event = LibraryState.Event.RemoveEntry(animeId, LibraryRemoveTarget.LIST)
     }
 }

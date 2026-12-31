@@ -4,7 +4,8 @@ import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeVideoSkips
 
-private val TYPE_PREFIXES = listOf("озвучка", "субтитры", "дубляж", "многоголосый", "двухголосый", "одноголосый", "dub", "sub")
+private val TYPE_PREFIXES =
+    listOf("озвучка", "субтитры", "дубляж", "многоголосый", "двухголосый", "одноголосый", "dub", "sub")
 private val LANGUAGE_TAG = Regex("""^\s*[(\[][^)\]]{1,12}[)\]]\s*""")
 private val QUALITY_TAG = Regex("""(?:\s+в)?\s*\[?(?<![\p{L}\d])4[kк](?![\p{L}\d])\]?""", RegexOption.IGNORE_CASE)
 private val SUBTITLES_SUFFIX = Regex("""[.\s]*subtitles?$""", RegexOption.IGNORE_CASE)
@@ -38,7 +39,11 @@ private val ALIASES = mapOf(
 private enum class DubbingKind { VOICE, SUBTITLES }
 
 /** [explicitKind] — тип назван в самом имени («Субтитры …», «….Subtitles», «…|Субтитры»), а не угадан. */
-private class ParsedDubbing(val kind: DubbingKind, val text: String, val explicitKind: Boolean)
+private class ParsedDubbing(
+    val kind: DubbingKind,
+    val text: String,
+    val explicitKind: Boolean,
+)
 
 private fun String.stripTypePrefixOnce(): String {
     val lower = lowercase()
@@ -81,8 +86,7 @@ private fun String.parseDubbing(): ParsedDubbing {
     return ParsedDubbing(kind, text.stripTypePrefixOnce(), explicit)
 }
 
-private fun String.compact(): String =
-    lowercase().replace('ё', 'е').filter { it.isLetterOrDigit() }
+private fun String.compact(): String = lowercase().replace('ё', 'е').filter { it.isLetterOrDigit() }
 
 private fun String.withoutDomain(): String = replace(DOMAIN_SUFFIX, "")
 
@@ -92,82 +96,116 @@ private fun String.aliased(): String = ALIASES[this] ?: this
 private fun ParsedDubbing.exactKey(): String = text.withoutDomain().compact().aliased()
 
 /** Ключ без вложенных типов-префиксов («Дубляж Мосфильм-Мастер» → «Мосфильм-Мастер»). */
-private fun ParsedDubbing.baseKey(): String =
-    text.stripTypePrefixes().withoutDomain().compact().aliased()
+private fun ParsedDubbing.baseKey(): String = text.stripTypePrefixes().withoutDomain().compact().aliased()
 
 /** Мягкий ключ: без служебных слов (Project/Studio/Team/Online) и родовых окончаний. */
-private fun ParsedDubbing.looseKey(): String =
-    text.stripTypePrefixes().withoutDomain()
-        .split(WORD_SPLIT)
-        .filter { it.lowercase() !in NOISE_WORDS }
-        .joinToString("")
-        .compact()
-        .aliased()
-        .let { key ->
-            val suffix = GLUED_NOISE_SUFFIXES.firstOrNull { key.endsWith(it) && key.length - it.length >= 4 }
-            if (suffix == null) key else key.removeSuffix(suffix)
-        }
-        .let { if (it.length > 5) it.replace(ADJECTIVE_ENDING, "") else it }
+private fun ParsedDubbing.looseKey(): String = text.stripTypePrefixes().withoutDomain()
+    .split(WORD_SPLIT)
+    .filter { it.lowercase() !in NOISE_WORDS }
+    .joinToString("")
+    .compact()
+    .aliased()
+    .let { key ->
+        val suffix = GLUED_NOISE_SUFFIXES.firstOrNull { key.endsWith(it) && key.length - it.length >= 4 }
+        if (suffix == null) key else key.removeSuffix(suffix)
+    }
+    .let { if (it.length > 5) it.replace(ADJECTIVE_ENDING, "") else it }
 
-private fun ParsedDubbing.componentKeys(): Set<String> =
-    text.split(SEPARATORS)
-        .map { it.stripTypePrefixes().withoutDomain().compact().aliased() }
-        .filter { it.isNotEmpty() }
-        .toSet()
+private fun ParsedDubbing.componentKeys(): Set<String> = text.split(SEPARATORS)
+    .map { it.stripTypePrefixes().withoutDomain().compact().aliased() }
+    .filter { it.isNotEmpty() }
+    .toSet()
 
 /**
  * Находит среди [candidates] (имена озвучек Yummy) ту, что совпадает с [name] (имя озвучки источника).
  * Подстроки не используются; на каждом шаге нужен ровно один кандидат, иначе берётся следующий шаг.
  * Шаги: то же написание → точный ключ → ключ без вложенных префиксов → мягкий ключ → набор компонентов.
  */
-fun matchDubbingName(name: String, candidates: Collection<String>): String? =
-    matchDubbingNames(name, candidates).firstOrNull()
+fun matchDubbingName(
+    name: String,
+    candidates: Collection<String>,
+): String? = matchDubbingNames(name, candidates).firstOrNull()
 
 /**
  * Как [matchDubbingName], но возвращает все озвучки-близнецы одной студии: «Animedia» и «AniMedia», «Озвучка X» и «Дубляж X»
  * (тот же точный ключ и тот же тип). Источник относится к каждой из них. Пустой список — совпадения нет или оно неоднозначно.
  */
-fun matchDubbingNames(name: String, candidates: Collection<String>): List<String> {
+fun matchDubbingNames(
+    name: String,
+    candidates: Collection<String>,
+): List<String> {
     // Полное имя совпало буква в букву: «Озвучка X» и «Дубляж X» после снятия префикса неотличимы, а имя точное.
-    candidates.firstOrNull { it == name }?.let { return listOf(it) }
+    val exactName = candidates.firstOrNull { it == name }
+    if (exactName != null) return listOf(exactName)
     val target = name.parseDubbing()
     if (target.exactKey().isEmpty()) return emptyList()
     val parsed = candidates.distinct().map { it to it.parseDubbing() }
 
-    fun find(pool: List<Pair<String, ParsedDubbing>>, exactOnly: Boolean): List<String> {
-        fun unique(predicate: (ParsedDubbing) -> Boolean): List<String> =
-            pool.filter { (_, p) -> predicate(p) }.map { it.first }.takeIf { it.size == 1 }.orEmpty()
+    val primary = findMatchingDubbings(
+        pool = parsed.filter { (_, p) -> p.kind == target.kind },
+        target = target,
+        exactOnly = false,
+    )
+    return when {
+        primary.isNotEmpty() -> primary
+        // «Wakanim», «SubVost»: источник не назвал тип, а у Yummy такая команда есть только как субтитры.
+        !target.explicitKind && target.kind == DubbingKind.VOICE ->
+            findMatchingDubbings(
+                pool = parsed.filter { (_, p) -> p.kind == DubbingKind.SUBTITLES },
+                target = target,
+                exactOnly = true,
+            )
+        else -> emptyList()
+    }
+}
 
-        // Одна студия под разным написанием или типом: ключ тот же, значит берём всех.
-        fun twins(predicate: (ParsedDubbing) -> Boolean): List<String> {
-            val matches = pool.filter { (_, p) -> predicate(p) }
-            if (matches.map { (_, p) -> p.exactKey() }.distinct().size != 1) return emptyList()
-            return matches.map { it.first }
-        }
+private fun findMatchingDubbings(
+    pool: List<Pair<String, ParsedDubbing>>,
+    target: ParsedDubbing,
+    exactOnly: Boolean,
+): List<String> {
+    fun unique(predicate: (ParsedDubbing) -> Boolean): List<String> =
+        pool.filter { (_, p) -> predicate(p) }.map { it.first }.takeIf { it.size == 1 }.orEmpty()
 
-        twins { it.text.trim() == target.text.trim() }.takeIf { it.isNotEmpty() }?.let { return it }
-        twins { it.exactKey() == target.exactKey() }.takeIf { it.isNotEmpty() }?.let { return it }
-        if (exactOnly) return emptyList()
-        unique { it.baseKey() == target.baseKey() }.takeIf { it.isNotEmpty() }?.let { return it }
-        target.looseKey().takeIf { it.isNotEmpty() }?.let { loose ->
-            unique { it.looseKey() == loose }.takeIf { it.isNotEmpty() }?.let { return it }
-            // «FreedubStudio» → и «Озвучка Freedub», и «Дубляж Freedub»: ключи без Studio совпали, а без вложенных префиксов они одно имя.
-            val loosely = pool.filter { (_, p) -> p.looseKey() == loose }
-            if (loosely.size > 1 && loosely.map { (_, p) -> p.baseKey() }.distinct().size == 1) return loosely.map { it.first }
+    // Одна студия под разным написанием или типом: ключ тот же, значит берём всех.
+    fun twins(predicate: (ParsedDubbing) -> Boolean): List<String> {
+        val matches = pool.filter { (_, p) -> predicate(p) }
+        return if (matches.map { (_, p) -> p.exactKey() }.distinct().size == 1) {
+            matches.map { it.first }
+        } else {
+            emptyList()
         }
-        val components = target.componentKeys()
-        if (components.size > 1) {
-            unique { it.componentKeys() == components }.takeIf { it.isNotEmpty() }?.let { return it }
-        }
-        return emptyList()
     }
 
-    find(parsed.filter { (_, p) -> p.kind == target.kind }, exactOnly = false).takeIf { it.isNotEmpty() }?.let { return it }
-    // «Wakanim», «SubVost»: источник не назвал тип, а у Yummy такая команда есть только как субтитры.
-    if (!target.explicitKind && target.kind == DubbingKind.VOICE) {
-        return find(parsed.filter { (_, p) -> p.kind == DubbingKind.SUBTITLES }, exactOnly = true)
+    val exactMatch = twins { it.text.trim() == target.text.trim() }.ifEmpty {
+        twins { it.exactKey() == target.exactKey() }
     }
-    return emptyList()
+    if (exactMatch.isNotEmpty() || exactOnly) return exactMatch
+
+    return unique { it.baseKey() == target.baseKey() }
+        .ifEmpty { matchLooseDubbings(pool, target, ::unique) }
+        .ifEmpty {
+            val components = target.componentKeys()
+            if (components.size > 1) unique { it.componentKeys() == components } else emptyList()
+        }
+}
+
+private fun matchLooseDubbings(
+    pool: List<Pair<String, ParsedDubbing>>,
+    target: ParsedDubbing,
+    unique: ((ParsedDubbing) -> Boolean) -> List<String>,
+): List<String> {
+    val loose = target.looseKey()
+    if (loose.isEmpty()) return emptyList()
+    val single = unique { it.looseKey() == loose }
+    if (single.isNotEmpty()) return single
+    // «FreedubStudio» → и «Озвучка Freedub», и «Дубляж Freedub»: ключи без Studio совпали, а без вложенных префиксов они одно имя.
+    val loosely = pool.filter { (_, p) -> p.looseKey() == loose }
+    return if (loosely.size > 1 && loosely.map { (_, p) -> p.baseKey() }.distinct().size == 1) {
+        loosely.map { it.first }
+    } else {
+        emptyList()
+    }
 }
 
 /**
@@ -177,7 +215,10 @@ fun matchDubbingNames(name: String, candidates: Collection<String>): List<String
  * Пустые тайминги пропуска берутся у видео [base] той же озвучки и серии (у источника-расширения
  * своих таймингов нет, а таймлайн релиза одной озвучки совпадает).
  */
-fun mergeExtraDubbings(base: List<AnimeVideo>, extras: List<AnimeVideo>): List<AnimeVideo> {
+fun mergeExtraDubbings(
+    base: List<AnimeVideo>,
+    extras: List<AnimeVideo>,
+): List<AnimeVideo> {
     if (extras.isEmpty() || base.isEmpty()) return extras
     val names = base.map { it.dubbing.trim() }.filter { it.isNotEmpty() }.distinct()
     val cache = HashMap<String, List<String>>()
@@ -201,7 +242,10 @@ fun mergeExtraDubbings(base: List<AnimeVideo>, extras: List<AnimeVideo>): List<A
 }
 
 /** Оставляет из [merged] (результат [mergeExtraDubbings]) только видео озвучек, которые есть в [base]. */
-fun retainBaseDubbings(base: List<AnimeVideo>, merged: List<AnimeVideo>): List<AnimeVideo> {
+fun retainBaseDubbings(
+    base: List<AnimeVideo>,
+    merged: List<AnimeVideo>,
+): List<AnimeVideo> {
     val names = base.map { it.dubbing.trim() }.toSet()
     return merged.filter { it.dubbing.trim() in names }
 }
@@ -210,7 +254,10 @@ fun retainBaseDubbings(base: List<AnimeVideo>, merged: List<AnimeVideo>): List<A
  * Убирает из [extras] видео, для которых в [base] уже есть запись с тем же плеером, озвучкой и серией.
  * Префикс «Плеер » в имени плеера отбрасывается, чтобы «Плеер CVH» из Yani и «CVH» из S3 совпадали.
  */
-fun dropDuplicatesInBase(base: List<AnimeVideo>, extras: List<AnimeVideo>): List<AnimeVideo> {
+fun dropDuplicatesInBase(
+    base: List<AnimeVideo>,
+    extras: List<AnimeVideo>,
+): List<AnimeVideo> {
     if (extras.isEmpty() || base.isEmpty()) return extras
     val taken = base.mapTo(HashSet()) { it.baseDuplicateKey() }
     return extras.filter { it.baseDuplicateKey() !in taken }

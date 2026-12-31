@@ -5,7 +5,10 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 /** Debug-трекер для iOS (аналог Android `LogcatAnalyticsTracker`): пишет в консоль Xcode без отправки в AppMetrica. */
 internal class IosConsoleAnalyticsTracker : AnalyticsTracker {
 
-    override fun track(eventName: String, params: Map<String, String>) {
+    override fun track(
+        eventName: String,
+        params: Map<String, String>,
+    ) {
         val normalizedName = eventName.trim()
         if (normalizedName.isEmpty()) return
         if (params.isEmpty()) {
@@ -27,7 +30,11 @@ internal class IosConsoleAnalyticsTracker : AnalyticsTracker {
         }
     }
 
-    override fun log(tag: String, throwable: Throwable?, message: () -> String) {
+    override fun log(
+        tag: String,
+        throwable: Throwable?,
+        message: () -> String,
+    ) {
         val body = if (throwable == null) {
             "[$tag] ${message()}"
         } else {

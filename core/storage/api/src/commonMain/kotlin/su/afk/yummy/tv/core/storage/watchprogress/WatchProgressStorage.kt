@@ -5,7 +5,10 @@ import kotlinx.coroutines.flow.Flow
 /** Абстракция над локальным хранилищем прогресса просмотра — позволяет подменять реализацию в тестах. */
 interface WatchProgressStorage {
 
-    suspend fun get(animeId: Int, episode: String): WatchProgressEntry?
+    suspend fun get(
+        animeId: Int,
+        episode: String,
+    ): WatchProgressEntry?
 
     fun observeAll(): Flow<List<WatchProgressEntry>>
 
@@ -57,7 +60,10 @@ interface WatchProgressStorage {
         screenshotUrl: String = "",
     )
 
-    suspend fun delete(animeId: Int, episode: String)
+    suspend fun delete(
+        animeId: Int,
+        episode: String,
+    )
 
     suspend fun deleteByAnimeId(animeId: Int)
 

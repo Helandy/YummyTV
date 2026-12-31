@@ -7,15 +7,16 @@ import su.afk.yummy.tv.core.model.anime.isWatchedProgress
 import su.afk.yummy.tv.domain.watching.model.ServerContinueProgress
 
 /** Самый свежий серверный прогресс среди видео тайтла, который стоит предлагать к продолжению. */
-internal fun List<AnimeVideo>.selectServerContinueProgress(): ServerContinueProgress? =
-    mapNotNull { video -> video.toServerProgress() }
-        .maxWithOrNull(
-            compareBy<ServerContinueProgress> { it.updatedAt }
-                .thenBy(ServerContinueProgress::positionMs)
-                .thenBy {
-                    it.video.episode.episodeNumberOrNull() ?: Double.NEGATIVE_INFINITY
-                },
-        )
+internal fun List<AnimeVideo>.selectServerContinueProgress(): ServerContinueProgress? = mapNotNull { video ->
+    video.toServerProgress()
+}
+    .maxWithOrNull(
+        compareBy<ServerContinueProgress> { it.updatedAt }
+            .thenBy(ServerContinueProgress::positionMs)
+            .thenBy {
+                it.video.episode.episodeNumberOrNull() ?: Double.NEGATIVE_INFINITY
+            },
+    )
 
 private fun AnimeVideo.toServerProgress(): ServerContinueProgress? {
     val positionSeconds = watchedEndTimeSeconds

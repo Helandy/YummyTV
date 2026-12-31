@@ -37,9 +37,9 @@ import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.ConfigureFullscreenDarkDialogWindow
 import su.afk.yummy.tv.core.designsystem.mobile.fullscreenDialogProperties
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_close
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileHeroActionButton
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 private const val MIN_SCALE = 1f
 private const val DOUBLE_TAP_ZOOM = 2f

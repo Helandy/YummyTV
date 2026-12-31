@@ -13,9 +13,8 @@ import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixTarget
  * Ключ ответа имеет формат `<kind>:<externalId>:<season>` (например `kp:749374:1` или `kp:370:0`).
  * Ссылки на потоки здесь не хранятся: свежий HLS/MP4 поток извлекается при открытии плеера.
  */
-internal class ZetflixExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class ZetflixExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

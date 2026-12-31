@@ -9,8 +9,12 @@ import su.afk.yummy.tv.feature.glossary.utils.groupByCategory
 
 class GlossaryUtilsTest {
 
-    private fun entry(key: String, category: GlossaryCategory, term: String, aliases: String) =
-        GlossaryEntryText(key, category, term, aliases, "definition")
+    private fun entry(
+        key: String,
+        category: GlossaryCategory,
+        term: String,
+        aliases: String,
+    ) = GlossaryEntryText(key, category, term, aliases, "definition")
 
     private val entries = listOf(
         entry("dub", GlossaryCategory.VOICE, "Дубляж", "dub, дубляж"),

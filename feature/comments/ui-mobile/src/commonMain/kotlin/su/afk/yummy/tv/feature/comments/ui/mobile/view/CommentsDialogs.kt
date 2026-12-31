@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.comments.ui.mobile.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,11 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
+import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_delete
 import su.afk.yummy.tv.domain.comments.model.Comment
 import su.afk.yummy.tv.domain.comments.model.CommentReportReason
 import su.afk.yummy.tv.feature.comments.resources.Res
@@ -37,6 +35,7 @@ import su.afk.yummy.tv.feature.comments.resources.comments_delete_title
 import su.afk.yummy.tv.feature.comments.resources.comments_report_message
 import su.afk.yummy.tv.feature.comments.resources.comments_report_title
 import su.afk.yummy.tv.feature.comments.utils.labelRes
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

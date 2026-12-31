@@ -9,7 +9,7 @@ import androidx.room.Index
     indices = [
         Index(
             value = ["userId", "language"],
-            name = "index_account_user_list_watch_stats_userId_language"
+            name = "index_account_user_list_watch_stats_userId_language",
         ),
     ],
 )

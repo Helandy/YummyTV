@@ -5,9 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,7 +16,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -39,28 +35,18 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.core.designsystem.locals.LocalPreferredContentFocusRequester
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.library.LibraryState
-import su.afk.yummy.tv.feature.library.model.LibraryRemoveTarget
 import su.afk.yummy.tv.feature.library.model.LibraryTab
-import su.afk.yummy.tv.feature.library.ui.tv.model.LibraryTvCardActions
-import su.afk.yummy.tv.feature.library.ui.tv.model.LibraryTvChoice
-import su.afk.yummy.tv.feature.library.ui.tv.model.PendingLibraryTvRemoval
 import su.afk.yummy.tv.feature.library.resources.Res
 import su.afk.yummy.tv.feature.library.resources.library_remove_success
-import su.afk.yummy.tv.feature.library.resources.library_tv_card_open
-import su.afk.yummy.tv.feature.library.ui.tv.utils.focusStateKey
-import su.afk.yummy.tv.feature.library.utils.isLocalLoading
+import su.afk.yummy.tv.feature.library.ui.tv.model.LibraryTvCardActions
+import su.afk.yummy.tv.feature.library.ui.tv.model.PendingLibraryTvRemoval
 import su.afk.yummy.tv.feature.library.ui.tv.utils.label
 import su.afk.yummy.tv.feature.library.ui.tv.utils.tvTabItemCount
-import su.afk.yummy.tv.feature.library.ui.tv.view.ContinueWatchingGrid
-import su.afk.yummy.tv.feature.library.ui.tv.view.LibraryGrid
 import su.afk.yummy.tv.feature.library.ui.tv.view.LibraryTopTabs
-import su.afk.yummy.tv.feature.library.ui.tv.view.LibraryTvChoiceOverlay
-import su.afk.yummy.tv.feature.library.ui.tv.view.LibraryTvRemoveConfirmDialog
-import androidx.compose.ui.res.stringResource as androidStringResource
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import su.afk.yummy.tv.feature.library.ui.tv.view.screen.LibraryTvOverlaysHost
+import su.afk.yummy.tv.feature.library.ui.tv.view.screen.LibraryTvTabContent
 
 @Preview(
     name = "Default",
@@ -90,9 +76,7 @@ fun LibraryTvScreen(
     }
     val gridFocusRequester = remember { FocusRequester() }
     // Вкладок фиксированный набор: запросы фокуса не зависят от порядка, который задаёт пользователь.
-    val tabFocusRequesters = remember {
-        LibraryTab.entries.associateWith { FocusRequester() }
-    }
+    val tabFocusRequesters = remember { LibraryTab.entries.associateWith { FocusRequester() } }
     val selectedTabFocusRequester = tabFocusRequesters.getValue(selectedTab)
     val registerPreferredContentFocusRequester = LocalPreferredContentFocusRequester.current
     val mainMenuFocusRequester = LocalMainMenuFocusRequester.current
@@ -114,10 +98,7 @@ fun LibraryTvScreen(
             )
         }
     }
-    val tabCounts = remember(
-        state.continueWatching,
-        state.items,
-    ) {
+    val tabCounts = remember(state.continueWatching, state.items) {
         LibraryTab.entries.associateWith { tab -> state.tvTabItemCount(tab) }
     }
     val hasFocusableGridContent = when (selectedTab) {
@@ -129,24 +110,17 @@ fun LibraryTvScreen(
     val preferredContentFocusRequester =
         if (hasFocusableGridContent) gridFocusRequester else selectedTabFocusRequester
 
-    DisposableEffect(
-        preferredContentFocusRequester,
-        registerPreferredContentFocusRequester,
-    ) {
+    DisposableEffect(preferredContentFocusRequester, registerPreferredContentFocusRequester) {
         registerPreferredContentFocusRequester?.invoke(preferredContentFocusRequester)
         onDispose { registerPreferredContentFocusRequester?.invoke(null) }
     }
 
     effect.collectAsEffect { event ->
-        when (event) {
-            LibraryState.Effect.ItemRemoved -> {
-                Toast.makeText(context, itemRemovedText, Toast.LENGTH_SHORT).show()
-            }
-
-            is LibraryState.Effect.ShowToast -> {
-                Toast.makeText(context, event.message.effectText(), Toast.LENGTH_SHORT).show()
-            }
+        val text = when (event) {
+            LibraryState.Effect.ItemRemoved -> itemRemovedText
+            is LibraryState.Effect.ShowToast -> event.message.effectText()
         }
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
     }
 
     DisposableEffect(lifecycleOwner, hasFocusableGridContent) {
@@ -155,9 +129,7 @@ fun LibraryTvScreen(
                 currentOnEvent(LibraryState.Event.ScreenResumed)
                 if (restoreGridFocusOnResume && hasFocusableGridContent) {
                     restoreGridFocusOnResume = false
-                    scope.launch {
-                        requestFocusUntilTimeout(gridFocusRequester)
-                    }
+                    scope.launch { requestFocusUntilTimeout(gridFocusRequester) }
                 }
             }
         }
@@ -196,149 +168,24 @@ fun LibraryTvScreen(
                 .weight(1f),
             contentAlignment = Alignment.Center,
         ) {
-            val isInitialLoading = state.isLocalLoading(selectedTab) ||
-                (
-                    state.isRemoteLoading &&
-                        state.remoteError == null &&
-                        state.items.isEmpty() &&
-                        state.continueWatching.isEmpty()
-                    )
-            if (isInitialLoading) {
-                TvLoadingScreen()
-                return@Box
-            }
-            when (selectedTab) {
-                LibraryTab.CONTINUE_WATCHING -> ContinueWatchingGrid(
-                    entries = state.continueWatching,
-                    launchingAnimeId = state.launchingContinueWatchingAnimeId,
-                    cardSize = state.continueWatchingCardSize,
-                    gridFocusRequester = gridFocusRequester,
-                    selectedTabFocusRequester = selectedTabFocusRequester,
-                    focusStateKey = LibraryTab.CONTINUE_WATCHING.focusStateKey(
-                        LibraryFocusSourceLocal,
-                    ),
-                    onEntrySelected = {
-                        restoreGridFocusOnResume = true
-                        onEvent(LibraryState.Event.ContinueWatchingSelected(it))
-                    },
-                    onDetailsSelected = {
-                        restoreGridFocusOnResume = true
-                        onEvent(LibraryState.Event.ContinueWatchingDetailsSelected(it))
-                    },
-                    onRemoveWatchProgress = {
-                        onEvent(LibraryState.Event.RemoveWatchProgress(it))
-                    },
-                    confirmRemoval = confirmRemoval,
-                )
-
-                // Не показывается на ТВ: выше вкладка подменяется на первую из tvTabs.
-                LibraryTab.HISTORY -> Unit
-
-                LibraryTab.FAVORITES -> {
-                    val favoriteItems = state.tabItems[LibraryTab.FAVORITES].orEmpty()
-                    LibraryGrid(
-                        tab = LibraryTab.FAVORITES,
-                        items = favoriteItems,
-                        gridFocusRequester = gridFocusRequester,
-                        selectedTabFocusRequester = selectedTabFocusRequester,
-                        focusStateKey = LibraryTab.FAVORITES.focusStateKey(
-                            LibraryFocusSourceLocal,
-                        ),
-                        showTitleYear = state.showTitleYear,
-                        onAnimeSelected = { animeId, animeName ->
-                            restoreGridFocusOnResume = true
-                            onEvent(LibraryState.Event.AnimeSelected(animeId, animeName))
-                        },
-                        onRemoveEntry = {
-                            onEvent(
-                                LibraryState.Event.RemoveEntry(
-                                    it,
-                                    LibraryRemoveTarget.FAVORITE,
-                                ),
-                            )
-                        },
-                        onCardActions = { cardActions = it },
-                        confirmRemoval = confirmRemoval,
-                    )
-                }
-
-                LibraryTab.WATCHING,
-                LibraryTab.PLANNED,
-                LibraryTab.COMPLETED,
-                LibraryTab.POSTPONED,
-                LibraryTab.DROPPED,
-                    -> {
-                    val localItems = state.tabItems[selectedTab].orEmpty()
-                    LibraryGrid(
-                        tab = selectedTab,
-                        items = localItems,
-                        gridFocusRequester = gridFocusRequester,
-                        selectedTabFocusRequester = selectedTabFocusRequester,
-                        focusStateKey = selectedTab.focusStateKey(LibraryFocusSourceLocal),
-                        showTitleYear = state.showTitleYear,
-                        onAnimeSelected = { animeId, animeName ->
-                            restoreGridFocusOnResume = true
-                            onEvent(LibraryState.Event.AnimeSelected(animeId, animeName))
-                        },
-                        onRemoveEntry = {
-                            onEvent(
-                                LibraryState.Event.RemoveEntry(
-                                    it,
-                                    LibraryRemoveTarget.LIST,
-                                ),
-                            )
-                        },
-                        onCardActions = { cardActions = it },
-                        confirmRemoval = confirmRemoval,
-                    )
-                }
-            }
+            LibraryTvTabContent(
+                state = state,
+                selectedTab = selectedTab,
+                gridFocusRequester = gridFocusRequester,
+                selectedTabFocusRequester = selectedTabFocusRequester,
+                onRestoreGridFocusOnResume = { restoreGridFocusOnResume = true },
+                onCardActions = { cardActions = it },
+                confirmRemoval = confirmRemoval,
+                onEvent = onEvent,
+            )
         }
     }
 
-    cardActions?.let { actions ->
-        val choices = listOf(
-            LibraryTvChoice(
-                label = stringResource(Res.string.library_tv_card_open),
-                icon = Icons.Filled.PlayArrow,
-            ),
-            LibraryTvChoice(
-                label = androidStringResource(CoreR.string.common_delete),
-                icon = Icons.Filled.Delete,
-                destructive = true,
-            ),
-        )
-        LibraryTvChoiceOverlay(
-            title = actions.title,
-            choices = choices,
-            onSelected = { index ->
-                cardActions = null
-                // Действие — после закрытия окна, иначе фокус уходит в исчезающее окно.
-                scope.launch {
-                    withFrameNanos { }
-                    if (index == 0) actions.open() else actions.remove()
-                }
-            },
-            onDismiss = { cardActions = null },
-        )
-    }
-
-    pendingRemoval?.let { removal ->
-        LibraryTvRemoveConfirmDialog(
-            title = removal.title,
-            listTitle = removal.listTitle,
-            onConfirm = {
-                pendingRemoval = null
-                // Перенос фокуса на соседнюю карточку — после закрытия окна диалога, иначе
-                // запрос уходит в окно, которое вот-вот исчезнет.
-                scope.launch {
-                    withFrameNanos { }
-                    removal.proceed()
-                }
-            },
-            onDismiss = { pendingRemoval = null },
-        )
-    }
+    LibraryTvOverlaysHost(
+        cardActions = cardActions,
+        pendingRemoval = pendingRemoval,
+        scope = scope,
+        onDismissCardActions = { cardActions = null },
+        onDismissPendingRemoval = { pendingRemoval = null },
+    )
 }
-
-private const val LibraryFocusSourceLocal = "local"

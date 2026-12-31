@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.usersearch
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,12 +31,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -47,17 +44,19 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.account.ui.mobile.usersearch.view.UserSearchCard
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_user_search
 import su.afk.yummy.tv.feature.account.resources.user_search_empty
 import su.afk.yummy.tv.feature.account.resources.user_search_error
 import su.afk.yummy.tv.feature.account.resources.user_search_hint
 import su.afk.yummy.tv.feature.account.resources.user_search_initial
-import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.mobile.usersearch.view.UserSearchCard
+import su.afk.yummy.tv.feature.account.usersearch.UserSearchState
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

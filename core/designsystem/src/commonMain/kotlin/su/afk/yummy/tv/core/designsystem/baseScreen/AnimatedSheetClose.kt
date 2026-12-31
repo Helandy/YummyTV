@@ -35,7 +35,10 @@ internal fun rememberSheetCloser(sheetState: SheetState): SheetCloser {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun rememberAnimatedDismiss(sheetState: SheetState, onDismissRequest: () -> Unit): () -> Unit {
+internal fun rememberAnimatedDismiss(
+    sheetState: SheetState,
+    onDismissRequest: () -> Unit,
+): () -> Unit {
     val closer = rememberSheetCloser(sheetState)
     val latest by rememberUpdatedState(onDismissRequest)
     return remember(closer) { { closer { latest() } } }

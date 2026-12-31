@@ -60,38 +60,35 @@ class NewEpisodePushScheduler(
             }
     }
 
-    private fun createPushRequest() =
-        PeriodicWorkRequestBuilder<NewEpisodePushWorker>(
-            repeatInterval = EPISODE_PUSH_INTERVAL_HOURS,
-            repeatIntervalTimeUnit = TimeUnit.HOURS,
+    private fun createPushRequest() = PeriodicWorkRequestBuilder<NewEpisodePushWorker>(
+        repeatInterval = EPISODE_PUSH_INTERVAL_HOURS,
+        repeatIntervalTimeUnit = TimeUnit.HOURS,
+    )
+        .setConstraints(networkConstraints())
+        .setBackoffCriteria(
+            backoffPolicy = BackoffPolicy.EXPONENTIAL,
+            backoffDelay = EPISODE_PUSH_BACKOFF_MINUTES,
+            timeUnit = TimeUnit.MINUTES,
         )
-            .setConstraints(networkConstraints())
-            .setBackoffCriteria(
-                backoffPolicy = BackoffPolicy.EXPONENTIAL,
-                backoffDelay = EPISODE_PUSH_BACKOFF_MINUTES,
-                timeUnit = TimeUnit.MINUTES,
-            )
-            .build()
+        .build()
 
-    private fun createLibraryPushRequest() =
-        PeriodicWorkRequestBuilder<LibraryEpisodePushWorker>(
-            repeatInterval = LIBRARY_EPISODE_PUSH_INTERVAL_HOURS,
-            repeatIntervalTimeUnit = TimeUnit.HOURS,
+    private fun createLibraryPushRequest() = PeriodicWorkRequestBuilder<LibraryEpisodePushWorker>(
+        repeatInterval = LIBRARY_EPISODE_PUSH_INTERVAL_HOURS,
+        repeatIntervalTimeUnit = TimeUnit.HOURS,
+    )
+        .setConstraints(networkConstraints())
+        .setBackoffCriteria(
+            backoffPolicy = BackoffPolicy.EXPONENTIAL,
+            backoffDelay = EPISODE_PUSH_BACKOFF_MINUTES,
+            timeUnit = TimeUnit.MINUTES,
         )
-            .setConstraints(networkConstraints())
-            .setBackoffCriteria(
-                backoffPolicy = BackoffPolicy.EXPONENTIAL,
-                backoffDelay = EPISODE_PUSH_BACKOFF_MINUTES,
-                timeUnit = TimeUnit.MINUTES,
-            )
-            .build()
+        .build()
 
     // Пуш о серии подождёт: при низком заряде фоновый сетевой запуск раз в 3 часа не нужен.
-    private fun networkConstraints() =
-        Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .setRequiresBatteryNotLow(true)
-            .build()
+    private fun networkConstraints() = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .setRequiresBatteryNotLow(true)
+        .build()
 
     private companion object {
         const val EPISODE_PUSH_WORK_NAME = "new_episode_push"

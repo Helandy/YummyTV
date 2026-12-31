@@ -8,6 +8,4 @@ import kotlinx.serialization.Serializable
  * @property response Данные challenge и его серверного идентификатора.
  */
 @Serializable
-data class YaniPasskeyChallengeResponseDto(
-    val response: YaniPasskeyChallengeDto = YaniPasskeyChallengeDto(),
-)
+data class YaniPasskeyChallengeResponseDto(val response: YaniPasskeyChallengeDto = YaniPasskeyChallengeDto())

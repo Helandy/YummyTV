@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.settings.ui.tv.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -23,11 +22,12 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import su.afk.yummy.tv.feature.settings.SettingsState
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTab
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvAboutContent
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvApiContent
-import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvTorrentContent
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvAppearanceContent
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvGeneralContent
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvPickerRow
@@ -35,8 +35,8 @@ import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvPlaybackCo
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvPlayerContent
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvStorageContent
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvSubtitlesContent
+import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvTorrentContent
 import su.afk.yummy.tv.feature.settings.ui.tv.view.category.SettingsTvWatchProgressContent
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable

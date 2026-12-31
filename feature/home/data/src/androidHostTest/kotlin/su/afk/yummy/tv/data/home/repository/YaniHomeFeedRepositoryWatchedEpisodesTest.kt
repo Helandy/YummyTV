@@ -80,7 +80,10 @@ class YaniHomeFeedRepositoryWatchedEpisodesTest : BaseUnitTest() {
         analyticsTracker = analyticsTracker,
     )
 
-    private fun progress(animeId: Int, episode: String) = WatchProgressEntry(
+    private fun progress(
+        animeId: Int,
+        episode: String,
+    ) = WatchProgressEntry(
         animeId = animeId,
         episode = episode,
         episodeUrl = "",

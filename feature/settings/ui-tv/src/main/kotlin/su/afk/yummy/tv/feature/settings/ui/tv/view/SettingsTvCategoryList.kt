@@ -10,11 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTab
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.icon
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 
 /** Левый вертикальный список категорий настроек (master); контент выбранной категории — справа. */
 @Composable

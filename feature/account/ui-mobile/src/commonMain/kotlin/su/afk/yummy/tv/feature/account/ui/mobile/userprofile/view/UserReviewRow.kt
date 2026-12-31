@@ -6,7 +6,10 @@ import su.afk.yummy.tv.domain.account.model.UserReviewSummary
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_review
 @Composable
-internal fun UserReviewRow(item: UserReviewSummary, onClick: () -> Unit) {
+internal fun UserReviewRow(
+    item: UserReviewSummary,
+    onClick: () -> Unit,
+) {
     UserProfileMediaRow(
         imageUrl = item.animePosterUrl,
         title = item.animeTitle.ifBlank { stringResource(Res.string.user_profile_review) },

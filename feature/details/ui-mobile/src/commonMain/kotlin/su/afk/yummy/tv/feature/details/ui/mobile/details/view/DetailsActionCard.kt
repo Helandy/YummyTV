@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.feature.details.ui.mobile.details.view
 
-import su.afk.yummy.tv.core.designsystem.onboarding.onboardingTarget
-import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.mobileDetailsActionTargetId
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import su.afk.yummy.tv.core.designsystem.onboarding.onboardingTarget
 import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobileDetailsAction
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.mobileDetailsActionTargetId
 
 /** Плоская плитка раздела (серии, подписки): тональная заливка без обводки и тени, иконка, название и пояснение. */
 @Composable

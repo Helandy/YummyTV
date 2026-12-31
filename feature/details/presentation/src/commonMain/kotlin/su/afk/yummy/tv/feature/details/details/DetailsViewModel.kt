@@ -24,7 +24,6 @@ import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
 import su.afk.yummy.tv.core.model.anime.AnimeVideo
 import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
-import su.afk.yummy.tv.core.model.settings.DetailsSectionKind
 import su.afk.yummy.tv.core.model.text.UiText
 import su.afk.yummy.tv.core.mvi.BaseViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -40,24 +39,21 @@ import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
+import su.afk.yummy.tv.feature.details.details.handler.DetailsExtrasFlowHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsExtrasHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsLibraryHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsLibraryMutationResult
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayback
+import su.afk.yummy.tv.feature.details.details.handler.DetailsPlaybackSelectionHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsScreenDataHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsSubscriptionHandler
+import su.afk.yummy.tv.feature.details.details.handler.DetailsSubscriptionsFlowHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsVideoHandler
 import su.afk.yummy.tv.feature.details.details.handler.DetailsVideosResult
 import su.afk.yummy.tv.feature.details.details.handler.DetailsWatchTarget
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
-import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
-import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
-import su.afk.yummy.tv.feature.details.details.model.DubbingOption
-import su.afk.yummy.tv.feature.details.details.model.DubbingPickerState
 import su.afk.yummy.tv.feature.details.details.model.VideosUiState
 import su.afk.yummy.tv.feature.details.episodes.dubbings.sameEpisodeDubbing
-import su.afk.yummy.tv.feature.details.episodes.dubbings.selectEpisodeDubbingLaunchVideo
-import su.afk.yummy.tv.feature.details.mapper.episodeDubbingItems
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
 import su.afk.yummy.tv.feature.details.navigator.DetailsRelationKind
 import su.afk.yummy.tv.feature.details.resources.Res
@@ -66,8 +62,6 @@ import su.afk.yummy.tv.feature.details.screenshots.utils.screenshotGallery
 import su.afk.yummy.tv.feature.details.utils.DETAILS_ONBOARDING_TOUR_ID
 import su.afk.yummy.tv.feature.details.utils.animeSiteUrl
 import su.afk.yummy.tv.feature.details.utils.fullscreenUrl
-import su.afk.yummy.tv.feature.details.utils.playerPosterUrl
-import su.afk.yummy.tv.feature.details.utils.withStars
 import su.afk.yummy.tv.feature.reviews.IReviewsNavigator
 
 class DetailsViewModel internal constructor(
@@ -98,7 +92,10 @@ class DetailsViewModel internal constructor(
 ) : BaseViewModel<DetailsState.State, DetailsState.Event, DetailsState.Effect>() {
 
     fun interface Factory {
-        fun create(animeId: Int, fromRandom: Boolean): DetailsViewModel
+        fun create(
+            animeId: Int,
+            fromRandom: Boolean,
+        ): DetailsViewModel
     }
 
     override fun createInitialState() = DetailsState.State(isRandomAnimeEnabled = fromRandom)
@@ -122,18 +119,42 @@ class DetailsViewModel internal constructor(
      * `library.isFavorite || (isSignedIn && isFavorite)` возвращает `true`, и снять его уже нельзя.
      */
     private var pendingFavorite: Boolean? = null
-    private var trailersRequested = false
-    private var ratingOverviewRequested = false
-    private var collectionsRequested = false
     private var loadJob: Job? = null
     private var localWatchProgress: List<AnimeWatchProgress> = emptyList()
-    private var starredDubbings: Set<String> = emptySet()
-    private var starredBalancers: Set<String> = emptySet()
+
+    private val playbackSelectionHandler = DetailsPlaybackSelectionHandler(
+        animeId = animeId,
+        scope = viewModelScope,
+        playerNavigationHandler = playerNavigationHandler,
+        sourceStars = sourceStars,
+        analytics = analytics,
+        appLifecycleSettingsStore = appLifecycleSettingsStore,
+        anime4kDubbingState = anime4kDubbingState,
+        currentState = { currentState },
+        updateState = ::setState,
+    )
+
+    private val subscriptionsFlowHandler = DetailsSubscriptionsFlowHandler(
+        animeId = animeId,
+        scope = viewModelScope,
+        subscriptionHandler = subscriptionHandler,
+        analytics = analytics,
+        currentState = { currentState },
+        updateState = ::setState,
+    )
+
+    private val extrasFlowHandler = DetailsExtrasFlowHandler(
+        animeId = animeId,
+        scope = viewModelScope,
+        extrasHandler = extrasHandler,
+        currentState = { currentState },
+        updateState = ::setState,
+    )
 
     init {
         analytics.eventDetailsScreenOpened(animeId, animeName = currentState.details?.title)
         load()
-        observeSourceStars()
+        playbackSelectionHandler.observeSourceStars()
         appLifecycleSettingsStore.notificationPermissionRequested
             .onEach { requested -> setState { copy(notificationPermissionRequested = requested) } }
             .launchIn(viewModelScope)
@@ -183,7 +204,7 @@ class DetailsViewModel internal constructor(
         screenDataHandler.observeUserRating(animeId)
             .distinctUntilChanged()
             .drop(1)
-            .onEach { refreshRatingOverview() }
+            .onEach { extrasFlowHandler.refreshRatingOverview() }
             .launchIn(viewModelScope)
         screenDataHandler.observeWatchProgress(animeId)
             .flowOn(progressDispatcher)
@@ -263,7 +284,7 @@ class DetailsViewModel internal constructor(
             is DetailsState.Event.WatchLongClicked -> {
                 val videos = (currentState.videosState as? VideosUiState.Content)?.videos
                 videos?.firstOrNull { it.episode == event.episode }?.let {
-                    showDubbingPicker(it, openedByLongPress = true)
+                    playbackSelectionHandler.showDubbingPicker(it, openedByLongPress = true)
                 }
             }
 
@@ -286,7 +307,7 @@ class DetailsViewModel internal constructor(
             is DetailsState.Event.BalancerConfirmed -> {
                 analytics.eventDetailsBalancerConfirmed(animeId, event.video, animeName = currentState.details?.title)
                 setState { copy(pendingBalancerSelection = null) }
-                navigateToPlayer(event.video)
+                playbackSelectionHandler.navigateToPlayer(event.video)
             }
 
             DetailsState.Event.BalancerPickerDismissed -> setState { copy(pendingBalancerSelection = null) }
@@ -295,7 +316,7 @@ class DetailsViewModel internal constructor(
                 setState { copy(pendingDubbingSelection = null) }
                 val allVideos =
                     (currentState.videosState as? VideosUiState.Content)?.videos.orEmpty()
-                showBalancerPicker(
+                playbackSelectionHandler.showBalancerPicker(
                     video = event.video,
                     candidateVideos = allVideos.sameEpisodeDubbing(event.video),
                 )
@@ -344,7 +365,11 @@ class DetailsViewModel internal constructor(
                 nav.navigate(detailsNavigator.getScreenshotsDest(animeId))
 
             is DetailsState.Event.ScreenshotSelected -> {
-                analytics.eventScreenshotsScreenshotSelected(animeId, event.index, animeName = currentState.details?.title)
+                analytics.eventScreenshotsScreenshotSelected(
+                    animeId,
+                    event.index,
+                    animeName = currentState.details?.title,
+                )
                 openScreenshot(event.index)
             }
 
@@ -392,11 +417,11 @@ class DetailsViewModel internal constructor(
             DetailsState.Event.SubscriptionsSelected -> {
                 analytics.eventDetailsSubscriptionsTvSelected(animeId, animeName = currentState.details?.title)
                 setState { copy(showSubscriptionsPicker = true) }
-                loadSubscriptionsForPicker()
+                subscriptionsFlowHandler.loadForPicker { loadVideos(loadSubscriptionsAfter = true) }
             }
 
             DetailsState.Event.SubscriptionsDismissed -> setState { copy(showSubscriptionsPicker = false) }
-            is DetailsState.Event.SubscriptionToggled -> toggleSubscription(event.key)
+            is DetailsState.Event.SubscriptionToggled -> subscriptionsFlowHandler.toggleSubscription(event.key)
             DetailsState.Event.SubscriptionsSignInPromptSelected ->
                 setState { copy(showSubscriptionsSignInPrompt = true) }
 
@@ -420,9 +445,9 @@ class DetailsViewModel internal constructor(
                 appLifecycleSettingsStore.dismissDetailsSectionsHint()
             }
 
-            DetailsState.Event.TrailersSectionVisible -> onTrailersSectionVisible()
-            DetailsState.Event.RatingSectionVisible -> onRatingSectionVisible()
-            DetailsState.Event.CollectionsSectionVisible -> onCollectionsSectionVisible()
+            DetailsState.Event.TrailersSectionVisible -> extrasFlowHandler.onTrailersSectionVisible()
+            DetailsState.Event.RatingSectionVisible -> extrasFlowHandler.onRatingSectionVisible()
+            DetailsState.Event.CollectionsSectionVisible -> extrasFlowHandler.onCollectionsSectionVisible()
 
             DetailsState.Event.OnboardingTourFinished -> viewModelScope.launch {
                 appLifecycleSettingsStore.markOnboardingTourSeen(DETAILS_ONBOARDING_TOUR_ID)
@@ -520,9 +545,7 @@ class DetailsViewModel internal constructor(
 
     private fun load() {
         loadJob?.cancel()
-        trailersRequested = false
-        ratingOverviewRequested = false
-        collectionsRequested = false
+        extrasFlowHandler.reset()
         setState {
             copy(
                 isTrailersLoading = false,
@@ -533,7 +556,7 @@ class DetailsViewModel internal constructor(
         loadJob = viewModelScope.launch {
             supervisorScope {
                 launch { loadDetails() }
-                launch { loadEpisodeFrames() }
+                launch { extrasFlowHandler.loadEpisodeFrames() }
                 launch { refreshLibraryState() }
                 launch { loadVideosIfCacheMissing() }
             }
@@ -544,9 +567,9 @@ class DetailsViewModel internal constructor(
         if (currentState.isRefreshing || currentState.details == null) return
         setState { copy(isRefreshing = true) }
         val previousLoad = loadJob
-        val shouldRefreshTrailers = trailersRequested && DetailsSectionKind.VIDEO in currentState.sections
-        val shouldRefreshRating = ratingOverviewRequested && DetailsSectionKind.RATING in currentState.sections
-        val shouldRefreshCollections = collectionsRequested && DetailsSectionKind.COLLECTIONS in currentState.sections
+        val shouldRefreshTrailers = extrasFlowHandler.shouldRefreshTrailers()
+        val shouldRefreshRating = extrasFlowHandler.shouldRefreshRating()
+        val shouldRefreshCollections = extrasFlowHandler.shouldRefreshCollections()
         loadJob = viewModelScope.launch {
             try {
                 previousLoad?.cancelAndJoin()
@@ -554,101 +577,17 @@ class DetailsViewModel internal constructor(
                 supervisorScope {
                     launch {
                         loadDetails(forceRefresh = true)
-                        launch {
-                            extrasHandler.refreshEpisodeFrames(animeId)
-                                .onSuccess { frames -> setState { copy(episodeFrames = frames) } }
-                        }
-                        if (shouldRefreshTrailers) {
-                            extrasHandler.refreshTrailers(animeId, currentState.details?.trailersCount)
-                                .onSuccess { trailers -> setState { copy(trailers = trailers.toImmutableList()) } }
-                        }
+                        launch { extrasFlowHandler.refreshEpisodeFrames() }
+                        if (shouldRefreshTrailers) extrasFlowHandler.refreshTrailers()
                     }
-                    if (shouldRefreshRating) {
-                        launch {
-                            extrasHandler.refreshRatingOverview(animeId)
-                                .onSuccess { overview ->
-                                    setState { copy(ratingOverview = overview, isRatingOverviewLoaded = true) }
-                                }
-                        }
-                    }
-                    if (shouldRefreshCollections) {
-                        launch {
-                            extrasHandler.refreshCollections(animeId).onSuccess { collections ->
-                                setState { copy(collectionsBadge = collections.badge, collections = collections.items.toImmutableList()) }
-                            }
-                        }
-                    }
+                    if (shouldRefreshRating) launch { extrasFlowHandler.refreshRating() }
+                    if (shouldRefreshCollections) launch { extrasFlowHandler.refreshCollections() }
                     launch { refreshLibraryState(forceRefresh = true) }
                     launch { refreshVideosFromNetwork() }
                 }
             } finally {
                 setState { copy(isRefreshing = false) }
             }
-        }
-    }
-
-    private fun onTrailersSectionVisible() {
-        if (trailersRequested) return
-        if (DetailsSectionKind.VIDEO !in currentState.sections) return
-        trailersRequested = true
-        if (currentState.details?.trailersCount == 0) return
-        viewModelScope.launch { loadTrailers() }
-    }
-
-    private fun onRatingSectionVisible() {
-        if (ratingOverviewRequested) return
-        if (DetailsSectionKind.RATING !in currentState.sections) return
-        ratingOverviewRequested = true
-        viewModelScope.launch { loadRatingOverview() }
-    }
-
-    private fun onCollectionsSectionVisible() {
-        if (collectionsRequested) return
-        if (DetailsSectionKind.COLLECTIONS !in currentState.sections) return
-        collectionsRequested = true
-        viewModelScope.launch { loadCollections() }
-    }
-
-    private suspend fun loadTrailers() {
-        setState { copy(isTrailersLoading = true) }
-        try {
-            val trailers = extrasHandler.loadTrailers(animeId, trailersCount = currentState.details?.trailersCount)
-            setState { copy(trailers = trailers.toImmutableList()) }
-        } finally {
-            setState { copy(isTrailersLoading = false) }
-        }
-    }
-
-    private suspend fun loadRatingOverview() {
-        setState { copy(isRatingOverviewLoading = true) }
-        try {
-            val overview = extrasHandler.loadRatingOverview(animeId)
-            setState { copy(ratingOverview = overview, isRatingOverviewLoaded = true) }
-        } finally {
-            setState { copy(isRatingOverviewLoading = false) }
-        }
-    }
-
-    private suspend fun loadCollections() {
-        val collections = extrasHandler.loadCollections(animeId)
-        setState {
-            copy(
-                collectionsBadge = collections.badge,
-                collections = collections.items.toImmutableList(),
-            )
-        }
-    }
-
-    private suspend fun loadEpisodeFrames() {
-        val frames = extrasHandler.loadEpisodeFrames(animeId)
-        setState { copy(episodeFrames = frames) }
-    }
-
-    private fun refreshRatingOverview() {
-        if (!ratingOverviewRequested) return
-        viewModelScope.launch {
-            val overview = extrasHandler.loadRatingOverview(animeId)
-            overview?.let { setState { copy(ratingOverview = it, isRatingOverviewLoaded = true) } }
         }
     }
 
@@ -718,8 +657,10 @@ class DetailsViewModel internal constructor(
         ).fold(
             onSuccess = { result ->
                 setVideos(result)
-                if (loadSubscriptionsAfter || (currentState.showSubscriptionsPicker && currentState.isSubscriptionsLoading)) {
-                    loadSubscriptions()
+                if (loadSubscriptionsAfter ||
+                    (currentState.showSubscriptionsPicker && currentState.isSubscriptionsLoading)
+                ) {
+                    subscriptionsFlowHandler.loadSubscriptions()
                 }
                 if (currentState.isWatchLaunchPending) {
                     openInitialVideo(result.videos)
@@ -786,7 +727,9 @@ class DetailsViewModel internal constructor(
                 }
             }.onFailure { error ->
                 if (currentState.videosState !is VideosUiState.Content) {
-                    setState { copy(videosState = VideosUiState.Error(UiText.Failure(error)), isWatchLaunchPending = false) }
+                    setState {
+                        copy(videosState = VideosUiState.Error(UiText.Failure(error)), isWatchLaunchPending = false)
+                    }
                 }
             }
         } finally {
@@ -822,27 +765,12 @@ class DetailsViewModel internal constructor(
             VideosUiState.NotLoaded,
             VideosUiState.Empty,
             is VideosUiState.Error,
-                -> {
+            -> {
                 setState { copy(isWatchLaunchPending = true) }
                 viewModelScope.launch { loadVideos() }
             }
 
             VideosUiState.Loading -> setState { copy(isWatchLaunchPending = true) }
-        }
-    }
-
-    private fun loadSubscriptionsForPicker() {
-        if (!currentState.isSignedIn || currentState.isSubscriptionsLoading) {
-            return
-        }
-        when (currentState.videosState) {
-            is VideosUiState.Content -> viewModelScope.launch { loadSubscriptions() }
-            VideosUiState.NotLoaded,
-            VideosUiState.Empty,
-            is VideosUiState.Error,
-                -> viewModelScope.launch { loadVideos(loadSubscriptionsAfter = true) }
-
-            VideosUiState.Loading -> setState { copy(isSubscriptionsLoading = true) }
         }
     }
 
@@ -856,171 +784,15 @@ class DetailsViewModel internal constructor(
         ) {
             is DetailsWatchTarget.Continue -> {
                 setState { copy(isWatchLaunchPending = false) }
-                resumePlayback(target.video)
+                playbackSelectionHandler.resumePlayback(target.video)
             }
 
             is DetailsWatchTarget.Initial -> {
                 setState { copy(isWatchLaunchPending = false) }
-                showDubbingPicker(target.video)
+                playbackSelectionHandler.showDubbingPicker(target.video)
             }
 
             null -> setState { copy(isWatchLaunchPending = false) }
         }
-    }
-
-    private suspend fun loadSubscriptions() {
-        if (!currentState.isSignedIn) {
-            setState { copy(isSubscriptionsLoading = false, subscriptions = persistentListOf()) }
-            return
-        }
-        setState { copy(isSubscriptionsLoading = true) }
-        subscriptionHandler.reloadSubscriptions(animeId).fold(
-            onSuccess = { subscriptions ->
-                setState {
-                    copy(
-                        isSubscriptionsLoading = false,
-                        subscriptions = subscriptions.toImmutableList(),
-                    )
-                }
-            },
-            onFailure = { setState { copy(isSubscriptionsLoading = false) } },
-        )
-    }
-
-    private fun toggleSubscription(key: String) {
-        if (!currentState.isSignedIn) return
-        val option = currentState.subscriptions.firstOrNull { it.key == key } ?: return
-        val wasSubscribed = option.isSubscribed
-        analytics.eventDetailsSubscriptionTvToggled(
-            animeId = animeId,
-            animeName = currentState.details?.title,
-            videoId = option.subscriptionVideoId,
-            targetState = !wasSubscribed,
-        )
-        setSubscriptionState(key, !wasSubscribed)
-        viewModelScope.launch {
-            val changed = subscriptionHandler.commitSubscriptionChange(
-                animeId = animeId,
-                option = option,
-                subscribed = !wasSubscribed,
-            )
-            if (!changed) {
-                setSubscriptionState(key, wasSubscribed)
-                return@launch
-            }
-            subscriptionHandler.reloadSubscriptions(animeId).onSuccess { subscriptions ->
-                setState { copy(subscriptions = subscriptions.toImmutableList()) }
-            }
-        }
-    }
-
-    private fun setSubscriptionState(key: String, subscribed: Boolean) {
-        setState {
-            copy(
-                subscriptions = subscriptions.map {
-                    if (it.key == key) it.copy(isSubscribed = subscribed) else it
-                }.toImmutableList(),
-            )
-        }
-    }
-
-    private fun observeSourceStars() {
-        viewModelScope.launch {
-            sourceStars.starredDubbings.collect { starred ->
-                starredDubbings = starred
-                setState { copy(pendingDubbingSelection = pendingDubbingSelection?.withStars(starred)) }
-            }
-        }
-        viewModelScope.launch {
-            sourceStars.starredBalancers.collect { starred ->
-                starredBalancers = starred
-                setState { copy(pendingBalancerSelection = pendingBalancerSelection?.withStars(starred)) }
-            }
-        }
-    }
-
-    private fun showDubbingPicker(video: AnimeVideo, openedByLongPress: Boolean = false) {
-        val allVideos = (currentState.videosState as? VideosUiState.Content)?.videos ?: return
-        val episode = video.episode
-        val options = allVideos.episodeDubbingItems(episode).mapNotNull { item ->
-            allVideos.selectEpisodeDubbingLaunchVideo(
-                episode = episode,
-                dubbingName = item.name,
-            )?.let { DubbingOption(video = it, item = item) }
-        }
-        if (options.isEmpty()) {
-            showBalancerPicker(video)
-            return
-        }
-        setState {
-            copy(
-                showContinueDubbingHint = showContinueDubbingHint && !openedByLongPress,
-                pendingDubbingSelection = DubbingPickerState(
-                    openedByLongPress = openedByLongPress,
-                    episode = episode,
-                    options = options.toImmutableList(),
-                ).withStars(starredDubbings),
-            )
-        }
-        if (openedByLongPress) {
-            viewModelScope.launch { appLifecycleSettingsStore.dismissContinueDubbingHint() }
-        }
-    }
-
-    private fun showBalancerPicker(video: AnimeVideo, candidateVideos: List<AnimeVideo>? = null) {
-        val allVideos = candidateVideos
-            ?: (currentState.videosState as? VideosUiState.Content)?.videos
-            ?: return
-        when (
-            val selection = playerNavigationHandler.selectPlayer(
-                video = video,
-                allVideos = allVideos,
-                rememberedAnime4kDubbing = anime4kDubbingState.value,
-            )
-        ) {
-            is DetailsPlayerSelection.Navigate -> navigateToPlayer(selection.video)
-            is DetailsPlayerSelection.ShowPicker -> {
-                reportUnsupportedPlayers(selection.picker)
-                setState { copy(pendingBalancerSelection = selection.picker.withStars(starredBalancers)) }
-            }
-        }
-    }
-
-    private fun reportUnsupportedPlayers(picker: BalancerPickerState) {
-        picker.options
-            .filter { !it.isSupported }
-            .forEach { option ->
-                analytics.eventDetailsUnsupportedPlayerShown(
-                    animeId = animeId,
-                    animeName = currentState.details?.title,
-                    episode = picker.episodeNumber,
-                    playerName = option.playerName,
-                )
-            }
-    }
-
-    private fun navigateToPlayer(video: AnimeVideo) {
-        viewModelScope.launch {
-            if (!playerNavigationHandler.confirmOpen(video)) return@launch
-            val details = currentState.details
-            playerNavigationHandler.prepareNavigation(
-                video = video,
-                animeTitle = details?.title ?: "",
-                animeId = animeId,
-                posterUrl = details.playerPosterUrl(),
-                resumeFromMs = currentState.watchProgress.resumeFromMsFor(video),
-            ).invoke()
-        }
-    }
-
-    private fun resumePlayback(video: AnimeVideo) {
-        val details = currentState.details
-        playerNavigationHandler.prepareNavigation(
-            video = video,
-            animeTitle = details?.title ?: "",
-            animeId = animeId,
-            posterUrl = details.playerPosterUrl(),
-            resumeFromMs = currentState.watchProgress.resumeFromMsFor(video),
-            ).invoke()
     }
 }

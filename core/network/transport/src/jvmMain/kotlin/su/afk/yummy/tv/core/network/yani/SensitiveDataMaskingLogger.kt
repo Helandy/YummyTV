@@ -20,5 +20,6 @@ private val sensitiveJsonValue = Regex(
         "recaptcha_response|g-recaptcha-response)\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*\"",
 )
 
-private fun String.maskSensitiveJsonValues(): String =
-    replace(sensitiveJsonValue) { "\"${it.groupValues[1]}\":\"$MASK\"" }
+private fun String.maskSensitiveJsonValues(): String = replace(sensitiveJsonValue) {
+    "\"${it.groupValues[1]}\":\"$MASK\""
+}

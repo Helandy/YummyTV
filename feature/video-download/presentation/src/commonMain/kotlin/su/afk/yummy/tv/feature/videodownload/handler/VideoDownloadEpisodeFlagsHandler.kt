@@ -29,16 +29,15 @@ class VideoDownloadEpisodeFlagsHandler(
     private val appearanceSettings: AppearanceSettingsStore,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observe(animeIds: Flow<Set<Int>>): Flow<VideoDownloadEpisodeFlags> =
-        appearanceSettings.showEpisodeFlags
-            .distinctUntilChanged()
-            .flatMapLatest { enabled ->
-                if (enabled) {
-                    animeIds.distinctUntilChanged().flatMapLatest { ids -> observeTitles(ids.toList()) }
-                } else {
-                    flowOf(persistentMapOf())
-                }
+    fun observe(animeIds: Flow<Set<Int>>): Flow<VideoDownloadEpisodeFlags> = appearanceSettings.showEpisodeFlags
+        .distinctUntilChanged()
+        .flatMapLatest { enabled ->
+            if (enabled) {
+                animeIds.distinctUntilChanged().flatMapLatest { ids -> observeTitles(ids.toList()) }
+            } else {
+                flowOf(persistentMapOf())
             }
+        }
 
     private fun observeTitles(ids: List<Int>): Flow<VideoDownloadEpisodeFlags> {
         if (ids.isEmpty()) return flowOf(persistentMapOf())

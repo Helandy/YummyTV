@@ -33,12 +33,18 @@ internal class PlayerDisplaySettingsHandler(
      * Пока сохранённое значение нового scope не пришло, показываются дефолты, а не настройки
      * прошлого плеера. [force] переподписывает и при том же scope (новый destination).
      */
-    fun observeActive(host: PlayerStateHost, force: Boolean = false) {
+    fun observeActive(
+        host: PlayerStateHost,
+        force: Boolean = false,
+    ) {
         observeResize(host, force)
         observeMobileTransform(host, force)
     }
 
-    fun selectResizeMode(host: PlayerStateHost, mode: PlayerResizeMode) {
+    fun selectResizeMode(
+        host: PlayerStateHost,
+        mode: PlayerResizeMode,
+    ) {
         val value = PlayerResizeSettings(
             resizeMode = mode,
             zoomLevel = host.state.zoomLevel,
@@ -47,7 +53,10 @@ internal class PlayerDisplaySettingsHandler(
         saveResize(host, value)
     }
 
-    fun selectZoomLevel(host: PlayerStateHost, level: PlayerZoomLevel) {
+    fun selectZoomLevel(
+        host: PlayerStateHost,
+        level: PlayerZoomLevel,
+    ) {
         val value = PlayerResizeSettings(
             resizeMode = PlayerResizeMode.ZOOM,
             zoomLevel = level,
@@ -56,7 +65,10 @@ internal class PlayerDisplaySettingsHandler(
         saveResize(host, value)
     }
 
-    fun changeMobileTransform(host: PlayerStateHost, value: PlayerMobileVideoTransformSettings) {
+    fun changeMobileTransform(
+        host: PlayerStateHost,
+        value: PlayerMobileVideoTransformSettings,
+    ) {
         host.update {
             copy(
                 mobileVideoScale = value.scale,
@@ -71,7 +83,10 @@ internal class PlayerDisplaySettingsHandler(
         }
     }
 
-    private fun observeResize(host: PlayerStateHost, force: Boolean) {
+    private fun observeResize(
+        host: PlayerStateHost,
+        force: Boolean,
+    ) {
         val scope = activeScope(host)
         if (!force && scope == activeResizeScope) return
         activeResizeScope = scope
@@ -93,7 +108,10 @@ internal class PlayerDisplaySettingsHandler(
             .launchIn(host.scope)
     }
 
-    private fun observeMobileTransform(host: PlayerStateHost, force: Boolean) {
+    private fun observeMobileTransform(
+        host: PlayerStateHost,
+        force: Boolean,
+    ) {
         val scope = activeScope(host)
         if (!force && scope == activeMobileTransformScope) return
         activeMobileTransformScope = scope
@@ -121,7 +139,10 @@ internal class PlayerDisplaySettingsHandler(
             .launchIn(host.scope)
     }
 
-    private fun saveResize(host: PlayerStateHost, value: PlayerResizeSettings) {
+    private fun saveResize(
+        host: PlayerStateHost,
+        value: PlayerResizeSettings,
+    ) {
         val scope = activeScope(host)
         host.scope.launch { settings.saveResizeSettings(scope, value) }
     }

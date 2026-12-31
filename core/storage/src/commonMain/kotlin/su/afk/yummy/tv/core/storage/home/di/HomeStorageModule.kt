@@ -6,8 +6,7 @@ import su.afk.yummy.tv.core.storage.home.HomeFeedStore
 
 object HomeStorageModule {
 
-    internal fun provideHomeFeedStore(db: AppDatabase): HomeFeedStore =
-        HomeFeedStore(db.homeFeedDao())
+    internal fun provideHomeFeedStore(db: AppDatabase): HomeFeedStore = HomeFeedStore(db.homeFeedDao())
 
     internal fun provideHomeFeedStorage(store: HomeFeedStore): HomeFeedStorage = store
 }

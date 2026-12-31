@@ -13,9 +13,7 @@ import su.afk.yummy.tv.domain.library.utils.toCardListStatuses
  * Тайтлы, которые только в избранном (вне списков), в карту не попадают. Работает без сети:
  * используется, чтобы подписывать карточки в топе, поиске и подборках.
  */
-class ObserveLibraryListStatusesUseCase(
-    private val repository: LibraryRepository,
-) {
+class ObserveLibraryListStatusesUseCase(private val repository: LibraryRepository) {
     operator fun invoke(): Flow<Map<Int, CardListStatus>> = repository.observeAll()
         .map { items -> items.toCardListStatuses() }
         .distinctUntilChanged()

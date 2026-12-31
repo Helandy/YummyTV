@@ -4,14 +4,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class YaniCollectionDetailResponseDto(
-    val response: YaniCollectionDetailDto = YaniCollectionDetailDto(),
-)
+data class YaniCollectionDetailResponseDto(val response: YaniCollectionDetailDto = YaniCollectionDetailDto())
 
 @Serializable
-data class YaniCollectionListResponseDto(
-    val response: List<YaniCollectionDetailDto> = emptyList(),
-)
+data class YaniCollectionListResponseDto(val response: List<YaniCollectionDetailDto> = emptyList())
 
 @Serializable
 data class YaniCreateCollectionBodyDto(
@@ -28,9 +24,7 @@ data class YaniCreateCollectionResponseDto(
 )
 
 @Serializable
-data class YaniCreateCollectionPayloadDto(
-    val id: Int = 0,
-)
+data class YaniCreateCollectionPayloadDto(val id: Int = 0)
 
 @Serializable
 data class YaniCollectionDetailDto(
@@ -68,9 +62,7 @@ data class YaniUpdateCollectionBodyDto(
 )
 
 @Serializable
-data class YaniCollectionMutationResponseDto(
-    val response: Boolean = false,
-)
+data class YaniCollectionMutationResponseDto(val response: Boolean = false)
 
 @Serializable
 data class YaniCollectionLikesDto(
@@ -80,14 +72,10 @@ data class YaniCollectionLikesDto(
 )
 
 @Serializable
-data class YaniCollectionVoteBodyDto(
-    val action: Int,
-)
+data class YaniCollectionVoteBodyDto(val action: Int)
 
 @Serializable
-data class YaniCollectionVoteResponseDto(
-    val response: YaniCollectionVotePayloadDto = YaniCollectionVotePayloadDto(),
-)
+data class YaniCollectionVoteResponseDto(val response: YaniCollectionVotePayloadDto = YaniCollectionVotePayloadDto())
 
 @Serializable
 data class YaniCollectionVotePayloadDto(
@@ -115,6 +103,4 @@ data class YaniCollectionPosterDto(
 )
 
 @Serializable
-data class YaniCollectionRatingDto(
-    val average: Double? = null,
-)
+data class YaniCollectionRatingDto(val average: Double? = null)

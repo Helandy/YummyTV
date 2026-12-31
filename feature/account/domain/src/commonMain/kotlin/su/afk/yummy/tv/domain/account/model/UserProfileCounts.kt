@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.domain.account.model
 
-
 data class UserProfileCounts(
     val watching: Int = 0,
     val planned: Int = 0,

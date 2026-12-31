@@ -18,8 +18,12 @@ val sourceStudiomirDataModule = module {
     factory { StudioMirExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { StudioMirExtraVideoRepository(findAvailability = get()) }
     single<StudioMirRepository> { get<StudioMirRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceStudiomirData.bindExtraVideoRepository")) { get<StudioMirExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceStudiomirData.bindExtraStreamRepository")) { get<StudioMirExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceStudiomirData.bindExtraVideoRepository")) {
+        get<StudioMirExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceStudiomirData.bindExtraStreamRepository")) {
+        get<StudioMirExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

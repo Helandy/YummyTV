@@ -1,12 +1,11 @@
 package su.afk.yummy.tv.core.preferences.interfacemode
 
+import platform.Foundation.NSUUID
+import platform.Foundation.NSUserDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import platform.Foundation.NSUUID
-import platform.Foundation.NSUserDefaults
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
 
 class IosAppInterfaceModePreferencesTest {
 

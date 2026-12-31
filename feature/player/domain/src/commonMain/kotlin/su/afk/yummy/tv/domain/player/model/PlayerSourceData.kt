@@ -1,5 +1,3 @@
 package su.afk.yummy.tv.domain.player.model
 
-data class PlayerSourceData(
-    val videos: List<PlayerSourceVideo>,
-)
+data class PlayerSourceData(val videos: List<PlayerSourceVideo>)

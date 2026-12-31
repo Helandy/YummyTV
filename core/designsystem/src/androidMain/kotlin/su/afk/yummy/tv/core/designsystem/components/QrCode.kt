@@ -39,7 +39,7 @@ fun QrCode(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .aspectRatio(1f)
+                .aspectRatio(1f),
         ) {
             val cell = minOf(this.size.width / matrix.width, this.size.height / matrix.height)
             // Заливаем на полпикселя шире, чтобы между соседними модулями не было светлых швов.

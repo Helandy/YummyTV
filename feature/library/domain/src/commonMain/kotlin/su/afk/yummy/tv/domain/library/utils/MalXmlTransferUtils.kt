@@ -83,7 +83,9 @@ private fun String.sanitizeXmlChars(): String = buildString(length) {
     var i = 0
     while (i < this@sanitizeXmlChars.length) {
         val c = this@sanitizeXmlChars[i]
-        if (c.isHighSurrogate() && i + 1 < this@sanitizeXmlChars.length && this@sanitizeXmlChars[i + 1].isLowSurrogate()) {
+        if (c.isHighSurrogate() && i + 1 < this@sanitizeXmlChars.length &&
+            this@sanitizeXmlChars[i + 1].isLowSurrogate()
+        ) {
             val low = this@sanitizeXmlChars[i + 1]
             val cp = 0x10000 + ((c.code - 0xD800) shl 10) + (low.code - 0xDC00)
             if (isValidXmlCodePoint(cp)) {
@@ -101,20 +103,18 @@ private fun String.sanitizeXmlChars(): String = buildString(length) {
     }
 }
 
-private fun isValidXmlCodePoint(cp: Int): Boolean =
-    cp == 0x9 ||
-        cp == 0xA ||
-        cp == 0xD ||
-        cp in 0x20..0xD7FF ||
-        cp in 0xE000..0xFFFD ||
-        cp in 0x10000..0x10FFFF
+private fun isValidXmlCodePoint(cp: Int): Boolean = cp == 0x9 ||
+    cp == 0xA ||
+    cp == 0xD ||
+    cp in 0x20..0xD7FF ||
+    cp in 0xE000..0xFFFD ||
+    cp in 0x10000..0x10FFFF
 
-private fun String.escapeXmlText(): String =
-    replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace("\"", "&quot;")
-        .replace("'", "&apos;")
+private fun String.escapeXmlText(): String = replace("&", "&amp;")
+    .replace("<", "&lt;")
+    .replace(">", "&gt;")
+    .replace("\"", "&quot;")
+    .replace("'", "&apos;")
 
 private fun String.toXmlCdata(): String {
     val clean = sanitizeXmlChars()

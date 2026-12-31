@@ -48,15 +48,18 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 import su.afk.yummy.tv.feature.community.CommunityState
 import su.afk.yummy.tv.feature.community.CommunityState.Event
 import su.afk.yummy.tv.feature.community.model.CommunitySection
-import su.afk.yummy.tv.feature.community.resources.Res as CommunityRes
 import su.afk.yummy.tv.feature.community.resources.community_all
 import su.afk.yummy.tv.feature.community.ui.desktop.utils.desktopIcon
 import su.afk.yummy.tv.feature.community.ui.desktop.utils.desktopLabelRes
 import su.afk.yummy.tv.feature.community.ui.desktop.utils.desktopTestTag
 import su.afk.yummy.tv.feature.community.ui.desktop.view.CommunitySectionTile
+import su.afk.yummy.tv.feature.community.resources.Res as CommunityRes
 
 @Composable
-fun CommunityDesktopScreen(state: CommunityState.State, onEvent: (Event) -> Unit) {
+fun CommunityDesktopScreen(
+    state: CommunityState.State,
+    onEvent: (Event) -> Unit,
+) {
     val listState = rememberLazyListState()
     val wide = LocalDesktopWideWindow.current
     val tileColumns = if (wide) 4 else 2
@@ -135,7 +138,10 @@ fun CommunityDesktopScreen(state: CommunityState.State, onEvent: (Event) -> Unit
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surfaceContainer,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                                ),
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -199,7 +205,10 @@ fun CommunityDesktopScreen(state: CommunityState.State, onEvent: (Event) -> Unit
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surfaceContainer,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                                ),
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(14.dp),

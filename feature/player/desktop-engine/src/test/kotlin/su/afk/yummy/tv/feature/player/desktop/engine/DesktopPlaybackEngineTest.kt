@@ -126,7 +126,9 @@ class DesktopPlaybackEngineTest {
 
                 // Без валидного токена прокси отвечает 403.
                 val forbidden = client.send(
-                    HttpRequest.newBuilder(URI.create("http://127.0.0.1:${proxy.port}/stream?t=bad&u=abc")).GET().build(),
+                    HttpRequest.newBuilder(
+                        URI.create("http://127.0.0.1:${proxy.port}/stream?t=bad&u=abc"),
+                    ).GET().build(),
                     HttpResponse.BodyHandlers.discarding(),
                 )
                 assertEquals(403, forbidden.statusCode())
@@ -142,7 +144,12 @@ class DesktopPlaybackEngineTest {
                 val lines = playlistResp.body().lines()
                 val segUrl = lines.last()
                 assertTrue(segUrl.startsWith("http://127.0.0.1:${proxy.port}/stream?t="), segUrl)
-                assertTrue(lines.any { it.contains("""URI="http://127.0.0.1:${proxy.port}/stream?t=""") }, playlistResp.body())
+                assertTrue(
+                    lines.any {
+                        it.contains("""URI="http://127.0.0.1:${proxy.port}/stream?t=""")
+                    },
+                    playlistResp.body(),
+                )
 
                 // Запрос сегмента пробрасывает Range и возвращает 206.
                 val segResp = client.send(
@@ -161,11 +168,15 @@ class DesktopPlaybackEngineTest {
     @Test
     fun vlcPlayback() {
         val input = System.getenv("YUMMY_VLC_TEST_URI") ?: return
-        val url = if (input.startsWith("https://dreamerscast.com/home/release/")) runBlocking {
-            su.afk.yummy.tv.core.network.platformClient().use { client ->
-                checkNotNull(su.afk.yummy.tv.source.dreamerscast.DreamerscastResolver(client).resolve(input, 1))
+        val url = if (input.startsWith("https://dreamerscast.com/home/release/")) {
+            runBlocking {
+                su.afk.yummy.tv.core.network.platformClient().use { client ->
+                    checkNotNull(su.afk.yummy.tv.source.dreamerscast.DreamerscastResolver(client).resolve(input, 1))
+                }
             }
-        } else input
+        } else {
+            input
+        }
         DesktopPlaybackEngine(VlcLibraryLocator::load, headless = true).use { engine ->
             engine.open(url)
             val state = runBlocking {

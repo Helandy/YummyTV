@@ -35,14 +35,10 @@ data class AnimeTrailersCache(
     val cachedAt: Long get() = entry.cachedAt
 }
 
-fun AnimeDetailsCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun AnimeDetailsCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)
 
-fun AnimeVideosCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun AnimeVideosCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)
 
-fun AnimeRecommendationsCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun AnimeRecommendationsCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)
 
-fun AnimeTrailersCache.isFresh(ttlMs: Long): Boolean =
-    isCacheFresh(cachedAt, ttlMs)
+fun AnimeTrailersCache.isFresh(ttlMs: Long): Boolean = isCacheFresh(cachedAt, ttlMs)

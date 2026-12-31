@@ -17,7 +17,8 @@ class StudioMirRepositoryImplTest : BaseUnitTest() {
     private val api: StudioMirApi = mockk()
     private val pageUrl = "https://studiomir.club/anime/107-hotaru-no-yomeiri"
 
-    private fun page() = requireNotNull(javaClass.classLoader?.getResourceAsStream("studiomir-page.html")).readBytes().decodeToString()
+    private fun page() =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream("studiomir-page.html")).readBytes().decodeToString()
 
     private fun createRepository() = StudioMirRepositoryImpl(api)
 

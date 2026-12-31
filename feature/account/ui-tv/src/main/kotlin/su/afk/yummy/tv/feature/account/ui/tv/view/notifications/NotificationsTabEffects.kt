@@ -18,6 +18,33 @@ internal fun NotificationsTabEffects(
     showOpeningOverlay: Boolean,
     hubError: AccountUiError?,
 ) {
+    NotificationsOpenAndOverlayEffects(
+        notificationsTabState = notificationsTabState,
+        notificationIds = notificationIds,
+        isActiveDestination = isActiveDestination,
+        isNotificationsLoading = isNotificationsLoading,
+        isNotificationOpening = isNotificationOpening,
+        showOpeningOverlay = showOpeningOverlay,
+        hubError = hubError,
+    )
+    NotificationsMutationFocusEffects(
+        notificationsTabState = notificationsTabState,
+        notificationIds = notificationIds,
+        notificationReadStates = notificationReadStates,
+        isNotificationsLoading = isNotificationsLoading,
+    )
+}
+
+@Composable
+private fun NotificationsOpenAndOverlayEffects(
+    notificationsTabState: NotificationsTabState,
+    notificationIds: List<Int>,
+    isActiveDestination: Boolean,
+    isNotificationsLoading: Boolean,
+    isNotificationOpening: Boolean,
+    showOpeningOverlay: Boolean,
+    hubError: AccountUiError?,
+) {
     // 1. Resume the open-notification restore flow once we're active again after navigating away.
     LaunchedEffect(
         isActiveDestination,
@@ -29,8 +56,9 @@ internal fun NotificationsTabEffects(
             notificationsTabState.pendingFocus.markOpenRequestAwaitingReturn()
             return@LaunchedEffect
         }
-        if (!request.awaitingReturn) return@LaunchedEffect
-        notificationsTabState.beginRestoreAfterNotificationOpen(notificationIds)
+        if (request.awaitingReturn) {
+            notificationsTabState.beginRestoreAfterNotificationOpen(notificationIds)
+        }
     }
 
     // 2. Remember whether a loading flash was seen while a read/delete focus move is pending -
@@ -40,9 +68,12 @@ internal fun NotificationsTabEffects(
         notificationsTabState.pendingFocus.pendingReadFocus,
         notificationsTabState.pendingFocus.pendingDeleteFocus,
     ) {
-        if (isNotificationsLoading) {
-            if (notificationsTabState.pendingFocus.pendingReadFocus != null) notificationsTabState.pendingFocus.markPendingReadSawLoading()
-            if (notificationsTabState.pendingFocus.pendingDeleteFocus != null) notificationsTabState.pendingFocus.markPendingDeleteSawLoading()
+        if (!isNotificationsLoading) return@LaunchedEffect
+        if (notificationsTabState.pendingFocus.pendingReadFocus != null) {
+            notificationsTabState.pendingFocus.markPendingReadSawLoading()
+        }
+        if (notificationsTabState.pendingFocus.pendingDeleteFocus != null) {
+            notificationsTabState.pendingFocus.markPendingDeleteSawLoading()
         }
     }
 
@@ -55,21 +86,23 @@ internal fun NotificationsTabEffects(
 
     // 4. Clear the overlay/open-request if opening failed or we left the screen entirely.
     LaunchedEffect(isNotificationOpening, hubError, isActiveDestination) {
-        if (
-            notificationsTabState.showOpeningOverlayImmediately &&
-            (!isActiveDestination || (!isNotificationOpening && hubError != null))
-        ) {
+        val openFailed = !isNotificationOpening && hubError != null
+        if (notificationsTabState.showOpeningOverlayImmediately && (!isActiveDestination || openFailed)) {
             notificationsTabState.clearShowOpeningOverlayImmediately()
         }
-        if (
-            notificationsTabState.openNotificationRequest != null &&
-            !isNotificationOpening &&
-            hubError != null
-        ) {
+        if (notificationsTabState.openNotificationRequest != null && openFailed) {
             notificationsTabState.clearOpenNotificationRequest()
         }
     }
+}
 
+@Composable
+private fun NotificationsMutationFocusEffects(
+    notificationsTabState: NotificationsTabState,
+    notificationIds: List<Int>,
+    notificationReadStates: List<Boolean>,
+    isNotificationsLoading: Boolean,
+) {
     // 5. Once a marked-read notification's `viewed` flag flips, move focus onto its Delete button.
     LaunchedEffect(
         notificationIds,
@@ -80,27 +113,20 @@ internal fun NotificationsTabEffects(
         val pending = notificationsTabState.pendingFocus.pendingReadFocus ?: return@LaunchedEffect
         val targetIndex = notificationIds.indexOf(pending.notificationId)
         when {
-            targetIndex < 0 -> {
-                if (pending.sawLoading && !isNotificationsLoading) {
-                    notificationsTabState.pendingFocus.clearPendingReadFocus()
-                }
+            targetIndex < 0 -> if (pending.sawLoading && !isNotificationsLoading) {
+                notificationsTabState.pendingFocus.clearPendingReadFocus()
             }
 
             notificationReadStates[targetIndex] -> {
                 val deleteRequester =
                     notificationsTabState.focusRequesters.deleteFocusRequester(pending.notificationId)
                 notificationsTabState.handleNotificationFocus(targetIndex, notificationIds)
-                notificationsTabState.requestFocusAfterScroll(
-                    targetIndex,
-                    notificationIds,
-                    deleteRequester
-                )
+                notificationsTabState.requestFocusAfterScroll(targetIndex, notificationIds, deleteRequester)
                 notificationsTabState.pendingFocus.clearPendingReadFocus()
             }
 
-            pending.sawLoading && !isNotificationsLoading -> {
+            pending.sawLoading && !isNotificationsLoading ->
                 notificationsTabState.pendingFocus.clearPendingReadFocus()
-            }
         }
     }
 
@@ -128,7 +154,7 @@ internal fun NotificationsTabEffects(
                 notificationIds = notificationIds,
                 focusRequester = notificationsTabState.focusRequesters.rowFocusRequester(
                     restoredIndex,
-                    notificationIds[restoredIndex]
+                    notificationIds[restoredIndex],
                 ),
             )
         }

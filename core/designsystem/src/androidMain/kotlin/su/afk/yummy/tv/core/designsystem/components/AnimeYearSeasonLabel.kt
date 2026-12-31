@@ -7,7 +7,10 @@ import su.afk.yummy.tv.core.model.anime.AnimeSeason
 
 /** «2024 · Весна», «2024» без сезона; null, если год неизвестен. */
 @Composable
-fun animeYearSeasonLabel(year: Int?, season: AnimeSeason?): String? {
+fun animeYearSeasonLabel(
+    year: Int?,
+    season: AnimeSeason?,
+): String? {
     val knownYear = year?.takeIf { it > 0 } ?: return null
     val seasonTitle = season?.let {
         stringResource(

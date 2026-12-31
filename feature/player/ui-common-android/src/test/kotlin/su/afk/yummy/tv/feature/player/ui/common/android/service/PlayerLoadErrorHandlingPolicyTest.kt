@@ -28,13 +28,15 @@ class PlayerLoadErrorHandlingPolicyTest : BaseUnitTest() {
         return PlayerLoadErrorHandlingPolicy(config)
     }
 
-    private fun errorInfo(exception: IOException, errorCount: Int = 1) =
-        LoadErrorHandlingPolicy.LoadErrorInfo(
-            LoadEventInfo(1L, mockk<DataSpec>(relaxed = true), mockk<Uri>(relaxed = true), emptyMap(), 0L, 0L, 0L),
-            MediaLoadData(C.DATA_TYPE_MEDIA),
-            exception,
-            errorCount,
-        )
+    private fun errorInfo(
+        exception: IOException,
+        errorCount: Int = 1,
+    ) = LoadErrorHandlingPolicy.LoadErrorInfo(
+        LoadEventInfo(1L, mockk<DataSpec>(relaxed = true), mockk<Uri>(relaxed = true), emptyMap(), 0L, 0L, 0L),
+        MediaLoadData(C.DATA_TYPE_MEDIA),
+        exception,
+        errorCount,
+    )
 
     private fun httpError(code: Int) = HttpDataSource.InvalidResponseCodeException(
         code,

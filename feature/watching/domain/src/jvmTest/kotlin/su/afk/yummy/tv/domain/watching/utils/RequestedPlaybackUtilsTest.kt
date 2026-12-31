@@ -63,7 +63,13 @@ class RequestedPlaybackUtilsTest : BaseUnitTest() {
         assertNull(listOf(unknown).selectRequestedVideo(episode = "4", player = null, dubbing = null))
     }
 
-    private fun video(id: Int, episode: String, dubbing: String, player: String, iframeUrl: String) = AnimeVideo(
+    private fun video(
+        id: Int,
+        episode: String,
+        dubbing: String,
+        player: String,
+        iframeUrl: String,
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = dubbing,

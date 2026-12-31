@@ -66,7 +66,7 @@ class BloggerDetailsViewModel(
                     copy(
                         blogger = blogger,
                         videos = videos.distinctBy { it.id }.toImmutableList(),
-                        loading = false
+                        loading = false,
                     )
                 }
             },
@@ -97,8 +97,9 @@ class BloggerDetailsViewModel(
                         copy(
                             blogger = blogger?.copy(
                                 subscribers = subscribers,
-                                isSubscribed = target
-                            ), subscribing = false
+                                isSubscribed = target,
+                            ),
+                            subscribing = false,
                         )
                     }
                 },
@@ -106,8 +107,8 @@ class BloggerDetailsViewModel(
                     setState { copy(blogger = old, subscribing = false) }
                     setEffect(
                         BloggerDetailsState.Effect.ShowToast(
-                            errorHandler.parse(error, navigate = false).message
-                        )
+                            errorHandler.parse(error, navigate = false).message,
+                        ),
                     )
                 },
             )

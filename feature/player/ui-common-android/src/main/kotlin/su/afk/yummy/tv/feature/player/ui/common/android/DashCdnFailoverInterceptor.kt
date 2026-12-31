@@ -5,15 +5,14 @@ import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-internal class DashCdnFailoverInterceptor(
-    private val routes: () -> DashCdnRoutes?,
-) : Interceptor {
+internal class DashCdnFailoverInterceptor(private val routes: () -> DashCdnRoutes?) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val url = request.url
-        if (request.method != "GET" || !url.isHttps || request.header("Authorization") != null ||
-            request.header("Cookie") != null
-        ) return chain.proceed(request)
+        val hasAuthHeaders = request.header("Authorization") != null || request.header("Cookie") != null
+        if (request.method != "GET" || !url.isHttps || hasAuthHeaders) {
+            return chain.proceed(request)
+        }
         val route = routes()?.match(url) ?: return chain.proceed(request)
         val ordered = route.orderedHosts()
         for ((index, host) in ordered.withIndex()) {

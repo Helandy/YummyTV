@@ -5,10 +5,9 @@ object HttpHeaderNames {
     const val USER_AGENT = "User-Agent"
 }
 
-fun Map<String, String>.safeHttpHeaderNames(): List<String> =
-    keys.map { it.lowercase() }
-        .filterNot { it == "cookie" || it == "authorization" }
-        .sorted()
+fun Map<String, String>.safeHttpHeaderNames(): List<String> = keys.map { it.lowercase() }
+    .filterNot { it == "cookie" || it == "authorization" }
+    .sorted()
 
 /** Значение `User-Agent` из заголовков (регистр имени не важен); `null`, если его нет или он пустой. */
 fun Map<String, String>.userAgentOrNull(): String? =

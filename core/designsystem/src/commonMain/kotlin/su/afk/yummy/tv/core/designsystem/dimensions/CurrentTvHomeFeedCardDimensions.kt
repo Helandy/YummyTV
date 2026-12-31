@@ -7,8 +7,7 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalPosterCardSize
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 
 @Composable
-fun currentTvHomeFeedCardDimensions(): PosterCardDimensions =
-    LocalPosterCardSize.current.tvHomeFeedCardDimensions
+fun currentTvHomeFeedCardDimensions(): PosterCardDimensions = LocalPosterCardSize.current.tvHomeFeedCardDimensions
 
 private val PosterCardSize.tvHomeFeedCardDimensions: PosterCardDimensions
     get() = when (this) {

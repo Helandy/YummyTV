@@ -12,14 +12,13 @@ internal const val NO_NEW_EPISODES_SOURCES = "NONE"
  * Хранимые имена списков в [NewEpisodesSource]. Пустое значение означает, что настройку ещё не
  * трогали — тогда действует набор по умолчанию.
  */
-internal fun Set<String>?.toNewEpisodesSources(): Set<NewEpisodesSource> =
-    if (isNullOrEmpty()) {
-        NewEpisodesSource.DEFAULT
-    } else {
-        mapNotNullTo(mutableSetOf()) { name ->
-            NewEpisodesSource.entries.firstOrNull { it.name == name }
-        }
+internal fun Set<String>?.toNewEpisodesSources(): Set<NewEpisodesSource> = if (isNullOrEmpty()) {
+    NewEpisodesSource.DEFAULT
+} else {
+    mapNotNullTo(mutableSetOf()) { name ->
+        NewEpisodesSource.entries.firstOrNull { it.name == name }
     }
+}
 
 /** Обратное преобразование для записи; пустой выбор сохраняем маркером. */
 internal fun Set<NewEpisodesSource>.toStoredNames(): Set<String> =

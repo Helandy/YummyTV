@@ -1,13 +1,12 @@
 package su.afk.yummy.tv.core.designsystem.seasonal
 
-import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.runtime.State
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,6 +19,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberAnimationsEnabled
+import su.afk.yummy.tv.core.model.seasonal.SeasonalTheme
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -36,7 +36,10 @@ private val LightColors = listOf(
  * фокуса не делает ничего. Ставить до `border`, чтобы лампочки легли поверх рамки.
  */
 @Composable
-fun Modifier.seasonalFocusLights(focused: Boolean, shape: Shape): Modifier {
+fun Modifier.seasonalFocusLights(
+    focused: Boolean,
+    shape: Shape,
+): Modifier {
     val theme = rememberSeasonalTheme()
     val animationsEnabled = rememberAnimationsEnabled()
     if (!focused || theme != SeasonalTheme.NEW_YEAR) return this

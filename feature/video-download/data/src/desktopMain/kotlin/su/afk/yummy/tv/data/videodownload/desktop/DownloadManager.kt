@@ -8,12 +8,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentLength
 import io.ktor.utils.io.readAvailable
-import java.io.File
-import java.io.FileOutputStream
-import java.net.URI
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
-import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,11 +27,18 @@ import su.afk.yummy.tv.data.videodownload.desktop.storage.mapper.DownloadIndexMa
 import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 import su.afk.yummy.tv.domain.videodownload.model.DownloadTask
 import su.afk.yummy.tv.domain.videodownload.repository.DesktopDownloadRepository
+import java.io.File
+import java.io.FileOutputStream
+import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import kotlin.random.Random
 
 class DownloadManager(
     private val directory: File = File(System.getProperty("user.home"), "Downloads/YummyTV"),
     private val allowed: suspend (String) -> Boolean = { true },
-) : DesktopDownloadRepository, AutoCloseable {
+) : DesktopDownloadRepository,
+    AutoCloseable {
     private val client = platformClient()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val slots = Semaphore(2)
@@ -92,10 +93,14 @@ class DownloadManager(
 
     // Частые события прогресса не переписывают индекс. Размер берётся с диска при старте.
     @Synchronized
-    private fun update(task: DownloadTask, persist: Boolean = true) {
+    private fun update(
+        task: DownloadTask,
+        persist: Boolean = true,
+    ) {
         if (closed) return
         val rows = current.value
-        current.value = if (rows.any { it.id == task.id }) rows.map { if (it.id == task.id) task else it } else listOf(task) + rows
+        current.value =
+            if (rows.any { it.id == task.id }) rows.map { if (it.id == task.id) task else it } else listOf(task) + rows
         if (persist) save()
     }
 
@@ -116,7 +121,16 @@ class DownloadManager(
     }
 
     @Synchronized
-    override fun enqueue(title: String, url: String, animeId: Int, episode: String, dubbing: String, maxHeight: Int?, videoId: Int?, playerName: String) {
+    override fun enqueue(
+        title: String,
+        url: String,
+        animeId: Int,
+        episode: String,
+        dubbing: String,
+        maxHeight: Int?,
+        videoId: Int?,
+        playerName: String,
+    ) {
         if (closed) return
         val link = url.trim()
         if (!valid(link)) {
@@ -126,7 +140,8 @@ class DownloadManager(
         val uri = URI(link)
         val hls = uri.path.endsWith(".m3u8", true)
         val previous = current.value.firstOrNull {
-            it.status != DownloadStatus.Done && (links[it.id] == link || it.status == DownloadStatus.NeedsLink && it.title == title && it.hls == hls)
+            it.status != DownloadStatus.Done &&
+                (links[it.id] == link || (it.status == DownloadStatus.NeedsLink && it.title == title && it.hls == hls))
         }
         if (previous != null && jobs.containsKey(previous.id)) return
         val id = previous?.id ?: nextId()
@@ -134,7 +149,19 @@ class DownloadManager(
         // Не записываем query и фрагменты с временными подписями.
         val source = link.takeIf { uri.rawQuery == null && uri.rawFragment == null }
         val row = previous ?: DownloadTask(id, title, hls)
-        val identified = if (animeId > 0) row.copy(animeId = animeId, episode = episode, dubbing = dubbing, videoId = videoId, playerName = playerName) else row
+        val identified = if (animeId >
+            0
+        ) {
+            row.copy(
+                animeId = animeId,
+                episode = episode,
+                dubbing = dubbing,
+                videoId = videoId,
+                playerName = playerName,
+            )
+        } else {
+            row
+        }
         update(identified.copy(maxHeight = maxHeight, source = source, status = DownloadStatus.Queued))
         resume(id)
     }
@@ -160,23 +187,32 @@ class DownloadManager(
                         }
                     }
                     try {
-                    directory.mkdirs()
-                    val running = task.copy(status = DownloadStatus.Running)
-                    update(running)
-                    if (task.hls) {
-                        if (!downloadHls(running, link)) {
-                            update(task.copy(status = DownloadStatus.NeedsFfmpeg))
-                            return@withPermit
+                        directory.mkdirs()
+                        val running = task.copy(status = DownloadStatus.Running)
+                        update(running)
+                        if (task.hls) {
+                            if (!downloadHls(running, link)) {
+                                update(task.copy(status = DownloadStatus.NeedsFfmpeg))
+                                return@withPermit
+                            }
+                        } else {
+                            downloadMp4(running, link)
                         }
-                    } else {
-                        downloadMp4(running, link)
+                        currentCoroutineContext().ensureActive()
+                        val file = partial(id)
+                        check(file.length() > 0)
+                        Files.move(file.toPath(), target(id).toPath())
+                        update(
+                            task.copy(
+                                status = DownloadStatus.Done,
+                                bytes = target(id).length(),
+                                source = null,
+                                validator = null,
+                            ),
+                        )
+                    } finally {
+                        guard.cancel()
                     }
-                    currentCoroutineContext().ensureActive()
-                    val file = partial(id)
-                    check(file.length() > 0)
-                    Files.move(file.toPath(), target(id).toPath())
-                    update(task.copy(status = DownloadStatus.Done, bytes = target(id).length(), source = null, validator = null))
-                    } finally { guard.cancel() }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -194,17 +230,26 @@ class DownloadManager(
     }
 
     @Synchronized
-    private fun mark(id: Long, status: DownloadStatus) {
+    private fun mark(
+        id: Long,
+        status: DownloadStatus,
+    ) {
         val row = current.value.firstOrNull { it.id == id && it.status != DownloadStatus.Done } ?: return
         update(row.copy(status = status, bytes = partial(id).length()))
     }
 
     // Докачиваем только при подтверждённом совпадении файла и точном начале диапазона.
-    private suspend fun downloadMp4(task: DownloadTask, link: String) {
+    private suspend fun downloadMp4(
+        task: DownloadTask,
+        link: String,
+    ) {
         val file = partial(task.id)
         val offset = if (task.validator != null) file.length() else 0L
         client.prepareGet(link) {
-            timeout { requestTimeoutMillis = Long.MAX_VALUE; socketTimeoutMillis = 30_000 }
+            timeout {
+                requestTimeoutMillis = Long.MAX_VALUE
+                socketTimeoutMillis = 30_000
+            }
             header(HttpHeaders.AcceptEncoding, "identity")
             if (offset > 0) {
                 header(HttpHeaders.Range, "bytes=$offset-")
@@ -213,9 +258,14 @@ class DownloadManager(
         }.execute { response ->
             val append = response.status == HttpStatusCode.PartialContent
             val range = response.headers[HttpHeaders.ContentRange]
-            check(response.status == HttpStatusCode.OK || append && offset > 0 && range?.startsWith("bytes $offset-") == true)
+            check(
+                response.status == HttpStatusCode.OK ||
+                    (append && offset > 0 && range?.startsWith("bytes $offset-") == true),
+            )
             check(response.headers[HttpHeaders.ContentType]?.startsWith("text/", true) != true)
-            val validator = response.headers[HttpHeaders.ETag]?.takeUnless { it.startsWith("W/") } ?: response.headers[HttpHeaders.LastModified]
+            val validator =
+                response.headers[HttpHeaders.ETag]?.takeUnless { it.startsWith("W/") }
+                    ?: response.headers[HttpHeaders.LastModified]
             if (append) check(validator == task.validator)
             var bytes = if (append) offset else 0L
             val total = if (append) range?.substringAfterLast('/')?.toLongOrNull() else response.contentLength()
@@ -243,7 +293,10 @@ class DownloadManager(
     }
 
     // HLS запускается заново после паузы. Запрещаем обращения плейлиста к локальным файлам.
-    private suspend fun downloadHls(task: DownloadTask, link: String): Boolean {
+    private suspend fun downloadHls(
+        task: DownloadTask,
+        link: String,
+    ): Boolean {
         val file = partial(task.id)
         val executable = listOf("/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg")
             .firstOrNull { File(it).canExecute() } ?: "ffmpeg"

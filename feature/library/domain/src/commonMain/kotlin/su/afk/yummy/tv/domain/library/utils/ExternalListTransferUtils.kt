@@ -8,7 +8,6 @@ import su.afk.yummy.tv.domain.library.model.ExternalListEntry
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat
 import su.afk.yummy.tv.domain.library.model.ResolvedExternalAnime
 
-
 private val SECONDARY_EDITION_MARKERS = listOf(
     "режиссерская версия",
     "режиссёрская версия",
@@ -51,9 +50,7 @@ fun List<ExternalListEntry>.deduplicateExternalEntries(): List<ExternalListEntry
  * (например, оригинальный сериал и режиссёрская версия с общим `shikimori_id`).
  * Если один из кандидатов уже лежит в библиотеке пользователя, предпочитаем его.
  */
-fun List<ResolvedExternalAnime>.selectPrimaryCandidate(
-    existingAnimeIds: Set<Int>,
-): ResolvedExternalAnime? {
+fun List<ResolvedExternalAnime>.selectPrimaryCandidate(existingAnimeIds: Set<Int>): ResolvedExternalAnime? {
     if (isEmpty()) return null
     if (size == 1) return first()
     firstOrNull { it.animeId in existingAnimeIds }?.let { return it }
@@ -64,11 +61,10 @@ fun List<ResolvedExternalAnime>.selectPrimaryCandidate(
 }
 
 /** Возвращает внешний ID тайтла, строго соответствующий целевому формату [format] (без кросс-fallback). */
-fun ExportableLibraryAnime.externalIdFor(format: ExternalListFormat): Int? =
-    when (format) {
-        ExternalListFormat.SHIKIMORI_JSON -> shikimoriId?.takeIf { it > 0 }
-        ExternalListFormat.MAL_XML -> myAnimeListId?.takeIf { it > 0 }
-    }
+fun ExportableLibraryAnime.externalIdFor(format: ExternalListFormat): Int? = when (format) {
+    ExternalListFormat.SHIKIMORI_JSON -> shikimoriId?.takeIf { it > 0 }
+    ExternalListFormat.MAL_XML -> myAnimeListId?.takeIf { it > 0 }
+}
 
 /**
  * Подбирает экспортируемое число просмотренных серий без сетевых запросов к `/anime/{id}/videos`:
@@ -80,22 +76,24 @@ fun resolveExportedWatchedEpisodes(
     list: UserAnimeList,
     typeAlias: String?,
     localWatchedCount: Int,
-): Int =
-    when (list) {
-        UserAnimeList.PLANNED -> 0
-        UserAnimeList.COMPLETED -> when {
-            localWatchedCount > 0 -> localWatchedCount
-            typeAlias.equals("movie", ignoreCase = true) -> 1
-            else -> 0
-        }
-        UserAnimeList.WATCHING,
-        UserAnimeList.POSTPONED,
-        UserAnimeList.DROPPED,
-        -> localWatchedCount.coerceAtLeast(0)
+): Int = when (list) {
+    UserAnimeList.PLANNED -> 0
+    UserAnimeList.COMPLETED -> when {
+        localWatchedCount > 0 -> localWatchedCount
+        typeAlias.equals("movie", ignoreCase = true) -> 1
+        else -> 0
     }
+    UserAnimeList.WATCHING,
+    UserAnimeList.POSTPONED,
+    UserAnimeList.DROPPED,
+    -> localWatchedCount.coerceAtLeast(0)
+}
 
 /** Строит имя файла экспорта по формату с UTC-штампом даты и времени (без коллизий `file (1)` на Android 10+). */
-fun buildExportFileName(format: ExternalListFormat, nowMillis: Long): String {
+fun buildExportFileName(
+    format: ExternalListFormat,
+    nowMillis: Long,
+): String {
     val timestamp = kotlin.time.Instant.fromEpochMilliseconds(nowMillis).toString()
         .take(19).replace("-", "").replace(":", "").replace("T", "-")
     return when (format) {
@@ -113,16 +111,15 @@ fun Throwable.computeImportRetryDelayMs(attempt: Int): Long {
 }
 
 /** Нужно ли помечать серии локально для данного статуса при включённой опции импорта серий. */
-fun UserAnimeList.supportsLocalEpisodeImport(): Boolean =
-    when (this) {
-        UserAnimeList.WATCHING,
-        UserAnimeList.POSTPONED,
-        UserAnimeList.DROPPED,
-        -> true
-        UserAnimeList.PLANNED,
-        UserAnimeList.COMPLETED,
-        -> false
-    }
+fun UserAnimeList.supportsLocalEpisodeImport(): Boolean = when (this) {
+    UserAnimeList.WATCHING,
+    UserAnimeList.POSTPONED,
+    UserAnimeList.DROPPED,
+    -> true
+    UserAnimeList.PLANNED,
+    UserAnimeList.COMPLETED,
+    -> false
+}
 
 private fun String.isSecondaryEditionTitle(): Boolean {
     val lower = lowercase()

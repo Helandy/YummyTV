@@ -1,13 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_adaptive_quality_current_limit
-import su.afk.yummy.tv.feature.player.resources.player_adaptive_quality_hint
-import su.afk.yummy.tv.feature.player.resources.player_adaptive_quality_title
-import su.afk.yummy.tv.feature.player.resources.player_quality_best
-import su.afk.yummy.tv.feature.player.resources.player_quality_title
-import su.afk.yummy.tv.feature.player.resources.player_server_title
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,9 +8,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_adaptive_quality_current_limit
+import su.afk.yummy.tv.feature.player.resources.player_adaptive_quality_hint
+import su.afk.yummy.tv.feature.player.resources.player_adaptive_quality_title
+import su.afk.yummy.tv.feature.player.resources.player_quality_best
+import su.afk.yummy.tv.feature.player.resources.player_quality_title
+import su.afk.yummy.tv.feature.player.resources.player_server_title
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerSettingsMenuActions
 import su.afk.yummy.tv.feature.player.ui.mobile.model.MobilePlayerSettingsMenuModel
 import su.afk.yummy.tv.feature.player.ui.mobile.utils.buildQualityStatusText

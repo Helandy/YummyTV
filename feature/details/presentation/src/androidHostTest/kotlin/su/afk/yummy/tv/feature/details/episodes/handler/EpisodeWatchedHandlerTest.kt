@@ -3,7 +3,6 @@ package su.afk.yummy.tv.feature.details.episodes.handler
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import java.io.IOException
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
@@ -22,6 +21,7 @@ import su.afk.yummy.tv.domain.player.usecase.MarkEpisodeWatchedLocallyUseCase
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 import su.afk.yummy.tv.feature.details.episodes.handler.EpisodeMeta
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
+import java.io.IOException
 
 class EpisodeWatchedHandlerTest : BaseUnitTest() {
 
@@ -41,19 +41,42 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns true
         val existing = progress(videoId = 11, durationMs = 1_500_000L)
 
-        val ok = createHandler().markWatched(ANIME_ID, "3", listOf(dream, anilibria), "Dream Cast", existing, meta, isSignedIn = true)
+        val ok = createHandler().markWatched(
+            ANIME_ID,
+            "3",
+            listOf(dream, anilibria),
+            "Dream Cast",
+            existing,
+            meta,
+            isSignedIn = true,
+        )
 
         assertTrue(ok)
-        coVerify { markLocally(ANIME_ID, "3", 11, anilibria.iframeUrl, 1_500_000L, "Title", "poster", "Kodik", "AniLibria", "shot") }
+        coVerify {
+            markLocally(
+                ANIME_ID, "3", 11, anilibria.iframeUrl, 1_500_000L,
+                "Title", "poster", "Kodik", "AniLibria", "shot",
+            )
+        }
         // На сервер — у конца серии и без «просмотренных секунд».
-        coVerify { saveVideoWatchProgress(videoId = 11, timeSeconds = 1_490, durationSeconds = 1_500, times = emptyList()) }
+        coVerify {
+            saveVideoWatchProgress(videoId = 11, timeSeconds = 1_490, durationSeconds = 1_500, times = emptyList())
+        }
     }
 
     @Test
     fun `without progress the title's best dubbing and the episode duration are used`() = runTest {
         coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } returns true
 
-        createHandler().markWatched(ANIME_ID, "3", listOf(anilibria, dream), "Dream Cast", null, meta, isSignedIn = true)
+        createHandler().markWatched(
+            ANIME_ID,
+            "3",
+            listOf(anilibria, dream),
+            "Dream Cast",
+            null,
+            meta,
+            isSignedIn = true,
+        )
 
         coVerify { markLocally(any(), any(), 12, any(), 1_380_000L, any(), any(), any(), "Dream Cast", any()) }
     }
@@ -80,7 +103,9 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         val handler = createHandler()
 
         assertTrue(handler.markWatched(ANIME_ID, "3", listOf(dream), "", null, meta, isSignedIn = true))
-        coVerify { pendingMutationQueue.enqueueOnNetworkFailure(PendingMutation.MarkWatched(12, 1_370, 1_380), offline) }
+        coVerify {
+            pendingMutationQueue.enqueueOnNetworkFailure(PendingMutation.MarkWatched(12, 1_370, 1_380), offline)
+        }
 
         val rejected = IllegalStateException("400")
         coEvery { saveVideoWatchProgress(any(), any(), any(), any()) } throws rejected
@@ -92,7 +117,12 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
     fun `unmark clears every dubbing of the episode on the server`() = runTest {
         coEvery { removeWatchedVideos(any()) } returns true
 
-        val ok = createHandler().unmarkWatched(ANIME_ID, "3", listOf(anilibria, dream, video(id = 0, dubbing = "X")), isSignedIn = true)
+        val ok = createHandler().unmarkWatched(
+            ANIME_ID,
+            "3",
+            listOf(anilibria, dream, video(id = 0, dubbing = "X")),
+            isSignedIn = true,
+        )
 
         assertTrue(ok)
         coVerify { clearProgress(ANIME_ID, "3") }
@@ -133,9 +163,11 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         assertTrue(ok)
         coVerify(exactly = 0) { saveVideoWatchProgress(any(), any(), any(), any()) }
         coVerify(exactly = 1) {
-            syncVideoWatches(match { items ->
-                items.map { it.videoId to it.timeSeconds } == listOf(101 to 1_390, 102 to 1_410)
-            })
+            syncVideoWatches(
+                match { items ->
+                    items.map { it.videoId to it.timeSeconds } == listOf(101 to 1_390, 102 to 1_410)
+                },
+            )
         }
     }
 
@@ -172,7 +204,12 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         coVerify(exactly = 1) { removeWatchedVideos(listOf(101, 102)) }
     }
 
-    private fun video(id: Int, dubbing: String, durationSeconds: Int? = null, episode: String = "3") = AnimeVideo(
+    private fun video(
+        id: Int,
+        dubbing: String,
+        durationSeconds: Int? = null,
+        episode: String = "3",
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = dubbing,
@@ -182,7 +219,10 @@ class EpisodeWatchedHandlerTest : BaseUnitTest() {
         durationSeconds = durationSeconds,
     )
 
-    private fun progress(videoId: Int, durationMs: Long) = AnimeWatchProgress(
+    private fun progress(
+        videoId: Int,
+        durationMs: Long,
+    ) = AnimeWatchProgress(
         animeId = ANIME_ID,
         episode = "3",
         videoId = videoId,

@@ -24,9 +24,7 @@ import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalFullscreenLoader
  * перехватывает фокус и все клавиши пульта, чтобы пользователь не ушёл с экрана в процессе входа.
  */
 @Composable
-internal fun AccountBusyOverlay(
-    modifier: Modifier = Modifier,
-) {
+internal fun AccountBusyOverlay(modifier: Modifier = Modifier) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         requestFocusUntilTimeout(focusRequester)

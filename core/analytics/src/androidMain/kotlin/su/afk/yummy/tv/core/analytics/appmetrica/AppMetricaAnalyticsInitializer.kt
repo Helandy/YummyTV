@@ -8,11 +8,13 @@ import io.appmetrica.analytics.PredefinedDeviceTypes
 import su.afk.yummy.tv.core.analytics.api.initialize.AnalyticsInitializer
 import su.afk.yummy.tv.core.analytics.backend.AnalyticsActivationState
 
-internal class AppMetricaAnalyticsInitializer(
-    private val activationState: AnalyticsActivationState,
-) : AnalyticsInitializer {
+internal class AppMetricaAnalyticsInitializer(private val activationState: AnalyticsActivationState) :
+    AnalyticsInitializer {
 
-    override fun initialize(context: Context, apiKey: String) {
+    override fun initialize(
+        context: Context,
+        apiKey: String,
+    ) {
         val trimmedApiKey = apiKey.trim()
         if (trimmedApiKey.isEmpty()) return
         val config = AppMetricaConfig.newConfigBuilder(trimmedApiKey)

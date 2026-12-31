@@ -3,7 +3,7 @@ package su.afk.yummy.tv.feature.main.di
 import androidx.navigation3.runtime.NavKey
 import org.koin.dsl.module
 import su.afk.yummy.tv.core.navigation.root.RootTab
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceModePreferences
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceModePreferences
 import su.afk.yummy.tv.feature.library.GuestLibraryTransferPromptTrigger
 import su.afk.yummy.tv.feature.main.MainAnalytics
 import su.afk.yummy.tv.feature.main.MainViewModel
@@ -35,7 +35,8 @@ val featureMainPresentationModule = module {
             guestLibraryTransferTrigger = get(),
         )
     }
-    factory { MainSideEffectsHandler(
+    factory {
+        MainSideEffectsHandler(
             checkAppUpdate = get(),
             versionSupportChecker = get(),
             getAccountSession = get(),
@@ -46,6 +47,7 @@ val featureMainPresentationModule = module {
             getNotificationCounts = get(),
             getGuestLibrarySummary = get(),
             transferGuestLibrary = get(),
-        ) }
+        )
+    }
     factory<Map<RootTab, NavKey>> { RootTabsModule.provideRootTabs() }
 }

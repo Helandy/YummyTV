@@ -1,10 +1,10 @@
 package su.afk.yummy.tv.domain.videodownload.usecase
 
-import su.afk.yummy.tv.domain.videodownload.utils.hasVideoQualityNumber
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadQualityOption
+import su.afk.yummy.tv.domain.videodownload.utils.hasVideoQualityNumber
 
 /** Формирует доступные варианты качества для офлайн-загрузки. */
-class PrepareVideoDownloadQualityOptionsUseCase() {
+class PrepareVideoDownloadQualityOptionsUseCase {
     operator fun invoke(
         streamUrl: String,
         qualityMap: LinkedHashMap<String, String>?,
@@ -14,8 +14,8 @@ class PrepareVideoDownloadQualityOptionsUseCase() {
         val mapped = qualityMap
             ?.filter { (label, url) ->
                 label.isNotBlank() &&
-                        url.isNotBlank() &&
-                        (!numericQualitiesOnly || label.hasVideoQualityNumber())
+                    url.isNotBlank() &&
+                    (!numericQualitiesOnly || label.hasVideoQualityNumber())
             }
             ?.map { (label, url) ->
                 VideoDownloadQualityOption(

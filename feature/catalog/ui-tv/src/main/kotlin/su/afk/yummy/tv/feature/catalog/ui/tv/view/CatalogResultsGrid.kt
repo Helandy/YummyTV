@@ -107,7 +107,8 @@ internal fun CatalogResultsGrid(
                     .onFocusChanged { state ->
                         val hadFocus = gridHasFocus
                         onGridHasFocusChanged(state.hasFocus)
-                        if (state.isFocused && !hadFocus && itemCount > 0 && !isRestoringFocus) {
+                        val gainedFocus = state.isFocused && !hadFocus
+                        if (gainedFocus && itemCount > 0 && !isRestoringFocus) {
                             onRestoreGridFocus()
                         }
                     }
@@ -144,10 +145,8 @@ internal fun CatalogResultsGrid(
                             }
                         }
                         .onFocusChanged { state ->
-                            if (state.hasFocus) {
-                                if (!isRestoringFocus) {
-                                    onLastFocusedIndexChanged(index)
-                                }
+                            if (state.hasFocus && !isRestoringFocus) {
+                                onLastFocusedIndexChanged(index)
                             }
                         }
                     if (isRowLayout) {

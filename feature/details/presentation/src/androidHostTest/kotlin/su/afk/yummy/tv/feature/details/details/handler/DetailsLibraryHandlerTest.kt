@@ -99,7 +99,12 @@ class DetailsLibraryHandlerTest : BaseUnitTest() {
         )
 
         assertEquals(DetailsLibraryMutationResult.Success, result)
-        coVerify { pendingMutationQueue.enqueueOnNetworkFailure(PendingMutation.SetList(ANIME_ID, UserAnimeList.PLANNED.id), error) }
+        coVerify {
+            pendingMutationQueue.enqueueOnNetworkFailure(
+                PendingMutation.SetList(ANIME_ID, UserAnimeList.PLANNED.id),
+                error,
+            )
+        }
         coVerify(exactly = 0) { removeLibraryItem(any()) }
     }
 
@@ -177,7 +182,13 @@ class DetailsLibraryHandlerTest : BaseUnitTest() {
     fun `rejected favorite restores the previous flag`() = runTest {
         rejectedByServer { coEvery { setAnimeFavorite(any(), any()) } throws it }
 
-        val result = createHandler().setFavorite(ANIME_ID, details, favorite = true, previousFavorite = false, isSignedIn = true)
+        val result = createHandler().setFavorite(
+            ANIME_ID,
+            details,
+            favorite = true,
+            previousFavorite = false,
+            isSignedIn = true,
+        )
 
         assertEquals(DetailsLibraryMutationResult.RollbackFavorite(false), result)
         coVerify { setLibraryFavorite(ANIME_ID, "Title", null, null, true) }
@@ -190,7 +201,13 @@ class DetailsLibraryHandlerTest : BaseUnitTest() {
         coEvery { setAnimeFavorite(any(), any()) } throws error
         coEvery { pendingMutationQueue.enqueueOnNetworkFailure(any(), any()) } returns true
 
-        val result = createHandler().setFavorite(ANIME_ID, details, favorite = true, previousFavorite = false, isSignedIn = true)
+        val result = createHandler().setFavorite(
+            ANIME_ID,
+            details,
+            favorite = true,
+            previousFavorite = false,
+            isSignedIn = true,
+        )
 
         assertEquals(DetailsLibraryMutationResult.Success, result)
         coVerify { pendingMutationQueue.enqueueOnNetworkFailure(PendingMutation.SetFavorite(ANIME_ID, true), error) }
@@ -203,7 +220,10 @@ class DetailsLibraryHandlerTest : BaseUnitTest() {
         coEvery { pendingMutationQueue.enqueueOnNetworkFailure(any(), error) } returns false
     }
 
-    private fun listItem(list: UserAnimeList?, favorite: Boolean) = UserAnimeListItem(
+    private fun listItem(
+        list: UserAnimeList?,
+        favorite: Boolean,
+    ) = UserAnimeListItem(
         animeId = ANIME_ID,
         title = "Title",
         posterUrl = null,

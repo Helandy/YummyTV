@@ -42,5 +42,8 @@ internal class ServiceUpdateDownloadRepository(
         }
     }
 
-    private class Fallback(val url: String, val job: Job)
+    private class Fallback(
+        val url: String,
+        val job: Job,
+    )
 }

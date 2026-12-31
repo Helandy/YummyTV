@@ -8,7 +8,7 @@ import su.afk.yummy.tv.feature.player.PlayerSourceSelection
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 
-internal class PlayerDestinationStateMapper() {
+internal class PlayerDestinationStateMapper {
     fun toState(
         dest: PlayerDestination,
         autoSkipOpeningsEndings: Boolean = false,
@@ -34,29 +34,28 @@ internal class PlayerDestinationStateMapper() {
         )
     }
 
-    private fun PlayerDestination.toSingleEpisodeSourceGraph(): PlayerSourceGraph =
-        PlayerSourceGraph(
-            balancers = listOf(
-                PlayerSourceBalancer(
-                    name = playerName,
-                    dubbings = listOf(
-                        PlayerSourceDubbing(
-                            name = dubbing,
-                            episodes = listOf(
-                                PlayerSourceEpisode(
-                                    id = selectedVideoId,
-                                    playerId = selectedPlayerId,
-                                    number = episode,
-                                    iframeUrl = iframeUrl,
-                                    screenshotUrl = selectedScreenshotUrl,
-                                )
+    private fun PlayerDestination.toSingleEpisodeSourceGraph(): PlayerSourceGraph = PlayerSourceGraph(
+        balancers = listOf(
+            PlayerSourceBalancer(
+                name = playerName,
+                dubbings = listOf(
+                    PlayerSourceDubbing(
+                        name = dubbing,
+                        episodes = listOf(
+                            PlayerSourceEpisode(
+                                id = selectedVideoId,
+                                playerId = selectedPlayerId,
+                                number = episode,
+                                iframeUrl = iframeUrl,
+                                screenshotUrl = selectedScreenshotUrl,
                             ),
-                        )
+                        ),
                     ),
-                )
+                ),
             ),
-            selection = PlayerSourceSelection(),
-        )
+        ),
+        selection = PlayerSourceSelection(),
+    )
 
     private fun PlayerSourceSelection.normalizedFor(graph: PlayerSourceGraph): PlayerSourceSelection {
         val balancer = balancerIndex.coerceIn(0, (graph.balancers.size - 1).coerceAtLeast(0))

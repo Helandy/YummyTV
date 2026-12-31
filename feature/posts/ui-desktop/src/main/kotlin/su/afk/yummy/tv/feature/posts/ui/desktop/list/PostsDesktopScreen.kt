@@ -36,7 +36,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopFilterPill
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopPostCard
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 import su.afk.yummy.tv.domain.posts.model.PostSort
@@ -49,6 +48,7 @@ import su.afk.yummy.tv.feature.posts.resources.posts_error
 import su.afk.yummy.tv.feature.posts.resources.posts_new
 import su.afk.yummy.tv.feature.posts.resources.posts_old
 import su.afk.yummy.tv.feature.posts.resources.posts_title
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
 fun PostsDesktopScreen(
@@ -62,8 +62,16 @@ fun PostsDesktopScreen(
 
     BaseDesktopScreen(
         isLoading = posts.loadState.refresh is LoadState.Loading && posts.itemCount == 0,
-        isEmpty = posts.loadState.refresh !is LoadState.Loading && posts.itemCount == 0 && posts.loadState.refresh !is LoadState.Error,
-        error = if (posts.loadState.refresh is LoadState.Error && posts.itemCount == 0) stringResource(Res.string.posts_error) else null,
+        isEmpty =
+        posts.loadState.refresh !is LoadState.Loading && posts.itemCount == 0 &&
+            posts.loadState.refresh !is LoadState.Error,
+        error = if (posts.loadState.refresh is LoadState.Error &&
+            posts.itemCount == 0
+        ) {
+            stringResource(Res.string.posts_error)
+        } else {
+            null
+        },
         onRetry = posts::retry,
         emptyContent = {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

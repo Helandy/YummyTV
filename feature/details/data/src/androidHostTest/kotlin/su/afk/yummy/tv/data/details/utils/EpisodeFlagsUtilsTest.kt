@@ -7,8 +7,11 @@ import su.afk.yummy.tv.core.model.anime.AnimeEpisodes
 
 class EpisodeFlagsUtilsTest {
 
-    private fun episodes(count: Int?, aired: Int?, next: Long? = 0L) =
-        AnimeEpisodes(count = count, aired = aired, nextDateEpochSeconds = next, prevDateEpochSeconds = 0L)
+    private fun episodes(
+        count: Int?,
+        aired: Int?,
+        next: Long? = 0L,
+    ) = AnimeEpisodes(count = count, aired = aired, nextDateEpochSeconds = next, prevDateEpochSeconds = 0L)
 
     @Test
     fun `all episodes aired and no next date means finished`() {

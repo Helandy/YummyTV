@@ -54,7 +54,10 @@ class PlayerSourceSelectionTest : BaseUnitTest() {
         assertNull(graph.selectionForVideo(999))
     }
 
-    private fun dubbing(name: String, vararg ids: Int) = PlayerSourceDubbing(
+    private fun dubbing(
+        name: String,
+        vararg ids: Int,
+    ) = PlayerSourceDubbing(
         name = name,
         episodes = ids.mapIndexed { index, id ->
             PlayerSourceEpisode(id = id, number = (index + 2).toString())

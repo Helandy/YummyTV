@@ -71,28 +71,28 @@ internal fun MobilePlayerGestureLayer(
                                 transforming = false
                                 currentOnTransformEnd()
                             }
-                            continue
-                        }
-                        if (!transforming) {
-                            transforming = true
-                            currentOnTransformStart()
-                        }
+                        } else {
+                            if (!transforming) {
+                                transforming = true
+                                currentOnTransformStart()
+                            }
 
-                        val first = pressedChanges[0]
-                        val second = pressedChanges[1]
-                        val previousCentroid =
-                            centroidOf(first.previousPosition, second.previousPosition)
-                        val centroid = centroidOf(first.position, second.position)
-                        val previousDistance =
-                            first.previousPosition.distanceTo(second.previousPosition)
-                        val currentDistance = first.position.distanceTo(second.position)
-                        val zoomChange =
-                            if (previousDistance > 0f) currentDistance / previousDistance else 1f
-                        val pan = centroid - previousCentroid
-                        if (zoomChange == 1f && pan == Offset.Zero) continue
-
-                        currentOnTransform(centroid, pan, zoomChange)
-                        event.changes.forEach { it.consume() }
+                            val first = pressedChanges[0]
+                            val second = pressedChanges[1]
+                            val previousCentroid =
+                                centroidOf(first.previousPosition, second.previousPosition)
+                            val centroid = centroidOf(first.position, second.position)
+                            val previousDistance =
+                                first.previousPosition.distanceTo(second.previousPosition)
+                            val currentDistance = first.position.distanceTo(second.position)
+                            val zoomChange =
+                                if (previousDistance > 0f) currentDistance / previousDistance else 1f
+                            val pan = centroid - previousCentroid
+                            if (zoomChange != 1f || pan != Offset.Zero) {
+                                currentOnTransform(centroid, pan, zoomChange)
+                                event.changes.forEach { it.consume() }
+                            }
+                        }
                     }
                 }
             }
@@ -169,11 +169,13 @@ private fun Offset.isInVerticalGestureArea(height: Int): Boolean {
     return y in edgeHeight..(height - edgeHeight)
 }
 
-private fun centroidOf(first: Offset, second: Offset): Offset =
-    Offset(
-        x = (first.x + second.x) / 2f,
-        y = (first.y + second.y) / 2f,
-    )
+private fun centroidOf(
+    first: Offset,
+    second: Offset,
+): Offset = Offset(
+    x = (first.x + second.x) / 2f,
+    y = (first.y + second.y) / 2f,
+)
 
 private fun Offset.distanceTo(other: Offset): Float {
     val dx = x - other.x

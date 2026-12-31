@@ -13,27 +13,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.QrCode
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusableButton
+import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
+import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
+import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
+import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
 import su.afk.yummy.tv.feature.home.resources.Res
 import su.afk.yummy.tv.feature.home.resources.home_community_prompt_later
 import su.afk.yummy.tv.feature.home.resources.home_community_prompt_message
 import su.afk.yummy.tv.feature.home.resources.home_community_prompt_scan
 import su.afk.yummy.tv.feature.home.resources.home_community_prompt_title
-import su.afk.yummy.tv.core.utils.system.COMMUNITY_TELEGRAM_URL
-import su.afk.yummy.tv.core.designsystem.focus.tvBackKeyForwarding
-import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
-import su.afk.yummy.tv.core.designsystem.preview.TvScreenPreview
 
 /** Приглашение в Telegram-сообщество: на ТВ вместо кнопки перехода показан QR-код для телефона. */
 @Composable
-internal fun HomeCommunityPromptDialog(
-    onLater: () -> Unit,
-) {
+internal fun HomeCommunityPromptDialog(onLater: () -> Unit) {
     Dialog(
         onDismissRequest = onLater,
         properties = DialogProperties(usePlatformDefaultWidth = false),

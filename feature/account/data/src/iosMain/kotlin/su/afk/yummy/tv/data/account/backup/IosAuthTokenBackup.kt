@@ -80,7 +80,10 @@ internal class IosAuthTokenBackup : AuthTokenBackup {
         }
     }
 
-    private fun addInternal(data: NSData, synchronizable: Boolean): Int {
+    private fun addInternal(
+        data: NSData,
+        synchronizable: Boolean,
+    ): Int {
         val query = createBaseQuery(
             synchronizable = if (synchronizable) kCFBooleanTrue else null,
         )

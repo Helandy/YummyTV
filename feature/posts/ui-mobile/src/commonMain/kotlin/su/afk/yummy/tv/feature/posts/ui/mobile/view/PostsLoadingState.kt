@@ -121,6 +121,6 @@ private fun SkeletonBlock(
     Box(
         modifier = modifier
             .clip(shape)
-            .background(color)
+            .background(color),
     )
 }

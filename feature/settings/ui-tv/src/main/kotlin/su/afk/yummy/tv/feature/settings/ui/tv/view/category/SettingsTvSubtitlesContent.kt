@@ -7,22 +7,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_offset_title
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_size_title
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_alloha_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_subtitle_style_title
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toSubtitlePercentText
+import su.afk.yummy.tv.feature.settings.ui.tv.model.SettingsTvPicker
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsDivider
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsSectionTitle
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsSliderRow
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.toSubtitlePercentText
 
 @Composable
 internal fun SettingsTvSubtitlesContent(

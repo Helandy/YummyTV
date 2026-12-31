@@ -5,10 +5,10 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.settings.currentLanguageCode
 import su.afk.yummy.tv.core.preferences.settings.currentUserId
-import su.afk.yummy.tv.core.network.yani.MirrorDataSkippedException
 import su.afk.yummy.tv.core.storage.account.AccountAnimeListStateEntry
 import su.afk.yummy.tv.core.storage.account.AccountStorage
 import su.afk.yummy.tv.core.storage.account.AccountUserListCache
@@ -21,8 +21,8 @@ import su.afk.yummy.tv.data.account.storage.mapper.toUpdatedAnimeListStateEntry
 import su.afk.yummy.tv.data.account.storage.mapper.toUserListCache
 import su.afk.yummy.tv.data.account.storage.mapper.toUserListItems
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
-import su.afk.yummy.tv.domain.account.model.UserAnimeListsHiddenException
 import su.afk.yummy.tv.domain.account.model.UserAnimeListItem
+import su.afk.yummy.tv.domain.account.model.UserAnimeListsHiddenException
 import su.afk.yummy.tv.domain.account.repository.UserListsRepository
 import su.afk.yummy.tv.data.account.storage.mapper.toUserListItem as toStoredUserListItem
 
@@ -40,68 +40,66 @@ class YaniUserListsRepository(
     override suspend fun getAllUserLists(
         userId: Int,
         forceRefresh: Boolean,
-    ): List<UserAnimeListItem> =
-        withContext(Dispatchers.IO) {
-            val languageCode = settingsStore.currentLanguageCode()
-            offlineFirstCache(
-                forceRefresh = forceRefresh,
-                // Только полный набор списков (все ALL_LIST_IDS) считается валидным кэшем —
-                // частичный набор ведёт себя как "кэша нет" и во fresh-, и в fallback-ветке.
-                read = {
-                    ALL_LIST_IDS.mapNotNull { listId ->
-                        accountStorage.getUserList(userId, listId, languageCode)
-                    }.takeIf { it.size == ALL_LIST_IDS.size }
-                },
-                isFresh = { it.all { entry -> entry.isFresh(ACCOUNT_SHORT_TTL_MS) } },
-                toDomain = { it.toMergedUserListItems(FAVORITES_LIST_ID) },
-                fetchAndSave = { fetchAllUserLists(userId, languageCode) },
-            )
-        }
+    ): List<UserAnimeListItem> = withContext(Dispatchers.IO) {
+        val languageCode = settingsStore.currentLanguageCode()
+        offlineFirstCache(
+            forceRefresh = forceRefresh,
+            // Только полный набор списков (все ALL_LIST_IDS) считается валидным кэшем —
+            // частичный набор ведёт себя как "кэша нет" и во fresh-, и в fallback-ветке.
+            read = {
+                ALL_LIST_IDS.mapNotNull { listId ->
+                    accountStorage.getUserList(userId, listId, languageCode)
+                }.takeIf { it.size == ALL_LIST_IDS.size }
+            },
+            isFresh = { it.all { entry -> entry.isFresh(ACCOUNT_SHORT_TTL_MS) } },
+            toDomain = { it.toMergedUserListItems(FAVORITES_LIST_ID) },
+            fetchAndSave = { fetchAllUserLists(userId, languageCode) },
+        )
+    }
 
     override suspend fun getUserList(
         userId: Int,
         list: UserAnimeList,
         forceRefresh: Boolean,
-    ): List<UserAnimeListItem> =
-        withContext(Dispatchers.IO) {
-            getUserList(userId, list.id, forceRefresh)
-        }
+    ): List<UserAnimeListItem> = withContext(Dispatchers.IO) {
+        getUserList(userId, list.id, forceRefresh)
+    }
 
     override suspend fun getUserFavorites(
         userId: Int,
         forceRefresh: Boolean,
-    ): List<UserAnimeListItem> =
-        withContext(Dispatchers.IO) {
-            getUserList(userId, FAVORITES_LIST_ID, forceRefresh)
+    ): List<UserAnimeListItem> = withContext(Dispatchers.IO) {
+        getUserList(userId, FAVORITES_LIST_ID, forceRefresh)
+    }
+
+    override suspend fun hasCachedUserLists(userId: Int): Boolean = withContext(Dispatchers.IO) {
+        accountStorage.hasUserListCache(userId)
+    }
+
+    override suspend fun getAnimeListState(
+        animeId: Int,
+        forceRefresh: Boolean,
+    ): UserAnimeListItem? = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        if (userId <= 0) return@withContext null
+
+        if (!forceRefresh) {
+            accountStorage.getAnimeListState(userId, animeId)
+                ?.takeIf { it.isFresh(ANIME_LIST_STATE_TTL_MS) }
+                ?.let { return@withContext it.toStoredUserListItem() }
+
+            deriveAnimeListStateFromCachedUserLists(userId, animeId)
+                ?.let { return@withContext it.toStoredUserListItem() }
         }
 
-    override suspend fun hasCachedUserLists(userId: Int): Boolean =
-        withContext(Dispatchers.IO) {
-            accountStorage.hasUserListCache(userId)
-        }
-
-    override suspend fun getAnimeListState(animeId: Int, forceRefresh: Boolean): UserAnimeListItem? =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            if (userId <= 0) return@withContext null
-
-            if (!forceRefresh) {
-                accountStorage.getAnimeListState(userId, animeId)
-                    ?.takeIf { it.isFresh(ANIME_LIST_STATE_TTL_MS) }
-                    ?.let { return@withContext it.toStoredUserListItem() }
-
-                deriveAnimeListStateFromCachedUserLists(userId, animeId)
-                    ?.let { return@withContext it.toStoredUserListItem() }
-            }
-
-            offlineFirstCache(
-                forceRefresh = forceRefresh,
-                read = { accountStorage.getAnimeListState(userId, animeId) },
-                isFresh = { it.isFresh(ANIME_LIST_STATE_TTL_MS) },
-                toDomain = { it.toStoredUserListItem() },
-                fetchAndSave = { fetchAnimeListState(userId, animeId) },
-            )
-        }
+        offlineFirstCache(
+            forceRefresh = forceRefresh,
+            read = { accountStorage.getAnimeListState(userId, animeId) },
+            isFresh = { it.isFresh(ANIME_LIST_STATE_TTL_MS) },
+            toDomain = { it.toStoredUserListItem() },
+            fetchAndSave = { fetchAnimeListState(userId, animeId) },
+        )
+    }
 
     /**
      * Если полный кэш пользовательских списков (`GET /users/{id}/lists`) свежий и не инвалидирован,
@@ -133,14 +131,16 @@ class YaniUserListsRepository(
         return entry
     }
 
-    override suspend fun setAnimeList(animeId: Int, list: UserAnimeList) =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            api.setAnimeList(animeId, list.id)
-            updateCachedListState(userId, animeId, listId = list.id, updateList = true)
-            invalidateUserLists(userId)
-            accountStorage.invalidateListStats(animeId)
-        }
+    override suspend fun setAnimeList(
+        animeId: Int,
+        list: UserAnimeList,
+    ) = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        api.setAnimeList(animeId, list.id)
+        updateCachedListState(userId, animeId, listId = list.id, updateList = true)
+        invalidateUserLists(userId)
+        accountStorage.invalidateListStats(animeId)
+    }
 
     override suspend fun removeAnimeList(animeId: Int) = withContext(Dispatchers.IO) {
         val userId = settingsStore.currentUserId()
@@ -150,17 +150,19 @@ class YaniUserListsRepository(
         accountStorage.invalidateListStats(animeId)
     }
 
-    override suspend fun setFavorite(animeId: Int, favorite: Boolean) =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            if (favorite) {
-                api.setFavorite(animeId)
-            } else {
-                api.removeFavorite(animeId)
-            }
-            updateCachedListState(userId, animeId, isFavorite = favorite)
-            invalidateUserLists(userId)
+    override suspend fun setFavorite(
+        animeId: Int,
+        favorite: Boolean,
+    ) = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        if (favorite) {
+            api.setFavorite(animeId)
+        } else {
+            api.removeFavorite(animeId)
         }
+        updateCachedListState(userId, animeId, isFavorite = favorite)
+        invalidateUserLists(userId)
+    }
 
     private suspend fun getUserList(
         userId: Int,
@@ -215,14 +217,20 @@ class YaniUserListsRepository(
         // Сервер не отдаёт пустые списки пользователю, у которого они были: пустой набор поверх накопленного похож на сбой, и
         // принимать его нельзя (иначе принудительная синхронизация библиотеки удалила бы и локальные записи).
         if (caches.none { it.items.isNotEmpty() }) {
-            val stored = ALL_LIST_IDS.sumOf { listId -> accountStorage.getUserList(userId, listId, languageCode)?.items?.size ?: 0 }
+            val stored = ALL_LIST_IDS.sumOf { listId ->
+                accountStorage.getUserList(userId, listId, languageCode)?.items?.size
+                    ?: 0
+            }
             if (stored >= SUSPICIOUS_EMPTY_LISTS_THRESHOLD) throw MirrorDataSkippedException()
         }
         accountStorage.saveUserLists(caches)
         return caches
     }
 
-    private suspend fun fetchAnimeListState(userId: Int, animeId: Int): AccountAnimeListStateEntry {
+    private suspend fun fetchAnimeListState(
+        userId: Int,
+        animeId: Int,
+    ): AccountAnimeListStateEntry {
         val state = api.getAnimeListState(animeId)
         val entry = state.toAnimeListStateEntry(
             userId = userId,
@@ -249,7 +257,7 @@ class YaniUserListsRepository(
                 updateList = updateList,
                 isFavorite = isFavorite,
                 cachedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
-            )
+            ),
         )
     }
 
@@ -265,15 +273,17 @@ class YaniUserListsRepository(
      * отзывается, — поэтому переводим в доменное «списки скрыты», а не в общую ошибку. Свои списки
      * от себя не скрыть: там 401 — настоящая ошибка авторизации, её не подменяем.
      */
-    private suspend fun <T> rethrowHiddenLists(userId: Int, block: suspend () -> T): T =
-        try {
-            block()
-        } catch (error: ClientRequestException) {
-            val status = error.response.status
-            val isAccessDenied = status == HttpStatusCode.Unauthorized || status == HttpStatusCode.Forbidden
-            if (isAccessDenied && userId != settingsStore.currentUserId()) {
-                throw UserAnimeListsHiddenException()
-            }
-            throw error
+    private suspend fun <T> rethrowHiddenLists(
+        userId: Int,
+        block: suspend () -> T,
+    ): T = try {
+        block()
+    } catch (error: ClientRequestException) {
+        val status = error.response.status
+        val isAccessDenied = status == HttpStatusCode.Unauthorized || status == HttpStatusCode.Forbidden
+        if (isAccessDenied && userId != settingsStore.currentUserId()) {
+            throw UserAnimeListsHiddenException()
         }
+        throw error
+    }
 }

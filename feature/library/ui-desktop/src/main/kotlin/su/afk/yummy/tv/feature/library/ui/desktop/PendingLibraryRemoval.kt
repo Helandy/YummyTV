@@ -19,8 +19,14 @@ internal sealed interface PendingLibraryRemoval {
         override fun event() = LibraryState.Event.RemoveWatchProgress(entry)
     }
 
-    data class Entry(override val animeId: Int, override val title: String, override val tab: LibraryTab) : PendingLibraryRemoval {
-        init { require(tab != LibraryTab.CONTINUE_WATCHING && tab != LibraryTab.HISTORY) }
+    data class Entry(
+        override val animeId: Int,
+        override val title: String,
+        override val tab: LibraryTab,
+    ) : PendingLibraryRemoval {
+        init {
+            require(tab != LibraryTab.CONTINUE_WATCHING && tab != LibraryTab.HISTORY)
+        }
         override fun event() = LibraryState.Event.RemoveEntry(
             animeId,
             if (tab == LibraryTab.FAVORITES) LibraryRemoveTarget.FAVORITE else LibraryRemoveTarget.LIST,
@@ -29,7 +35,9 @@ internal sealed interface PendingLibraryRemoval {
 
     fun isStillApplicable(state: LibraryState.State): Boolean = when {
         state.selectedTab != tab -> false
-        this is Continue -> animeId !in state.pendingProgressRemovalIds && state.continueWatching.any { it.animeId == animeId }
+        this is Continue ->
+            animeId !in state.pendingProgressRemovalIds &&
+                state.continueWatching.any { it.animeId == animeId }
         else -> animeId !in state.pendingRemovalAnimeIds && state.tabItems[tab].orEmpty().any { it.animeId == animeId }
     }
 }

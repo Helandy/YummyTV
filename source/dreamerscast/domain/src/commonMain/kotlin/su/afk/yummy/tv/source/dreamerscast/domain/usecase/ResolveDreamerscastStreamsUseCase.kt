@@ -10,15 +10,13 @@ import su.afk.yummy.tv.source.dreamerscast.domain.repository.DreamerscastReposit
  * читаются в момент воспроизведения. Отсутствие серии или ссылки — [DreamerscastStreamsResult.NotFound], сбой сети —
  * [DreamerscastStreamsResult.Failed].
  */
-class ResolveDreamerscastStreamsUseCase(
-    private val repository: DreamerscastRepository,
-) {
-    suspend operator fun invoke(target: DreamerscastTarget): DreamerscastStreamsResult =
-        try {
-            repository.getStreams(target)?.let { DreamerscastStreamsResult.Success(it) } ?: DreamerscastStreamsResult.NotFound
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            DreamerscastStreamsResult.Failed(error.message)
-        }
+class ResolveDreamerscastStreamsUseCase(private val repository: DreamerscastRepository) {
+    suspend operator fun invoke(target: DreamerscastTarget): DreamerscastStreamsResult = try {
+        repository.getStreams(target)?.let { DreamerscastStreamsResult.Success(it) }
+            ?: DreamerscastStreamsResult.NotFound
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        DreamerscastStreamsResult.Failed(error.message)
+    }
 }

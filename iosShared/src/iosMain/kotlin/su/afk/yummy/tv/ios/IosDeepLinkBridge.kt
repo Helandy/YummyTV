@@ -52,13 +52,15 @@ internal fun parseIosDeepLink(rawUrl: String): NavKey? {
         }
     }
 
-    if ((scheme == "https" || scheme == "http") && host in YUMMY_SITE_HOSTS) {
-        if (segments.size >= 3 && segments[0].equals("catalog", ignoreCase = true)) {
-            return when (segments[1].lowercase()) {
-                "item" -> segments[2].takeIf { it.isNotBlank() }?.let(::DetailsSiteLinkDestination)
-                "collection" -> segments[2].toIntOrNull()?.takeIf { it > 0 }?.let(::CollectionDestination)
-                else -> null
-            }
+    val isYummyCatalogUrl = (scheme == "https" || scheme == "http") &&
+        host in YUMMY_SITE_HOSTS &&
+        segments.size >= 3 &&
+        segments[0].equals("catalog", ignoreCase = true)
+    if (isYummyCatalogUrl) {
+        return when (segments[1].lowercase()) {
+            "item" -> segments[2].takeIf { it.isNotBlank() }?.let(::DetailsSiteLinkDestination)
+            "collection" -> segments[2].toIntOrNull()?.takeIf { it > 0 }?.let(::CollectionDestination)
+            else -> null
         }
     }
 

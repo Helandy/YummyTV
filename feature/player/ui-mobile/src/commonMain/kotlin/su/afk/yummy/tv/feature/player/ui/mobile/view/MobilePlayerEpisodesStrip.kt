@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_episode_number
-import su.afk.yummy.tv.feature.player.resources.player_episode_other_balancer
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,15 +25,18 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.thumbnailModels
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeItem
 import su.afk.yummy.tv.feature.player.model.PlayerEpisodeProgress
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_episode_number
+import su.afk.yummy.tv.feature.player.resources.player_episode_other_balancer
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.thumbnailModels
 
 private val STRIP_CARD_WIDTH = 150.dp
 private val STRIP_CARD_SHAPE = RoundedCornerShape(8.dp)
@@ -108,15 +107,14 @@ private fun StripCard(
                     modifier = Modifier.matchParentSize(),
                 )
             }
-            when (val progress = item.progress) {
-                is PlayerEpisodeProgress.InProgress -> LinearProgressIndicator(
+            val progress = item.progress
+            if (progress is PlayerEpisodeProgress.InProgress) {
+                LinearProgressIndicator(
                     progress = { progress.progress.coerceIn(0f, 1f) },
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = Color.Black.copy(alpha = 0.5f),
                 )
-
-                else -> Unit
             }
             MobilePlayerEpisodeBadges(
                 item = item,

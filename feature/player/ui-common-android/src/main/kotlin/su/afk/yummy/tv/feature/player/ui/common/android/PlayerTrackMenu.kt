@@ -91,27 +91,30 @@ class PlayerTrackMenu internal constructor(
         positionMs: Long,
         onEvent: (PlayerState.Event) -> Unit,
     ) {
-        if (externalSubtitle != null) {
-            if (index == EXTERNAL_SUBTITLE_OPTION_INDEX) return
-            if (index == PLAYER_TEXT_TRACK_OFF_INDEX) {
-                onEvent(PlayerState.Event.ExternalSubtitleCleared(positionMs))
-                if (!usesSideLoadedSubtitles) inStream.selectText(PLAYER_TEXT_TRACK_OFF_INDEX)
-                return
-            }
-            val originalIndex = index - 1
-            onEvent(PlayerState.Event.ExternalSubtitleCleared(positionMs))
-            if (usesSideLoadedSubtitles) {
-                onEvent(PlayerState.Event.AllohaSubtitleSelected(alloha.subtitleIndexAt(originalIndex), positionMs))
-            } else {
-                inStream.selectText(originalIndex)
-            }
+        when {
+            externalSubtitle != null -> selectSubtitleWithExternalActive(index, positionMs, onEvent)
+            !usesSideLoadedSubtitles -> inStream.selectText(index)
+            else -> onEvent(PlayerState.Event.AllohaSubtitleSelected(alloha.subtitleIndexAt(index), positionMs))
+        }
+    }
+
+    private fun selectSubtitleWithExternalActive(
+        index: Int,
+        positionMs: Long,
+        onEvent: (PlayerState.Event) -> Unit,
+    ) {
+        if (index == EXTERNAL_SUBTITLE_OPTION_INDEX) return
+        onEvent(PlayerState.Event.ExternalSubtitleCleared(positionMs))
+        if (index == PLAYER_TEXT_TRACK_OFF_INDEX) {
+            if (!usesSideLoadedSubtitles) inStream.selectText(PLAYER_TEXT_TRACK_OFF_INDEX)
             return
         }
-        if (!usesSideLoadedSubtitles) {
-            inStream.selectText(index)
-            return
+        val originalIndex = index - 1
+        if (usesSideLoadedSubtitles) {
+            onEvent(PlayerState.Event.AllohaSubtitleSelected(alloha.subtitleIndexAt(originalIndex), positionMs))
+        } else {
+            inStream.selectText(originalIndex)
         }
-        onEvent(PlayerState.Event.AllohaSubtitleSelected(alloha.subtitleIndexAt(index), positionMs))
     }
 
     private companion object {

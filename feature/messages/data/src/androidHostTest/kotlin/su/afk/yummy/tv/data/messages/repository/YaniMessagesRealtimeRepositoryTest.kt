@@ -35,7 +35,11 @@ class YaniMessagesRealtimeRepositoryTest : BaseUnitTest() {
         every { reconnected } returns reconnectedFlow
     }
 
-    private fun messageFrame(id: Int, fromId: Int, toId: Int): YaniSocketFrame {
+    private fun messageFrame(
+        id: Int,
+        fromId: Int,
+        toId: Int,
+    ): YaniSocketFrame {
         val raw = """{"event":"new-message","message":{"id":$id,"from_id":$fromId,"to_id":$toId,"text":"hi"}}"""
         return YaniSocketFrame("new-message", YaniApiJson.parseToJsonElement(raw).jsonObject)
     }

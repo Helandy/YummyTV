@@ -13,10 +13,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.preview.ScreenPreviewTheme
@@ -33,7 +33,7 @@ import su.afk.yummy.tv.feature.details.viewingorder.ViewingOrderState
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun ViewingOrderTvScreenDefaultPreview() = ScreenPreviewTheme {
@@ -45,7 +45,7 @@ private fun ViewingOrderTvScreenDefaultPreview() = ScreenPreviewTheme {
     name = "Loading",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 private fun ViewingOrderTvScreenLoadingPreview() = ScreenPreviewTheme {
     ViewingOrderTvScreen(ViewingOrderState.State(isLoading = true), emptyFlow()) {}
@@ -55,15 +55,16 @@ private fun ViewingOrderTvScreenLoadingPreview() = ScreenPreviewTheme {
     name = "Error",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun ViewingOrderTvScreenErrorPreview() = ScreenPreviewTheme {
     ViewingOrderTvScreen(
         ViewingOrderState.State(
             isLoading = false,
-            error = UiText.ComposeRes(Res.string.details_load_error)
-        ), emptyFlow()
+            error = UiText.ComposeRes(Res.string.details_load_error),
+        ),
+        emptyFlow(),
     ) {}
 }
 

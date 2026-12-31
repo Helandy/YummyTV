@@ -19,7 +19,10 @@ import su.afk.yummy.tv.feature.messages.ui.mobile.utils.displayName
 
 /** Диалог в свёрнутой панели списка рядом с открытым чатом: только аватарка и счётчик. */
 @Composable
-internal fun DialogMobileAvatarItem(dialog: DialogSummary, onClick: () -> Unit) {
+internal fun DialogMobileAvatarItem(
+    dialog: DialogSummary,
+    onClick: () -> Unit,
+) {
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,

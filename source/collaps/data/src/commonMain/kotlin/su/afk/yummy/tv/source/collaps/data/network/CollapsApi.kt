@@ -7,9 +7,9 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import kotlinx.io.IOException
 import su.afk.yummy.tv.core.network.yummy.StaticMirrorAvailabilitySource
 import su.afk.yummy.tv.core.utils.network.HttpHeaderNames
-import kotlinx.io.IOException
 
 /**
  * Сетевой клиент Collaps: забирает актуальный embed-домен из `availability/mirrors.json` (с фолбэком
@@ -28,7 +28,12 @@ internal class CollapsApi(
     }
 
     /** HTML страницы эмбеда; `null` при 404. */
-    suspend fun getEmbed(embedHost: String, kind: String, externalId: String, userAgent: String): String? {
+    suspend fun getEmbed(
+        embedHost: String,
+        kind: String,
+        externalId: String,
+        userAgent: String,
+    ): String? {
         val url = "${embedHost.trimEnd('/')}/embed/$kind/$externalId"
         val response = client.get(url) {
             header(HttpHeaders.UserAgent, userAgent)
@@ -41,7 +46,10 @@ internal class CollapsApi(
     }
 
     /** Манифест DASH (`.mpd`) или HLS (`master.m3u8`). */
-    suspend fun getManifest(url: String, userAgent: String): String {
+    suspend fun getManifest(
+        url: String,
+        userAgent: String,
+    ): String {
         val response = client.get(url) {
             streamHeaders(userAgent).forEach { (name, value) -> header(name, value) }
         }

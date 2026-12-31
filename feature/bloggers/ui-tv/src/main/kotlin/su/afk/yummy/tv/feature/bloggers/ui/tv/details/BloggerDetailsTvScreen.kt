@@ -1,14 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.tv.details
 
-import su.afk.yummy.tv.feature.bloggers.details.BloggerDetailsState
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribe
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribers_tv
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_unsubscribe
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_count_tv
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_section
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -31,10 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.focus.TvRetryButton
@@ -44,6 +35,15 @@ import su.afk.yummy.tv.core.designsystem.tv.TvLoadingScreen
 import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
+import su.afk.yummy.tv.feature.bloggers.details.BloggerDetailsState
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_subscribers_tv
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_unsubscribe
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_count_tv
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_empty
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_section
 import su.afk.yummy.tv.feature.bloggers.ui.tv.view.BloggerVideoTvCard
 
 @Composable
@@ -56,11 +56,13 @@ fun BloggerDetailsTvScreen(
     val blogger = state.blogger
     val error = state.error?.asString()
     effect.collectAsEffect {
-        if (it is BloggerDetailsState.Effect.ShowToast) Toast.makeText(
-            context,
-            it.message,
-            Toast.LENGTH_SHORT
-        ).show()
+        if (it is BloggerDetailsState.Effect.ShowToast) {
+            Toast.makeText(
+                context,
+                it.message,
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
     }
     BackHandler { onEvent(BloggerDetailsState.Event.BackSelected) }
     when {
@@ -87,7 +89,7 @@ fun BloggerDetailsTvScreen(
             item {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     AsyncImage(
                         blogger.avatarUrl,
@@ -121,8 +123,11 @@ fun BloggerDetailsTvScreen(
                         )
                         TvRetryButton(
                             text = stringResource(
-                                if (blogger.isSubscribed) Res.string.blogger_unsubscribe
-                                else Res.string.blogger_subscribe,
+                                if (blogger.isSubscribed) {
+                                    Res.string.blogger_unsubscribe
+                                } else {
+                                    Res.string.blogger_subscribe
+                                },
                             ),
                             enabled = !state.subscribing,
                             onClick = { onEvent(BloggerDetailsState.Event.SubscribeSelected) },
@@ -137,16 +142,19 @@ fun BloggerDetailsTvScreen(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            if (state.videos.isEmpty()) item {
-                Text(
-                    stringResource(Res.string.blogger_videos_empty),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (state.videos.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(Res.string.blogger_videos_empty),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             items(state.videos, key = { lazyKey("bloggervideo", it.id) }) { video ->
                 BloggerVideoTvCard(
                     video,
-                    { onEvent(BloggerDetailsState.Event.VideoSelected(video.id)) })
+                    { onEvent(BloggerDetailsState.Event.VideoSelected(video.id)) },
+                )
             }
         }
     }

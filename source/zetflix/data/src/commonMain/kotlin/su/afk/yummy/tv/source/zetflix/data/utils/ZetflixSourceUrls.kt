@@ -18,8 +18,7 @@ internal fun ZetflixTarget.toSourceUrl(): String {
     return "$ZETFLIX_URL_PREFIX$kind/$externalId/$season/$encodedEp?$DUB_QUERY_PREFIX$encodedDub&catalog=$catalog"
 }
 
-internal fun isZetflixSourceUrl(url: String): Boolean =
-    url.startsWith(ZETFLIX_URL_PREFIX, ignoreCase = true)
+internal fun isZetflixSourceUrl(url: String): Boolean = url.startsWith(ZETFLIX_URL_PREFIX, ignoreCase = true)
 
 internal fun parseZetflixSourceUrl(url: String): ZetflixTarget? {
     if (!isZetflixSourceUrl(url)) return null
@@ -54,5 +53,6 @@ internal fun parseZetflixSourceUrl(url: String): ZetflixTarget? {
     )
 }
 
-private fun decodeUtf8(value: String): String =
-    runCatching { value.decodeURLQueryComponent(plusIsSpace = true) }.getOrDefault(value)
+private fun decodeUtf8(value: String): String = runCatching {
+    value.decodeURLQueryComponent(plusIsSpace = true)
+}.getOrDefault(value)

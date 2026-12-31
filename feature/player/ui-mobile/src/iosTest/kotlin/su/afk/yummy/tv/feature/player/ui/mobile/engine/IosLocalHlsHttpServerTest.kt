@@ -2,11 +2,6 @@
 
 package su.afk.yummy.tv.feature.player.ui.mobile.engine
 
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.convert
@@ -30,6 +25,11 @@ import platform.posix.send
 import platform.posix.sockaddr
 import platform.posix.sockaddr_in
 import platform.posix.socket
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class IosLocalHlsHttpServerTest {
     private lateinit var tempDir: String
@@ -98,7 +98,10 @@ class IosLocalHlsHttpServerTest {
         assertTrue(missing.startsWith("HTTP/1.1 404 Not Found\r\n"), missing)
     }
 
-    private fun writeFile(path: String, content: String) {
+    private fun writeFile(
+        path: String,
+        content: String,
+    ) {
         val bytes = content.encodeToByteArray()
         val data = bytes.usePinned { pinned ->
             NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
@@ -106,7 +109,10 @@ class IosLocalHlsHttpServerTest {
         data.writeToFile(path, atomically = true)
     }
 
-    private fun httpRequest(port: Int, rawRequest: String): String {
+    private fun httpRequest(
+        port: Int,
+        rawRequest: String,
+    ): String {
         val fd = socket(AF_INET, SOCK_STREAM, 0)
         assertTrue(fd >= 0, "socket() failed")
         try {

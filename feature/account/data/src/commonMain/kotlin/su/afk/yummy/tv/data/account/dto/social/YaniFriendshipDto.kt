@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class YaniFriendshipDto(
-    val status: String = "",
-)
+data class YaniFriendshipDto(val status: String = "")

@@ -36,13 +36,16 @@ internal fun createEpisodeDownloadHandler(
         thumbnailResolver.resolveUrl(EpisodeThumbnail(animeId = id, episode = episode, iframeUrl = url)).orEmpty()
     },
     resolveStream = { url ->
-        val request = PlayerStreamRequest(iframeUrl = url, autoQualityLabel = strings.getString(Res.string.details_quality_auto))
+        val request =
+            PlayerStreamRequest(iframeUrl = url, autoQualityLabel = strings.getString(Res.string.details_quality_auto))
         when (val result = resolvePlayerStream(request)) {
             is PlayerStreamResolveResult.Stream ->
                 EpisodeStream.Ready(result.url, result.headers, result.qualities, result.qualityHeaders)
             is PlayerStreamResolveResult.KodikBlocked -> EpisodeStream.Failed(result.message)
             is PlayerStreamResolveResult.Unavailable ->
-                EpisodeStream.Failed(result.message ?: strings.getString(Res.string.details_download_dubbing_unavailable))
+                EpisodeStream.Failed(
+                    result.message ?: strings.getString(Res.string.details_download_dubbing_unavailable),
+                )
             is PlayerStreamResolveResult.Failed, PlayerStreamResolveResult.Unsupported -> EpisodeStream.Failed(null)
         }
     },

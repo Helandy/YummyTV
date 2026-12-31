@@ -25,7 +25,7 @@ class AddWatchLaterEpisodeUseCase(
                 posterUrl = posterUrl,
                 screenshotUrl = screenshotUrl,
                 addedAt = clock.nowMillis(),
-            )
+            ),
         )
     }
 }

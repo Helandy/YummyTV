@@ -18,7 +18,10 @@ class VideoDownloadAnalytics(
     private val reportedFailureSignatures = ConcurrentHashMap<FailureSignature, Long>()
 
     /** Пользователь поставил серию в очередь скачивания (или перезапустил упавшую). */
-    fun reportEnqueued(item: VideoDownloadItem, restarted: Boolean) {
+    fun reportEnqueued(
+        item: VideoDownloadItem,
+        restarted: Boolean,
+    ) {
         tracker.track(
             EVENT_ENQUEUED,
             item.analyticsParams() + analyticsParamsOf(PARAM_RESTARTED to restarted),
@@ -81,7 +84,10 @@ class VideoDownloadAnalytics(
     }
 
     @OptIn(UnstableApi::class)
-    private fun failureErrorKey(details: String, throwable: Throwable?): String {
+    private fun failureErrorKey(
+        details: String,
+        throwable: Throwable?,
+    ): String {
         val httpError = throwable?.findDownloadFailureCause<HttpDataSource.InvalidResponseCodeException>()
         if (httpError != null) {
             return "http=${httpError.responseCode}"

@@ -1,13 +1,13 @@
 package su.afk.yummy.tv.domain.library.utils
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import su.afk.yummy.tv.domain.account.model.UserAnimeList
 import su.afk.yummy.tv.domain.library.model.ExternalListEntry
 import su.afk.yummy.tv.domain.library.model.ExternalListFormat
 import su.afk.yummy.tv.domain.library.model.ExternalListParseError
 import su.afk.yummy.tv.domain.library.model.ExternalListParseException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class MalXmlTransferUtilsIosTest {
     @Test

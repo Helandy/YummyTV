@@ -41,7 +41,10 @@ internal class WatchLaterStore(
         )
     }
 
-    override suspend fun delete(animeId: Int, episode: String) = dao.delete(animeId, episode, owner.currentAccountDataOwner())
+    override suspend fun delete(
+        animeId: Int,
+        episode: String,
+    ) = dao.delete(animeId, episode, owner.currentAccountDataOwner())
 
     override suspend fun deleteByAnimeId(animeId: Int) = dao.deleteByAnimeId(animeId, owner.currentAccountDataOwner())
 }

@@ -10,14 +10,14 @@ import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.desktop.utils.detailsLabel
-import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsStructureList
-import su.afk.yummy.tv.feature.settings.ui.desktop.view.StructureRow
 import su.afk.yummy.tv.feature.settings.model.DetailsButtonMoveDirection
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_reset
 import su.afk.yummy.tv.feature.settings.resources.settings_details_sections_title
+import su.afk.yummy.tv.feature.settings.ui.desktop.utils.detailsLabel
+import su.afk.yummy.tv.feature.settings.ui.desktop.view.SettingsStructureList
+import su.afk.yummy.tv.feature.settings.ui.desktop.view.StructureRow
 
 @Composable
 fun SettingsDetailsSectionsDesktopScreen(
@@ -33,7 +33,9 @@ fun SettingsDetailsSectionsDesktopScreen(
         onBack = { onEvent(SettingsState.Event.BackSelected) },
     ) {
         item {
-            OutlinedButton(onClick = { onEvent(SettingsState.Event.DetailsSectionsReset) }, modifier = Modifier.testTag("resetDetailsSections")) {
+            OutlinedButton(onClick = {
+                onEvent(SettingsState.Event.DetailsSectionsReset)
+            }, modifier = Modifier.testTag("resetDetailsSections")) {
                 Text(stringResource(Res.string.settings_details_sections_reset))
             }
         }

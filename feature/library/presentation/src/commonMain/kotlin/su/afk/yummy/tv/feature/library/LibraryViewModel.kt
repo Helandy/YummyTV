@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.library
 
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.plus
 import kotlinx.collections.immutable.toImmutableList
@@ -52,6 +49,9 @@ import su.afk.yummy.tv.feature.library.utils.historyProgressKey
 import su.afk.yummy.tv.feature.library.utils.userAnimeList
 import su.afk.yummy.tv.feature.player.IPlayerNavigator
 import su.afk.yummy.tv.feature.player.getPlayerDest
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 class LibraryViewModel internal constructor(
     private val tabStorage: LibraryTabStateStorage,
@@ -308,7 +308,11 @@ class LibraryViewModel internal constructor(
 
     private fun refreshRemoteListsIfStale() {
         if (signedInUserId <= 0) return
-        if (remoteSyncJob?.isActive == true || lastRemoteSyncSuccess?.elapsedNow()?.let { it < 1.minutes } == true) return
+        if (remoteSyncJob?.isActive == true ||
+            lastRemoteSyncSuccess?.elapsedNow()?.let { it < 1.minutes } == true
+        ) {
+            return
+        }
         refreshRemoteLists()
     }
 
@@ -446,14 +450,13 @@ class LibraryViewModel internal constructor(
         nav.navigate(detailsNavigator.getEpisodesDest(entry.animeId, entry.episode))
     }
 
-    private fun createWatchHistoryFlow() =
-        pagingFlow(
-            viewModelScope,
-            pageSize = 100,
-            // Пересмотр и разные озвучки дают повторы animeId+серия, поэтому в ключ входит
-            // время просмотра: дедуплицируется ровно «сервер отдал запись на двух страницах».
-            itemKey = { "${it.animeId}:${it.episode}:${it.watchedAtSeconds}" },
-        ) { limit, offset ->
-            getWatchHistoryPage(limit, offset)
-        }
+    private fun createWatchHistoryFlow() = pagingFlow(
+        viewModelScope,
+        pageSize = 100,
+        // Пересмотр и разные озвучки дают повторы animeId+серия, поэтому в ключ входит
+        // время просмотра: дедуплицируется ровно «сервер отдал запись на двух страницах».
+        itemKey = { "${it.animeId}:${it.episode}:${it.watchedAtSeconds}" },
+    ) { limit, offset ->
+        getWatchHistoryPage(limit, offset)
+    }
 }

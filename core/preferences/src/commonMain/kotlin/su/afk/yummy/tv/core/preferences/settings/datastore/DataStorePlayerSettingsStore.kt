@@ -61,9 +61,7 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchedL
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchedMediumRemainingMinutesKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.watchedShortRemainingMinutesKey
 
-internal class DataStorePlayerSettingsStore(
-    private val store: SettingsDataStore,
-) : PlayerSettingsStore {
+internal class DataStorePlayerSettingsStore(private val store: SettingsDataStore) : PlayerSettingsStore {
 
     override val preferredVideoQuality: Flow<PreferredVideoQuality> =
         store.enumFlow(preferredVideoQualityKey, PreferredVideoQuality.BEST)
@@ -110,7 +108,9 @@ internal class DataStorePlayerSettingsStore(
         store.boolean(playerDiagnosticsOverlayEnabledKey, false)
 
     override val openSubtitlesLanguage: Flow<String> = store.data.map { prefs ->
-        prefs[openSubtitlesLanguageKey]?.trim().orEmpty().ifBlank { PlayerSettingsStore.DEFAULT_OPEN_SUBTITLES_LANGUAGE }
+        prefs[openSubtitlesLanguageKey]?.trim().orEmpty().ifBlank {
+            PlayerSettingsStore.DEFAULT_OPEN_SUBTITLES_LANGUAGE
+        }
     }.distinctUntilChanged()
 
     override val holdToConfirmEnabled: Flow<Boolean> =
@@ -249,8 +249,7 @@ internal class DataStorePlayerSettingsStore(
     override suspend fun setShowOpeningOnTimeline(enabled: Boolean) =
         store.setBoolean(showOpeningOnTimelineKey, enabled)
 
-    override suspend fun setAutoPlayNextEpisode(enabled: Boolean) =
-        store.setBoolean(autoPlayNextEpisodeKey, enabled)
+    override suspend fun setAutoPlayNextEpisode(enabled: Boolean) = store.setBoolean(autoPlayNextEpisodeKey, enabled)
 
     override suspend fun setNextEpisodeSwitchDelaySeconds(seconds: Int) {
         store.edit { prefs ->
@@ -272,8 +271,7 @@ internal class DataStorePlayerSettingsStore(
     override suspend fun setPlayerDiagnosticsOverlayEnabled(enabled: Boolean) =
         store.setBoolean(playerDiagnosticsOverlayEnabledKey, enabled)
 
-    override suspend fun setHoldToConfirmEnabled(enabled: Boolean) =
-        store.setBoolean(holdToConfirmEnabledKey, enabled)
+    override suspend fun setHoldToConfirmEnabled(enabled: Boolean) = store.setBoolean(holdToConfirmEnabledKey, enabled)
 
     override suspend fun setPlayerOrientationMode(mode: PlayerOrientationMode) =
         store.setEnum(playerOrientationModeKey, mode)
@@ -302,8 +300,7 @@ internal class DataStorePlayerSettingsStore(
     override suspend fun dismissTvPlayerControlsTutorial() =
         store.setBoolean(tvPlayerControlsTutorialDismissedKey, true)
 
-    override suspend fun resetTvPlayerControlsTutorial() =
-        store.setBoolean(tvPlayerControlsTutorialDismissedKey, false)
+    override suspend fun resetTvPlayerControlsTutorial() = store.setBoolean(tvPlayerControlsTutorialDismissedKey, false)
 
     override suspend fun setTvPlayerVolumeKeysEnabled(enabled: Boolean) =
         store.setBoolean(tvPlayerVolumeKeysEnabledKey, enabled)
@@ -337,14 +334,12 @@ internal class DataStorePlayerSettingsStore(
     override suspend fun setVolumeStabilizationEnabled(enabled: Boolean) =
         store.setBoolean(volumeStabilizationEnabledKey, enabled)
 
-    override suspend fun setVideoEnhancementMode(mode: VideoEnhancementMode) =
-        store.edit { prefs ->
-            prefs[videoEnhancementModeKey] = mode.name
-            prefs.remove(deblurEnabledKey)
-        }
+    override suspend fun setVideoEnhancementMode(mode: VideoEnhancementMode) = store.edit { prefs ->
+        prefs[videoEnhancementModeKey] = mode.name
+        prefs.remove(deblurEnabledKey)
+    }
 
-    override suspend fun setAudioFocusDisabled(disabled: Boolean) =
-        store.setBoolean(audioFocusDisabledKey, disabled)
+    override suspend fun setAudioFocusDisabled(disabled: Boolean) = store.setBoolean(audioFocusDisabledKey, disabled)
 
     override suspend fun setPlayerBufferProfile(profile: PlayerBufferProfile) =
         store.setEnum(playerBufferProfileKey, profile)
@@ -352,11 +347,9 @@ internal class DataStorePlayerSettingsStore(
     override suspend fun setBrowserUserAgentProfile(profile: BrowserUserAgentProfile) =
         store.setEnum(browserUserAgentProfileKey, profile)
 
-    override suspend fun setPlayerResizeMode(mode: PlayerResizeMode) =
-        store.setEnum(playerResizeModeKey, mode)
+    override suspend fun setPlayerResizeMode(mode: PlayerResizeMode) = store.setEnum(playerResizeModeKey, mode)
 
-    override suspend fun setPlayerZoomLevel(level: PlayerZoomLevel) =
-        store.setEnum(playerZoomLevelKey, level)
+    override suspend fun setPlayerZoomLevel(level: PlayerZoomLevel) = store.setEnum(playerZoomLevelKey, level)
 
     override suspend fun setPlayerSubtitleStyle(settings: PlayerSubtitleStyleSettings) {
         store.edit { prefs ->
@@ -375,7 +368,10 @@ internal class DataStorePlayerSettingsStore(
         store.edit { prefs -> prefs[openSubtitlesLanguageKey] = normalized }
     }
 
-    override suspend fun setAnime4kDubbing(animeId: Int, dubbing: String) {
+    override suspend fun setAnime4kDubbing(
+        animeId: Int,
+        dubbing: String,
+    ) {
         val key = anime4kDubbingKey(animeId)
         store.edit { prefs -> prefs[key] = dubbing }
     }
@@ -447,21 +443,21 @@ internal class DataStorePlayerSettingsStore(
                 "|player:${playerName.normalizedPlayerResizeKeyPart()}",
         )
 
-        fun titleKeyPart(animeId: Int, animeTitle: String): String =
-            if (animeId > 0) {
-                "anime_id:$animeId"
-            } else {
-                "title:${animeTitle.normalizedPlayerResizeKeyPart()}"
-            }
+        fun titleKeyPart(
+            animeId: Int,
+            animeTitle: String,
+        ): String = if (animeId > 0) {
+            "anime_id:$animeId"
+        } else {
+            "title:${animeTitle.normalizedPlayerResizeKeyPart()}"
+        }
 
-        fun String.normalizedPlayerResizeKeyPart(): String =
-            trim()
-                .lowercase()
-                .replace(Regex("\\s+"), " ")
-                .ifBlank { "unknown" }
+        fun String.normalizedPlayerResizeKeyPart(): String = trim()
+            .lowercase()
+            .replace(Regex("\\s+"), " ")
+            .ifBlank { "unknown" }
 
-        fun PlayerResizeSettings.toPreferenceValue(): String =
-            "${resizeMode.name}|${zoomLevel.name}"
+        fun PlayerResizeSettings.toPreferenceValue(): String = "${resizeMode.name}|${zoomLevel.name}"
 
         fun String.toPlayerResizeSettings(): PlayerResizeSettings? {
             val parts = split('|')
@@ -474,8 +470,7 @@ internal class DataStorePlayerSettingsStore(
             return PlayerResizeSettings(resizeMode = mode, zoomLevel = level)
         }
 
-        fun PlayerMobileVideoTransformSettings.toPreferenceValue(): String =
-            "$scale|$offsetX|$offsetY"
+        fun PlayerMobileVideoTransformSettings.toPreferenceValue(): String = "$scale|$offsetX|$offsetY"
 
         fun String.toPlayerMobileVideoTransformSettings(): PlayerMobileVideoTransformSettings? {
             val parts = split('|')

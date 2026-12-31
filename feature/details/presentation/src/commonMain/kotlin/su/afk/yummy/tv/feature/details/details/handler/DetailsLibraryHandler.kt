@@ -31,16 +31,18 @@ internal class DetailsLibraryHandler(
     private val removeAnimeList: RemoveAnimeListUseCase,
     private val pendingMutationQueue: PendingMutationQueue,
 ) {
-    suspend fun refreshAuthorizedState(animeId: Int, forceRefresh: Boolean = false): Result<DetailsLibraryState?> =
-        runSuspendCatching { getAnimeListState(animeId, forceRefresh) }
-            .map { state ->
-                state ?: return@map null
-                DetailsLibraryState(
-                    isInLibrary = state.list != null,
-                    libraryList = state.list,
-                    isFavorite = state.isFavorite,
-                )
-            }
+    suspend fun refreshAuthorizedState(
+        animeId: Int,
+        forceRefresh: Boolean = false,
+    ): Result<DetailsLibraryState?> = runSuspendCatching { getAnimeListState(animeId, forceRefresh) }
+        .map { state ->
+            state ?: return@map null
+            DetailsLibraryState(
+                isInLibrary = state.list != null,
+                libraryList = state.list,
+                isFavorite = state.isFavorite,
+            )
+        }
 
     suspend fun removeFromLibrary(
         animeId: Int,
@@ -54,9 +56,7 @@ internal class DetailsLibraryHandler(
         if (!isSignedIn || previousList == null) return DetailsLibraryMutationResult.Success
 
         val result = runSuspendCatching { removeAnimeList(animeId) }
-        if (result.isSuccess) return DetailsLibraryMutationResult.Success
-
-        if (result.queueOnNetworkFailure(PendingMutation.RemoveList(animeId))) {
+        if (result.isSuccess || result.queueOnNetworkFailure(PendingMutation.RemoveList(animeId))) {
             return DetailsLibraryMutationResult.Success
         }
 
@@ -80,9 +80,7 @@ internal class DetailsLibraryHandler(
         if (!isSignedIn) return DetailsLibraryMutationResult.Success
 
         val result = runSuspendCatching { setAnimeList(animeId, list) }
-        if (result.isSuccess) return DetailsLibraryMutationResult.Success
-
-        if (result.queueOnNetworkFailure(PendingMutation.SetList(animeId, list.id))) {
+        if (result.isSuccess || result.queueOnNetworkFailure(PendingMutation.SetList(animeId, list.id))) {
             return DetailsLibraryMutationResult.Success
         }
 
@@ -114,9 +112,7 @@ internal class DetailsLibraryHandler(
         if (!isSignedIn) return DetailsLibraryMutationResult.Success
 
         val result = runSuspendCatching { setAnimeFavorite(animeId, favorite) }
-        if (result.isSuccess) return DetailsLibraryMutationResult.Success
-
-        if (result.queueOnNetworkFailure(PendingMutation.SetFavorite(animeId, favorite))) {
+        if (result.isSuccess || result.queueOnNetworkFailure(PendingMutation.SetFavorite(animeId, favorite))) {
             return DetailsLibraryMutationResult.Success
         }
 

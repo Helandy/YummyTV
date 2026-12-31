@@ -35,7 +35,7 @@ private val safeList = Safelist.none()
         "ul",
         "ol",
         "li",
-        "blockquote"
+        "blockquote",
     )
     .addAttributes("a", "href")
     .addAttributes("img", "src", "alt")
@@ -92,8 +92,8 @@ actual fun reviewAnnotatedText(block: ReviewContentBlock.Paragraph): AnnotatedSt
                     "h1", "h2", "h3" -> withStyle(
                         SpanStyle(
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 20.sp
-                        )
+                            fontSize = 20.sp,
+                        ),
                     ) { node.childNodes().forEach(::appendNode) }
 
                     "a" -> {
@@ -109,7 +109,9 @@ actual fun reviewAnnotatedText(block: ReviewContentBlock.Paragraph): AnnotatedSt
                             ) {
                                 node.childNodes().forEach(::appendNode)
                             }
-                        } else node.childNodes().forEach(::appendNode)
+                        } else {
+                            node.childNodes().forEach(::appendNode)
+                        }
                     }
 
                     "li" -> {

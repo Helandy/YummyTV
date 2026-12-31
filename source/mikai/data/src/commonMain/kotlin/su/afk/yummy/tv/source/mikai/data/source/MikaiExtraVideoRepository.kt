@@ -53,7 +53,9 @@ internal class MikaiExtraVideoRepository(
                 }
                 variant.episodes.mapNotNull { episode ->
                     val url = when (player) {
-                        FENIX_PLAYER -> mikaiFenixSourceUrl(mikaiFenixToken(episode.id, episode.url) ?: return@mapNotNull null)
+                        FENIX_PLAYER -> mikaiFenixSourceUrl(
+                            mikaiFenixToken(episode.id, episode.url) ?: return@mapNotNull null,
+                        )
                         MOON_PLAYER -> mikaiMoonSourceUrl(mikaiMoonId(episode.url) ?: return@mapNotNull null)
                         else -> mikaiSourceUrl(mikaiVodId(episode.id, episode.url) ?: return@mapNotNull null)
                     }

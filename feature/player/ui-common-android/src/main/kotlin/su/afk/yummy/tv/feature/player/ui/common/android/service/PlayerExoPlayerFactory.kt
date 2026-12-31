@@ -1,3 +1,6 @@
+// Синхронная фабрика ExoPlayer.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.feature.player.ui.common.android.service
 
 import android.app.ActivityManager
@@ -113,25 +116,24 @@ internal class PlayerExoPlayerFactory(
      * Читаем все нужные настройки одним параллельным блоком на `Dispatchers.IO` с общим таймаутом
      * [BUFFER_PROFILE_READ_TIMEOUT_MS] (вместо трёх последовательных `runBlocking`).
      */
-    private fun readStartupSettings(includeEnhancementMode: Boolean): PlayerStartupSettings =
-        runBlocking {
-            withTimeoutOrNull(BUFFER_PROFILE_READ_TIMEOUT_MS) {
-                withContext(Dispatchers.IO) {
-                    val bufferProfile = async { settingsStore.playerBufferProfile.first() }
-                    val audioFocusDisabled = async { settingsStore.audioFocusDisabled.first() }
-                    val enhancementMode = if (includeEnhancementMode) {
-                        async { settingsStore.videoEnhancementMode.first() }
-                    } else {
-                        null
-                    }
-                    PlayerStartupSettings(
-                        bufferProfile = bufferProfile.await(),
-                        audioFocusDisabled = audioFocusDisabled.await(),
-                        enhancementMode = enhancementMode?.await() ?: VideoEnhancementMode.OFF,
-                    )
+    private fun readStartupSettings(includeEnhancementMode: Boolean): PlayerStartupSettings = runBlocking {
+        withTimeoutOrNull(BUFFER_PROFILE_READ_TIMEOUT_MS) {
+            withContext(Dispatchers.IO) {
+                val bufferProfile = async { settingsStore.playerBufferProfile.first() }
+                val audioFocusDisabled = async { settingsStore.audioFocusDisabled.first() }
+                val enhancementMode = if (includeEnhancementMode) {
+                    async { settingsStore.videoEnhancementMode.first() }
+                } else {
+                    null
                 }
+                PlayerStartupSettings(
+                    bufferProfile = bufferProfile.await(),
+                    audioFocusDisabled = audioFocusDisabled.await(),
+                    enhancementMode = enhancementMode?.await() ?: VideoEnhancementMode.OFF,
+                )
             }
-        } ?: PlayerStartupSettings()
+        }
+    } ?: PlayerStartupSettings()
 
     private data class PlayerStartupSettings(
         val bufferProfile: PlayerBufferProfile = PlayerBufferProfile.SMALL,

@@ -21,9 +21,7 @@ import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 
 /** Поиск ТВ в локальной сети по NSD. */
-internal class NsdDeviceDiscovery(
-    private val context: Context,
-) {
+internal class NsdDeviceDiscovery(private val context: Context) {
     private val nsdManager by lazy { context.getSystemService(Context.NSD_SERVICE) as NsdManager }
 
     fun devices(): Flow<List<DiscoveredDevice>> = callbackFlow {
@@ -52,11 +50,17 @@ internal class NsdDeviceDiscovery(
 
             override fun onDiscoveryStopped(serviceType: String) = Unit
 
-            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
+            override fun onStartDiscoveryFailed(
+                serviceType: String,
+                errorCode: Int,
+            ) {
                 close(SessionTransferException("Discovery failed: $errorCode"))
             }
 
-            override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {
+            override fun onStopDiscoveryFailed(
+                serviceType: String,
+                errorCode: Int,
+            ) {
                 runCatching { nsdManager.stopServiceDiscovery(this) }
             }
         }
@@ -70,8 +74,9 @@ internal class NsdDeviceDiscovery(
         awaitClose { runCatching { nsdManager.stopServiceDiscovery(listener) } }
     }.flowOn(Dispatchers.IO)
 
-    private fun snapshot(found: Map<String, DiscoveredDevice>): List<DiscoveredDevice> =
-        synchronized(found) { found.values.toList() }
+    private fun snapshot(found: Map<String, DiscoveredDevice>): List<DiscoveredDevice> = synchronized(found) {
+        found.values.toList()
+    }
 
     private suspend fun resolve(service: NsdServiceInfo): DiscoveredDevice? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -126,7 +131,10 @@ internal class NsdDeviceDiscovery(
             nsdManager.resolveService(
                 service,
                 object : NsdManager.ResolveListener {
-                    override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                    override fun onResolveFailed(
+                        serviceInfo: NsdServiceInfo,
+                        errorCode: Int,
+                    ) {
                         if (continuation.isActive) continuation.resume(null)
                     }
 

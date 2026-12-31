@@ -51,7 +51,10 @@ internal class AccountSessionsDelegate(
 
     suspend fun getSession(): AccountSession = observeSession().first()
 
-    suspend fun saveSignIn(profile: YaniProfileDto, token: String): YaniAccount {
+    suspend fun saveSignIn(
+        profile: YaniProfileDto,
+        token: String,
+    ): YaniAccount {
         val previous = readOrMigrateSessions()
         val account = profileCache.saveProfileAfterSignIn(profile)
         activate(previous, SavedYaniSessions(account.id, previous.tokensByUserId + (account.id to token)), account)
@@ -182,22 +185,28 @@ internal class AccountSessionsDelegate(
     }
 
     /** Выполняет короткую смену сессии даже если экран входа уже ушёл из композиции. */
-    private suspend fun activate(previous: SavedYaniSessions, next: SavedYaniSessions, account: YaniAccount?) =
-        withContext(NonCancellable) {
-            val changed = previous.activeUserId != next.activeUserId
-            if (changed) animeStorage.expireAllVideos()
-            val oldAccount = previous.activeUserId?.let { profileCache.accountFor(it) }
-            try {
-                if (changed) settingsStore.clearYaniAccount()
-                profileCache.projectAccount(account)
-                yaniAuthPreferences.writeSavedSessions(next)
-            } catch (error: Exception) {
-                runSuspendCatching { profileCache.projectAccount(oldAccount) }
-                throw error
-            }
+    private suspend fun activate(
+        previous: SavedYaniSessions,
+        next: SavedYaniSessions,
+        account: YaniAccount?,
+    ) = withContext(NonCancellable) {
+        val changed = previous.activeUserId != next.activeUserId
+        if (changed) animeStorage.expireAllVideos()
+        val oldAccount = previous.activeUserId?.let { profileCache.accountFor(it) }
+        try {
+            if (changed) settingsStore.clearYaniAccount()
+            profileCache.projectAccount(account)
+            yaniAuthPreferences.writeSavedSessions(next)
+        } catch (error: Exception) {
+            runSuspendCatching { profileCache.projectAccount(oldAccount) }
+            throw error
         }
+    }
 
-    private suspend fun performLogoutLocked(previous: SavedYaniSessions, userId: Int?) {
+    private suspend fun performLogoutLocked(
+        previous: SavedYaniSessions,
+        userId: Int?,
+    ) {
         withContext(NonCancellable) {
             runSuspendCatching { withTimeoutOrNull(LOGOUT_REQUEST_TIMEOUT_MS) { api.logout() } }
             val remaining = previous.tokensByUserId - (userId ?: 0)

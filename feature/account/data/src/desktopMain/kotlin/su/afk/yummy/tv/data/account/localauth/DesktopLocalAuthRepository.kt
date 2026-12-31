@@ -1,27 +1,5 @@
 package su.afk.yummy.tv.data.account.localauth
 
-import su.afk.yummy.tv.data.account.utils.LocalAuthCrypto
-import kotlinx.serialization.json.Json
-import su.afk.yummy.tv.data.account.repository.PairingEndpoint
-import su.afk.yummy.tv.data.account.repository.NsdLocalAuthRepository
-import su.afk.yummy.tv.domain.account.repository.AccountRepository
-import javax.jmdns.ServiceInfo
-import java.io.IOException
-import java.net.Inet4Address
-import java.net.InetAddress
-import java.net.NetworkInterface
-import java.security.SecureRandom
-import java.util.Base64
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
-import javax.crypto.Cipher
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.PBEKeySpec
-import javax.crypto.spec.SecretKeySpec
-import javax.jmdns.JmDNS
-import javax.jmdns.ServiceEvent
-import javax.jmdns.ServiceListener
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
@@ -37,13 +15,35 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.data.account.dto.auth.SessionTransferDto
 import su.afk.yummy.tv.data.account.dto.auth.SessionTransferErrorDto
+import su.afk.yummy.tv.data.account.repository.NsdLocalAuthRepository
+import su.afk.yummy.tv.data.account.repository.PairingEndpoint
+import su.afk.yummy.tv.data.account.utils.LocalAuthCrypto
 import su.afk.yummy.tv.domain.account.model.DiscoveredDevice
 import su.afk.yummy.tv.domain.account.model.LocalAuthError
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.domain.account.model.SessionTransferException
+import su.afk.yummy.tv.domain.account.repository.AccountRepository
 import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
+import java.io.IOException
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.NetworkInterface
+import java.security.SecureRandom
+import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import javax.crypto.Cipher
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
+import javax.jmdns.JmDNS
+import javax.jmdns.ServiceEvent
+import javax.jmdns.ServiceInfo
+import javax.jmdns.ServiceListener
 
 /** Advertise a receiving session or discover a nearby device for an explicit transfer. */
 class DesktopLocalAuthRepository(
@@ -146,17 +146,21 @@ class DesktopLocalAuthRepository(
         }
     }.flowOn(Dispatchers.IO)
 
-    override suspend fun transferSession(device: DiscoveredDevice, pin: String, refreshToken: String) {
+    override suspend fun transferSession(
+        device: DiscoveredDevice,
+        pin: String,
+        refreshToken: String,
+    ) {
         withContext(Dispatchers.IO) {
             val target = runCatching { InetAddress.getByName(device.host.removePrefix("[").removeSuffix("]")) }
                 .getOrNull() as? Inet4Address
-            if (device.port !in 1..65535 || target == null ||
-                !(target.isSiteLocalAddress || target.isLinkLocalAddress) || target.isLoopbackAddress || target.isMulticastAddress
-            ) {
+            val isPrivateLan = target?.let { it.isSiteLocalAddress || it.isLinkLocalAddress } == true
+            val isForbiddenLan = target?.let { it.isLoopbackAddress || it.isMulticastAddress } == true
+            if (device.port !in 1..65535 || !isPrivateLan || isForbiddenLan) {
                 throw SessionTransferException("Invalid local TV address")
             }
             val encrypted = LocalAuthCrypto.encrypt(refreshToken, pin)
-            val urlHost = target.hostAddress
+            val urlHost = checkNotNull(target).hostAddress
             val response = httpClient.post("http://$urlHost:${device.port}/transfer") {
                 contentType(ContentType.Application.Json)
                 setBody(SessionTransferDto(encryptedToken = encrypted.data, iv = encrypted.iv, salt = encrypted.salt))

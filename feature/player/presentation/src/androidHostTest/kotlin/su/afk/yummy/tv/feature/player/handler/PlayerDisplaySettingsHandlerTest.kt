@@ -71,7 +71,9 @@ class PlayerDisplaySettingsHandlerTest : BaseUnitTest() {
         every { store.playerResizeSettings(ANIME_ID, any(), "Other") } returns MutableStateFlow(PlayerResizeSettings())
         every { store.playerMobileVideoTransformSettings(ANIME_ID, any(), "Other") } returns
             MutableStateFlow(PlayerMobileVideoTransformSettings())
-        host.update { copy(sourceGraph = sourceGraph.copy(balancers = sourceGraph.balancers.map { it.copy(name = "Other") })) }
+        host.update {
+            copy(sourceGraph = sourceGraph.copy(balancers = sourceGraph.balancers.map { it.copy(name = "Other") }))
+        }
 
         handler.observeActive(host.host)
         kodikResize.value = PlayerResizeSettings(PlayerResizeMode.STRETCH)

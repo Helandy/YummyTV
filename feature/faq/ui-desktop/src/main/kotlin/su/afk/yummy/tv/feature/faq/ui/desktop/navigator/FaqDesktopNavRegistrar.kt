@@ -8,16 +8,18 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.faq.FaqViewModel
 import su.afk.yummy.tv.feature.faq.IDesktopFaqEntry
-import su.afk.yummy.tv.feature.faq.ui.desktop.FaqDesktopScreen
 import su.afk.yummy.tv.feature.faq.navigator.FaqDestination
+import su.afk.yummy.tv.feature.faq.ui.desktop.FaqDesktopScreen
 
 class FaqDesktopNavRegistrar : IDesktopFaqEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<FaqDestination> {
-                val viewModel = appViewModel<FaqViewModel>()
-                val state by viewModel.state.collectAsState()
-                FaqDesktopScreen(state, viewModel.effect, viewModel::setEvent)
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<FaqDestination> {
+            val viewModel = appViewModel<FaqViewModel>()
+            val state by viewModel.state.collectAsState()
+            FaqDesktopScreen(state, viewModel.effect, viewModel::setEvent)
         }
+    }
 }

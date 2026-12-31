@@ -32,7 +32,11 @@ fun TitleListCardChips(
 ) {
     // «Вышел» — состояние большинства тайтлов, подпись о нём только шумит.
     val releaseStatus = item.releaseStatus?.takeIf { it != AnimeReleaseStatus.RELEASED }
-    if (year == null && releaseStatus == null && !item.isFavorite && item.listStatus == null && ownerRating == null) return
+    val hasMetadata = year != null || releaseStatus != null || ownerRating != null
+    val hasUserMarks = item.isFavorite || item.listStatus != null
+    if (!hasMetadata && !hasUserMarks) {
+        return
+    }
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(4.dp),

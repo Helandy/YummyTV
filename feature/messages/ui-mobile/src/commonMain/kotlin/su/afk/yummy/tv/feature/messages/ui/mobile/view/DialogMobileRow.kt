@@ -22,13 +22,16 @@ import su.afk.yummy.tv.feature.messages.ui.mobile.utils.displayName
 import su.afk.yummy.tv.feature.messages.ui.mobile.utils.formatMessageDate
 
 @Composable
-internal fun DialogMobileRow(dialog: DialogSummary, onClick: () -> Unit) {
+internal fun DialogMobileRow(
+    dialog: DialogSummary,
+    onClick: () -> Unit,
+) {
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -38,7 +41,7 @@ internal fun DialogMobileRow(dialog: DialogSummary, onClick: () -> Unit) {
             DialogMobileAvatar(avatarUrl = dialog.avatarUrl, name = dialog.displayName())
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

@@ -148,18 +148,32 @@ class VideoDownloadAnalyticsTest : BaseUnitTest() {
         val events = mutableListOf<TrackedEvent>()
         val errors = mutableListOf<ReportedError>()
 
-        override fun track(eventName: String, params: Map<String, String>) {
+        override fun track(
+            eventName: String,
+            params: Map<String, String>,
+        ) {
             events += TrackedEvent(eventName, params)
         }
 
-        override fun reportError(message: String, throwable: Throwable, groupIdentifier: String?) {
+        override fun reportError(
+            message: String,
+            throwable: Throwable,
+            groupIdentifier: String?,
+        ) {
             errors += ReportedError(message, throwable, groupIdentifier)
         }
 
-        override fun log(tag: String, throwable: Throwable?, message: () -> String) = Unit
+        override fun log(
+            tag: String,
+            throwable: Throwable?,
+            message: () -> String,
+        ) = Unit
     }
 
-    private data class TrackedEvent(val name: String, val params: Map<String, String>)
+    private data class TrackedEvent(
+        val name: String,
+        val params: Map<String, String>,
+    )
     private data class ReportedError(
         val message: String,
         val throwable: Throwable,

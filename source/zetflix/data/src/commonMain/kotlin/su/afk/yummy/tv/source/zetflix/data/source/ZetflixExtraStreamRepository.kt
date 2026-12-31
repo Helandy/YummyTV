@@ -25,12 +25,10 @@ internal class ZetflixExtraStreamRepository(
         }
     }
 
-    private fun ZetflixStreams.toStream(): PlayerStreamResolveResult.Stream {
-        return PlayerStreamResolveResult.Stream(
-            url = url,
-            headers = headers,
-            qualities = qualities.takeIf { it.isNotEmpty() },
-            qualityHeaders = qualities.keys.associateWith { headers },
-        )
-    }
+    private fun ZetflixStreams.toStream(): PlayerStreamResolveResult.Stream = PlayerStreamResolveResult.Stream(
+        url = url,
+        headers = headers,
+        qualities = qualities.takeIf { it.isNotEmpty() },
+        qualityHeaders = qualities.keys.associateWith { headers },
+    )
 }

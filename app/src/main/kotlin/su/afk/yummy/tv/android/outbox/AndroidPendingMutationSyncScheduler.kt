@@ -22,9 +22,7 @@ import java.util.concurrent.TimeUnit
  * `PendingMutationSyncWorker`.
  */
 
-class AndroidPendingMutationSyncScheduler(
-    private val context: Context,
-) : PendingMutationSyncScheduler {
+class AndroidPendingMutationSyncScheduler(private val context: Context) : PendingMutationSyncScheduler {
 
     fun schedule() {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -74,10 +72,9 @@ class AndroidPendingMutationSyncScheduler(
         )
     }
 
-    private fun networkConstraints() =
-        Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
+    private fun networkConstraints() = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .build()
 
     private companion object {
         const val FLUSH_WORK_NAME = "pending_mutation_flush"

@@ -1,8 +1,8 @@
 package su.afk.yummy.tv.data.account.repository
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -39,37 +39,40 @@ class YaniAnimeExtrasRepository(
     private val settingsStore: YaniAccountSettingsStore,
 ) : AnimeExtrasRepository {
 
-    override suspend fun getRatingSummary(animeId: Int, forceRefresh: Boolean): AnimeRatingSummary =
-        withContext(Dispatchers.IO) {
-            offlineFirstCache(
-                forceRefresh = forceRefresh,
-                read = { accountStorage.getRatingBuckets(animeId) },
-                isFresh = { it.isFresh(ANIME_EXTRAS_TTL_MS) },
-                toDomain = { it.toRatingSummary() },
-                fetchAndSave = { fetchRatingSummary(animeId) },
-            )
-        }
+    override suspend fun getRatingSummary(
+        animeId: Int,
+        forceRefresh: Boolean,
+    ): AnimeRatingSummary = withContext(Dispatchers.IO) {
+        offlineFirstCache(
+            forceRefresh = forceRefresh,
+            read = { accountStorage.getRatingBuckets(animeId) },
+            isFresh = { it.isFresh(ANIME_EXTRAS_TTL_MS) },
+            toDomain = { it.toRatingSummary() },
+            fetchAndSave = { fetchRatingSummary(animeId) },
+        )
+    }
 
-    override suspend fun getUserRating(animeId: Int): Int? =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.currentUserId()
-            if (userId <= 0) return@withContext null
-            offlineFirstCache(
-                read = { accountStorage.getUserRating(userId, animeId) },
-                isFresh = { it.isFresh(ANIME_USER_RATING_TTL_MS) },
-                toDomain = { it.toUserRating() },
-                fetchAndSave = { fetchUserRating(userId, animeId) },
-            )
-        }
+    override suspend fun getUserRating(animeId: Int): Int? = withContext(Dispatchers.IO) {
+        val userId = settingsStore.currentUserId()
+        if (userId <= 0) return@withContext null
+        offlineFirstCache(
+            read = { accountStorage.getUserRating(userId, animeId) },
+            isFresh = { it.isFresh(ANIME_USER_RATING_TTL_MS) },
+            toDomain = { it.toUserRating() },
+            fetchAndSave = { fetchUserRating(userId, animeId) },
+        )
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeUserRating(animeId: Int): Flow<Int?> =
-        flow { emit(settingsStore.currentUserId()) }
-            .flatMapLatest { userId -> accountStorage.observeUserRating(userId, animeId) }
-            .map { entry -> entry?.toUserRating() }
-            .distinctUntilChanged()
+    override fun observeUserRating(animeId: Int): Flow<Int?> = flow { emit(settingsStore.currentUserId()) }
+        .flatMapLatest { userId -> accountStorage.observeUserRating(userId, animeId) }
+        .map { entry -> entry?.toUserRating() }
+        .distinctUntilChanged()
 
-    override suspend fun setRating(animeId: Int, rating: Int) = withContext(Dispatchers.IO) {
+    override suspend fun setRating(
+        animeId: Int,
+        rating: Int,
+    ) = withContext(Dispatchers.IO) {
         val userId = settingsStore.currentUserId()
         api.setRating(animeId, rating)
         updateCachedUserRating(userId, animeId, rating)
@@ -83,42 +86,42 @@ class YaniAnimeExtrasRepository(
         accountStorage.deleteRatingBuckets(animeId)
     }
 
-    override suspend fun getListStats(animeId: Int, forceRefresh: Boolean): AnimeListStats =
-        withContext(Dispatchers.IO) {
-            offlineFirstCache(
-                forceRefresh = forceRefresh,
-                read = { accountStorage.getListStats(animeId) },
-                isFresh = { it.isFresh(ANIME_EXTRAS_TTL_MS) },
-                toDomain = { it.toAnimeListStats() },
-                fetchAndSave = { fetchListStats(animeId) },
-            )
-        }
+    override suspend fun getListStats(
+        animeId: Int,
+        forceRefresh: Boolean,
+    ): AnimeListStats = withContext(Dispatchers.IO) {
+        offlineFirstCache(
+            forceRefresh = forceRefresh,
+            read = { accountStorage.getListStats(animeId) },
+            isFresh = { it.isFresh(ANIME_EXTRAS_TTL_MS) },
+            toDomain = { it.toAnimeListStats() },
+            fetchAndSave = { fetchListStats(animeId) },
+        )
+    }
 
-    override suspend fun getCachedListStats(animeId: Int): AnimeListStats? =
-        withContext(Dispatchers.IO) {
-            accountStorage.getListStats(animeId)
-                ?.takeIf { it.isFresh(ANIME_EXTRAS_TTL_MS) }
-                ?.toAnimeListStats()
-        }
+    override suspend fun getCachedListStats(animeId: Int): AnimeListStats? = withContext(Dispatchers.IO) {
+        accountStorage.getListStats(animeId)
+            ?.takeIf { it.isFresh(ANIME_EXTRAS_TTL_MS) }
+            ?.toAnimeListStats()
+    }
 
     override suspend fun getCollections(
         animeId: Int,
         limit: Int,
         offset: Int,
         forceRefresh: Boolean,
-    ): List<AnimeCollectionSummary> =
-        withContext(Dispatchers.IO) {
-            val languageCode = settingsStore.currentLanguageCode()
-            val pageKey = animeCollectionsPageKey(animeId, limit, offset, languageCode)
-            getCollectionsPage(
-                pageKey = pageKey,
-                languageCode = languageCode,
-                forceRefresh = forceRefresh,
-                fetch = {
-                    api.getAnimeCollections(animeId, limit, offset)
-                },
-            )
-        }
+    ): List<AnimeCollectionSummary> = withContext(Dispatchers.IO) {
+        val languageCode = settingsStore.currentLanguageCode()
+        val pageKey = animeCollectionsPageKey(animeId, limit, offset, languageCode)
+        getCollectionsPage(
+            pageKey = pageKey,
+            languageCode = languageCode,
+            forceRefresh = forceRefresh,
+            fetch = {
+                api.getAnimeCollections(animeId, limit, offset)
+            },
+        )
+    }
 
     private suspend fun fetchRatingSummary(animeId: Int): AccountRatingBucketsCache {
         val cache = api.getRatingBuckets(animeId).toRatingBucketsCache(
@@ -138,7 +141,10 @@ class YaniAnimeExtrasRepository(
         return cache
     }
 
-    private suspend fun fetchUserRating(userId: Int, animeId: Int): AccountUserRatingEntry {
+    private suspend fun fetchUserRating(
+        userId: Int,
+        animeId: Int,
+    ): AccountUserRatingEntry {
         val rating = api.getUserRating(animeId)
             .user
             ?.rating
@@ -178,7 +184,11 @@ class YaniAnimeExtrasRepository(
         },
     )
 
-    private suspend fun updateCachedUserRating(userId: Int, animeId: Int, rating: Int?) {
+    private suspend fun updateCachedUserRating(
+        userId: Int,
+        animeId: Int,
+        rating: Int?,
+    ) {
         accountStorage.saveUserRating(
             rating.toUserRatingEntry(
                 userId = userId,
@@ -193,6 +203,5 @@ class YaniAnimeExtrasRepository(
         limit: Int,
         offset: Int,
         language: String,
-    ): String =
-        "anime:$animeId:$limit:$offset:$language"
+    ): String = "anime:$animeId:$limit:$offset:$language"
 }

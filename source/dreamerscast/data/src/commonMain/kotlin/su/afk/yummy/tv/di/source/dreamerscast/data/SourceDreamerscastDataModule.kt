@@ -18,8 +18,12 @@ val sourceDreamerscastDataModule = module {
     factory { DreamerscastExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { DreamerscastExtraVideoRepository(findAvailability = get()) }
     single<DreamerscastRepository> { get<DreamerscastRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceDreamerscastData.bindExtraVideoRepository")) { get<DreamerscastExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceDreamerscastData.bindExtraStreamRepository")) { get<DreamerscastExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceDreamerscastData.bindExtraVideoRepository")) {
+        get<DreamerscastExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceDreamerscastData.bindExtraStreamRepository")) {
+        get<DreamerscastExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

@@ -17,15 +17,11 @@ internal data class FenixPlaylistDto(
 
 /** Доступ к `GET /api/playback/{slug}/episodes/{edition}/{номер}`: уходит заголовком `X-Fenix-Playback`. */
 @Serializable
-internal data class FenixPlaybackDto(
-    val token: String? = null,
-)
+internal data class FenixPlaybackDto(val token: String? = null)
 
 /** Ответ `GET /api/playback/{slug}/episodes/{edition}/{номер}`: серия с потоками и озвучками. */
 @Serializable
-internal data class FenixEpisodeDetailDto(
-    val episode: FenixEpisodeDto? = null,
-)
+internal data class FenixEpisodeDetailDto(val episode: FenixEpisodeDto? = null)
 
 @Serializable
 internal data class FenixEpisodeDto(

@@ -27,14 +27,19 @@ internal class NotificationsFocusRequesters {
     private val deleteFocusRequesterCache = mutableMapOf<Int, FocusRequester>()
 
     /** Index 0 aliases [contentFocusRequester] (see its doc); everything else is id-cached. */
-    fun rowFocusRequester(index: Int, notificationId: Int): FocusRequester =
+    fun rowFocusRequester(
+        index: Int,
+        notificationId: Int,
+    ): FocusRequester =
         if (index == 0) contentFocusRequester else rowFocusRequesterCache.getOrPut(notificationId) { FocusRequester() }
 
-    fun readFocusRequester(notificationId: Int): FocusRequester =
-        readFocusRequesterCache.getOrPut(notificationId) { FocusRequester() }
+    fun readFocusRequester(notificationId: Int): FocusRequester = readFocusRequesterCache.getOrPut(notificationId) {
+        FocusRequester()
+    }
 
-    fun deleteFocusRequester(notificationId: Int): FocusRequester =
-        deleteFocusRequesterCache.getOrPut(notificationId) { FocusRequester() }
+    fun deleteFocusRequester(notificationId: Int): FocusRequester = deleteFocusRequesterCache.getOrPut(notificationId) {
+        FocusRequester()
+    }
 
     /** Built on demand for list key focus restore; same index-0 aliasing as [rowFocusRequester]. */
     fun rowFocusRequestersById(notificationIds: List<Int>): Map<Int, FocusRequester> =

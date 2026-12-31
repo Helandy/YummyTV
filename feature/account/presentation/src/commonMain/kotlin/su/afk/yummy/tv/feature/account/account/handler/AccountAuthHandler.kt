@@ -35,61 +35,60 @@ internal class AccountAuthHandler(
     suspend fun login(
         credentials: AccountLoginCredentials,
         captchaResponse: String?,
-    ): AccountLoginResult =
-        runSuspendCatching {
-            loginUseCase(credentials.login, credentials.password, captchaResponse)
-        }.fold(
-            onSuccess = { account ->
-                syncLocalWatchesAfterLogin()
-                refreshHomeFeedAfterLogin()
-                AccountLoginResult.Success(account)
-            },
-            onFailure = { error ->
-                when {
-                    error is AccountCaptchaRequiredException ->
-                        AccountLoginResult.CaptchaRequired(rejected = captchaResponse != null)
+    ): AccountLoginResult = runSuspendCatching {
+        loginUseCase(credentials.login, credentials.password, captchaResponse)
+    }.fold(
+        onSuccess = { account ->
+            syncLocalWatchesAfterLogin()
+            refreshHomeFeedAfterLogin()
+            AccountLoginResult.Success(account)
+        },
+        onFailure = { error ->
+            when {
+                error is AccountCaptchaRequiredException ->
+                    AccountLoginResult.CaptchaRequired(rejected = captchaResponse != null)
 
-                    error is LoginException -> AccountLoginResult.Failure(error.message)
-                    else -> AccountLoginResult.Failure(describeUnexpectedLoginFailure(error))
-                }
-            },
-        )
+                error is LoginException -> AccountLoginResult.Failure(error.message)
+                else -> AccountLoginResult.Failure(describeUnexpectedLoginFailure(error))
+            }
+        },
+    )
 
-    suspend fun preparePasskeyLogin(): PasskeyLoginPrepareResult =
-        runSuspendCatching { getPasskeyLoginRequestUseCase() }.fold(
-            onSuccess = { request -> PasskeyLoginPrepareResult.Ready(request) },
-            onFailure = { error ->
-                val message = if (error is LoginException) {
-                    error.message
-                } else {
-                    describeUnexpectedLoginFailure(error)
-                }
-                PasskeyLoginPrepareResult.Failure(message)
-            },
-        )
+    suspend fun preparePasskeyLogin(): PasskeyLoginPrepareResult = runSuspendCatching {
+        getPasskeyLoginRequestUseCase()
+    }.fold(
+        onSuccess = { request -> PasskeyLoginPrepareResult.Ready(request) },
+        onFailure = { error ->
+            val message = if (error is LoginException) {
+                error.message
+            } else {
+                describeUnexpectedLoginFailure(error)
+            }
+            PasskeyLoginPrepareResult.Failure(message)
+        },
+    )
 
     suspend fun loginWithPasskey(
         challengeId: Long,
         authenticationResponseJson: String,
-    ): AccountLoginResult =
-        runSuspendCatching {
-            loginWithPasskeyUseCase(challengeId, authenticationResponseJson)
-        }.fold(
-            onSuccess = { account ->
-                syncLocalWatchesAfterLogin()
-                refreshHomeFeedAfterLogin()
-                AccountLoginResult.Success(account)
-            },
-            onFailure = { error ->
-                when {
-                    error is AccountCaptchaRequiredException ->
-                        AccountLoginResult.CaptchaRequired(rejected = false)
+    ): AccountLoginResult = runSuspendCatching {
+        loginWithPasskeyUseCase(challengeId, authenticationResponseJson)
+    }.fold(
+        onSuccess = { account ->
+            syncLocalWatchesAfterLogin()
+            refreshHomeFeedAfterLogin()
+            AccountLoginResult.Success(account)
+        },
+        onFailure = { error ->
+            when {
+                error is AccountCaptchaRequiredException ->
+                    AccountLoginResult.CaptchaRequired(rejected = false)
 
-                    error is LoginException -> AccountLoginResult.Failure(error.message)
-                    else -> AccountLoginResult.Failure(describeUnexpectedLoginFailure(error))
-                }
-            },
-        )
+                error is LoginException -> AccountLoginResult.Failure(error.message)
+                else -> AccountLoginResult.Failure(describeUnexpectedLoginFailure(error))
+            }
+        },
+    )
 
     /**
      * Причина падения входа за пределами серверного отказа: сеть, Keystore, база, парсинг.
@@ -109,11 +108,10 @@ internal class AccountAuthHandler(
 
     suspend fun logout(): Boolean = runSuspendCatching { logoutUseCase() }.isSuccess
 
-    suspend fun refreshProfile(): AccountRefreshResult =
-        runSuspendCatching { refreshAccountUseCase() }.fold(
-            onSuccess = { account -> AccountRefreshResult.Success(account) },
-            onFailure = { AccountRefreshResult.Failure },
-        )
+    suspend fun refreshProfile(): AccountRefreshResult = runSuspendCatching { refreshAccountUseCase() }.fold(
+        onSuccess = { account -> AccountRefreshResult.Success(account) },
+        onFailure = { AccountRefreshResult.Failure },
+    )
 
     private suspend fun syncLocalWatchesAfterLogin() {
         runSuspendCatching {

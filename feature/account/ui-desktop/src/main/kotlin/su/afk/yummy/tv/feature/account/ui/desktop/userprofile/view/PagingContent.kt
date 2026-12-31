@@ -11,14 +11,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_retry
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_section_empty
 import su.afk.yummy.tv.feature.account.resources.user_profile_section_error
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @Composable
-internal fun PagingContent(loadState: LoadState, count: Int, onRetry: () -> Unit, content: @Composable () -> Unit) {
+internal fun PagingContent(
+    loadState: LoadState,
+    count: Int,
+    onRetry: () -> Unit,
+    content: @Composable () -> Unit,
+) {
     when {
         loadState is LoadState.Loading && count == 0 -> CircularProgressIndicator()
         loadState is LoadState.Error && count == 0 -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

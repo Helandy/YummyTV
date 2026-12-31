@@ -17,15 +17,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.domain.catalog.model.SearchSort
-import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.ageOptions
-import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.label
-import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.seasonOptions
-import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.statusOptions
 import su.afk.yummy.tv.feature.catalog.resources.Res
 import su.afk.yummy.tv.feature.catalog.resources.search_filter_age
 import su.afk.yummy.tv.feature.catalog.resources.search_filter_exclude_genres
@@ -43,6 +39,10 @@ import su.afk.yummy.tv.feature.catalog.resources.search_filters_apply
 import su.afk.yummy.tv.feature.catalog.resources.search_filters_loading
 import su.afk.yummy.tv.feature.catalog.resources.search_filters_reset
 import su.afk.yummy.tv.feature.catalog.resources.search_mobile_filters_apply_with_count
+import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.ageOptions
+import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.label
+import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.seasonOptions
+import su.afk.yummy.tv.feature.catalog.ui.mobile.utils.statusOptions
 @Composable
 internal fun ColumnScope.CatalogMobileFilterBody(
     draftFilters: SearchFilters,

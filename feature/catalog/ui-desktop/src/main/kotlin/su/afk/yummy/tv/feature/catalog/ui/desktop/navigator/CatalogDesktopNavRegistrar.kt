@@ -10,25 +10,27 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.catalog.CatalogState
 import su.afk.yummy.tv.feature.catalog.CatalogViewModel
 import su.afk.yummy.tv.feature.catalog.IDesktopCatalogEntry
-import su.afk.yummy.tv.feature.catalog.ui.desktop.CatalogDesktopScreen
 import su.afk.yummy.tv.feature.catalog.navigator.CatalogDestination
+import su.afk.yummy.tv.feature.catalog.ui.desktop.CatalogDesktopScreen
 
 class CatalogDesktopNavRegistrar : IDesktopCatalogEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<CatalogDestination> { dest ->
-                val viewModel = appViewModel<CatalogViewModel>()
-                LaunchedEffect(dest.initialQuery) {
-                    if (dest.initialQuery.isNotBlank()) {
-                        viewModel.setEvent(CatalogState.Event.ExternalSearchSubmitted(dest.initialQuery))
-                    }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<CatalogDestination> { dest ->
+            val viewModel = appViewModel<CatalogViewModel>()
+            LaunchedEffect(dest.initialQuery) {
+                if (dest.initialQuery.isNotBlank()) {
+                    viewModel.setEvent(CatalogState.Event.ExternalSearchSubmitted(dest.initialQuery))
                 }
-                val state by viewModel.state.collectAsState()
-                CatalogDesktopScreen(
-                    state = state,
-                    effect = viewModel.effect,
-                    onEvent = viewModel::setEvent,
-                )
             }
+            val state by viewModel.state.collectAsState()
+            CatalogDesktopScreen(
+                state = state,
+                effect = viewModel.effect,
+                onEvent = viewModel::setEvent,
+            )
         }
+    }
 }

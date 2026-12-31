@@ -17,8 +17,8 @@ import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.repository.AnimeTrailersRelationsRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeTrailersUseCase
-import su.afk.yummy.tv.feature.details.navigator.DetailsTrailerPlayerDestination
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
+import su.afk.yummy.tv.feature.details.navigator.DetailsTrailerPlayerDestination
 import su.afk.yummy.tv.feature.details.trailers.TrailersState.Event
 
 class TrailersViewModelTest : BaseUnitTest() {

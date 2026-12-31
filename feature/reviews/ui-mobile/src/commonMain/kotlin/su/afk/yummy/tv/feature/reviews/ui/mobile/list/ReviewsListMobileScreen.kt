@@ -1,14 +1,13 @@
 package su.afk.yummy.tv.feature.reviews.ui.mobile.list
 
-import su.afk.yummy.tv.core.model.text.effectText
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSwipeableTabsPager
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
@@ -16,17 +15,18 @@ import su.afk.yummy.tv.core.designsystem.mobile.rememberMobileSwipeableTabsState
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
+import su.afk.yummy.tv.core.model.text.effectText
 import su.afk.yummy.tv.feature.reviews.list.ReviewsListState
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewsPagedList
-import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewsSortSelector
 import su.afk.yummy.tv.feature.reviews.resources.Res
 import su.afk.yummy.tv.feature.reviews.resources.reviews_title
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewsPagedList
+import su.afk.yummy.tv.feature.reviews.ui.mobile.view.ReviewsSortSelector
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReviewsListMobileScreen(
     state: ReviewsListState.State,
     effect: Flow<ReviewsListState.Effect>,
-    onEvent: (ReviewsListState.Event) -> Unit
+    onEvent: (ReviewsListState.Event) -> Unit,
 ) {
     val showToast = rememberPlatformShowToast()
     effect.collectAsEffect {

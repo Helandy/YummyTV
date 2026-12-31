@@ -16,7 +16,7 @@ import su.afk.yummy.tv.feature.player.utils.resolveEpisodeSource
 import su.afk.yummy.tv.feature.player.utils.toDubbingSource
 import su.afk.yummy.tv.feature.player.utils.withEpisodeSelection
 
-internal class PlayerSourceSelectionHandler() {
+internal class PlayerSourceSelectionHandler {
     fun previousEpisode(state: PlayerState.State): PlayerState.State? {
         val selection = normalizedSourceSelection(state)
         return selection.episodeIndex
@@ -30,7 +30,10 @@ internal class PlayerSourceSelectionHandler() {
      * Переход на серию [number] активной озвучки. Если в активном балансере её нет, берём балансер,
      * где она есть (как «Далее»). null — это текущая серия или серии нет нигде.
      */
-    fun selectEpisode(state: PlayerState.State, number: String): PlayerState.State? {
+    fun selectEpisode(
+        state: PlayerState.State,
+        number: String,
+    ): PlayerState.State? {
         if (number.episodeGroupKey() == activeEpisode(state).episodeGroupKey()) return null
         val source = resolveEpisodeSource(state, activeDubbingName(state), number) ?: return null
         return state.withEpisodeSelection(
@@ -143,19 +146,20 @@ internal class PlayerSourceSelectionHandler() {
      * "позиции нет": ViewModel откатится на resume из destination или локальный прогресс, а не
      * начнёт серию с нуля.
      */
-    private fun resumeOverrideMs(currentPosMs: Long, previousResumeMs: Long): Long =
-        if (currentPosMs > 0L) {
-            (currentPosMs - RESUME_BACKOFF_MS).coerceAtLeast(0L)
-        } else {
-            previousResumeMs.takeIf { it > 0L } ?: NO_RESUME_MS
-        }
+    private fun resumeOverrideMs(
+        currentPosMs: Long,
+        previousResumeMs: Long,
+    ): Long = if (currentPosMs > 0L) {
+        (currentPosMs - RESUME_BACKOFF_MS).coerceAtLeast(0L)
+    } else {
+        previousResumeMs.takeIf { it > 0L } ?: NO_RESUME_MS
+    }
 
-    fun resizeSettingsScope(state: PlayerState.State): PlayerResizeSettingsScope =
-        PlayerResizeSettingsScope(
-            animeId = state.animeId,
-            animeTitle = state.animeTitle,
-            playerName = activeBalancerName(state),
-        )
+    fun resizeSettingsScope(state: PlayerState.State): PlayerResizeSettingsScope = PlayerResizeSettingsScope(
+        animeId = state.animeId,
+        animeTitle = state.animeTitle,
+        playerName = activeBalancerName(state),
+    )
 
     private companion object {
         const val RESUME_BACKOFF_MS = 3_000L

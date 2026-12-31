@@ -47,7 +47,7 @@ release-вариант.
 
 | Workflow            | Когда                                                    | Что делает                                                                |
 |---------------------|----------------------------------------------------------|---------------------------------------------------------------------------|
-| `android-build.yml` | `pull_request`, push в `main`/`master`                   | Lint, unit-тесты, `assembleDebug`, `assembleRelease`, сводка              |
+| `android-build.yml` | `pull_request`, push в `main`/`master`                   | `ktlintCheck` + `detekt`, Lint, unit-тесты, `assembleDebug`, `assembleRelease`, сводка |
 | `unit-tests.yml`    | push в любую ветку, кроме `main`/`master`                | `testDebugUnitTest`, при падении выгружает отчёты на 7 дней               |
 | `release.yml`       | push в `main` с изменением `gradle.properties`, вручную  | Проверка `CHANGELOG.md`, сборка signed Android APK + iOS IPA, Draft-релиз |
 

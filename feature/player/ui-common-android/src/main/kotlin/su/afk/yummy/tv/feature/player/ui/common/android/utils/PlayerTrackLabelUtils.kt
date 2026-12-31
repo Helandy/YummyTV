@@ -64,7 +64,10 @@ internal fun List<String>.disambiguated(): List<String> {
     }
 }
 
-private fun audioTechnicalInfo(sampleMimeType: String?, channelCount: Int): String {
+private fun audioTechnicalInfo(
+    sampleMimeType: String?,
+    channelCount: Int,
+): String {
     if (sampleMimeType == null || !MimeTypes.isAudio(sampleMimeType)) return ""
     return listOfNotNull(audioCodecName(sampleMimeType), channelLayoutName(channelCount)).joinToString(" ")
 }

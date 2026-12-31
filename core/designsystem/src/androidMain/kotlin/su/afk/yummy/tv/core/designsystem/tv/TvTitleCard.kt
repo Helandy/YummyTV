@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.core.designsystem.tv
 
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -36,6 +35,7 @@ import su.afk.yummy.tv.core.designsystem.dimensions.TITLE_POSTER_ASPECT_RATIO
 import su.afk.yummy.tv.core.designsystem.dimensions.currentTvTitleCardDimensions
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.locals.LocalLibraryListStatuses
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalCardDecor
 
 @Composable
 fun TvTitleCard(
@@ -143,7 +143,7 @@ fun TvTitleCard(
                         color = MaterialTheme.colorScheme.primary,
                         // Отсчёт до серии в одну строку карточки не влезает.
                         minLines = captionMinLines,
-maxLines = 2,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

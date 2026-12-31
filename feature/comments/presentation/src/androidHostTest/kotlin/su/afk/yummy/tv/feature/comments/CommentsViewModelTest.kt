@@ -398,7 +398,9 @@ class CommentsViewModelTest : BaseUnitTest() {
     @Test
     fun `vote updates the comment through an overlay`() {
         coEvery { mutationHandler.changeVote(5, CommentVote.NEUTRAL, CommentVote.LIKE) } returns
-            Result.success(CommentVoteChange(CommentVoteResult(likes = 3, dislikes = 0, success = true), CommentVote.LIKE))
+            Result.success(
+                CommentVoteChange(CommentVoteResult(likes = 3, dislikes = 0, success = true), CommentVote.LIKE),
+            )
         val vm = createViewModel()
         vm.show(comment(5, authorId = OTHER_ID))
 
@@ -423,7 +425,8 @@ class CommentsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `failed vote shows a toast`() = runTest {
-        coEvery { mutationHandler.changeVote(any(), any(), any()) } returns Result.failure(IllegalStateException("boom"))
+        coEvery { mutationHandler.changeVote(any(), any(), any()) } returns
+            Result.failure(IllegalStateException("boom"))
         val vm = createViewModel()
         val effects = collectEmissions(vm.effect)
         vm.show(comment(5, authorId = OTHER_ID))
@@ -436,7 +439,8 @@ class CommentsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `children are loaded on the first toggle and then only hidden and shown`() {
-        coEvery { repository.getCommentChildren(1, 0) } returns CommentsPage(listOf(comment(2, parentId = 1)), isModerator = true)
+        coEvery { repository.getCommentChildren(1, 0) } returns
+            CommentsPage(listOf(comment(2, parentId = 1)), isModerator = true)
         val vm = createViewModel()
         vm.show(comment(1, authorId = OTHER_ID))
 

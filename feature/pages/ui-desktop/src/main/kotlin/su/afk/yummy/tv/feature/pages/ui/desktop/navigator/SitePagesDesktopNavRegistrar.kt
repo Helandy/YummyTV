@@ -8,16 +8,18 @@ import su.afk.yummy.tv.core.di.appViewModel
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.feature.pages.IDesktopSitePagesEntry
 import su.afk.yummy.tv.feature.pages.SitePagesViewModel
-import su.afk.yummy.tv.feature.pages.ui.desktop.SitePagesDesktopScreen
 import su.afk.yummy.tv.feature.pages.navigator.SitePagesDestination
+import su.afk.yummy.tv.feature.pages.ui.desktop.SitePagesDesktopScreen
 
 class SitePagesDesktopNavRegistrar : IDesktopSitePagesEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<SitePagesDestination> {
-                val viewModel = appViewModel<SitePagesViewModel>()
-                val state by viewModel.state.collectAsState()
-                SitePagesDesktopScreen(state, viewModel.effect, viewModel::setEvent)
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<SitePagesDestination> {
+            val viewModel = appViewModel<SitePagesViewModel>()
+            val state by viewModel.state.collectAsState()
+            SitePagesDesktopScreen(state, viewModel.effect, viewModel::setEvent)
         }
+    }
 }

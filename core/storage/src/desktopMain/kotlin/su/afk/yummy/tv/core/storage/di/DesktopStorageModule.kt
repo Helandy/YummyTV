@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.core.storage.di
 
-import su.afk.yummy.tv.core.storage.maintenance.di.MaintenanceStorageModule
-import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +28,8 @@ import su.afk.yummy.tv.core.storage.home.HomeFeedStorage
 import su.afk.yummy.tv.core.storage.home.di.HomeStorageModule
 import su.afk.yummy.tv.core.storage.library.LibraryStorage
 import su.afk.yummy.tv.core.storage.library.di.LibraryStorageModule
+import su.afk.yummy.tv.core.storage.maintenance.StorageCleanup
+import su.afk.yummy.tv.core.storage.maintenance.di.MaintenanceStorageModule
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationOutbox
 import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 import su.afk.yummy.tv.core.storage.outbox.di.PendingMutationStorageModule
@@ -79,7 +79,9 @@ fun desktopStorageModule(
     single { WatchProgressStorageModule.provideWatchProgressStore(get(), get()) }
     single<WatchProgressStorage> { WatchProgressStorageModule.provideWatchProgressStorage(get()) }
     single { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStore(get()) }
-    single<AllohaTrackPreferenceStorage> { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(get()) }
+    single<AllohaTrackPreferenceStorage> {
+        AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(get())
+    }
     single { DocumentStorageModule.provideDocumentCacheStore(get()) }
     single<DocumentCacheStorage> { DocumentStorageModule.provideDocumentCacheStorage(get()) }
     single { GuestLocalDataStorageModule.provideGuestLocalDataStore(get()) }

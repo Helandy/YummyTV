@@ -33,19 +33,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.error.asString
+import su.afk.yummy.tv.core.designsystem.focus.TvTopAnchoredFocusInset
 import su.afk.yummy.tv.core.designsystem.focus.launchTvLazyGridKeyFocusRestore
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvGridStartExtent
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvLazyFocusRestoreState
-import su.afk.yummy.tv.core.designsystem.focus.TvTopAnchoredFocusInset
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvTopAnchoredGridBringIntoViewSpec
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
 import su.afk.yummy.tv.core.designsystem.focus.tvLazyGridRowFocusNavigation
@@ -64,7 +64,7 @@ import su.afk.yummy.tv.feature.details.ui.tv.screenshots.view.ScreenshotCard
     name = "Default",
     device = "spec:width=1920dp,height=1080dp,dpi=160",
     uiMode = android.content.res.Configuration.UI_MODE_TYPE_TELEVISION,
-    showBackground = true
+    showBackground = true,
 )
 @Composable
 private fun ScreenshotsTvScreenDefaultPreview() = ScreenPreviewTheme {
@@ -74,14 +74,12 @@ private fun ScreenshotsTvScreenDefaultPreview() = ScreenPreviewTheme {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ScreenshotsTvScreen(
-
     state: ScreenshotsState.State,
     effect: Flow<ScreenshotsState.Effect>,
     /** Встроен вкладкой в упрощённую деталку: без своего «Назад», фона и заголовка. */
     embedded: Boolean = false,
     onEvent: (ScreenshotsState.Event) -> Unit,
-
-    ) {
+) {
     BackHandler(enabled = !embedded) { onEvent(ScreenshotsState.Event.BackSelected) }
 
     Box(
@@ -151,8 +149,13 @@ fun ScreenshotsTvScreen(
                 }
                 val horizontalSpacing = TvCardSpacing.Horizontal
                 val gridColumnCount =
-                    (((maxWidth - TvScreenPadding.Horizontal - TvScreenPadding.Horizontal).value + horizontalSpacing.value) /
-                        (ScreenshotCardMinWidth.value + horizontalSpacing.value)).toInt()
+                    (
+                        (
+                            (maxWidth - TvScreenPadding.Horizontal - TvScreenPadding.Horizontal).value +
+                                horizontalSpacing.value
+                            ) /
+                            (ScreenshotCardMinWidth.value + horizontalSpacing.value)
+                        ).toInt()
                         .coerceAtLeast(1)
                 val gridStartExtent =
                     rememberTvGridStartExtent(TvScreenPadding.Vertical, TvCardSpacing.Vertical)
@@ -182,7 +185,8 @@ fun ScreenshotsTvScreen(
                                 val hadFocus = gridHasFocus
                                 gridHasFocus = focus.hasFocus
                                 if (!focus.hasFocus) isRestoringFocus = false
-                                if (focus.isFocused && !hadFocus && !isRestoringFocus && screenshotCount > 0) {
+                                val gainedFocus = focus.isFocused && !hadFocus
+                                if (gainedFocus && !isRestoringFocus && screenshotCount > 0) {
                                     requestScreenshotFocus(restoreTargetIndex())
                                 }
                             },
@@ -229,7 +233,6 @@ fun ScreenshotsTvScreen(
                 }
             }
         }
-
     }
 }
 

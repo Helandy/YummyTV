@@ -12,12 +12,11 @@ internal fun HomeFeedItem.newEpisodeSubtitle(): String? = airedAtSeconds?.format
 
 /** Бейдж с номером вышедшей серии поверх постера: с галочкой, если серия уже просмотрена. */
 @Composable
-internal fun HomeFeedItem.newEpisodeBadge(): String? =
-    episodeNumber?.let { number ->
-        val label = if (isWatched) {
-            Res.string.home_new_episode_badge_watched
-        } else {
-            Res.string.home_new_episode_badge
-        }
-        stringResource(label, number)
+internal fun HomeFeedItem.newEpisodeBadge(): String? = episodeNumber?.let { number ->
+    val label = if (isWatched) {
+        Res.string.home_new_episode_badge_watched
+    } else {
+        Res.string.home_new_episode_badge
     }
+    stringResource(label, number)
+}

@@ -167,15 +167,21 @@ class SimilarViewModel internal constructor(
                     copy(
                         isRecommendationMutationPending = false,
                         // Reconcile preference updates that arrived while the request was pending.
-                        isRecommendationIgnored = if (changed) isRecommendationIgnored
-                            else latestHiddenState ?: previous ?: isRecommendationIgnored,
+                        isRecommendationIgnored = if (changed) {
+                            isRecommendationIgnored
+                        } else {
+                            latestHiddenState ?: previous ?: isRecommendationIgnored
+                        },
                     )
                 }
             }
         }
     }
 
-    private fun vote(similarAnimeId: Int, selectedVote: AnimeRecommendationVote) {
+    private fun vote(
+        similarAnimeId: Int,
+        selectedVote: AnimeRecommendationVote,
+    ) {
         if (currentState.fromAi || similarAnimeId in currentState.pendingVoteAnimeIds) return
         if (currentState.contentItems().none { it.animeId == similarAnimeId }) return
         // Disable duplicate votes even while the account flow has not emitted yet.
@@ -200,12 +206,18 @@ class SimilarViewModel internal constructor(
                             // Keep metadata from the latest list, only replace authoritative vote fields.
                             val latest = contentItems().firstOrNull { it.animeId == similarAnimeId }
                             if (!fromAi && latest != null) {
-                                copy(similarState = similarState.updateItem(latest.copy(
-                                    likes = reaction.likes,
-                                    dislikes = reaction.dislikes,
-                                    vote = reaction.vote,
-                                )))
-                            } else this
+                                copy(
+                                    similarState = similarState.updateItem(
+                                        latest.copy(
+                                            likes = reaction.likes,
+                                            dislikes = reaction.dislikes,
+                                            vote = reaction.vote,
+                                        ),
+                                    ),
+                                )
+                            } else {
+                                this
+                            }
                         }
                     },
                     onFailure = {
@@ -213,7 +225,9 @@ class SimilarViewModel internal constructor(
                             // Do not overwrite a list loaded after this optimistic change.
                             if (!fromAi && generation == loadGeneration) {
                                 copy(similarState = similarState.updateItem(currentItem))
-                            } else this
+                            } else {
+                                this
+                            }
                         }
                         showMutationError()
                     },
@@ -234,8 +248,8 @@ class SimilarViewModel internal constructor(
         if (userId.getOrThrow() > 0) return true
         setEffect(
             SimilarState.Effect.ShowToast(
-                UiText.ComposeRes(Res.string.details_similar_auth_required)
-            )
+                UiText.ComposeRes(Res.string.details_similar_auth_required),
+            ),
         )
         return false
     }
@@ -243,12 +257,11 @@ class SimilarViewModel internal constructor(
     private fun showMutationError() {
         setEffect(
             SimilarState.Effect.ShowToast(
-                UiText.ComposeRes(Res.string.details_similar_mutation_error)
-            )
+                UiText.ComposeRes(Res.string.details_similar_mutation_error),
+            ),
         )
     }
 
     private fun SimilarState.State.contentItems(): List<AnimeRecommendation> =
         (similarState as? SimilarUiState.Content)?.items.orEmpty()
-
 }

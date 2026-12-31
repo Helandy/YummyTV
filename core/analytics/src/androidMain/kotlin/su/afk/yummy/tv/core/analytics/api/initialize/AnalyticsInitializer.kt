@@ -9,5 +9,8 @@ interface AnalyticsInitializer {
     /**
      * Configures the provider with [apiKey]. Implementations may ignore blank keys.
      */
-    fun initialize(context: Context, apiKey: String)
+    fun initialize(
+        context: Context,
+        apiKey: String,
+    )
 }

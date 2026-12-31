@@ -7,9 +7,7 @@ import su.afk.yummy.tv.domain.catalog.repository.SearchHistoryRepository
  * Запоминает поисковый запрос в истории: поднимает его наверх без дублей и держит только
  * последние запросы. Пустой запрос не сохраняется.
  */
-class AddSearchHistoryQueryUseCase(
-    private val repository: SearchHistoryRepository,
-) {
+class AddSearchHistoryQueryUseCase(private val repository: SearchHistoryRepository) {
     suspend operator fun invoke(query: String) {
         if (query.isBlank()) return
         repository.update { history -> history.withSearchQuery(query) }

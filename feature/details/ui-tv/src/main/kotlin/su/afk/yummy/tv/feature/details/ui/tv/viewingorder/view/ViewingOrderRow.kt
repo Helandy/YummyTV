@@ -27,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.focus.TvFocusedGridBringIntoViewSpec
@@ -132,31 +132,33 @@ internal fun ViewingOrderRow(
             CompositionLocalProvider(
                 LocalBringIntoViewSpec provides TvFocusedGridBringIntoViewSpec,
             ) {
-            LazyRow(
-                state = rowState,
-                contentPadding = PaddingValues(horizontal = sideInset),
-                horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .tvFocusRestorer(
-                        fallback = focusRequesters.getOrNull(restoreTargetIndex())
-                            ?: FocusRequester.Default,
-                    ),
-            ) {
-                itemsIndexed(items, key = { index, item -> lazyKey("viewingorder", "${item.animeId}:$index", index) }) { index, item ->
-                    ViewingOrderCard(
-                        index = index + 1,
-                        item = item,
-                        onClick = {
-                            rememberFocusedItem(index)
-                            onAnimeSelected(item.animeId)
-                        },
-                        onFocused = { rememberFocusedItem(index) },
-                        modifier = Modifier.focusRequester(focusRequesters[index]),
-                        selected = item.animeId == currentAnimeId,
-                    )
+                LazyRow(
+                    state = rowState,
+                    contentPadding = PaddingValues(horizontal = sideInset),
+                    horizontalArrangement = Arrangement.spacedBy(TvCardSpacing.Horizontal),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .tvFocusRestorer(
+                            fallback = focusRequesters.getOrNull(restoreTargetIndex())
+                                ?: FocusRequester.Default,
+                        ),
+                ) {
+                    itemsIndexed(items, key = { index, item ->
+                        lazyKey("viewingorder", "${item.animeId}:$index", index)
+                    }) { index, item ->
+                        ViewingOrderCard(
+                            index = index + 1,
+                            item = item,
+                            onClick = {
+                                rememberFocusedItem(index)
+                                onAnimeSelected(item.animeId)
+                            },
+                            onFocused = { rememberFocusedItem(index) },
+                            modifier = Modifier.focusRequester(focusRequesters[index]),
+                            selected = item.animeId == currentAnimeId,
+                        )
+                    }
                 }
-            }
             }
         }
     }

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.tv.view.common
 
-import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -17,9 +16,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import su.afk.yummy.tv.core.designsystem.seasonal.SeasonalAvatarFrame
 
 @Composable
-internal fun AccountAvatar(avatarUrl: String, nickname: String) {
+internal fun AccountAvatar(
+    avatarUrl: String,
+    nickname: String,
+) {
     SeasonalAvatarFrame(avatarSize = 92.dp) {
         Box(
             modifier = Modifier

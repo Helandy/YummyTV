@@ -8,13 +8,13 @@ import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.settings.DetailsButtonAction
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobileDetailsAction
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_episodes
 import su.afk.yummy.tv.feature.details.resources.details_mobile_episodes_hint
 import su.afk.yummy.tv.feature.details.resources.details_mobile_subscriptions_hint
 import su.afk.yummy.tv.feature.details.resources.details_mobile_subscriptions_locked_hint
 import su.afk.yummy.tv.feature.details.resources.details_subscriptions
+import su.afk.yummy.tv.feature.details.ui.mobile.details.model.MobileDetailsAction
 @Composable
 internal fun buildMobileActions(
     state: DetailsState.State,
@@ -58,6 +58,9 @@ internal fun buildMobileActions(
     }
     val byAction = availableActions.associateBy { it.action }
     return DetailsButtonAction.defaultOrder
-        .filterNot { it == DetailsButtonAction.WATCH || it == DetailsButtonAction.LIBRARY || it == DetailsButtonAction.FAVORITE }
+        .filterNot {
+            it == DetailsButtonAction.WATCH || it == DetailsButtonAction.LIBRARY ||
+                it == DetailsButtonAction.FAVORITE
+        }
         .mapNotNull { byAction[it] }
 }

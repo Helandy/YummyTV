@@ -34,8 +34,14 @@ class DelegatingFeatureToggleProviderTest {
     fun fallsBackToDefaultWhenBackendThrows() {
         val state = FeatureToggleState().apply { markInitialized() }
         val backend = object : FeatureToggleBackend {
-            override fun getBoolean(key: String, defaultValue: Boolean): Boolean = error("boom")
-            override fun getString(key: String, defaultValue: String): String = error("boom")
+            override fun getBoolean(
+                key: String,
+                defaultValue: Boolean,
+            ): Boolean = error("boom")
+            override fun getString(
+                key: String,
+                defaultValue: String,
+            ): String = error("boom")
         }
         val provider = DelegatingFeatureToggleProvider(backend, state)
 
@@ -57,10 +63,14 @@ class DelegatingFeatureToggleProviderTest {
         private val booleans: Map<String, Boolean> = emptyMap(),
         private val strings: Map<String, String> = emptyMap(),
     ) : FeatureToggleBackend {
-        override fun getBoolean(key: String, defaultValue: Boolean): Boolean =
-            booleans[key] ?: defaultValue
+        override fun getBoolean(
+            key: String,
+            defaultValue: Boolean,
+        ): Boolean = booleans[key] ?: defaultValue
 
-        override fun getString(key: String, defaultValue: String): String =
-            strings[key] ?: defaultValue
+        override fun getString(
+            key: String,
+            defaultValue: String,
+        ): String = strings[key] ?: defaultValue
     }
 }

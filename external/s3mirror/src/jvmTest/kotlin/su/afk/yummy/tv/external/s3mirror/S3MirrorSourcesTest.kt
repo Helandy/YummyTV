@@ -64,37 +64,44 @@ class S3MirrorSourcesTest : BaseUnitTest() {
     }
 
     @Test
-    fun `http client switches from cf to vps on failure and remembers for subsequent calls, but 404 does not demote`() = runTest {
-        val urls = listOf("https://cf.example.org", "https://vps.example.org")
-        val selector = S3MirrorEndpointSelector { urls }
-        val requested = mutableListOf<String>()
-        val callFactory = Call.Factory { request ->
-            val url = request.url.toString()
-            requested += url
-            fakeCall(request) {
-                when {
-                    url == "https://cf.example.org/missing.json" -> response(request, 404, "")
-                    url == "https://vps.example.org/missing.json" -> response(request, 200, "from-vps-404")
-                    url.startsWith("https://cf.example.org/") -> throw IOException("CF blocked")
-                    else -> response(request, 200, "from-vps")
+    fun `http client switches from cf to vps on failure and remembers for subsequent calls, but 404 does not demote`() =
+        runTest {
+            val urls = listOf("https://cf.example.org", "https://vps.example.org")
+            val selector = S3MirrorEndpointSelector { urls }
+            val requested = mutableListOf<String>()
+            val callFactory = Call.Factory { request ->
+                val url = request.url.toString()
+                requested += url
+                fakeCall(request) {
+                    when {
+                        url == "https://cf.example.org/missing.json" -> response(request, 404, "")
+                        url == "https://vps.example.org/missing.json" -> response(request, 200, "from-vps-404")
+                        url.startsWith("https://cf.example.org/") -> throw IOException("CF blocked")
+                        else -> response(request, 200, "from-vps")
+                    }
                 }
             }
+            val client = OkHttpS3MirrorHttpClient(callFactory, selector)
+
+            // 404 на CF не понижает CF.
+            assertEquals("from-vps-404", client.fetchText("missing.json").getOrThrow())
+            assertEquals(
+                listOf("https://cf.example.org/a.json", "https://vps.example.org/a.json"),
+                client.candidateUrls("a.json"),
+            )
+
+            // Транспортный сбой на CF переключает на VPS и запоминает порядок.
+            assertEquals("from-vps", client.fetchText("first.json").getOrThrow())
+            assertEquals(
+                listOf("https://vps.example.org/b.json", "https://cf.example.org/b.json"),
+                client.candidateUrls("b.json"),
+            )
+
+            // Следующий запрос сразу идёт на VPS, не дёргая CF.
+            requested.clear()
+            assertEquals("from-vps", client.fetchText("second.json").getOrThrow())
+            assertEquals(listOf("https://vps.example.org/second.json"), requested)
         }
-        val client = OkHttpS3MirrorHttpClient(callFactory, selector)
-
-        // 404 на CF не понижает CF.
-        assertEquals("from-vps-404", client.fetchText("missing.json").getOrThrow())
-        assertEquals(listOf("https://cf.example.org/a.json", "https://vps.example.org/a.json"), client.candidateUrls("a.json"))
-
-        // Транспортный сбой на CF переключает на VPS и запоминает порядок.
-        assertEquals("from-vps", client.fetchText("first.json").getOrThrow())
-        assertEquals(listOf("https://vps.example.org/b.json", "https://cf.example.org/b.json"), client.candidateUrls("b.json"))
-
-        // Следующий запрос сразу идёт на VPS, не дёргая CF.
-        requested.clear()
-        assertEquals("from-vps", client.fetchText("second.json").getOrThrow())
-        assertEquals(listOf("https://vps.example.org/second.json"), requested)
-    }
 
     @Test
     fun `poster fallback registrar registers posters, stills and static asset urls`() {
@@ -192,27 +199,57 @@ class S3MirrorSourcesTest : BaseUnitTest() {
             val client = object : S3MirrorHttpClient {
                 override fun candidateUrls(relativePath: String) = emptyList<String>()
                 override suspend fun fetchText(relativePath: String) = Result.failure<String>(NoSuchElementException())
-                override suspend fun fetchBytes(relativePath: String) = Result.failure<ByteArray>(NoSuchElementException())
-                override suspend fun fetchBytesConditional(relativePath: String, ifNoneMatch: String?): Result<ConditionalBytesResult> {
+                override suspend fun fetchBytes(relativePath: String) =
+                    Result.failure<ByteArray>(NoSuchElementException())
+                override suspend fun fetchBytesConditional(
+                    relativePath: String,
+                    ifNoneMatch: String?,
+                ): Result<ConditionalBytesResult> {
                     networkCalls++
-                    return Result.success(ConditionalBytesResult.Content(rawIndex.toByteArray(Charsets.UTF_8), etag = "\"v1\""))
+                    return Result.success(
+                        ConditionalBytesResult.Content(rawIndex.toByteArray(Charsets.UTF_8), etag = "\"v1\""),
+                    )
                 }
             }
 
             // Первый запуск: скачивает с сети и сохраняет на диск.
-            val firstInstance = S3CatalogSearchSourceImpl(client, cacheDirPath = cacheDir.absolutePath, refreshTtlMs = 60_000L, nowMs = { now })
+            val firstInstance =
+                S3CatalogSearchSourceImpl(
+                    client,
+                    cacheDirPath = cacheDir.absolutePath,
+                    refreshTtlMs = 60_000L,
+                    nowMs = {
+                        now
+                    },
+                )
             assertEquals(1, firstInstance.search(StaticMirrorCatalogSearchQuery())?.size)
             assertEquals(1, networkCalls)
 
             // Холодный старт нового экземпляра в пределах TTL: читает с диска без сетевого запроса.
             now += 30_000L
-            val secondInstance = S3CatalogSearchSourceImpl(client, cacheDirPath = cacheDir.absolutePath, refreshTtlMs = 60_000L, nowMs = { now })
+            val secondInstance =
+                S3CatalogSearchSourceImpl(
+                    client,
+                    cacheDirPath = cacheDir.absolutePath,
+                    refreshTtlMs = 60_000L,
+                    nowMs = {
+                        now
+                    },
+                )
             assertEquals(1, secondInstance.search(StaticMirrorCatalogSearchQuery())?.size)
             assertEquals(1, networkCalls)
 
             // Откат системных часов назад: запись с checkedAt из будущего считается протухшей -> идёт в сеть.
             now = 5_000L
-            val thirdInstance = S3CatalogSearchSourceImpl(client, cacheDirPath = cacheDir.absolutePath, refreshTtlMs = 60_000L, nowMs = { now })
+            val thirdInstance =
+                S3CatalogSearchSourceImpl(
+                    client,
+                    cacheDirPath = cacheDir.absolutePath,
+                    refreshTtlMs = 60_000L,
+                    nowMs = {
+                        now
+                    },
+                )
             assertEquals(1, thirdInstance.search(StaticMirrorCatalogSearchQuery())?.size)
             assertEquals(2, networkCalls)
         } finally {
@@ -225,7 +262,11 @@ class S3MirrorSourcesTest : BaseUnitTest() {
         override fun getString(flag: FeatureFlag.StringFlag): String = value
     }
 
-    private fun response(request: Request, code: Int, body: String): Response = Response.Builder()
+    private fun response(
+        request: Request,
+        code: Int,
+        body: String,
+    ): Response = Response.Builder()
         .request(request)
         .protocol(Protocol.HTTP_1_1)
         .code(code)
@@ -233,7 +274,10 @@ class S3MirrorSourcesTest : BaseUnitTest() {
         .body(body.toResponseBody("application/json".toMediaType()))
         .build()
 
-    private fun fakeCall(request: Request, block: () -> Response): Call = mockk(relaxed = true) {
+    private fun fakeCall(
+        request: Request,
+        block: () -> Response,
+    ): Call = mockk(relaxed = true) {
         every { request() } returns request
         every { execute() } answers { block() }
     }

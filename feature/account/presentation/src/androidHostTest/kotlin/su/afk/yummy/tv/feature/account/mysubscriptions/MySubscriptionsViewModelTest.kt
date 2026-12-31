@@ -38,7 +38,8 @@ class MySubscriptionsViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns
+            ErrorItem(title = "title", message = "parsed message")
         every { detailsNavigator.getDetailsDest(any()) } returns detailsKey
         coEvery { accountRepository.getSession() } returns AccountSession(isAuthorized = true, userId = USER_ID)
         coEvery { subscriptionRepository.getSubscriptions(USER_ID) } returns listOf(subscription(animeId = 1))

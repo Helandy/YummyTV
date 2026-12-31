@@ -1,3 +1,6 @@
+// Синхронный доступ к настройкам на старте Desktop.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.data.settings.desktop
 
 import androidx.datastore.core.DataStore
@@ -5,8 +8,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okio.Path
 import su.afk.yummy.tv.core.model.settings.YaniContentLanguage
@@ -90,12 +93,17 @@ fun createDesktopSettings(
     )
 
     // Переносим старый ключ только после успешной записи в общее хранилище.
-    if (preferences != null && legacyTheme != null) runBlocking {
-        preferences.update(background = options.backgroundStyle())
-        dataStore.edit { it.remove(KEY_DESKTOP_THEME) }
+    if (preferences != null && legacyTheme != null) {
+        runBlocking {
+            preferences.update(background = options.backgroundStyle())
+            dataStore.edit { it.remove(KEY_DESKTOP_THEME) }
+        }
     }
 
-    fun persist(previous: ClientOptions, next: ClientOptions) {
+    fun persist(
+        previous: ClientOptions,
+        next: ClientOptions,
+    ) {
         require(NioPath.of(next.downloadFolder).isAbsolute)
         if (next.mirrorBaseUrl.isNotBlank()) {
             val url = URI.create(next.mirrorBaseUrl)

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.feature.main.ui.tv.view
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -17,6 +16,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -53,7 +53,7 @@ internal fun TvMainContentPane(
             )
             .onFocusChanged {
                 onFocusChanged(it.isFocused, it.hasFocus)
-            }
+            },
     ) {
         content()
     }

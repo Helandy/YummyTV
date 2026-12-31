@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.di.feature.videodownload.data
 
-import java.io.File
 import kotlinx.coroutines.flow.first
 import org.koin.dsl.module
 import org.koin.dsl.onClose
@@ -20,6 +19,7 @@ import su.afk.yummy.tv.domain.videodownload.repository.EpisodeDownloadRepository
 import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadExportRepository
 import su.afk.yummy.tv.domain.videodownload.repository.VideoDownloadRepository
 import su.afk.yummy.tv.domain.videodownload.repository.VideoExportDestinationRepository
+import java.io.File
 
 fun desktopDownloadDataModule(directory: File? = null) = module {
     single<DownloadExportRepository> { DesktopDownloadExporter(get()) }
@@ -35,7 +35,10 @@ fun desktopDownloadDataModule(directory: File? = null) = module {
     single<DesktopDownloadRepository> {
         val settings = get<ClientSettingsRepository>()
         val network = get<VideoDownloadSettingsStore>()
-        fun create(folder: File) = DownloadManager(folder) { link -> !network.videoDownloadWifiOnly.first() || usesWifi(link) }
+        fun create(folder: File) = DownloadManager(folder) { link ->
+            !network.videoDownloadWifiOnly.first() ||
+                usesWifi(link)
+        }
         if (directory != null) {
             // Explicit directories are used by tests and isolated consumers.
             create(directory)
@@ -43,7 +46,9 @@ fun desktopDownloadDataModule(directory: File? = null) = module {
             DownloadDirectories(
                 createManager = ::create,
                 selectedDirectory = { File(settings.state.value.downloadFolder) },
-                registry = DownloadDirectoryRegistry(File(System.getProperty("user.home"), ".yummytv/download-directories.properties")),
+                registry = DownloadDirectoryRegistry(
+                    File(System.getProperty("user.home"), ".yummytv/download-directories.properties"),
+                ),
             )
         }
     } onClose { (it as? AutoCloseable)?.close() }

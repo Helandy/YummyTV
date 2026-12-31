@@ -41,8 +41,11 @@ internal class SchemeRoutingDataSource(
         return source.open(dataSpec)
     }
 
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
-        checkNotNull(active).read(buffer, offset, length)
+    override fun read(
+        buffer: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int = checkNotNull(active).read(buffer, offset, length)
 
     override fun getUri(): Uri? = active?.uri
 

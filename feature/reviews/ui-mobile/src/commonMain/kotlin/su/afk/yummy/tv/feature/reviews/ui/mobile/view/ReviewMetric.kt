@@ -33,7 +33,7 @@ internal fun ReviewMetric(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(
-                if (selected) color.copy(alpha = 0.16f) else Color.Transparent
+                if (selected) color.copy(alpha = 0.16f) else Color.Transparent,
             )
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(horizontal = 9.dp, vertical = 7.dp),

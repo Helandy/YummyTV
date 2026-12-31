@@ -34,9 +34,7 @@ private const val MAX_PARALLEL_PAGES = 3
 private const val MIN_REQUEST_SPACING_MS = 260L
 
 /** Пометки филлер/рекап серий тайтла из MyAnimeList (Tenrai). */
-internal class TenraiEpisodeFlagsSource(
-    private val client: HttpClient,
-) : EpisodeFlagsSource {
+internal class TenraiEpisodeFlagsSource(private val client: HttpClient) : EpisodeFlagsSource {
     private val gateMutex = Mutex()
     private var lastRequestStartMs = 0L
 
@@ -76,7 +74,10 @@ internal class TenraiEpisodeFlagsSource(
         return episodes.toEpisodeFlagsByNumber()
     }
 
-    private suspend fun fetchPage(malId: Int, page: Int): TenraiEpisodesDto? = inFlight.withPermit {
+    private suspend fun fetchPage(
+        malId: Int,
+        page: Int,
+    ): TenraiEpisodesDto? = inFlight.withPermit {
         awaitRequestSlot()
         val response = client.get("$BASE_URL/anime/$malId/episodes") {
             parameter("page", page)

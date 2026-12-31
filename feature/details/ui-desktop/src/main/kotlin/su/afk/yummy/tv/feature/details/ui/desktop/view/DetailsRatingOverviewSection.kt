@@ -38,7 +38,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.util.Locale
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSectionHeader
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
@@ -51,6 +50,7 @@ import su.afk.yummy.tv.feature.details.resources.details_mobile_rating_not_set
 import su.afk.yummy.tv.feature.details.resources.details_rating_button
 import su.afk.yummy.tv.feature.details.resources.details_your_rating
 import su.afk.yummy.tv.feature.details.ui.desktop.utils.labelRes
+import java.util.Locale
 
 /**
  * TV-блок «Рейтинг» (`DetailsRatingOverviewSection`):
@@ -97,7 +97,11 @@ internal fun DetailsRatingOverviewSection(
                 .testTag("title_rating")
                 .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
             shape = MaterialTheme.shapes.medium,
-            color = if (hovered) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+            color = if (hovered) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
             border = BorderStroke(if (hovered) 2.dp else 0.dp, borderColor),
         ) {
             Column(
@@ -128,7 +132,10 @@ internal fun DetailsRatingOverviewSection(
                                 maxLines = 1,
                             )
                             Text(
-                                text = stringResource(Res.string.details_full_rating_votes, formatGrouped(overview.votes)),
+                                text = stringResource(
+                                    Res.string.details_full_rating_votes,
+                                    formatGrouped(overview.votes),
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -239,5 +246,4 @@ private fun UserAnimeList.listAccentColor(): Color = when (this) {
     UserAnimeList.DROPPED -> YummySemanticColors.StatusDropped
 }
 
-private fun formatGrouped(value: Int): String =
-    value.toString().reversed().chunked(3).joinToString(" ").reversed()
+private fun formatGrouped(value: Int): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()

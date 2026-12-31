@@ -33,20 +33,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.res.stringResource as androidStringResource
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.android.awaitFrame
-import su.afk.yummy.tv.core.designsystem.components.CollectionAuthorChip
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.tvGridHeaderBringIntoView
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.designsystem.utils.splitParagraphs
@@ -55,9 +52,8 @@ import su.afk.yummy.tv.domain.collection.model.CollectionDetail
 import su.afk.yummy.tv.domain.collection.model.CollectionVote
 import su.afk.yummy.tv.feature.collection.resources.Res
 import su.afk.yummy.tv.feature.collection.resources.collection_comments
-import su.afk.yummy.tv.feature.collection.resources.collection_edit
-import su.afk.yummy.tv.feature.collection.resources.collection_description_less
-import su.afk.yummy.tv.feature.collection.resources.collection_description_more
+import su.afk.yummy.tv.feature.collection.ui.tv.view.header.CollectionHeaderExpandedDescription
+import su.afk.yummy.tv.feature.collection.ui.tv.view.header.CollectionHeaderSideColumn
 private const val COLLAPSED_DESCRIPTION_LINES = 3
 
 @Composable
@@ -163,7 +159,9 @@ internal fun CollectionHeader(
                 if (collection.description.isNotBlank() && !isDescriptionExpanded) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = remember(collection.description) { collection.description.toBbAnnotatedString(compact = true) },
+                        text = remember(collection.description) {
+                            collection.description.toBbAnnotatedString(compact = true)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = COLLAPSED_DESCRIPTION_LINES,
@@ -173,69 +171,30 @@ internal fun CollectionHeader(
                 }
             }
 
-            if (isDescriptionExpanded) {
-                paragraphs.forEachIndexed { index, paragraph ->
-                    CollectionDescriptionParagraph(
-                        text = paragraph,
-                        modifier = Modifier
-                            .then(
-                                if (index == 0) {
-                                    Modifier.focusRequester(firstParagraphFocusRequester).focusProperties {
-                                        up = titleFocusRequester ?: FocusRequester.Default
-                                    }
-                                } else {
-                                    Modifier
-                                },
-                            )
-                            .then(
-                                if (index == paragraphs.lastIndex) {
-                                    Modifier.focusRequester(lastParagraphFocusRequester).focusProperties {
-                                        down = detailsFocusRequester
-                                    }
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                    )
-                }
-            }
-
-            if (isDescriptionTruncated || isDescriptionExpanded) {
-                OutlinedButton(
-                    onClick = { isDescriptionExpanded = !isDescriptionExpanded },
-                    modifier = Modifier
-                        .padding(start = 8.dp, top = 4.dp)
-                        .focusRequester(detailsFocusRequester)
-                        .focusProperties {
-                            if (isDescriptionExpanded && paragraphs.isNotEmpty()) {
-                                up = lastParagraphFocusRequester
-                            } else if (titleFocusRequester != null) {
-                                up = titleFocusRequester
-                            }
-                            right = if (isOwner) editFocusRequester else FocusRequester.Cancel
-                            down = likeFocusRequester
-                        },
-                ) {
-                    Text(
-                        stringResource(
-                            if (isDescriptionExpanded) {
-                                Res.string.collection_description_less
-                            } else {
-                                Res.string.collection_description_more
-                            },
-                        ),
-                    )
-                }
-            }
+            CollectionHeaderExpandedDescription(
+                paragraphs = paragraphs,
+                isDescriptionExpanded = isDescriptionExpanded,
+                isDescriptionTruncated = isDescriptionTruncated,
+                isOwner = isOwner,
+                titleFocusRequester = titleFocusRequester,
+                firstParagraphFocusRequester = firstParagraphFocusRequester,
+                lastParagraphFocusRequester = lastParagraphFocusRequester,
+                detailsFocusRequester = detailsFocusRequester,
+                editFocusRequester = editFocusRequester,
+                likeFocusRequester = likeFocusRequester,
+                onToggleExpanded = { isDescriptionExpanded = !isDescriptionExpanded },
+                paragraphContent = { text, mod -> CollectionDescriptionParagraph(text = text, modifier = mod) },
+            )
 
             CollectionVoteActions(
                 collection = collection,
                 enabled = !isVoteLoading,
                 onVote = onVote,
                 onComments = onComments,
-                titleFocusRequester = when {
-                    isDescriptionTruncated || isDescriptionExpanded -> detailsFocusRequester
-                    else -> titleFocusRequester
+                titleFocusRequester = if (isDescriptionTruncated || isDescriptionExpanded) {
+                    detailsFocusRequester
+                } else {
+                    titleFocusRequester
                 },
                 likeFocusRequester = likeFocusRequester,
                 dislikeFocusRequester = dislikeFocusRequester,
@@ -246,45 +205,18 @@ internal fun CollectionHeader(
         }
 
         if (hasSideColumn) {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (hasAuthor) {
-                    CollectionAuthorChip(
-                        nickname = collection.ownerNickname,
-                        avatarUrl = collection.ownerAvatarUrl,
-                        avatarSize = 36.dp,
-                    )
-                }
-                if (isOwner) {
-                    OutlinedButton(
-                        onClick = onEdit,
-                        enabled = !isMutationLoading,
-                        modifier = Modifier
-                            .focusRequester(editFocusRequester)
-                            .focusProperties {
-                                if (titleFocusRequester != null) left = titleFocusRequester
-                                down = deleteFocusRequester
-                            },
-                    ) {
-                        Text(stringResource(Res.string.collection_edit))
-                    }
-                    OutlinedButton(
-                        onClick = onDelete,
-                        enabled = !isMutationLoading,
-                        modifier = Modifier
-                            .focusRequester(deleteFocusRequester)
-                            .focusProperties {
-                                if (titleFocusRequester != null) left = titleFocusRequester
-                                up = editFocusRequester
-                                if (downFocusRequester != null) down = downFocusRequester
-                            },
-                    ) {
-                        Text(androidStringResource(su.afk.yummy.tv.core.designsystem.R.string.common_delete))
-                    }
-                }
-            }
+            CollectionHeaderSideColumn(
+                collection = collection,
+                hasAuthor = hasAuthor,
+                isOwner = isOwner,
+                isMutationLoading = isMutationLoading,
+                editFocusRequester = editFocusRequester,
+                deleteFocusRequester = deleteFocusRequester,
+                titleFocusRequester = titleFocusRequester,
+                downFocusRequester = downFocusRequester,
+                onEdit = onEdit,
+                onDelete = onDelete,
+            )
         }
     }
 }
@@ -422,18 +354,17 @@ private fun Modifier.collectionVoteFocus(
     leftFocusRequester: FocusRequester? = null,
     rightFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester?,
-): Modifier =
-    focusProperties {
-        if (upFocusRequester != null) {
-            up = upFocusRequester
-        }
-        if (leftFocusRequester != null) {
-            left = leftFocusRequester
-        }
-        if (rightFocusRequester != null) {
-            right = rightFocusRequester
-        }
-        if (downFocusRequester != null) {
-            down = downFocusRequester
-        }
+): Modifier = focusProperties {
+    if (upFocusRequester != null) {
+        up = upFocusRequester
     }
+    if (leftFocusRequester != null) {
+        left = leftFocusRequester
+    }
+    if (rightFocusRequester != null) {
+        right = rightFocusRequester
+    }
+    if (downFocusRequester != null) {
+        down = downFocusRequester
+    }
+}

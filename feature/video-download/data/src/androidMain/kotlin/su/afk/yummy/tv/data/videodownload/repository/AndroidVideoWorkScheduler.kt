@@ -9,13 +9,18 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.await
 import androidx.work.workDataOf
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import su.afk.yummy.tv.data.videodownload.worker.VideoDownloadWorker
 import su.afk.yummy.tv.data.videodownload.worker.VideoExportWorker
+import java.util.concurrent.TimeUnit
 
 internal class AndroidVideoWorkScheduler(private val context: Context) : VideoWorkScheduler {
-    override fun scheduleDownload(id: Long, replace: Boolean, forceStreamRefresh: Boolean, unmetered: Boolean) {
+    override fun scheduleDownload(
+        id: Long,
+        replace: Boolean,
+        forceStreamRefresh: Boolean,
+        unmetered: Boolean,
+    ) {
         val networkType = if (unmetered) {
             NetworkType.UNMETERED
         } else {
@@ -26,7 +31,7 @@ internal class AndroidVideoWorkScheduler(private val context: Context) : VideoWo
                 workDataOf(
                     VideoDownloadWorker.KEY_DOWNLOAD_ID to id,
                     VideoDownloadWorker.KEY_FORCE_STREAM_REFRESH to forceStreamRefresh,
-                )
+                ),
             )
             // Без сети воркер сжёг бы все ретраи на transient-ошибках и ушёл в Failed;
             // UNMETERED (режим «только Wi-Fi») держит загрузку в очереди, пока нет безлимитной сети
@@ -44,13 +49,16 @@ internal class AndroidVideoWorkScheduler(private val context: Context) : VideoWo
         )
     }
 
-    override fun scheduleExport(id: Long, uri: String) {
+    override fun scheduleExport(
+        id: Long,
+        uri: String,
+    ) {
         val request = OneTimeWorkRequestBuilder<VideoExportWorker>()
             .setInputData(
                 workDataOf(
                     VideoExportWorker.KEY_DOWNLOAD_ID to id,
                     VideoExportWorker.KEY_DESTINATION_URI to uri,
-                )
+                ),
             )
             .addTag(DefaultVideoDownloadExportRepository.workTag(id))
             .build()

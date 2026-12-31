@@ -18,6 +18,10 @@ val sourceZetflixDataModule = module {
     factory { ZetflixExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { ZetflixExtraVideoRepository(findAvailability = get()) }
     single<ZetflixRepository> { get<ZetflixRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceZetflixData.bindExtraVideoRepository")) { get<ZetflixExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceZetflixData.bindExtraStreamRepository")) { get<ZetflixExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceZetflixData.bindExtraVideoRepository")) {
+        get<ZetflixExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceZetflixData.bindExtraStreamRepository")) {
+        get<ZetflixExtraStreamRepository>()
+    }
 }

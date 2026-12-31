@@ -36,25 +36,25 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.FallbackAsyncImage
 import su.afk.yummy.tv.core.designsystem.components.UserRatingChip
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
 import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.formatAiredProgress
-import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.formatNextEpisodeRelease
-import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 import su.afk.yummy.tv.feature.details.resources.details_full_details
 import su.afk.yummy.tv.feature.details.resources.details_new_search
 import su.afk.yummy.tv.feature.details.resources.details_share
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.formatAiredProgress
+import su.afk.yummy.tv.feature.details.ui.mobile.details.utils.formatNextEpisodeRelease
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
+import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 @Composable
 internal fun DetailsMobileHero(
     state: DetailsState.State,

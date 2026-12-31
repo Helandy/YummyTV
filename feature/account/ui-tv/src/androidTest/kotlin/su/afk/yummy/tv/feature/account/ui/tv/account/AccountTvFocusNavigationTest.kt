@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.tv.account
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
-
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -55,8 +54,6 @@ import su.afk.yummy.tv.domain.account.model.UserWatchHistoryDay
 import su.afk.yummy.tv.domain.account.model.YaniAccount
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
-import su.afk.yummy.tv.feature.account.ui.tv.chooser.AccountChooserTvScreen
-import su.afk.yummy.tv.feature.account.ui.common.android.chooser.LocalOpenAccountChooser
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_choose_viewer
@@ -66,6 +63,8 @@ import su.afk.yummy.tv.feature.account.resources.account_mark_all_read
 import su.afk.yummy.tv.feature.account.resources.account_my_subscriptions
 import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
 import su.afk.yummy.tv.feature.account.resources.account_tab_stats
+import su.afk.yummy.tv.feature.account.ui.common.android.chooser.LocalOpenAccountChooser
+import su.afk.yummy.tv.feature.account.ui.tv.chooser.AccountChooserTvScreen
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.AccountAction
 
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
@@ -78,11 +77,12 @@ class AccountTvFocusNavigationTest {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
     }
 
-    private fun string(res: StringResource, vararg args: Any): String =
-        runBlocking { getString(res, *args) }
+    private fun string(
+        res: StringResource,
+        vararg args: Any,
+    ): String = runBlocking { getString(res, *args) }
 
-    private fun string(id: Int): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+    private fun string(id: Int): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
     private fun sampleProfileSummary() = UserProfileSummary(
         userId = 12,

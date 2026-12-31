@@ -73,12 +73,11 @@ internal class YaniAnimeVideosRepository(
         ) { loadBaseVideos(animeId, languageCode) }
     }
 
-    override fun observeAnimeVideos(animeId: Int): Flow<List<AnimeVideo>> =
-        progressiveEpisodes(
-            primary = { loadBaseVideos(animeId, settingsStore.currentLanguageCode()) },
-            additional = { fetchExtraVideos(animeId, allowNetwork = true, forceExtras = false) },
-            merge = ::mergeExtraVideos,
-        ).flowOn(Dispatchers.IO)
+    override fun observeAnimeVideos(animeId: Int): Flow<List<AnimeVideo>> = progressiveEpisodes(
+        primary = { loadBaseVideos(animeId, settingsStore.currentLanguageCode()) },
+        additional = { fetchExtraVideos(animeId, allowNetwork = true, forceExtras = false) },
+        merge = ::mergeExtraVideos,
+    ).flowOn(Dispatchers.IO)
 
     override suspend fun refreshAnimeVideos(
         animeId: Int,
@@ -114,7 +113,10 @@ internal class YaniAnimeVideosRepository(
         withExtraVideos(animeId, allowNetwork = false) { base }
     }
 
-    private suspend fun loadBaseVideos(animeId: Int, languageCode: String): List<AnimeVideo> {
+    private suspend fun loadBaseVideos(
+        animeId: Int,
+        languageCode: String,
+    ): List<AnimeVideo> {
         val stored = animeStorage.getVideos(animeId, languageCode)
         if (stored != null && stored.isFresh(resolveVideosTtlMs(animeId))) {
             return stored.toStoredAnimeVideos()
@@ -172,9 +174,7 @@ internal class YaniAnimeVideosRepository(
         return mergeExtraVideos(base, fetched)
     }
 
-    private fun selectExtraRepositories(
-        extraSourceIds: Set<String>?,
-    ): Collection<ExtraVideoRepository> = when {
+    private fun selectExtraRepositories(extraSourceIds: Set<String>?): Collection<ExtraVideoRepository> = when {
         extraSourceIds == null -> extraVideoRepositories
         extraSourceIds.isEmpty() -> emptyList()
         else -> extraVideoRepositories.filter { it.sourceId in extraSourceIds }

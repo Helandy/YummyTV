@@ -13,9 +13,8 @@ import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailability
  * наличия на сервере YummyTV (одним запросом на все балансеры); ссылок на файлы здесь нет: подписанный плейлист забирается со
  * страницы релиза при открытии плеера.
  */
-internal class AiLibertyExtraVideoRepository(
-    private val findAvailability: FindSourceAvailabilityUseCase,
-) : ExtraVideoRepository {
+internal class AiLibertyExtraVideoRepository(private val findAvailability: FindSourceAvailabilityUseCase) :
+    ExtraVideoRepository {
 
     override val sourceId: String = SOURCE_ID
 

@@ -27,9 +27,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.feature.catalog.resources.Res
@@ -111,7 +111,7 @@ internal fun CatalogTvHeaderRow(
                         Key.DirectionCenter,
                         Key.Enter,
                         Key.NumPadEnter,
-                            -> {
+                        -> {
                             if (!searchEditing) {
                                 searchEditing = true
                                 keyboardController?.show()

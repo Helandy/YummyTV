@@ -5,9 +5,8 @@ import su.afk.yummy.tv.data.player.mapper.toDomain
 import su.afk.yummy.tv.domain.player.model.alloha.AllohaTrackPreference
 import su.afk.yummy.tv.domain.player.repository.AllohaTrackPreferenceRepository
 
-internal class DefaultAllohaTrackPreferenceRepository(
-    private val store: AllohaTrackPreferenceStorage,
-) : AllohaTrackPreferenceRepository {
+internal class DefaultAllohaTrackPreferenceRepository(private val store: AllohaTrackPreferenceStorage) :
+    AllohaTrackPreferenceRepository {
 
     override suspend fun get(
         animeId: Int,

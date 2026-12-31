@@ -62,20 +62,12 @@ internal class KodikExtractor(
     private val endpointCacheMutex = Mutex()
     private val endpointPathByScriptUrl = mutableMapOf<String, String>()
 
-    private val QUALITY_ORDER = listOf(240, 360, 480, 720, 1080)
-    private val DEFAULT_ENDPOINT_PATH = "/ftor"
-    private val HLS_QUALITY_MANIFEST_PATTERN =
-        Regex("""/(\d+)\.mp4:hls:manifest\.m3u8(?=$|[?#])""")
-
     override val reportsOwnProgress: Boolean = true
 
-    private val HTTP_SERVER_ERROR = 500
-    private val SERVER_ERROR_RETRY_DELAY_MS = 700L
-    private val ERROR_BODY_HINT_LENGTH = 80
-    private val HTML_TAG = Regex("<[^>]+>")
-    private val WHITESPACE = Regex("\\s+")
-
-    private fun errorBodyHint(statusCode: Int, body: String): String {
+    private fun errorBodyHint(
+        statusCode: Int,
+        body: String,
+    ): String {
         if (statusCode < 400) return ""
         val text = body.replace(HTML_TAG, " ").replace(WHITESPACE, " ").trim().take(ERROR_BODY_HINT_LENGTH)
         return if (text.isEmpty()) "" else ": \"$text\""
@@ -83,9 +75,7 @@ internal class KodikExtractor(
 
     override fun supports(url: String): Boolean = url.isKodikPlayerUrl()
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult =
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult =
         when (val result = extractStream(request.iframeUrl, request.onStatus)) {
             is KodikResult.Stream -> result.toStream()
             is KodikResult.Blocked -> PlayerStreamResolveResult.KodikBlocked(
@@ -96,153 +86,213 @@ internal class KodikExtractor(
             is KodikResult.Failed -> PlayerStreamResolveResult.Failed(result.reason)
         }
 
+    private data class KodikPageParams(
+        val urlParamsStr: String,
+        val type: String,
+        val hash: String,
+        val id: String,
+        val playerScriptUrl: String,
+        val origin: String,
+    )
+
+    private sealed interface KodikPageParseResult {
+        data class Ok(val params: KodikPageParams) : KodikPageParseResult
+
+        data class Failed(val reason: String) : KodikPageParseResult
+    }
+
     private suspend fun extractStream(
         iframeUrl: String,
         onStatus: (PlayerStreamResolveStatus) -> Unit,
-    ): KodikResult =
-        withContext(Dispatchers.IO) {
-            val fullUrl = when {
-                iframeUrl.startsWith("//") -> "https:$iframeUrl"
-                iframeUrl.startsWith("http") -> iframeUrl
-                else -> "https://$iframeUrl"
+    ): KodikResult = withContext(Dispatchers.IO) {
+        val fullUrl = fixProtocol(iframeUrl)
+        try {
+            onStatus(PlayerStreamResolveStatus.FetchingPage)
+            val (html, cookies) = fetchHtmlWithCookies(fullUrl, referer = "https://yani.tv/")
+            onStatus(PlayerStreamResolveStatus.ParsingPage)
+
+            val params = when (val parsed = parseKodikPageParams(html, fullUrl)) {
+                is KodikPageParseResult.Ok -> parsed.params
+                is KodikPageParseResult.Failed -> return@withContext KodikResult.Failed(parsed.reason)
             }
-            try {
-                onStatus(PlayerStreamResolveStatus.FetchingPage)
-                val (html, cookies) = fetchHtmlWithCookies(fullUrl, referer = "https://yani.tv/")
-                onStatus(PlayerStreamResolveStatus.ParsingPage)
-                val flat = html.replace("\n", "").replace("\r", "")
+            val endpointPath = resolveEndpointPath(params.playerScriptUrl, fullUrl, onStatus)
+            val endpointUrl = "${params.origin}$endpointPath"
+            val postBody = buildKodikPostBody(params)
 
-                val urlParamsStr = Regex("""\burlParams\s*=\s*'([^']+)'""").find(flat)
-                    ?.groupValues?.get(1) ?: run {
-                    analyticsTracker.logExtractorFailure("Kodik", fullUrl, "urlParams were not found")
-                    return@withContext KodikResult.Failed("urlParams were not found")
-                }
-                val type = Regex("""\b(?:videoInfo|vInfo)\.type\s*=\s*'([^']+)'""").find(flat)
-                    ?.groupValues?.get(1) ?: run {
-                    analyticsTracker.logExtractorFailure("Kodik", fullUrl, "video type was not found")
-                    return@withContext KodikResult.Failed("video type was not found")
-                }
-                val hash = Regex("""\b(?:videoInfo|vInfo)\.hash\s*=\s*'([^']+)'""").find(flat)
-                    ?.groupValues?.get(1) ?: run {
-                    analyticsTracker.logExtractorFailure("Kodik", fullUrl, "video hash was not found")
-                    return@withContext KodikResult.Failed("video hash was not found")
-                }
-                val id = Regex("""\b(?:videoInfo|vInfo)\.id\s*=\s*'([^']+)'""").find(flat)
-                    ?.groupValues?.get(1) ?: run {
-                    analyticsTracker.logExtractorFailure("Kodik", fullUrl, "video id was not found")
-                    return@withContext KodikResult.Failed("video id was not found")
-                }
+            onStatus(PlayerStreamResolveStatus.RequestingStream)
+            requestAndParseStream(
+                endpointUrl = endpointUrl,
+                postBody = postBody,
+                playerScriptUrl = params.playerScriptUrl,
+                referer = fullUrl,
+                cookies = cookies,
+                onStatus = onStatus,
+            )
+        } catch (e: KodikBlockedException) {
+            KodikResult.Blocked(
+                message = e.message,
+                statusCode = e.statusCode,
+            )
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            analyticsTracker.logExtractorFailure(
+                "Kodik",
+                fullUrl,
+                "unexpected extractor error",
+                e,
+            )
+            KodikResult.Failed("${e::class.simpleName ?: "Exception"}: ${e.message.orEmpty()}")
+        }
+    }
 
-                val playerSrc = Regex("""src="((?://[^"]+)?/assets/js/app\.player_single[^"]+)"""")
-                    .find(flat)?.groupValues?.get(1) ?: run {
-                    analyticsTracker.logExtractorFailure("Kodik", fullUrl, "player script URL was not found")
-                    return@withContext KodikResult.Failed("player script URL was not found")
-                }
+    private fun parseKodikPageParams(
+        html: String,
+        fullUrl: String,
+    ): KodikPageParseResult {
+        val flat = html.replace("\n", "").replace("\r", "")
+        val urlParamsStr = findRequiredGroup(flat, URL_PARAMS_REGEX, fullUrl, "urlParams were not found")
+            ?: return KodikPageParseResult.Failed("urlParams were not found")
+        val type = findRequiredGroup(flat, VIDEO_TYPE_REGEX, fullUrl, "video type was not found")
+            ?: return KodikPageParseResult.Failed("video type was not found")
+        val hash = findRequiredGroup(flat, VIDEO_HASH_REGEX, fullUrl, "video hash was not found")
+            ?: return KodikPageParseResult.Failed("video hash was not found")
+        val id = findRequiredGroup(flat, VIDEO_ID_REGEX, fullUrl, "video id was not found")
+            ?: return KodikPageParseResult.Failed("video id was not found")
+        val playerSrc = findRequiredGroup(flat, PLAYER_SCRIPT_REGEX, fullUrl, "player script URL was not found")
+            ?: return KodikPageParseResult.Failed("player script URL was not found")
 
-                val urlOrigin = fullUrl.let { url ->
-                    val schemeEnd = url.indexOf("://")
-                    if (schemeEnd >= 0) {
-                        val afterScheme = url.substring(schemeEnd + 3)
-                        val slashIdx = afterScheme.indexOf('/')
-                        if (slashIdx >= 0) url.substring(0, schemeEnd + 3 + slashIdx) else url
-                    } else {
-                        url
-                    }
-                }
-                val playerScriptUrl = when {
-                    playerSrc.startsWith("//") -> "https:$playerSrc"
-                    playerSrc.startsWith("/") -> "$urlOrigin$playerSrc"
-                    else -> playerSrc
-                }
-                val origin = playerScriptUrl.substringBefore("/assets/js/")
+        val urlOrigin = extractUrlOrigin(fullUrl)
+        val playerScriptUrl = when {
+            playerSrc.startsWith("//") -> "https:$playerSrc"
+            playerSrc.startsWith("/") -> "$urlOrigin$playerSrc"
+            else -> playerSrc
+        }
+        return KodikPageParseResult.Ok(
+            KodikPageParams(
+                urlParamsStr = urlParamsStr,
+                type = type,
+                hash = hash,
+                id = id,
+                playerScriptUrl = playerScriptUrl,
+                origin = playerScriptUrl.substringBefore("/assets/js/"),
+            ),
+        )
+    }
 
-                val cachedPath = endpointCacheMutex.withLock { endpointPathByScriptUrl[playerScriptUrl] }
-                val endpointPath = cachedPath
-                    ?: run {
-                        onStatus(PlayerStreamResolveStatus.LoadingPlayerScript)
-                        fetchEndpointPath(playerScriptUrl, referer = fullUrl)
-                    }
-                        ?.also { path -> endpointCacheMutex.withLock { endpointPathByScriptUrl[playerScriptUrl] = path } }
-                    ?: DEFAULT_ENDPOINT_PATH
+    private fun findRequiredGroup(
+        flat: String,
+        regex: Regex,
+        fullUrl: String,
+        failureReason: String,
+    ): String? {
+        val value = regex.find(flat)?.groupValues?.get(1)
+        if (value == null) {
+            analyticsTracker.logExtractorFailure("Kodik", fullUrl, failureReason)
+        }
+        return value
+    }
 
-                val endpointUrl = "$origin$endpointPath"
+    private fun extractUrlOrigin(url: String): String {
+        val schemeEnd = url.indexOf("://")
+        if (schemeEnd < 0) return url
+        val afterScheme = url.substring(schemeEnd + 3)
+        val slashIdx = afterScheme.indexOf('/')
+        return if (slashIdx >= 0) url.substring(0, schemeEnd + 3 + slashIdx) else url
+    }
 
-                val urlParams = Json.parseToJsonElement(urlParamsStr).jsonObject
-                val postBody = buildString {
-                    append("d=").append(enc(urlParams.optString("d")))
-                    append("&d_sign=").append(enc(urlParams.optString("d_sign")))
-                    append("&pd=").append(enc(urlParams.optString("pd")))
-                    append("&pd_sign=").append(enc(urlParams.optString("pd_sign")))
-                    append("&ref=").append(urlParams.optString("ref"))
-                    append("&ref_sign=").append(enc(urlParams.optString("ref_sign")))
-                    append("&bad_user=true")
-                    append("&cdn_is_working=true")
-                    append("&type=").append(enc(type))
-                    append("&hash=").append(enc(hash))
-                    append("&id=").append(enc(id))
-                    append("&info=%7B%7D")
-                }
+    private suspend fun resolveEndpointPath(
+        playerScriptUrl: String,
+        referer: String,
+        onStatus: (PlayerStreamResolveStatus) -> Unit,
+    ): String {
+        val cachedPath = endpointCacheMutex.withLock { endpointPathByScriptUrl[playerScriptUrl] }
+        if (cachedPath != null) return cachedPath
+        onStatus(PlayerStreamResolveStatus.LoadingPlayerScript)
+        val fetched = fetchEndpointPath(playerScriptUrl, referer = referer)
+        if (fetched != null) {
+            endpointCacheMutex.withLock { endpointPathByScriptUrl[playerScriptUrl] = fetched }
+            return fetched
+        }
+        return DEFAULT_ENDPOINT_PATH
+    }
 
-                onStatus(PlayerStreamResolveStatus.RequestingStream)
-                suspend fun requestEndpoint(): PlayerHttpResponse = try {
-                    postForm(endpointUrl, postBody, referer = fullUrl, cookies = cookies)
-                } catch (e: Exception) {
-                    endpointCacheMutex.withLock { endpointPathByScriptUrl.remove(playerScriptUrl) }
-                    throw e
-                }
+    private fun buildKodikPostBody(params: KodikPageParams): String {
+        val urlParams = Json.parseToJsonElement(params.urlParamsStr).jsonObject
+        return buildString {
+            append("d=").append(enc(urlParams.optString("d")))
+            append("&d_sign=").append(enc(urlParams.optString("d_sign")))
+            append("&pd=").append(enc(urlParams.optString("pd")))
+            append("&pd_sign=").append(enc(urlParams.optString("pd_sign")))
+            append("&ref=").append(urlParams.optString("ref"))
+            append("&ref_sign=").append(enc(urlParams.optString("ref_sign")))
+            append("&bad_user=true")
+            append("&cdn_is_working=true")
+            append("&type=").append(enc(params.type))
+            append("&hash=").append(enc(params.hash))
+            append("&id=").append(enc(params.id))
+            append("&info=%7B%7D")
+        }
+    }
 
-                var response = requestEndpoint()
-                if (response.statusCode >= HTTP_SERVER_ERROR) {
-                    delay(SERVER_ERROR_RETRY_DELAY_MS)
-                    response = requestEndpoint()
-                }
-                val responseText = response.body
-
-                val qualities = parseQualityMap(responseText, onStatus)
-                val streamUrl = qualities?.values?.lastOrNull()
-                if (streamUrl != null) {
-                    KodikResult.Stream(
-                        url = streamUrl,
-                        qualities = qualities,
-                        headers = userAgents.streamHeaders(),
-                    )
-                } else if (response.statusCode >= HTTP_SERVER_ERROR) {
-                    endpointCacheMutex.withLock { endpointPathByScriptUrl.remove(playerScriptUrl) }
-                    KodikResult.Blocked(
-                        message = null,
-                        statusCode = response.statusCode,
-                    )
-                } else {
-                    endpointCacheMutex.withLock { endpointPathByScriptUrl.remove(playerScriptUrl) }
-                    analyticsTracker.logExtractorFailure(
-                        "Kodik",
-                        endpointUrl,
-                        "stream URL was not found in endpoint response",
-                    )
-                    KodikResult.Failed(
-                        "no stream URL in endpoint response: HTTP ${response.statusCode}, ${responseText.length} chars" +
-                            errorBodyHint(response.statusCode, responseText),
-                    )
-                }
-            } catch (e: KodikBlockedException) {
-                KodikResult.Blocked(
-                    message = e.message,
-                    statusCode = e.statusCode,
-                )
-            } catch (e: Exception) {
-                currentCoroutineContext().ensureActive()
-                analyticsTracker.logExtractorFailure(
-                    "Kodik",
-                    fullUrl,
-                    "unexpected extractor error",
-                    e,
-                )
-                KodikResult.Failed("${e::class.simpleName ?: "Exception"}: ${e.message.orEmpty()}")
-            }
+    private suspend fun requestAndParseStream(
+        endpointUrl: String,
+        postBody: String,
+        playerScriptUrl: String,
+        referer: String,
+        cookies: String,
+        onStatus: (PlayerStreamResolveStatus) -> Unit,
+    ): KodikResult {
+        suspend fun requestEndpoint(): PlayerHttpResponse = try {
+            postForm(endpointUrl, postBody, referer = referer, cookies = cookies)
+        } catch (e: Exception) {
+            endpointCacheMutex.withLock { endpointPathByScriptUrl.remove(playerScriptUrl) }
+            throw e
         }
 
+        var response = requestEndpoint()
+        if (response.statusCode >= HTTP_SERVER_ERROR) {
+            delay(SERVER_ERROR_RETRY_DELAY_MS)
+            response = requestEndpoint()
+        }
+        val responseText = response.body
+        val qualities = parseQualityMap(responseText, onStatus)
+        val streamUrl = qualities?.values?.lastOrNull()
+        return when {
+            streamUrl != null -> KodikResult.Stream(
+                url = streamUrl,
+                qualities = qualities,
+                headers = userAgents.streamHeaders(),
+            )
+
+            response.statusCode >= HTTP_SERVER_ERROR -> {
+                endpointCacheMutex.withLock { endpointPathByScriptUrl.remove(playerScriptUrl) }
+                KodikResult.Blocked(
+                    message = null,
+                    statusCode = response.statusCode,
+                )
+            }
+
+            else -> {
+                endpointCacheMutex.withLock { endpointPathByScriptUrl.remove(playerScriptUrl) }
+                analyticsTracker.logExtractorFailure(
+                    "Kodik",
+                    endpointUrl,
+                    "stream URL was not found in endpoint response",
+                )
+                KodikResult.Failed(
+                    "no stream URL in endpoint response: HTTP ${response.statusCode}, " +
+                        "${responseText.length} chars" +
+                        errorBodyHint(response.statusCode, responseText),
+                )
+            }
+        }
+    }
+
     @OptIn(ExperimentalEncodingApi::class)
-    private suspend fun fetchEndpointPath(playerScriptUrl: String, referer: String): String? {
+    private suspend fun fetchEndpointPath(
+        playerScriptUrl: String,
+        referer: String,
+    ): String? {
         val playerScript = fetchHtml(playerScriptUrl, referer = referer)
         return Regex("""atob\("([A-Za-z0-9+/=]+)"\)""").findAll(playerScript)
             .mapNotNull { m ->
@@ -291,7 +341,10 @@ internal class KodikExtractor(
         val url: String,
     )
 
-    private suspend fun resolveQualityStreamUrl(url: String, expectedQuality: Int): QualityStream {
+    private suspend fun resolveQualityStreamUrl(
+        url: String,
+        expectedQuality: Int,
+    ): QualityStream {
         val actualQuality =
             hlsManifestQuality(url) ?: return QualityStream("${expectedQuality}p", url)
         if (actualQuality == expectedQuality) return QualityStream("${expectedQuality}p", url)
@@ -306,21 +359,22 @@ internal class KodikExtractor(
         return QualityStream("${actualQuality}p", url)
     }
 
-    private fun hlsManifestQuality(url: String): Int? =
-        HLS_QUALITY_MANIFEST_PATTERN.find(url)
-            ?.groupValues
-            ?.getOrNull(1)
-            ?.toIntOrNull()
+    private fun hlsManifestQuality(url: String): Int? = HLS_QUALITY_MANIFEST_PATTERN.find(url)
+        ?.groupValues
+        ?.getOrNull(1)
+        ?.toIntOrNull()
 
-    private fun replaceHlsManifestQuality(url: String, quality: Int): String {
+    private fun replaceHlsManifestQuality(
+        url: String,
+        quality: Int,
+    ): String {
         val match = HLS_QUALITY_MANIFEST_PATTERN.find(url) ?: return url
         return url.replaceRange(match.range, "/$quality.mp4:hls:manifest.m3u8")
     }
 
-    private suspend fun isUrlAvailable(url: String): Boolean =
-        runSuspendCatching {
-            httpClient.head(url = url, headers = mapOf(HttpHeaderNames.USER_AGENT to userAgents.userAgent)).isSuccess
-        }.getOrDefault(false)
+    private suspend fun isUrlAvailable(url: String): Boolean = runSuspendCatching {
+        httpClient.head(url = url, headers = mapOf(HttpHeaderNames.USER_AGENT to userAgents.userAgent)).isSuccess
+    }.getOrDefault(false)
 
     @OptIn(ExperimentalEncodingApi::class)
     private fun decodeKodikSrc(src: String): String? = try {
@@ -372,38 +426,54 @@ internal class KodikExtractor(
         Regex("""<div[^>]+class=["']message["'][^>]*>([^<]+)<""").find(html)
             ?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() }
 
-    private suspend fun fetchHtml(url: String, referer: String): String =
-        httpClient.getText(
-            url = url,
-            headers = mapOf(
-                "Referer" to referer,
-                HttpHeaderNames.USER_AGENT to userAgents.userAgent,
-                "Accept-Language" to RU_ACCEPT_LANGUAGE,
-            ),
-        ).body
+    private suspend fun fetchHtml(
+        url: String,
+        referer: String,
+    ): String = httpClient.getText(
+        url = url,
+        headers = mapOf(
+            "Referer" to referer,
+            HttpHeaderNames.USER_AGENT to userAgents.userAgent,
+            "Accept-Language" to RU_ACCEPT_LANGUAGE,
+        ),
+    ).body
 
     private suspend fun postForm(
         url: String,
         body: String,
         referer: String,
         cookies: String,
-    ): PlayerHttpResponse =
-        httpClient.postText(
-            url = url,
-            body = body,
-            headers = buildMap {
-                put("Referer", referer)
-                put(HttpHeaderNames.USER_AGENT, userAgents.userAgent)
-                put("Content-Type", "application/x-www-form-urlencoded")
-                put("X-Requested-With", "XMLHttpRequest")
-                if (cookies.isNotEmpty()) put("Cookie", cookies)
-            },
-        )
+    ): PlayerHttpResponse = httpClient.postText(
+        url = url,
+        body = body,
+        headers = buildMap {
+            put("Referer", referer)
+            put(HttpHeaderNames.USER_AGENT, userAgents.userAgent)
+            put("Content-Type", "application/x-www-form-urlencoded")
+            put("X-Requested-With", "XMLHttpRequest")
+            if (cookies.isNotEmpty()) put("Cookie", cookies)
+        },
+    )
 
-    private fun KodikResult.Stream.toStream(): PlayerStreamResolveResult.Stream =
-        PlayerStreamResolveResult.Stream(
-            url = url,
-            headers = headers,
-            qualities = qualities,
-        )
+    private fun KodikResult.Stream.toStream(): PlayerStreamResolveResult.Stream = PlayerStreamResolveResult.Stream(
+        url = url,
+        headers = headers,
+        qualities = qualities,
+    )
+
+    private companion object {
+        val QUALITY_ORDER = listOf(240, 360, 480, 720, 1080)
+        const val DEFAULT_ENDPOINT_PATH = "/ftor"
+        val URL_PARAMS_REGEX = Regex("""\burlParams\s*=\s*'([^']+)'""")
+        val VIDEO_TYPE_REGEX = Regex("""\b(?:videoInfo|vInfo)\.type\s*=\s*'([^']+)'""")
+        val VIDEO_HASH_REGEX = Regex("""\b(?:videoInfo|vInfo)\.hash\s*=\s*'([^']+)'""")
+        val VIDEO_ID_REGEX = Regex("""\b(?:videoInfo|vInfo)\.id\s*=\s*'([^']+)'""")
+        val PLAYER_SCRIPT_REGEX = Regex("""src="((?://[^"]+)?/assets/js/app\.player_single[^"]+)"""")
+        val HLS_QUALITY_MANIFEST_PATTERN = Regex("""/(\d+)\.mp4:hls:manifest\.m3u8(?=$|[?#])""")
+        const val HTTP_SERVER_ERROR = 500
+        const val SERVER_ERROR_RETRY_DELAY_MS = 700L
+        const val ERROR_BODY_HINT_LENGTH = 80
+        val HTML_TAG = Regex("<[^>]+>")
+        val WHITESPACE = Regex("""\s+""")
+    }
 }

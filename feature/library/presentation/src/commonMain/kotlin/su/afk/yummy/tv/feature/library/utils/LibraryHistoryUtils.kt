@@ -11,4 +11,7 @@ val WatchHistoryEntry.historyProgressKey: String
 internal val AnimeWatchProgress.historyProgressKey: String
     get() = progressKey(animeId, episode)
 
-private fun progressKey(animeId: Int, episode: String): String = "$animeId:${episode.episodeGroupKey()}"
+private fun progressKey(
+    animeId: Int,
+    episode: String,
+): String = "$animeId:${episode.episodeGroupKey()}"

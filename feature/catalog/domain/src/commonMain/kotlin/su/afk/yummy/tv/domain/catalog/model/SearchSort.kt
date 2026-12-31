@@ -1,6 +1,9 @@
 package su.afk.yummy.tv.domain.catalog.model
 
-enum class SearchSort(val apiValue: String, val defaultForward: Boolean) {
+enum class SearchSort(
+    val apiValue: String,
+    val defaultForward: Boolean,
+) {
     TITLE("title", false),
     RATING("rating", false),
     RATING_COUNTERS("rating_counters", false),

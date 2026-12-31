@@ -12,10 +12,10 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
+import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.feature.player.extractor.testing.FakePlayerHttpClient
 import su.afk.yummy.tv.feature.player.extractor.testing.httpResponse
 import su.afk.yummy.tv.feature.player.extractor.testing.streamRequest
-import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 
 class AksorExtractorTest : BaseUnitTest() {
 
@@ -30,8 +30,7 @@ class AksorExtractorTest : BaseUnitTest() {
 
     private fun extractor() = AksorExtractor(http, analytics, userAgents)
 
-    private suspend fun extract(url: String = PLAYER_URL) =
-        extractor().extract(streamRequest(url))
+    private suspend fun extract(url: String = PLAYER_URL) = extractor().extract(streamRequest(url))
 
     @Test
     fun `api qualities are labelled and ordered`() = runTest {

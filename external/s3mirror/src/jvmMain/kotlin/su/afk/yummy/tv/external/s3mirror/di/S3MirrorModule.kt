@@ -23,20 +23,18 @@ import java.io.File
 
 object S3MirrorModule {
 
-    fun provideS3MirrorRuntimeConfig(
-        featureToggleProvider: FeatureToggleProvider,
-    ): S3MirrorRuntimeConfig = S3MirrorRuntimeConfig(
-        builtInBaseUrl = BuildConfig.S3_MIRROR_BASE_URL,
-        featureToggleProvider = featureToggleProvider,
-        builtInToken = BuildConfig.S3_MIRROR_TOKEN,
-        builtInHeaderName = BuildConfig.S3_MIRROR_HEADER_NAME,
-    )
+    fun provideS3MirrorRuntimeConfig(featureToggleProvider: FeatureToggleProvider): S3MirrorRuntimeConfig =
+        S3MirrorRuntimeConfig(
+            builtInBaseUrl = BuildConfig.S3_MIRROR_BASE_URL,
+            featureToggleProvider = featureToggleProvider,
+            builtInToken = BuildConfig.S3_MIRROR_TOKEN,
+            builtInHeaderName = BuildConfig.S3_MIRROR_HEADER_NAME,
+        )
 
-    fun provideS3MirrorEndpointSelector(
-        runtimeConfig: S3MirrorRuntimeConfig,
-    ): S3MirrorEndpointSelector = S3MirrorEndpointSelector(
-        configuredBaseUrlsProvider = runtimeConfig::effectiveBaseUrls,
-    )
+    fun provideS3MirrorEndpointSelector(runtimeConfig: S3MirrorRuntimeConfig): S3MirrorEndpointSelector =
+        S3MirrorEndpointSelector(
+            configuredBaseUrlsProvider = runtimeConfig::effectiveBaseUrls,
+        )
 
     fun provideS3MirrorHttpClient(
         okHttpClient: OkHttpClient,
@@ -65,17 +63,15 @@ object S3MirrorModule {
         featureToggleUpdateObserver = featureToggleUpdateObserver,
     )
 
-    fun provideS3TmdbMetadataSource(
-        httpClient: S3MirrorHttpClient,
-    ): StaticMirrorTmdbMetadataSource = S3TmdbMetadataSourceImpl(
-        httpClient = httpClient,
-    )
+    fun provideS3TmdbMetadataSource(httpClient: S3MirrorHttpClient): StaticMirrorTmdbMetadataSource =
+        S3TmdbMetadataSourceImpl(
+            httpClient = httpClient,
+        )
 
-    fun provideS3YaniMirrorSource(
-        httpClient: S3MirrorHttpClient,
-    ): StaticMirrorYaniMirrorSource = S3YaniMirrorSourceImpl(
-        httpClient = httpClient,
-    )
+    fun provideS3YaniMirrorSource(httpClient: S3MirrorHttpClient): StaticMirrorYaniMirrorSource =
+        S3YaniMirrorSourceImpl(
+            httpClient = httpClient,
+        )
 
     fun provideS3CatalogSearchSource(
         directories: AppDirectories,

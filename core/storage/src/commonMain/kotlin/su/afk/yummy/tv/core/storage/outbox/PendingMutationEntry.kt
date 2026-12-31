@@ -1,10 +1,9 @@
 package su.afk.yummy.tv.core.storage.outbox
 
-import kotlin.time.Clock
-
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import kotlin.time.Clock
 
 /**
  * Мутация, которая ушла в сеть при офлайне и ждёт повтора. [type] и [payloadJson] непрозрачны для

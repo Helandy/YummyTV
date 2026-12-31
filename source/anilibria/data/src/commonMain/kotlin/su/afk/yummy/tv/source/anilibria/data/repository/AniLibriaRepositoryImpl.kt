@@ -10,11 +10,12 @@ import su.afk.yummy.tv.source.anilibria.data.network.AniLibriaApi
 import su.afk.yummy.tv.source.anilibria.domain.model.AniLibriaRelease
 import su.afk.yummy.tv.source.anilibria.domain.repository.AniLibriaRepository
 
-internal class AniLibriaRepositoryImpl(
-    private val api: AniLibriaApi,
-) : AniLibriaRepository {
+internal class AniLibriaRepositoryImpl(private val api: AniLibriaApi) : AniLibriaRepository {
 
-    private data class Cached(val release: AniLibriaRelease?, val fetchedAtMs: Long)
+    private data class Cached(
+        val release: AniLibriaRelease?,
+        val fetchedAtMs: Long,
+    )
 
     private val cacheMutex = Mutex()
     private val byReleaseId = mutableMapOf<Int, Cached>()
@@ -40,7 +41,7 @@ internal class AniLibriaRepositoryImpl(
         block()
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         delay(RETRY_DELAY_MS)
         block()
     }

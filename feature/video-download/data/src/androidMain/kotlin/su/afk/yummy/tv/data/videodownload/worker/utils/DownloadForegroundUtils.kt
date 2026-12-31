@@ -15,13 +15,12 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * @return true, если воркер переведён в foreground.
  */
-internal suspend fun CoroutineWorker.setForegroundIfAllowed(info: ForegroundInfo): Boolean =
-    try {
-        setForeground(info)
-        true
-    } catch (error: CancellationException) {
-        // CancellationException тоже IllegalStateException: отмену не гасим.
-        throw error
-    } catch (error: IllegalStateException) {
-        false
-    }
+internal suspend fun CoroutineWorker.setForegroundIfAllowed(info: ForegroundInfo): Boolean = try {
+    setForeground(info)
+    true
+} catch (error: CancellationException) {
+    // CancellationException тоже IllegalStateException: отмену не гасим.
+    throw error
+} catch (_: IllegalStateException) {
+    false
+}

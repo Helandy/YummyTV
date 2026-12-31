@@ -17,16 +17,17 @@ object PosterMirrorConfig {
 }
 
 /** Постер yani любого вида и формата (`posters/mega/1.avif`, `posters/full/1.jpg`): хост, числовой id и хвост (`?v=…`). */
-private val YANI_POSTER = Regex("""^https?://([^/?#]+)/posters/[a-z]+/(\d+)\.[a-z0-9]+(\?.*)?$""", RegexOption.IGNORE_CASE)
+private val YANI_POSTER =
+    Regex("""^https?://([^/?#]+)/posters/[a-z]+/(\d+)\.[a-z0-9]+(\?.*)?$""", RegexOption.IGNORE_CASE)
 
 /** Постер на S3/CDN-зеркале с опциональным префиксом бакета (`.../posters/mega/1.avif`). */
-private val STATIC_MIRROR_POSTER = Regex("""^https?://[^/?#]+(?:/[^?#]*)?/posters/mega/(\d+)\.avif(?:\?.*)?$""", RegexOption.IGNORE_CASE)
+private val STATIC_MIRROR_POSTER =
+    Regex("""^https?://[^/?#]+(?:/[^?#]*)?/posters/mega/(\d+)\.avif(?:\?.*)?$""", RegexOption.IGNORE_CASE)
 
 /** Это ссылка на постер через дополнительное S3/CDN-зеркало. */
-fun isStaticMirrorPosterUrl(url: String): Boolean =
-    PosterMirrorConfig.extraMirrorBaseUrls.any { base ->
-        url.startsWith("$base/posters/mega/", ignoreCase = true)
-    }
+fun isStaticMirrorPosterUrl(url: String): Boolean = PosterMirrorConfig.extraMirrorBaseUrls.any { base ->
+    url.startsWith("$base/posters/mega/", ignoreCase = true)
+}
 
 /** Дополнительные запасные URL (например, S3/CDN-зеркало) по `id` постера из [yaniUrl]. */
 fun posterExtraFallbackUrls(yaniUrl: String): List<String> {

@@ -48,7 +48,10 @@ fun PlayerStallWatchdogEffect(
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) = update()
 
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = update()
+            override fun onPlayWhenReadyChanged(
+                playWhenReady: Boolean,
+                reason: Int,
+            ) = update()
         }
         player.addListener(listener)
         update()

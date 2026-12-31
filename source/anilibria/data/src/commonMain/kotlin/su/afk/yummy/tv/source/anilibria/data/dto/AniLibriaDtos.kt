@@ -1,11 +1,10 @@
 package su.afk.yummy.tv.source.anilibria.data.dto
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class AniLibriaExternalIdDto(
-    val id: Int? = null,
-)
+data class AniLibriaExternalIdDto(val id: Int? = null)
 
 @Serializable
 data class AniLibriaNameDto(
@@ -24,9 +23,12 @@ data class AniLibriaSkipDto(
 data class AniLibriaEpisodeDto(
     val ordinal: Double? = null,
     val name: String? = null,
-    val hls_480: String? = null,
-    val hls_720: String? = null,
-    val hls_1080: String? = null,
+    @SerialName("hls_480")
+    val hls480: String? = null,
+    @SerialName("hls_720")
+    val hls720: String? = null,
+    @SerialName("hls_1080")
+    val hls1080: String? = null,
     val duration: Int? = null,
     val opening: AniLibriaSkipDto? = null,
 )

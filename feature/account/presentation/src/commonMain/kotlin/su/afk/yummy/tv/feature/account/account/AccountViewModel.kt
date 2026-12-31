@@ -476,7 +476,10 @@ class AccountViewModel internal constructor(
         }
     }
 
-    private fun completePasskeyLogin(challengeId: Long, authenticationResponseJson: String) {
+    private fun completePasskeyLogin(
+        challengeId: Long,
+        authenticationResponseJson: String,
+    ) {
         viewModelScope.launch {
             setState { copy(isPasskeyLoading = true, error = null, errorMessage = null) }
             when (val result = sessionHandler.loginWithPasskey(challengeId, authenticationResponseJson)) {
@@ -599,7 +602,10 @@ class AccountViewModel internal constructor(
         result.onSuccess { stats -> setState { copy(stats = stats) } }
     }
 
-    private fun finishStatistics(summary: Result<UserProfileSummary>, stats: Result<UserStats>) {
+    private fun finishStatistics(
+        summary: Result<UserProfileSummary>,
+        stats: Result<UserStats>,
+    ) {
         setState {
             val hasAnyStatistics = profileSummary != null || this.stats != null
             copy(
@@ -620,7 +626,7 @@ class AccountViewModel internal constructor(
             PasskeyClientError.UNAVAILABLE -> AccountUiError.PASSKEY_UNAVAILABLE
             PasskeyClientError.ALREADY_REGISTERED,
             PasskeyClientError.FAILED,
-                -> AccountUiError.PASSKEY_SIGN_IN_FAILED
+            -> AccountUiError.PASSKEY_SIGN_IN_FAILED
         }
     }
 }

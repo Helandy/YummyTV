@@ -14,27 +14,21 @@ import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
 
 object PlayerDataModule {
 
-    internal fun providePlayerStreamRepository(
-        repository: DefaultPlayerStreamRepository,
-    ): PlayerStreamRepository = repository
+    internal fun providePlayerStreamRepository(repository: DefaultPlayerStreamRepository): PlayerStreamRepository =
+        repository
 
-    internal fun providePlayerSourceRepository(
-        repository: DefaultPlayerSourceRepository,
-    ): PlayerSourceRepository = repository
+    internal fun providePlayerSourceRepository(repository: DefaultPlayerSourceRepository): PlayerSourceRepository =
+        repository
 
-    internal fun provideWatchProgressRepository(
-        repository: DefaultWatchProgressRepository,
-    ): WatchProgressRepository = repository
+    internal fun provideWatchProgressRepository(repository: DefaultWatchProgressRepository): WatchProgressRepository =
+        repository
 
     internal fun provideAllohaTrackPreferenceRepository(
         repository: DefaultAllohaTrackPreferenceRepository,
     ): AllohaTrackPreferenceRepository = repository
 
-    internal fun provideExtraSourceExtractor(extractor: ExtraSourceExtractor): PlayerStreamExtractor =
-        extractor
+    internal fun provideExtraSourceExtractor(extractor: ExtraSourceExtractor): PlayerStreamExtractor = extractor
 }
 
-internal interface PlayerOptionalSourcesModule {
-    /** Позволяет отключать `:external:opensubtitles`: без модуля набор просто пуст. */
-
-}
+/** Позволяет отключать `:external:opensubtitles`: без модуля набор просто пуст. */
+internal interface PlayerOptionalSourcesModule

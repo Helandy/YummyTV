@@ -6,8 +6,10 @@ import platform.Foundation.NSTimeZone
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeZoneWithName
 
-internal actual fun formatScheduleTime(epochSeconds: Long, zoneId: String): String =
-    NSDateFormatter().apply {
-        dateFormat = "HH:mm"
-        NSTimeZone.timeZoneWithName(zoneId)?.let { timeZone = it }
-    }.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochSeconds.toDouble()))
+internal actual fun formatScheduleTime(
+    epochSeconds: Long,
+    zoneId: String,
+): String = NSDateFormatter().apply {
+    dateFormat = "HH:mm"
+    NSTimeZone.timeZoneWithName(zoneId)?.let { timeZone = it }
+}.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochSeconds.toDouble()))

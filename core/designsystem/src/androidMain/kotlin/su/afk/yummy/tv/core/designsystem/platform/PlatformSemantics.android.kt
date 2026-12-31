@@ -6,5 +6,4 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 
 @OptIn(ExperimentalComposeUiApi::class)
-actual fun Modifier.platformTestTagsAsResourceId(): Modifier =
-    semantics { testTagsAsResourceId = true }
+actual fun Modifier.platformTestTagsAsResourceId(): Modifier = semantics { testTagsAsResourceId = true }

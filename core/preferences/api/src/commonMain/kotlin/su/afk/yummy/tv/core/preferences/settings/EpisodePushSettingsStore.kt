@@ -38,7 +38,10 @@ interface EpisodePushSettingsStore {
      */
     val recentPushes: Flow<Map<Int, Long>>
 
-    suspend fun recordPush(animeId: Int, seconds: Long)
+    suspend fun recordPush(
+        animeId: Int,
+        seconds: Long,
+    )
 
     suspend fun addKnownNotificationIds(ids: Set<Int>)
 }

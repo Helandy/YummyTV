@@ -22,12 +22,13 @@ internal object WatchProgressBackupSnapshot {
             val remaining = MAX_TOTAL_ENTRIES - entries.size
             if (remaining <= 0) break
             val ownedEntries = dao.latestForBackup(ownerId, limit = minOf(MAX_ENTRIES_PER_OWNER, remaining))
-            if (ownedEntries.isEmpty()) continue
-            entries += ownedEntries
-            val remainingSuppressions = MAX_TOTAL_SUPPRESSIONS - suppressions.size
-            if (remainingSuppressions > 0) {
-                suppressions += dao.suppressionsFor(ownedEntries.map { it.animeId }.distinct(), ownerId)
-                    .take(remainingSuppressions)
+            if (ownedEntries.isNotEmpty()) {
+                entries += ownedEntries
+                val remainingSuppressions = MAX_TOTAL_SUPPRESSIONS - suppressions.size
+                if (remainingSuppressions > 0) {
+                    suppressions += dao.suppressionsFor(ownedEntries.map { it.animeId }.distinct(), ownerId)
+                        .take(remainingSuppressions)
+                }
             }
         }
         return json.encodeToString(Snapshot(CURRENT_VERSION, entries, suppressions))
@@ -68,9 +69,8 @@ internal object WatchProgressBackupSnapshot {
             val local = dao.suppressionsFor(ids.toList(), ownerId).associateBy { it.animeId }
             for (entry in suppressions) {
                 val previous = local[entry.animeId]
-                if (entry.ownerId == ownerId && entry.animeId in ids &&
-                    (previous == null || previous.suppressedAt < entry.suppressedAt)
-                ) {
+                val isNewer = previous == null || previous.suppressedAt < entry.suppressedAt
+                if (entry.ownerId == ownerId && entry.animeId in ids && isNewer) {
                     dao.saveSuppression(entry)
                 }
             }

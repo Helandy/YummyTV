@@ -27,8 +27,10 @@ class PagingItemKeyTest : BaseUnitTest() {
 
     private val items = listOf(10, 11)
 
-    private fun keyAt(index: Int, itemCount: Int = items.size): Any =
-        pagingItemKey(index, itemCount, peek = { items.getOrNull(it) }, placeholderPrefix = "p") { it }
+    private fun keyAt(
+        index: Int,
+        itemCount: Int = items.size,
+    ): Any = pagingItemKey(index, itemCount, peek = { items.getOrNull(it) }, placeholderPrefix = "p") { it }
 
     @Test
     fun `a loaded item gives its own key`() {
@@ -38,7 +40,10 @@ class PagingItemKeyTest : BaseUnitTest() {
     @Test
     fun `an index past the snapshot never reads the list`() {
         var peeked = false
-        val key = pagingItemKey<Int>(20, itemCount = 20, peek = { peeked = true; null }, placeholderPrefix = "p") { it }
+        val key = pagingItemKey<Int>(20, itemCount = 20, peek = {
+            peeked = true
+            null
+        }, placeholderPrefix = "p") { it }
 
         assertEquals(lazyKey("p", null, 20), key)
         assertEquals(false, peeked)

@@ -89,7 +89,9 @@ fun iosStorageModule(
     single { WatchProgressStorageModule.provideWatchProgressStore(get(), get()) }
     single<WatchProgressStorage> { WatchProgressStorageModule.provideWatchProgressStorage(get()) }
     single { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStore(get()) }
-    single<AllohaTrackPreferenceStorage> { AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(get()) }
+    single<AllohaTrackPreferenceStorage> {
+        AllohaTrackPreferenceStorageModule.provideAllohaTrackPreferenceStorage(get())
+    }
     single { DocumentStorageModule.provideDocumentCacheStore(get()) }
     single<DocumentCacheStorage> { DocumentStorageModule.provideDocumentCacheStorage(get()) }
     single { GuestLocalDataStorageModule.provideGuestLocalDataStore(get()) }

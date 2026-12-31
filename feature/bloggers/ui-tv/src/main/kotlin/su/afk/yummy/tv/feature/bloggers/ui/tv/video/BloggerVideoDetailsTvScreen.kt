@@ -1,11 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.tv.video
 
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_comments
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_views
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -39,11 +33,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
@@ -53,6 +47,12 @@ import su.afk.yummy.tv.core.designsystem.tv.TvStateMessage
 import su.afk.yummy.tv.core.utils.formatting.toCompactCount
 import su.afk.yummy.tv.core.utils.system.openExternalUri
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoVote
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_comments
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_spoiler
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_views
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_video_watch
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_error
 import su.afk.yummy.tv.feature.bloggers.ui.tv.video.view.PageScrollableText
 import su.afk.yummy.tv.feature.bloggers.ui.tv.video.view.VideoActionButton
 import su.afk.yummy.tv.feature.bloggers.ui.tv.video.view.VideoReactionButton

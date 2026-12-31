@@ -4,9 +4,7 @@ import su.afk.yummy.tv.domain.account.model.YaniDevAppSummary
 import su.afk.yummy.tv.domain.account.repository.DeveloperAppsRepository
 
 /** Загружает список developer-приложений текущего пользователя из API Yani (`GET /apps`). */
-class GetYaniDevAppsUseCase(
-    private val repository: DeveloperAppsRepository,
-) {
+class GetYaniDevAppsUseCase(private val repository: DeveloperAppsRepository) {
     suspend operator fun invoke(
         limit: Int = 100,
         offset: Int = 0,

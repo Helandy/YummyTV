@@ -3,7 +3,10 @@ package su.afk.yummy.tv.feature.settings
 import su.afk.yummy.tv.core.model.settings.AppTheme
 import su.afk.yummy.tv.domain.settings.model.ClientOptions
 
-data class ClientSettingsState(val draft: ClientOptions, val result: Result? = null) {
+data class ClientSettingsState(
+    val draft: ClientOptions,
+    val result: Result? = null,
+) {
     enum class Result { Saved, Invalid }
 }
 

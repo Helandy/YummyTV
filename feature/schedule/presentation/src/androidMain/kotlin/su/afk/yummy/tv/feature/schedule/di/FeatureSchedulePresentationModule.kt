@@ -18,5 +18,7 @@ val featureSchedulePresentationModule = module {
     }
     factory { ScheduleNavigator() }
     single<IScheduleNavigator> { get<ScheduleNavigator>() }
-    factory<DeepLinkResolver>(named("FeatureSchedulePresentation.bindScheduleDeepLinkResolver")) { get<ScheduleDeepLinkResolver>() }
+    factory<DeepLinkResolver>(named("FeatureSchedulePresentation.bindScheduleDeepLinkResolver")) {
+        get<ScheduleDeepLinkResolver>()
+    }
 }

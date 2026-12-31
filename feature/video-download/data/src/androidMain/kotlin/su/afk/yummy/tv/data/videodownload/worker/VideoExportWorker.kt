@@ -58,7 +58,6 @@ import kotlin.math.roundToInt
 import kotlin.Result as KotlinResult
 
 @OptIn(UnstableApi::class)
-
 class VideoExportWorker internal constructor(
     appContext: Context,
     params: WorkerParameters,
@@ -171,7 +170,10 @@ class VideoExportWorker internal constructor(
         }
     }
 
-    private suspend fun transformCachedMedia(item: VideoDownloadItem, output: File) {
+    private suspend fun transformCachedMedia(
+        item: VideoDownloadItem,
+        output: File,
+    ) {
         val mediaItem = MediaItem.Builder()
             .setUri(item.streamUrl)
             .setCustomCacheKey(item.cacheKey)
@@ -273,7 +275,10 @@ class VideoExportWorker internal constructor(
     }
 
     /** Каждый тайтл получает свою подпапку, внутри — файл вида «Серия N_Озвучка_Качество_Балансер». */
-    private fun createExportDocument(treeUri: Uri, item: VideoDownloadItem): Uri {
+    private fun createExportDocument(
+        treeUri: Uri,
+        item: VideoDownloadItem,
+    ): Uri {
         val resolver = applicationContext.contentResolver
         val titleDirectoryUri = findOrCreateDirectory(
             treeUri = treeUri,
@@ -304,7 +309,11 @@ class VideoExportWorker internal constructor(
         ) { applicationContext.getString(R.string.video_export_error_create_file) }
     }
 
-    private fun findOrCreateDirectory(treeUri: Uri, parentDocumentUri: Uri, name: String): Uri {
+    private fun findOrCreateDirectory(
+        treeUri: Uri,
+        parentDocumentUri: Uri,
+        name: String,
+    ): Uri {
         val wantedKey = name.safNameKey()
         val directories = readChildNames(treeUri, parentDocumentUri)
             .filter { it.mimeType == DocumentsContract.Document.MIME_TYPE_DIR }
@@ -325,7 +334,10 @@ class VideoExportWorker internal constructor(
         ) { applicationContext.getString(R.string.video_export_error_create_directory) }
     }
 
-    private fun readChildNames(treeUri: Uri, parentDocumentUri: Uri): List<DocumentChild> {
+    private fun readChildNames(
+        treeUri: Uri,
+        parentDocumentUri: Uri,
+    ): List<DocumentChild> {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
             treeUri,
             DocumentsContract.getDocumentId(parentDocumentUri),
@@ -367,41 +379,44 @@ class VideoExportWorker internal constructor(
         val mimeType: String,
     )
 
-    private suspend fun copyToDocument(item: VideoDownloadItem, source: File, destination: Uri) =
-        withContext(Dispatchers.IO) {
-            exportRepository.updateState(
-                downloadId = item.id,
-                status = VideoExportStatus.Copying,
-                progress = TRANSFORM_PROGRESS_SHARE,
-            )
-            applicationContext.contentResolver.openOutputStream(destination, "w").use { output ->
-                checkNotNull(output) {
-                    applicationContext.getString(R.string.video_export_error_open_file)
-                }
-                source.inputStream().buffered().use { input ->
-                    val buffer = ByteArray(COPY_BUFFER_BYTES)
-                    var copied = 0L
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                        copied += read
-                        val copyFraction = if (source.length() > 0L) {
-                            copied.toFloat() / source.length().toFloat()
-                        } else {
-                            0f
-                        }
-                        updateProgress(
-                            item,
-                            TRANSFORM_PROGRESS_SHARE +
-                                copyFraction.coerceIn(0f, 1f) * COPY_PROGRESS_SHARE,
-                            VideoExportStatus.Copying,
-                        )
+    private suspend fun copyToDocument(
+        item: VideoDownloadItem,
+        source: File,
+        destination: Uri,
+    ) = withContext(Dispatchers.IO) {
+        exportRepository.updateState(
+            downloadId = item.id,
+            status = VideoExportStatus.Copying,
+            progress = TRANSFORM_PROGRESS_SHARE,
+        )
+        applicationContext.contentResolver.openOutputStream(destination, "w").use { output ->
+            checkNotNull(output) {
+                applicationContext.getString(R.string.video_export_error_open_file)
+            }
+            source.inputStream().buffered().use { input ->
+                val buffer = ByteArray(COPY_BUFFER_BYTES)
+                var copied = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    output.write(buffer, 0, read)
+                    copied += read
+                    val copyFraction = if (source.length() > 0L) {
+                        copied.toFloat() / source.length().toFloat()
+                    } else {
+                        0f
                     }
-                    output.flush()
+                    updateProgress(
+                        item,
+                        TRANSFORM_PROGRESS_SHARE +
+                            copyFraction.coerceIn(0f, 1f) * COPY_PROGRESS_SHARE,
+                        VideoExportStatus.Copying,
+                    )
                 }
+                output.flush()
             }
         }
+    }
 
     private suspend fun updateProgress(
         item: VideoDownloadItem,

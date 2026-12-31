@@ -1,10 +1,10 @@
 package su.afk.yummy.tv.feature.update.di
 
-import java.io.File
 import org.koin.dsl.module
 import su.afk.yummy.tv.feature.update.UpdateAnalytics
 import su.afk.yummy.tv.feature.update.UpdateViewModel
 import su.afk.yummy.tv.feature.update.handler.UpdateInstallHandler
+import java.io.File
 
 val featureUpdatePresentationModule = module {
     factory { UpdateAnalytics(tracker = get(), sdkInt = su.afk.yummy.tv.core.utils.system.PlatformInfo.sdkInt) }

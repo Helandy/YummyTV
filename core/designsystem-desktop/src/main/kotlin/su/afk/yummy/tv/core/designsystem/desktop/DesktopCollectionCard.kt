@@ -211,15 +211,18 @@ private fun CollectionStatPill(
     }
 }
 
-private fun formatGroupedCount(value: Int): String =
-    value.toString().reversed().chunked(3).joinToString(" ").reversed()
+private fun formatGroupedCount(value: Int): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()
 
 private class DesktopSlantedStripShape(
     private val slant: Dp,
     private val flatLeft: Boolean = false,
     private val flatRight: Boolean = false,
 ) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
         val shift = with(density) { slant.toPx() }
         val path = Path().apply {
             moveTo(if (flatLeft) 0f else shift, 0f)

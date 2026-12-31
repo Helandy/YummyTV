@@ -21,8 +21,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 internal fun RatingSummaryPill(
@@ -53,7 +53,7 @@ internal fun RatingSummaryPill(
                 Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(accentColor)
+                    .background(accentColor),
             )
             Spacer(Modifier.width(8.dp))
         }

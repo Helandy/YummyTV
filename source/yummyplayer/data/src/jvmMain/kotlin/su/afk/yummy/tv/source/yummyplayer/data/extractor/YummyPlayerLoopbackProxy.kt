@@ -58,8 +58,7 @@ internal class YummyPlayerLoopbackProxy(
 
     private val lock = Any()
     private val sessions = object : LinkedHashMap<String, Session>(MAX_SESSIONS, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Session>): Boolean =
-            size > MAX_SESSIONS
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Session>): Boolean = size > MAX_SESSIONS
     }
     private val activeClients: MutableSet<Socket> =
         Collections.newSetFromMap(ConcurrentHashMap())
@@ -127,37 +126,56 @@ internal class YummyPlayerLoopbackProxy(
         return socket.localPort
     }
 
-    private suspend fun acceptLoop(socket: ServerSocket, proxyScope: CoroutineScope) {
+    private suspend fun acceptLoop(
+        socket: ServerSocket,
+        proxyScope: CoroutineScope,
+    ) {
         while (proxyScope.isActive && !socket.isClosed) {
-            val client = try {
-                socket.accept()
-            } catch (_: SocketException) {
-                break
-            } catch (_: IOException) {
-                if (socket.isClosed) break
-                continue
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (_: Throwable) {
-                if (socket.isClosed) break
-                continue
-            }
-            activeClients.add(client)
-            proxyScope.launch {
-                try {
-                    handleClient(client)
-                } catch (ce: CancellationException) {
-                    throw ce
-                } catch (_: IOException) {
-                    // Клиент закрыл соединение раньше времени (перемотка, смена качества, выход из плеера).
-                } catch (_: Throwable) {
-                    // Защита от необработанных исключений в фоновом обработчике сокета.
-                } finally {
-                    activeClients.remove(client)
-                    runCatching { client.close() }
-                }
+            when (val accepted = acceptClient(socket)) {
+                AcceptResult.Stop -> break
+                AcceptResult.Retry -> Unit
+                is AcceptResult.Connected -> launchClientHandler(accepted.socket, proxyScope)
             }
         }
+    }
+
+    private fun launchClientHandler(
+        client: Socket,
+        proxyScope: CoroutineScope,
+    ) {
+        activeClients.add(client)
+        proxyScope.launch {
+            try {
+                handleClient(client)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: IOException) {
+                // Клиент закрыл соединение раньше времени (перемотка, смена качества, выход из плеера).
+            } catch (_: Exception) {
+                // Защита от необработанных исключений в фоновом обработчике сокета.
+            } finally {
+                activeClients.remove(client)
+                runCatching { client.close() }
+            }
+        }
+    }
+
+    private fun acceptClient(socket: ServerSocket): AcceptResult = try {
+        AcceptResult.Connected(socket.accept())
+    } catch (_: SocketException) {
+        AcceptResult.Stop
+    } catch (_: IOException) {
+        if (socket.isClosed) AcceptResult.Stop else AcceptResult.Retry
+    } catch (ce: CancellationException) {
+        throw ce
+    } catch (_: Throwable) {
+        if (socket.isClosed) AcceptResult.Stop else AcceptResult.Retry
+    }
+
+    private sealed interface AcceptResult {
+        data class Connected(val socket: Socket) : AcceptResult
+        data object Retry : AcceptResult
+        data object Stop : AcceptResult
     }
 
     private suspend fun handleClient(client: Socket) {
@@ -165,20 +183,25 @@ internal class YummyPlayerLoopbackProxy(
         val input = BufferedInputStream(client.getInputStream())
         val output = BufferedOutputStream(client.getOutputStream())
 
-        val requestLine = readAsciiLine(input) ?: return
+        val request = readHttpRequest(input, output) ?: return
+        serveRequest(request, output)
+    }
+
+    private fun readHttpRequest(
+        input: BufferedInputStream,
+        output: BufferedOutputStream,
+    ): ParsedHttpRequest? {
+        val requestLine = readAsciiLine(input) ?: return null
         val parts = requestLine.split(' ')
         if (parts.size < 2) {
             writeError(output, 400, "Bad Request")
-            return
+            return null
         }
-        val method = parts[0].uppercase()
-        val rawTarget = parts[1]
-
         val headers = HashMap<String, String>()
         var headerCount = 0
         while (headerCount < MAX_HEADERS) {
-            val line = readAsciiLine(input) ?: break
-            if (line.isEmpty()) break
+            val line = readAsciiLine(input)
+            if (line.isNullOrEmpty()) break
             headerCount++
             val colon = line.indexOf(':')
             if (colon > 0) {
@@ -186,26 +209,28 @@ internal class YummyPlayerLoopbackProxy(
                     line.substring(colon + 1).trim()
             }
         }
-
+        val method = parts[0].uppercase()
         if (method != "GET" && method != "HEAD") {
             writeError(output, 405, "Method Not Allowed")
-            return
+            return null
         }
+        return ParsedHttpRequest(method = method, rawTarget = parts[1], headers = headers)
+    }
 
-        val (rawPath, query) = splitPathAndQuery(rawTarget)
+    private suspend fun serveRequest(
+        request: ParsedHttpRequest,
+        output: BufferedOutputStream,
+    ) {
+        val (rawPath, query) = splitPathAndQuery(request.rawTarget)
         val parsed = parseSessionPath(rawPath)
-        if (parsed == null) {
+        val session = parsed?.let { (sessionId, _) -> synchronized(lock) { sessions[sessionId] } }
+        if (parsed == null || session == null) {
             writeError(output, 404, "Not Found")
             return
         }
 
-        val (sessionId, relPath) = parsed
-        val session = synchronized(lock) { sessions[sessionId] }
-        if (session == null) {
-            writeError(output, 404, "Not Found")
-            return
-        }
-
+        val relPath = parsed.second
+        val headOnly = request.method == "HEAD"
         if (relPath == session.manifestRelPath) {
             val height = parseQueryParam(query, "h")?.toIntOrNull()
             val mpdBytes = YummyPlayerMpdUtils.filterVideoByHeight(session.manifestXml, height)
@@ -214,8 +239,8 @@ internal class YummyPlayerLoopbackProxy(
                 output = output,
                 bytes = mpdBytes,
                 contentType = "application/dash+xml",
-                rangeHeader = headers["range"],
-                headOnly = method == "HEAD",
+                rangeHeader = request.headers["range"],
+                headOnly = headOnly,
             )
             return
         }
@@ -230,19 +255,27 @@ internal class YummyPlayerLoopbackProxy(
         }
         if (data == null) {
             writeError(output, 502, "Bad Gateway")
-            return
+        } else {
+            writePayload(
+                output = output,
+                bytes = data,
+                contentType = contentTypeForPath(relPath),
+                rangeHeader = request.headers["range"],
+                headOnly = headOnly,
+            )
         }
-
-        writePayload(
-            output = output,
-            bytes = data,
-            contentType = contentTypeForPath(relPath),
-            rangeHeader = headers["range"],
-            headOnly = method == "HEAD",
-        )
     }
 
-    private suspend fun fetchAndDecodeResource(session: Session, relPath: String): ByteArray? {
+    private data class ParsedHttpRequest(
+        val method: String,
+        val rawTarget: String,
+        val headers: Map<String, String>,
+    )
+
+    private suspend fun fetchAndDecodeResource(
+        session: Session,
+        relPath: String,
+    ): ByteArray? {
         val fetchPath = if (YummyPlayerCrypto.shouldRewriteToBmp(relPath)) {
             YummyPlayerCrypto.toBmpPath(relPath)
         } else {
@@ -256,27 +289,34 @@ internal class YummyPlayerLoopbackProxy(
 
         for (offset in 0 until baseCount) {
             val idx = (startIdx + offset) % baseCount
-            val base = session.bases[idx].trimEnd('/')
-            val targetUrl = "$base/$fetchPath"
-            val response = runSuspendCatching {
-                httpClient.getBytes(url = targetUrl, headers = headers)
-            }.getOrNull() ?: continue
-
-            if (!response.isSuccess || response.bodyBytes.isEmpty()) continue
-
-            val decoded = runCatching {
-                val unboxed = YummyPlayerCrypto.stripBmpHeader(response.bodyBytes)
-                if (YummyPlayerCrypto.isEncryptedPath(relPath)) {
-                    YummyPlayerCrypto.decryptSegment(unboxed, session.aesKey)
-                } else {
-                    unboxed
-                }
-            }.getOrNull() ?: continue
-
-            session.preferredBaseIndex.set(idx)
-            return decoded
+            val targetUrl = "${session.bases[idx].trimEnd('/')}/$fetchPath"
+            val decoded = fetchAndDecodeFromUrl(targetUrl, relPath, session.aesKey, headers)
+            if (decoded != null) {
+                session.preferredBaseIndex.set(idx)
+                return decoded
+            }
         }
         return null
+    }
+
+    private suspend fun fetchAndDecodeFromUrl(
+        targetUrl: String,
+        relPath: String,
+        aesKey: ByteArray,
+        headers: Map<String, String>,
+    ): ByteArray? {
+        val response = runSuspendCatching {
+            httpClient.getBytes(url = targetUrl, headers = headers)
+        }.getOrNull() ?: return null
+        if (!response.isSuccess || response.bodyBytes.isEmpty()) return null
+        return runCatching {
+            val unboxed = YummyPlayerCrypto.stripBmpHeader(response.bodyBytes)
+            if (YummyPlayerCrypto.isEncryptedPath(relPath)) {
+                YummyPlayerCrypto.decryptSegment(unboxed, aesKey)
+            } else {
+                unboxed
+            }
+        }.getOrNull()
     }
 
     private fun writePayload(
@@ -332,7 +372,11 @@ internal class YummyPlayerLoopbackProxy(
         output.flush()
     }
 
-    private fun writeError(output: BufferedOutputStream, code: Int, reason: String) {
+    private fun writeError(
+        output: BufferedOutputStream,
+        code: Int,
+        reason: String,
+    ) {
         val header = "HTTP/1.1 $code $reason\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         output.write(header.toByteArray(Charsets.US_ASCII))
         output.flush()
@@ -377,18 +421,17 @@ internal class YummyPlayerLoopbackProxy(
         val sessionId = rest.substring(0, slash)
         val relPath = rest.substring(slash + 1)
         val lowered = relPath.lowercase()
-        if (relPath.contains("..") ||
-            lowered.contains("%2e") ||
-            relPath.contains('\\') ||
-            relPath.startsWith("/") ||
-            relPath.any { it.code < 0x20 }
-        ) {
+        val hasTraversal = relPath.contains("..") || lowered.contains("%2e") || relPath.contains('\\')
+        if (hasTraversal || relPath.startsWith("/") || relPath.any { it.code < 0x20 }) {
             return null
         }
         return sessionId to relPath
     }
 
-    private fun parseQueryParam(query: String, name: String): String? {
+    private fun parseQueryParam(
+        query: String,
+        name: String,
+    ): String? {
         if (query.isBlank()) return null
         return query.split('&')
             .mapNotNull { part ->
@@ -398,7 +441,10 @@ internal class YummyPlayerLoopbackProxy(
             .firstOrNull()
     }
 
-    private fun parseByteRange(rangeHeader: String?, totalLength: Int): Pair<Int, Int>? {
+    private fun parseByteRange(
+        rangeHeader: String?,
+        totalLength: Int,
+    ): Pair<Int, Int>? {
         if (rangeHeader == null || totalLength <= 0) return null
         val match = BYTE_RANGE_REGEX.matchEntire(rangeHeader.trim()) ?: return null
         val startStr = match.groupValues[1]

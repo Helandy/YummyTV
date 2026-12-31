@@ -29,12 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource as androidStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.R as CoreR
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusableClick
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
@@ -46,10 +44,12 @@ import su.afk.yummy.tv.feature.account.resources.account_mark_read
 import su.afk.yummy.tv.feature.account.resources.account_notification_collapse
 import su.afk.yummy.tv.feature.account.resources.account_notification_expand
 import su.afk.yummy.tv.feature.account.resources.account_open
-import su.afk.yummy.tv.feature.account.ui.tv.utils.notificationTypeIcon
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.formatDate
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.tv.utils.notificationTypeIcon
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.AccountAction
+import androidx.compose.ui.res.stringResource as androidStringResource
+import su.afk.yummy.tv.core.designsystem.R as CoreR
 
 @Composable
 internal fun NotificationRow(
@@ -76,7 +76,13 @@ internal fun NotificationRow(
         .then(modifier)
         .fillMaxWidth()
         .tvFocusableClick(
-            onClick = if (notification.isExpandable) onClick else if (isOpenable) onOpen else ({ }),
+            onClick = if (notification.isExpandable) {
+                onClick
+            } else if (isOpenable) {
+                onOpen
+            } else {
+                ({ })
+            },
             interactionSource = interactionSource,
             shape = shape,
             focusedScale = 1.01f,

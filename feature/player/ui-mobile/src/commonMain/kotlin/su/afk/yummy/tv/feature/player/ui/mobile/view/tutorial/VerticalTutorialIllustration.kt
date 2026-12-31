@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.view.tutorial
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_brightness
-import su.afk.yummy.tv.feature.player.resources.player_volume_title
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_mobile_gesture_tutorial_brightness
+import su.afk.yummy.tv.feature.player.resources.player_volume_title
 
 @Composable
 internal fun VerticalTutorialIllustration(accent: Color) {

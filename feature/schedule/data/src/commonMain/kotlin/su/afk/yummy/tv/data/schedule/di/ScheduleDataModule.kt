@@ -11,13 +11,14 @@ import su.afk.yummy.tv.domain.schedule.repository.AnimeScheduleRepository
 
 object ScheduleDataModule {
 
-    fun provideYaniScheduleApi(clientProvider: YaniClientProvider, fallback: YaniMirrorFallback): YaniScheduleApi =
-        YaniScheduleApi(clientProvider::get, fallback)
+    fun provideYaniScheduleApi(
+        clientProvider: YaniClientProvider,
+        fallback: YaniMirrorFallback,
+    ): YaniScheduleApi = YaniScheduleApi(clientProvider::get, fallback)
 
     fun provideScheduleRepository(
         api: YaniScheduleApi,
         scheduleStore: AnimeScheduleStorage,
         settingsStore: YaniAccountSettingsStore,
-    ): AnimeScheduleRepository =
-        CachedScheduleRepository(api, scheduleStore, settingsStore, ::scheduleDayTitle)
+    ): AnimeScheduleRepository = CachedScheduleRepository(api, scheduleStore, settingsStore, ::scheduleDayTitle)
 }

@@ -45,9 +45,9 @@ import su.afk.yummy.tv.domain.reviews.model.AnimeReviewSummary
 import su.afk.yummy.tv.domain.reviews.model.ReviewReactions
 import su.afk.yummy.tv.domain.reviews.model.ReviewStatus
 import su.afk.yummy.tv.domain.reviews.model.ReviewVote
-import su.afk.yummy.tv.feature.reviews.utils.displayReviewDate
 import su.afk.yummy.tv.feature.reviews.ui.tv.utils.reviewStatusColor
 import su.afk.yummy.tv.feature.reviews.ui.tv.utils.reviewStatusLabel
+import su.afk.yummy.tv.feature.reviews.utils.displayReviewDate
 import su.afk.yummy.tv.feature.reviews.utils.sanitizeReviewHtml
 
 @Composable
@@ -217,7 +217,7 @@ private fun ReviewScoreBadge(score: Int) {
     Surface(
         color = color,
         contentColor = YummySemanticColors.OnScoreBadge,
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(8.dp),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),

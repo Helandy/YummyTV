@@ -3,8 +3,6 @@ package su.afk.yummy.tv.domain.account.usecase
 import su.afk.yummy.tv.domain.account.repository.UserDirectoryRepository
 
 /** Загружает профиль пользователя по его никнейму. */
-class GetUserProfileByNicknameUseCase(
-    private val repository: UserDirectoryRepository,
-) {
+class GetUserProfileByNicknameUseCase(private val repository: UserDirectoryRepository) {
     suspend operator fun invoke(nickname: String) = repository.getProfileByNickname(nickname)
 }

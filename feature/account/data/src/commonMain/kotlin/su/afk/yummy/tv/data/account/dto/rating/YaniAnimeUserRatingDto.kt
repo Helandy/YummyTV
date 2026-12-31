@@ -1,13 +1,11 @@
 package su.afk.yummy.tv.data.account.dto.rating
 
-import su.afk.yummy.tv.data.account.dto.lists.YaniAnimeUserDto
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import su.afk.yummy.tv.data.account.dto.lists.YaniAnimeUserDto
 
 @Serializable
-data class YaniAnimeUserRatingDto(
-    val user: YaniAnimeUserDto? = null,
-)
+data class YaniAnimeUserRatingDto(val user: YaniAnimeUserDto? = null)

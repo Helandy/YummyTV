@@ -21,10 +21,12 @@ val featureAccountDataModule = module {
     single<AuthTokenBackup> { AccountDataModule.provideAuthTokenBackup(context = get(), analyticsTracker = get()) }
     single<PasskeyRepository> { AccountDataModule.providePasskeyRepository(api = get(), accountRepository = get()) }
     single<HttpClient>(named("LocalAuthHttpClient")) { AccountDataModule.provideLocalAuthHttpClient(json = get()) }
-    single<LocalAuthRepository> { AccountDataModule.provideLocalAuthRepository(
+    single<LocalAuthRepository> {
+        AccountDataModule.provideLocalAuthRepository(
             server = get(),
             advertiser = get(),
             discovery = get(),
             transferClient = get(),
-        ) }
+        )
+    }
 }

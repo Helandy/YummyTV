@@ -1,13 +1,5 @@
 package su.afk.yummy.tv.feature.bloggers.ui.mobile.view
 
-import su.afk.yummy.tv.feature.bloggers.resources.Res
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_details_title
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_category
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_reset
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_title
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_open_page
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all
-import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all_bloggers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,18 +27,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileTabTransition
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileTextTabs
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_done
 import su.afk.yummy.tv.domain.bloggers.model.BloggerVideoSort
 import su.afk.yummy.tv.feature.bloggers.list.BloggerVideosListState
+import su.afk.yummy.tv.feature.bloggers.resources.Res
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_details_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_category
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_reset
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_filters_title
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_open_page
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all
+import su.afk.yummy.tv.feature.bloggers.resources.blogger_videos_all_bloggers
 import su.afk.yummy.tv.feature.bloggers.utils.labelRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_done
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

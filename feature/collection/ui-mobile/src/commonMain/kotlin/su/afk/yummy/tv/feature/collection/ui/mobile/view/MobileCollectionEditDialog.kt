@@ -12,11 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.mobile.imeDialogProperties
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.feature.collection.resources.Res
 import su.afk.yummy.tv.feature.collection.resources.collection_description_label
@@ -24,6 +23,7 @@ import su.afk.yummy.tv.feature.collection.resources.collection_edit_dialog_title
 import su.afk.yummy.tv.feature.collection.resources.collection_public_label
 import su.afk.yummy.tv.feature.collection.resources.collection_save
 import su.afk.yummy.tv.feature.collection.resources.collection_title_label
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun MobileCollectionEditDialog(
     title: String,

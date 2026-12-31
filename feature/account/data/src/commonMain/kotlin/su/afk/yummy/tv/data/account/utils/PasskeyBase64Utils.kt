@@ -22,12 +22,10 @@ internal fun decodeBase64Flexible(value: String): ByteArray {
 
 /** Кодирует массив байт в Base64URL без символов выравнивания `=`, как требует спецификация WebAuthn JSON. */
 @OptIn(ExperimentalEncodingApi::class)
-internal fun encodeBase64UrlNoPad(bytes: ByteArray): String =
-    Base64UrlNoPad.encode(bytes)
+internal fun encodeBase64UrlNoPad(bytes: ByteArray): String = Base64UrlNoPad.encode(bytes)
 
 /** Приводит произвольную Base64/Base64URL-строку к каноническому Base64URL без паддинга. */
-internal fun normalizeToBase64UrlNoPad(value: String): String =
-    encodeBase64UrlNoPad(decodeBase64Flexible(value))
+internal fun normalizeToBase64UrlNoPad(value: String): String = encodeBase64UrlNoPad(decodeBase64Flexible(value))
 
 /** Кодирует UTF-8 строку (например, строковый `user.id` из `/profile/passkeys/gen`) в Base64URL без паддинга. */
 internal fun encodeUtf8ToBase64UrlNoPad(text: String): String {

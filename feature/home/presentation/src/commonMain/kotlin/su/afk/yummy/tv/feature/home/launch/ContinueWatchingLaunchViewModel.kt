@@ -34,7 +34,11 @@ class ContinueWatchingLaunchViewModel internal constructor(
     private val resolveContinueWatchingLaunch: ResolveContinueWatchingLaunchUseCase,
     private val resolveRequestedPlayback: ResolveRequestedPlaybackUseCase,
     private val settingsStore: YaniAccountSettingsStore,
-) : BaseViewModel<ContinueWatchingLaunchState.State, ContinueWatchingLaunchState.Event, ContinueWatchingLaunchState.Effect>() {
+) : BaseViewModel<
+    ContinueWatchingLaunchState.State,
+    ContinueWatchingLaunchState.Event,
+    ContinueWatchingLaunchState.Effect,
+    >() {
 
     override fun createInitialState() = ContinueWatchingLaunchState.State
 

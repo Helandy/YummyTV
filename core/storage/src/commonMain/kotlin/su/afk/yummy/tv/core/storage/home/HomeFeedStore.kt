@@ -5,8 +5,7 @@ internal class HomeFeedStore(private val dao: HomeFeedDao) : HomeFeedStorage {
     override suspend fun getFeed(
         language: String,
         watchSignature: String,
-    ): HomeFeedCache? =
-        dao.getFeed(language, watchSignature)
+    ): HomeFeedCache? = dao.getFeed(language, watchSignature)
 
     override suspend fun saveFeed(cache: HomeFeedCache) {
         dao.replaceFeed(cache)

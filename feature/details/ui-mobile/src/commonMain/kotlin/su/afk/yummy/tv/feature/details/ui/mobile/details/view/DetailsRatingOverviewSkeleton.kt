@@ -11,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
 import su.afk.yummy.tv.core.designsystem.skeleton.SkeletonBlock
 import su.afk.yummy.tv.core.designsystem.skeleton.rememberSkeletonShimmer
@@ -43,14 +43,16 @@ internal fun DetailsRatingOverviewSkeleton(modifier: Modifier = Modifier) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     SkeletonBlock(
-                        shimmer = shimmer, modifier = Modifier
+                        shimmer = shimmer,
+                        modifier = Modifier
                             .width(110.dp)
-                            .height(40.dp)
+                            .height(40.dp),
                     )
                     SkeletonBlock(
-                        shimmer = shimmer, modifier = Modifier
+                        shimmer = shimmer,
+                        modifier = Modifier
                             .width(80.dp)
-                            .height(14.dp)
+                            .height(14.dp),
                     )
                 }
                 SkeletonBlock(
@@ -61,9 +63,10 @@ internal fun DetailsRatingOverviewSkeleton(modifier: Modifier = Modifier) {
                 )
             }
             SkeletonBlock(
-                shimmer = shimmer, modifier = Modifier
+                shimmer = shimmer,
+                modifier = Modifier
                     .fillMaxWidth(0.4f)
-                    .height(18.dp)
+                    .height(18.dp),
             )
             SkeletonBlock(
                 shimmer = shimmer,
@@ -73,9 +76,10 @@ internal fun DetailsRatingOverviewSkeleton(modifier: Modifier = Modifier) {
                     .height(10.dp),
             )
             SkeletonBlock(
-                shimmer = shimmer, modifier = Modifier
+                shimmer = shimmer,
+                modifier = Modifier
                     .fillMaxWidth(0.8f)
-                    .height(16.dp)
+                    .height(16.dp),
             )
         }
     }

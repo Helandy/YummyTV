@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.view.auth
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_sign_in
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -46,12 +42,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.AppBrandIcon
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_sign_in
 import su.afk.yummy.tv.feature.account.account.AccountState
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.isPasskeySupportedOnDevice
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_forgot_password
 import su.afk.yummy.tv.feature.account.resources.account_login_placeholder
@@ -63,6 +58,10 @@ import su.afk.yummy.tv.feature.account.resources.account_mobile_register_hint
 import su.afk.yummy.tv.feature.account.resources.account_mobile_sign_in_passkey
 import su.afk.yummy.tv.feature.account.resources.account_mobile_title
 import su.afk.yummy.tv.feature.account.resources.account_password_placeholder
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.isPasskeySupportedOnDevice
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 internal fun AccountMobileLoginCard(

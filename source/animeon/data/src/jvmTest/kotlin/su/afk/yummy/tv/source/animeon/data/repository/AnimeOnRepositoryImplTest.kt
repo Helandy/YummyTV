@@ -91,7 +91,8 @@ class AnimeOnRepositoryImplTest : BaseUnitTest() {
             """{"episodes":[{"id":14207,"episode":1}]}""",
             """{"videoUrl":"$embed"}""",
         )
-        coEvery { fenix.getStreams(embed, null) } returnsMany listOf(FenixStreamsResult.NotFound, FenixStreamsResult.Failed("x"))
+        coEvery { fenix.getStreams(embed, null) } returnsMany
+            listOf(FenixStreamsResult.NotFound, FenixStreamsResult.Failed("x"))
 
         assertEquals(AnimeOnStreamsResult.NotFound, createRepository().getStreams(target))
         assertEquals(AnimeOnStreamsResult.Failed("x"), createRepository().getStreams(target))
@@ -105,7 +106,9 @@ class AnimeOnRepositoryImplTest : BaseUnitTest() {
         } returns """{"episodes":[{"id":14207,"episode":1}]}"""
         coEvery { api.getText("https://animeon.club/api/player/14207/episode") } returns """{"videoUrl":"$page"}"""
         coEvery { moon.getStreams(page) } returns
-            MoonStreamsResult.Success(MoonStreams("https://s.example/v.m3u8", mapOf("Referer" to "https://moonanime.art/iframe/abcd1234/")))
+            MoonStreamsResult.Success(
+                MoonStreams("https://s.example/v.m3u8", mapOf("Referer" to "https://moonanime.art/iframe/abcd1234/")),
+            )
 
         val result = createRepository().getStreams(target) as AnimeOnStreamsResult.Success
 

@@ -32,15 +32,14 @@ class CollectionStorageMapperTest : BaseUnitTest() {
         assertEquals(emptyList<String>(), summary.posterUrls)
     }
 
-    private fun List<YaniCollectionDetailDto>.toSummary() =
-        toCollectionCatalogPageCache(
-            pageKey = "key",
-            language = "ru",
-            limit = 20,
-            offset = 0,
-            responseSize = size,
-            cachedAt = 0L,
-        ).toCollectionSummaryPage().items.single()
+    private fun List<YaniCollectionDetailDto>.toSummary() = toCollectionCatalogPageCache(
+        pageKey = "key",
+        language = "ru",
+        limit = 20,
+        offset = 0,
+        responseSize = size,
+        cachedAt = 0L,
+    ).toCollectionSummaryPage().items.single()
 
     private fun collection(
         previews: List<String> = emptyList(),

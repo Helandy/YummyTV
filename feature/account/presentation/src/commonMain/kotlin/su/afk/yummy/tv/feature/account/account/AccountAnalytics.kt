@@ -4,9 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.domain.account.model.ProfileNotification
 
-internal class AccountAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class AccountAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл экран аккаунта.
      */
@@ -103,7 +101,11 @@ internal class AccountAnalytics(
      *
      * Параметры: notification_id, anime_id, anime_name.
      */
-    fun eventNotificationSelected(notification: ProfileNotification, animeId: Int, animeName: String? = null) {
+    fun eventNotificationSelected(
+        notification: ProfileNotification,
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_NOTIFICATION_SELECTED,
             analyticsParamsOf(

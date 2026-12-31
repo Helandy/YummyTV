@@ -18,12 +18,7 @@ private const val UTF8_BOM = '\uFEFF'
  * Распаковывает входной массив (если это GZIP — стандартный `.xml.gz` экспорта MyAnimeList),
  * декодирует UTF-8 и снимает BOM, соблюдая лимит [maxDecompressedBytes].
  */
-fun ByteArray.decodeExternalListText(
-    maxDecompressedBytes: Int = MAX_IMPORT_DECOMPRESSED_BYTES,
-): String {
-    if (isEmpty()) {
-        throw ExternalListParseException(ExternalListParseError.EMPTY_FILE)
-    }
+fun ByteArray.decodeExternalListText(maxDecompressedBytes: Int = MAX_IMPORT_DECOMPRESSED_BYTES): String {
     val rawBytes = if (isGzipCompressed()) {
         gunzipBounded(maxDecompressedBytes)
     } else {
@@ -32,10 +27,7 @@ fun ByteArray.decodeExternalListText(
         }
         this
     }
-    if (rawBytes.isEmpty()) {
-        throw ExternalListParseException(ExternalListParseError.EMPTY_FILE)
-    }
-    val decoded = rawBytes.decodeToString().trimStart(UTF8_BOM)
+    val decoded = rawBytes.takeIf { it.isNotEmpty() }?.decodeToString()?.trimStart(UTF8_BOM).orEmpty()
     if (decoded.isBlank()) {
         throw ExternalListParseException(ExternalListParseError.EMPTY_FILE)
     }
@@ -53,9 +45,8 @@ fun detectExternalListFormat(content: String): ExternalListFormat {
     }
 }
 
-private fun ByteArray.isGzipCompressed(): Boolean =
-    size >= 2 &&
-        (this[0].toInt() and 0xFF) == GZIP_MAGIC_FIRST &&
-        (this[1].toInt() and 0xFF) == GZIP_MAGIC_SECOND
+private fun ByteArray.isGzipCompressed(): Boolean = size >= 2 &&
+    (this[0].toInt() and 0xFF) == GZIP_MAGIC_FIRST &&
+    (this[1].toInt() and 0xFF) == GZIP_MAGIC_SECOND
 
 internal expect fun ByteArray.gunzipBounded(maxBytes: Int): ByteArray

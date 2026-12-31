@@ -17,9 +17,7 @@ import su.afk.yummy.tv.core.storage.search.isFresh
 import su.afk.yummy.tv.data.catalog.dto.YaniSearchItemDto
 import su.afk.yummy.tv.data.catalog.mapper.toSearchItem
 import su.afk.yummy.tv.data.catalog.network.YaniSearchApi
-import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchFilterOptions as toStoredSearchFilterOptions
 import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchFilterOptionsCache
-import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchPage as toStoredSearchPage
 import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchPageCache
 import su.afk.yummy.tv.domain.catalog.model.CachedSearchPage
 import su.afk.yummy.tv.domain.catalog.model.SearchFilterOptions
@@ -27,6 +25,8 @@ import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 import su.afk.yummy.tv.domain.catalog.model.SearchItem
 import su.afk.yummy.tv.domain.catalog.model.SearchPage
 import su.afk.yummy.tv.domain.catalog.repository.SearchRepository
+import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchFilterOptions as toStoredSearchFilterOptions
+import su.afk.yummy.tv.data.catalog.storage.mapper.toSearchPage as toStoredSearchPage
 
 private const val SEARCH_FILTER_OPTIONS_TTL_MS = 7L * 24 * 60 * 60 * 1000L
 class YaniSearchRepository(

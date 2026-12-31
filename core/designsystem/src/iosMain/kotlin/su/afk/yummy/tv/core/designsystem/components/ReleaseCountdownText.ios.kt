@@ -8,7 +8,10 @@ import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
 
 @Composable
-actual fun releaseDateText(nextEpisodeAtSeconds: Long?, nowEpochSeconds: Long): String? {
+actual fun releaseDateText(
+    nextEpisodeAtSeconds: Long?,
+    nowEpochSeconds: Long,
+): String? {
     val at = nextEpisodeAtSeconds?.takeIf { it > nowEpochSeconds } ?: return null
     val formatter = NSDateFormatter().apply {
         locale = NSLocale.currentLocale

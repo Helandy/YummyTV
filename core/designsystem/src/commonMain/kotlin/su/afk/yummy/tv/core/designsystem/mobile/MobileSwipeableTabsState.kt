@@ -36,9 +36,7 @@ internal interface TabPagerAdapter {
     suspend fun animateScrollToPage(page: Int)
 }
 
-private class DefaultTabPagerAdapter(
-    private val pagerState: PagerState,
-) : TabPagerAdapter {
+private class DefaultTabPagerAdapter(private val pagerState: PagerState) : TabPagerAdapter {
     override val currentPage: Int get() = pagerState.currentPage
     override val currentPageOffsetFraction: Float get() = pagerState.currentPageOffsetFraction
     override val targetPage: Int get() = pagerState.targetPage
@@ -184,38 +182,46 @@ class MobileSwipeableTabsState private constructor(
         val maxIndex = count - 1
         val prevJump = programmaticJump
         if (prevJump != null) {
-            val prevFraction = prevJump.fraction
-            val isMidFlight = prevFraction > TAB_TRANSITION_EPSILON &&
-                prevFraction < 1f - TAB_TRANSITION_EPSILON
-            if (prevJump.fromIndex == target && prevJump.toIndex != target && isMidFlight) {
-                return ProgrammaticTabJump(
-                    fromIndex = prevJump.toIndex.coerceIn(0, maxIndex),
-                    toIndex = target,
-                    startFraction = 1f - prevFraction,
-                )
-            }
-            val activeFrom = prevJump.activeIndex.coerceIn(0, maxIndex)
-            return ProgrammaticTabJump(
-                fromIndex = activeFrom,
-                toIndex = target,
-                startFraction = if (activeFrom == target) 1f else 0f,
-            )
+            return createJumpFromActive(prevJump, target, maxIndex)
         }
-
         val position = calculatePagerPosition(
             currentPage = pager.currentPage,
             currentPageOffsetFraction = pager.currentPageOffsetFraction,
             pageCount = count,
         )
-        if (abs(target.toFloat() - position) <= 1f + TAB_TRANSITION_EPSILON) {
-            return null
+        return if (abs(target.toFloat() - position) <= 1f + TAB_TRANSITION_EPSILON) {
+            null
+        } else {
+            ProgrammaticTabJump(
+                fromIndex = position.roundToInt().coerceIn(0, maxIndex),
+                toIndex = target,
+                startFraction = 0f,
+            )
         }
-        val activeFrom = position.roundToInt().coerceIn(0, maxIndex)
-        return ProgrammaticTabJump(
-            fromIndex = activeFrom,
-            toIndex = target,
-            startFraction = 0f,
-        )
+    }
+
+    private fun createJumpFromActive(
+        prevJump: ProgrammaticTabJump,
+        target: Int,
+        maxIndex: Int,
+    ): ProgrammaticTabJump {
+        val prevFraction = prevJump.fraction
+        val isMidFlight = prevFraction > TAB_TRANSITION_EPSILON &&
+            prevFraction < 1f - TAB_TRANSITION_EPSILON
+        return if (prevJump.fromIndex == target && prevJump.toIndex != target && isMidFlight) {
+            ProgrammaticTabJump(
+                fromIndex = prevJump.toIndex.coerceIn(0, maxIndex),
+                toIndex = target,
+                startFraction = 1f - prevFraction,
+            )
+        } else {
+            val activeFrom = prevJump.activeIndex.coerceIn(0, maxIndex)
+            ProgrammaticTabJump(
+                fromIndex = activeFrom,
+                toIndex = target,
+                startFraction = if (activeFrom == target) 1f else 0f,
+            )
+        }
     }
 }
 

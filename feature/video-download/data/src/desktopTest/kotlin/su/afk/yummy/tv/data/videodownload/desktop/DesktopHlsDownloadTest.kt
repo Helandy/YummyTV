@@ -1,6 +1,10 @@
 package su.afk.yummy.tv.data.videodownload.desktop
 
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.URI
@@ -8,10 +12,6 @@ import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import su.afk.yummy.tv.domain.videodownload.model.DownloadStatus
 
 class DesktopHlsDownloadTest {
     @Test fun downloadsTheRequestedVariant() {
@@ -22,7 +22,14 @@ class DesktopHlsDownloadTest {
         try {
             for (height in listOf(180, 360)) {
                 val encoder = ProcessBuilder(
-                    "$bin/ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "color=size=${height * 16 / 9}x$height:rate=12",
+                    "$bin/ffmpeg",
+                    "-nostdin",
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=size=${height * 16 / 9}x$height:rate=12",
                     "-t", "1", "-c:v", "mpeg2video", "-f", "hls", "$height.m3u8",
                 ).directory(root).inheritIO().start()
                 check(encoder.waitFor(10, TimeUnit.SECONDS) && encoder.exitValue() == 0)
@@ -49,13 +56,29 @@ class DesktopHlsDownloadTest {
                 queue.enqueue("test", url, maxHeight = 180)
                 val result = runBlocking {
                     withTimeout(20_000) {
-                        queue.tasks.first { it.single().status !in listOf(DownloadStatus.Queued, DownloadStatus.Running) }.single()
+                        queue.tasks.first {
+                            it.single().status !in listOf(DownloadStatus.Queued, DownloadStatus.Running)
+                        }.single()
                     }
                 }
                 assertEquals(DownloadStatus.Done, result.status)
                 val path = File(URI(checkNotNull(queue.open(result.id)))).path
-                val reader = ProcessBuilder("$bin/ffprobe", "-v", "error", "-show_entries", "stream=height", "-of", "csv=p=0", path).start()
-                assertEquals("180", reader.inputStream.bufferedReader().use { it.readText().trim().substringBefore(',') })
+                val reader = ProcessBuilder(
+                    "$bin/ffprobe",
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "stream=height",
+                    "-of",
+                    "csv=p=0",
+                    path,
+                ).start()
+                assertEquals(
+                    "180",
+                    reader.inputStream.bufferedReader().use {
+                        it.readText().trim().substringBefore(',')
+                    },
+                )
                 assertEquals(0, reader.waitFor())
             }
         } finally {

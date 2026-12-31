@@ -23,9 +23,7 @@ import su.afk.yummy.tv.domain.account.model.UserStats
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AccountStatsCard(
-    stats: UserStats,
-) {
+internal fun AccountStatsCard(stats: UserStats) {
     if (stats.lists.isEmpty() && stats.types.isEmpty() && stats.genres.isEmpty()) return
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -43,7 +41,13 @@ internal fun AccountStatsCard(
                 ) {
                     stats.lists.forEach { entry ->
                         val hours = entry.seconds / 3600L
-                        val label = if (hours > 0) "${entry.title} · ${stringResource(Res.string.stats_hours, hours)}" else entry.title
+                        val label = if (hours >
+                            0
+                        ) {
+                            "${entry.title} · ${stringResource(Res.string.stats_hours, hours)}"
+                        } else {
+                            entry.title
+                        }
                         StatChip(text = label, highlight = true)
                     }
                 }
@@ -63,7 +67,10 @@ internal fun AccountStatsCard(
 }
 
 @Composable
-private fun StatChip(text: String, highlight: Boolean) {
+private fun StatChip(
+    text: String,
+    highlight: Boolean,
+) {
     Surface(
         shape = CircleShape,
         color = if (highlight) {

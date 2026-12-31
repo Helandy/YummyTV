@@ -212,7 +212,10 @@ class ContinueWatchingMergeTest : BaseUnitTest() {
         availableEpisodes = availableEpisodes,
     )
 
-    private fun server(episode: String, positionMs: Long) = AnimeWatchProgress(
+    private fun server(
+        episode: String,
+        positionMs: Long,
+    ) = AnimeWatchProgress(
         animeId = ANIME_ID,
         episode = episode,
         videoId = 99,
@@ -235,21 +238,30 @@ class ContinueWatchingMergeTest : BaseUnitTest() {
         availableEpisodes = availableEpisodes,
     )
 
-    private fun local(episode: String, positionMs: Long, durationMs: Long) =
-        item(episode, positionMs, durationMs).copy(
-            videoId = 10,
-            episodeUrl = "https://kodik.info/seria/10",
-            updatedAt = LOCAL_UPDATED_AT,
-        )
+    private fun local(
+        episode: String,
+        positionMs: Long,
+        durationMs: Long,
+    ) = item(episode, positionMs, durationMs).copy(
+        videoId = 10,
+        episodeUrl = "https://kodik.info/seria/10",
+        updatedAt = LOCAL_UPDATED_AT,
+    )
 
-    private fun remote(episode: String, positionMs: Long) =
-        item(episode, positionMs, DURATION_MS).copy(
-            updatedAt = REMOTE_UPDATED_AT,
-            screenshotUrl = "https://static.yani.tv/screenshot.jpg",
-            source = ContinueWatchingSource.REMOTE,
-        )
+    private fun remote(
+        episode: String,
+        positionMs: Long,
+    ) = item(episode, positionMs, DURATION_MS).copy(
+        updatedAt = REMOTE_UPDATED_AT,
+        screenshotUrl = "https://static.yani.tv/screenshot.jpg",
+        source = ContinueWatchingSource.REMOTE,
+    )
 
-    private fun item(episode: String, positionMs: Long, durationMs: Long) = HomeContinueWatchingItem(
+    private fun item(
+        episode: String,
+        positionMs: Long,
+        durationMs: Long,
+    ) = HomeContinueWatchingItem(
         animeId = ANIME_ID,
         animeTitle = "Title",
         description = "",

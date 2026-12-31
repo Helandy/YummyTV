@@ -428,7 +428,9 @@ class MainViewModel internal constructor(
                 if (shouldProvisionAppToken) {
                     ensurePersonalAppTokenSilently(session.userId)
                 }
-                val showGuestAuth = if (!signedIn && tokenState == YaniApplicationTokenState.DEFAULT && !snap.guestDismissed) {
+                val showGuestAuth = if (!signedIn && tokenState == YaniApplicationTokenState.DEFAULT &&
+                    !snap.guestDismissed
+                ) {
                     val nowMillis = appClock.nowMillis()
                     if (snap.guestFirstSeenMs <= 0L) {
                         if (nowMillis > 0L) {
@@ -446,7 +448,9 @@ class MainViewModel internal constructor(
                         isYaniSignedIn = signedIn,
                         isYaniAuthResolved = true,
                         unreadNotificationsCount = if (signedIn) unreadNotificationsCount else 0,
-                        showYaniAppLimitDialog = if (!signedIn || tokenState == YaniApplicationTokenState.CUSTOM || promptDismissed) {
+                        showYaniAppLimitDialog = if (!signedIn || tokenState == YaniApplicationTokenState.CUSTOM ||
+                            promptDismissed
+                        ) {
                             false
                         } else {
                             showYaniAppLimitDialog

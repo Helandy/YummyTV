@@ -9,14 +9,15 @@ import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyStreams
 import su.afk.yummy.tv.source.ailiberty.domain.model.AiLibertyTarget
 import su.afk.yummy.tv.source.ailiberty.domain.repository.AiLibertyRepository
 
-internal class AiLibertyRepositoryImpl(
-    private val api: AiLibertyApi,
-) : AiLibertyRepository {
+internal class AiLibertyRepositoryImpl(private val api: AiLibertyApi) : AiLibertyRepository {
 
     override suspend fun getStreams(target: AiLibertyTarget): AiLibertyStreams? {
         val html = api.getReleasePage(aiLibertyReleaseUrl(target.slug)) ?: return null
         reportResolveStep(PlayerStreamResolveStatus.SearchingEpisode)
-        val qualities = aiLibertyEpisodeQualities(html, target.episode) ?: run { reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound); return null }
+        val qualities = aiLibertyEpisodeQualities(html, target.episode) ?: run {
+            reportResolveStep(PlayerStreamResolveStatus.EpisodeNotFound)
+            return null
+        }
         return AiLibertyStreams(qualities)
     }
 }

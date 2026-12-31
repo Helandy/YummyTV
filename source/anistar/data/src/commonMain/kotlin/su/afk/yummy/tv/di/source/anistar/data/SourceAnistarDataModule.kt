@@ -24,8 +24,12 @@ val sourceAnistarDataModule = module {
     factory { AnistarExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { AnistarExtraVideoRepository(findAvailability = get(), getEpisodes = get()) }
     single<AnistarRepository> { get<AnistarRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceAnistarData.bindExtraVideoRepository")) { get<AnistarExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAnistarData.bindExtraStreamRepository")) { get<AnistarExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAnistarData.bindExtraVideoRepository")) {
+        get<AnistarExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAnistarData.bindExtraStreamRepository")) {
+        get<AnistarExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

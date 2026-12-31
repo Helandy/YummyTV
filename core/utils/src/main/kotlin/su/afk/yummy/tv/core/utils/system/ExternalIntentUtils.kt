@@ -20,7 +20,10 @@ fun Context.openExternalUri(uri: String): Boolean {
 }
 
 /** Системный шаринг текста ([text], например ссылки) через chooser; false — некому отправить. */
-fun Context.shareText(text: String, subject: String? = null): Boolean {
+fun Context.shareText(
+    text: String,
+    subject: String? = null,
+): Boolean {
     val sendIntent = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
         .putExtra(Intent.EXTRA_TEXT, text)
@@ -30,10 +33,9 @@ fun Context.shareText(text: String, subject: String? = null): Boolean {
     )
 }
 
-private fun Context.startActivitySafely(intent: Intent): Boolean =
-    try {
-        startActivity(intent)
-        true
-    } catch (_: RuntimeException) {
-        false
-    }
+private fun Context.startActivitySafely(intent: Intent): Boolean = try {
+    startActivity(intent)
+    true
+} catch (_: RuntimeException) {
+    false
+}

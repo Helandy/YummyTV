@@ -25,16 +25,14 @@ import java.net.ProtocolException
  * см. `docs/cvh-player.md`.
  */
 @UnstableApi
-internal class PlayerLoadErrorHandlingPolicy(
-    private val playbackConfig: PlayerPlaybackConfig,
-) : DefaultLoadErrorHandlingPolicy() {
+internal class PlayerLoadErrorHandlingPolicy(private val playbackConfig: PlayerPlaybackConfig) :
+    DefaultLoadErrorHandlingPolicy() {
 
-    override fun getMinimumLoadableRetryCount(dataType: Int): Int =
-        if (playbackConfig.silentReconnectEnabled()) {
-            SILENT_RETRY_COUNT
-        } else {
-            super.getMinimumLoadableRetryCount(dataType)
-        }
+    override fun getMinimumLoadableRetryCount(dataType: Int): Int = if (playbackConfig.silentReconnectEnabled()) {
+        SILENT_RETRY_COUNT
+    } else {
+        super.getMinimumLoadableRetryCount(dataType)
+    }
 
     override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
         val exception = loadErrorInfo.exception

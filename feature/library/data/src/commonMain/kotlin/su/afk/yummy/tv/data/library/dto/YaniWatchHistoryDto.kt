@@ -38,4 +38,7 @@ data class YaniWatchScreenshotDto(
 )
 
 @Serializable
-data class YaniWatchScreenshotSizesDto(val small: String? = null, val full: String? = null)
+data class YaniWatchScreenshotSizesDto(
+    val small: String? = null,
+    val full: String? = null,
+)

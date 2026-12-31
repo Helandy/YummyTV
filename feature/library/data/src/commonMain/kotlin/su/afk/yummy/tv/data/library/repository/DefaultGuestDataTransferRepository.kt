@@ -4,9 +4,8 @@ import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStorage
 import su.afk.yummy.tv.domain.library.model.GuestLibraryTransferSummary
 import su.afk.yummy.tv.domain.library.repository.GuestDataTransferRepository
 
-internal class DefaultGuestDataTransferRepository(
-    private val storage: GuestLocalDataStorage,
-) : GuestDataTransferRepository {
+internal class DefaultGuestDataTransferRepository(private val storage: GuestLocalDataStorage) :
+    GuestDataTransferRepository {
 
     override suspend fun getLocalGuestCounts(): GuestLibraryTransferSummary {
         val counts = storage.getGuestCounts()

@@ -9,11 +9,10 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
  * Alloha's CDN plays only with its Origin/Referer and Chrome-like headers, so downloads override
  * them and keep their own cache-key handling.
  */
-internal class AllohaDownloadStrategy() : DownloadPlayerStrategy {
+internal class AllohaDownloadStrategy : DownloadPlayerStrategy {
     override val playerLabel: String = "Alloha"
 
-    override fun usesRotatingSegmentUrls(streamKind: StreamKind): Boolean =
-        streamKind == StreamKind.Hls
+    override fun usesRotatingSegmentUrls(streamKind: StreamKind): Boolean = streamKind == StreamKind.Hls
 
     override fun decorateHeaders(
         headers: Map<String, String>,

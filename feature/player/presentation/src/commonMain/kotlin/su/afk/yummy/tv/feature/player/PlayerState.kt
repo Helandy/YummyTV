@@ -13,7 +13,6 @@ import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
 import su.afk.yummy.tv.core.mvi.UiEffect
 import su.afk.yummy.tv.core.mvi.UiEvent
 import su.afk.yummy.tv.core.mvi.UiState
-import su.afk.yummy.tv.feature.player.utils.isPlayerVolumeStabilizationSupported
 import su.afk.yummy.tv.domain.player.model.alloha.AllohaAudioTrack
 import su.afk.yummy.tv.domain.player.model.alloha.AllohaSubtitleTrack
 import su.afk.yummy.tv.domain.player.model.opensubtitles.ExternalSubtitleTrack
@@ -30,6 +29,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerServers
 import su.afk.yummy.tv.feature.player.model.PlayerSkipType
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.utils.QualityAdaptationPolicy
+import su.afk.yummy.tv.feature.player.utils.isPlayerVolumeStabilizationSupported
 
 class PlayerState {
     data class State(
@@ -179,9 +179,7 @@ class PlayerState {
         data class EpisodeSelected(val number: String) : Event
 
         /** Пользователь выбрал следующий эпизод из указанного источника. */
-        data class NextEpisode(
-            val source: PlayerNextEpisodeSource = PlayerNextEpisodeSource.Controls,
-        ) : Event
+        data class NextEpisode(val source: PlayerNextEpisodeSource = PlayerNextEpisodeSource.Controls) : Event
 
         /** В диалоге «серии нет» выбран источник, где следующая серия есть. */
         data class NextEpisodeSourceSelected(val selection: PlayerSourceSelection) : Event
@@ -197,15 +195,24 @@ class PlayerState {
          * Пользователь выбрал озвучку по индексу в `PlayerPlaybackUiState.dubbingNames`, сохранив
          * текущую позицию.
          */
-        data class DubbingSelected(val index: Int, val currentPosMs: Long) : Event
+        data class DubbingSelected(
+            val index: Int,
+            val currentPosMs: Long,
+        ) : Event
 
         /**
          * Пользователь выбрал балансер по индексу в `PlayerPlaybackUiState.balancerNames` (не по
          * индексу графа — перевод делает ViewModel), сохранив текущую позицию.
          */
-        data class BalancerSelected(val index: Int, val currentPosMs: Long) : Event
+        data class BalancerSelected(
+            val index: Int,
+            val currentPosMs: Long,
+        ) : Event
 
-        data class ServerSelected(val server: String, val currentPosMs: Long) : Event
+        data class ServerSelected(
+            val server: String,
+            val currentPosMs: Long,
+        ) : Event
 
         /**
          * Выбрано качество потока с сохранением текущей позиции. [auto] — переключение адаптивным
@@ -221,16 +228,25 @@ class PlayerState {
          * Пользователь выбрал качество на экране ошибки декодера: поток перезапрашивается в этом
          * качестве с позиции [currentPosMs].
          */
-        data class ChangeQualityAfterError(val quality: String, val currentPosMs: Long) : Event
+        data class ChangeQualityAfterError(
+            val quality: String,
+            val currentPosMs: Long,
+        ) : Event
 
         /**
          * Пользователь выбрал озвучку из собственного списка Alloha (шестерёнка её плеера) —
          * переключение потока внутри той же сессии, как смена качества.
          */
-        data class AllohaAudioTrackSelected(val audioId: String, val currentPosMs: Long) : Event
+        data class AllohaAudioTrackSelected(
+            val audioId: String,
+            val currentPosMs: Long,
+        ) : Event
 
         /** Пользователь выбрал субтитры Alloha (индекс в списке) или выключил их (null). */
-        data class AllohaSubtitleSelected(val index: Int?, val currentPosMs: Long) : Event
+        data class AllohaSubtitleSelected(
+            val index: Int?,
+            val currentPosMs: Long,
+        ) : Event
 
         /** Пользователь изменил стиль субтитров в боковой панели плеера. */
         data class SubtitleStyleChanged(val settings: PlayerSubtitleStyleSettings) : Event
@@ -245,7 +261,10 @@ class PlayerState {
          * Пользователь сдвинул ползунок качества при включённой адаптивности: это новый лимит
          * (общий с «Предпочитаемым качеством»), адаптация остаётся включённой.
          */
-        data class AdaptiveQualityLimitSelected(val quality: String, val currentPosMs: Long) : Event
+        data class AdaptiveQualityLimitSelected(
+            val quality: String,
+            val currentPosMs: Long,
+        ) : Event
 
         /** Пользователь выбрал в ползунке лимита пункт «Лучшее»: потолка нет, в настройки пишется «Лучшее». */
         data object AdaptiveQualityLimitBestSelected : Event
@@ -386,7 +405,10 @@ class PlayerState {
         data object OpenSubtitlesSearchSubmitted : Event
 
         /** Пользователь выбрал дорожку OpenSubtitles — скачать и подключить к плееру. */
-        data class OpenSubtitlesTrackSelected(val item: OpenSubtitlesItem, val currentPosMs: Long) : Event
+        data class OpenSubtitlesTrackSelected(
+            val item: OpenSubtitlesItem,
+            val currentPosMs: Long,
+        ) : Event
 
         /** Пользователь выключил внешние субтитры или переключился на встроенную дорожку. */
         data class ExternalSubtitleCleared(val currentPosMs: Long) : Event
@@ -397,7 +419,10 @@ class PlayerState {
 
     sealed interface Effect : UiEffect {
         /** Короткое сообщение поверх плеера, например о смене озвучки или балансера. */
-        data class ShowToast(val message: String, val long: Boolean = false) : Effect
+        data class ShowToast(
+            val message: String,
+            val long: Boolean = false,
+        ) : Effect
 
         /** Кнопка «следующая серия», а в активной озвучке её нет — объяснить и предложить другой источник. */
         data class ShowNextEpisodeUnavailable(val info: PlayerNextEpisodeUnavailable) : Effect

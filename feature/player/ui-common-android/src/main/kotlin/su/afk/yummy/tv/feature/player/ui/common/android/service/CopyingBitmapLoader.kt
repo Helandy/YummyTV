@@ -28,16 +28,13 @@ internal class CopyingBitmapLoader(context: Context) : BitmapLoader {
 
     override fun supportsMimeType(mimeType: String): Boolean = delegate.supportsMimeType(mimeType)
 
-    override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> =
-        delegate.decodeBitmap(data).copied()
+    override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> = delegate.decodeBitmap(data).copied()
 
-    override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> =
-        delegate.loadBitmap(uri).copied()
+    override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> = delegate.loadBitmap(uri).copied()
 
-    private fun ListenableFuture<Bitmap>.copied(): ListenableFuture<Bitmap> =
-        Futures.transform(
-            this,
-            { source -> checkNotNull(source).copy(source.config ?: Bitmap.Config.ARGB_8888, false) },
-            MoreExecutors.directExecutor(),
-        )
+    private fun ListenableFuture<Bitmap>.copied(): ListenableFuture<Bitmap> = Futures.transform(
+        this,
+        { source -> checkNotNull(source).copy(source.config ?: Bitmap.Config.ARGB_8888, false) },
+        MoreExecutors.directExecutor(),
+    )
 }

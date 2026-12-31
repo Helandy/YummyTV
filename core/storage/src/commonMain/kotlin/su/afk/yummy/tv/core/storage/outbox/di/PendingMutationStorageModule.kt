@@ -10,12 +10,12 @@ import su.afk.yummy.tv.core.storage.outbox.PendingMutationSyncScheduler
 
 object PendingMutationStorageModule {
 
-    internal fun providePendingMutationStore(db: AppDatabase, settings: YaniAccountSettingsStore): PendingMutationStore =
-        PendingMutationStore(db.pendingMutationDao(), settings.yaniUserId)
+    internal fun providePendingMutationStore(
+        db: AppDatabase,
+        settings: YaniAccountSettingsStore,
+    ): PendingMutationStore = PendingMutationStore(db.pendingMutationDao(), settings.yaniUserId)
 
-    internal fun providePendingMutationOutbox(
-        store: PendingMutationStore,
-    ): PendingMutationOutbox = store
+    internal fun providePendingMutationOutbox(store: PendingMutationStore): PendingMutationOutbox = store
 
     internal fun providePendingMutationQueue(
         outbox: PendingMutationOutbox,

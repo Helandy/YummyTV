@@ -24,7 +24,10 @@ private val VARIANT = Regex("""\[(\d{3,4})p]\s*(https?://[^\s,\[\]]+)""")
  * HLS-варианты серии [episode] из плейлиста плеера TSM в HTML страницы: «720p» → адрес, по возрастанию качества (лучшее —
  * последнее). Пусто, если плейлиста или такой серии нет; «Трейлер» и прочие записи без номера серии пропускаются.
  */
-internal fun studioMirEpisodeQualities(html: String, episode: Int): Map<String, String> {
+internal fun studioMirEpisodeQualities(
+    html: String,
+    episode: Int,
+): Map<String, String> {
     val json = PLAYERJS.find(html)?.groupValues?.get(1) ?: return emptyMap()
     val items: JsonArray = runCatching { Json.parseToJsonElement(json).jsonArray }.getOrNull() ?: return emptyMap()
     val file = items.asSequence()
@@ -36,7 +39,9 @@ internal fun studioMirEpisodeQualities(html: String, episode: Int): Map<String, 
         }
         ?.get("file")?.jsonPrimitive?.contentOrNull
         ?: return emptyMap()
-    val variants = VARIANT.findAll(file).map { it.groupValues[1].toInt() to it.groupValues[2] }.sortedBy { it.first }.toList()
+    val variants = VARIANT.findAll(file).map {
+        it.groupValues[1].toInt() to it.groupValues[2]
+    }.sortedBy { it.first }.toList()
     if (variants.isNotEmpty()) {
         return LinkedHashMap<String, String>().apply { variants.forEach { (height, url) -> put("${height}p", url) } }
     }

@@ -11,15 +11,29 @@ interface CommentsStorage {
         skip: Int,
     ): CommentsPageCache?
 
-    suspend fun savePage(cache: CommentsPageCache, prunePagesCachedBefore: Long? = null)
+    suspend fun savePage(
+        cache: CommentsPageCache,
+        prunePagesCachedBefore: Long? = null,
+    )
 
-    suspend fun invalidateScope(scopeType: String, ownerId: Int)
+    suspend fun invalidateScope(
+        scopeType: String,
+        ownerId: Int,
+    )
 
-    suspend fun invalidateScopePrefix(scopePrefix: String, ownerId: Int)
+    suspend fun invalidateScopePrefix(
+        scopePrefix: String,
+        ownerId: Int,
+    )
 
     suspend fun deleteComment(commentId: Int)
 
     suspend fun updateComment(entry: CommentItemEntry)
 
-    suspend fun updateVote(commentId: Int, likes: Int, dislikes: Int, vote: Int)
+    suspend fun updateVote(
+        commentId: Int,
+        likes: Int,
+        dislikes: Int,
+        vote: Int,
+    )
 }

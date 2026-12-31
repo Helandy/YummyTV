@@ -7,8 +7,6 @@ import su.afk.yummy.tv.domain.account.repository.LocalAuthRepository
 /**
  * Starts the local authentication server on TV.
  */
-class StartLocalAuthServerUseCase(
-    private val repository: LocalAuthRepository,
-) {
+class StartLocalAuthServerUseCase(private val repository: LocalAuthRepository) {
     operator fun invoke(): Flow<LocalAuthServerState> = repository.startServer()
 }

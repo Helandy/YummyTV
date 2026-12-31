@@ -78,7 +78,7 @@ internal class PushLocalLibraryChangesUseCase(
         ): Boolean {
             remote ?: return allowMissingRemoteUpload
             return remote.list != localList &&
-                    local.listUpdatedAt > remote.item.updatedAtMillis(remoteFetchedAt)
+                local.listUpdatedAt > remote.item.updatedAtMillis(remoteFetchedAt)
         }
 
         fun shouldPushFavorite(
@@ -90,10 +90,9 @@ internal class PushLocalLibraryChangesUseCase(
             if (local.isFavorite && remote == null) return allowMissingRemoteUpload
             if (remote == null) return false
             return !local.isFavorite &&
-                    local.favoriteUpdatedAt > remote.updatedAtMillis(remoteFetchedAt)
+                local.favoriteUpdatedAt > remote.updatedAtMillis(remoteFetchedAt)
         }
 
-        fun LibraryItem.userAnimeList(): UserAnimeList? =
-            UserAnimeList.entries.firstOrNull { it.id == listId }
+        fun LibraryItem.userAnimeList(): UserAnimeList? = UserAnimeList.entries.firstOrNull { it.id == listId }
     }
 }

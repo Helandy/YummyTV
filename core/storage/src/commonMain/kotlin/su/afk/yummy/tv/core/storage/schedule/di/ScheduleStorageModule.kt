@@ -9,6 +9,5 @@ object ScheduleStorageModule {
     internal fun provideAnimeScheduleStore(db: AppDatabase): AnimeScheduleStore =
         AnimeScheduleStore(db.animeScheduleDao())
 
-    internal fun provideAnimeScheduleStorage(store: AnimeScheduleStore): AnimeScheduleStorage =
-        store
+    internal fun provideAnimeScheduleStorage(store: AnimeScheduleStore): AnimeScheduleStorage = store
 }

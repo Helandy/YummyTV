@@ -22,22 +22,28 @@ import su.afk.yummy.tv.core.utils.system.DeviceHashProvider
 val coreUtilsModule = module {
     single { SystemAppClock() }
     single { TrustedAppClock(context = get()) }
-    single { KodikThumbnailCacheIO(
+    single {
+        KodikThumbnailCacheIO(
             diskCache = get(named("KodikThumbnailDiskCache")),
             httpClient = get(named("KodikHttpClient")),
-        ) }
-    single { ResolveKodikThumbnailUrlUseCase(
+        )
+    }
+    single {
+        ResolveKodikThumbnailUrlUseCase(
             httpClient = get(named("KodikHttpClient")),
             scope = get(named("IoApplicationScope")),
             userAgents = get(),
             clock = get(),
-        ) }
-    single { AppLogCollector(
+        )
+    }
+    single {
+        AppLogCollector(
             context = get(),
             scope = get(named("IoApplicationScope")),
             store = get(),
             recordingSettings = get(),
-        ) }
+        )
+    }
     single { AppLogDiagnosticSink(store = get(), recordingSettings = get()) }
     single { AppLogExporter(context = get(), store = get()) }
     single { AppLogFileStore(context = get()) }
@@ -46,8 +52,10 @@ val coreUtilsModule = module {
     factory<AppClock> { get<TrustedAppClock>() }
     single<CoroutineScope>(named("IoApplicationScope")) { CoroutineScopesModule.provideIoApplicationScope() }
     single<CoroutineScope>(named("DefaultApplicationScope")) { CoroutineScopesModule.provideDefaultApplicationScope() }
-    single<DiskCache>(named("KodikThumbnailDiskCache")) { KodikNetworkModule.provideKodikThumbnailDiskCache(
+    single<DiskCache>(named("KodikThumbnailDiskCache")) {
+        KodikNetworkModule.provideKodikThumbnailDiskCache(
             context = get(),
-        ) }
+        )
+    }
     factory<DiagnosticLogSink> { get<AppLogDiagnosticSink>() }
 }

@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -21,11 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.ProfileListPrivacy
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.label
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_edit_lists_privacy
 import su.afk.yummy.tv.feature.account.resources.profile_edit_notifications
@@ -37,6 +36,7 @@ import su.afk.yummy.tv.feature.account.resources.profile_edit_show_shikimori
 import su.afk.yummy.tv.feature.account.resources.profile_edit_show_telegram
 import su.afk.yummy.tv.feature.account.resources.profile_edit_show_vk
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.label
 import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,12 +62,13 @@ internal fun ProfilePrivacySection(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 stringResource(Res.string.profile_edit_privacy),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
             var expanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = { if (enabled) expanded = it }) {
+                onExpandedChange = { if (enabled) expanded = it },
+            ) {
                 OutlinedTextField(
                     shape = MaterialTheme.shapes.large,
                     value = listPrivacy.label(),
@@ -84,7 +85,10 @@ internal fun ProfilePrivacySection(
                     ProfileListPrivacy.entries.forEach { value ->
                         DropdownMenuItem(
                             text = { Text(value.label()) },
-                            onClick = { expanded = false; onListPrivacyChanged(value) },
+                            onClick = {
+                                expanded = false
+                                onListPrivacyChanged(value)
+                            },
                         )
                     }
                 }
@@ -93,30 +97,30 @@ internal fun ProfilePrivacySection(
                 Res.string.profile_edit_show_shikimori,
                 showShikimori,
                 enabled,
-                onShowShikimoriChanged
+                onShowShikimoriChanged,
             )
             ProfileSwitch(
                 Res.string.profile_edit_show_telegram,
                 showTelegram,
                 enabled,
-                onShowTelegramChanged
+                onShowTelegramChanged,
             )
             ProfileSwitch(Res.string.profile_edit_show_vk, showVk, enabled, onShowVkChanged)
             ProfileSwitch(
                 Res.string.profile_edit_show_discord,
                 showDiscord,
                 enabled,
-                onShowDiscordChanged
+                onShowDiscordChanged,
             )
             Text(
                 stringResource(Res.string.profile_edit_notifications),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
             )
             ProfileSwitch(
                 Res.string.profile_edit_notify_telegram,
                 notifyTelegram,
                 enabled,
-                onNotifyTelegramChanged
+                onNotifyTelegramChanged,
             )
             ProfileSwitch(Res.string.profile_edit_notify_vk, notifyVk, enabled, onNotifyVkChanged)
         }

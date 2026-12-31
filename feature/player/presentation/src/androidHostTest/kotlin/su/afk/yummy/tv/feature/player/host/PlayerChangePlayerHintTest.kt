@@ -15,12 +15,11 @@ class PlayerChangePlayerHintTest : BaseUnitTest() {
     private var state = PlayerState.State()
     private var offline = false
 
-    private fun createHint(scope: CoroutineScope) =
-        PlayerChangePlayerHint(
-            scope = scope,
-            update = { reducer -> state = state.reducer() },
-            isOffline = { offline },
-        )
+    private fun createHint(scope: CoroutineScope) = PlayerChangePlayerHint(
+        scope = scope,
+        update = { reducer -> state = state.reducer() },
+        isOffline = { offline },
+    )
 
     @Test
     fun `подсказка появляется через задержку`() = runTest {

@@ -51,7 +51,8 @@ class BloggerVideoDetailsViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns
+            ErrorItem(title = "title", message = "parsed message")
         every { strings.getString(any()) } returns "auth required"
         every { settingsStore.yaniUserId } returns userId
         every { navigator.blogger(any()) } returns navKey

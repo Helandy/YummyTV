@@ -10,6 +10,5 @@ private const val HEIGHT_CAP_PREFIX = "yummy-max-height="
 fun String.withMaxVideoHeight(height: Int): String = "${substringBefore('#')}#$HEIGHT_CAP_PREFIX$height"
 
 /** Ограничение высоты, зашитое [withMaxVideoHeight]; `null`, если в ссылке его нет. */
-fun String.maxVideoHeightOrNull(): Int? =
-    substringAfter('#', "").takeIf { it.startsWith(HEIGHT_CAP_PREFIX) }
-        ?.removePrefix(HEIGHT_CAP_PREFIX)?.toIntOrNull()?.takeIf { it > 0 }
+fun String.maxVideoHeightOrNull(): Int? = substringAfter('#', "").takeIf { it.startsWith(HEIGHT_CAP_PREFIX) }
+    ?.removePrefix(HEIGHT_CAP_PREFIX)?.toIntOrNull()?.takeIf { it > 0 }

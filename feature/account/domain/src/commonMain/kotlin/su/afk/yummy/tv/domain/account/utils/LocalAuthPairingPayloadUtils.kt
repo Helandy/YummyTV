@@ -1,9 +1,9 @@
 package su.afk.yummy.tv.domain.account.utils
 
-import su.afk.yummy.tv.domain.account.model.LocalAuthCode
-import su.afk.yummy.tv.domain.account.model.LocalAuthPairingPayload
 import io.ktor.http.decodeURLQueryComponent
 import io.ktor.http.encodeURLParameter
+import su.afk.yummy.tv.domain.account.model.LocalAuthCode
+import su.afk.yummy.tv.domain.account.model.LocalAuthPairingPayload
 
 private const val PREFIX = "yummytv://pair?"
 private const val PARAM_DEVICE = "d"
@@ -11,9 +11,11 @@ private const val PARAM_CODE = "c"
 private const val MAX_SEPARATORS = 2
 
 /** Содержимое QR-кода сопряжения для ТВ с именем сервиса [deviceId] и кодом [code]. */
-fun encodeLocalAuthPairingPayload(deviceId: String, code: String): String =
-    "$PREFIX$PARAM_DEVICE=${deviceId.encodeURLParameter(spaceToPlus = true)}" +
-        "&$PARAM_CODE=${code.encodeURLParameter(spaceToPlus = true)}"
+fun encodeLocalAuthPairingPayload(
+    deviceId: String,
+    code: String,
+): String = "$PREFIX$PARAM_DEVICE=${deviceId.encodeURLParameter(spaceToPlus = true)}" +
+    "&$PARAM_CODE=${code.encodeURLParameter(spaceToPlus = true)}"
 
 /** @return `null`, если в тексте нет валидного кода сопряжения. */
 fun parseLocalAuthPairingPayload(raw: String): LocalAuthPairingPayload? {

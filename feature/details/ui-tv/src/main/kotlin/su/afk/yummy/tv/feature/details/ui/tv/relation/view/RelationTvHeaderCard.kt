@@ -16,13 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.anime.model.AnimeRelation
-import su.afk.yummy.tv.feature.details.ui.tv.full.view.FullDetailsChip
 import su.afk.yummy.tv.feature.details.relation.model.RelationType
 import su.afk.yummy.tv.feature.details.relation.utils.labelRes
+import su.afk.yummy.tv.feature.details.ui.tv.full.view.FullDetailsChip
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -1,20 +1,19 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
-import su.afk.yummy.tv.feature.account.ui.mobile.view.stats.AccountMobileStatsTab
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_load_error
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
+import su.afk.yummy.tv.feature.account.ui.mobile.view.stats.AccountMobileStatsTab
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @Composable
 internal fun UserProfileOverview(

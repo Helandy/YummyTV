@@ -30,14 +30,20 @@ internal class WatchProgressStore(
     companion object {
         const val MIN_CONTINUE_WATCHING_POSITION_MS = 30_000L
 
-        fun progress(positionMs: Long, durationMs: Long): Float =
-            progressValue(positionMs, durationMs)
+        fun progress(
+            positionMs: Long,
+            durationMs: Long,
+        ): Float = progressValue(positionMs, durationMs)
 
-        fun isMeaningfulProgress(positionMs: Long, durationMs: Long): Boolean =
-            isMeaningfulProgressValue(positionMs, durationMs)
+        fun isMeaningfulProgress(
+            positionMs: Long,
+            durationMs: Long,
+        ): Boolean = isMeaningfulProgressValue(positionMs, durationMs)
 
-        fun isWatchedProgress(positionMs: Long, durationMs: Long): Boolean =
-            isWatchedProgressValue(positionMs, durationMs)
+        fun isWatchedProgress(
+            positionMs: Long,
+            durationMs: Long,
+        ): Boolean = isWatchedProgressValue(positionMs, durationMs)
 
         fun isMeaningfulProgressEntry(entry: WatchProgressEntry): Boolean =
             isMeaningfulProgressValue(entry.positionMs, entry.durationMs)
@@ -47,10 +53,9 @@ internal class WatchProgressStore(
                 entry.episode.isNotBlank() &&
                 entry.episodeUrl.isNotBlank()
 
-        fun hasPlayableTargetEntry(entry: WatchProgressEntry): Boolean =
-            entry.videoId > 0 ||
-                entry.episode.isNotBlank() ||
-                entry.episodeUrl.isNotBlank()
+        fun hasPlayableTargetEntry(entry: WatchProgressEntry): Boolean = entry.videoId > 0 ||
+            entry.episode.isNotBlank() ||
+            entry.episodeUrl.isNotBlank()
 
         fun isUnresolvedProgressEntry(entry: WatchProgressEntry): Boolean =
             isUnresolvedProgressValue(entry.positionMs, entry.durationMs) &&
@@ -60,26 +65,27 @@ internal class WatchProgressStore(
             isWatchedProgressValue(entry.positionMs, entry.durationMs)
     }
 
-    override suspend fun get(animeId: Int, episode: String): WatchProgressEntry? =
-        dao.get(animeId, episode, owner.currentAccountDataOwner())
+    override suspend fun get(
+        animeId: Int,
+        episode: String,
+    ): WatchProgressEntry? = dao.get(animeId, episode, owner.currentAccountDataOwner())
 
     override fun observeAll(): Flow<List<WatchProgressEntry>> = owner.flatMapLatest { dao.observeAll(ownerId = it) }
 
     override fun observeByAnimeId(animeId: Int): Flow<List<WatchProgressEntry>> =
         owner.flatMapLatest { dao.observeByAnimeId(animeId, ownerId = it) }
 
-    override fun observeContinueWatching(): Flow<List<WatchProgressEntry>> =
-        owner.flatMapLatest { ownerId ->
-            combine(
-                dao.observeContinueWatching(
-                    minPositionMs = MIN_CONTINUE_WATCHING_POSITION_MS,
-                    ownerId = ownerId,
-                ),
-                dao.observeAll(ownerId).map { entries -> entries.filter(::isWatchedProgressEntry) },
-            ) { candidates, watchedEntries ->
-                ContinueWatchingMerge.filterDisplayable(candidates + watchedEntries)
-            }
+    override fun observeContinueWatching(): Flow<List<WatchProgressEntry>> = owner.flatMapLatest { ownerId ->
+        combine(
+            dao.observeContinueWatching(
+                minPositionMs = MIN_CONTINUE_WATCHING_POSITION_MS,
+                ownerId = ownerId,
+            ),
+            dao.observeAll(ownerId).map { entries -> entries.filter(::isWatchedProgressEntry) },
+        ) { candidates, watchedEntries ->
+            ContinueWatchingMerge.filterDisplayable(candidates + watchedEntries)
         }
+    }
 
     override suspend fun continueWatching(): List<WatchProgressEntry> {
         val ownerId = owner.currentAccountDataOwner()
@@ -97,11 +103,10 @@ internal class WatchProgressStore(
             limit = limit,
         )
 
-    override suspend fun allMeaningfulVideoProgress(): List<WatchProgressEntry> =
-        dao.allMeaningfulVideoProgress(
-            minPositionMs = MIN_CONTINUE_WATCHING_POSITION_MS,
-            ownerId = owner.currentAccountDataOwner(),
-        )
+    override suspend fun allMeaningfulVideoProgress(): List<WatchProgressEntry> = dao.allMeaningfulVideoProgress(
+        minPositionMs = MIN_CONTINUE_WATCHING_POSITION_MS,
+        ownerId = owner.currentAccountDataOwner(),
+    )
 
     override suspend fun suppressedContinueWatchingAnimeIds(): Set<Int> =
         dao.suppressedAnimeIds(owner.currentAccountDataOwner()).toSet()
@@ -116,11 +121,10 @@ internal class WatchProgressStore(
 
     override suspend fun watchedProgress(): List<WatchProgressEntry> = watchedProgress(owner.currentAccountDataOwner())
 
-    private suspend fun watchedProgress(ownerId: Int): List<WatchProgressEntry> =
-        dao.watchedProgress(
-            minPositionMs = MIN_CONTINUE_WATCHING_POSITION_MS,
-            ownerId = ownerId,
-        ).filter(WatchProgressStore::isWatchedProgressEntry)
+    private suspend fun watchedProgress(ownerId: Int): List<WatchProgressEntry> = dao.watchedProgress(
+        minPositionMs = MIN_CONTINUE_WATCHING_POSITION_MS,
+        ownerId = ownerId,
+    ).filter(WatchProgressStore::isWatchedProgressEntry)
 
     override fun observeWatchedProgress(): Flow<List<WatchProgressEntry>> =
         owner.flatMapLatest { dao.observeAll(ownerId = it) }.map { entries ->
@@ -256,7 +260,10 @@ internal class WatchProgressStore(
         }
     }
 
-    override suspend fun delete(animeId: Int, episode: String) = dao.delete(animeId, episode, owner.currentAccountDataOwner())
+    override suspend fun delete(
+        animeId: Int,
+        episode: String,
+    ) = dao.delete(animeId, episode, owner.currentAccountDataOwner())
 
     override suspend fun deleteByAnimeId(animeId: Int) = dao.deleteByAnimeId(animeId, owner.currentAccountDataOwner())
 

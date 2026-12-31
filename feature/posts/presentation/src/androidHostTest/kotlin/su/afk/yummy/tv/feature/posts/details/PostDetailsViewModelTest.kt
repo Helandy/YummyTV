@@ -34,16 +34,16 @@ import su.afk.yummy.tv.domain.posts.repository.PostsRepository
 import su.afk.yummy.tv.domain.posts.usecase.GetPostDetailsUseCase
 import su.afk.yummy.tv.domain.posts.usecase.RemovePostVoteUseCase
 import su.afk.yummy.tv.domain.posts.usecase.VotePostUseCase
-import su.afk.yummy.tv.feature.posts.resources.Res
-import su.afk.yummy.tv.feature.posts.resources.posts_auth_required
-import su.afk.yummy.tv.feature.posts.resources.posts_vote_error
-import su.afk.yummy.tv.feature.posts.utils.imageUrls
 import su.afk.yummy.tv.feature.account.IAccountNavigator
 import su.afk.yummy.tv.feature.comments.ICommentsNavigator
 import su.afk.yummy.tv.feature.commonscreen.navigator.IImageViewNavigator
 import su.afk.yummy.tv.feature.details.IDetailsNavigator
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState.Effect
 import su.afk.yummy.tv.feature.posts.details.PostDetailsState.Event
+import su.afk.yummy.tv.feature.posts.resources.Res
+import su.afk.yummy.tv.feature.posts.resources.posts_auth_required
+import su.afk.yummy.tv.feature.posts.resources.posts_vote_error
+import su.afk.yummy.tv.feature.posts.utils.imageUrls
 
 class PostDetailsViewModelTest : BaseUnitTest() {
 
@@ -62,7 +62,8 @@ class PostDetailsViewModelTest : BaseUnitTest() {
 
     @Before
     fun setUp() {
-        every { errorHandler.parse(any(), any(), any(), any()) } returns ErrorItem(title = "title", message = "parsed message")
+        every { errorHandler.parse(any(), any(), any(), any()) } returns
+            ErrorItem(title = "title", message = "parsed message")
         every { strings.getString(any()) } answers { "res${firstArg<StringResource>()}" }
         every { settingsStore.yaniUserId } returns userId
         every { accountNavigator.getUserProfileDest(any()) } returns navKey

@@ -44,7 +44,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopPrimaryPill
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSectionHeader
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
 import su.afk.yummy.tv.core.designsystem.desktop.Res
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
 import su.afk.yummy.tv.core.designsystem.desktop.account_error
 import su.afk.yummy.tv.core.designsystem.desktop.account_guest
 import su.afk.yummy.tv.core.designsystem.desktop.account_login
@@ -63,7 +62,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.site_pages_title
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.feature.account.account.AccountState
 import su.afk.yummy.tv.feature.account.chooser.AccountChooserState
-import su.afk.yummy.tv.feature.account.resources.Res as AccountRes
 import su.afk.yummy.tv.feature.account.resources.account_edit_profile
 import su.afk.yummy.tv.feature.account.resources.account_forgot_password
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_login_from_mobile
@@ -78,6 +76,8 @@ import su.afk.yummy.tv.feature.account.ui.desktop.view.AccountStatsCard
 import su.afk.yummy.tv.feature.account.ui.desktop.view.AccountSwitcher
 import su.afk.yummy.tv.feature.account.ui.desktop.view.CaptchaChallenge
 import su.afk.yummy.tv.feature.account.ui.desktop.view.PairingCode
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DRes
+import su.afk.yummy.tv.feature.account.resources.Res as AccountRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -200,7 +200,9 @@ fun AccountDesktopScreen(
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 if (state.isCaptchaRequired) {
-                    CaptchaChallenge(state.captchaChallengeId, state.isLoading) { onEvent(AccountState.Event.CaptchaSolved(it)) }
+                    CaptchaChallenge(state.captchaChallengeId, state.isLoading) {
+                        onEvent(AccountState.Event.CaptchaSolved(it))
+                    }
                 }
                 state.errorMessage?.takeIf { it.isNotBlank() }?.let { msg ->
                     Text(msg, color = MaterialTheme.colorScheme.error)
@@ -326,7 +328,9 @@ fun AccountDesktopScreen(
                                     Text(
                                         text = when (pairing) {
                                             is LocalAuthServerState.Pairing -> pairing.pin.chunked(4).joinToString(" ")
-                                            LocalAuthServerState.Success -> stringResource(AccountRes.string.account_local_auth_success)
+                                            LocalAuthServerState.Success -> stringResource(
+                                                AccountRes.string.account_local_auth_success,
+                                            )
                                             is LocalAuthServerState.Error -> stringResource(Res.string.account_error)
                                             else -> stringResource(AccountRes.string.account_local_auth_transferring)
                                         },

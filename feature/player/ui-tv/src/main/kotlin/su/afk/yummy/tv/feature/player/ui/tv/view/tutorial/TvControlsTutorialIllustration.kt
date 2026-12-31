@@ -56,7 +56,11 @@ internal fun TvControlsTutorialIllustration(
         val center = Offset(w / 2f, h * 0.34f)
         val dpadRadius = w * 0.30f
 
-        fun highlight(target: Offset, radius: Float, active: Boolean) {
+        fun highlight(
+            target: Offset,
+            radius: Float,
+            active: Boolean,
+        ) {
             val color = if (active) accent else dimColor
             if (active) {
                 drawCircle(

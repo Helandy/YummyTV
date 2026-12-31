@@ -44,11 +44,10 @@ class FeatureToggleVersionSupportChecker(
         return true
     }
 
-    private fun String.toVersionParts(): List<Int> =
-        trim()
-            .removePrefix("v")
-            .split(Regex("[^0-9]+"))
-            .mapNotNull { it.toIntOrNull() }
+    private fun String.toVersionParts(): List<Int> = trim()
+        .removePrefix("v")
+        .split(Regex("[^0-9]+"))
+        .mapNotNull { it.toIntOrNull() }
 
     private companion object {
         const val TAG = "FeatureToggles"

@@ -12,7 +12,10 @@ private val announcementVersion = Regex(VERSION_PATTERN)
 private val announcementVersionRule = Regex("""(<=|>=|<|>|=)\s*($VERSION_PATTERN)""")
 
 /** Проверяет правило до сравнения, чтобы опечатка в версии не расширила аудиторию. */
-internal fun matchesAnnouncementVersion(currentVersion: String, rule: String): Boolean {
+internal fun matchesAnnouncementVersion(
+    currentVersion: String,
+    rule: String,
+): Boolean {
     val (operator, targetVersion) = announcementVersionRule.matchEntire(rule.trim())?.destructured ?: return false
     val current = currentVersion.trim()
     if (!current.isAnnouncementVersion() || !targetVersion.isAnnouncementVersion()) return false
@@ -32,7 +35,10 @@ private fun String.isAnnouncementVersion(): Boolean =
     announcementVersion.matches(this) && substringBefore('-').split('.').all { it.toIntOrNull() != null }
 
 /** Возвращает объявление только из корректного конфига для установленной версии. */
-internal fun parseTargetedAnnouncement(config: String, currentVersion: String): HomeAnnouncement? {
+internal fun parseTargetedAnnouncement(
+    config: String,
+    currentVersion: String,
+): HomeAnnouncement? {
     val payload = try {
         Json.parseToJsonElement(config) as? JsonObject ?: return null
     } catch (_: SerializationException) {

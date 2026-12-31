@@ -14,16 +14,19 @@ import su.afk.yummy.tv.core.model.settings.VideoDownloadPreset
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import su.afk.yummy.tv.feature.details.episodes.EpisodesState
 
-fun AnimeVideo.toDownloadStatusKey(): String =
-    listOf(id.toString(), iframeUrl).joinToString("|")
+fun AnimeVideo.toDownloadStatusKey(): String = listOf(id.toString(), iframeUrl).joinToString("|")
 
 internal fun AnimeVideo.toDownloadDubbingName(): String = dubbing.ifBlank { player }
 
 /** Подпись источника для шторки качества: «Озвучка • Плеер». */
-internal fun AnimeVideo.toDownloadPresetLabel(): String =
-    listOf(toDownloadDubbingName(), player.playerDisplayName().ifBlank { player })
-        .filter { it.isNotBlank() }
-        .joinToString(" • ")
+internal fun AnimeVideo.toDownloadPresetLabel(): String = listOf(
+    toDownloadDubbingName(),
+    player.playerDisplayName().ifBlank {
+        player
+    },
+)
+    .filter { it.isNotBlank() }
+    .joinToString(" • ")
 
 /**
  * Видео серии, подходящее под [preset] по озвучке и плееру. Источник, который уже качается или
@@ -61,33 +64,31 @@ internal fun List<AnimeVideo>.downloadBalancersLabel(viewsSource: List<AnimeVide
         .joinToString(" • ") { it.player.withoutPlayerPrefix() }
 }
 
-internal fun buildEpisodeGroups(videos: List<AnimeVideo>): ImmutableList<EpisodesState.EpisodeGroup> =
-    videos
-        .groupBy { it.episode.episodeGroupKey() }
-        .entries
-        .sortedBy { it.key.episodeNumberOrNull() ?: Double.MAX_VALUE }
-        .map { (episode, groupVideos) ->
-            EpisodesState.EpisodeGroup(episode, groupVideos.toImmutableList())
-        }
-        .toImmutableList()
+internal fun buildEpisodeGroups(videos: List<AnimeVideo>): ImmutableList<EpisodesState.EpisodeGroup> = videos
+    .groupBy { it.episode.episodeGroupKey() }
+    .entries
+    .sortedBy { it.key.episodeNumberOrNull() ?: Double.MAX_VALUE }
+    .map { (episode, groupVideos) ->
+        EpisodesState.EpisodeGroup(episode, groupVideos.toImmutableList())
+    }
+    .toImmutableList()
 
 /** Приоритет статуса загрузки серии: busy > paused > downloaded > failed. */
 internal fun resolveDownloadStatuses(
     episodeGroups: List<EpisodesState.EpisodeGroup>,
     downloadStatuses: Map<String, EpisodesState.EpisodeDownloadUiState>,
-): ImmutableMap<String, EpisodesState.EpisodeDownloadUiState?> =
-    episodeGroups.associate { group ->
-        val statuses = group.videos.mapNotNull { downloadStatuses[it.toDownloadStatusKey()] }
-        group.episode to (
-            statuses.firstOrNull {
-                it.status == EpisodesState.EpisodeDownloadUiStatus.Queued ||
-                    it.status == EpisodesState.EpisodeDownloadUiStatus.Downloading
-            }
-                ?: statuses.firstOrNull { it.status == EpisodesState.EpisodeDownloadUiStatus.Paused }
-                ?: statuses.firstOrNull { it.status == EpisodesState.EpisodeDownloadUiStatus.Downloaded }
-                ?: statuses.firstOrNull { it.status == EpisodesState.EpisodeDownloadUiStatus.Failed }
-            )
-    }.toImmutableMap()
+): ImmutableMap<String, EpisodesState.EpisodeDownloadUiState?> = episodeGroups.associate { group ->
+    val statuses = group.videos.mapNotNull { downloadStatuses[it.toDownloadStatusKey()] }
+    group.episode to (
+        statuses.firstOrNull {
+            it.status == EpisodesState.EpisodeDownloadUiStatus.Queued ||
+                it.status == EpisodesState.EpisodeDownloadUiStatus.Downloading
+        }
+            ?: statuses.firstOrNull { it.status == EpisodesState.EpisodeDownloadUiStatus.Paused }
+            ?: statuses.firstOrNull { it.status == EpisodesState.EpisodeDownloadUiStatus.Downloaded }
+            ?: statuses.firstOrNull { it.status == EpisodesState.EpisodeDownloadUiStatus.Failed }
+        )
+}.toImmutableMap()
 
 internal val VideoDownloadItem.uiStatusKey: String
     get() = listOf(videoId.toString(), iframeUrl).joinToString("|")

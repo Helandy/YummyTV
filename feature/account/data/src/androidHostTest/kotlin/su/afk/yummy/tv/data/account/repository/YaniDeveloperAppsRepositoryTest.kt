@@ -163,7 +163,8 @@ class YaniDeveloperAppsRepositoryTest : BaseUnitTest() {
         val engine = MockEngine { request ->
             requests++
             respond(
-                content = """{"response": [{"app_id": 12, "name": "YummyTV", "description": "", "owner": {"id": 1}}]}""",
+                content = """{"response": [{"app_id": 12, "name": "YummyTV", """ +
+                    """"description": "", "owner": {"id": 1}}]}""",
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders,
             )

@@ -12,7 +12,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
@@ -22,6 +21,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.data.update.R
 import su.afk.yummy.tv.domain.update.model.UpdateInstallCancelledException
 import su.afk.yummy.tv.domain.update.model.UpdatePermissionRequiredException
@@ -42,6 +42,7 @@ private const val URI_GRANT_FLAGS =
 
 internal class ApkInstallerImpl(
     private val context: Context,
+    private val analyticsTracker: AnalyticsTracker,
 ) {
 
     suspend fun install(apkPath: String) = withContext(Dispatchers.IO) {
@@ -49,7 +50,9 @@ internal class ApkInstallerImpl(
         if (!canInstallPackages()) {
             runCatching {
                 context.startActivity(unknownSourcesSettingsIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure { Log.w(TAG, "Не удалось открыть настройки неизвестных источников", it) }
+            }.onFailure {
+                analyticsTracker.log(TAG, it) { "Не удалось открыть настройки неизвестных источников" }
+            }
             throw UpdatePermissionRequiredException(
                 context.getString(R.string.update_install_unknown_sources_required),
             )
@@ -72,7 +75,9 @@ internal class ApkInstallerImpl(
         } catch (e: ConfirmActivityNotFoundException) {
             // Прошивке нечем подтвердить сессию (Xiaomi HyperOS TV): отдаём APK её установщику напрямую.
             runCatching { packageInstaller.abandonSession(sessionId) }
-            Log.w(TAG, "Подтверждение сессии открыть нечем, открываем установщик через ACTION_VIEW", e.cause)
+            analyticsTracker.log(TAG, e.cause) {
+                "Подтверждение сессии открыть нечем, открываем установщик через ACTION_VIEW"
+            }
             if (!startLegacyInstaller(apkFile)) {
                 throw IllegalStateException(context.getString(R.string.update_install_confirmation_error))
             }
@@ -94,20 +99,18 @@ internal class ApkInstallerImpl(
     }
 
     /** С API 26 разрешение выдаётся приложению, до него — глобальный переключатель «Неизвестные источники». */
-    private fun canInstallPackages(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.packageManager.canRequestPackageInstalls()
-        } else {
-            @Suppress("DEPRECATION")
-            Settings.Secure.getInt(context.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS, 0) == 1
-        }
+    private fun canInstallPackages(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        context.packageManager.canRequestPackageInstalls()
+    } else {
+        @Suppress("DEPRECATION")
+        Settings.Secure.getInt(context.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS, 0) == 1
+    }
 
-    private fun unknownSourcesSettingsIntent(): Intent =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
-        } else {
-            Intent(Settings.ACTION_SECURITY_SETTINGS)
-        }
+    private fun unknownSourcesSettingsIntent(): Intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+    } else {
+        Intent(Settings.ACTION_SECURITY_SETTINGS)
+    }
 
     private suspend fun PackageInstaller.Session.commitAndAwaitResult(sessionId: Int) {
         suspendCancellableCoroutine { continuation ->
@@ -123,9 +126,14 @@ internal class ApkInstallerImpl(
 
             lateinit var receiver: BroadcastReceiver
             receiver = object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) {
+                override fun onReceive(
+                    context: Context,
+                    intent: Intent,
+                ) {
                     val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
-                    Log.d(TAG, "Статус установки=$status: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
+                    analyticsTracker.log(TAG) {
+                        "Статус установки=$status: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}"
+                    }
                     when (status) {
                         PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                             if (!isConfirmShown.compareAndSet(false, true)) return
@@ -141,9 +149,10 @@ internal class ApkInstallerImpl(
                             }
 
                             // Intent.removeFlags появился только в API 26: на Android 7 он падал NoSuchMethodError.
-                            confirmIntent.flags = (confirmIntent.flags or Intent.FLAG_ACTIVITY_NEW_TASK) and URI_GRANT_FLAGS.inv()
+                            confirmIntent.flags =
+                                (confirmIntent.flags or Intent.FLAG_ACTIVITY_NEW_TASK) and URI_GRANT_FLAGS.inv()
                             runCatching { startConfirmActivity(confirmIntent) }.onFailure { e ->
-                                Log.w(TAG, "Не удалось открыть подтверждение установки", e)
+                                analyticsTracker.log(TAG, e) { "Не удалось открыть подтверждение установки" }
                                 unregisterReceiver(this)
                                 continuation.resumeWithException(
                                     e as? ConfirmActivityNotFoundException
@@ -204,7 +213,9 @@ internal class ApkInstallerImpl(
         } catch (e: ActivityNotFoundException) {
             val retryIntent = Intent(confirmIntent).setPackage(null)
             val target = retryIntent.findSystemActivity() ?: throw ConfirmActivityNotFoundException(e)
-            Log.w(TAG, "Подтверждение установки не найдено в ${confirmIntent.`package`}, открываем ${target.packageName}")
+            analyticsTracker.log(TAG) {
+                "Подтверждение установки не найдено в ${confirmIntent.`package`}, открываем ${target.packageName}"
+            }
             try {
                 context.startActivity(retryIntent.setComponent(target))
             } catch (retry: ActivityNotFoundException) {
@@ -223,7 +234,7 @@ internal class ApkInstallerImpl(
         context.startActivity(intent.setComponent(target))
         true
     }.getOrElse { e ->
-        Log.w(TAG, "Не удалось открыть установщик через ACTION_VIEW", e)
+        analyticsTracker.log(TAG, e) { "Не удалось открыть установщик через ACTION_VIEW" }
         false
     }
 
@@ -237,7 +248,10 @@ internal class ApkInstallerImpl(
                 val lifecycle = ProcessLifecycleOwner.get().lifecycle
                 var hasLeft = false
                 val observer = object : LifecycleEventObserver {
-                    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+                    override fun onStateChanged(
+                        source: LifecycleOwner,
+                        event: Lifecycle.Event,
+                    ) {
                         when (event) {
                             // Диалоговый установщик только ставит приложение на паузу, полноэкранный — ещё и останавливает.
                             Lifecycle.Event.ON_PAUSE -> hasLeft = true
@@ -265,7 +279,10 @@ internal class ApkInstallerImpl(
             .firstOrNull { it.packageName != context.packageName }
             ?.let { ComponentName(it.packageName, it.name) }
 
-    private fun registerReceiver(receiver: BroadcastReceiver, filter: IntentFilter) {
+    private fun registerReceiver(
+        receiver: BroadcastReceiver,
+        filter: IntentFilter,
+    ) {
         // До API 33 флаг RECEIVER_NOT_EXPORTED не существует и обычный registerReceiver делает
         // приёмник доступным любому приложению; ContextCompat закрывает его собственным разрешением.
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -279,7 +296,9 @@ internal class ApkInstallerImpl(
             PackageInstaller.STATUS_FAILURE_ABORTED -> context.getString(R.string.update_install_error_aborted)
             PackageInstaller.STATUS_FAILURE_BLOCKED -> context.getString(R.string.update_install_error_blocked)
             PackageInstaller.STATUS_FAILURE_CONFLICT -> context.getString(R.string.update_install_error_conflict)
-            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> context.getString(R.string.update_install_error_incompatible)
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> context.getString(
+                R.string.update_install_error_incompatible,
+            )
             PackageInstaller.STATUS_FAILURE_INVALID -> context.getString(R.string.update_install_error_invalid)
             PackageInstaller.STATUS_FAILURE_STORAGE -> context.getString(R.string.update_install_error_storage)
             else -> context.getString(R.string.update_install_error_unknown)
@@ -290,13 +309,12 @@ internal class ApkInstallerImpl(
     private fun Intent.isSafeToLaunch(): Boolean =
         component?.packageName != context.packageName && `package` != context.packageName
 
-    private fun Intent.confirmIntent(): Intent? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            getParcelableExtra(Intent.EXTRA_INTENT)
-        }
+    private fun Intent.confirmIntent(): Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+    } else {
+        @Suppress("DEPRECATION")
+        getParcelableExtra(Intent.EXTRA_INTENT)
+    }
 
     private fun pendingIntentFlags(): Int {
         val base = PendingIntent.FLAG_UPDATE_CURRENT

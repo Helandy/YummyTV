@@ -14,8 +14,8 @@ import su.afk.yummy.tv.core.model.watching.ContinueWatchingRemoteProgressSwitch
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.domain.anime.usecase.FetchAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
-import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
+import su.afk.yummy.tv.domain.anime.usecase.GetCachedAnimeVideosUseCase
 import su.afk.yummy.tv.domain.anime.usecase.RefreshAnimeVideosUseCase
 import su.afk.yummy.tv.domain.home.model.ContinueWatchingSource
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
@@ -192,25 +192,47 @@ class ContinueWatchingLaunchUseCasesTest : BaseUnitTest() {
             getDetails,
         )
 
-        val guestLaunch = useCase(ANIME_ID, episode = "2", player = "Kodik", dubbing = "AniLibria", positionMs = 60_000L, refresh = false)
+        val guestLaunch =
+            useCase(
+                ANIME_ID,
+                episode = "2",
+                player = "Kodik",
+                dubbing = "AniLibria",
+                positionMs = 60_000L,
+                refresh = false,
+            )
         assertEquals(2, guestLaunch?.video?.id)
         coVerify(exactly = 1) { getAnimeVideos(ANIME_ID) }
         coVerify(exactly = 0) { refreshAnimeVideos(ANIME_ID) }
 
-        val authLaunch = useCase(ANIME_ID, episode = "3", player = "Kodik", dubbing = "AniLibria", positionMs = 90_000L, refresh = true)
+        val authLaunch =
+            useCase(
+                ANIME_ID,
+                episode = "3",
+                player = "Kodik",
+                dubbing = "AniLibria",
+                positionMs = 90_000L,
+                refresh = true,
+            )
         assertEquals(3, authLaunch?.video?.id)
         coVerify(exactly = 1) { refreshAnimeVideos(ANIME_ID) }
     }
 
-    private suspend fun resolve(entry: HomeContinueWatchingItem, refresh: Boolean) =
-        ResolveContinueWatchingLaunchUseCase(
-            LoadContinueWatchingVideosUseCase(getAnimeVideos, refreshAnimeVideos),
-            migrateProgress,
-            ResolveNextEpisodeLaunchUseCase(mockk(), mockk(), removeCachedContinueWatching),
-            findDownloadedEpisode,
-        )(entry, refreshProgressOnLaunch = refresh)!!
+    private suspend fun resolve(
+        entry: HomeContinueWatchingItem,
+        refresh: Boolean,
+    ) = ResolveContinueWatchingLaunchUseCase(
+        LoadContinueWatchingVideosUseCase(getAnimeVideos, refreshAnimeVideos),
+        migrateProgress,
+        ResolveNextEpisodeLaunchUseCase(mockk(), mockk(), removeCachedContinueWatching),
+        findDownloadedEpisode,
+    )(entry, refreshProgressOnLaunch = refresh)!!
 
-    private fun entry(videoId: Int, episode: String, positionMs: Long) = HomeContinueWatchingItem(
+    private fun entry(
+        videoId: Int,
+        episode: String,
+        positionMs: Long,
+    ) = HomeContinueWatchingItem(
         animeId = ANIME_ID,
         animeTitle = "Title",
         description = "",
@@ -226,7 +248,10 @@ class ContinueWatchingLaunchUseCasesTest : BaseUnitTest() {
         screenshotUrl = "",
     )
 
-    private fun video(id: Int, episode: String) = AnimeVideo(
+    private fun video(
+        id: Int,
+        episode: String,
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = "AniLibria",

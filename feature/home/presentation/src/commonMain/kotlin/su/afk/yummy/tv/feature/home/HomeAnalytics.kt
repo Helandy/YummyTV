@@ -5,9 +5,7 @@ import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.analyticsType
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 
-internal class HomeAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class HomeAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл главный экран.
      */
@@ -20,7 +18,10 @@ internal class HomeAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventAnimeSelected(animeId: Int, animeName: String? = null) {
+    fun eventAnimeSelected(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
     }
 
@@ -32,7 +33,7 @@ internal class HomeAnalytics(
     fun eventCollectionSelected(collectionId: Int) {
         tracker.track(
             EVENT_COLLECTION_SELECTED,
-            analyticsParamsOf(PARAM_COLLECTION_ID to collectionId)
+            analyticsParamsOf(PARAM_COLLECTION_ID to collectionId),
         )
     }
 
@@ -57,7 +58,10 @@ internal class HomeAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRecommendationHidden(animeId: Int, animeName: String? = null) {
+    fun eventRecommendationHidden(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_RECOMMENDATION_HIDDEN,
             analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),
@@ -69,7 +73,10 @@ internal class HomeAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRecommendationRestored(animeId: Int, animeName: String? = null) {
+    fun eventRecommendationRestored(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_RECOMMENDATION_RESTORED,
             analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),

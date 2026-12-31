@@ -10,13 +10,13 @@ import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.model.settings.PlayerZoomLevel
 import su.afk.yummy.tv.core.model.settings.VideoEnhancementMode
+import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerVolumeController
 import su.afk.yummy.tv.feature.player.ui.common.android.label
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.SUBTITLE_SYNC_OFFSET_STEP_MS
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.formatSubtitleSyncOffsetSeconds
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.player.ui.tv.model.TvPlayerSettingsPage
-import su.afk.yummy.tv.feature.player.presentation.R
 import su.afk.yummy.tv.feature.player.ui.tv.utils.isSelected
 import su.afk.yummy.tv.feature.player.ui.tv.utils.speedLabel
 import su.afk.yummy.tv.feature.player.ui.tv.utils.tvLabel
@@ -84,7 +84,9 @@ internal fun TvPlayerSettingsRoot(
     if (showAdaptiveQuality) {
         TvPlayerSettingsMenuRow(
             label = stringResource(R.string.player_adaptive_quality_title),
-            value = stringResource(if (adaptiveQualityEnabled) R.string.player_toggle_on else R.string.player_toggle_off),
+            value = stringResource(
+                if (adaptiveQualityEnabled) R.string.player_toggle_on else R.string.player_toggle_off,
+            ),
             toggleChecked = adaptiveQualityEnabled,
             onClick = { onAdaptiveQualityChange(!adaptiveQualityEnabled) },
             showChevron = false,

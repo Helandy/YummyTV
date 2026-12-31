@@ -45,15 +45,27 @@ internal fun ChatMessageRow(
     onClaim: () -> Unit,
     onHistory: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = if (own) Alignment.End else Alignment.Start) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalAlignment = if (own) Alignment.End else Alignment.Start,
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onAuthor) { Text(message.nickname.ifBlank { "#${message.fromUserId}" }) }
-            if (message.isEdited) Text(stringResource(Res.string.messages_edited), style = MaterialTheme.typography.labelSmall)
+            if (message.isEdited) {
+                Text(
+                    stringResource(Res.string.messages_edited),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
         }
         Text(
             text = if (message.isDeleted) stringResource(Res.string.messages_deleted) else message.text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            color = if (message.isDeleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            color = if (message.isDeleted) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onReply) { Text(stringResource(Res.string.messages_reply_action)) }
@@ -61,8 +73,16 @@ internal fun ChatMessageRow(
                 TextButton(onClick = onEdit) { Text(stringResource(Res.string.messages_edit)) }
                 TextButton(onClick = onDelete) { Text(stringResource(Res.string.messages_delete_title)) }
             }
-            if (own && message.isDeleted) TextButton(onClick = onRestore) { Text(stringResource(Res.string.messages_restore)) }
-            if (!own && !message.isDeleted) TextButton(onClick = onClaim) { Text(stringResource(Res.string.messages_claim)) }
+            if (own &&
+                message.isDeleted
+            ) {
+                TextButton(onClick = onRestore) { Text(stringResource(Res.string.messages_restore)) }
+            }
+            if (!own &&
+                !message.isDeleted
+            ) {
+                TextButton(onClick = onClaim) { Text(stringResource(Res.string.messages_claim)) }
+            }
             TextButton(onClick = onHistory) { Text(stringResource(Res.string.messages_history)) }
         }
     }

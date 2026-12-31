@@ -68,10 +68,10 @@ fun PlayerProgressPollingEffect(
                 state.lastPositionNotifyTimeMs = now
             }
             // На паузе/буферизации периодически не пишем: одно сохранение после остановки или seek.
-            if (episodeKey.isNotBlank() && state.duration > 0 &&
-                now - reporter.lastSaveTimeMs > SAVE_INTERVAL_MS &&
-                (player.isPlaying || state.currentPosition != lastSavedPositionMs)
-            ) {
+            val canSaveProgress = episodeKey.isNotBlank() && state.duration > 0
+            val saveIntervalElapsed = now - reporter.lastSaveTimeMs > SAVE_INTERVAL_MS
+            val hasPositionUpdate = player.isPlaying || state.currentPosition != lastSavedPositionMs
+            if (canSaveProgress && saveIntervalElapsed && hasPositionUpdate) {
                 reporter.saveProgress(state.currentPosition, state.duration)
                 lastSavedPositionMs = state.currentPosition
             }

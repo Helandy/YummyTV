@@ -18,14 +18,19 @@ internal class OffsettableTextRenderer(
     private val offsetUsProvider: () -> Long,
 ) : Renderer by delegate {
 
-    override fun render(positionUs: Long, elapsedRealtimeUs: Long) {
+    override fun render(
+        positionUs: Long,
+        elapsedRealtimeUs: Long,
+    ) {
         delegate.render(shiftedPositionUs(positionUs), elapsedRealtimeUs)
     }
 
-    override fun resetPosition(positionUs: Long, sampleStreamIsResetToKeyFrame: Boolean) {
+    override fun resetPosition(
+        positionUs: Long,
+        sampleStreamIsResetToKeyFrame: Boolean,
+    ) {
         delegate.resetPosition(shiftedPositionUs(positionUs), sampleStreamIsResetToKeyFrame)
     }
 
-    private fun shiftedPositionUs(positionUs: Long): Long =
-        (positionUs - offsetUsProvider()).coerceAtLeast(0L)
+    private fun shiftedPositionUs(positionUs: Long): Long = (positionUs - offsetUsProvider()).coerceAtLeast(0L)
 }

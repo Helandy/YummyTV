@@ -18,7 +18,7 @@ abstract class CommentsStorageDao {
             AND `limit` = :limit
             AND skip = :skip
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getPageEntry(
         scopeType: String,
@@ -37,7 +37,7 @@ abstract class CommentsStorageDao {
             AND `limit` = :limit
             AND skip = :skip
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getItems(
         scopeType: String,
@@ -61,7 +61,7 @@ abstract class CommentsStorageDao {
             AND sort = :sort
             AND `limit` = :limit
             AND skip = :skip
-        """
+        """,
     )
     abstract suspend fun deletePage(
         scopeType: String,
@@ -79,7 +79,7 @@ abstract class CommentsStorageDao {
             AND sort = :sort
             AND `limit` = :limit
             AND skip = :skip
-        """
+        """,
     )
     abstract suspend fun deleteItems(
         scopeType: String,
@@ -90,16 +90,28 @@ abstract class CommentsStorageDao {
     )
 
     @Query("DELETE FROM comment_pages WHERE scopeType = :scopeType AND ownerId = :ownerId")
-    abstract suspend fun deletePagesForScope(scopeType: String, ownerId: Int)
+    abstract suspend fun deletePagesForScope(
+        scopeType: String,
+        ownerId: Int,
+    )
 
     @Query("DELETE FROM comment_items WHERE scopeType = :scopeType AND ownerId = :ownerId")
-    abstract suspend fun deleteItemsForScope(scopeType: String, ownerId: Int)
+    abstract suspend fun deleteItemsForScope(
+        scopeType: String,
+        ownerId: Int,
+    )
 
     @Query("DELETE FROM comment_pages WHERE scopeType LIKE :scopePrefix || '%' AND ownerId = :ownerId")
-    abstract suspend fun deletePagesForScopePrefix(scopePrefix: String, ownerId: Int)
+    abstract suspend fun deletePagesForScopePrefix(
+        scopePrefix: String,
+        ownerId: Int,
+    )
 
     @Query("DELETE FROM comment_items WHERE scopeType LIKE :scopePrefix || '%' AND ownerId = :ownerId")
-    abstract suspend fun deleteItemsForScopePrefix(scopePrefix: String, ownerId: Int)
+    abstract suspend fun deleteItemsForScopePrefix(
+        scopePrefix: String,
+        ownerId: Int,
+    )
 
     @Query("DELETE FROM comment_items WHERE commentId = :commentId")
     abstract suspend fun deleteItemsByCommentId(commentId: Int)
@@ -114,7 +126,7 @@ abstract class CommentsStorageDao {
             AND item.`limit` = page.`limit`
             AND item.skip = page.skip
         WHERE item.commentId = :commentId
-        """
+        """,
     )
     abstract suspend fun getPagesContainingComment(commentId: Int): List<CommentPageEntry>
 
@@ -122,7 +134,7 @@ abstract class CommentsStorageDao {
         """
         SELECT DISTINCT parentId FROM comment_items
         WHERE commentId = :commentId AND parentId IS NOT NULL
-        """
+        """,
     )
     abstract suspend fun getParentIds(commentId: Int): List<Int>
 
@@ -141,7 +153,7 @@ abstract class CommentsStorageDao {
             roles = :roles,
             deletedAtEpochSeconds = :deletedAtEpochSeconds
         WHERE commentId = :commentId
-        """
+        """,
     )
     abstract suspend fun updateComment(
         commentId: Int,
@@ -165,9 +177,14 @@ abstract class CommentsStorageDao {
             dislikes = :dislikes,
             vote = :vote
         WHERE commentId = :commentId
-        """
+        """,
     )
-    abstract suspend fun updateVote(commentId: Int, likes: Int, dislikes: Int, vote: Int)
+    abstract suspend fun updateVote(
+        commentId: Int,
+        likes: Int,
+        dislikes: Int,
+        vote: Int,
+    )
 
     @Query(
         """
@@ -181,7 +198,7 @@ abstract class CommentsStorageDao {
                 AND page.skip = comment_items.skip
                 AND page.cachedAt < :minCachedAt
         )
-        """
+        """,
     )
     abstract suspend fun deleteItemsCachedBefore(minCachedAt: Long)
 
@@ -199,7 +216,7 @@ abstract class CommentsStorageDao {
         val entry = getPageEntry(scopeType, ownerId, sort, limit, skip) ?: return null
         return CommentsPageCache(
             entry = entry,
-            items = getItems(scopeType, ownerId, sort, limit, skip)
+            items = getItems(scopeType, ownerId, sort, limit, skip),
         )
     }
 
@@ -222,13 +239,19 @@ abstract class CommentsStorageDao {
     }
 
     @Transaction
-    open suspend fun invalidateScope(scopeType: String, ownerId: Int) {
+    open suspend fun invalidateScope(
+        scopeType: String,
+        ownerId: Int,
+    ) {
         deleteItemsForScope(scopeType, ownerId)
         deletePagesForScope(scopeType, ownerId)
     }
 
     @Transaction
-    open suspend fun invalidateScopePrefix(scopePrefix: String, ownerId: Int) {
+    open suspend fun invalidateScopePrefix(
+        scopePrefix: String,
+        ownerId: Int,
+    ) {
         deleteItemsForScopePrefix(scopePrefix, ownerId)
         deletePagesForScopePrefix(scopePrefix, ownerId)
     }

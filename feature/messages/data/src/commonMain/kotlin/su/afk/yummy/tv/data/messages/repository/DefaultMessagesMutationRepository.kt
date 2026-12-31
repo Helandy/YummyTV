@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import su.afk.yummy.tv.domain.messages.repository.MessagesMutationRepository
 
-class DefaultMessagesMutationRepository() : MessagesMutationRepository {
+class DefaultMessagesMutationRepository : MessagesMutationRepository {
     private val mutableVersion = MutableStateFlow(0L)
 
     override val version: StateFlow<Long> = mutableVersion.asStateFlow()

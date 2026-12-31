@@ -15,7 +15,11 @@ internal interface TorrentMessages {
     val stepFetchingFiles: String
 
     /** Шаг загрузки со счётчиком пиров: «TorrServer получает список файлов… Пиров: 3 (сидов: 1)». */
-    fun stepFetchingFilesPeers(activePeers: Int, totalPeers: Int, trackerSeeders: Int): String
+    fun stepFetchingFilesPeers(
+        activePeers: Int,
+        totalPeers: Int,
+        trackerSeeders: Int,
+    ): String
     val notConfigured: String
     val nothingFound: String
     val searchFailed: String

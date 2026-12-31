@@ -17,8 +17,7 @@ fun List<AnimeVideo>.kodikThumbnailIframeUrl(preferredDubbing: String = ""): Str
     }?.iframeUrl ?: kodikVideos.maxByOrNull { it.views ?: 0 }?.iframeUrl
 }
 
-fun AnimeVideo.isKodikSource(): Boolean =
-    player.isKodikSourceUrl() || iframeUrl.isKodikSourceUrl()
+fun AnimeVideo.isKodikSource(): Boolean = player.isKodikSourceUrl() || iframeUrl.isKodikSourceUrl()
 
 fun String.isKodikSourceUrl(): Boolean = contains("kodik", ignoreCase = true)
 

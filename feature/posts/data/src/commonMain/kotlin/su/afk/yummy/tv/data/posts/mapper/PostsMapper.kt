@@ -55,7 +55,8 @@ internal fun YaniPostDetailsDto.domain() = PostDetails(
     reaction = PostReaction(
         likes.likes,
         likes.dislikes,
-        PostVote.entries.firstOrNull { it.action == likes.vote } ?: PostVote.NONE),
+        PostVote.entries.firstOrNull { it.action == likes.vote } ?: PostVote.NONE,
+    ),
     views = views,
     comments = comments,
 )

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.focus.FocusRequester
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.feature.player.ui.common.android.PlayerEndFlowState
 import su.afk.yummy.tv.feature.player.ui.common.android.utils.isVisible
@@ -53,38 +54,18 @@ internal fun TvPlayerFocusEffects(
         tutorialActive,
         restoreControlFocusTarget,
     ) {
-        // Пока открыто обучение, фокус целиком принадлежит его собственной кнопке —
-        // не перехватываем его обратно на плеер, иначе DPAD в оверлее обучения
-        // случайно уводит фокус на панель управления под ним.
-        if (tutorialActive) {
-            // no-op
-        } else if (prompts.nextEpisodeUnavailable != null) {
-            requestFocusUntilTimeout(focus.nextEpisodeUnavailable)
-        } else if (prompts.nextEpisodePrompt.isVisible) {
-            requestFocusUntilTimeout(focus.nextEpisode)
-        } else if (prompts.finalEpisodeActionPrompt != null) {
-            requestFocusUntilTimeout(focus.finalEpisodeAction)
-        } else if (recoveryHintVisible) {
-            // Хинт восстановления сам запрашивает фокус на свои кнопки — не перехватываем
-        } else if (controllerVisible && !panels.isAnyOpen) {
-            // Заявку на «Пропустить» исполняет отдельный эффект ниже; play не запрашиваем, чтобы его не перебить.
-            val skipFocusOwnsFocus = currentSkipFocusRequested
-            // Контролы могли только что появиться — вся цепочка повторяется по кадрам, пока
-            // какая-то цель не возьмёт фокус.
-            requestFocusUntilTimeout {
-                val restoredExternalTarget = restoreControlFocusTarget?.let { target ->
-                    focus.requestControl(target).also { restored ->
-                        if (restored) currentOnControlFocusRestored()
-                    }
-                } ?: false
-                restoredExternalTarget ||
-                    requestPanelReturnFocus() ||
-                    skipFocusOwnsFocus ||
-                    focus.play.requestFocus()
-            }
-        } else if (!controllerVisible) {
-            requestFocusUntilTimeout(focus.overlay)
-        }
+        applyTvPlayerFocus(
+            focus = focus,
+            panels = panels,
+            prompts = prompts,
+            controllerVisible = controllerVisible,
+            recoveryHintVisible = recoveryHintVisible,
+            tutorialActive = tutorialActive,
+            restoreControlFocusTarget = restoreControlFocusTarget,
+            skipFocusOwnsFocus = currentSkipFocusRequested,
+            requestPanelReturnFocus = ::requestPanelReturnFocus,
+            onControlFocusRestored = currentOnControlFocusRestored,
+        )
     }
 
     LaunchedEffect(skipFocusRequested, controllerVisible) {
@@ -95,34 +76,63 @@ internal fun TvPlayerFocusEffects(
         currentOnSkipFocusHandled()
     }
 
-    LaunchedEffect(panels.isOpen(TvPlayerPanel.Quality)) {
-        if (panels.isOpen(TvPlayerPanel.Quality)) {
-            requestFocusUntilTimeout(focus.selectedQuality)
-        }
+    TvPlayerPanelFocusEffect(panels.isOpen(TvPlayerPanel.Quality), focus.selectedQuality)
+    TvPlayerPanelFocusEffect(panels.isOpen(TvPlayerPanel.Dubbing), focus.selectedDubbing)
+    TvPlayerPanelFocusEffect(panels.isOpen(TvPlayerPanel.Balancer), focus.selectedBalancer)
+    TvPlayerPanelFocusEffect(panels.isOpen(TvPlayerPanel.Episodes), focus.selectedEpisodes)
+    TvPlayerPanelFocusEffect(panels.isOpen(TvPlayerPanel.PlayerSettings), focus.selectedPlayerSettings)
+    TvPlayerPanelFocusEffect(panels.isOpen(TvPlayerPanel.Alloha), focus.selectedAlloha)
+}
+
+@Composable
+private fun TvPlayerPanelFocusEffect(
+    isOpen: Boolean,
+    focusRequester: FocusRequester,
+) {
+    LaunchedEffect(isOpen) {
+        if (isOpen) requestFocusUntilTimeout(focusRequester)
     }
-    LaunchedEffect(panels.isOpen(TvPlayerPanel.Dubbing)) {
-        if (panels.isOpen(TvPlayerPanel.Dubbing)) {
-            requestFocusUntilTimeout(focus.selectedDubbing)
+}
+
+private suspend fun applyTvPlayerFocus(
+    focus: TvPlayerFocusRequesters,
+    panels: TvPlayerPanelsState,
+    prompts: PlayerEndFlowState,
+    controllerVisible: Boolean,
+    recoveryHintVisible: Boolean,
+    tutorialActive: Boolean,
+    restoreControlFocusTarget: PlayerControlFocusTarget?,
+    skipFocusOwnsFocus: Boolean,
+    requestPanelReturnFocus: () -> Boolean,
+    onControlFocusRestored: () -> Unit,
+) {
+    // Пока открыто обучение, фокус целиком принадлежит его собственной кнопке —
+    // не перехватываем его обратно на плеер, иначе DPAD в оверлее обучения
+    // случайно уводит фокус на панель управления под ним.
+    when {
+        tutorialActive -> Unit
+        // Хинт восстановления сам запрашивает фокус на свои кнопки — не перехватываем
+        recoveryHintVisible -> Unit
+        prompts.nextEpisodeUnavailable != null -> requestFocusUntilTimeout(focus.nextEpisodeUnavailable)
+        prompts.nextEpisodePrompt.isVisible -> requestFocusUntilTimeout(focus.nextEpisode)
+        prompts.finalEpisodeActionPrompt != null -> requestFocusUntilTimeout(focus.finalEpisodeAction)
+        controllerVisible && !panels.isAnyOpen -> {
+            // Заявку на «Пропустить» исполняет отдельный эффект; play не запрашиваем, чтобы его не перебить.
+            // Контролы могли только что появиться — вся цепочка повторяется по кадрам, пока
+            // какая-то цель не возьмёт фокус.
+            requestFocusUntilTimeout {
+                val restoredExternalTarget = restoreControlFocusTarget?.let { target ->
+                    focus.requestControl(target).also { restored ->
+                        if (restored) onControlFocusRestored()
+                    }
+                } ?: false
+                restoredExternalTarget ||
+                    requestPanelReturnFocus() ||
+                    skipFocusOwnsFocus ||
+                    focus.play.requestFocus()
+            }
         }
-    }
-    LaunchedEffect(panels.isOpen(TvPlayerPanel.Balancer)) {
-        if (panels.isOpen(TvPlayerPanel.Balancer)) {
-            requestFocusUntilTimeout(focus.selectedBalancer)
-        }
-    }
-    LaunchedEffect(panels.isOpen(TvPlayerPanel.Episodes)) {
-        if (panels.isOpen(TvPlayerPanel.Episodes)) {
-            requestFocusUntilTimeout(focus.selectedEpisodes)
-        }
-    }
-    LaunchedEffect(panels.isOpen(TvPlayerPanel.PlayerSettings)) {
-        if (panels.isOpen(TvPlayerPanel.PlayerSettings)) {
-            requestFocusUntilTimeout(focus.selectedPlayerSettings)
-        }
-    }
-    LaunchedEffect(panels.isOpen(TvPlayerPanel.Alloha)) {
-        if (panels.isOpen(TvPlayerPanel.Alloha)) {
-            requestFocusUntilTimeout(focus.selectedAlloha)
-        }
+
+        !controllerVisible -> requestFocusUntilTimeout(focus.overlay)
     }
 }

@@ -20,7 +20,7 @@ class AniLibriaRepositoryImplTest : BaseUnitTest() {
     fun `stream links are requested from AniLibria only by getRelease`() = runTest {
         coEvery { api.getRelease(9542) } returns AniLibriaReleaseDto(
             id = 9542,
-            episodes = listOf(AniLibriaEpisodeDto(ordinal = 1.0, hls_720 = "https://cache.libria.fun/a.m3u8")),
+            episodes = listOf(AniLibriaEpisodeDto(ordinal = 1.0, hls720 = "https://cache.libria.fun/a.m3u8")),
         )
 
         val release = createRepository().getRelease(9542)

@@ -10,15 +10,24 @@ internal class CommentsStorageStore(private val dao: CommentsStorageDao) : Comme
         skip: Int,
     ): CommentsPageCache? = dao.getPage(scopeType, ownerId, sort, limit, skip)
 
-    override suspend fun savePage(cache: CommentsPageCache, prunePagesCachedBefore: Long?) {
+    override suspend fun savePage(
+        cache: CommentsPageCache,
+        prunePagesCachedBefore: Long?,
+    ) {
         dao.replacePage(cache, prunePagesCachedBefore)
     }
 
-    override suspend fun invalidateScope(scopeType: String, ownerId: Int) {
+    override suspend fun invalidateScope(
+        scopeType: String,
+        ownerId: Int,
+    ) {
         dao.invalidateScope(scopeType, ownerId)
     }
 
-    override suspend fun invalidateScopePrefix(scopePrefix: String, ownerId: Int) {
+    override suspend fun invalidateScopePrefix(
+        scopePrefix: String,
+        ownerId: Int,
+    ) {
         dao.invalidateScopePrefix(scopePrefix, ownerId)
     }
 
@@ -43,7 +52,12 @@ internal class CommentsStorageStore(private val dao: CommentsStorageDao) : Comme
         )
     }
 
-    override suspend fun updateVote(commentId: Int, likes: Int, dislikes: Int, vote: Int) {
+    override suspend fun updateVote(
+        commentId: Int,
+        likes: Int,
+        dislikes: Int,
+        vote: Int,
+    ) {
         dao.updateVote(commentId, likes, dislikes, vote)
     }
 }

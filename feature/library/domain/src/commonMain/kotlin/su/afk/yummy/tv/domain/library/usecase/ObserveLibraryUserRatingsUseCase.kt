@@ -12,9 +12,7 @@ import su.afk.yummy.tv.domain.library.utils.toUserRatings
  * Тайтлы без оценки в карту не попадают. Работает без сети: используется, чтобы в чужих списках
  * показывать рядом с оценкой владельца и свою.
  */
-class ObserveLibraryUserRatingsUseCase(
-    private val repository: LibraryRepository,
-) {
+class ObserveLibraryUserRatingsUseCase(private val repository: LibraryRepository) {
     operator fun invoke(): Flow<Map<Int, Int>> = repository.observeAll()
         .map { items -> items.toUserRatings() }
         .distinctUntilChanged()

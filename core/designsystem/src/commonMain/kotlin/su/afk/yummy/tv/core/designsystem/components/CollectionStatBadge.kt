@@ -56,8 +56,10 @@ fun CollectionStatBadge(
 }
 
 @Composable
-fun CollectionLikesBadge(likesCount: Int, modifier: Modifier = Modifier) =
-    CollectionStatBadge(Icons.Filled.ThumbUp, likesCount, YummySemanticColors.InProgress, modifier)
+fun CollectionLikesBadge(
+    likesCount: Int,
+    modifier: Modifier = Modifier,
+) = CollectionStatBadge(Icons.Filled.ThumbUp, likesCount, YummySemanticColors.InProgress, modifier)
 
 /** Лайки и просмотры в одной строке поверх коллажа; пустые значения не показываются. */
 @Composable
@@ -74,5 +76,7 @@ fun CollectionStatBadges(
 }
 
 @Composable
-fun CollectionViewsBadge(viewsCount: Int, modifier: Modifier = Modifier) =
-    CollectionStatBadge(Icons.Filled.Visibility, viewsCount, Color.White, modifier)
+fun CollectionViewsBadge(
+    viewsCount: Int,
+    modifier: Modifier = Modifier,
+) = CollectionStatBadge(Icons.Filled.Visibility, viewsCount, Color.White, modifier)

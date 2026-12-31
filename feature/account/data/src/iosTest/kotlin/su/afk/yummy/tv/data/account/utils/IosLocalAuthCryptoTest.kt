@@ -48,8 +48,7 @@ class IosLocalAuthCryptoTest {
         }
     }
 
-    private fun hexToBytes(hex: String): ByteArray =
-        ByteArray(hex.length / 2) { i ->
-            hex.substring(i * 2, i * 2 + 2).toInt(16).toByte()
-        }
+    private fun hexToBytes(hex: String): ByteArray = ByteArray(hex.length / 2) { i ->
+        hex.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+    }
 }

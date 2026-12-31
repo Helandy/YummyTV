@@ -9,15 +9,12 @@ import su.afk.yummy.tv.source.ashdi.domain.repository.AshdiRepository
  * воспроизведения. Отсутствие файла — [AshdiStreamsResult.NotFound], закрытый для страны плеер — [AshdiStreamsResult.RegionBlocked],
  * сбой сети — [AshdiStreamsResult.Failed].
  */
-class ResolveAshdiStreamsUseCase(
-    private val repository: AshdiRepository,
-) {
-    suspend operator fun invoke(pageUrl: String): AshdiStreamsResult =
-        try {
-            repository.getStreams(pageUrl)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            AshdiStreamsResult.Failed(error.message)
-        }
+class ResolveAshdiStreamsUseCase(private val repository: AshdiRepository) {
+    suspend operator fun invoke(pageUrl: String): AshdiStreamsResult = try {
+        repository.getStreams(pageUrl)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        AshdiStreamsResult.Failed(error.message)
+    }
 }

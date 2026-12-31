@@ -33,18 +33,15 @@ import java.util.concurrent.ConcurrentHashMap
 
 private val desktopDataStores = ConcurrentHashMap<String, DataStore<Preferences>>()
 
-fun createDesktopPreferencesDataStore(
-    filePath: Path = defaultDesktopSettingsPath(),
-): DataStore<Preferences> = desktopDataStores.computeIfAbsent(filePath.normalized().toString()) {
-    PreferenceDataStoreFactory.createWithPath(
-        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-        produceFile = { filePath },
-    )
-}
+fun createDesktopPreferencesDataStore(filePath: Path = defaultDesktopSettingsPath()): DataStore<Preferences> =
+    desktopDataStores.computeIfAbsent(filePath.normalized().toString()) {
+        PreferenceDataStoreFactory.createWithPath(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { filePath },
+        )
+    }
 
-internal fun createDesktopSettingsDataStore(
-    dataStore: DataStore<Preferences>,
-): SettingsDataStore = SettingsDataStore(
+internal fun createDesktopSettingsDataStore(dataStore: DataStore<Preferences>): SettingsDataStore = SettingsDataStore(
     dataStore = dataStore,
     isDebugBuild = false,
     resolveSystemLanguage = {

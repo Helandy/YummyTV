@@ -29,24 +29,18 @@ internal data class AnimeRelationCachePayload(
     }
 }
 
-internal fun YaniStudioResponseDto.toAnimeRelation(
-    anime: List<YaniRelatedAnimeDto>,
-) = AnimeRelation(
+internal fun YaniStudioResponseDto.toAnimeRelation(anime: List<YaniRelatedAnimeDto>) = AnimeRelation(
     title = title,
     anime = anime.toRelationItems(),
 )
 
-internal fun YaniDirectorResponseDto.toAnimeRelation(
-    anime: List<YaniRelatedAnimeDto>,
-) = AnimeRelation(
+internal fun YaniDirectorResponseDto.toAnimeRelation(anime: List<YaniRelatedAnimeDto>) = AnimeRelation(
     title = title,
     secondaryTitle = japaneseTitle.trim().takeIf { it.isNotEmpty() },
     anime = anime.toRelationItems(),
 )
 
-internal fun YaniGenreResponseDto.toAnimeRelation(
-    anime: List<YaniRelatedAnimeDto>,
-) = AnimeRelation(
+internal fun YaniGenreResponseDto.toAnimeRelation(anime: List<YaniRelatedAnimeDto>) = AnimeRelation(
     title = title,
     description = description.toPlainText().takeIf { it.isNotEmpty() },
     subGenres = subGenres.mapNotNull { genre ->
@@ -57,27 +51,25 @@ internal fun YaniGenreResponseDto.toAnimeRelation(
     anime = anime.toRelationItems(),
 )
 
-private fun List<YaniRelatedAnimeDto>.toRelationItems(): List<AnimeRelationItem> =
-    mapNotNull { item ->
-        val id = item.animeId ?: return@mapNotNull null
-        val title = item.title.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-        AnimeRelationItem(
-            animeId = id,
-            title = title,
-            poster = item.poster?.let { animePosterOrNull(it.small, it.medium, it.big, it.fullsize, it.mega) },
-            rating = item.rating.average?.takeIf { it > 0.0 },
-            year = item.year?.takeIf { it > 0 },
-        )
-    }.distinctBy { it.animeId }
+private fun List<YaniRelatedAnimeDto>.toRelationItems(): List<AnimeRelationItem> = mapNotNull { item ->
+    val id = item.animeId ?: return@mapNotNull null
+    val title = item.title.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+    AnimeRelationItem(
+        animeId = id,
+        title = title,
+        poster = item.poster?.let { animePosterOrNull(it.small, it.medium, it.big, it.fullsize, it.mega) },
+        rating = item.rating.average?.takeIf { it > 0.0 },
+        year = item.year?.takeIf { it > 0 },
+    )
+}.distinctBy { it.animeId }
 
-private fun String.toPlainText(): String =
-    replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("</p>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("<[^>]+>"), "")
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .lines()
-        .joinToString("\n") { it.trim() }
-        .trim()
+private fun String.toPlainText(): String = replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+    .replace(Regex("</p>", RegexOption.IGNORE_CASE), "\n")
+    .replace(Regex("<[^>]+>"), "")
+    .replace("&nbsp;", " ")
+    .replace("&amp;", "&")
+    .replace("&quot;", "\"")
+    .replace("&#39;", "'")
+    .lines()
+    .joinToString("\n") { it.trim() }
+    .trim()

@@ -18,8 +18,12 @@ val sourceAilibertyDataModule = module {
     factory { AiLibertyExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { AiLibertyExtraVideoRepository(findAvailability = get()) }
     single<AiLibertyRepository> { get<AiLibertyRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceAilibertyData.bindExtraVideoRepository")) { get<AiLibertyExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAilibertyData.bindExtraStreamRepository")) { get<AiLibertyExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAilibertyData.bindExtraVideoRepository")) {
+        get<AiLibertyExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAilibertyData.bindExtraStreamRepository")) {
+        get<AiLibertyExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

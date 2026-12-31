@@ -1,12 +1,12 @@
 package su.afk.yummy.tv.feature.library.ui.tv.view
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.model.TitleListCardUi
 import su.afk.yummy.tv.core.designsystem.tv.TvTitleListRow

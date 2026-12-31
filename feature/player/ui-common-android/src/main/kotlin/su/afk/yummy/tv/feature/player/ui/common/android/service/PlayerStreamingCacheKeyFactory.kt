@@ -18,10 +18,9 @@ import su.afk.yummy.tv.feature.player.ui.common.android.utils.okCdnStableCacheKe
 @OptIn(UnstableApi::class)
 internal class PlayerStreamingCacheKeyFactory : CacheKeyFactory {
 
-    override fun buildCacheKey(dataSpec: DataSpec): String =
-        dataSpec.key
-            ?: dataSpec.uri
-                .takeIf { it.host?.isOkCdnHost() == true }
-                ?.let(::okCdnStableCacheKey)
-            ?: CacheKeyFactory.DEFAULT.buildCacheKey(dataSpec)
+    override fun buildCacheKey(dataSpec: DataSpec): String = dataSpec.key
+        ?: dataSpec.uri
+            .takeIf { it.host?.isOkCdnHost() == true }
+            ?.let(::okCdnStableCacheKey)
+        ?: CacheKeyFactory.DEFAULT.buildCacheKey(dataSpec)
 }

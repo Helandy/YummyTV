@@ -1,3 +1,6 @@
+// Синхронная инициализация DI-графа iOS.
+@file:Suppress("ForbiddenImport")
+
 package su.afk.yummy.tv.ios.di
 
 import coil3.PlatformContext
@@ -13,7 +16,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString as composeGetString
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -58,10 +60,11 @@ import su.afk.yummy.tv.ios.IosBuildInfo
 import su.afk.yummy.tv.ios.episodepush.IosEpisodeNotificationService
 import su.afk.yummy.tv.ios.episodepush.IosEpisodePushRunner
 import su.afk.yummy.tv.ios.outbox.IosPendingMutationSyncScheduler
-import su.afk.yummy.tv.ios.update.IosUpdateEntry
 import su.afk.yummy.tv.ios.system.IosDiagnosticLogStore
 import su.afk.yummy.tv.ios.system.IosStorageInspector
+import su.afk.yummy.tv.ios.update.IosUpdateEntry
 import su.afk.yummy.tv.source.availability.domain.usecase.FindSourceAvailabilityUseCase
+import org.jetbrains.compose.resources.getString as composeGetString
 
 internal fun iosPlatformModule(
     userDefaults: NSUserDefaults = NSUserDefaults.standardUserDefaults,
@@ -84,12 +87,16 @@ internal fun iosPlatformModule(
 
     single<StringProvider> {
         object : StringProvider {
-            override fun getString(resource: StringResource): String =
-                runBlocking { composeGetString(resource) }
-            override fun getString(resource: StringResource, vararg args: Any): String =
-                runBlocking { composeGetString(resource, *args) }
+            override fun getString(resource: StringResource): String = runBlocking { composeGetString(resource) }
+            override fun getString(
+                resource: StringResource,
+                vararg args: Any,
+            ): String = runBlocking { composeGetString(resource, *args) }
             override fun get(resId: Int): String = ""
-            override fun get(resId: Int, vararg args: Any): String = ""
+            override fun get(
+                resId: Int,
+                vararg args: Any,
+            ): String = ""
         }
     }
 
@@ -206,8 +213,7 @@ internal fun iosPlatformModule(
 }
 
 private object IosNoOpPlayerPlaybackCacheRepository : PlayerPlaybackCacheRepository {
-    override suspend fun purge(): PlayerCachePurgeResult =
-        PlayerCachePurgeResult(entries = 0, bytes = 0L)
+    override suspend fun purge(): PlayerCachePurgeResult = PlayerCachePurgeResult(entries = 0, bytes = 0L)
 }
 
 @OptIn(ExperimentalForeignApi::class)

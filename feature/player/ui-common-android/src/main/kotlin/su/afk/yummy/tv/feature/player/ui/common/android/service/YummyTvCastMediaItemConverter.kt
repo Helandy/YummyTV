@@ -30,8 +30,7 @@ import com.google.android.gms.cast.MediaQueueItem
 class YummyTvCastMediaItemConverter : MediaItemConverter {
     private val delegate = DefaultMediaItemConverter()
 
-    override fun toMediaItem(mediaQueueItem: MediaQueueItem): MediaItem =
-        delegate.toMediaItem(mediaQueueItem)
+    override fun toMediaItem(mediaQueueItem: MediaQueueItem): MediaItem = delegate.toMediaItem(mediaQueueItem)
 
     override fun toMediaQueueItem(mediaItem: MediaItem): MediaQueueItem {
         val itemForCast = if (mediaItem.localConfiguration?.mimeType != null) {

@@ -34,7 +34,10 @@ class VkExtractorTest : BaseUnitTest() {
     private fun request() = PlayerStreamRequest(iframeUrl = IFRAME_URL, autoQualityLabel = "auto")
 
     /** Страница-обёртка отдаётся как есть, страница `video_ext.php` — в windows-1251, как у VK. */
-    private fun stubPages(videoExtHtml: String, videoExtStatus: Int = 200) {
+    private fun stubPages(
+        videoExtHtml: String,
+        videoExtStatus: Int = 200,
+    ) {
         val bytes = videoExtHtml.toByteArray(Charset.forName("windows-1251"))
         coEvery { httpClient.getText(any(), any(), any()) } answers {
             val url = firstArg<String>()
@@ -107,7 +110,13 @@ class VkExtractorTest : BaseUnitTest() {
         var videoExtCalls = 0
         coEvery { httpClient.getText(any(), any(), any()) } answers {
             if ("video_ext.php" in firstArg<String>()) {
-                val html = if (++videoExtCalls == 1) "<html>stripped</html>" else """{"mp4_720":"https://cdn.okcdn.ru/video.720.mp4"}"""
+                val html = if (++videoExtCalls ==
+                    1
+                ) {
+                    "<html>stripped</html>"
+                } else {
+                    """{"mp4_720":"https://cdn.okcdn.ru/video.720.mp4"}"""
+                }
                 PlayerHttpResponse(200, html, emptyMap(), html.toByteArray())
             } else {
                 PlayerHttpResponse(200, "<html></html>", emptyMap())

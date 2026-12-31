@@ -100,7 +100,11 @@ internal class AllohaPlaybackSocket(
     )
 
     /** Opens the socket and waits for the first `edge_hash`; null when none arrived in time. */
-    suspend fun open(ticket: AllohaSocketTicket, resolution: String, audioId: String): String? {
+    suspend fun open(
+        ticket: AllohaSocketTicket,
+        resolution: String,
+        audioId: String,
+    ): String? {
         this.ticket = ticket
         this.resolution = resolution
         this.audioId = audioId
@@ -158,7 +162,10 @@ internal class AllohaPlaybackSocket(
     }
 
     /** Updates active resolution / audio track and notifies the server with a fresh `playback_start`. */
-    fun updateTrack(newResolution: String?, newAudioId: String?) {
+    fun updateTrack(
+        newResolution: String?,
+        newAudioId: String?,
+    ) {
         if (closed) return
         val normalizedRes = newResolution?.filter(Char::isDigit)?.takeIf(String::isNotBlank)
         val normalizedAudio = newAudioId?.takeIf(String::isNotBlank)
@@ -269,14 +276,20 @@ internal class AllohaPlaybackSocket(
     }
 
     private val listener = object : WebSocketListener() {
-        override fun onOpen(webSocket: WebSocket, response: Response) {
+        override fun onOpen(
+            webSocket: WebSocket,
+            response: Response,
+        ) {
             reconnectAttempts = 0
             if (!closed) AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_OPEN
             analytics.log(LOG_TAG) { "ws open at ${elapsedSeconds()}s" }
             webSocket.send(payload("playback_start", positionSeconds()))
         }
 
-        override fun onMessage(webSocket: WebSocket, text: String) {
+        override fun onMessage(
+            webSocket: WebSocket,
+            text: String,
+        ) {
             val message = runCatching { JSONObject(text) }.getOrNull() ?: return
             val hash = message.optString("edge_hash").takeIf { it.isNotBlank() && it != "null" }
             if (message.optString("type") == "config_update" && hash != null) {
@@ -311,14 +324,24 @@ internal class AllohaPlaybackSocket(
             }
         }
 
-        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+        override fun onFailure(
+            webSocket: WebSocket,
+            t: Throwable,
+            response: Response?,
+        ) {
             if (!closed) AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_FAILED
-            analytics.log(LOG_TAG) { "ws failure at ${elapsedSeconds()}s ${t.javaClass.simpleName} http=${response?.code ?: "-"}" }
+            analytics.log(LOG_TAG) {
+                "ws failure at ${elapsedSeconds()}s ${t.javaClass.simpleName} http=${response?.code ?: "-"}"
+            }
             if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
             scheduleReconnect()
         }
 
-        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+        override fun onClosed(
+            webSocket: WebSocket,
+            code: Int,
+            reason: String,
+        ) {
             if (!closed) AllohaEdgeHash.wsState = AllohaEdgeHash.WS_STATE_CLOSED
             analytics.log(LOG_TAG) { "ws closed code=$code at ${elapsedSeconds()}s" }
             if (!firstEdgeHash.isCompleted) firstEdgeHash.complete(null)
@@ -338,14 +361,19 @@ internal class AllohaPlaybackSocket(
         }
     }
 
-    private fun send(type: String, timeSec: Long) {
+    private fun send(
+        type: String,
+        timeSec: Long,
+    ) {
         val sent = socket?.send(payload(type, timeSec)) ?: false
         if (!sent) scheduleReconnect()
     }
 
-    private fun payload(type: String, timeSec: Long): String =
-        """{"type":"$type","current_time":$timeSec,"resolution":"$resolution","track_id":"$audioId",""" +
-            """"speed":1,"subtitle":-1,"ts":${System.currentTimeMillis()}}"""
+    private fun payload(
+        type: String,
+        timeSec: Long,
+    ): String = """{"type":"$type","current_time":$timeSec,"resolution":"$resolution","track_id":"$audioId",""" +
+        """"speed":1,"subtitle":-1,"ts":${System.currentTimeMillis()}}"""
 
     private companion object {
         const val LOG_TAG = PersistedLogTags.ALLOHA_EXTRACTOR

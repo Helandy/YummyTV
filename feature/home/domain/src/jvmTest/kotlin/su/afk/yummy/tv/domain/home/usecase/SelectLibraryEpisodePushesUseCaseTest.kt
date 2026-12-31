@@ -123,7 +123,11 @@ class SelectLibraryEpisodePushesUseCaseTest : BaseUnitTest() {
         nowSeconds = NOW,
     )
 
-    private fun item(id: Int, episode: Int?, airedAt: Long?) = HomeFeedItem(
+    private fun item(
+        id: Int,
+        episode: Int?,
+        airedAt: Long?,
+    ) = HomeFeedItem(
         id = id,
         title = "Title $id",
         description = "",

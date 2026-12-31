@@ -22,7 +22,6 @@ fun UserProfileState.Tab.contentCount(profile: UserProfileSummary?): Int? {
 }
 
 /** Обзор и вкладки, в которых есть что показать: пустые (счётчик 0) не нужны. */
-internal fun UserProfileSummary.visibleProfileTabs(): ImmutableList<UserProfileState.Tab> =
-    UserProfileState.Tab.entries
-        .filter { tab -> tab.contentCount(this)?.let { it > 0 } ?: true }
-        .toImmutableList()
+internal fun UserProfileSummary.visibleProfileTabs(): ImmutableList<UserProfileState.Tab> = UserProfileState.Tab.entries
+    .filter { tab -> tab.contentCount(this)?.let { it > 0 } ?: true }
+    .toImmutableList()

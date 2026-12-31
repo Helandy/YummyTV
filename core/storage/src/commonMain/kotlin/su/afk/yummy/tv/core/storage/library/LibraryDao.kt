@@ -16,13 +16,22 @@ interface LibraryDao {
     suspend fun getAll(ownerId: Int = 0): List<LibraryEntry>
 
     @Query("SELECT * FROM library WHERE animeId = :animeId AND ownerId = :ownerId")
-    suspend fun getByAnimeId(animeId: Int, ownerId: Int = 0): LibraryEntry?
+    suspend fun getByAnimeId(
+        animeId: Int,
+        ownerId: Int = 0,
+    ): LibraryEntry?
 
     @Query("SELECT EXISTS(SELECT 1 FROM library WHERE animeId = :animeId AND ownerId = :ownerId AND listId >= 0)")
-    fun observeIsInLibrary(animeId: Int, ownerId: Int = 0): Flow<Boolean>
+    fun observeIsInLibrary(
+        animeId: Int,
+        ownerId: Int = 0,
+    ): Flow<Boolean>
 
     @Query("SELECT EXISTS(SELECT 1 FROM library WHERE animeId = :animeId AND ownerId = :ownerId AND isFavorite = 1)")
-    fun observeIsFavorite(animeId: Int, ownerId: Int = 0): Flow<Boolean>
+    fun observeIsFavorite(
+        animeId: Int,
+        ownerId: Int = 0,
+    ): Flow<Boolean>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun add(entry: LibraryEntry)
@@ -34,7 +43,10 @@ interface LibraryDao {
     suspend fun saveSyncState(entry: LibrarySyncStateEntry)
 
     @Query("DELETE FROM library WHERE animeId = :animeId AND ownerId = :ownerId")
-    suspend fun delete(animeId: Int, ownerId: Int = 0)
+    suspend fun delete(
+        animeId: Int,
+        ownerId: Int = 0,
+    )
 
     @Query("DELETE FROM library WHERE ownerId = :ownerId")
     suspend fun deleteByOwner(ownerId: Int)

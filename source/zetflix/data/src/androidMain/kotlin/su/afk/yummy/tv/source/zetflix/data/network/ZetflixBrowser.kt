@@ -42,12 +42,18 @@ internal class ZetflixBrowser(
                 browser.settings.allowContentAccess = false
                 browser.settings.allowFileAccess = false
                 browser.webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView,
+                        request: WebResourceRequest,
+                    ): Boolean {
                         if (request.isForMainFrame) result.complete(mirrorOrigin(request.url.toString(), catalog.host))
                         return true
                     }
 
-                    override fun onPageFinished(view: WebView, url: String) {
+                    override fun onPageFinished(
+                        view: WebView,
+                        url: String,
+                    ) {
                         result.complete(mirrorOrigin(url, catalog.host))
                     }
                 }
@@ -64,102 +70,144 @@ internal class ZetflixBrowser(
     }
 
     // WebView работает только до появления плейлиста. Видео воспроизводит штатный плеер.
-    override suspend fun load(url: String, movie: Boolean, parse: suspend (String) -> ZetflixStreams?): ZetflixStreams? =
-        session.withLock { loadPage(url, movie, parse) }
+    override suspend fun load(
+        url: String,
+        movie: Boolean,
+        parse: suspend (String) -> ZetflixStreams?,
+    ): ZetflixStreams? = session.withLock { loadPage(url, movie, parse) }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private suspend fun loadPage(url: String, movie: Boolean, parse: suspend (String) -> ZetflixStreams?): ZetflixStreams? =
-        withContext(Dispatchers.Main.immediate) {
-            val mirror = publicHttps(url)?.host ?: return@withContext null
-            val result = CompletableDeferred<ZetflixStreams?>()
-            val browser = WebView(context)
-            try {
-                browser.settings.apply {
-                    allowFileAccess = false
-                    allowContentAccess = false
-                    javaScriptEnabled = true
-                    domStorageEnabled = true
-                    mediaPlaybackRequiresUserGesture = false
-                    userAgentString = userAgentString.replace(" Mobile", "")
-                }
-                browser.layout(0, 0, 1280, 720)
-                val agent = browser.settings.userAgentString
-                browser.webViewClient = object : WebViewClient() {
-                    @Volatile
-                    private var playerHost: String? = null
-
-                    override fun onPageStarted(view: WebView, address: String, favicon: Bitmap?) {
-                        val page = publicHttps(address)
-                        playerHost = page?.host?.takeIf { movie && page.encodedPath.startsWith("/movie/") }
-                    }
-
-                    override fun doUpdateVisitedHistory(view: WebView, address: String, isReload: Boolean) {
-                        val page = publicHttps(address) ?: return
-                        if (movie && page.encodedPath.startsWith("/movie/")) playerHost = page.host
-                    }
-
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        if (!request.isForMainFrame || playerHost != null) return true
-                        val page = publicHttps(request.url.toString()) ?: return true
-                        if (movie && page.encodedPath.startsWith("/movie/")) {
-                            playerHost = page.host
-                            return false
-                        }
-                        return page.toString() != url
-                    }
-
-                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                        fun blocked() = WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(byteArrayOf()))
-                        val uri = publicHttps(request.url.toString()) ?: return blocked()
-                        val path = uri.encodedPath
-                        // Перед редиректом зеркало повторяет запрос с другими параметрами.
-                        val embed = playerHost == null && uri.host == mirror && path == "/iplayer/videodb.php"
-                        if (request.isForMainFrame || embed) {
-                            if (request.isForMainFrame && uri.toString() != url && !(movie && path.startsWith("/movie/"))) return blocked()
-                            return if (uri.hasPublicAddress()) null else blocked()
-                        }
-                        val referer = request.requestHeaders.entries.firstOrNull { it.key.equals("Referer", true) }?.value
-                        val player = playerHost
-                        if (player == null || referer?.let(::publicHttps)?.host != player) return blocked()
-                        val script = path.endsWith(".js") &&
-                            (path.startsWith("/content/stream/scripts/") || path.substringAfterLast('/').startsWith("p2p-media-loader"))
-                        if (script || path.endsWith(".txt")) return if (uri.hasPublicAddress()) null else blocked()
-                        if (path.endsWith(".m3u8", true) && !result.isCompleted) {
-                            val headers = request.requestHeaders.filterKeys {
-                                it.equals("Referer", true) || it.equals("Origin", true)
-                            } + (HttpHeaderNames.USER_AGENT to agent)
-                            val javaUri = runCatching { URI(uri.toString()) }.getOrNull()
-                            if (javaUri != null && runCatching { verifyManifest(okHttpClient, javaUri, headers) }.getOrDefault(false)) {
-                                result.complete(ZetflixStreams(uri.toString(), headers, linkedMapOf()))
-                            }
-                        }
-                        return blocked()
-                    }
-
-                    override fun onPageFinished(view: WebView, address: String) {
-                        if (result.isCompleted || address != url) return
-                        view.evaluateJavascript(
-                            """document.body && document.body.innerText.trim() === 'video_not_found' ?
-                                'missing' : Array.from(document.scripts).find(s=>s.textContent.includes('new Playerjs('))?.textContent""",
-                        ) { json ->
-                            if (result.isCompleted) return@evaluateJavascript
-                            val script = runCatching { JSONTokener(json).nextValue() as? String }.getOrNull()
-                            if (script == "missing") result.complete(null)
-                            else if (!script.isNullOrBlank()) launch { result.complete(parse(script)) }
-                        }
-                    }
-                }
-                // PHPSESSID предыдущей страницы может вернуть ответ о снятом видео при смене тайтла.
-                val cleared = CompletableDeferred<Unit>()
-                CookieManager.getInstance().setCookie(url, "PHPSESSID=; Max-Age=0; Path=/; Secure") { cleared.complete(Unit) }
-                withTimeoutOrNull(1_000) { cleared.await() }
-                browser.loadUrl(url)
-                withTimeoutOrNull(25_000) { result.await() }
-            } finally {
-                result.cancel()
-                browser.stopLoading()
-                browser.webViewClient = WebViewClient()
-                browser.destroy()
+    private suspend fun loadPage(
+        url: String,
+        movie: Boolean,
+        parse: suspend (String) -> ZetflixStreams?,
+    ): ZetflixStreams? = withContext(Dispatchers.Main.immediate) {
+        val mirror = publicHttps(url)?.host ?: return@withContext null
+        val result = CompletableDeferred<ZetflixStreams?>()
+        val browser = WebView(context)
+        try {
+            browser.settings.apply {
+                allowFileAccess = false
+                allowContentAccess = false
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                mediaPlaybackRequiresUserGesture = false
+                userAgentString = userAgentString.replace(" Mobile", "")
             }
+            browser.layout(0, 0, 1280, 720)
+            val agent = browser.settings.userAgentString
+            browser.webViewClient = object : WebViewClient() {
+                @Volatile
+                private var playerHost: String? = null
+
+                override fun onPageStarted(
+                    view: WebView,
+                    address: String,
+                    favicon: Bitmap?,
+                ) {
+                    val page = publicHttps(address)
+                    playerHost = page?.host?.takeIf { movie && page.encodedPath.startsWith("/movie/") }
+                }
+
+                override fun doUpdateVisitedHistory(
+                    view: WebView,
+                    address: String,
+                    isReload: Boolean,
+                ) {
+                    val page = publicHttps(address) ?: return
+                    if (movie && page.encodedPath.startsWith("/movie/")) playerHost = page.host
+                }
+
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest,
+                ): Boolean {
+                    if (!request.isForMainFrame || playerHost != null) return true
+                    val page = publicHttps(request.url.toString()) ?: return true
+                    if (movie && page.encodedPath.startsWith("/movie/")) {
+                        playerHost = page.host
+                        return false
+                    }
+                    return page.toString() != url
+                }
+
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest,
+                ): WebResourceResponse? {
+                    fun blocked() = WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(byteArrayOf()))
+                    val uri = publicHttps(request.url.toString()) ?: return blocked()
+                    val path = uri.encodedPath
+                    // Перед редиректом зеркало повторяет запрос с другими параметрами.
+                    val player = playerHost
+                    val embed = player == null && uri.host == mirror && path == "/iplayer/videodb.php"
+                    return when {
+                        request.isForMainFrame || embed -> {
+                            val allowedMainFrame = !request.isForMainFrame ||
+                                uri.toString() == url ||
+                                (movie && path.startsWith("/movie/"))
+                            if (allowedMainFrame && uri.hasPublicAddress()) null else blocked()
+                        }
+
+                        player == null ||
+                            request.requestHeaders.entries.firstOrNull { it.key.equals("Referer", true) }
+                                ?.value?.let(::publicHttps)?.host != player -> blocked()
+
+                        else -> {
+                            val script = path.endsWith(".js") &&
+                                (
+                                    path.startsWith("/content/stream/scripts/") ||
+                                        path.substringAfterLast('/').startsWith("p2p-media-loader")
+                                    )
+                            val isAllowedAsset = script || path.endsWith(".txt")
+                            if (!isAllowedAsset && path.endsWith(".m3u8", true) && !result.isCompleted) {
+                                val headers = request.requestHeaders.filterKeys {
+                                    it.equals("Referer", true) || it.equals("Origin", true)
+                                } + (HttpHeaderNames.USER_AGENT to agent)
+                                val javaUri = runCatching { URI(uri.toString()) }.getOrNull()
+                                if (javaUri != null &&
+                                    runCatching { verifyManifest(okHttpClient, javaUri, headers) }.getOrDefault(false)
+                                ) {
+                                    result.complete(ZetflixStreams(uri.toString(), headers, linkedMapOf()))
+                                }
+                            }
+                            if (isAllowedAsset && uri.hasPublicAddress()) null else blocked()
+                        }
+                    }
+                }
+
+                override fun onPageFinished(
+                    view: WebView,
+                    address: String,
+                ) {
+                    if (result.isCompleted || address != url) return
+                    view.evaluateJavascript(
+                        """document.body && document.body.innerText.trim() === 'video_not_found' ?
+                                'missing' : Array.from(document.scripts).find(s=>s.textContent.includes('new Playerjs('))?.textContent""",
+                    ) { json ->
+                        if (result.isCompleted) return@evaluateJavascript
+                        val script = runCatching { JSONTokener(json).nextValue() as? String }.getOrNull()
+                        if (script == "missing") {
+                            result.complete(null)
+                        } else if (!script.isNullOrBlank()) {
+                            launch { result.complete(parse(script)) }
+                        }
+                    }
+                }
+            }
+            // PHPSESSID предыдущей страницы может вернуть ответ о снятом видео при смене тайтла.
+            val cleared = CompletableDeferred<Unit>()
+            CookieManager.getInstance().setCookie(url, "PHPSESSID=; Max-Age=0; Path=/; Secure") {
+                cleared.complete(Unit)
+            }
+            withTimeoutOrNull(1_000) { cleared.await() }
+            browser.loadUrl(url)
+            withTimeoutOrNull(25_000) { result.await() }
+        } finally {
+            result.cancel()
+            browser.stopLoading()
+            browser.webViewClient = WebViewClient()
+            browser.destroy()
         }
+    }
 }

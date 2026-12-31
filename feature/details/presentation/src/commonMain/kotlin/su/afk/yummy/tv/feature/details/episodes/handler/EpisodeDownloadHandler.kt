@@ -76,7 +76,10 @@ internal class EpisodeDownloadHandler(
     fun presetLabel(video: AnimeVideo): String = video.toDownloadPresetLabel()
 
     /** Запоминает озвучку и плеер выбранного видео как пресет скачивания тайтла. */
-    suspend fun savePreset(animeId: Int, video: AnimeVideo) {
+    suspend fun savePreset(
+        animeId: Int,
+        video: AnimeVideo,
+    ) {
         runSuspendCatching {
             downloadSettings.setVideoDownloadPreset(
                 animeId,
@@ -173,7 +176,10 @@ internal class EpisodeDownloadHandler(
         return runSuspendCatching {
             when (val result = resolveStream(video.iframeUrl)) {
                 is EpisodeStream.Ready -> prepareQualitySelection(video, result)
-                is EpisodeStream.Failed -> EpisodeDownloadPrepareResult.Failure(key, result.message ?: resolutionError())
+                is EpisodeStream.Failed -> EpisodeDownloadPrepareResult.Failure(
+                    key,
+                    result.message ?: resolutionError(),
+                )
             }
         }.getOrElse { error ->
             EpisodeDownloadPrepareResult.Failure(

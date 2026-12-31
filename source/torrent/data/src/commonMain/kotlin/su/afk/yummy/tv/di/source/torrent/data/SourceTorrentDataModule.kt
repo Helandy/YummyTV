@@ -63,8 +63,12 @@ val sourceTorrentDataModule = module {
     single<TorrServerRepository> { get<TorrServerRepositoryImpl>() }
     single<TorrServerChecker> { get<TorrServerCheckerImpl>() }
     single<VideoOpenConfirmation>(named("SourceTorrentData.confirmOpen")) { get<TorrentExtraVideoRepository>() }
-    single<ExtraVideoRepository>(named("SourceTorrentData.bindExtraVideoRepository")) { get<TorrentExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceTorrentData.bindExtraStreamRepository")) { get<TorrentExtraStreamRepository>() }
+    single<ExtraVideoRepository>(named("SourceTorrentData.bindExtraVideoRepository")) {
+        get<TorrentExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceTorrentData.bindExtraStreamRepository")) {
+        get<TorrentExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

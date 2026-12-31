@@ -21,7 +21,6 @@ import kotlin.math.roundToInt
  * (с дебаунсом), чтобы переживать выход из плеера и перезапуск приложения.
  */
 @OptIn(FlowPreview::class)
-
 class PlayerBrightnessController(
     settingsStore: PlayerSettingsStore,
     private val scope: CoroutineScope,

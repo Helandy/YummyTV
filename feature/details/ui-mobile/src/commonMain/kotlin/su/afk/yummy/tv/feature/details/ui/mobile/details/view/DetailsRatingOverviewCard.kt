@@ -16,9 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.UserRatingLabeledChip
 import su.afk.yummy.tv.core.designsystem.components.toRatingTextColor
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
@@ -45,15 +45,23 @@ internal fun DetailsRatingOverviewCard(
     ) {
         MobileSectionHeader(
             title = stringResource(Res.string.details_rating_button),
-            trailingActionLabel = if (userRating == null) stringResource(Res.string.details_mobile_rate_action) else null,
+            trailingActionLabel = if (userRating ==
+                null
+            ) {
+                stringResource(Res.string.details_mobile_rate_action)
+            } else {
+                null
+            },
             onTrailingActionClick = onClick,
-            trailingContent = userRating?.let { rating -> {
-                UserRatingLabeledChip(
-                    rating = rating,
-                    label = stringResource(Res.string.details_your_rating, "").trim(),
-                    onClick = onClick,
-                )
-            } },
+            trailingContent = userRating?.let { rating ->
+                {
+                    UserRatingLabeledChip(
+                        rating = rating,
+                        label = stringResource(Res.string.details_your_rating, "").trim(),
+                        onClick = onClick,
+                    )
+                }
+            },
         )
         Column(
             modifier = Modifier

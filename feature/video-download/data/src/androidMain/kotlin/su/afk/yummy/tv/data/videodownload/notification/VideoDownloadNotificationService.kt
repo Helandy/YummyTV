@@ -14,15 +14,15 @@ import su.afk.yummy.tv.data.videodownload.R
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadItem
 import kotlin.math.roundToInt
 
-class VideoDownloadNotificationService(
-    private val context: Context,
-) {
-    fun createForegroundInfo(item: VideoDownloadItem, queued: Boolean = false): ForegroundInfo =
-        createForegroundInfo(
-            item = item,
-            progressPercent = item.progress.toPercent(),
-            queued = queued,
-        )
+class VideoDownloadNotificationService(private val context: Context) {
+    fun createForegroundInfo(
+        item: VideoDownloadItem,
+        queued: Boolean = false,
+    ): ForegroundInfo = createForegroundInfo(
+        item = item,
+        progressPercent = item.progress.toPercent(),
+        queued = queued,
+    )
 
     fun createForegroundInfo(
         item: VideoDownloadItem,
@@ -43,7 +43,7 @@ class VideoDownloadNotificationService(
                     },
                     item.episode,
                     progress,
-                )
+                ),
             )
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -70,14 +70,14 @@ class VideoDownloadNotificationService(
             .setContentTitle(
                 item.animeTitle.ifBlank {
                     context.getString(R.string.video_download_notification_title)
-                }
+                },
             )
             .setContentText(
                 context.getString(
                     R.string.video_download_notification_paused,
                     item.episode,
                     progress,
-                )
+                ),
             )
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -110,7 +110,10 @@ class VideoDownloadNotificationService(
         )
     }
 
-    private fun commandIntent(downloadId: Long, action: String): PendingIntent {
+    private fun commandIntent(
+        downloadId: Long,
+        action: String,
+    ): PendingIntent {
         val intent = Intent(context, VideoDownloadNotificationReceiver::class.java).apply {
             this.action = action
             putExtra(VideoDownloadNotificationReceiver.EXTRA_DOWNLOAD_ID, downloadId)
@@ -132,15 +135,13 @@ class VideoDownloadNotificationService(
                 CHANNEL_ID,
                 context.getString(R.string.video_download_notification_channel),
                 NotificationManager.IMPORTANCE_LOW,
-            )
+            ),
         )
     }
 
-    private fun notificationId(downloadId: Long): Int =
-        NOTIFICATION_ID_BASE + downloadId.hashCode()
+    private fun notificationId(downloadId: Long): Int = NOTIFICATION_ID_BASE + downloadId.hashCode()
 
-    private fun Float.toPercent(): Int =
-        (coerceIn(0f, 1f) * PROGRESS_MAX).roundToInt()
+    private fun Float.toPercent(): Int = (coerceIn(0f, 1f) * PROGRESS_MAX).roundToInt()
 
     private companion object {
         private const val CHANNEL_ID = "video_downloads"

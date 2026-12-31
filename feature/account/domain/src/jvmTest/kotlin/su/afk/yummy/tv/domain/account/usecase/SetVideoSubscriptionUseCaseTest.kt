@@ -40,7 +40,9 @@ class SetVideoSubscriptionUseCaseTest : BaseUnitTest() {
     fun `crashed change is reported and rethrown`() = runTest {
         coEvery { repository.setSubscribed(VIDEO_ID, true) } throws IllegalStateException("500")
 
-        val error = runCatching { SetVideoSubscriptionUseCase(repository, notifier)(VIDEO_ID, subscribed = true) }.exceptionOrNull()
+        val error = runCatching {
+            SetVideoSubscriptionUseCase(repository, notifier)(VIDEO_ID, subscribed = true)
+        }.exceptionOrNull()
 
         assertEquals("500", error?.message)
         coVerify { notifier.notify(AccountMutationErrorEvent(AccountMutationAction.SET_VIDEO_SUBSCRIPTION, "500")) }

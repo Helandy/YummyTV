@@ -6,6 +6,5 @@ import su.afk.yummy.tv.domain.account.repository.AccountRepository
 
 /** Observes the current Yani authorization state without exposing stored credentials. */
 class ObserveAccountSessionUseCase(private val repository: AccountRepository) {
-    operator fun invoke(): Flow<AccountSession> =
-        repository.observeSession()
+    operator fun invoke(): Flow<AccountSession> = repository.observeSession()
 }

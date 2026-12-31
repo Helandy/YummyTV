@@ -20,44 +20,69 @@ class YaniDiscussionApi(
     private val base: String,
     private val authorize: HttpRequestBuilder.() -> Unit = {},
 ) {
-    suspend fun comments(type: String, id: Int, limit: Int, skip: Int, sort: String) =
-        client.get("$base/comments/$type/$id") {
-            parameter("limit", limit)
-            parameter("skip", skip)
-            parameter("sort", sort)
-        }
+    suspend fun comments(
+        type: String,
+        id: Int,
+        limit: Int,
+        skip: Int,
+        sort: String,
+    ) = client.get("$base/comments/$type/$id") {
+        parameter("limit", limit)
+        parameter("skip", skip)
+        parameter("sort", sort)
+    }
 
-    suspend fun children(id: Int, skip: Int) = client.get("$base/comments/$id/children") {
+    suspend fun children(
+        id: Int,
+        skip: Int,
+    ) = client.get("$base/comments/$id/children") {
         parameter("skip", skip)
     }
 
-    suspend fun reviews(id: Int, sort: String, limit: Int, offset: Int) =
-        client.get("$base/anime/$id/reviews") {
-            parameter("sort", sort)
-            parameter("limit", limit)
-            parameter("offset", offset)
-        }
+    suspend fun reviews(
+        id: Int,
+        sort: String,
+        limit: Int,
+        offset: Int,
+    ) = client.get("$base/anime/$id/reviews") {
+        parameter("sort", sort)
+        parameter("limit", limit)
+        parameter("offset", offset)
+    }
 
     suspend fun review(id: Int) = client.get("$base/reviews/$id")
 
-    suspend fun post(type: String, id: Int, text: String, parent: Int?, reply: Int? = null) =
-        client.post("$base/comments/$type/$id") {
-            authorize()
-            contentType(ContentType.Application.Json)
-            setBody(buildJsonObject {
+    suspend fun post(
+        type: String,
+        id: Int,
+        text: String,
+        parent: Int?,
+        reply: Int? = null,
+    ) = client.post("$base/comments/$type/$id") {
+        authorize()
+        contentType(ContentType.Application.Json)
+        setBody(
+            buildJsonObject {
                 put("text", text)
                 if (parent != null) put("parent_comment", parent)
                 if (reply != null) put("reply_to_comment", reply)
-            }.toString())
-        }
+            }.toString(),
+        )
+    }
 
-    suspend fun edit(id: Int, text: String) = client.patch("$base/comments/$id") {
+    suspend fun edit(
+        id: Int,
+        text: String,
+    ) = client.patch("$base/comments/$id") {
         authorize()
         contentType(ContentType.Application.Json)
         setBody(buildJsonObject { put("text", text) }.toString())
     }
 
-    suspend fun remove(id: Int, review: Boolean) = client.delete(endpoint(id, review)) {
+    suspend fun remove(
+        id: Int,
+        review: Boolean,
+    ) = client.delete(endpoint(id, review)) {
         authorize()
         if (!review) {
             contentType(ContentType.Application.Json)
@@ -65,14 +90,22 @@ class YaniDiscussionApi(
         }
     }
 
-    suspend fun vote(id: Int, review: Boolean, action: Int?) = when (action) {
-        null -> client.delete(endpoint(id, review) + "/vote") { authorize() }
-        else -> client.put(endpoint(id, review) + "/vote") {
+    suspend fun vote(
+        id: Int,
+        review: Boolean,
+        action: Int?,
+    ) = if (action == null) {
+        client.delete(endpoint(id, review) + "/vote") { authorize() }
+    } else {
+        client.put(endpoint(id, review) + "/vote") {
             authorize()
             contentType(ContentType.Application.Json)
             setBody(buildJsonObject { put("action", action) }.toString())
         }
     }
 
-    private fun endpoint(id: Int, review: Boolean) = "$base/${if (review) "reviews" else "comments"}/$id"
+    private fun endpoint(
+        id: Int,
+        review: Boolean,
+    ) = "$base/${if (review) "reviews" else "comments"}/$id"
 }

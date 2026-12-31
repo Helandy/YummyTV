@@ -18,7 +18,10 @@ class PlayerCompletionTracker internal constructor(
     var completionReported: Boolean = false
         private set
 
-    fun onEpisodeEnd(positionMs: Long, durationMs: Long) {
+    fun onEpisodeEnd(
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         reporter.notifyPositionChanged(positionMs, durationMs)
         reporter.saveProgress(positionMs, durationMs)
         if (!completionReported) {
@@ -28,7 +31,7 @@ class PlayerCompletionTracker internal constructor(
                     positionMs = positionMs,
                     durationMs = durationMs,
                     episodeUrl = reporter.episodeUrl,
-                )
+                ),
             )
         }
     }

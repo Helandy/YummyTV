@@ -14,7 +14,7 @@ abstract class AccountUserListsDao {
         SELECT * FROM account_user_list_pages
         WHERE userId = :userId AND listId = :listId AND language = :language
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getUserListPageEntry(
         userId: Int,
@@ -27,7 +27,7 @@ abstract class AccountUserListsDao {
         SELECT * FROM account_user_list_items
         WHERE userId = :userId AND listId = :listId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getUserListItems(
         userId: Int,
@@ -54,24 +54,35 @@ abstract class AccountUserListsDao {
         """
         DELETE FROM account_user_list_pages
         WHERE userId = :userId AND listId = :listId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteUserListPage(userId: Int, listId: Int, language: String)
+    abstract suspend fun deleteUserListPage(
+        userId: Int,
+        listId: Int,
+        language: String,
+    )
 
     @Query(
         """
         DELETE FROM account_user_list_items
         WHERE userId = :userId AND listId = :listId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteUserListPageItems(userId: Int, listId: Int, language: String)
+    abstract suspend fun deleteUserListPageItems(
+        userId: Int,
+        listId: Int,
+        language: String,
+    )
 
     /** Сбрасывает метку свежести: кэш остаётся для офлайна, но следующее чтение идёт в сеть. */
     @Query("UPDATE account_user_list_pages SET cachedAt = 0 WHERE userId = :userId")
     abstract suspend fun markUserListPagesStale(userId: Int)
 
     @Query("SELECT * FROM account_anime_list_states WHERE userId = :userId AND animeId = :animeId LIMIT 1")
-    abstract suspend fun getAnimeListState(userId: Int, animeId: Int): AccountAnimeListStateEntry?
+    abstract suspend fun getAnimeListState(
+        userId: Int,
+        animeId: Int,
+    ): AccountAnimeListStateEntry?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertAnimeListState(entry: AccountAnimeListStateEntry)

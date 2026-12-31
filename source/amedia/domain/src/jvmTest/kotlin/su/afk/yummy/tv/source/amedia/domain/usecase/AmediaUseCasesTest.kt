@@ -21,7 +21,10 @@ class AmediaUseCasesTest : BaseUnitTest() {
     private val repository: AmediaRepository = mockk()
     private val target = AmediaTarget(47997)
 
-    private fun episode(number: Int, vodId: Long) = AmediaEpisode(number, AmediaEpisodeSource.Vod(vodId))
+    private fun episode(
+        number: Int,
+        vodId: Long,
+    ) = AmediaEpisode(number, AmediaEpisodeSource.Vod(vodId))
 
     @Test
     fun `episodes are sorted and duplicates by number are collapsed`() {

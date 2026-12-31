@@ -9,9 +9,7 @@ import su.afk.yummy.tv.source.torrent.domain.repository.TorrServerRepository
  * сервер начнёт отдавать данные: иначе плеер на медленном старте раздачи упирается в свой таймаут и зависает.
  * Если данные не пошли, возвращает `null`.
  */
-class BuildTorrentStreamUseCase(
-    private val torrServer: TorrServerRepository,
-) {
+class BuildTorrentStreamUseCase(private val torrServer: TorrServerRepository) {
     suspend operator fun invoke(selection: TorrentSelection): TorrentStream? {
         val stream = torrServer.streamFor(selection.hash, selection.file)
         return stream.takeIf { torrServer.awaitStreamData(it) }

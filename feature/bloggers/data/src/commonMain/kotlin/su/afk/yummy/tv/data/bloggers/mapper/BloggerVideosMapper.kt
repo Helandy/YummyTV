@@ -30,8 +30,7 @@ internal fun BloggerVideoDto.toDomain() = BloggerVideo(
 
 internal fun BloggerVideoCategoryDto.toDomain() = BloggerVideoCategory(id, title.replaceFirstChar { it.uppercase() })
 
-internal fun BloggerDto.toDomain() =
-    Blogger(id, nickname, (avatars.big ?: avatars.small)?.toHttpsUrl())
+internal fun BloggerDto.toDomain() = Blogger(id, nickname, (avatars.big ?: avatars.small)?.toHttpsUrl())
 
 internal fun BloggerDetailsDto.toDomain() = BloggerDetails(
     id = id,

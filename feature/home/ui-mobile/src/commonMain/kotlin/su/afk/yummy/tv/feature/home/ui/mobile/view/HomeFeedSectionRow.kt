@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.home.ui.mobile.view
 
-import su.afk.yummy.tv.feature.home.resources.home_section_my_new_episodes
-import su.afk.yummy.tv.feature.home.resources.Res as HomeRes
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
 import su.afk.yummy.tv.core.designsystem.components.lazy.KeepLazyListAtStartOnNewHead
 import su.afk.yummy.tv.core.designsystem.dimensions.MobilePosterGridHorizontalPadding
@@ -26,16 +24,18 @@ import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterCellWidth
 import su.afk.yummy.tv.core.designsystem.dimensions.currentMobilePosterSpacing
 import su.afk.yummy.tv.core.designsystem.locals.LocalPosterCardSize
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSectionHeader
-import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileCollectionCard
 import su.afk.yummy.tv.core.designsystem.mobile.cards.COLLECTION_ROW_COLLAGE_ASPECT_RATIO
+import su.afk.yummy.tv.core.designsystem.mobile.cards.MobileCollectionCard
 import su.afk.yummy.tv.core.model.settings.PosterCardSize
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
 import su.afk.yummy.tv.domain.home.model.HomeFeedSection
 import su.afk.yummy.tv.domain.home.model.HomeFeedSectionType
+import su.afk.yummy.tv.feature.home.resources.home_section_my_new_episodes
 import su.afk.yummy.tv.feature.home.ui.mobile.utils.newEpisodeBadge
 import su.afk.yummy.tv.feature.home.ui.mobile.utils.newEpisodeSubtitle
 import su.afk.yummy.tv.feature.home.ui.mobile.utils.showMobileCardMetadata
+import su.afk.yummy.tv.feature.home.resources.Res as HomeRes
 
 private val HOME_CARD_REFERENCE_WIDTH = 412.dp
 
@@ -59,7 +59,13 @@ internal fun HomeFeedSectionRow(
             val cardWidth = currentMobilePosterCellWidth(minOf(maxWidth, HOME_CARD_REFERENCE_WIDTH))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MobileSectionHeader(
-                    title = if (section.type == HomeFeedSectionType.MY_NEW_EPISODES) stringResource(HomeRes.string.home_section_my_new_episodes) else section.title,
+                    title = if (section.type ==
+                        HomeFeedSectionType.MY_NEW_EPISODES
+                    ) {
+                        stringResource(HomeRes.string.home_section_my_new_episodes)
+                    } else {
+                        section.title
+                    },
                     modifier = Modifier.padding(horizontal = MobilePosterGridHorizontalPadding),
                     trailingActionLabel = actionLabel,
                     onTrailingActionClick = onActionClick,

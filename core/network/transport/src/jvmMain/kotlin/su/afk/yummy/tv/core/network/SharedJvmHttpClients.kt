@@ -25,14 +25,13 @@ object SharedJvmHttpClients {
 
     fun provideJson(): Json = YaniApiJson
 
-    fun provideOkHttpClient(): OkHttpClient =
-        OkHttpClient.Builder()
-            .dns(imageHostsDns())
-            .addInterceptor(StaticMirrorAuthInterceptor())
-            .addInterceptor(imageHostFailureMemory())
-            .addInterceptor(imageHostTimeouts())
-            .addInterceptor(mirrorHostTimeouts())
-            .build()
+    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
+        .dns(imageHostsDns())
+        .addInterceptor(StaticMirrorAuthInterceptor())
+        .addInterceptor(imageHostFailureMemory())
+        .addInterceptor(imageHostTimeouts())
+        .addInterceptor(mirrorHostTimeouts())
+        .build()
 
     fun provideStreamingOkHttp(okHttpClient: OkHttpClient): OkHttpClient =
         okHttpClient.newBuilder().dispatcher(Dispatcher()).applyTimeouts(NetworkTimeouts.Streaming).build()
@@ -56,41 +55,39 @@ object SharedJvmHttpClients {
         json: Json = YaniApiJson,
         logger: Logger? = null,
         shouldLog: () -> Boolean = { false },
-    ): HttpClient =
-        okHttpKtorClient(okHttpClient, timeouts = NetworkTimeouts.Api) {
-            install(ContentNegotiation) { json(json) }
-            if (logger != null) {
-                install(Logging) {
-                    this.logger = SensitiveDataMaskingLogger(logger)
-                    level = LogLevel.BODY
-                    filter { request ->
-                        shouldLog() &&
-                            !request.url.host.endsWith("github.com") &&
-                            !request.url.host.endsWith("githubusercontent.com")
-                    }
-                    sanitizeHeader { header ->
-                        header.equals(HttpHeaders.Authorization, ignoreCase = true) ||
-                            header.startsWith("X-Sig", ignoreCase = true) ||
-                            StaticMirrorAuthConfig.headerName?.let { header.equals(it, ignoreCase = true) } == true
-                    }
+    ): HttpClient = okHttpKtorClient(okHttpClient, timeouts = NetworkTimeouts.Api) {
+        install(ContentNegotiation) { json(json) }
+        if (logger != null) {
+            install(Logging) {
+                this.logger = SensitiveDataMaskingLogger(logger)
+                level = LogLevel.BODY
+                filter { request ->
+                    shouldLog() &&
+                        !request.url.host.endsWith("github.com") &&
+                        !request.url.host.endsWith("githubusercontent.com")
+                }
+                sanitizeHeader { header ->
+                    header.equals(HttpHeaders.Authorization, ignoreCase = true) ||
+                        header.startsWith("X-Sig", ignoreCase = true) ||
+                        StaticMirrorAuthConfig.headerName?.let { header.equals(it, ignoreCase = true) } == true
                 }
             }
         }
+    }
 
     fun provideTorrentHttpClient(
         okHttpClient: OkHttpClient,
         json: Json = YaniApiJson,
         logger: Logger? = null,
         shouldLog: () -> Boolean = { false },
-    ): HttpClient =
-        okHttpKtorClient(okHttpClient, timeouts = NetworkTimeouts.Api) {
-            install(ContentNegotiation) { json(json) }
-            if (logger != null) {
-                install(Logging) {
-                    this.logger = SensitiveDataMaskingLogger(logger)
-                    level = LogLevel.INFO
-                    filter { shouldLog() }
-                }
+    ): HttpClient = okHttpKtorClient(okHttpClient, timeouts = NetworkTimeouts.Api) {
+        install(ContentNegotiation) { json(json) }
+        if (logger != null) {
+            install(Logging) {
+                this.logger = SensitiveDataMaskingLogger(logger)
+                level = LogLevel.INFO
+                filter { shouldLog() }
             }
         }
+    }
 }

@@ -23,11 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.NotificationPermissionGateHost
@@ -36,17 +36,11 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.rememberNotificationPermissionGate
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
+import su.afk.yummy.tv.core.designsystem.platform.rememberOpenDocumentTreePicker
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.domain.videodownload.model.VideoDownloadStatus
 import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.formatDiskSize
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.isEligibleForExport
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadDeleteConfirmationDialog
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadGroupCard
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadGroupDeleteConfirmationDialog
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadMobileCard
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoExportAllConfirmationDialog
-import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoExportReExportConfirmationDialog
 import su.afk.yummy.tv.feature.videodownload.resources.Res
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_empty
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_item_dubbing
@@ -56,8 +50,14 @@ import su.afk.yummy.tv.feature.videodownload.resources.video_download_resume_all
 import su.afk.yummy.tv.feature.videodownload.resources.video_download_watch_later
 import su.afk.yummy.tv.feature.videodownload.resources.video_export_all
 import su.afk.yummy.tv.feature.videodownload.resources.video_export_directory_error
-import su.afk.yummy.tv.core.designsystem.platform.rememberOpenDocumentTreePicker
-import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.formatDiskSize
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.utils.isEligibleForExport
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadDeleteConfirmationDialog
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadGroupCard
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadGroupDeleteConfirmationDialog
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoDownloadMobileCard
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoExportAllConfirmationDialog
+import su.afk.yummy.tv.feature.videodownload.ui.mobile.view.VideoExportReExportConfirmationDialog
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -218,7 +218,6 @@ fun VideoDownloadMobileScreen(
                     }
                 }
             }
-
         }
     }
 

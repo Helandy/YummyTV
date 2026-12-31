@@ -21,7 +21,7 @@ import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.notificationTypeL
 internal fun AccountMobileNotificationTypeBadges(counts: List<NotificationCount>) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         counts.filter { it.count > 0 }.forEach { item ->
             Surface(
@@ -33,7 +33,7 @@ internal fun AccountMobileNotificationTypeBadges(counts: List<NotificationCount>
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(
                         horizontal = 12.dp,
-                        vertical = 6.dp
+                        vertical = 6.dp,
                     ),
                 ) {
                     Text(

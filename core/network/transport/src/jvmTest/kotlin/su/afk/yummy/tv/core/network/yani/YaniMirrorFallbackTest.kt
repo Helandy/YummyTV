@@ -33,19 +33,22 @@ class YaniMirrorFallbackTest : BaseUnitTest() {
         )
     }
 
-    private suspend fun run(primaryFails: Boolean = false, mirrorFails: Boolean = false, error: Exception = IOException("yani down")): String =
-        fallback.call(
-            primary = {
-                primaryCalls++
-                if (primaryFails) throw error
-                "yani"
-            },
-            mirror = {
-                mirrorCalls++
-                if (mirrorFails) throw IllegalStateException("mirror down")
-                "mirror"
-            },
-        )
+    private suspend fun run(
+        primaryFails: Boolean = false,
+        mirrorFails: Boolean = false,
+        error: Exception = IOException("yani down"),
+    ): String = fallback.call(
+        primary = {
+            primaryCalls++
+            if (primaryFails) throw error
+            "yani"
+        },
+        mirror = {
+            mirrorCalls++
+            if (mirrorFails) throw IllegalStateException("mirror down")
+            "mirror"
+        },
+    )
 
     @Test
     fun `healthy yani never touches the mirror`() = runTest {

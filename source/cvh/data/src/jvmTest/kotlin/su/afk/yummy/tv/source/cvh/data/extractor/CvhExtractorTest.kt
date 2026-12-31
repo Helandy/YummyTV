@@ -58,11 +58,18 @@ class CvhExtractorTest : BaseUnitTest() {
         http.get("sv/video/", httpResponse(200, json))
     }
 
-    private fun playlist(vararg items: String, tags: String = "[]") =
-        """{"isSerial":true,"tags":$tags,"items":[${items.joinToString(",")}]}"""
+    private fun playlist(
+        vararg items: String,
+        tags: String = "[]",
+    ) = """{"isSerial":true,"tags":$tags,"items":[${items.joinToString(",")}]}"""
 
-    private fun item(vkId: String, studio: String?, episode: Int = 2) =
-        """{"vkId":"$vkId","voiceStudio":${studio?.let { "\"$it\"" } ?: "null"},"voiceType":"Озвучка","episode":$episode}"""
+    private fun item(
+        vkId: String,
+        studio: String?,
+        episode: Int = 2,
+    ) = """{"vkId":"$vkId","voiceStudio":${studio?.let {
+        "\"$it\""
+    } ?: "null"},"voiceType":"Озвучка","episode":$episode}"""
 
     @Test
     fun `missing anime id fails without any request`() = runTest {

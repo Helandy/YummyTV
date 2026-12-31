@@ -7,9 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 
 @Stable
-actual class LocalNetworkPermissionGateState internal constructor(
-    private val onGranted: () -> Unit,
-) {
+actual class LocalNetworkPermissionGateState internal constructor(private val onGranted: () -> Unit) {
     actual val step: LocalNetworkPermissionStep = LocalNetworkPermissionStep.Idle
     actual fun start() {
         onGranted()

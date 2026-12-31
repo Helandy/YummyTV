@@ -39,10 +39,12 @@ private val ED25519_SPKI_PREFIX = byteArrayOf(
  */
 internal fun extractPasskeyAttestationKeyData(attestationObjectBase64: String): PasskeyAttestationKeyData {
     val attestationBytes = decodeBase64Flexible(attestationObjectBase64)
-    val root = CborReader(attestationBytes).readItem() as? Map<*, *>
-        ?: throw IllegalArgumentException("attestationObject is not a CBOR map")
-    val authData = root["authData"] as? ByteArray
-        ?: throw IllegalArgumentException("attestationObject is missing authData")
+    val root = requireNotNull(CborReader(attestationBytes).readItem() as? Map<*, *>) {
+        "attestationObject is not a CBOR map"
+    }
+    val authData = requireNotNull(root["authData"] as? ByteArray) {
+        "attestationObject is missing authData"
+    }
     require(authData.size >= MIN_ATTESTED_AUTH_DATA_BYTES) { "authData is too short" }
     val flags = authData[32].toInt() and 0xFF
     require((flags and FLAG_ATTESTED_CREDENTIAL_DATA) != 0) { "authData does not contain attested credential data" }
@@ -51,12 +53,15 @@ internal fun extractPasskeyAttestationKeyData(attestationObjectBase64: String): 
     val coseKeyOffset = MIN_ATTESTED_AUTH_DATA_BYTES + credIdLength
     require(coseKeyOffset < authData.size) { "authData does not contain credentialPublicKey" }
 
-    val coseKey = CborReader(authData, coseKeyOffset).readItem() as? Map<*, *>
-        ?: throw IllegalArgumentException("credentialPublicKey is not a CBOR map")
-    val kty = coseKey[COSE_KEY_KTY] as? Long
-        ?: throw IllegalArgumentException("COSE_Key is missing kty")
-    val alg = (coseKey[COSE_KEY_ALG] as? Long)?.toInt()
-        ?: throw IllegalArgumentException("COSE_Key is missing alg")
+    val coseKey = requireNotNull(CborReader(authData, coseKeyOffset).readItem() as? Map<*, *>) {
+        "credentialPublicKey is not a CBOR map"
+    }
+    val kty = requireNotNull(coseKey[COSE_KEY_KTY] as? Long) {
+        "COSE_Key is missing kty"
+    }
+    val alg = requireNotNull((coseKey[COSE_KEY_ALG] as? Long)?.toInt()) {
+        "COSE_Key is missing alg"
+    }
 
     val spkiBytes = when (kty) {
         COSE_KTY_EC2 -> encodeEc2P256Spki(coseKey)

@@ -33,7 +33,6 @@ kotlin {
             api(project(":core:mvi"))
             api(libs.kotlinx.collections.immutable)
             api(libs.androidx.lifecycle.viewmodel)
-
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

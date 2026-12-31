@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.itemsIndexed as lazyRowItemsIndexed
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -67,6 +66,7 @@ import su.afk.yummy.tv.feature.details.ui.desktop.episodes.view.EpisodeRow
 import su.afk.yummy.tv.feature.details.ui.desktop.utils.episodeJumpListIndex
 import su.afk.yummy.tv.feature.details.ui.desktop.view.DownloadedEpisodeDialog
 import su.afk.yummy.tv.feature.details.ui.desktop.view.EpisodeDownloadDialog
+import androidx.compose.foundation.lazy.itemsIndexed as lazyRowItemsIndexed
 
 @Composable
 fun EpisodesDesktopScreen(
@@ -170,7 +170,10 @@ fun EpisodesDesktopScreen(
                 )
                 if (state.videosState is VideosUiState.Content) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(Res.string.ep_all, Res.string.ep_missing, Res.string.ep_seen).forEachIndexed { i, label ->
+                        listOf(Res.string.ep_all, Res.string.ep_missing, Res.string.ep_seen).forEachIndexed {
+                                i,
+                                label,
+                            ->
                             DesktopFilterPill(
                                 text = stringResource(label),
                                 selected = state.watchFilter.ordinal == i,
@@ -204,7 +207,9 @@ fun EpisodesDesktopScreen(
                             selected = rangeIndex == activeRangeIndex,
                             onClick = {
                                 scope.launch {
-                                    gridState.scrollToItem(range.startIndex.coerceIn(0, (episodeGroups.size - 1).coerceAtLeast(0)))
+                                    gridState.scrollToItem(
+                                        range.startIndex.coerceIn(0, (episodeGroups.size - 1).coerceAtLeast(0)),
+                                    )
                                 }
                             },
                         )

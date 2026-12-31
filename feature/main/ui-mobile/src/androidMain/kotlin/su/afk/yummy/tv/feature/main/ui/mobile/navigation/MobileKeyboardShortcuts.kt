@@ -10,16 +10,17 @@ import su.afk.yummy.tv.core.navigation.root.RootTab
  * обработал: текстовые поля и плеер получают их первыми.
  */
 
-class MobileKeyboardShortcuts internal constructor(
-    private val navManager: INavigationManager,
-) {
+class MobileKeyboardShortcuts internal constructor(private val navManager: INavigationManager) {
 
     /**
      * @param onBack системный «назад» активити: идёт через `BackHandler`'ы экранов, а не мимо
      *   них, как прямой `navManager.back()`.
      * @return `true`, если событие обработано.
      */
-    fun handle(event: KeyEvent, onBack: () -> Unit): Boolean {
+    fun handle(
+        event: KeyEvent,
+        onBack: () -> Unit,
+    ): Boolean {
         if (event.repeatCount != 0) return false
         return when {
             // Не везде система превращает Esc в «назад» (в desktop-окне — нет). На корне таба
@@ -38,6 +39,5 @@ class MobileKeyboardShortcuts internal constructor(
         }
     }
 
-    private fun canGoBack(): Boolean =
-        navManager.appBackStack.isNotEmpty() || navManager.backStack.size > 1
+    private fun canGoBack(): Boolean = navManager.appBackStack.isNotEmpty() || navManager.backStack.size > 1
 }

@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.data.account.repository
 
-import su.afk.yummy.tv.data.account.utils.extractPasskeyAttestationKeyData
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -31,6 +30,7 @@ import su.afk.yummy.tv.core.network.yani.YaniApiJson
 import su.afk.yummy.tv.core.network.yani.YaniHttpClientProvider
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.account.network.YaniAccountApi
+import su.afk.yummy.tv.data.account.utils.extractPasskeyAttestationKeyData
 import su.afk.yummy.tv.domain.account.model.AccountCaptchaRequiredException
 import su.afk.yummy.tv.domain.account.model.LoginException
 import su.afk.yummy.tv.domain.account.model.PasskeyRegistrationException
@@ -182,36 +182,37 @@ class YaniPasskeyRepositoryTest : BaseUnitTest() {
     }
 
     @Test
-    fun `server errors map to PasskeyRegistrationException, LoginException, and AccountCaptchaRequiredException`() = runTest {
-        var authStatus = HttpStatusCode.BadRequest
-        var authBody = """{"error": "Ключ не найден", "error_code": 400}"""
-        val engine = MockEngine { request ->
-            when (request.url.encodedPath) {
-                "/profile/passkeys/gen" -> respond(
-                    content = """{"error": "Сессия истекла", "error_code": 401}""",
-                    status = HttpStatusCode.Unauthorized,
-                    headers = jsonHeaders,
-                )
+    fun `server errors map to PasskeyRegistrationException, LoginException, and AccountCaptchaRequiredException`() =
+        runTest {
+            var authStatus = HttpStatusCode.BadRequest
+            var authBody = """{"error": "Ключ не найден", "error_code": 400}"""
+            val engine = MockEngine { request ->
+                when (request.url.encodedPath) {
+                    "/profile/passkeys/gen" -> respond(
+                        content = """{"error": "Сессия истекла", "error_code": 401}""",
+                        status = HttpStatusCode.Unauthorized,
+                        headers = jsonHeaders,
+                    )
 
-                "/profile/passkeys/auth" -> respond(
-                    content = authBody,
-                    status = authStatus,
-                    headers = jsonHeaders,
-                )
+                    "/profile/passkeys/auth" -> respond(
+                        content = authBody,
+                        status = authStatus,
+                        headers = jsonHeaders,
+                    )
 
-                else -> error("Unexpected path: ${request.url.encodedPath}")
+                    else -> error("Unexpected path: ${request.url.encodedPath}")
+                }
             }
-        }
-        val repo = buildRepository(engine)
+            val repo = buildRepository(engine)
 
-        try {
-            repo.getCreationOptions()
-            fail("Expected PasskeyRegistrationException")
-        } catch (e: PasskeyRegistrationException) {
-            assertEquals("Сессия истекла", e.message)
-        }
+            try {
+                repo.getCreationOptions()
+                fail("Expected PasskeyRegistrationException")
+            } catch (e: PasskeyRegistrationException) {
+                assertEquals("Сессия истекла", e.message)
+            }
 
-        val sampleAssertion = """
+            val sampleAssertion = """
             {
               "id": "Y3JlZA",
               "response": {
@@ -220,22 +221,22 @@ class YaniPasskeyRepositoryTest : BaseUnitTest() {
                 "signature": "c2ln"
               }
             }
-        """.trimIndent()
+            """.trimIndent()
 
-        try {
-            repo.loginWithPasskey(1L, sampleAssertion)
-            fail("Expected LoginException")
-        } catch (e: LoginException) {
-            assertEquals("Ключ не найден", e.message)
-        }
+            try {
+                repo.loginWithPasskey(1L, sampleAssertion)
+                fail("Expected LoginException")
+            } catch (e: LoginException) {
+                assertEquals("Ключ не найден", e.message)
+            }
 
-        authStatus = HttpStatusCode(420, "Captcha")
-        authBody = """{"error": "Пройдите капчу", "error_code": 420}"""
-        try {
-            repo.loginWithPasskey(1L, sampleAssertion)
-            fail("Expected AccountCaptchaRequiredException")
-        } catch (_: AccountCaptchaRequiredException) {
-            // ожидаемо
+            authStatus = HttpStatusCode(420, "Captcha")
+            authBody = """{"error": "Пройдите капчу", "error_code": 420}"""
+            try {
+                repo.loginWithPasskey(1L, sampleAssertion)
+                fail("Expected AccountCaptchaRequiredException")
+            } catch (_: AccountCaptchaRequiredException) {
+                // ожидаемо
+            }
         }
-    }
 }

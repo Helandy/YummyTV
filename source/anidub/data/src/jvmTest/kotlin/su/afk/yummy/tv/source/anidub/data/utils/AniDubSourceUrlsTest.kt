@@ -13,7 +13,10 @@ class AniDubSourceUrlsTest {
     fun `target round trips through the url`() {
         val target = AniDubTarget("12254-blich-tysjacheletnjaja-krovavaja-vojna-zakljuchitelnaja-chast", 7)
 
-        assertEquals("source://anidub/12254-blich-tysjacheletnjaja-krovavaja-vojna-zakljuchitelnaja-chast/7", target.toSourceUrl())
+        assertEquals(
+            "source://anidub/12254-blich-tysjacheletnjaja-krovavaja-vojna-zakljuchitelnaja-chast/7",
+            target.toSourceUrl(),
+        )
         assertEquals(target, parseAniDubSourceUrl(target.toSourceUrl()))
     }
 

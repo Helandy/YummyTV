@@ -1,5 +1,18 @@
 package su.afk.yummy.tv.feature.player.ui.common.android
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.FormatColorReset
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Opacity
+import androidx.compose.material.icons.filled.Square
+import androidx.compose.material.icons.filled.Title
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleBackground
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleEdge
+import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
 import su.afk.yummy.tv.feature.player.resources.Res
 import su.afk.yummy.tv.feature.player.resources.player_subtitle_background_none
 import su.afk.yummy.tv.feature.player.resources.player_subtitle_background_solid
@@ -16,20 +29,6 @@ import su.afk.yummy.tv.feature.player.resources.player_subtitle_color_yellow
 import su.afk.yummy.tv.feature.player.resources.player_subtitle_edge_none
 import su.afk.yummy.tv.feature.player.resources.player_subtitle_edge_outline
 import su.afk.yummy.tv.feature.player.resources.player_subtitle_edge_shadow
-
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.FormatColorReset
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Opacity
-import androidx.compose.material.icons.filled.Square
-import androidx.compose.material.icons.filled.Title
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
-import su.afk.yummy.tv.core.model.settings.PlayerSubtitleBackground
-import su.afk.yummy.tv.core.model.settings.PlayerSubtitleEdge
-import su.afk.yummy.tv.core.model.settings.PlayerSubtitleTextColor
 
 /**
  * Границы и шаги стиля субтитров для боковой панели плеера — общие для мобилки и ТВ, совпадают с

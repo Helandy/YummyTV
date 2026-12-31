@@ -27,18 +27,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.dimensions.currentTvTitleCardDimensions
 import su.afk.yummy.tv.core.designsystem.dimensions.tvPosterGridColumns
+import su.afk.yummy.tv.core.designsystem.focus.TvTopAnchoredFocusInset
 import su.afk.yummy.tv.core.designsystem.focus.launchTvLazyGridKeyFocusRestore
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvGridStartExtent
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvLazyFocusRestoreState
-import su.afk.yummy.tv.core.designsystem.focus.TvTopAnchoredFocusInset
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvTopAnchoredGridBringIntoViewSpec
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
 import su.afk.yummy.tv.core.designsystem.focus.tvLazyGridRowFocusNavigation
@@ -108,7 +108,7 @@ internal fun CollectionsGrid(
             cardWidth = cardWidth,
             spacing = horizontalSpacing,
         )
-                .coerceAtLeast(1)
+            .coerceAtLeast(1)
 
         val gridStartExtent = rememberTvGridStartExtent(TvScreenPadding.Vertical, TvCardSpacing.Vertical)
 
@@ -139,7 +139,8 @@ internal fun CollectionsGrid(
                         if (!state.hasFocus) {
                             isRestoringFocus = false
                         }
-                        if (state.isFocused && !hadFocus && !isRestoringFocus && collections.isNotEmpty()) {
+                        val gainedFocus = state.isFocused && !hadFocus
+                        if (gainedFocus && !isRestoringFocus && collections.isNotEmpty()) {
                             requestCollectionFocus(restoreTargetIndex())
                         }
                     },
@@ -154,7 +155,8 @@ internal fun CollectionsGrid(
                 }
                 itemsIndexed(
                     collections,
-                    key = { index, collection -> lazyKey("collection", collection.id, index) }) { index, collection ->
+                    key = { index, collection -> lazyKey("collection", collection.id, index) },
+                ) { index, collection ->
                     val stableOnClick = remember(collection.id, index) {
                         {
                             rememberFocusedCollection(index)

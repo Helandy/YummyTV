@@ -1,7 +1,10 @@
 package su.afk.yummy.tv.domain.home.utils
 
 /** Ключ серии для учёта уже обработанных локальных пушей. */
-fun libraryEpisodeKey(animeId: Int, episodeNumber: Int): String = "$animeId:$episodeNumber"
+fun libraryEpisodeKey(
+    animeId: Int,
+    episodeNumber: Int,
+): String = "$animeId:$episodeNumber"
 
 /**
  * Отметка завершённой базовой линии среди известных ключей. Нужна отдельно от самих ключей: у

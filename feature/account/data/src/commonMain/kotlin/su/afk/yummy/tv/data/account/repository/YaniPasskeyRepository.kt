@@ -1,12 +1,12 @@
 package su.afk.yummy.tv.data.account.repository
 
-import su.afk.yummy.tv.data.account.dto.passkey.PasskeyAttestationKeyData
 import io.ktor.http.Url
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import su.afk.yummy.tv.core.network.yani.YANI_BASE_URL
+import su.afk.yummy.tv.data.account.dto.passkey.PasskeyAttestationKeyData
 import su.afk.yummy.tv.data.account.mapper.toPasskeyCreationOptions
 import su.afk.yummy.tv.data.account.mapper.toPasskeyLoginRequest
 import su.afk.yummy.tv.data.account.mapper.toYaniCreatePasskeyBodyDto
@@ -40,9 +40,9 @@ internal class YaniPasskeyRepository(
             }
             dto.toPasskeyCreationOptions()
         } catch (e: YaniAccountException) {
-            throw PasskeyRegistrationException(e.message ?: "Could not prepare passkey")
+            throw PasskeyRegistrationException(e.message ?: "Could not prepare passkey", e)
         } catch (e: IllegalArgumentException) {
-            throw PasskeyRegistrationException(e.message ?: "Invalid passkey options from server")
+            throw PasskeyRegistrationException(e.message ?: "Invalid passkey options from server", e)
         }
     }
 
@@ -50,14 +50,14 @@ internal class YaniPasskeyRepository(
         val body = try {
             registrationResponseJson.toYaniCreatePasskeyBodyDto(extractKey)
         } catch (e: SerializationException) {
-            throw PasskeyRegistrationException(e.message ?: "Invalid passkey registration payload")
+            throw PasskeyRegistrationException(e.message ?: "Invalid passkey registration payload", e)
         } catch (e: IllegalArgumentException) {
-            throw PasskeyRegistrationException(e.message ?: "Incomplete passkey registration payload")
+            throw PasskeyRegistrationException(e.message ?: "Incomplete passkey registration payload", e)
         }
         try {
             api.registerPasskey(body)
         } catch (e: YaniAccountException) {
-            throw PasskeyRegistrationException(e.message ?: "Could not save passkey")
+            throw PasskeyRegistrationException(e.message ?: "Could not save passkey", e)
         }
     }
 
@@ -65,9 +65,9 @@ internal class YaniPasskeyRepository(
         try {
             api.getPasskeyChallenge().toPasskeyLoginRequest(fallbackRpId = lastKnownRpId)
         } catch (e: YaniAccountException) {
-            throw LoginException(e.message ?: "Could not start passkey sign-in")
+            throw LoginException(e.message ?: "Could not start passkey sign-in", e)
         } catch (e: IllegalArgumentException) {
-            throw LoginException(e.message ?: "Invalid passkey challenge from server")
+            throw LoginException(e.message ?: "Invalid passkey challenge from server", e)
         }
     }
 
@@ -78,16 +78,16 @@ internal class YaniPasskeyRepository(
         val body = try {
             authenticationResponseJson.toYaniPasskeyAuthBodyDto(challengeId)
         } catch (e: SerializationException) {
-            throw LoginException(e.message ?: "Invalid passkey authentication payload")
+            throw LoginException(e.message ?: "Invalid passkey authentication payload", e)
         } catch (e: IllegalArgumentException) {
-            throw LoginException(e.message ?: "Incomplete passkey authentication payload")
+            throw LoginException(e.message ?: "Incomplete passkey authentication payload", e)
         }
         val token = try {
             api.loginWithPasskey(body)
         } catch (_: YaniCaptchaRequiredException) {
             throw AccountCaptchaRequiredException()
         } catch (e: YaniAccountException) {
-            throw LoginException(e.message ?: "Could not sign in with passkey")
+            throw LoginException(e.message ?: "Could not sign in with passkey", e)
         }
         accountRepository.signInWithToken(token)
     }

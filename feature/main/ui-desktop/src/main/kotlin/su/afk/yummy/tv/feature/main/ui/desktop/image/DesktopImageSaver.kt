@@ -22,7 +22,10 @@ internal class DesktopImageSaver(
     private val client: HttpClient,
     private val maxBytes: Long = MAX_BYTES,
 ) {
-    suspend fun save(url: String, directory: Path): Path = withContext(Dispatchers.IO) {
+    suspend fun save(
+        url: String,
+        directory: Path,
+    ): Path = withContext(Dispatchers.IO) {
         val normalized = if (url.startsWith("//")) "https:$url" else url
         val uri = URI(normalized)
         require(uri.scheme.equals("http", true) || uri.scheme.equals("https", true)) { "Unsupported image URL" }
@@ -36,22 +39,29 @@ internal class DesktopImageSaver(
             }.execute { response ->
                 check(response.status.isSuccess()) { "Image HTTP ${response.status.value}" }
                 val type = response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()?.lowercase()
-                require(type == null || !type.startsWith("text/") && type != "application/json") { "Response is not an image" }
+                require(type == null || (!type.startsWith("text/") && type != "application/json")) {
+                    "Response is not an image"
+                }
                 extension = imageExtension(type, uri.path.orEmpty())
                 val expected = response.headers[HttpHeaders.ContentLength]?.toLongOrNull()
                 check(expected == null || expected in 1..maxBytes) { "Invalid image length" }
                 val channel = response.bodyAsChannel()
                 val buffer = ByteArray(64 * 1024)
                 var total = 0L
-                Files.newOutputStream(temp, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING).use { output ->
+                Files.newOutputStream(
+                    temp,
+                    StandardOpenOption.WRITE,
+                    StandardOpenOption.TRUNCATE_EXISTING,
+                ).use { output ->
                     while (true) {
                         currentCoroutineContext().ensureActive()
                         val count = channel.readAvailable(buffer)
                         if (count < 0) break
-                        if (count == 0) continue
-                        total += count
-                        check(total <= maxBytes) { "Image is too large" }
-                        output.write(buffer, 0, count)
+                        if (count > 0) {
+                            total += count
+                            check(total <= maxBytes) { "Image is too large" }
+                            output.write(buffer, 0, count)
+                        }
                     }
                 }
                 check(total > 0) { "Empty image" }
@@ -65,10 +75,12 @@ internal class DesktopImageSaver(
         }
     }
 
-
     companion object {
         internal const val MAX_BYTES = 50L * 1024 * 1024
-        internal fun imageExtension(contentType: String?, path: String): String = when (contentType) {
+        internal fun imageExtension(
+            contentType: String?,
+            path: String,
+        ): String = when (contentType) {
             "image/jpeg" -> "jpg"
             "image/png" -> "png"
             "image/webp" -> "webp"
@@ -76,7 +88,10 @@ internal class DesktopImageSaver(
             "image/avif" -> "avif"
             "image/bmp" -> "bmp"
             else -> path.substringAfterLast('.', "").lowercase().let {
-                when (it) { "jpg", "jpeg", "png", "webp", "gif", "avif", "bmp" -> it; else -> "bin" }
+                when (it) {
+                    "jpg", "jpeg", "png", "webp", "gif", "avif", "bmp" -> it
+                    else -> "bin"
+                }
             }
         }
     }

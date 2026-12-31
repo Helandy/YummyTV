@@ -10,7 +10,7 @@ import su.afk.yummy.tv.feature.home.navigator.ContinueWatchingLaunchDestination
  * `yummytv://play/{animeId}?episode=&balancer=&dubbing=&position=` в запуск с явным выбором серии,
  * балансера, озвучки и позиции в секундах; все параметры необязательные.
  */
-class ContinueWatchingDeepLinkResolver() : DeepLinkResolver {
+class ContinueWatchingDeepLinkResolver : DeepLinkResolver {
 
     override fun resolve(link: DeepLinkReference): NavKey? {
         val host = link.appLinkHost

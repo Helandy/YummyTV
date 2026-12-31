@@ -10,11 +10,13 @@ import su.afk.yummy.tv.domain.collection.repository.CollectionRepository
 val featureCollectionDataModule = module {
     single { DefaultCollectionMutationRepository() }
     single<YaniCollectionApi> { CollectionDataModule.provideYaniCollectionApi(clientProvider = get()) }
-    single<CollectionRepository> { CollectionDataModule.provideCollectionRepository(
+    single<CollectionRepository> {
+        CollectionDataModule.provideCollectionRepository(
             api = get(),
             collectionStorage = get(),
             accountStorage = get(),
             settingsStore = get(),
-        ) }
+        )
+    }
     single<CollectionMutationRepository> { CollectionDataModule.provideCollectionMutationRepository(impl = get()) }
 }

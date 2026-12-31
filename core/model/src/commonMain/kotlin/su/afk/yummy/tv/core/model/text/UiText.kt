@@ -15,14 +15,23 @@ sealed interface UiText {
     data class Plain(val value: String) : UiText
 
     /** Строковый ресурс [resId] (`R.string.*`) с форматирующими [args]. */
-    data class Res(val resId: Int, val args: List<Any> = emptyList()) : UiText
+    data class Res(
+        val resId: Int,
+        val args: List<Any> = emptyList(),
+    ) : UiText
 
     /** Мультиплатформенный строковый ресурс Compose (`Res.string.*`) с форматирующими [args]. */
-    data class ComposeRes(val resource: StringResource, val args: List<Any> = emptyList()) : UiText
+    data class ComposeRes(
+        val resource: StringResource,
+        val args: List<Any> = emptyList(),
+    ) : UiText
 
     /**
      * Сбой загрузки: локализованный текст по типу исключения (сеть, таймаут, HTTP-код), иначе
      * текст самого исключения, иначе [fallback].
      */
-    data class Failure(val cause: Throwable, val fallback: UiText? = null) : UiText
+    data class Failure(
+        val cause: Throwable,
+        val fallback: UiText? = null,
+    ) : UiText
 }

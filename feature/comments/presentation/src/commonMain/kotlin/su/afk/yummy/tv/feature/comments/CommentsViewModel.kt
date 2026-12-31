@@ -89,8 +89,7 @@ class CommentsViewModel internal constructor(
     /** Сортировки, чей кэшированный поток устарел (правки, обновление): пересоздаём при выборе вкладки. */
     private val staleSorts = mutableSetOf<CommentSort>()
 
-    private fun createFlowsBySort() =
-        CommentSort.entries.associateWith { createCommentsFlow(it) }.toPersistentMap()
+    private fun createFlowsBySort() = CommentSort.entries.associateWith { createCommentsFlow(it) }.toPersistentMap()
 
     override fun createInitialState(): CommentsState.State {
         val flows = createFlowsBySort()
@@ -255,40 +254,39 @@ class CommentsViewModel internal constructor(
         limit: Int,
         skip: Int,
         forceRefresh: Boolean,
-    ): List<CommentUi> =
-        runSuspendCatching {
-            getComments(
-                targetType = targetType,
-                targetId = targetId,
-                limit = limit,
-                skip = skip,
-                sort = sort,
-                forceRefresh = forceRefresh,
-            )
-        }.fold(
-            onSuccess = { page ->
-                // isModerator — свойство цели, а не сортировки: учитываем и предзагрузку соседней вкладки.
+    ): List<CommentUi> = runSuspendCatching {
+        getComments(
+            targetType = targetType,
+            targetId = targetId,
+            limit = limit,
+            skip = skip,
+            sort = sort,
+            forceRefresh = forceRefresh,
+        )
+    }.fold(
+        onSuccess = { page ->
+            // isModerator — свойство цели, а не сортировки: учитываем и предзагрузку соседней вкладки.
+            setState {
+                copy(
+                    isModerator = isModerator || page.isModerator,
+                    error = if (sort == currentState.sort) null else error,
+                )
+            }
+            page.comments.map { it.toCommentUi() }
+        },
+        onFailure = { error ->
+            analytics.eventLoadError(target, sort, error)
+            // Ошибка соседней (предзагружаемой) вкладки не должна задевать активную.
+            if (sort == currentState.sort) {
                 setState {
                     copy(
-                        isModerator = isModerator || page.isModerator,
-                        error = if (sort == currentState.sort) null else error,
+                        error = UiText.Failure(error, UiText.ComposeRes(Res.string.comments_load_error)),
                     )
                 }
-                page.comments.map { it.toCommentUi() }
-            },
-            onFailure = { error ->
-                analytics.eventLoadError(target, sort, error)
-                // Ошибка соседней (предзагружаемой) вкладки не должна задевать активную.
-                if (sort == currentState.sort) {
-                    setState {
-                        copy(
-                            error = UiText.Failure(error, UiText.ComposeRes(Res.string.comments_load_error)),
-                        )
-                    }
-                }
-                throw error
-            },
-        )
+            }
+            throw error
+        },
+    )
 
     private fun submit() {
         if (!canMutate()) return
@@ -451,7 +449,10 @@ class CommentsViewModel internal constructor(
         }
     }
 
-    private fun vote(commentId: Int, vote: CommentVote) {
+    private fun vote(
+        commentId: Int,
+        vote: CommentVote,
+    ) {
         if (!canMutate()) return
         if (vote == CommentVote.NEUTRAL) return
         val comment = findComment(commentId) ?: return
@@ -582,15 +583,12 @@ class CommentsViewModel internal constructor(
         }
     }
 
-    private fun findComment(commentId: Int): Comment? =
-        findCommentUi(commentId)?.comment
+    private fun findComment(commentId: Int): Comment? = findCommentUi(commentId)?.comment
 
-    private fun findCommentUi(commentId: Int): CommentUi? =
-        visibleCommentTree().findUi(commentId)
+    private fun findCommentUi(commentId: Int): CommentUi? = visibleCommentTree().findUi(commentId)
 
-    private fun visibleCommentTree(): List<CommentUi> =
-        (currentState.prependedComments + visibleComments.values)
-            .withOverlays(currentState.commentOverlays, currentState.deletedCommentIds)
+    private fun visibleCommentTree(): List<CommentUi> = (currentState.prependedComments + visibleComments.values)
+        .withOverlays(currentState.commentOverlays, currentState.deletedCommentIds)
 
     private fun updateCommentOverlay(
         commentId: Int,
@@ -601,7 +599,10 @@ class CommentsViewModel internal constructor(
         setState { copy(commentOverlays = commentOverlays + (commentId to updated)) }
     }
 
-    private fun showMutationError(error: Throwable, keepDialog: Boolean = false) {
+    private fun showMutationError(
+        error: Throwable,
+        keepDialog: Boolean = false,
+    ) {
         val message = errorHandler.parse(error).message
         setEffect(CommentsState.Effect.ShowToast(UiText.Plain(message)))
         setState {
@@ -613,7 +614,10 @@ class CommentsViewModel internal constructor(
         }
     }
 
-    private fun showMutationError(key: CommentMessage, keepDialog: Boolean = false) {
+    private fun showMutationError(
+        key: CommentMessage,
+        keepDialog: Boolean = false,
+    ) {
         setEffect(CommentsState.Effect.ShowToast(messageText(key)))
         setState {
             copy(

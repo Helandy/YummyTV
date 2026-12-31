@@ -14,8 +14,14 @@ import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.domain.account.model.UserPostSummary
 
 @Composable
-internal fun PostRow(item: UserPostSummary, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+internal fun PostRow(
+    item: UserPostSummary,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Text(item.title, style = MaterialTheme.typography.titleMedium)
         Text(item.contentPreview, maxLines = 3)
     }

@@ -8,9 +8,8 @@ import androidx.compose.ui.focus.focusRestorer
 fun Modifier.tvFocusRestorer(
     fallback: FocusRequester = FocusRequester.Default,
     enabled: Boolean = true,
-): Modifier =
-    if (enabled) {
-        focusRestorer(fallback).focusGroup()
-    } else {
-        focusGroup()
-    }
+): Modifier = if (enabled) {
+    focusRestorer(fallback).focusGroup()
+} else {
+    focusGroup()
+}

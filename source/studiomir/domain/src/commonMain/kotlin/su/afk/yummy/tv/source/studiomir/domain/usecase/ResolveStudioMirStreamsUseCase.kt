@@ -10,15 +10,12 @@ import su.afk.yummy.tv.source.studiomir.domain.repository.StudioMirRepository
  * страница читается в момент воспроизведения. Отсутствие тайтла, плеера или серии — [StudioMirStreamsResult.NotFound], сбой сети —
  * [StudioMirStreamsResult.Failed].
  */
-class ResolveStudioMirStreamsUseCase(
-    private val repository: StudioMirRepository,
-) {
-    suspend operator fun invoke(target: StudioMirTarget): StudioMirStreamsResult =
-        try {
-            repository.getStreams(target)?.let { StudioMirStreamsResult.Success(it) } ?: StudioMirStreamsResult.NotFound
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            StudioMirStreamsResult.Failed(error.message)
-        }
+class ResolveStudioMirStreamsUseCase(private val repository: StudioMirRepository) {
+    suspend operator fun invoke(target: StudioMirTarget): StudioMirStreamsResult = try {
+        repository.getStreams(target)?.let { StudioMirStreamsResult.Success(it) } ?: StudioMirStreamsResult.NotFound
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        StudioMirStreamsResult.Failed(error.message)
+    }
 }

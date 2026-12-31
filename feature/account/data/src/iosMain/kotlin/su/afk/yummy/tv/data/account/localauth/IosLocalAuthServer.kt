@@ -13,10 +13,6 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
-import kotlin.concurrent.Volatile
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.time.Clock
 import kotlinx.serialization.json.Json
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.data.account.dto.auth.SessionTransferDto
@@ -26,6 +22,10 @@ import su.afk.yummy.tv.data.account.utils.IosLocalAuthCrypto
 import su.afk.yummy.tv.domain.account.model.LocalAuthError
 import su.afk.yummy.tv.domain.account.model.LocalAuthServerState
 import su.afk.yummy.tv.domain.account.repository.AccountRepository
+import kotlin.concurrent.Volatile
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.time.Clock
 
 @OptIn(ExperimentalAtomicApi::class)
 internal class IosPairingSession(
@@ -69,7 +69,10 @@ internal class IosLocalAuthServer(
     private val accountRepository: AccountRepository,
     private val host: String = "0.0.0.0",
 ) {
-    suspend fun start(session: IosPairingSession, onState: (LocalAuthServerState) -> Unit): Handle {
+    suspend fun start(
+        session: IosPairingSession,
+        onState: (LocalAuthServerState) -> Unit,
+    ): Handle {
         val handle = Handle()
         val engine = embeddedServer(CIO, host = host, port = ANY_FREE_PORT) {
             install(ContentNegotiation) { json(json) }
@@ -88,20 +91,7 @@ internal class IosLocalAuthServer(
         handle: Handle,
         onState: (LocalAuthServerState) -> Unit,
     ) {
-        when (session.rejection()) {
-            IosPairingSession.Rejection.EXPIRED -> {
-                onState(LocalAuthServerState.Error(LocalAuthError.PIN_EXPIRED))
-                call.reject(HttpStatusCode.Gone, LocalAuthError.PIN_EXPIRED)
-                return
-            }
-
-            IosPairingSession.Rejection.EXHAUSTED -> {
-                call.reject(HttpStatusCode.TooManyRequests, LocalAuthError.TOO_MANY_ATTEMPTS)
-                return
-            }
-
-            null -> Unit
-        }
+        if (rejectIfUnavailable(session, onState)) return
 
         onState(LocalAuthServerState.Transferring)
 
@@ -124,6 +114,24 @@ internal class IosLocalAuthServer(
 
         call.respond(SessionTransferOkDto())
         onState(LocalAuthServerState.Success)
+    }
+
+    private suspend fun RoutingContext.rejectIfUnavailable(
+        session: IosPairingSession,
+        onState: (LocalAuthServerState) -> Unit,
+    ): Boolean = when (session.rejection()) {
+        IosPairingSession.Rejection.EXPIRED -> {
+            onState(LocalAuthServerState.Error(LocalAuthError.PIN_EXPIRED))
+            call.reject(HttpStatusCode.Gone, LocalAuthError.PIN_EXPIRED)
+            true
+        }
+
+        IosPairingSession.Rejection.EXHAUSTED -> {
+            call.reject(HttpStatusCode.TooManyRequests, LocalAuthError.TOO_MANY_ATTEMPTS)
+            true
+        }
+
+        null -> false
     }
 
     private fun IosPairingSession.onWrongPin(port: Int): LocalAuthServerState {

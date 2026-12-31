@@ -2,6 +2,7 @@
 package su.afk.yummy.tv.source.alloha.data.extractor
 
 import io.ktor.http.encodeURLParameter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -161,7 +162,11 @@ internal class IosAllohaViewReporter(
         }
     }
 
-    private suspend fun emit(type: String, vararg extra: Pair<String, Any?>, paused: Boolean = false) {
+    private suspend fun emit(
+        type: String,
+        vararg extra: Pair<String, Any?>,
+        paused: Boolean = false,
+    ) {
         val now = currentEpochMillis()
         val duration = durationMs()
         val event = buildJsonObject {
@@ -239,7 +244,10 @@ internal class IosAllohaViewReporter(
         post("/stat", formBody)
     }
 
-    private suspend fun post(path: String, formBody: String) {
+    private suspend fun post(
+        path: String,
+        formBody: String,
+    ) {
         if (restricted) return
         try {
             val response = httpClient.postText(
@@ -261,6 +269,8 @@ internal class IosAllohaViewReporter(
                 restricted = true
                 AllohaEdgeHash.reporterRestricted = true
             }
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             analytics.log(LOG_TAG) { "ios view report $path failed ${error::class.simpleName}" }
         }

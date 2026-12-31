@@ -17,12 +17,12 @@ import su.afk.yummy.tv.feature.settings.resources.settings_watched_long_label
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_medium_label
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_minutes_value
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_short_label
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 import su.afk.yummy.tv.feature.settings.ui.tv.utils.restoreCategoryFocusOnLeft
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsDivider
 import su.afk.yummy.tv.feature.settings.ui.tv.view.SettingsSliderRow
 import su.afk.yummy.tv.feature.settings.ui.tv.view.ToggleRow
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
 
 @Composable
 internal fun SettingsTvWatchProgressContent(

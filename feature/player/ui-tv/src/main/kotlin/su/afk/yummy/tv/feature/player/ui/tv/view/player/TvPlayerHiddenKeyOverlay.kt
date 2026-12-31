@@ -41,7 +41,8 @@ internal fun TvPlayerHiddenKeyOverlay(
                     }
 
                     Key.DirectionUp,
-                    Key.DirectionDown -> {
+                    Key.DirectionDown,
+                    -> {
                         onInteraction()
                         true
                     }

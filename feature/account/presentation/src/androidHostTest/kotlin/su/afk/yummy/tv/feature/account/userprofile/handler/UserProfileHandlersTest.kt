@@ -49,7 +49,10 @@ class UserProfileHandlersTest : BaseUnitTest() {
         coEvery { getFriendship(ME, OTHER) } returns FriendshipStatus.SENT_REQUESTS
         val handler = friendshipHandler()
 
-        assertEquals(FriendshipFetchResult.Success(FriendshipStatus.SENT_REQUESTS), handler.updateFriendship(ME, OTHER, FriendshipStatus.REQUESTS))
+        assertEquals(
+            FriendshipFetchResult.Success(FriendshipStatus.SENT_REQUESTS),
+            handler.updateFriendship(ME, OTHER, FriendshipStatus.REQUESTS),
+        )
         handler.updateFriendship(ME, OTHER, FriendshipStatus.FRIENDS)
 
         coVerify(exactly = 1) { addFriend(ME, OTHER) }
@@ -60,7 +63,10 @@ class UserProfileHandlersTest : BaseUnitTest() {
     fun `failed friendship request is reported`() = runTest {
         coEvery { addFriend(ME, OTHER) } throws IllegalStateException("500")
 
-        assertEquals(FriendshipFetchResult.Failure, friendshipHandler().updateFriendship(ME, OTHER, FriendshipStatus.NONE))
+        assertEquals(
+            FriendshipFetchResult.Failure,
+            friendshipHandler().updateFriendship(ME, OTHER, FriendshipStatus.NONE),
+        )
     }
 
     @Test
@@ -84,7 +90,8 @@ class UserProfileHandlersTest : BaseUnitTest() {
         assertTrue(contentHandler().loadOverview(OTHER).isFailure)
     }
 
-    private fun friendshipHandler() = UserProfileFriendshipHandler(getAccountSession, getFriendship, addFriend, removeFriend)
+    private fun friendshipHandler() =
+        UserProfileFriendshipHandler(getAccountSession, getFriendship, addFriend, removeFriend)
 
     private fun contentHandler() = UserProfileContentHandler(getSummary, getStats, getFavorites, getAnimeList)
 

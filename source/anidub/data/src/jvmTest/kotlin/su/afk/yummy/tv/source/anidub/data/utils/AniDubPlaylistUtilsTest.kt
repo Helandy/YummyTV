@@ -6,7 +6,8 @@ import org.junit.Test
 
 class AniDubPlaylistUtilsTest {
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     private val page = resource("anidub-page.html")
     private val playlist = resource("anidub-playlist.html")
@@ -24,7 +25,9 @@ class AniDubPlaylistUtilsTest {
 
     @Test
     fun `page without a ladonyvesna player has no player`() {
-        assertNull(aniDubPlayer("<html><span data=\"https://video.sibnet.ru/shell.php?videoid=1\">Серия 1</span></html>"))
+        assertNull(
+            aniDubPlayer("<html><span data=\"https://video.sibnet.ru/shell.php?videoid=1\">Серия 1</span></html>"),
+        )
     }
 
     @Test
@@ -45,7 +48,10 @@ class AniDubPlaylistUtilsTest {
     fun `single playlist entry is episode one whatever its label says`() {
         val movie = """{"episodes":[{"link":"/s6/58279c8819f24f35b53fc0cbadc3f502","key":"k","label":"0 серия"}]}"""
 
-        assertEquals("s6/58279c8819f24f35b53fc0cbadc3f502", aniDubEpisodeHash(movie, 1, "s6/58279c8819f24f35b53fc0cbadc3f502"))
+        assertEquals(
+            "s6/58279c8819f24f35b53fc0cbadc3f502",
+            aniDubEpisodeHash(movie, 1, "s6/58279c8819f24f35b53fc0cbadc3f502"),
+        )
         assertNull(aniDubEpisodeHash(movie, 2, "s6/58279c8819f24f35b53fc0cbadc3f502"))
     }
 

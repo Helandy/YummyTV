@@ -7,7 +7,10 @@ interface UpdatePrefetchRepository {
     suspend fun cachedRelease(): AppRelease?
 
     /** Подготавливает APK и возвращает true, когда предложение нужно отложить до следующего запуска. */
-    suspend fun prepare(release: AppRelease, automatic: Boolean): Boolean
+    suspend fun prepare(
+        release: AppRelease,
+        automatic: Boolean,
+    ): Boolean
 
     /** Отменяет устаревшую задачу и удаляет её APK. */
     suspend fun clear()

@@ -141,7 +141,8 @@ class DetailsViewModelTest : BaseUnitTest() {
         coEvery { extrasHandler.loadEpisodeFrames(any()) } returns AnimeEpisodeFrames()
         coEvery { extrasHandler.loadRatingOverview(any()) } returns null
         every { screenDataHandler.observeAccountSession() } returns session
-        coEvery { screenDataHandler.loadDetails(ANIME_ID) } returns Result.success(animeDetails(id = ANIME_ID, title = "Anime"))
+        coEvery { screenDataHandler.loadDetails(ANIME_ID) } returns
+            Result.success(animeDetails(id = ANIME_ID, title = "Anime"))
         coEvery { screenDataHandler.refreshLibraryMetadata(any(), any(), any(), any()) } returns Unit
         coEvery { videoHandler.loadCached(any(), any()) } returns null
         coEvery { videoHandler.load(any(), any()) } returns Result.success(videosResult())
@@ -199,15 +200,16 @@ class DetailsViewModelTest : BaseUnitTest() {
         progressDispatcher = mainDispatcherRule.dispatcher,
     ).also { viewModels.add(it) }
 
-    private fun videosResult(
-        vararg subscriptions: SubscriptionOption,
-    ) = DetailsVideosResult(
+    private fun videosResult(vararg subscriptions: SubscriptionOption) = DetailsVideosResult(
         videos = listOf(video),
         videosState = VideosUiState.Content(persistentListOf(video)),
         subscriptions = subscriptions.toList(),
     )
 
-    private fun option(key: String, subscribed: Boolean = false) = SubscriptionOption(
+    private fun option(
+        key: String,
+        subscribed: Boolean = false,
+    ) = SubscriptionOption(
         key = key,
         playerId = 1,
         player = "Kodik",
@@ -338,7 +340,8 @@ class DetailsViewModelTest : BaseUnitTest() {
     fun `episode frame opens the gallery of episode frames`() {
         coEvery { screenDataHandler.loadDetails(ANIME_ID) } returns
             Result.success(animeDetails(id = ANIME_ID, screenshots = listOf(AnimeScreenshot(1, null, "yani"))))
-        coEvery { extrasHandler.loadEpisodeFrames(ANIME_ID) } returns AnimeEpisodeFrames(tmdbStillUrls = listOf("s1", "s2"))
+        coEvery { extrasHandler.loadEpisodeFrames(ANIME_ID) } returns
+            AnimeEpisodeFrames(tmdbStillUrls = listOf("s1", "s2"))
         every { imageViewNavigator.galleryWithFallbacks(any(), any(), any()) } returns navKey
         val vm = createViewModel()
 
@@ -527,7 +530,8 @@ class DetailsViewModelTest : BaseUnitTest() {
 
     @Test
     fun `favorite toggle is applied and can be rolled back`() {
-        coEvery { libraryHandler.setFavorite(any(), any(), true, any(), any()) } returns DetailsLibraryMutationResult.Success
+        coEvery { libraryHandler.setFavorite(any(), any(), true, any(), any()) } returns
+            DetailsLibraryMutationResult.Success
         val vm = createViewModel()
 
         vm.setEvent(Event.FavoriteToggled)
@@ -544,7 +548,13 @@ class DetailsViewModelTest : BaseUnitTest() {
         val source: su.afk.yummy.tv.core.model.anime.AnimeVideo = mockk(relaxed = true)
         every { videoHandler.resolveWatchTarget(any(), any(), any()) } returns DetailsWatchTarget.Continue(source)
         every {
-            playerNavigationHandler.getPlayerDestination(any<su.afk.yummy.tv.core.model.anime.AnimeVideo>(), any(), any(), any(), any())
+            playerNavigationHandler.getPlayerDestination(
+                any<su.afk.yummy.tv.core.model.anime.AnimeVideo>(),
+                any(),
+                any(),
+                any(),
+                any(),
+            )
         } returns navKey
         val vm = createViewModel()
 
@@ -608,7 +618,8 @@ class DetailsViewModelTest : BaseUnitTest() {
         coEvery { videoHandler.load(any(), any()) } returns Result.success(videosResult(option("a")))
         coEvery { videoHandler.refresh(any(), any()) } returns Result.success(videosResult(option("a")))
         coEvery { subscriptionHandler.commitSubscriptionChange(ANIME_ID, any(), true) } returns true
-        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns Result.success(listOf(option("a", subscribed = true)))
+        coEvery { subscriptionHandler.reloadSubscriptions(ANIME_ID) } returns
+            Result.success(listOf(option("a", subscribed = true)))
         session.value = AccountSession(isAuthorized = true, userId = 1)
         val vm = createViewModel()
 

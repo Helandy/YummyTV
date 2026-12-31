@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.feature.player.ui.common.android
 
-import io.mockk.coVerify
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope

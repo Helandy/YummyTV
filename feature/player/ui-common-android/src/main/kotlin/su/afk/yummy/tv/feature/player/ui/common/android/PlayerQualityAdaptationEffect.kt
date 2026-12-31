@@ -84,7 +84,10 @@ fun PlayerQualityAdaptationEffect(
                 }
             }
 
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            override fun onMediaItemTransition(
+                mediaItem: MediaItem?,
+                reason: Int,
+            ) {
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) {
                     seekPending = true
                     policy.onStallEnded()
@@ -92,7 +95,10 @@ fun PlayerQualityAdaptationEffect(
                 }
             }
 
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            override fun onPlayWhenReadyChanged(
+                playWhenReady: Boolean,
+                reason: Int,
+            ) {
                 policy.syncBuffering(playWhenReady && player.playbackState == Player.STATE_BUFFERING, nowMs())
             }
 
@@ -145,9 +151,8 @@ fun PlayerQualityAdaptationEffect(
             // На паузе и ошибке качество не оцениваем: спим до возобновления, а не тикаем каждые 5 с.
             player.awaitPlaybackActive()
             delay(if (player.playbackState == Player.STATE_BUFFERING) BUFFERING_INTERVAL_MS else EVALUATE_INTERVAL_MS)
-            if (!player.playWhenReady) continue
             // Пока нет кадров, сначала восстанавливаем CDN и манифест на текущем качестве.
-            if (hasMirrors && player.playbackState == Player.STATE_BUFFERING) continue
+            if (!player.playWhenReady || (hasMirrors && player.playbackState == Player.STATE_BUFFERING)) continue
             policy.syncBuffering(player.playbackState == Player.STATE_BUFFERING, nowMs())
             val bufferedAheadMs = (player.bufferedPosition - player.currentPosition).coerceAtLeast(0L)
             val decision = policy.evaluate(currentQuality, currentQualities, bufferedAheadMs, nowMs())

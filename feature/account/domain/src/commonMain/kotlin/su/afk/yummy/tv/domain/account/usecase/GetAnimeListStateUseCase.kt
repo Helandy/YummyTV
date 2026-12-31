@@ -5,5 +5,8 @@ import su.afk.yummy.tv.domain.account.repository.UserListsRepository
 
 /** Загружает состояние выбранного аниме в списках текущего пользователя. */
 class GetAnimeListStateUseCase(private val repository: UserListsRepository) {
-    suspend operator fun invoke(animeId: Int, forceRefresh: Boolean = false): UserAnimeListItem? = repository.getAnimeListState(animeId, forceRefresh)
+    suspend operator fun invoke(
+        animeId: Int,
+        forceRefresh: Boolean = false,
+    ): UserAnimeListItem? = repository.getAnimeListState(animeId, forceRefresh)
 }

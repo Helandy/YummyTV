@@ -149,26 +149,25 @@ private class MarkdownColors(
     val codeBackground: Color,
 )
 
-private fun List<MarkdownSpan>.toAnnotated(colors: MarkdownColors): AnnotatedString =
-    buildAnnotatedString {
-        forEach { span ->
-            val style = SpanStyle(
-                fontWeight = if (span.bold) FontWeight.Bold else null,
-                fontStyle = if (span.italic) FontStyle.Italic else null,
-                textDecoration = if (span.strike) TextDecoration.LineThrough else null,
-                fontFamily = if (span.code) FontFamily.Monospace else null,
-                background = if (span.code) colors.codeBackground else Color.Unspecified,
+private fun List<MarkdownSpan>.toAnnotated(colors: MarkdownColors): AnnotatedString = buildAnnotatedString {
+    forEach { span ->
+        val style = SpanStyle(
+            fontWeight = if (span.bold) FontWeight.Bold else null,
+            fontStyle = if (span.italic) FontStyle.Italic else null,
+            textDecoration = if (span.strike) TextDecoration.LineThrough else null,
+            fontFamily = if (span.code) FontFamily.Monospace else null,
+            background = if (span.code) colors.codeBackground else Color.Unspecified,
+        )
+        val link = span.link
+        if (link != null) {
+            val linkStyle = TextLinkStyles(
+                SpanStyle(color = colors.accent, textDecoration = TextDecoration.Underline),
             )
-            val link = span.link
-            if (link != null) {
-                val linkStyle = TextLinkStyles(
-                    SpanStyle(color = colors.accent, textDecoration = TextDecoration.Underline),
-                )
-                withLink(LinkAnnotation.Url(link, linkStyle)) {
-                    withStyle(style) { append(span.text) }
-                }
-            } else {
+            withLink(LinkAnnotation.Url(link, linkStyle)) {
                 withStyle(style) { append(span.text) }
             }
+        } else {
+            withStyle(style) { append(span.text) }
         }
     }
+}

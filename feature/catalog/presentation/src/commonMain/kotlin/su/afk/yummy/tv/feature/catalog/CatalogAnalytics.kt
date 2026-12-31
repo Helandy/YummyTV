@@ -5,9 +5,7 @@ import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.analytics.utils.analyticsType
 import su.afk.yummy.tv.domain.catalog.model.SearchFilters
 
-internal class CatalogAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class CatalogAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл экран поиска.
      */
@@ -20,7 +18,10 @@ internal class CatalogAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventAnimeSelected(animeId: Int, animeName: String? = null) {
+    fun eventAnimeSelected(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(EVENT_ANIME_SELECTED, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
     }
 
@@ -49,7 +50,10 @@ internal class CatalogAnalytics(
         tracker.track(EVENT_RANDOM_ANIME_REQUESTED)
     }
 
-    fun eventRandomAnimeOpened(animeId: Int, animeName: String? = null) {
+    fun eventRandomAnimeOpened(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_RANDOM_ANIME_OPENED,
             analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName),
@@ -67,13 +71,18 @@ internal class CatalogAnalytics(
     /**
      * Результаты поиска не загрузились.
      */
-    fun eventLoadError(query: String, filters: SearchFilters, offset: Int, error: Throwable) {
+    fun eventLoadError(
+        query: String,
+        filters: SearchFilters,
+        offset: Int,
+        error: Throwable,
+    ) {
         tracker.reportError(
             groupIdentifier = EVENT_LOAD_ERROR,
             message = "$ERROR_MESSAGE_PREFIX " +
-                    "(has_query=${query.isNotBlank()}, " +
-                    "filters=${filters.activeCount}, " +
-                    "offset=$offset): ${error.analyticsType()}",
+                "(has_query=${query.isNotBlank()}, " +
+                "filters=${filters.activeCount}, " +
+                "offset=$offset): ${error.analyticsType()}",
             throwable = error,
         )
     }
@@ -96,7 +105,10 @@ internal class CatalogAnalytics(
      *
      * Параметры: has_query, filter_count, source.
      */
-    fun eventManualSearchSubmitted(hasQuery: Boolean, filterCount: Int) {
+    fun eventManualSearchSubmitted(
+        hasQuery: Boolean,
+        filterCount: Int,
+    ) {
         eventSearchSubmitted(
             hasQuery = hasQuery,
             filterCount = filterCount,
@@ -104,7 +116,11 @@ internal class CatalogAnalytics(
         )
     }
 
-    private fun eventSearchSubmitted(hasQuery: Boolean, filterCount: Int, source: String) {
+    private fun eventSearchSubmitted(
+        hasQuery: Boolean,
+        filterCount: Int,
+        source: String,
+    ) {
         tracker.track(
             EVENT_SEARCH_SUBMIT,
             analyticsParamsOf(
@@ -120,7 +136,10 @@ internal class CatalogAnalytics(
      *
      * Параметры: screen, action, has_query, filter_count.
      */
-    fun eventFiltersApplied(hasQuery: Boolean, filterCount: Int) {
+    fun eventFiltersApplied(
+        hasQuery: Boolean,
+        filterCount: Int,
+    ) {
         eventFiltersApply(ACTION_APPLY, hasQuery, filterCount)
     }
 
@@ -129,11 +148,18 @@ internal class CatalogAnalytics(
      *
      * Параметры: screen, action, has_query, filter_count.
      */
-    fun eventFiltersReset(hasQuery: Boolean, filterCount: Int) {
+    fun eventFiltersReset(
+        hasQuery: Boolean,
+        filterCount: Int,
+    ) {
         eventFiltersApply(ACTION_RESET, hasQuery, filterCount)
     }
 
-    private fun eventFiltersApply(action: String, hasQuery: Boolean, filterCount: Int) {
+    private fun eventFiltersApply(
+        action: String,
+        hasQuery: Boolean,
+        filterCount: Int,
+    ) {
         tracker.track(
             EVENT_SEARCH_FILTERS_APPLY,
             analyticsParamsOf(

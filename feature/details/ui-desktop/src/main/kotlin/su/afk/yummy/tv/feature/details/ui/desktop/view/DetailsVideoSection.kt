@@ -51,11 +51,11 @@ import su.afk.yummy.tv.core.designsystem.desktop.Res
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_blogger_videos
 import su.afk.yummy.tv.core.model.anime.AnimeTrailer
 import su.afk.yummy.tv.feature.details.details.DetailsState
-import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 import su.afk.yummy.tv.feature.details.resources.details_mobile_blogger_videos_hint
 import su.afk.yummy.tv.feature.details.resources.details_mobile_trailers_hint
 import su.afk.yummy.tv.feature.details.resources.details_mobile_video_section
 import su.afk.yummy.tv.feature.details.resources.details_trailers
+import su.afk.yummy.tv.feature.details.resources.Res as DetailsRes
 
 /**
  * TV-секция «Видео» (`DetailsVideoSection`):
@@ -137,7 +137,11 @@ private fun DetailsVideoThumbCard(
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
-        color = if (hovered) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+        color = if (hovered) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
         border = BorderStroke(if (hovered) 2.dp else 0.dp, borderColor),
     ) {
         Box(

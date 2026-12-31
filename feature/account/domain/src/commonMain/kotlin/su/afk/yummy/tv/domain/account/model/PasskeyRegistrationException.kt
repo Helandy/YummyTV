@@ -5,4 +5,7 @@ package su.afk.yummy.tv.domain.account.model
  *
  * @param message Описание причины отказа сервера или ошибки валидации ответа Credential Manager.
  */
-class PasskeyRegistrationException(message: String) : RuntimeException(message)
+class PasskeyRegistrationException(
+    message: String,
+    cause: Throwable? = null,
+) : RuntimeException(message, cause)

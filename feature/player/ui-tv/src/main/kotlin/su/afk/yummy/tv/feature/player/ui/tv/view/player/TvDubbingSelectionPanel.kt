@@ -9,9 +9,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import su.afk.yummy.tv.core.designsystem.utils.dubbingDisplayName
 import su.afk.yummy.tv.core.designsystem.utils.dubbingLogoRes
-import su.afk.yummy.tv.feature.player.ui.common.android.utils.formatCompactCount
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.common.android.utils.formatCompactCount
 
 /**
  * Панель выбора озвучки: просмотры, число серий и балансеры у каждой, недоступные для серии

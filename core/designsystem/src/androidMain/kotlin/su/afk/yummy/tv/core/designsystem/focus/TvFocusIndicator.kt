@@ -1,7 +1,5 @@
 package su.afk.yummy.tv.core.designsystem.focus
 
-import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
-import su.afk.yummy.tv.core.designsystem.seasonal.seasonalFocusLights
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -20,7 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-
+import su.afk.yummy.tv.core.designsystem.motion.YummyMotion
+import su.afk.yummy.tv.core.designsystem.seasonal.seasonalFocusLights
 
 /**
  * Индикатор фокуса для НЕкликабельных фокус-остановок (текст/картинки, по которым

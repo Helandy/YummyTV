@@ -49,7 +49,10 @@ class PlayerRemoteVideoUtilsTest {
         assertEquals(state.remoteVideoId(pickSeed = 5), state.remoteVideoId(pickSeed = 5))
     }
 
-    private fun state(selectedBalancer: Int, episodeNumber: String): PlayerState.State {
+    private fun state(
+        selectedBalancer: Int,
+        episodeNumber: String,
+    ): PlayerState.State {
         val graph = PlayerSourceGraph(
             balancers = listOf(
                 PlayerSourceBalancer("4K", listOf(dub("AniLibria", episode(-1, episodeNumber)))),
@@ -68,8 +71,13 @@ class PlayerRemoteVideoUtilsTest {
         )
     }
 
-    private fun dub(name: String, vararg episodes: PlayerSourceEpisode) =
-        PlayerSourceDubbing(name = name, episodes = episodes.toList())
+    private fun dub(
+        name: String,
+        vararg episodes: PlayerSourceEpisode,
+    ) = PlayerSourceDubbing(name = name, episodes = episodes.toList())
 
-    private fun episode(id: Int, number: String) = PlayerSourceEpisode(id = id, number = number)
+    private fun episode(
+        id: Int,
+        number: String,
+    ) = PlayerSourceEpisode(id = id, number = number)
 }

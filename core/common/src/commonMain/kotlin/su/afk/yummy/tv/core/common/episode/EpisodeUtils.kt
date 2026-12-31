@@ -16,8 +16,7 @@ fun String.isPlaceholderEpisode(): Boolean = trim().isEmpty() || trim() == "-"
  * Нормализованный ключ серии для группировки/дедупа.
  * Разные озвучки присылают номер по-разному (`"01"` vs `"1"`), схлопываем их в один ключ.
  */
-fun String.episodeGroupKey(): String =
-    trim().trimStart('0').ifEmpty { trim() }.lowercase()
+fun String.episodeGroupKey(): String = trim().trimStart('0').ifEmpty { trim() }.lowercase()
 
 /**
  * Каноничный номер серии для хранения и показа: yani присылает одну и ту же серию

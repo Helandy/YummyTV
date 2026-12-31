@@ -6,13 +6,19 @@ import su.afk.yummy.tv.core.navigation.scene.FullscreenDestination
 
 /** [fromRandom] — деталка открыта из кубика каталога: на ней остаётся свой кубик «ещё случайный тайтл». */
 @Serializable
-data class DetailsDestination(val animeId: Int, val fromRandom: Boolean = false) : NavKey
+data class DetailsDestination(
+    val animeId: Int,
+    val fromRandom: Boolean = false,
+) : NavKey
 
 @Serializable
 data class DetailsFullDestination(val animeId: Int) : NavKey
 
 @Serializable
-data class DetailsEpisodesDestination(val animeId: Int, val pendingEpisode: String? = null) : NavKey
+data class DetailsEpisodesDestination(
+    val animeId: Int,
+    val pendingEpisode: String? = null,
+) : NavKey
 
 @Serializable
 data class DetailsEpisodeDubbingsDestination(
@@ -32,7 +38,8 @@ data class DetailsTrailerPlayerDestination(
     val videoId: String?,
     val embedUrl: String,
     val externalUrl: String,
-) : NavKey, FullscreenDestination
+) : NavKey,
+    FullscreenDestination
 
 @Serializable
 data class DetailsSimilarDestination(val animeId: Int) : NavKey

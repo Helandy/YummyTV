@@ -25,8 +25,9 @@ class SitePagesViewModel(
     override fun onEvent(event: SitePagesState.Event) {
         when (event) {
             SitePagesState.Event.BackSelected -> {
-                if (currentState.selectedType == null) nav.back()
-                else {
+                if (currentState.selectedType == null) {
+                    nav.back()
+                } else {
                     loadJob?.cancel()
                     loadJob = null
                     setState { SitePagesState.State() }
@@ -46,7 +47,7 @@ class SitePagesViewModel(
                     selectedType = type,
                     page = null,
                     loading = true,
-                    usingFallback = false
+                    usingFallback = false,
                 )
             }
             val result = runSuspendCatching { getSitePage(type) }

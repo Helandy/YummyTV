@@ -18,7 +18,7 @@ abstract class AccountUserProfileDao {
             AND `limit` = :limit
             AND `offset` = :offset
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getUserProfileContentPageEntry(
         userId: Int,
@@ -33,7 +33,7 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_friends
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getUserFriendEntries(
         userId: Int,
@@ -47,7 +47,7 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_reviews
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getUserReviewEntries(
         userId: Int,
@@ -61,7 +61,7 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_posts
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getUserPostEntries(
         userId: Int,
@@ -87,9 +87,12 @@ abstract class AccountUserProfileDao {
 
     @Query(
         "DELETE FROM account_user_profile_content_pages " +
-                "WHERE userId = :userId AND contentType = :contentType"
+            "WHERE userId = :userId AND contentType = :contentType",
     )
-    abstract suspend fun deleteUserProfileContentPages(userId: Int, contentType: String)
+    abstract suspend fun deleteUserProfileContentPages(
+        userId: Int,
+        contentType: String,
+    )
 
     @Query("DELETE FROM account_user_friends WHERE userId = :userId")
     abstract suspend fun deleteUserFriends(userId: Int)
@@ -108,7 +111,7 @@ abstract class AccountUserProfileDao {
             AND contentType = :contentType
             AND `limit` = :limit
             AND `offset` = :offset
-        """
+        """,
     )
     abstract suspend fun deleteUserProfileContentPage(
         userId: Int,
@@ -122,7 +125,7 @@ abstract class AccountUserProfileDao {
         """
         DELETE FROM account_user_friends
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
-        """
+        """,
     )
     abstract suspend fun deleteUserFriendItems(
         userId: Int,
@@ -135,7 +138,7 @@ abstract class AccountUserProfileDao {
         """
         DELETE FROM account_user_reviews
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
-        """
+        """,
     )
     abstract suspend fun deleteUserReviewItems(
         userId: Int,
@@ -148,7 +151,7 @@ abstract class AccountUserProfileDao {
         """
         DELETE FROM account_user_posts
         WHERE userId = :userId AND language = :language AND `limit` = :limit AND `offset` = :offset
-        """
+        """,
     )
     abstract suspend fun deleteUserPostItems(
         userId: Int,
@@ -162,23 +165,23 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_stats_caches
         WHERE userId = :userId AND language = :language
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getUserStatsCacheEntry(
         userId: Int,
-        language: String
+        language: String,
     ): AccountUserStatsCacheEntry?
 
     @Query("SELECT * FROM account_user_genre_stats WHERE userId = :userId AND language = :language ORDER BY position")
     abstract suspend fun getUserGenreStats(
         userId: Int,
-        language: String
+        language: String,
     ): List<AccountUserGenreStatEntry>
 
     @Query("SELECT * FROM account_user_rating_stats WHERE userId = :userId AND language = :language ORDER BY position")
     abstract suspend fun getUserRatingStats(
         userId: Int,
-        language: String
+        language: String,
     ): List<AccountUserRatingStatEntry>
 
     @Query(
@@ -186,17 +189,17 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_list_watch_stats
         WHERE userId = :userId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getUserListWatchStats(
         userId: Int,
-        language: String
+        language: String,
     ): List<AccountUserListWatchStatEntry>
 
     @Query("SELECT * FROM account_user_type_stats WHERE userId = :userId AND language = :language ORDER BY position")
     abstract suspend fun getUserTypeStats(
         userId: Int,
-        language: String
+        language: String,
     ): List<AccountUserTypeStatEntry>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -219,7 +222,7 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_profile_summary_caches
         WHERE userId = :userId AND language = :language
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getUserProfileSummaryCacheEntry(
         userId: Int,
@@ -232,7 +235,7 @@ abstract class AccountUserProfileDao {
         WHERE nickname = :nickname COLLATE NOCASE AND language = :language
         ORDER BY cachedAt DESC
         LIMIT 1
-        """
+        """,
     )
     abstract suspend fun getUserProfileSummaryCacheEntryByNickname(
         nickname: String,
@@ -244,7 +247,7 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_profile_watch_types
         WHERE userId = :userId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getUserProfileWatchTypes(
         userId: Int,
@@ -256,7 +259,7 @@ abstract class AccountUserProfileDao {
         SELECT * FROM account_user_profile_watch_history
         WHERE userId = :userId AND language = :language
         ORDER BY position
-        """
+        """,
     )
     abstract suspend fun getUserProfileWatchHistory(
         userId: Int,
@@ -300,45 +303,69 @@ abstract class AccountUserProfileDao {
         """
         DELETE FROM account_user_stats_caches
         WHERE userId = :userId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteUserStatsCache(userId: Int, language: String)
+    abstract suspend fun deleteUserStatsCache(
+        userId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM account_user_genre_stats WHERE userId = :userId AND language = :language")
-    abstract suspend fun deleteUserGenreStats(userId: Int, language: String)
+    abstract suspend fun deleteUserGenreStats(
+        userId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM account_user_rating_stats WHERE userId = :userId AND language = :language")
-    abstract suspend fun deleteUserRatingStats(userId: Int, language: String)
+    abstract suspend fun deleteUserRatingStats(
+        userId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM account_user_list_watch_stats WHERE userId = :userId AND language = :language")
-    abstract suspend fun deleteUserListWatchStats(userId: Int, language: String)
+    abstract suspend fun deleteUserListWatchStats(
+        userId: Int,
+        language: String,
+    )
 
     @Query("DELETE FROM account_user_type_stats WHERE userId = :userId AND language = :language")
-    abstract suspend fun deleteUserTypeStats(userId: Int, language: String)
+    abstract suspend fun deleteUserTypeStats(
+        userId: Int,
+        language: String,
+    )
 
     @Query(
         """
         DELETE FROM account_user_profile_summary_caches
         WHERE userId = :userId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteUserProfileSummaryCache(userId: Int, language: String)
+    abstract suspend fun deleteUserProfileSummaryCache(
+        userId: Int,
+        language: String,
+    )
 
     @Query(
         """
         DELETE FROM account_user_profile_watch_types
         WHERE userId = :userId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteUserProfileWatchTypes(userId: Int, language: String)
+    abstract suspend fun deleteUserProfileWatchTypes(
+        userId: Int,
+        language: String,
+    )
 
     @Query(
         """
         DELETE FROM account_user_profile_watch_history
         WHERE userId = :userId AND language = :language
-        """
+        """,
     )
-    abstract suspend fun deleteUserProfileWatchHistory(userId: Int, language: String)
+    abstract suspend fun deleteUserProfileWatchHistory(
+        userId: Int,
+        language: String,
+    )
 
     @Transaction
     open suspend fun getUserFriendsPage(
@@ -467,7 +494,10 @@ abstract class AccountUserProfileDao {
     }
 
     @Transaction
-    open suspend fun getUserStats(userId: Int, language: String): AccountUserStatsCache? {
+    open suspend fun getUserStats(
+        userId: Int,
+        language: String,
+    ): AccountUserStatsCache? {
         val entry = getUserStatsCacheEntry(userId, language) ?: return null
         return AccountUserStatsCache(
             entry = entry,

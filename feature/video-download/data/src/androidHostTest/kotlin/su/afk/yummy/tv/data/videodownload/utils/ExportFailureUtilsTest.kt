@@ -83,7 +83,10 @@ class ExportFailureUtilsTest : BaseUnitTest() {
         assertFalse(audioItem.removeAudio)
     }
 
-    private fun createMuxerExportException(cause: Throwable, errorCode: Int): ExportException {
+    private fun createMuxerExportException(
+        cause: Throwable,
+        errorCode: Int,
+    ): ExportException {
         val method = ExportException::class.java.getDeclaredMethod(
             "createForMuxer",
             Throwable::class.java,

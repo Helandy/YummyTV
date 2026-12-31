@@ -10,7 +10,6 @@ import su.afk.yummy.tv.feature.videodownload.VideoDownloadState
 @Preview(name = "Default", device = "spec:width=412dp,height=915dp,dpi=420", showBackground = true)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun VideoDownloadMobileScreenDefaultPreview() =
-    ScreenPreviewTheme {
-        VideoDownloadMobileScreen(VideoDownloadState.State(), emptyFlow()) {}
-    }
+private fun VideoDownloadMobileScreenDefaultPreview() = ScreenPreviewTheme {
+    VideoDownloadMobileScreen(VideoDownloadState.State(), emptyFlow()) {}
+}

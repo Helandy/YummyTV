@@ -48,7 +48,6 @@ import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.desktop.BaseDesktopScreen
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.utils.toDesktopArticle
 import su.afk.yummy.tv.core.model.text.effectText
@@ -65,6 +64,7 @@ import su.afk.yummy.tv.feature.posts.resources.posts_publication
 import su.afk.yummy.tv.feature.posts.resources.posts_reactions_title
 import su.afk.yummy.tv.feature.posts.resources.posts_related_anime
 import su.afk.yummy.tv.feature.posts.resources.posts_views
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -225,7 +225,9 @@ fun PostDetailsDesktopScreen(
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     post.relatedAnime.forEach { anime ->
-                                        OutlinedButton(onClick = { onEvent(PostDetailsState.Event.AnimeSelected(anime.id)) }) {
+                                        OutlinedButton(onClick = {
+                                            onEvent(PostDetailsState.Event.AnimeSelected(anime.id))
+                                        }) {
                                             Text(anime.title)
                                         }
                                     }

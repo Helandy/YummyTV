@@ -5,8 +5,6 @@ import androidx.compose.ui.Modifier
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileSectionLoading
 
 @Composable
-internal fun AccountMobileLoadingIndicator(
-    modifier: Modifier = Modifier,
-) {
+internal fun AccountMobileLoadingIndicator(modifier: Modifier = Modifier) {
     MobileSectionLoading(modifier = modifier)
 }

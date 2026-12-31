@@ -16,20 +16,24 @@ data class YaniPostDetailsResponseDto(val response: YaniPostDetailsDto = YaniPos
 data class YaniPostVoteResponseDto(val response: YaniPostVoteResultDto = YaniPostVoteResultDto())
 
 @Serializable
-data class YaniPostCategoryDto(val id: Int = 0, val title: String = "", val uri: String = "")
+data class YaniPostCategoryDto(
+    val id: Int = 0,
+    val title: String = "",
+    val uri: String = "",
+)
 
 @Serializable
 data class YaniPostAvatarDto(
     val small: String? = null,
     val big: String? = null,
-    val full: String? = null
+    val full: String? = null,
 )
 
 @Serializable
 data class YaniPostAuthorDto(
     val id: Int = 0,
     val nickname: String = "",
-    val avatars: YaniPostAvatarDto? = null
+    val avatars: YaniPostAvatarDto? = null,
 )
 
 @Serializable
@@ -44,12 +48,19 @@ data class YaniPostSummaryDto(
 )
 
 @Serializable
-data class YaniPostLikesDto(val likes: Int = 0, val dislikes: Int = 0, val vote: Int = 0)
+data class YaniPostLikesDto(
+    val likes: Int = 0,
+    val dislikes: Int = 0,
+    val vote: Int = 0,
+)
 
 @Serializable
 data class YaniPostPosterDto(
-    val small: String? = null, val medium: String? = null, val big: String? = null,
-    val huge: String? = null, val mega: String? = null,
+    val small: String? = null,
+    val medium: String? = null,
+    val big: String? = null,
+    val huge: String? = null,
+    val mega: String? = null,
 )
 
 @Serializable
@@ -84,4 +95,7 @@ data class YaniPostDetailsDto(
 data class YaniPostVoteBodyDto(val action: Int)
 
 @Serializable
-data class YaniPostVoteResultDto(val likes: Int = 0, val dislikes: Int = 0)
+data class YaniPostVoteResultDto(
+    val likes: Int = 0,
+    val dislikes: Int = 0,
+)

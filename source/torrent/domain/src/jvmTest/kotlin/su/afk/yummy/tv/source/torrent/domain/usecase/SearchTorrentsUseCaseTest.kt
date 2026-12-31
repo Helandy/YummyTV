@@ -16,8 +16,10 @@ class SearchTorrentsUseCaseTest : BaseUnitTest() {
 
     private val indexer: TorrentIndexerRepository = mockk()
 
-    private fun result(link: String, seeders: Int) =
-        TorrentResult(title = link, sizeBytes = 1, seeders = seeders, peers = 0, tracker = "t", link = link)
+    private fun result(
+        link: String,
+        seeders: Int,
+    ) = TorrentResult(title = link, sizeBytes = 1, seeders = seeders, peers = 0, tracker = "t", link = link)
 
     private fun createUseCase() = SearchTorrentsUseCase(indexer)
 

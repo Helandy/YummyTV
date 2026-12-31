@@ -254,7 +254,13 @@ val featureDetailsPresentationModule = module {
         }
     }
     single<IDetailsNavigator> { get<DetailsNavigator>() }
-    factory<DeepLinkResolver>(named("FeatureDetailsPresentation.bindDetailsDeepLinkResolver")) { get<DetailsDeepLinkResolver>() }
-    factory<DeepLinkResolver>(named("FeatureDetailsPresentation.bindEpisodesDeepLinkResolver")) { get<EpisodesDeepLinkResolver>() }
-    factory<DeepLinkResolver>(named("FeatureDetailsPresentation.bindAnimeSiteLinkDeepLinkResolver")) { get<AnimeSiteLinkDeepLinkResolver>() }
+    factory<DeepLinkResolver>(named("FeatureDetailsPresentation.bindDetailsDeepLinkResolver")) {
+        get<DetailsDeepLinkResolver>()
+    }
+    factory<DeepLinkResolver>(named("FeatureDetailsPresentation.bindEpisodesDeepLinkResolver")) {
+        get<EpisodesDeepLinkResolver>()
+    }
+    factory<DeepLinkResolver>(named("FeatureDetailsPresentation.bindAnimeSiteLinkDeepLinkResolver")) {
+        get<AnimeSiteLinkDeepLinkResolver>()
+    }
 }

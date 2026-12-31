@@ -21,7 +21,7 @@ CI — [release-and-ci.md](release-and-ci.md).
 |--------------|----------------------------------------------------------------------------|--------------------------------|
 | `commit-msg` | Проверяет заголовок сообщения: формат `[ТЕГ] описание`                     | `git commit --no-verify`       |
 | `pre-commit` | `ktlint --format` по staged `*.kt`/`*.kts`, добавляет исправления в индекс | `SKIP_KTLINT=1`, `--no-verify` |
-| `pre-push`   | `./gradlew :app:lintDebug`, печатает число ошибок и предупреждений         | `git push --no-verify`         |
+| `pre-push`   | `./gradlew ktlintCheck detekt :app:lintDebug`, печатает число ошибок и предупреждений lint | `SKIP_KTLINT=1`, `SKIP_DETEKT=1`, `--no-verify` |
 
 ### commit-msg
 
@@ -47,11 +47,42 @@ CI — [release-and-ci.md](release-and-ci.md).
   втянул бы чужие правки в коммит. Для них нужно поправить руками или застейджить файл целиком.
 - Неисправимые нарушения блокируют коммит.
 
-### pre-push: lint
+### pre-push: ktlint, detekt и Android Lint
 
-`./gradlew :app:lintDebug --stacktrace`. После запуска хук читает `app/build/reports/lint-results-debug.xml`
-и печатает число `severity="Error"` и `severity="Warning"`. Ненулевой код возврата Gradle блокирует push.
-CI запускает тот же `:app:lintDebug` (`android-build.yml`).
+`./gradlew ktlintCheck detekt :app:lintDebug --stacktrace` (можно пропустить отдельные шаги через
+`SKIP_KTLINT=1` или `SKIP_DETEKT=1`). После запуска хук читает
+`app/build/reports/lint-results-debug.xml` и печатает число `severity="Error"` и
+`severity="Warning"`. Ненулевой код возврата Gradle блокирует push.
+CI запускает те же `ktlintCheck`, `detekt` и `:app:lintDebug` (`android-build.yml`).
+
+## Gradle-задачи стиля и статического анализа
+
+### ktlint (Gradle)
+
+- Плагин `org.jlleitschuh.gradle.ktlint` подключается через convention-плагин `yummytv.ktlint`
+  (`build-logic`) ко всем модулям и в корневом `build.gradle.kts`.
+- Версия движка закреплена в `gradle/libs.versions.toml` (`ktlint-engine`) и синхронизирована с
+  `KTLINT_VERSION` в `.githooks/ktlint.sh`.
+- Правила читаются из корневого `.editorconfig`; каталоги `**/build/**` и `**/generated/**`
+  исключены.
+- Команды:
+  - `./gradlew ktlintCheck` — проверить стиль всех модулей;
+  - `./gradlew ktlintFormat` — автоформатировать все модули.
+
+### Detekt
+
+- Плагин `dev.detekt` (Detekt 2.0) настроен централизованно в корневом `build.gradle.kts` с
+  поддержкой Gradle Isolated Projects и Configuration Cache.
+- Конфигурация правил поверх дефолтного набора (`buildUponDefaultConfig = true`, строгий режим):
+  `config/detekt/detekt.yml` (строгие пороги сложности, `ForbiddenImport` для `GlobalScope`,
+  `runBlocking`, `android.util.Log`, `java.util.Date`/`SimpleDateFormat`, `org.mockito.*` и
+  Material 2, правила `coroutines`/`potential-bugs`/`performance`/`standard-library`/`style`,
+  адаптация под Jetpack Compose и KMP без конфликтов с ktlint).
+- Существующие нарушения зафиксированы в едином `config/detekt/baseline.xml`; новый и изменённый
+  код проверяется строго.
+- Команды:
+  - `./gradlew detekt` — запустить анализ (HTML- и SARIF-отчёты пишутся в `build/reports/detekt/`);
+  - `./gradlew detektBaseline` — перегенерировать `config/detekt/baseline.xml`.
 
 ## Правила форматирования
 
@@ -62,8 +93,12 @@ CI запускает тот же `:app:lintDebug` (`android-build.yml`).
 | кодировка, перевод строки, отступ                                                                 | `utf-8`, `lf`, 4 пробела                            |
 | финальная пустая строка, trailing spaces                                                          | вставлять / обрезать (для `*.md` trailing разрешён) |
 | `ktlint_code_style`                                                                               | `intellij_idea`                                     |
-| `max_line_length`                                                                                 | `off`                                               |
-| `ktlint_standard_function-signature`, `…blank-line-between-when-conditions`, `…function-naming`, `…property-naming` | `disabled`                          |
+| `max_line_length`                                                                                 | `120`                                               |
+| `ktlint_standard_class-signature`, `ktlint_class_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than` | `enabled`, `2` (классы/data class с 2+ параметрами — каждый параметр с новой строки) |
+| `ktlint_function_naming_ignore_when_annotated_with`                                               | `Composable`                                        |
+| `ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than`       | `2` (функции с 2+ параметрами — каждый параметр с новой строки) |
+| `ktlint_standard_blank-line-between-when-conditions`, `ktlint_standard_property-naming`           | `disabled`                                          |
+| `ij_kotlin_allow_trailing_comma`, `ij_kotlin_allow_trailing_comma_on_call_site`                   | `true`                                              |
 
 ## Compose stability
 

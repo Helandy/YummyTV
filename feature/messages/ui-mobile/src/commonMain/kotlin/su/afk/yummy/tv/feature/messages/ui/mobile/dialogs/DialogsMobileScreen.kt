@@ -14,11 +14,11 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.StateMessage
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
@@ -27,19 +27,19 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.MobileCompactListPane
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_sign_in
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.messages.dialogs.DialogsState
-import su.afk.yummy.tv.feature.messages.ui.mobile.view.DialogMobileAvatarItem
-import su.afk.yummy.tv.feature.messages.ui.mobile.view.DialogMobileRow
-import su.afk.yummy.tv.feature.messages.ui.mobile.view.MessagesScreenLifecycleEffect
 import su.afk.yummy.tv.feature.messages.resources.Res
 import su.afk.yummy.tv.feature.messages.resources.messages_auth_required
 import su.afk.yummy.tv.feature.messages.resources.messages_empty
 import su.afk.yummy.tv.feature.messages.resources.messages_error
 import su.afk.yummy.tv.feature.messages.resources.messages_title
+import su.afk.yummy.tv.feature.messages.ui.mobile.view.DialogMobileAvatarItem
+import su.afk.yummy.tv.feature.messages.ui.mobile.view.DialogMobileRow
+import su.afk.yummy.tv.feature.messages.ui.mobile.view.MessagesScreenLifecycleEffect
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DialogsMobileScreen(
@@ -67,7 +67,7 @@ fun DialogsMobileScreen(
             when {
                 !state.isAuthResolved -> Box(
                     Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     YummyLoadingIndicator()
                 }
@@ -147,8 +147,10 @@ fun DialogsMobileScreen(
                                 }
                             }
                         }
-                        if (dialogs.loadState.append is LoadState.Loading) item {
-                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (dialogs.loadState.append is LoadState.Loading) {
+                            item {
+                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
                         }
                     }
                 }

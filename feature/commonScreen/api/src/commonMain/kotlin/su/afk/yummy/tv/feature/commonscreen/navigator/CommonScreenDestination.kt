@@ -7,9 +7,7 @@ import su.afk.yummy.tv.core.navigation.scene.FullscreenDestination
 
 object CommonScreenDestination {
     @Serializable
-    data class ErrorNavigatorDest(
-        val error: ErrorItem,
-    ) : NavKey {
+    data class ErrorNavigatorDest(val error: ErrorItem) : NavKey {
         val analyticsParams: Map<String, String>
             get() = buildMap {
                 error.code?.let { put("code", it.toString()) }
@@ -28,5 +26,6 @@ object CommonScreenDestination {
         val postTitle: String? = null,
         val thumbnailUrls: Map<String, String> = emptyMap(),
         val fallbackUrls: List<List<String>> = emptyList(),
-    ) : NavKey, FullscreenDestination
+    ) : NavKey,
+        FullscreenDestination
 }

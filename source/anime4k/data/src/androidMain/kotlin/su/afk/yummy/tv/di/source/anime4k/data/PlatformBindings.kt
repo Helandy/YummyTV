@@ -10,5 +10,11 @@ import su.afk.yummy.tv.source.anime4k.data.source.Anime4kMessages
 internal actual fun Module.platformBindings() {
     factory { AndroidAnime4kMessages(context = get()) }
     factory<Anime4kMessages> { get<AndroidAnime4kMessages>() }
-    single<Anime4kFeatureGate> { Anime4kFeatureGate(get(), forceEnabled = (get<Context>().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) }
+    single<Anime4kFeatureGate> {
+        Anime4kFeatureGate(
+            get(),
+            forceEnabled =
+            (get<Context>().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0,
+        )
+    }
 }

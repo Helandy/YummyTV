@@ -92,9 +92,9 @@ internal fun FocusableDetailsItem(
                 val leavesRow = focusable || isOnFirstChipLine(rowCoordinates, focusedChip, firstLineBottomPx)
                 val previousVisible = index > 0 &&
                     listState.layoutInfo.visibleItemsInfo.any { it.index == index - 1 }
-                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp &&
-                    focusOrder != null && leavesRow && previousVisible
-                ) {
+                val isUpKeyDown = event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp
+                val canMoveToPreviousRow = isUpKeyDown && leavesRow && previousVisible
+                if (canMoveToPreviousRow && focusOrder != null) {
                     focusOrder.requester(index - 1).requestFocus()
                 } else {
                     false
@@ -130,6 +130,7 @@ private fun isOnFirstChipLine(
     chip: LayoutCoordinates?,
     firstLineBottomPx: Float,
 ): Boolean {
-    if (row == null || chip == null || !row.isAttached || !chip.isAttached) return true
+    if (row == null || chip == null) return true
+    if (!row.isAttached || !chip.isAttached) return true
     return chip.positionInRoot().y - row.positionInRoot().y < firstLineBottomPx
 }

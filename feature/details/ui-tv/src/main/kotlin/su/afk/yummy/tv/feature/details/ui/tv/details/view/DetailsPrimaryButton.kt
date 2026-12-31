@@ -116,7 +116,9 @@ internal fun DetailsPrimaryButton(
 
 private val PrimaryButtonShape = RoundedCornerShape(50)
 
-private inline fun dim(alpha: Float, color: () -> Color): Color =
-    color().let { it.copy(alpha = it.alpha * alpha) }
+private inline fun dim(
+    alpha: Float,
+    color: () -> Color,
+): Color = color().let { it.copy(alpha = it.alpha * alpha) }
 
 internal const val DISABLED_ALPHA = 0.5f

@@ -15,14 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.profile_passkeys_create
 import su.afk.yummy.tv.feature.account.resources.profile_passkeys_description
 import su.afk.yummy.tv.feature.account.resources.profile_passkeys_title
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileSurfacePanel
 @Composable
 internal fun ProfilePasskeySection(
     isCreating: Boolean,

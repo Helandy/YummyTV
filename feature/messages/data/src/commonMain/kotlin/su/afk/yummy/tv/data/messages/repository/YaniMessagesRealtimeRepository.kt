@@ -69,10 +69,9 @@ class YaniMessagesRealtimeRepository(
         MessageRealtimeEvent.Reconnected -> true
     }
 
-    private fun ChatMessage.belongsToDialog(userId: Int): Boolean =
-        if (userId == GLOBAL_CHAT_USER_ID) {
-            toUserId <= 0
-        } else {
-            toUserId > 0 && (fromUserId == userId || toUserId == userId)
-        }
+    private fun ChatMessage.belongsToDialog(userId: Int): Boolean = if (userId == GLOBAL_CHAT_USER_ID) {
+        toUserId <= 0
+    } else {
+        toUserId > 0 && (fromUserId == userId || toUserId == userId)
+    }
 }

@@ -20,16 +20,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.InlineError
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
-import su.afk.yummy.tv.feature.account.ui.mobile.view.auth.AccountMobileHCaptcha
 import su.afk.yummy.tv.feature.account.passwordreset.PasswordResetState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.password_reset_captcha_error
@@ -42,6 +41,7 @@ import su.afk.yummy.tv.feature.account.resources.password_reset_success
 import su.afk.yummy.tv.feature.account.resources.password_reset_success_description
 import su.afk.yummy.tv.feature.account.resources.password_reset_title
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.mobile.view.auth.AccountMobileHCaptcha
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

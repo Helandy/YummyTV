@@ -18,9 +18,7 @@ import java.util.Base64
  * Реализация [YaniAuthPreferences] для Desktop поверх [DesktopSecretStore] (OS Keychain / 0600 fallback).
  * Переживает перезапуск приложения и поддерживает переключение между сохранёнными сессиями.
  */
-class DesktopYaniAuthPreferences(
-    private val secretStore: DesktopSecretStore,
-) : YaniAuthPreferences {
+class DesktopYaniAuthPreferences(private val secretStore: DesktopSecretStore) : YaniAuthPreferences {
 
     private val mutex = Mutex()
     private val initialSessions: SavedYaniSessions? = decodeSessions(secretStore.read(ACCOUNT_SAVED_SESSIONS))
@@ -29,7 +27,7 @@ class DesktopYaniAuthPreferences(
             initialSessions?.activeUserId?.let { initialSessions.tokensByUserId[it] }.orEmpty()
         }
 
-    private val _session = MutableStateFlow(
+    private val _activeSession = MutableStateFlow(
         YaniSessionSnapshot(
             userId = initialSessions?.activeUserId?.takeIf { initialToken.isNotBlank() },
             token = initialToken,
@@ -37,8 +35,8 @@ class DesktopYaniAuthPreferences(
     )
     private val _storageMode = MutableStateFlow(secretStore.storageMode)
 
-    override val refreshToken: Flow<String> = _session.map { it.token }
-    override val activeSession: Flow<YaniSessionSnapshot> = _session.asStateFlow()
+    override val refreshToken: Flow<String> = _activeSession.map { it.token }
+    override val activeSession: Flow<YaniSessionSnapshot> = _activeSession.asStateFlow()
     override val storageMode: Flow<TokenStorageMode> = _storageMode.asStateFlow()
 
     override suspend fun setRefreshToken(token: String) = withContext(Dispatchers.IO) {
@@ -46,11 +44,11 @@ class DesktopYaniAuthPreferences(
             val trimmed = token.trim()
             if (trimmed.isEmpty()) {
                 secretStore.delete(ACCOUNT_REFRESH_TOKEN)
-                _session.value = YaniSessionSnapshot(null, "")
+                _activeSession.value = YaniSessionSnapshot(null, "")
             } else {
                 secretStore.write(ACCOUNT_REFRESH_TOKEN, trimmed)
-                val currentUserId = _session.value.userId
-                _session.value = YaniSessionSnapshot(currentUserId, trimmed)
+                val currentUserId = _activeSession.value.userId
+                _activeSession.value = YaniSessionSnapshot(currentUserId, trimmed)
             }
             _storageMode.value = secretStore.storageMode
         }
@@ -68,10 +66,10 @@ class DesktopYaniAuthPreferences(
             val activeToken = sessions.activeUserId?.let { sessions.tokensByUserId[it] }.orEmpty()
             if (activeToken.isNotBlank()) {
                 secretStore.write(ACCOUNT_REFRESH_TOKEN, activeToken)
-                _session.value = YaniSessionSnapshot(sessions.activeUserId, activeToken)
+                _activeSession.value = YaniSessionSnapshot(sessions.activeUserId, activeToken)
             } else {
                 secretStore.delete(ACCOUNT_REFRESH_TOKEN)
-                _session.value = YaniSessionSnapshot(null, "")
+                _activeSession.value = YaniSessionSnapshot(null, "")
             }
             _storageMode.value = secretStore.storageMode
         }
@@ -80,14 +78,14 @@ class DesktopYaniAuthPreferences(
     override suspend fun clearRefreshToken() = withContext(Dispatchers.IO) {
         mutex.withLock {
             secretStore.delete(ACCOUNT_REFRESH_TOKEN)
-            _session.value = YaniSessionSnapshot(null, "")
+            _activeSession.value = YaniSessionSnapshot(null, "")
             _storageMode.value = secretStore.storageMode
         }
     }
 
     companion object {
         private const val ACCOUNT_REFRESH_TOKEN = "yani_refresh_token"
-        private const val ACCOUNT_SAVED_SESSIONS = "yani_saved_sessions"
+        private const val ACCOUNT_SAVED_SESSIONS = "yani_saved_activeSessions"
 
         internal fun encodeSessions(sessions: SavedYaniSessions): String {
             val active = sessions.activeUserId?.toString().orEmpty()

@@ -49,65 +49,19 @@ internal class VkExtractor(
     private val userAgents: BrowserUserAgentProvider,
 ) : PlayerStreamExtractor {
 
-    private val DEFAULT_REFERER = "https://vk.com/"
-    private val YUMMY_ORIGIN = "https://ru.yummyani.me"
-    private val VIDEO_EXT_URL = "https://vk.com/video_ext.php"
-
-    // ASCII-маркер блока с сообщением VK («Видеофайл не найден»): не зависит от кодировки страницы.
-    private val VIDEO_UNAVAILABLE_MARKER = "id=\"video_ext_msg\""
-    private val VK_ID_DELIMITER = "_"
-    private val VIDEO_EXT_MAX_ATTEMPTS = 5
-    private val VIDEO_EXT_RETRY_DELAY_MS = 400L
-    private val VK_API_VERSION = "5.291"
-
-    private val NAMED_STREAM_PATTERNS = listOf(
-        "1080p" to Regex("(?i)\\b(?:url1080|mp4_1080)\\b\\s*[:=]\\s*['\"]([^'\"]+)['\"]"),
-        "720p" to Regex("(?i)\\b(?:url720|mp4_720)\\b\\s*[:=]\\s*['\"]([^'\"]+)['\"]"),
-        "480p" to Regex("(?i)\\b(?:url480|mp4_480)\\b\\s*[:=]\\s*['\"]([^'\"]+)['\"]"),
-        "360p" to Regex("(?i)\\b(?:url360|mp4_360)\\b\\s*[:=]\\s*['\"]([^'\"]+)['\"]"),
-        "240p" to Regex("(?i)\\b(?:url240|mp4_240)\\b\\s*[:=]\\s*['\"]([^'\"]+)['\"]"),
-        "auto" to Regex("(?i)\\burl\\b\\s*[:=]\\s*['\"]([^'\"]+)['\"]"),
-        "auto" to Regex("(?i)\\\"hls_fmp4\\\"\\s*:\\s*['\"]([^'\"]+)['\"]"),
-        "auto" to Regex("(?i)\\\"hls\\\"\\s*:\\s*['\"]([^'\"]+)['\"]"),
-    )
-
-    private val VK_FILE_QUALITY_PATTERNS = listOf(
-        Regex("(?i)\\\"mp4_(\\d{3,4})\\\"\\s*:\\s*['\"]([^'\"]+)['\"]"),
-    )
-
-    private val FILES_BLOCK_PATTERN = Regex(
-        "(?is)\\\"files\\\"\\s*:\\s*\\{(.*?)\\}\\s*,\\s*\\\"trailer\\\"",
-    )
-
-    private val VIDEO_PATH_ID_PATTERN = Regex("(?i)video(?<owner>-?\\d+)_(?<id>\\d+)")
-
-    private val QUALITY_FROM_URL = Regex("(?i)(\\d{3,4})(?=p?(?:\\.mp4|/|$))")
-    private val STREAM_URL_PATTERNS = listOf(
-        Regex("(?i)https?:\\/\\/[^\"'\\s]+\\.(?:m3u8|mp4)[^\"'\\s]*"),
-        Regex("(?i)\\/\\/[^\"'\\s]+\\.(?:m3u8|mp4)[^\"'\\s]*"),
-        Regex("(?i)\\b(?:videoUrl|fileList|file|src)\\b[^=]*=\\s*['\"]([^'\"]+\\.(?:m3u8|mp4)[^'\"]*)['\"]"),
-    )
-    private val DATA_SRC_PATTERNS = listOf(
-        Regex("(?i)data-video(?:-src|Src)\\s*=\\s*['\"]([^'\"]+)['\"]"),
-        Regex("(?i)<source[^>]+src=['\"]([^'\"]+\\.(?:m3u8|mp4)[^'\"]*)['\"]"),
-    )
-
     override fun supports(url: String): Boolean = url.isVkPlayerUrl()
 
-    override suspend fun extract(
-        request: PlayerStreamRequest,
-    ): PlayerStreamResolveResult =
-        when (
-            val outcome = extractStream(
-                iframeUrl = request.iframeUrl,
-                autoQualityLabel = request.autoQualityLabel,
-            )
-        ) {
-            is VkOutcome.Stream -> outcome.stream.toResolveResult()
-            is VkOutcome.VideoUnavailable -> outcome.toResolveResult()
+    override suspend fun extract(request: PlayerStreamRequest): PlayerStreamResolveResult = when (
+        val outcome = extractStream(
+            iframeUrl = request.iframeUrl,
+            autoQualityLabel = request.autoQualityLabel,
+        )
+    ) {
+        is VkOutcome.Stream -> outcome.stream.toResolveResult()
+        is VkOutcome.VideoUnavailable -> outcome.toResolveResult()
 
-            is VkOutcome.Failed -> PlayerStreamResolveResult.Failed(outcome.reason)
-        }
+        is VkOutcome.Failed -> PlayerStreamResolveResult.Failed(outcome.reason)
+    }
 
     private suspend fun extractStream(
         iframeUrl: String,
@@ -120,98 +74,27 @@ internal class VkExtractor(
             val iframeHtml = normalizePayload(fetchPageText(normalizedUrl, referer))
             val videoExtUrl = resolveVideoExtUrl(iframeHtml, normalizedUrl)
             val sourceUrl = videoExtUrl ?: normalizedUrl
-            var sourceBytes: ByteArray? = null
-            var sourceHtml = iframeHtml
-            var videoExtFailure: Throwable? = null
-            var candidates: LinkedHashMap<String, String>
-            var attempt = 0
-            while (true) {
-                attempt++
-                if (videoExtUrl != null) {
-                    runSuspendCatching { fetchPage(videoExtUrl, normalizedUrl) }
-                        .onSuccess { page ->
-                            sourceBytes = page.bodyBytes
-                            sourceHtml = normalizePayload(page.body)
-                            videoExtFailure = null
-                        }
-                        .onFailure {
-                            videoExtFailure = it
-                            analyticsTracker.logExtractorFailure(
-                                "VK",
-                                videoExtUrl,
-                                "failed to load video_ext page, fallback to iframe",
-                                it,
-                            )
-                        }
-                }
-                candidates = collectCandidates(sourceHtml, sourceUrl)
-                // Новая SPA-страница `video_ext.php` не кладёт потоки в HTML, но отдаёт анонимный
-                // `webToken`: запрашиваем `video.get` у VK API напрямую и не тратим 5 ретраев впустую.
-                if (candidates.isEmpty() && videoExtFailure == null &&
-                    VIDEO_UNAVAILABLE_MARKER !in sourceHtml && !sourceHtml.isVkAccessDenied()
-                ) {
-                    val webToken = sourceHtml.vkSpaWebToken()
-                    val videoSpec = videoSpecFromUrl(sourceUrl)
-                    if (webToken != null && videoSpec != null) {
-                        var apiUnavailable = false
-                        runSuspendCatching { fetchVideoGetApi(webToken, videoSpec) }
-                            .onSuccess { apiResponse ->
-                                val apiPayload = normalizePayload(apiResponse.body)
-                                candidates = collectCandidates(apiPayload, sourceUrl)
-                                if (candidates.isEmpty() && apiPayload.isVkApiVideoUnavailable()) {
-                                    apiUnavailable = true
-                                }
-                            }
-                            .onFailure {
-                                videoExtFailure = it
-                                analyticsTracker.logExtractorFailure(
-                                    "VK",
-                                    "https://${webToken.apiDomain}/method/video.get",
-                                    "failed to load video.get API",
-                                    it,
-                                )
-                            }
-                        if (apiUnavailable) {
-                            analyticsTracker.logExtractorFailure("VK", sourceUrl, "video is unavailable on VK API")
-                            return@withContext VkOutcome.VideoUnavailable(null)
-                        }
-                        break
-                    }
-                }
-                // VK примерно в половине запросов отдаёт урезанную страницу плеера без ссылок на поток;
-                // повтор того же запроса обычно возвращает полную, поэтому пустой ответ без маркера
-                // «видео недоступно» перезапрашиваем. Ошибки сети не повторяем: таймаут уже долгий.
-                val emptyPage = videoExtUrl != null && videoExtFailure == null &&
-                    candidates.isEmpty() && VIDEO_UNAVAILABLE_MARKER !in sourceHtml &&
-                    // Отказ в доступе не лечится повтором: страница каждый раз та же.
-                    !sourceHtml.isVkAccessDenied()
-                if (!emptyPage || attempt >= VIDEO_EXT_MAX_ATTEMPTS) break
-                delay(VIDEO_EXT_RETRY_DELAY_MS)
+            val fetched = fetchCandidatesWithRetry(
+                normalizedUrl = normalizedUrl,
+                videoExtUrl = videoExtUrl,
+                sourceUrl = sourceUrl,
+                iframeHtml = iframeHtml,
+            )
+            if (fetched.apiUnavailable) {
+                analyticsTracker.logExtractorFailure("VK", sourceUrl, "video is unavailable on VK API")
+                return@withContext VkOutcome.VideoUnavailable(null)
             }
-            if (candidates.isEmpty()) {
-                if (VIDEO_UNAVAILABLE_MARKER in sourceHtml) {
-                    analyticsTracker.logExtractorFailure("VK", sourceUrl, "video is unavailable on VK")
-                    return@withContext VkOutcome.VideoUnavailable(sourceBytes?.vkUnavailableMessage())
-                }
-                // video_ext не загрузился, а запасная iframe-страница ссылок не содержит: это сбой сети,
-                // а не отсутствие потоков. Префикс типа исключения распознаёт аналитика как сетевой.
-                videoExtFailure?.let { failure ->
-                    return@withContext VkOutcome.Failed(
-                        "${failure::class.simpleName ?: "Exception"}: ${failure.message.orEmpty().take(60)}",
-                    )
-                }
-                if (sourceHtml.isVkAccessDenied()) {
-                    analyticsTracker.logExtractorFailure("VK", sourceUrl, "video access denied on VK")
-                    return@withContext VkOutcome.VideoUnavailable(null)
-                }
-                analyticsTracker.logExtractorFailure("VK", normalizedUrl, "no stream URLs found")
-                return@withContext VkOutcome.Failed(
-                    "no stream URLs found (${sourceHtml.length} chars, ${sourceHtml.pageDiagnostics(videoExtUrl != null)})",
+            if (fetched.candidates.isEmpty()) {
+                return@withContext resolveEmptyCandidatesOutcome(
+                    normalizedUrl = normalizedUrl,
+                    sourceUrl = sourceUrl,
+                    hasVideoExtUrl = videoExtUrl != null,
+                    fetched = fetched,
                 )
             }
 
             val qualities = orderQualityMap(
-                raw = candidates,
+                raw = fetched.candidates,
                 keyAliases = { key ->
                     if (key == "auto") {
                         listOf(key)
@@ -243,7 +126,147 @@ internal class VkExtractor(
         }
     }
 
-    private fun collectCandidates(html: String, baseUrl: String): LinkedHashMap<String, String> {
+    private data class VkCandidateFetchResult(
+        val candidates: LinkedHashMap<String, String>,
+        val sourceHtml: String,
+        val sourceBytes: ByteArray?,
+        val videoExtFailure: Throwable?,
+        val apiUnavailable: Boolean = false,
+    )
+
+    private suspend fun fetchCandidatesWithRetry(
+        normalizedUrl: String,
+        videoExtUrl: String?,
+        sourceUrl: String,
+        iframeHtml: String,
+    ): VkCandidateFetchResult {
+        var sourceBytes: ByteArray? = null
+        var sourceHtml = iframeHtml
+        var videoExtFailure: Throwable? = null
+        var candidates = LinkedHashMap<String, String>()
+        var attempt = 0
+        var spaApiResolved = false
+        while (!spaApiResolved) {
+            attempt++
+            if (videoExtUrl != null) {
+                runSuspendCatching { fetchPage(videoExtUrl, normalizedUrl) }
+                    .onSuccess { page ->
+                        sourceBytes = page.bodyBytes
+                        sourceHtml = normalizePayload(page.body)
+                        videoExtFailure = null
+                    }
+                    .onFailure {
+                        videoExtFailure = it
+                        analyticsTracker.logExtractorFailure(
+                            "VK",
+                            videoExtUrl,
+                            "failed to load video_ext page, fallback to iframe",
+                            it,
+                        )
+                    }
+            }
+            candidates = collectCandidates(sourceHtml, sourceUrl)
+            // Новая SPA-страница `video_ext.php` не кладёт потоки в HTML, но отдаёт анонимный
+            // `webToken`: запрашиваем `video.get` у VK API напрямую и не тратим 5 ретраев впустую.
+            val canFallbackToSpaApi = candidates.isEmpty() && videoExtFailure == null &&
+                VIDEO_UNAVAILABLE_MARKER !in sourceHtml
+            if (canFallbackToSpaApi && !sourceHtml.isVkAccessDenied()) {
+                val spaOutcome = tryFetchSpaApiCandidates(sourceHtml, sourceUrl)
+                if (spaOutcome != null) {
+                    candidates = spaOutcome.candidates
+                    if (spaOutcome.failure != null) videoExtFailure = spaOutcome.failure
+                    if (spaOutcome.apiUnavailable) {
+                        return VkCandidateFetchResult(candidates, sourceHtml, sourceBytes, videoExtFailure, true)
+                    }
+                    spaApiResolved = true
+                }
+            }
+            if (!spaApiResolved) {
+                // VK примерно в половине запросов отдаёт урезанную страницу плеера без ссылок на поток;
+                // повтор того же запроса обычно возвращает полную, поэтому пустой ответ без маркера
+                // «видео недоступно» перезапрашиваем. Ошибки сети не повторяем: таймаут уже долгий.
+                val emptyPage = videoExtUrl != null && videoExtFailure == null &&
+                    candidates.isEmpty() && VIDEO_UNAVAILABLE_MARKER !in sourceHtml &&
+                    // Отказ в доступе не лечится повтором: страница каждый раз та же.
+                    !sourceHtml.isVkAccessDenied()
+                if (!emptyPage || attempt >= VIDEO_EXT_MAX_ATTEMPTS) break
+                delay(VIDEO_EXT_RETRY_DELAY_MS)
+            }
+        }
+        return VkCandidateFetchResult(candidates, sourceHtml, sourceBytes, videoExtFailure)
+    }
+
+    private data class VkSpaApiOutcome(
+        val candidates: LinkedHashMap<String, String>,
+        val apiUnavailable: Boolean,
+        val failure: Throwable?,
+    )
+
+    private suspend fun tryFetchSpaApiCandidates(
+        sourceHtml: String,
+        sourceUrl: String,
+    ): VkSpaApiOutcome? {
+        val webToken = sourceHtml.vkSpaWebToken() ?: return null
+        val videoSpec = videoSpecFromUrl(sourceUrl) ?: return null
+        var candidates = LinkedHashMap<String, String>()
+        var apiUnavailable = false
+        var failure: Throwable? = null
+        runSuspendCatching { fetchVideoGetApi(webToken, videoSpec) }
+            .onSuccess { apiResponse ->
+                val apiPayload = normalizePayload(apiResponse.body)
+                candidates = collectCandidates(apiPayload, sourceUrl)
+                if (candidates.isEmpty() && apiPayload.isVkApiVideoUnavailable()) {
+                    apiUnavailable = true
+                }
+            }
+            .onFailure {
+                failure = it
+                analyticsTracker.logExtractorFailure(
+                    "VK",
+                    "https://${webToken.apiDomain}/method/video.get",
+                    "failed to load video.get API",
+                    it,
+                )
+            }
+        return VkSpaApiOutcome(candidates, apiUnavailable, failure)
+    }
+
+    private fun resolveEmptyCandidatesOutcome(
+        normalizedUrl: String,
+        sourceUrl: String,
+        hasVideoExtUrl: Boolean,
+        fetched: VkCandidateFetchResult,
+    ): VkOutcome {
+        val failure = fetched.videoExtFailure
+        return when {
+            VIDEO_UNAVAILABLE_MARKER in fetched.sourceHtml -> {
+                analyticsTracker.logExtractorFailure("VK", sourceUrl, "video is unavailable on VK")
+                VkOutcome.VideoUnavailable(fetched.sourceBytes?.vkUnavailableMessage())
+            }
+            // video_ext не загрузился, а запасная iframe-страница ссылок не содержит: это сбой сети,
+            // а не отсутствие потоков. Префикс типа исключения распознаёт аналитика как сетевой.
+            failure != null -> VkOutcome.Failed(
+                "${failure::class.simpleName ?: "Exception"}: ${failure.message.orEmpty().take(60)}",
+            )
+            fetched.sourceHtml.isVkAccessDenied() -> {
+                analyticsTracker.logExtractorFailure("VK", sourceUrl, "video access denied on VK")
+                VkOutcome.VideoUnavailable(null)
+            }
+            else -> {
+                analyticsTracker.logExtractorFailure("VK", normalizedUrl, "no stream URLs found")
+                VkOutcome.Failed(
+                    "no stream URLs found (${fetched.sourceHtml.length} chars, ${fetched.sourceHtml.pageDiagnostics(
+                        hasVideoExtUrl,
+                    )})",
+                )
+            }
+        }
+    }
+
+    private fun collectCandidates(
+        html: String,
+        baseUrl: String,
+    ): LinkedHashMap<String, String> {
         val candidates = LinkedHashMap<String, String>()
 
         for ((quality, pattern) in NAMED_STREAM_PATTERNS) {
@@ -288,7 +311,7 @@ internal class VkExtractor(
         }
 
         // fallback for src attributes if previous regex misses full values
-        val plainSrcPattern = Regex("(?i)<source[^>]+src=['\"]([^'\"]+)['\"]")
+        val plainSrcPattern = Regex("""(?i)<source[^>]+src=['"]([^'"]+)['"]""")
         plainSrcPattern.findAll(html).forEach { match ->
             val raw = match.groupValues.getOrNull(1)?.trim().orEmpty()
             val normalized = normalizeUrl(raw, baseUrl)
@@ -307,10 +330,6 @@ internal class VkExtractor(
 
         return candidates
     }
-
-    private val FILES_KEY_VALUE_PATTERNS = listOf(
-        Regex("(?i)\\\"(mp4_\\d{3,4}|hls_fmp4|hls|url\\d{3,4}|url)\\\"\\s*:\\s*['\"]([^'\"]+)['\"]"),
-    )
 
     private fun addCandidate(
         candidates: LinkedHashMap<String, String>,
@@ -355,7 +374,10 @@ internal class VkExtractor(
         }
     }
 
-    private fun isStreamLike(url: String, quality: String): Boolean {
+    private fun isStreamLike(
+        url: String,
+        quality: String,
+    ): Boolean {
         val lowered = url.lowercase()
         if (lowered.contains(".m3u8") || lowered.contains(".mp4")) return true
 
@@ -367,29 +389,24 @@ internal class VkExtractor(
         return isKnownVkCdn && isNamedVideoQuality
     }
 
-    private fun resolveVideoExtUrl(pageHtml: String, iframeUrl: String): String? {
+    private fun resolveVideoExtUrl(
+        pageHtml: String,
+        iframeUrl: String,
+    ): String? {
         val normalized = normalizeUrl(iframeUrl)
         if (normalized.contains("video_ext.php", ignoreCase = true)) {
             return normalized
         }
 
-        parseVideoPairFromText(normalized)?.let { (ownerId, videoId) ->
-            return "$VIDEO_EXT_URL?oid=$ownerId&id=$videoId&hd=1"
-        }
-
-        parseQueryParam(normalized, "id")?.let { id ->
-            parseVideoPairFromId(id)?.let { (ownerId, videoId) ->
-                return "$VIDEO_EXT_URL?oid=$ownerId&id=$videoId&hd=1"
+        val pair = parseVideoPairFromText(normalized)
+            ?: parseQueryParam(normalized, "id")?.let(::parseVideoPairFromId)
+            ?: VIDEO_PATH_ID_PATTERN.find(pageHtml)?.let { match ->
+                val ownerId = match.groups["owner"]?.value
+                val videoId = match.groups["id"]?.value
+                if (!ownerId.isNullOrBlank() && !videoId.isNullOrBlank()) ownerId to videoId else null
             }
-        }
-
-        run {
-            val match = VIDEO_PATH_ID_PATTERN.find(pageHtml)
-            val ownerId = match?.groups?.get("owner")?.value
-            val videoId = match?.groups?.get("id")?.value
-            if (!ownerId.isNullOrBlank() && !videoId.isNullOrBlank()) {
-                return "$VIDEO_EXT_URL?oid=$ownerId&id=$videoId&hd=1"
-            }
+        if (pair != null) {
+            return "$VIDEO_EXT_URL?oid=${pair.first}&id=${pair.second}&hd=1"
         }
 
         return VIDEO_EXT_FROM_IFRAME_PATTERNS.firstNotNullOfOrNull { pattern ->
@@ -425,7 +442,10 @@ internal class VkExtractor(
         }
     }
 
-    private fun parseQueryParam(url: String, key: String): String? {
+    private fun parseQueryParam(
+        url: String,
+        key: String,
+    ): String? {
         val query = url.substringAfter("?", "").substringBefore("#")
         if (query.isBlank()) return null
 
@@ -441,12 +461,14 @@ internal class VkExtractor(
             }
     }
 
-    private fun normalizePayload(text: String): String =
-        decodeUnicodeEscapes(
-            text.replace("\\/", "/").replace("\\u002f", "/").replace("\\u002F", "/"),
-        )
+    private fun normalizePayload(text: String): String = decodeUnicodeEscapes(
+        text.replace("\\/", "/").replace("\\u002f", "/").replace("\\u002F", "/"),
+    )
 
-    private fun normalizeUrl(url: String, baseUrl: String = ""): String {
+    private fun normalizeUrl(
+        url: String,
+        baseUrl: String = "",
+    ): String {
         val trimmed = url.trim()
         if (trimmed.isBlank()) return ""
 
@@ -471,12 +493,11 @@ internal class VkExtractor(
         }
     }
 
-    private fun normalizeEscapedUrl(url: String): String =
-        decodeUnicodeEscapes(url)
-            .replace("\\u0026", "&")
-            .replace("\\u002D", "-")
-            .replace("\\u002d", "-")
-            .replace("\\/", "/")
+    private fun normalizeEscapedUrl(url: String): String = decodeUnicodeEscapes(url)
+        .replace("\\u0026", "&")
+        .replace("\\u002D", "-")
+        .replace("\\u002d", "-")
+        .replace("\\/", "/")
 
     private fun streamHeaders(referer: String): Map<String, String> = mapOf(
         "Referer" to referer,
@@ -484,26 +505,29 @@ internal class VkExtractor(
         HttpHeaderNames.USER_AGENT to userAgents.userAgent,
     )
 
-    private fun isHttpUrl(url: String): Boolean =
-        url.startsWith("https://", ignoreCase = true) || url.startsWith(
-            "http://",
-            ignoreCase = true,
-        )
+    private fun isHttpUrl(url: String): Boolean = url.startsWith("https://", ignoreCase = true) || url.startsWith(
+        "http://",
+        ignoreCase = true,
+    )
 
-    private suspend fun fetchPageText(url: String, referer: String): String =
-        fetchPage(url, referer).body
+    private suspend fun fetchPageText(
+        url: String,
+        referer: String,
+    ): String = fetchPage(url, referer).body
 
-    private suspend fun fetchPage(url: String, referer: String): PlayerHttpResponse =
-        httpClient.getText(
-            url = url,
-            headers = mapOf(
-                "Referer" to referer,
-                HttpHeaderNames.USER_AGENT to userAgents.userAgent,
-                "Accept" to "*/*",
-            ),
-        ).also { response ->
-            check(response.isSuccess) { "HTTP ${response.statusCode}: ${response.body.take(80)}" }
-        }
+    private suspend fun fetchPage(
+        url: String,
+        referer: String,
+    ): PlayerHttpResponse = httpClient.getText(
+        url = url,
+        headers = mapOf(
+            "Referer" to referer,
+            HttpHeaderNames.USER_AGENT to userAgents.userAgent,
+            "Accept" to "*/*",
+        ),
+    ).also { response ->
+        check(response.isSuccess) { "HTTP ${response.statusCode}: ${response.body.take(80)}" }
+    }
 
     private fun videoSpecFromUrl(url: String): String? {
         val oid = parseQueryParam(url, "oid")?.takeIf { it.isNotBlank() }
@@ -545,18 +569,67 @@ internal class VkExtractor(
     }
 
     private fun VkOutcome.VideoUnavailable.toResolveResult(): PlayerStreamResolveResult.Unavailable =
-        when {
-            message == null || message.isVkVideoNotFoundMessage() -> PlayerStreamResolveResult.Unavailable(
+        if (message == null || message.isVkVideoNotFoundMessage()) {
+            PlayerStreamResolveResult.Unavailable(
                 cause = PlayerStreamUnavailableCause.VideoNotFound,
             )
-
+        } else {
             // Другая причина VK (приватное, региональное): показываем его собственный текст.
-            else -> PlayerStreamResolveResult.Unavailable(message = message)
+            PlayerStreamResolveResult.Unavailable(message = message)
         }
 
-    private val VIDEO_EXT_FROM_IFRAME_PATTERNS = listOf(
-        Regex("video_ext\\.php[^\"']*?oid=([^&\"']+)&id=([^&\"']+)", RegexOption.IGNORE_CASE),
-    )
+    private companion object {
+        const val DEFAULT_REFERER = "https://vk.com/"
+        const val YUMMY_ORIGIN = "https://ru.yummyani.me"
+        const val VIDEO_EXT_URL = "https://vk.com/video_ext.php"
+
+        // ASCII-маркер блока с сообщением VK («Видеофайл не найден»): не зависит от кодировки страницы.
+        const val VIDEO_UNAVAILABLE_MARKER = """id="video_ext_msg""""
+        const val VK_ID_DELIMITER = "_"
+        const val VIDEO_EXT_MAX_ATTEMPTS = 5
+        const val VIDEO_EXT_RETRY_DELAY_MS = 400L
+        const val VK_API_VERSION = "5.291"
+
+        val NAMED_STREAM_PATTERNS = listOf(
+            "1080p" to Regex("""(?i)\b(?:url1080|mp4_1080)\b\s*[:=]\s*['"]([^'"]+)['"]"""),
+            "720p" to Regex("""(?i)\b(?:url720|mp4_720)\b\s*[:=]\s*['"]([^'"]+)['"]"""),
+            "480p" to Regex("""(?i)\b(?:url480|mp4_480)\b\s*[:=]\s*['"]([^'"]+)['"]"""),
+            "360p" to Regex("""(?i)\b(?:url360|mp4_360)\b\s*[:=]\s*['"]([^'"]+)['"]"""),
+            "240p" to Regex("""(?i)\b(?:url240|mp4_240)\b\s*[:=]\s*['"]([^'"]+)['"]"""),
+            "auto" to Regex("""(?i)\burl\b\s*[:=]\s*['"]([^'"]+)['"]"""),
+            "auto" to Regex("""(?i)"hls_fmp4"\s*:\s*['"]([^'"]+)['"]"""),
+            "auto" to Regex("""(?i)"hls"\s*:\s*['"]([^'"]+)['"]"""),
+        )
+
+        val VK_FILE_QUALITY_PATTERNS = listOf(
+            Regex("""(?i)"mp4_(\d{3,4})"\s*:\s*['"]([^'"]+)['"]"""),
+        )
+
+        val FILES_BLOCK_PATTERN = Regex("""(?is)"files"\s*:\s*\{(.*?)\}\s*,\s*"trailer"""")
+
+        val VIDEO_PATH_ID_PATTERN = Regex("""(?i)video(?<owner>-?\d+)_(?<id>\d+)""")
+
+        val QUALITY_FROM_URL = Regex("""(?i)(\d{3,4})(?=p?(?:\.mp4|/|$))""")
+
+        val STREAM_URL_PATTERNS = listOf(
+            Regex("""(?i)https?://[^"'\s]+\.(?:m3u8|mp4)[^"'\s]*"""),
+            Regex("""(?i)//[^"'\s]+\.(?:m3u8|mp4)[^"'\s]*"""),
+            Regex("""(?i)\b(?:videoUrl|fileList|file|src)\b[^=]*=\s*['"]([^'"]+\.(?:m3u8|mp4)[^'"]*)['"]"""),
+        )
+
+        val DATA_SRC_PATTERNS = listOf(
+            Regex("""(?i)data-video(?:-src|Src)\s*=\s*['"]([^'"]+)['"]"""),
+            Regex("""(?i)<source[^>]+src=['"]([^'"]+\.(?:m3u8|mp4)[^'"]*)['"]"""),
+        )
+
+        val FILES_KEY_VALUE_PATTERNS = listOf(
+            Regex("""(?i)"(mp4_\d{3,4}|hls_fmp4|hls|url\d{3,4}|url)"\s*:\s*['"]([^'"]+)['"]"""),
+        )
+
+        val VIDEO_EXT_FROM_IFRAME_PATTERNS = listOf(
+            Regex("""video_ext\.php[^"']*?oid=([^&"']+)&id=([^&"']+)""", RegexOption.IGNORE_CASE),
+        )
+    }
 }
 
 /** Короткая сводка страницы для отчёта: по ней видно, пустая ли это заглушка VK, а не нужна ли правка парсера. */

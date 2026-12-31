@@ -1,25 +1,26 @@
 package su.afk.yummy.tv.core.utils.formatting
 
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
-actual fun Long.formatLocalizedDateTimeSeconds(): String =
-    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault())
-        .format(Date(this * 1_000L))
+actual fun Long.formatLocalizedDateTimeSeconds(): String = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+    .withLocale(Locale.getDefault())
+    .format(Instant.ofEpochSecond(this).atZone(ZoneId.systemDefault()))
 
-actual fun Long.formatLocalizedShortDateSeconds(): String =
-    DateFormat.getDateInstance(DateFormat.SHORT, Locale.getDefault())
-        .format(Date(this * 1_000L))
+actual fun Long.formatLocalizedShortDateSeconds(): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+    .withLocale(Locale.getDefault())
+    .format(Instant.ofEpochSecond(this).atZone(ZoneId.systemDefault()))
 
-actual fun Long.formatLocalizedDateSeconds(): String =
-    (this * 1_000L).formatLocalizedDateMillis()
+actual fun Long.formatLocalizedDateSeconds(): String = (this * 1_000L).formatLocalizedDateMillis()
 
 actual fun Long.formatLocalizedDateMillis(): String {
     val locale = Locale.getDefault()
     val pattern = if (locale.language == "ru" || locale.language == "uk") "dd.MM.yyyy" else "MM/dd/yyyy"
-    return SimpleDateFormat(pattern, locale).format(Date(this))
+    return DateTimeFormatter.ofPattern(pattern, locale)
+        .format(Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()))
 }
 
 actual fun Long.formatRelativeDateTime(nowMillis: Long): String {

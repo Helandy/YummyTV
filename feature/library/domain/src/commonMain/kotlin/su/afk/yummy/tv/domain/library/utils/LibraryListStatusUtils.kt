@@ -50,7 +50,8 @@ fun List<LibraryItem>.toLibraryAnimeIds(
 ): Set<Int> = buildSet {
     for (item in this@toLibraryAnimeIds) {
         val status = listIdToCardListStatus(item.listId)
-        if ((includeFavorites && item.isFavorite) || (status != null && status in statuses)) {
+        val matchesFavorite = includeFavorites && item.isFavorite
+        if (matchesFavorite || (status != null && status in statuses)) {
             add(item.animeId)
         }
     }

@@ -33,7 +33,11 @@ internal class UpdateDownloadService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+    ): Int {
         when (intent?.action) {
             ACTION_START -> intent.getStringExtra(EXTRA_URL)?.let { startDownload(it) } ?: stopSelf()
             ACTION_CANCEL -> cancelDownload()

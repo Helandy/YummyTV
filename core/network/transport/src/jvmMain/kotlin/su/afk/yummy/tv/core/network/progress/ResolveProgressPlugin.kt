@@ -27,7 +27,11 @@ val ResolveProgressPlugin = createClientPlugin("ResolveProgress") {
             val code = call.response.status
             if (progress.emitsSteps) {
                 progress.report(
-                    if (code.isSuccess()) PlayerStreamResolveStatus.ParsingPage else PlayerStreamResolveStatus.ResponseError,
+                    if (code.isSuccess()) {
+                        PlayerStreamResolveStatus.ParsingPage
+                    } else {
+                        PlayerStreamResolveStatus.ResponseError
+                    },
                 )
             }
             progress.reportDetail(ResolveDetail(host, code.value, error = null, elapsedMs = elapsedMs()))

@@ -9,9 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 
-class HomeFeedRefreshScheduler(
-    private val context: Context,
-) {
+class HomeFeedRefreshScheduler(private val context: Context) {
 
     fun schedule() {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -22,25 +20,23 @@ class HomeFeedRefreshScheduler(
         )
     }
 
-    private fun createRefreshRequest() =
-        PeriodicWorkRequestBuilder<HomeFeedRefreshWorker>(
-            repeatInterval = HOME_FEED_REFRESH_INTERVAL_HOURS,
-            repeatIntervalTimeUnit = TimeUnit.HOURS,
+    private fun createRefreshRequest() = PeriodicWorkRequestBuilder<HomeFeedRefreshWorker>(
+        repeatInterval = HOME_FEED_REFRESH_INTERVAL_HOURS,
+        repeatIntervalTimeUnit = TimeUnit.HOURS,
+    )
+        .setConstraints(networkConstraints())
+        .setBackoffCriteria(
+            backoffPolicy = BackoffPolicy.EXPONENTIAL,
+            backoffDelay = HOME_FEED_REFRESH_BACKOFF_MINUTES,
+            timeUnit = TimeUnit.MINUTES,
         )
-            .setConstraints(networkConstraints())
-            .setBackoffCriteria(
-                backoffPolicy = BackoffPolicy.EXPONENTIAL,
-                backoffDelay = HOME_FEED_REFRESH_BACKOFF_MINUTES,
-                timeUnit = TimeUnit.MINUTES,
-            )
-            .build()
+        .build()
 
     // Фоновое освежение ленты и виджетов не срочное: при низком заряде пропускаем.
-    private fun networkConstraints() =
-        Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .setRequiresBatteryNotLow(true)
-            .build()
+    private fun networkConstraints() = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .setRequiresBatteryNotLow(true)
+        .build()
 
     private companion object {
         const val HOME_FEED_REFRESH_WORK_NAME = "home_feed_refresh"

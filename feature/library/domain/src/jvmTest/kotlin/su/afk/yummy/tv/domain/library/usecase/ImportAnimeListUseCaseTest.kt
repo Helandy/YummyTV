@@ -182,8 +182,10 @@ class ImportAnimeListUseCaseTest : BaseUnitTest() {
     @Test
     fun `lookup batch failures preserve partial import and record retryable entries`() = runTest {
         val okEntry = ExternalListEntry(501, "Ok", UserAnimeList.WATCHING, score = 8, watchedEpisodes = 0)
-        val lookupFailEntry = ExternalListEntry(502, "Batch Failed", UserAnimeList.PLANNED, score = null, watchedEpisodes = 0)
-        val scoreFailEntry = ExternalListEntry(503, "Score Failed", UserAnimeList.COMPLETED, score = 9, watchedEpisodes = 0)
+        val lookupFailEntry =
+            ExternalListEntry(502, "Batch Failed", UserAnimeList.PLANNED, score = null, watchedEpisodes = 0)
+        val scoreFailEntry =
+            ExternalListEntry(503, "Score Failed", UserAnimeList.COMPLETED, score = 9, watchedEpisodes = 0)
 
         coEvery { transferRepository.resolveByExternalIds(any(), any(), any()) } returns ExternalIdLookupResult(
             resolvedByExternalId = mapOf(

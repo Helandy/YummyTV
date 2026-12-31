@@ -50,9 +50,7 @@ actual fun rememberNotificationPermissionGranted(refreshKey: Any?): Boolean {
 }
 
 @Composable
-actual fun rememberNotificationPermissionGate(
-    runActionWhenDenied: Boolean,
-): NotificationPermissionGateState {
+actual fun rememberNotificationPermissionGate(runActionWhenDenied: Boolean): NotificationPermissionGateState {
     val granted = rememberNotificationPermissionGranted()
     val grantedRef = remember { mutableStateOf(granted) }
     grantedRef.value = granted

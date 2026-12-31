@@ -1,10 +1,10 @@
 package su.afk.yummy.tv.feature.player.ui.common.android
 
 import su.afk.yummy.tv.feature.player.PlayerState
-import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerEpisodeEndOutcome
-import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProgressState
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.model.PlayerPlaybackUiState
+import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerEpisodeEndOutcome
+import su.afk.yummy.tv.feature.player.ui.common.android.model.PlayerPlaybackProgressState
 
 /**
  * Действия конца серии, общие для ТВ и мобилки: единая точка конца эпизода, переход к следующей
@@ -33,7 +33,10 @@ class PlayerEpisodeEndController(
     private val onActionStarted: () -> Unit = {},
 ) {
     /** Единая точка конца эпизода: STATE_ENDED, перемотка в конец и детект по позиции. */
-    fun onEpisodeEnd(positionMs: Long, durationMs: Long) {
+    fun onEpisodeEnd(
+        positionMs: Long,
+        durationMs: Long,
+    ) {
         val outcome = endFlow.onEpisodeEnd(
             positionMs = positionMs,
             durationMs = durationMs,

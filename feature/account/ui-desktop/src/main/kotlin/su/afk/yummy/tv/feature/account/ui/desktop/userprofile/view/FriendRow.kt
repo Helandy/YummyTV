@@ -17,8 +17,15 @@ import coil3.compose.AsyncImage
 import su.afk.yummy.tv.domain.account.model.UserFriend
 
 @Composable
-internal fun FriendRow(item: UserFriend, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+internal fun FriendRow(
+    item: UserFriend,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         item.avatarUrl?.let { AsyncImage(model = it, contentDescription = null, modifier = Modifier.size(48.dp)) }
         Text(item.nickname, style = MaterialTheme.typography.titleMedium)
     }

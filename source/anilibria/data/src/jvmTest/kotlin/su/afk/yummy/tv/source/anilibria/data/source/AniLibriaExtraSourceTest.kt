@@ -36,7 +36,11 @@ class AniLibriaExtraSourceTest : BaseUnitTest() {
     private fun details(malId: Int?) = AnimeDetails(
         id = 1, animeUrl = "u", title = "Фрирен", description = "", poster = null,
         rating = AnimeRating(null, null, null, null, null), genres = emptyList(), year = null, ageRating = null,
-        views = null, status = null, type = null, episodes = null, otherTitles = listOf("Frieren"), creators = emptyList(),
+        views = null, status = null, type = null, episodes = null,
+        otherTitles = listOf(
+            "Frieren",
+        ),
+        creators = emptyList(),
         studios = emptyList(), viewingOrder = emptyList(), screenshots = emptyList(), malId = malId,
     )
 
@@ -45,25 +49,45 @@ class AniLibriaExtraSourceTest : BaseUnitTest() {
         malId = 52991,
         episodes = listOf(
             AniLibriaEpisode(
-                1, null, "https://cache.libria.fun/a480.m3u8?x=1", null, "https://other.host/a1080.m3u8", 1560,
+                1,
+                null,
+                "https://cache.libria.fun/a480.m3u8?x=1",
+                null,
+                "https://other.host/a1080.m3u8",
+                1560,
                 AniLibriaSkip(5, 95),
             ),
             AniLibriaEpisode(2, null, null, "b720", null, null, null),
         ),
     )
 
-    private fun variant(id: Int, dubbing: Boolean, vararg episodes: Int) = SourceVariant(
+    private fun variant(
+        id: Int,
+        dubbing: Boolean,
+        vararg episodes: Int,
+    ) = SourceVariant(
         key = id.toString(),
         isDubbing = dubbing,
-        episodes = episodes.map { SourceEpisode(number = it, durationSec = 1560, openingStartSec = 5, openingEndSec = 95) },
+        episodes = episodes.map {
+            SourceEpisode(number = it, durationSec = 1560, openingStartSec = 5, openingEndSec = 95)
+        },
     )
 
     private fun anilibria(vararg variants: SourceVariant) = SourceAvailability(
-        sourceId = "anilibria", key = variants.first().key, url = "https://x", episodesAvailable = 2,
-        episodesTotal = null, ongoing = false, qualities = emptyList(), variants = variants.toList(),
+        sourceId = "anilibria",
+        key = variants.first().key,
+        url = "https://x",
+        episodesAvailable = 2,
+        episodesTotal = null,
+        ongoing = false,
+        qualities = emptyList(),
+        variants = variants.toList(),
     )
 
-    private fun answer(sources: List<SourceAvailability> = emptyList(), failed: Set<String> = emptySet()) = AvailabilityAnswer(sources, failed)
+    private fun answer(
+        sources: List<SourceAvailability> = emptyList(),
+        failed: Set<String> = emptySet(),
+    ) = AvailabilityAnswer(sources, failed)
 
     private fun videoRepository() = AniLibriaExtraVideoRepository(FindSourceAvailabilityUseCase(availability))
 
@@ -72,7 +96,8 @@ class AniLibriaExtraSourceTest : BaseUnitTest() {
 
     @Test
     fun `videos are built per episode from the variants with source urls and skips`() = runTest {
-        coEvery { availability.find(any()) } returns answer(listOf(anilibria(variant(9542, false, 2, 1), variant(9600, true, 1))))
+        coEvery { availability.find(any()) } returns
+            answer(listOf(anilibria(variant(9542, false, 2, 1), variant(9600, true, 1))))
 
         val videos = videoRepository().videos(details(52991))
 
@@ -93,7 +118,9 @@ class AniLibriaExtraSourceTest : BaseUnitTest() {
 
         videoRepository().videos(details(52991))
 
-        io.mockk.coVerify { availability.find(AvailabilityLookup(52991, "Фрирен", listOf("Frieren"), null, null, null)) }
+        io.mockk.coVerify {
+            availability.find(AvailabilityLookup(52991, "Фрирен", listOf("Frieren"), null, null, null))
+        }
     }
 
     @Test
@@ -107,12 +134,15 @@ class AniLibriaExtraSourceTest : BaseUnitTest() {
     fun `source that failed to answer is an error and not an empty list`() = runTest {
         coEvery { availability.find(any()) } returns answer(failed = setOf("anilibria"))
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { videoRepository().videos(details(1)) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { videoRepository().videos(details(1)) }
+        }
     }
 
     @Test
     fun `variant whose key is not a release id is skipped`() = runTest {
-        coEvery { availability.find(any()) } returns answer(listOf(anilibria(variant(9542, false, 1), SourceVariant("abc", false, emptyList()))))
+        coEvery { availability.find(any()) } returns
+            answer(listOf(anilibria(variant(9542, false, 1), SourceVariant("abc", false, emptyList()))))
 
         assertEquals(listOf("source://anilibria/9542/1"), videoRepository().videos(details(1)).map { it.iframeUrl })
     }

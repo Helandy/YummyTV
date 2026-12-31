@@ -28,12 +28,12 @@ internal fun LocalNetworkPermissionMobileDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.account_local_network_permission_title)) },
         confirmText = stringResource(
-                        if (isBlocked) {
-                            Res.string.account_local_network_permission_open_settings
-                        } else {
-                            Res.string.account_local_network_permission_allow
-                        },
-                    ),
+            if (isBlocked) {
+                Res.string.account_local_network_permission_open_settings
+            } else {
+                Res.string.account_local_network_permission_allow
+            },
+        ),
         onConfirm = if (isBlocked) onOpenSettings else onConfirm,
         dismissText = stringResource(Res.string.account_local_network_permission_later),
         onDismiss = onDismiss,

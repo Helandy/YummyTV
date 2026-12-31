@@ -24,15 +24,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
@@ -41,6 +36,8 @@ import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
 import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.feature.home.resources.Res
 import su.afk.yummy.tv.feature.home.resources.continue_watching
+import su.afk.yummy.tv.feature.home.ui.tv.view.row.homeTvRowKeyNavigation
+
 @Composable
 internal fun ContinueWatchingSection(
     items: List<HomeContinueWatchingItem>,
@@ -67,11 +64,7 @@ internal fun ContinueWatchingSection(
     // Размер ряда на момент длинного нажатия: если запись убрали, фокус нужно вернуть в ряд.
     var itemsSizeBeforeLongClick by remember { mutableIntStateOf(-1) }
     val rowFocusRequesterToUse = rowFocusRequester ?: remember { FocusRequester() }
-    val focusRequesters = remember(items.size) {
-        List(items.size) { FocusRequester() }
-    }
-
-    fun HomeContinueWatchingItem.focusKey(): String = "$animeId:$videoId:$episode:$episodeUrl"
+    val focusRequesters = remember(items.size) { List(items.size) { FocusRequester() } }
 
     // Вход в ряд всегда ведёт на первую карточку: список отсортирован по свежести,
     // и после просмотра самая актуальная запись оказывается первой.
@@ -80,8 +73,7 @@ internal fun ContinueWatchingSection(
 
     suspend fun requestItemFocus(index: Int) {
         val target = index.coerceIn(0, items.lastIndex)
-        val isVisible = listState.layoutInfo.visibleItemsInfo.any { it.index == target }
-        if (!isVisible) {
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == target }) {
             listState.scrollToItem(target)
         }
         requestFocusUntilTimeout(focusRequesterForItem(target))
@@ -101,12 +93,14 @@ internal fun ContinueWatchingSection(
     // Обработчик для requestRowFocus дашборда: rowFocusRequester прикреплён к первой карточке,
     // которая может быть не скомпонована, если ряд проскроллен вправо — сначала подкручиваем
     // ряд к началу, иначе requestFocus() гарантированно фейлится.
-    val restoreItemFocus by rememberUpdatedState<suspend () -> Boolean>(handler@{
-        if (listState.layoutInfo.visibleItemsInfo.none { it.index == 0 }) {
-            listState.scrollToItem(0)
-        }
-        requestFocusUntilTimeout(focusRequesterForItem(0))
-    })
+    val restoreItemFocus by rememberUpdatedState<suspend () -> Boolean>(
+        handler@{
+            if (listState.layoutInfo.visibleItemsInfo.none { it.index == 0 }) {
+                listState.scrollToItem(0)
+            }
+            requestFocusUntilTimeout(focusRequesterForItem(0))
+        },
+    )
     DisposableEffect(Unit) {
         registerFocusHandler { restoreItemFocus() }
         onDispose { registerFocusHandler(null) }
@@ -115,8 +109,7 @@ internal fun ContinueWatchingSection(
     // Пока ряд не в фокусе, держим первую карточку скомпонованной — к ней прикреплён
     // rowFocusRequester, через который в ряд входят снаружи и в обход обработчика.
     LaunchedEffect(items) {
-        if (rowHasFocus.value) return@LaunchedEffect
-        if (listState.layoutInfo.visibleItemsInfo.none { it.index == 0 }) {
+        if (!rowHasFocus.value && listState.layoutInfo.visibleItemsInfo.none { it.index == 0 }) {
             listState.scrollToItem(0)
         }
     }
@@ -127,7 +120,6 @@ internal fun ContinueWatchingSection(
         val sizeBefore = itemsSizeBeforeLongClick
         if (sizeBefore < 0 || items.size >= sizeBefore) return@LaunchedEffect
         itemsSizeBeforeLongClick = -1
-        if (items.isEmpty()) return@LaunchedEffect
         val target = lastFocusedIndex.coerceIn(0, items.lastIndex)
         requestItemFocus(target)
         rememberFocusedItem(target)
@@ -154,8 +146,7 @@ internal fun ContinueWatchingSection(
                     if (!state.hasFocus) {
                         currentFocusedIndex = -1
                         cancelPendingFocusMove()
-                    }
-                    if (state.hasFocus && !hadFocus) {
+                    } else if (!hadFocus) {
                         isRestoring.value = true
                         focusMoveJob?.cancel()
                         focusMoveJob = scope.launch {
@@ -165,46 +156,21 @@ internal fun ContinueWatchingSection(
                         }
                     }
                 }
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionLeft -> {
-                            val focusedIndex = currentFocusedIndex
-                                .takeIf { it in items.indices }
-                                ?: lastFocusedIndex
-                            if (focusedIndex <= 0) {
-                                cancelPendingFocusMove()
-                                mainMenuFocusRequester?.requestFocus()
-                                mainMenuFocusRequester != null
-                            } else {
-                                false
-                            }
-                        }
-
-                        Key.DirectionRight -> false
-
-                        Key.DirectionUp -> {
-                            cancelPendingFocusMove()
-                            onMoveUp?.invoke()
-                            onMoveUp != null
-                        }
-
-                        Key.DirectionDown -> {
-                            cancelPendingFocusMove()
-                            onMoveDown?.invoke()
-                            onMoveDown != null
-                        }
-
-                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> false
-
-                        else -> false
-                    }
-                }
-                .tvFocusRestorer(
-                    fallback = focusRequesterForItem(0),
-                ),
+                .homeTvRowKeyNavigation(
+                    resolveFocusedIndex = {
+                        currentFocusedIndex.takeIf { it in items.indices } ?: lastFocusedIndex
+                    },
+                    mainMenuFocusRequester = mainMenuFocusRequester,
+                    onCancelPendingFocusMove = ::cancelPendingFocusMove,
+                    onMoveUp = onMoveUp,
+                    onMoveDown = onMoveDown,
+                )
+                .tvFocusRestorer(fallback = focusRequesterForItem(0)),
         ) {
-            itemsIndexed(items = items, key = { _, e -> e.focusKey() }) { index, entry ->
+            itemsIndexed(
+                items = items,
+                key = { _, e -> "${e.animeId}:${e.videoId}:${e.episode}:${e.episodeUrl}" },
+            ) { index, entry ->
                 ContinueWatchingCard(
                     entry = entry,
                     isLoading = entry.animeId == launchingAnimeId,

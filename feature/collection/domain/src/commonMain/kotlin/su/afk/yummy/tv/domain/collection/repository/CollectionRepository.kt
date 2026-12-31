@@ -16,8 +16,14 @@ interface CollectionRepository {
         sort: CollectionSort = CollectionSort.NEW,
     ): CollectionSummaryPage
     suspend fun createCollection(request: CreateCollectionRequest): Int
-    suspend fun updateCollection(id: Int, request: UpdateCollectionRequest): Boolean
+    suspend fun updateCollection(
+        id: Int,
+        request: UpdateCollectionRequest,
+    ): Boolean
     suspend fun deleteCollection(id: Int): Boolean
-    suspend fun voteCollection(id: Int, vote: CollectionVote): CollectionVoteResult
+    suspend fun voteCollection(
+        id: Int,
+        vote: CollectionVote,
+    ): CollectionVoteResult
     suspend fun removeCollectionVote(id: Int): CollectionVoteResult
 }

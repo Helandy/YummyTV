@@ -3,13 +3,10 @@ package su.afk.yummy.tv.feature.settings.ui.mobile.view.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.settings.WatchedThresholds
 import su.afk.yummy.tv.feature.settings.SettingsState
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSliderRow
-import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_manage_library_lists_hint
 import su.afk.yummy.tv.feature.settings.resources.settings_auto_manage_library_lists_label
@@ -22,6 +19,9 @@ import su.afk.yummy.tv.feature.settings.resources.settings_watched_minutes_value
 import su.afk.yummy.tv.feature.settings.resources.settings_watched_short_label
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.hint
 import su.afk.yummy.tv.feature.settings.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSection
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileSliderRow
+import su.afk.yummy.tv.feature.settings.ui.mobile.view.SettingsMobileToggleRow
 
 @Composable
 internal fun SettingsMobileWatchProgressContent(

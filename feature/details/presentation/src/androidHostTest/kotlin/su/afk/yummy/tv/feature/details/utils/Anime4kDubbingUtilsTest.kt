@@ -39,8 +39,18 @@ class Anime4kDubbingUtilsTest : BaseUnitTest() {
         assertNull(pickBalancerVideo(emptyList(), "Shiza", "AniLibria"))
     }
 
-    private fun video(id: Int, dubbing: String, views: Int) = AnimeVideo(
-        id = id, episode = "1", dubbing = dubbing, player = "4K", playerId = null,
-        iframeUrl = "source://anime4k/1/1/1/$dubbing", durationSeconds = null, views = views,
+    private fun video(
+        id: Int,
+        dubbing: String,
+        views: Int,
+    ) = AnimeVideo(
+        id = id,
+        episode = "1",
+        dubbing = dubbing,
+        player = "4K",
+        playerId = null,
+        iframeUrl = "source://anime4k/1/1/1/$dubbing",
+        durationSeconds = null,
+        views = views,
     )
 }

@@ -8,9 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.io.IOException
 
 /** Сайт ailiberty.top: страница релиза со скриптом плеера. Заголовков не нужно: плейлисты отдаются и без Referer. */
-internal class AiLibertyApi(
-    private val client: HttpClient,
-) {
+internal class AiLibertyApi(private val client: HttpClient) {
     /** HTML страницы релиза; `null` при 404: релиза на сайте больше нет. */
     suspend fun getReleasePage(url: String): String? {
         val response = client.get(url)

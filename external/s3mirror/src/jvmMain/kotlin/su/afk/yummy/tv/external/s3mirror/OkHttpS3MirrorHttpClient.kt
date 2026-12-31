@@ -28,8 +28,9 @@ class OkHttpS3MirrorHttpClient(
         return endpointSelector.orderedBaseUrls().map { base -> "$base/$clean" }
     }
 
-    override suspend fun fetchText(relativePath: String): Result<String> =
-        fetchBytes(relativePath).map { it.toString(Charsets.UTF_8) }
+    override suspend fun fetchText(relativePath: String): Result<String> = fetchBytes(relativePath).map {
+        it.toString(Charsets.UTF_8)
+    }
 
     override suspend fun fetchBytes(relativePath: String): Result<ByteArray> =
         fetchBytesConditional(relativePath, ifNoneMatch = null).mapCatching { result ->
@@ -73,7 +74,9 @@ class OkHttpS3MirrorHttpClient(
                             val bytes = response.body.bytes()
                             val etag = response.header("ETag")
                             val lastModifiedSec = parseLastModifiedSec(response.header("Last-Modified"))
-                            return@withContext Result.success(ConditionalBytesResult.Content(bytes, etag, lastModifiedSec))
+                            return@withContext Result.success(
+                                ConditionalBytesResult.Content(bytes, etag, lastModifiedSec),
+                            )
                         }
 
                         404 -> {
@@ -122,6 +125,8 @@ class OkHttpS3MirrorHttpClient(
 
     private fun parseLastModifiedSec(header: String?): Long? {
         val raw = header?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        return runCatching { ZonedDateTime.parse(raw, DateTimeFormatter.RFC_1123_DATE_TIME).toEpochSecond() }.getOrNull()
+        return runCatching {
+            ZonedDateTime.parse(raw, DateTimeFormatter.RFC_1123_DATE_TIME).toEpochSecond()
+        }.getOrNull()
     }
 }

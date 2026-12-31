@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,8 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -28,27 +25,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import su.afk.yummy.tv.core.common.episode.episodeGroupKey
-import su.afk.yummy.tv.core.common.player.isKodikPlayerUrl
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
 import su.afk.yummy.tv.core.designsystem.focus.TvTopAnchoredFocusInset
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvGridStartExtent
 import su.afk.yummy.tv.core.designsystem.focus.rememberTvTopAnchoredGridBringIntoViewSpec
-import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
-import su.afk.yummy.tv.core.designsystem.focus.tvGridHeaderBringIntoView
 import su.afk.yummy.tv.core.designsystem.focus.tvLazyGridRowFocusNavigation
 import su.afk.yummy.tv.core.designsystem.focus.tvWholeItemBringIntoView
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
@@ -62,10 +51,9 @@ import su.afk.yummy.tv.feature.details.episodes.model.EpisodeWatchFilter
 import su.afk.yummy.tv.feature.details.episodes.utils.rangeIndexForEpisodeIndex
 import su.afk.yummy.tv.feature.details.episodes.utils.watchStatus
 import su.afk.yummy.tv.feature.details.model.DetailsWatchProgressIndex
-import su.afk.yummy.tv.feature.details.resources.Res
-import su.afk.yummy.tv.feature.details.resources.details_episodes_count_title
-import su.afk.yummy.tv.feature.details.resources.details_episodes_filter_empty
-import su.afk.yummy.tv.feature.details.ui.tv.utils.isAlloha
+import su.afk.yummy.tv.feature.details.ui.tv.episodes.view.grid.EpisodesGridHeader
+import su.afk.yummy.tv.feature.details.ui.tv.episodes.view.grid.pickDefaultEpisodeVideo
+import su.afk.yummy.tv.feature.details.ui.tv.episodes.view.grid.scrollAndFocusEpisodeItem
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -117,13 +105,16 @@ internal fun EpisodesGrid(
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val horizontalSpacing = TvCardSpacing.Horizontal
-            val gridColumnCount =
-                (((maxWidth - TvScreenPadding.Horizontal - TvScreenPadding.Horizontal).value + horizontalSpacing.value) /
-                    (EpisodeCardMinWidth.value + horizontalSpacing.value)).toInt()
-                    .coerceAtLeast(1)
             // Для любой серии первого ряда стартуем с шапки (index 0): так сразу видны заголовок,
             // фильтр и чипы диапазонов, а при возврате из плеера на первый ряд нет скачка 1 → 0.
             // Для серий ниже первого ряда стартуем сразу с нужной карточки (lastFocusedIndex + 1).
+            val gridColumnCount = (
+                (
+                    (maxWidth - TvScreenPadding.Horizontal - TvScreenPadding.Horizontal).value +
+                        horizontalSpacing.value
+                    ) /
+                    (EpisodeCardMinWidth.value + horizontalSpacing.value)
+                ).toInt().coerceAtLeast(1)
             val initialGridIndex = if (lastFocusedIndex < gridColumnCount) {
                 0
             } else {
@@ -134,32 +125,23 @@ internal fun EpisodesGrid(
             val gridTopPadding = if (showEpisodeInfoPanel) 8.dp else TvScreenPadding.Vertical
             val gridStartExtent = rememberTvGridStartExtent(gridTopPadding, TvCardSpacing.Vertical)
 
-            fun requestEpisodeFocus(index: Int, scrollToEpisode: Boolean = true) {
+            fun requestEpisodeFocus(
+                index: Int,
+                scrollToEpisode: Boolean = true,
+            ) {
                 if (episodeGroups.isEmpty()) return
                 val target = index.coerceIn(0, episodeGroups.lastIndex)
                 lastFocusedIndex = target
                 isRestoringFocus = true
                 scope.launch {
                     try {
-                        val gridIndex = target + 1
-                        if (scrollToEpisode) {
-                            val scrollTarget = if (target < gridColumnCount) 0 else gridIndex
-                            val isAtHeader = gridState.firstVisibleItemIndex == 0 &&
-                                gridState.firstVisibleItemScrollOffset == 0
-                            val isTargetVisible = gridState.layoutInfo.visibleItemsInfo.any {
-                                it.index == gridIndex
-                            }
-                            val shouldScroll = if (scrollTarget == 0) !isAtHeader else !isTargetVisible
-                            if (shouldScroll) {
-                                gridState.scrollToItem(scrollTarget)
-                                withTimeoutOrNull(500L) {
-                                    snapshotFlow {
-                                        gridState.layoutInfo.visibleItemsInfo.any { it.index == gridIndex }
-                                    }.first { it }
-                                }
-                            }
-                        }
-                        focusRequesters.getOrNull(target)?.let { requestFocusUntilTimeout(it) }
+                        scrollAndFocusEpisodeItem(
+                            gridState = gridState,
+                            target = target,
+                            gridColumnCount = gridColumnCount,
+                            scrollToEpisode = scrollToEpisode,
+                            requester = focusRequesters.getOrNull(target),
+                        )
                     } finally {
                         isRestoringFocus = false
                     }
@@ -182,19 +164,14 @@ internal fun EpisodesGrid(
                         .fillMaxSize()
                         .focusRequester(gridFocusRequester)
                         .tvFocusRestorer(
-                            fallback = focusRequesters.getOrNull(lastFocusedIndex)
-                                ?: FocusRequester.Default,
+                            fallback = focusRequesters.getOrNull(lastFocusedIndex) ?: FocusRequester.Default,
                             enabled = episodeGroups.isNotEmpty(),
                         )
                         .onFocusChanged { state ->
-                            val hadFocus = gridHasFocus
+                            val gainedFocus = state.isFocused && !gridHasFocus
                             gridHasFocus = state.hasFocus
-                            if (!state.hasFocus) {
-                                isRestoringFocus = false
-                            }
-                            if (state.isFocused && !hadFocus && episodeGroups.isNotEmpty() &&
-                                !isRestoringFocus
-                            ) {
+                            if (!state.hasFocus) isRestoringFocus = false
+                            if (gainedFocus && episodeGroups.isNotEmpty() && !isRestoringFocus) {
                                 requestEpisodeFocus(lastFocusedIndex)
                             }
                         }
@@ -209,58 +186,21 @@ internal fun EpisodesGrid(
                     verticalArrangement = Arrangement.spacedBy(TvCardSpacing.Vertical + TvTopAnchoredFocusInset),
                 ) {
                     item(span = { GridItemSpan(maxLineSpan) }, contentType = { "header" }) {
-                        Column(
-                            modifier = gridStartExtent.measure
-                                .tvGridHeaderBringIntoView()
-                                .fillMaxWidth()
-                                .padding(bottom = 2.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = stringResource(
-                                        Res.string.details_episodes_count_title,
-                                        episodeGroups.size,
-                                    ),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                )
-                                EpisodeWatchFilterChips(
-                                    selected = watchFilter,
-                                    onSelected = { filter ->
-                                        lastFocusedIndex = 0
-                                        scope.launch { gridState.scrollToItem(0) }
-                                        onWatchFilterSelected(filter)
-                                    },
-                                )
-                            }
-                            if (episodeRanges.isNotEmpty()) {
-                                EpisodeRangeChips(
-                                    ranges = episodeRanges,
-                                    selectedRangeIndex = selectedRangeIndex,
-                                    onRangeSelected = { range ->
-                                        requestEpisodeFocus(
-                                            index = range.startIndex,
-                                            scrollToEpisode = true,
-                                        )
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 12.dp),
-                                )
-                            }
-                            if (episodeGroups.isEmpty()) {
-                                Text(
-                                    text = stringResource(Res.string.details_episodes_filter_empty),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 16.dp),
-                                )
-                            }
-                        }
+                        EpisodesGridHeader(
+                            episodeCount = episodeGroups.size,
+                            episodeRanges = episodeRanges,
+                            selectedRangeIndex = selectedRangeIndex,
+                            watchFilter = watchFilter,
+                            onWatchFilterSelected = { filter ->
+                                lastFocusedIndex = 0
+                                scope.launch { gridState.scrollToItem(0) }
+                                onWatchFilterSelected(filter)
+                            },
+                            onRangeSelected = { range ->
+                                requestEpisodeFocus(index = range.startIndex, scrollToEpisode = true)
+                            },
+                            modifier = gridStartExtent.measure,
+                        )
                     }
 
                     itemsIndexed(
@@ -283,14 +223,7 @@ internal fun EpisodesGrid(
                             ),
                             onClick = {
                                 lastFocusedIndex = index
-                                val kodikOpts = groupVideos.filter {
-                                    it.iframeUrl.isKodikPlayerUrl() && !it.isAlloha()
-                                }
-                                val pick = (kodikOpts.firstOrNull { it.dubbing == bestDubbing }
-                                    ?: kodikOpts.firstOrNull())
-                                    ?: groupVideos.firstOrNull { !it.isAlloha() }
-                                    ?: groupVideos.first()
-                                onVideoSelected(pick)
+                                onVideoSelected(pickDefaultEpisodeVideo(groupVideos, bestDubbing))
                             },
                             onLongClick = {
                                 lastFocusedIndex = index
@@ -310,9 +243,7 @@ internal fun EpisodesGrid(
                                     lazyIndexOffset = 1,
                                 )
                                 .onFocusChanged {
-                                    if (it.hasFocus && !isRestoringFocus) {
-                                        lastFocusedIndex = index
-                                    }
+                                    if (it.hasFocus && !isRestoringFocus) lastFocusedIndex = index
                                 },
                         )
                     }

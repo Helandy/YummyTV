@@ -11,11 +11,11 @@ import org.junit.Test
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.core.utils.network.BrowserUserAgentProvider
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
-import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
 import su.afk.yummy.tv.domain.player.model.PlayerStreamUnavailableCause
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpClient
+import su.afk.yummy.tv.feature.player.extractor.network.PlayerHttpResponse
 
 class SibnetExtractorTest : BaseUnitTest() {
 
@@ -32,7 +32,10 @@ class SibnetExtractorTest : BaseUnitTest() {
 
     private fun request() = PlayerStreamRequest(iframeUrl = IFRAME_URL, autoQualityLabel = "auto")
 
-    private fun stubPage(status: Int, body: String) {
+    private fun stubPage(
+        status: Int,
+        body: String,
+    ) {
         coEvery { httpClient.getText(any(), any(), any()) } returns
             PlayerHttpResponse(status, body, emptyMap())
     }

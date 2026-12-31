@@ -1,16 +1,17 @@
 package su.afk.yummy.tv.core.utils.formatting
 
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Единый формат даты для лент (рецензии, посты, видео блогеров): «день месяц, часы:минуты».
  * Вход — Unix-время в секундах. Единый источник, чтобы не плодить inline-[java.text.DateFormat] по фичам.
  */
-actual fun Long.formatFeedDateTime(): String =
-    SimpleDateFormat("d MMMM, HH:mm", Locale.getDefault()).format(Date(this * 1_000L))
+actual fun Long.formatFeedDateTime(): String = DateTimeFormatter.ofPattern("d MMMM, HH:mm", Locale.getDefault())
+    .format(Instant.ofEpochSecond(this).atZone(ZoneId.systemDefault()))
 
 /**
  * Дата выхода серии для карточек: «3 окт» или «3 окт, 17:30», если время известно. Месяц короткий —
@@ -22,9 +23,9 @@ actual fun Long.formatFeedDateTime(): String =
  */
 actual fun Long.formatAirDate(): String {
     val dayOnly = this % SECONDS_IN_DAY == 0L
-    val format = SimpleDateFormat(if (dayOnly) "d MMM" else "d MMM, HH:mm", Locale.getDefault())
-    if (dayOnly) format.timeZone = TimeZone.getTimeZone("UTC")
-    return format.format(Date(this * 1_000L))
+    val zone = if (dayOnly) ZoneOffset.UTC else ZoneId.systemDefault()
+    return DateTimeFormatter.ofPattern(if (dayOnly) "d MMM" else "d MMM, HH:mm", Locale.getDefault())
+        .format(Instant.ofEpochSecond(this).atZone(zone))
 }
 
 private const val SECONDS_IN_DAY = 24L * 60L * 60L
@@ -36,5 +37,6 @@ private const val SECONDS_IN_DAY = 24L * 60L * 60L
 actual fun Long.formatCommentDateTime(): String {
     val locale = Locale.getDefault()
     val pattern = if (locale.language == "ru") "d MMM yyyy 'в' HH:mm" else "d MMM yyyy, HH:mm"
-    return SimpleDateFormat(pattern, locale).format(Date(this * 1_000L))
+    return DateTimeFormatter.ofPattern(pattern, locale)
+        .format(Instant.ofEpochSecond(this).atZone(ZoneId.systemDefault()))
 }

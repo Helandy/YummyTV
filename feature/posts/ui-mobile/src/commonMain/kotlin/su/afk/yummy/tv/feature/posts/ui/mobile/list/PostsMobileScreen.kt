@@ -13,10 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSortDropdown
 import su.afk.yummy.tv.core.designsystem.mobile.MobileSwipeableTabsPager
@@ -26,9 +26,9 @@ import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileTextTabs
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.domain.posts.model.PostSort
 import su.afk.yummy.tv.feature.posts.list.PostsListState
-import su.afk.yummy.tv.feature.posts.ui.mobile.view.PostsList
 import su.afk.yummy.tv.feature.posts.resources.Res
 import su.afk.yummy.tv.feature.posts.resources.posts_all
+import su.afk.yummy.tv.feature.posts.ui.mobile.view.PostsList
 import su.afk.yummy.tv.feature.posts.utils.labelRes
 
 @OptIn(ExperimentalMaterial3Api::class)

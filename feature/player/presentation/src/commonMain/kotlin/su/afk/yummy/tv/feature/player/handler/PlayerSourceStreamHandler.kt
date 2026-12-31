@@ -160,13 +160,13 @@ internal class PlayerSourceStreamHandler(
     fun preparingStreamResolve(
         state: PlayerState.State,
         preserveCurrentStream: Boolean = false,
-    ): PlayerState.State =
-        if (preserveCurrentStream) {
-            state.copy(
-                playerError = null,
-                kodikBlockedError = null,
-            )
-        } else state.copy(
+    ): PlayerState.State = if (preserveCurrentStream) {
+        state.copy(
+            playerError = null,
+            kodikBlockedError = null,
+        )
+    } else {
+        state.copy(
             streamUrl = null,
             streamHeaders = emptyMap(),
             servers = null,
@@ -187,6 +187,7 @@ internal class PlayerSourceStreamHandler(
             allohaSubtitles = emptyList(),
             selectedAllohaSubtitleIndex = null,
         )
+    }
 
     /**
      * Превращает активный iframe в playable stream.
@@ -211,6 +212,13 @@ internal class PlayerSourceStreamHandler(
     ): PlayerStreamLoadResult {
         var lastStatus: PlayerStreamResolveStatus? = null
         val details = mutableListOf<ResolveDetail>()
+        val resolveContext = StreamResolveContext(
+            pendingResume = pendingResume,
+            destinationResumeMs = destinationResumeMs,
+            resumeMode = resumeMode,
+            refreshSourcesOnFailure = refreshSourcesOnFailure,
+            retryAttempts = retryAttempts,
+        )
         val result = runSuspendCatching {
             streamHandler.resolve(
                 state = state,
@@ -229,112 +237,140 @@ internal class PlayerSourceStreamHandler(
                 durationMs = durationMs,
             )
         }.getOrElse { exception ->
-            if (refreshSourcesOnFailure) {
-                return PlayerStreamLoadResult.RefreshSources(resumeMode)
-            }
-            analytics.eventStreamResolveFailed(
-                state = state,
-                reason = PlayerStreamResult.REASON_EXCEPTION,
-                positionMs = pendingResume ?: 0L,
-                retryAttempts = retryAttempts,
-                throwable = exception,
-            )
-            return PlayerStreamLoadResult.State(
-                state.copy(
-                    streamUrl = null,
-                    streamHeaders = emptyMap(),
-                    servers = null,
-                    streamQualityMap = null,
-                    playerError = streamHandler.withFailedStep(
-                        streamHandler.playbackErrorMessage(
-                            exception.message ?: exception.message.orEmpty()
-                        ),
-                        lastStatus,
-                        details.toList(),
-                        replaceGenericMessage = true,
+            return handleStreamResolveException(state, exception, resolveContext, lastStatus, details)
+        }
+
+        return handleStreamResolveResult(state, result, resolveContext, lastStatus, details)
+    }
+
+    private data class StreamResolveContext(
+        val pendingResume: Long?,
+        val destinationResumeMs: Long?,
+        val resumeMode: PlayerStreamResumeMode,
+        val refreshSourcesOnFailure: Boolean,
+        val retryAttempts: Int,
+    )
+
+    private fun handleStreamResolveException(
+        state: PlayerState.State,
+        exception: Throwable,
+        context: StreamResolveContext,
+        lastStatus: PlayerStreamResolveStatus?,
+        details: List<ResolveDetail>,
+    ): PlayerStreamLoadResult {
+        if (context.refreshSourcesOnFailure) {
+            return PlayerStreamLoadResult.RefreshSources(context.resumeMode)
+        }
+        analytics.eventStreamResolveFailed(
+            state = state,
+            reason = PlayerStreamResult.REASON_EXCEPTION,
+            positionMs = context.pendingResume ?: 0L,
+            retryAttempts = context.retryAttempts,
+            throwable = exception,
+        )
+        return PlayerStreamLoadResult.State(
+            state.copy(
+                streamUrl = null,
+                streamHeaders = emptyMap(),
+                servers = null,
+                streamQualityMap = null,
+                playerError = streamHandler.withFailedStep(
+                    streamHandler.playbackErrorMessage(
+                        exception.message ?: exception.message.orEmpty(),
                     ),
+                    lastStatus,
+                    details.toList(),
+                    replaceGenericMessage = true,
                 ),
-                consumedDestinationResume = false,
+            ),
+            consumedDestinationResume = false,
+        )
+    }
+
+    private fun handleStreamResolveResult(
+        state: PlayerState.State,
+        result: PlayerStreamResult,
+        context: StreamResolveContext,
+        lastStatus: PlayerStreamResolveStatus?,
+        details: List<ResolveDetail>,
+    ): PlayerStreamLoadResult = when (result) {
+        is PlayerStreamResult.Stream -> {
+            analytics.eventStreamStarted(state)
+            PlayerStreamLoadResult.State(
+                state.copy(
+                    streamHeaders = result.headers,
+                    servers = result.servers,
+                    streamQualityMap = result.qualities,
+                    selectedQuality = result.selectedQuality,
+                    allohaAudioTracks = result.allohaAudioTracks,
+                    selectedAllohaAudioId = result.selectedAllohaAudioId,
+                    allohaSubtitles = result.allohaSubtitles,
+                    selectedAllohaSubtitleIndex = result.defaultSubtitleIndex,
+                    streamUrl = result.url,
+                    streamFailoverHost = result.failoverHost,
+                    streamSourceLabel = result.sourceLabel,
+                    resumeFromMs = result.resumeFromMs,
+                    dubbingResumeMs = if (result.consumedPendingResume) {
+                        -1L
+                    } else {
+                        state.dubbingResumeMs
+                    },
+                ),
+                consumedDestinationResume =
+                context.destinationResumeMs != null && context.pendingResume == context.destinationResumeMs,
             )
         }
 
-        return when (result) {
-            is PlayerStreamResult.Stream -> {
-                analytics.eventStreamStarted(state)
+        is PlayerStreamResult.KodikBlocked -> {
+            if (context.refreshSourcesOnFailure) {
+                PlayerStreamLoadResult.RefreshSources(context.resumeMode)
+            } else {
+                analytics.eventStreamResolveFailed(
+                    state = state,
+                    reason = PlayerStreamResult.REASON_KODIK_BLOCKED,
+                    positionMs = context.pendingResume ?: 0L,
+                    retryAttempts = context.retryAttempts,
+                    message = result.message,
+                )
                 PlayerStreamLoadResult.State(
-                    state.copy(
-                        streamHeaders = result.headers,
-                        servers = result.servers,
-                        streamQualityMap = result.qualities,
-                        selectedQuality = result.selectedQuality,
-                        allohaAudioTracks = result.allohaAudioTracks,
-                        selectedAllohaAudioId = result.selectedAllohaAudioId,
-                        allohaSubtitles = result.allohaSubtitles,
-                        selectedAllohaSubtitleIndex = result.defaultSubtitleIndex,
-                        streamUrl = result.url,
-                        streamFailoverHost = result.failoverHost,
-                        streamSourceLabel = result.sourceLabel,
-                        resumeFromMs = result.resumeFromMs,
-                        dubbingResumeMs = if (result.consumedPendingResume) {
-                            -1L
-                        } else {
-                            state.dubbingResumeMs
-                        },
-                    ),
-                    consumedDestinationResume =
-                        destinationResumeMs != null && pendingResume == destinationResumeMs,
+                    state.copy(kodikBlockedError = result.message),
+                    consumedDestinationResume = false,
                 )
             }
+        }
 
-            is PlayerStreamResult.KodikBlocked -> {
-                if (refreshSourcesOnFailure) {
-                    PlayerStreamLoadResult.RefreshSources(resumeMode)
-                } else {
-                    analytics.eventStreamResolveFailed(
-                        state = state,
-                        reason = PlayerStreamResult.REASON_KODIK_BLOCKED,
-                        positionMs = pendingResume ?: 0L,
-                        retryAttempts = retryAttempts,
-                        message = result.message,
-                    )
-                    PlayerStreamLoadResult.State(
-                        state.copy(kodikBlockedError = result.message),
-                        consumedDestinationResume = false,
-                    )
-                }
-            }
-
-            is PlayerStreamResult.PlayerError -> {
-                if (refreshSourcesOnFailure) {
-                    PlayerStreamLoadResult.RefreshSources(resumeMode)
-                } else {
-                    analytics.eventStreamResolveFailed(
-                        state = state,
-                        reason = result.reason,
-                        positionMs = pendingResume ?: 0L,
-                        retryAttempts = retryAttempts,
-                        message = result.detail ?: result.message,
-                    )
-                    PlayerStreamLoadResult.State(
-                        state.copy(
-                            playerError = streamHandler.withFailedStep(
-                                result.message,
-                                lastStatus,
-                                details.toList(),
-                                replaceGenericMessage = result.reason == PlayerStreamResult.REASON_FAILED,
-                                technicalReason = result.detail,
-                            )
+        is PlayerStreamResult.PlayerError -> {
+            if (context.refreshSourcesOnFailure) {
+                PlayerStreamLoadResult.RefreshSources(context.resumeMode)
+            } else {
+                analytics.eventStreamResolveFailed(
+                    state = state,
+                    reason = result.reason,
+                    positionMs = context.pendingResume ?: 0L,
+                    retryAttempts = context.retryAttempts,
+                    message = result.detail ?: result.message,
+                )
+                PlayerStreamLoadResult.State(
+                    state.copy(
+                        playerError = streamHandler.withFailedStep(
+                            result.message,
+                            lastStatus,
+                            details.toList(),
+                            replaceGenericMessage = result.reason == PlayerStreamResult.REASON_FAILED,
+                            technicalReason = result.detail,
                         ),
-                        consumedDestinationResume = false,
-                    )
-                }
+                    ),
+                    consumedDestinationResume = false,
+                )
             }
         }
     }
 
     /** Форматирует ошибки ExoPlayer, не запуская логику обновления источников. */
-    fun playbackErrorMessage(message: String, errorCode: String? = null): String =
-        streamHandler.playbackErrorMessage(message, errorCode)
+    fun playbackErrorMessage(
+        message: String,
+        errorCode: String? = null,
+    ): String = streamHandler.playbackErrorMessage(message, errorCode)
 
     suspend fun rememberServer(server: String) = streamHandler.rememberServer(server)
 
@@ -377,7 +413,5 @@ internal sealed interface PlayerStreamLoadResult {
     ) : PlayerStreamLoadResult
 
     /** Получение потока один раз упало, вызывающая сторона должна обновить источники и повторить. */
-    data class RefreshSources(
-        val resumeMode: PlayerStreamResumeMode,
-    ) : PlayerStreamLoadResult
+    data class RefreshSources(val resumeMode: PlayerStreamResumeMode) : PlayerStreamLoadResult
 }

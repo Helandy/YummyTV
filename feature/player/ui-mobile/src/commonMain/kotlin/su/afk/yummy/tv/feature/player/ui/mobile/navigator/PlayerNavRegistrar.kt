@@ -14,12 +14,14 @@ import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
  * встроенный экран плеера.
  */
 class PlayerNavRegistrar : IMobilePlayerEntry {
-    override fun register(builder: EntryProviderScope<NavKey>, nav: INavigationManager) =
-        with(builder) {
-            entry<PlayerDestination>(clazzContentKey = { PLAYER_CONTENT_KEY }) { dest ->
-                PlayerDestinationEntry(dest = dest, nav = nav)
-            }
+    override fun register(
+        builder: EntryProviderScope<NavKey>,
+        nav: INavigationManager,
+    ) = with(builder) {
+        entry<PlayerDestination>(clazzContentKey = { PLAYER_CONTENT_KEY }) { dest ->
+            PlayerDestinationEntry(dest = dest, nav = nav)
         }
+    }
 }
 
 @Composable

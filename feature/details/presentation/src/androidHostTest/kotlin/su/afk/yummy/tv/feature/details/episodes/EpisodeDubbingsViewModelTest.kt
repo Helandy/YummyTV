@@ -26,11 +26,11 @@ import su.afk.yummy.tv.domain.anime.repository.AnimeDetailsRepository
 import su.afk.yummy.tv.domain.anime.repository.AnimeVideosRepository
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeDetailsUseCase
 import su.afk.yummy.tv.domain.anime.usecase.GetAnimeVideosUseCase
-import su.afk.yummy.tv.feature.details.details.handler.playback
 import su.afk.yummy.tv.feature.details.DetailsAnalytics
 import su.afk.yummy.tv.feature.details.animeDetails
 import su.afk.yummy.tv.feature.details.details.handler.DetailsPlayerNavigationHandler
 import su.afk.yummy.tv.feature.details.details.handler.SourceStarsHandler
+import su.afk.yummy.tv.feature.details.details.handler.playback
 import su.afk.yummy.tv.feature.details.details.model.BalancerPickerState
 import su.afk.yummy.tv.feature.details.details.model.DetailsPlayerSelection
 import su.afk.yummy.tv.feature.details.episodes.dubbings.EpisodeDubbingsState.Event
@@ -80,7 +80,11 @@ class EpisodeDubbingsViewModelTest : BaseUnitTest() {
         analytics = DetailsAnalytics(tracker),
     )
 
-    private fun video(id: Int, dubbing: String, episode: String) = AnimeVideo(
+    private fun video(
+        id: Int,
+        dubbing: String,
+        episode: String,
+    ) = AnimeVideo(
         id = id,
         episode = episode,
         dubbing = dubbing,

@@ -27,7 +27,10 @@ interface LibraryStorage {
     )
 
     /** Обновляет оценку у тайтла, уже лежащего в библиотеке; `null` — оценка снята. */
-    suspend fun setUserRating(animeId: Int, rating: Int?)
+    suspend fun setUserRating(
+        animeId: Int,
+        rating: Int?,
+    )
 
     suspend fun remove(animeId: Int)
 

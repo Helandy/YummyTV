@@ -1,6 +1,5 @@
 package su.afk.yummy.tv.domain.account.model
 
-
 data class UserStats(
     val genres: List<UserGenreStat> = emptyList(),
     val ratings: List<UserRatingStat> = emptyList(),

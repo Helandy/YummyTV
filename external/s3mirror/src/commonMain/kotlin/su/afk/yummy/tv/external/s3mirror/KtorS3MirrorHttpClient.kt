@@ -30,8 +30,9 @@ class KtorS3MirrorHttpClient(
         return endpointSelector.orderedBaseUrls().map { base -> "$base/$clean" }
     }
 
-    override suspend fun fetchText(relativePath: String): Result<String> =
-        fetchBytes(relativePath).map { it.decodeToString() }
+    override suspend fun fetchText(relativePath: String): Result<String> = fetchBytes(relativePath).map {
+        it.decodeToString()
+    }
 
     override suspend fun fetchBytes(relativePath: String): Result<ByteArray> =
         fetchBytesConditional(relativePath, ifNoneMatch = null).mapCatching { result ->
@@ -75,7 +76,9 @@ class KtorS3MirrorHttpClient(
                         endpointSelector.markAvailable(base)
                         val bytes = response.readRawBytes()
                         val etag = response.headers["ETag"]
-                        return@withContext Result.success(ConditionalBytesResult.Content(bytes, etag, lastModifiedSec = null))
+                        return@withContext Result.success(
+                            ConditionalBytesResult.Content(bytes, etag, lastModifiedSec = null),
+                        )
                     }
 
                     404 -> {

@@ -20,7 +20,11 @@ class PlayerExtractorLogTest : BaseUnitTest() {
     private val error = slot<Throwable?>()
     private val message = slot<() -> String>()
 
-    private fun logged(url: String, reason: String = "reason", throwable: Throwable? = null): String {
+    private fun logged(
+        url: String,
+        reason: String = "reason",
+        throwable: Throwable? = null,
+    ): String {
         every { analytics.log(capture(tag), captureNullable(error), capture(message)) } just runs
         analytics.logExtractorFailure("Kodik", url, reason, throwable)
         return message.captured()

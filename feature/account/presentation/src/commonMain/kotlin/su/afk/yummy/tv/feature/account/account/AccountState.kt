@@ -56,6 +56,7 @@ class AccountState {
         data object UserSearchSelected : Event
         data object MySubscriptionsSelected : Event
         data object GlossarySelected : Event
+
         /** Пользователь нажал кнопку возврата. */
         data object BackSelected : Event
 

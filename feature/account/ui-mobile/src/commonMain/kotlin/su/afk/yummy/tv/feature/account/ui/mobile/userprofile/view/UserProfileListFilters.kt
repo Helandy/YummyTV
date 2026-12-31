@@ -1,8 +1,5 @@
 package su.afk.yummy.tv.feature.account.ui.mobile.userprofile.view
 
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,28 +8,30 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.core.designsystem.error.uiMessage
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTab
 import su.afk.yummy.tv.core.designsystem.mobile.tabs.MobileChipTabs
 import su.afk.yummy.tv.core.designsystem.paging.getOrNull
 import su.afk.yummy.tv.core.designsystem.paging.safeItemKey
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.domain.account.model.UserAnimeListItem
 import su.afk.yummy.tv.domain.account.model.UserFriend
 import su.afk.yummy.tv.domain.account.model.UserPostSummary
 import su.afk.yummy.tv.domain.account.model.UserProfileCounts
 import su.afk.yummy.tv.domain.account.model.UserReviewSummary
-import su.afk.yummy.tv.feature.account.ui.mobile.userprofile.utils.toMobileListFilterUi
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileEmptyText
-import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.user_profile_section_empty
 import su.afk.yummy.tv.feature.account.resources.user_profile_section_error
+import su.afk.yummy.tv.feature.account.ui.mobile.userprofile.utils.toMobileListFilterUi
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileEmptyText
+import su.afk.yummy.tv.feature.account.ui.mobile.view.common.AccountMobileLoadingIndicator
 import su.afk.yummy.tv.feature.account.userprofile.UserProfileState
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 /** Фильтры списков — те же компактные вкладки-чипы, что в библиотеке. */
 @Composable

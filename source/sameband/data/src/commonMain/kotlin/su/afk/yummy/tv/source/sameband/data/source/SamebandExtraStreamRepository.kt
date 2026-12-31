@@ -25,6 +25,9 @@ internal class SamebandExtraStreamRepository(
         }
     }
 
-    private fun SamebandStreams.toStream(): PlayerStreamResolveResult.Stream =
-        PlayerStreamResolveResult.Stream(url = qualities.values.last(), headers = headers, qualities = LinkedHashMap(qualities))
+    private fun SamebandStreams.toStream(): PlayerStreamResolveResult.Stream = PlayerStreamResolveResult.Stream(
+        url = qualities.values.last(),
+        headers = headers,
+        qualities = LinkedHashMap(qualities),
+    )
 }

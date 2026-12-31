@@ -1,9 +1,5 @@
 package su.afk.yummy.tv.feature.player.delegate
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_download_missing
-import su.afk.yummy.tv.feature.player.resources.player_local_file_title
-
 import su.afk.yummy.tv.core.error.api.StringProvider
 import su.afk.yummy.tv.core.model.anime.isContinueWatchingProgress
 import su.afk.yummy.tv.domain.player.usecase.GetWatchProgressUseCase
@@ -17,6 +13,9 @@ import su.afk.yummy.tv.feature.player.PlayerSourceGraph
 import su.afk.yummy.tv.feature.player.PlayerSourceSelection
 import su.afk.yummy.tv.feature.player.PlayerState
 import su.afk.yummy.tv.feature.player.mapper.toPlayerSkips
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_download_missing
+import su.afk.yummy.tv.feature.player.resources.player_local_file_title
 
 /**
  * Источники без сети: скачанная серия и локальный файл, открытый извне.
@@ -94,7 +93,11 @@ internal class PlayerOfflineSourceLoader(
     }
 
     /** Локальный файл (ACTION_VIEW, content://) — с отдельным data-source ([PlayerState.State.isLocalFile]). */
-    fun localFile(state: PlayerState.State, uri: String, title: String): PlayerState.State = state.copy(
+    fun localFile(
+        state: PlayerState.State,
+        uri: String,
+        title: String,
+    ): PlayerState.State = state.copy(
         animeTitle = title.takeIf(String::isNotBlank)
             ?: strings.getString(Res.string.player_local_file_title),
         animeId = 0,

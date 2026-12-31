@@ -7,12 +7,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
-import su.afk.yummy.tv.source.movy.data.mapper.toMovyStream
-import su.afk.yummy.tv.source.movy.data.mapper.movyVideos
-import su.afk.yummy.tv.source.movy.data.utils.movyEndpoint
 import su.afk.yummy.tv.source.availability.domain.model.SourceAvailability
 import su.afk.yummy.tv.source.availability.domain.model.SourceEpisode
 import su.afk.yummy.tv.source.availability.domain.model.SourceVariant
+import su.afk.yummy.tv.source.movy.data.mapper.movyVideos
+import su.afk.yummy.tv.source.movy.data.mapper.toMovyStream
+import su.afk.yummy.tv.source.movy.data.utils.movyEndpoint
 
 class MovyTest {
     private val response = Json.parseToJsonElement(
@@ -51,7 +51,13 @@ class MovyTest {
     fun episodeMapping() {
         val episodes = (1..2).map { SourceEpisode(it, null, null, null) }
         val source = SourceAvailability(
-            "movy", "one-piece-odmau", "https://www.movy.sx/browse/anime", 2, null, true, emptyList(),
+            "movy",
+            "one-piece-odmau",
+            "https://www.movy.sx/browse/anime",
+            2,
+            null,
+            true,
+            emptyList(),
             listOf(SourceVariant("sub", false, episodes), SourceVariant("dub", false, episodes.take(1))),
         )
         val videos = source.movyVideos("Sub", "Dub")

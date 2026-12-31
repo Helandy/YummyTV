@@ -208,8 +208,7 @@ class EpisodeRangeUtilsTest {
         )
     }
 
-    private fun groups(range: IntRange): List<EpisodeGroup> =
-        range.map { n -> group(n.toString()) }
+    private fun groups(range: IntRange): List<EpisodeGroup> = range.map { n -> group(n.toString()) }
 
     private fun group(episode: String) = EpisodeGroup(
         episode = episode,

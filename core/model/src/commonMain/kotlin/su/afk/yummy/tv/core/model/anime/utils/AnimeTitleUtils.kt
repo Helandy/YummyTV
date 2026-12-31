@@ -10,7 +10,10 @@ private const val WORD_END = """(?![\p{L}\p{N}_])"""
 private const val PREFIX = """[\s:,\-–—]*"""
 private const val NUMBER = """\p{Nd}+"""
 private val SEASON_SUFFIXES = listOf(
-    Regex("""$PREFIX$WORD_START(?:$NUMBER(?:st|nd|rd|th)|first|second|third|fourth|final)\s+season$WORD_END.*$""", RegexOption.IGNORE_CASE),
+    Regex(
+        """$PREFIX$WORD_START(?:$NUMBER(?:st|nd|rd|th)|first|second|third|fourth|final)\s+season$WORD_END.*$""",
+        RegexOption.IGNORE_CASE,
+    ),
     Regex("""$PREFIX${WORD_START}season\s+$NUMBER$WORD_END.*$""", RegexOption.IGNORE_CASE),
     Regex("""$PREFIX$WORD_START(?:part|cour)\s+$NUMBER$WORD_END.*$""", RegexOption.IGNORE_CASE),
     Regex("""$PREFIX$WORD_START$NUMBER\s*(?:сезон|часть)$WORD_END.*$""", RegexOption.IGNORE_CASE),
@@ -33,7 +36,11 @@ fun isLatinTitle(title: String): Boolean = LATIN.containsMatchIn(title) && !CYRI
  * затем кириллица, затем остальное (иероглифы). Порядок внутри группы сохраняется; повторы (в т.ч. совпадающие
  * с [title]) убираются, лимит применяется после сортировки.
  */
-fun prioritizeAnimeTitles(title: String, otherTitles: List<String>, limit: Int): List<String> {
+fun prioritizeAnimeTitles(
+    title: String,
+    otherTitles: List<String>,
+    limit: Int,
+): List<String> {
     val seen = hashSetOf(animeTitleKey(title))
     return otherTitles.asSequence()
         .map(String::trim)

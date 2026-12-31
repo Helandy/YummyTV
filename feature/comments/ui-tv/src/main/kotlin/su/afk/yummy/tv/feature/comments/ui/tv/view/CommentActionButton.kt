@@ -36,9 +36,10 @@ internal fun CommentActionButton(
         accentColor != null -> accentColor.copy(alpha = 0.72f)
         else -> MaterialTheme.colorScheme.onSurface
     }
-    val bgColor = when {
-        accentColor != null && selected -> accentColor.copy(alpha = 0.20f)
-        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+    val bgColor = if (accentColor != null && selected) {
+        accentColor.copy(alpha = 0.20f)
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
     }
     Box(
         modifier = modifier

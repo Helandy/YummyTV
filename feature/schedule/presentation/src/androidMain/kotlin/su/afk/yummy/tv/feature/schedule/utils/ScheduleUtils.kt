@@ -4,8 +4,7 @@ import su.afk.yummy.tv.feature.schedule.model.ScheduleRemainingLabels
 import java.time.Duration
 import java.time.ZonedDateTime
 
-fun ZonedDateTime.timeLabel(): String =
-    "%02d:%02d".format(hour, minute)
+fun ZonedDateTime.timeLabel(): String = "%02d:%02d".format(hour, minute)
 
 fun ZonedDateTime.remainingText(
     now: ZonedDateTime,
@@ -29,7 +28,11 @@ fun ZonedDateTime.remainingText(
     }
 }
 
-private fun Int.ruUnit(one: String, few: String, many: String): String {
+private fun Int.ruUnit(
+    one: String,
+    few: String,
+    many: String,
+): String {
     val mod100 = this % 100
     val mod10 = this % 10
     val unit = when {

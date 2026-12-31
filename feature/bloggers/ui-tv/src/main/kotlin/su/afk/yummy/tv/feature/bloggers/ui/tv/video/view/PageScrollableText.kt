@@ -38,12 +38,16 @@ internal fun PageScrollableText(
                     Key.DirectionDown -> if (scrollState.canScrollForward) {
                         scope.launch { scrollState.animateScrollBy(step) }
                         true
-                    } else false
+                    } else {
+                        false
+                    }
 
                     Key.DirectionUp -> if (scrollState.canScrollBackward) {
                         scope.launch { scrollState.animateScrollBy(-step) }
                         true
-                    } else false
+                    } else {
+                        false
+                    }
 
                     else -> false
                 }
@@ -51,4 +55,3 @@ internal fun PageScrollableText(
             .focusable(),
     )
 }
-

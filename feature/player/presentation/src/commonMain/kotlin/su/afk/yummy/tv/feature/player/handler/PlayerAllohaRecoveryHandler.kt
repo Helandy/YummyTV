@@ -4,7 +4,7 @@ import su.afk.yummy.tv.core.common.coroutines.currentEpochMillis
 import kotlin.math.abs
 
 /** Owns mutable state for the current Alloha fresh-session recovery cycle. */
-internal class PlayerAllohaRecoveryHandler() {
+internal class PlayerAllohaRecoveryHandler {
     var isRecovering: Boolean = false
         private set
     var retryCount: Int = 0
@@ -32,7 +32,10 @@ internal class PlayerAllohaRecoveryHandler() {
      * previous one instead of starting from zero: otherwise the budget never runs out and every cycle
      * opens one more session (observed: ~900 `bnsi` calls in 24 minutes against a blocked session).
      */
-    fun start(positionMs: Long, selectedQuality: String?) {
+    fun start(
+        positionMs: Long,
+        selectedQuality: String?,
+    ) {
         val position = positionMs.coerceAtLeast(0L)
         val previous = lastRecovery
         val continuesFailure = previous != null &&
@@ -78,7 +81,11 @@ internal class PlayerAllohaRecoveryHandler() {
         lastRecovery = null
     }
 
-    private data class FinishedRecovery(val attempts: Int, val finishedAtMs: Long, val positionMs: Long)
+    private data class FinishedRecovery(
+        val attempts: Int,
+        val finishedAtMs: Long,
+        val positionMs: Long,
+    )
 
     companion object {
         const val MAX_ATTEMPTS = 3

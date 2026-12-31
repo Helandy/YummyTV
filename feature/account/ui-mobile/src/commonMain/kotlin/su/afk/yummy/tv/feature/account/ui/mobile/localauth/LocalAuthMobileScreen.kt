@@ -23,11 +23,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.components.InlineError
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
@@ -36,13 +34,8 @@ import su.afk.yummy.tv.core.designsystem.mvi.collectAsEffect
 import su.afk.yummy.tv.core.designsystem.permissions.rememberLocalNetworkPermissionGate
 import su.afk.yummy.tv.core.designsystem.permissions.rememberMissingLocalNetworkPermissionNames
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_back
 import su.afk.yummy.tv.feature.account.localauth.LocalAuthState
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.ui.mobile.localauth.utils.rememberLocalAuthQrScanner
-import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthDeviceCard
-import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthSearchStatus
-import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthTransferredContent
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_discovery_hint
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_enter_pin
@@ -51,10 +44,17 @@ import su.afk.yummy.tv.feature.account.resources.account_local_auth_mobile_searc
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_permission_denied
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_transfer_button
 import su.afk.yummy.tv.feature.account.resources.account_local_auth_transfer_success
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.ui.mobile.localauth.utils.rememberLocalAuthQrScanner
+import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthDeviceCard
 import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthPinInput
 import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthScanQrButton
+import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthSearchStatus
+import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthTransferredContent
 import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalAuthWaitingDevice
 import su.afk.yummy.tv.feature.account.ui.mobile.localauth.view.LocalNetworkPermissionMobileDialog
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

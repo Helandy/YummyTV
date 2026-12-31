@@ -19,17 +19,17 @@ import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.scroll.PinToEndOnViewportChange
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileSectionLoading
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.feature.community.CommunityState
-import su.afk.yummy.tv.feature.community.ui.mobile.view.CommunityNewsSection
-import su.afk.yummy.tv.feature.community.ui.mobile.view.CommunitySectionGrid
-import su.afk.yummy.tv.feature.community.ui.mobile.view.CommunityVideosSection
 import su.afk.yummy.tv.feature.community.model.CommunitySection
 import su.afk.yummy.tv.feature.community.resources.Res
 import su.afk.yummy.tv.feature.community.resources.community_all
 import su.afk.yummy.tv.feature.community.resources.community_section_news
 import su.afk.yummy.tv.feature.community.resources.community_videos_title
+import su.afk.yummy.tv.feature.community.ui.mobile.view.CommunityNewsSection
+import su.afk.yummy.tv.feature.community.ui.mobile.view.CommunitySectionGrid
+import su.afk.yummy.tv.feature.community.ui.mobile.view.CommunityVideosSection
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

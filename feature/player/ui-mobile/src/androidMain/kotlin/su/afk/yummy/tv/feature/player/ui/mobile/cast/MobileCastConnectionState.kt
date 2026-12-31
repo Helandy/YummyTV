@@ -37,19 +37,38 @@ internal fun rememberMobileCastConnectionState(): MobileCastConnectionState {
         }
 
         val listener = object : SessionManagerListener<CastSession> {
-            override fun onSessionStarted(session: CastSession, sessionId: String) =
-                applySession(session)
+            override fun onSessionStarted(
+                session: CastSession,
+                sessionId: String,
+            ) = applySession(session)
 
-            override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) =
-                applySession(session)
+            override fun onSessionResumed(
+                session: CastSession,
+                wasSuspended: Boolean,
+            ) = applySession(session)
 
-            override fun onSessionEnded(session: CastSession, error: Int) = applySession(null)
-            override fun onSessionSuspended(session: CastSession, reason: Int) = applySession(null)
+            override fun onSessionEnded(
+                session: CastSession,
+                error: Int,
+            ) = applySession(null)
+            override fun onSessionSuspended(
+                session: CastSession,
+                reason: Int,
+            ) = applySession(null)
             override fun onSessionStarting(session: CastSession) = Unit
-            override fun onSessionStartFailed(session: CastSession, error: Int) = Unit
+            override fun onSessionStartFailed(
+                session: CastSession,
+                error: Int,
+            ) = Unit
             override fun onSessionEnding(session: CastSession) = Unit
-            override fun onSessionResuming(session: CastSession, sessionId: String) = Unit
-            override fun onSessionResumeFailed(session: CastSession, error: Int) = Unit
+            override fun onSessionResuming(
+                session: CastSession,
+                sessionId: String,
+            ) = Unit
+            override fun onSessionResumeFailed(
+                session: CastSession,
+                error: Int,
+            ) = Unit
         }
 
         cast.addSessionManagerListener(listener)

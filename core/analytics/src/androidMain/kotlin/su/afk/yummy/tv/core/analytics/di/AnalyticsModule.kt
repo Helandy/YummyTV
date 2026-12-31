@@ -18,22 +18,19 @@ internal object AnalyticsModule {
         isDebug: Boolean,
         reportingAnalyticsTracker: ReportingAnalyticsTracker,
         logcatAnalyticsTracker: LogcatAnalyticsTracker,
-    ): AnalyticsTracker =
-        if (isDebug) logcatAnalyticsTracker else reportingAnalyticsTracker
+    ): AnalyticsTracker = if (isDebug) logcatAnalyticsTracker else reportingAnalyticsTracker
 
     fun provideAnalyticsInitializer(
         isDebug: Boolean,
         appMetricaAnalyticsInitializer: AppMetricaAnalyticsInitializer,
         noOpAnalyticsInitializer: NoOpAnalyticsInitializer,
-    ): AnalyticsInitializer =
-        if (isDebug) noOpAnalyticsInitializer else appMetricaAnalyticsInitializer
+    ): AnalyticsInitializer = if (isDebug) noOpAnalyticsInitializer else appMetricaAnalyticsInitializer
 
     fun provideAnalyticsDeviceIdProvider(
         isDebug: Boolean,
         appMetricaDeviceIdProvider: AppMetricaDeviceIdProvider,
         noOpAnalyticsDeviceIdProvider: NoOpAnalyticsDeviceIdProvider,
-    ): AnalyticsDeviceIdProvider =
-        if (isDebug) noOpAnalyticsDeviceIdProvider else appMetricaDeviceIdProvider
+    ): AnalyticsDeviceIdProvider = if (isDebug) noOpAnalyticsDeviceIdProvider else appMetricaDeviceIdProvider
 
     fun provideErrorAnalyticsReporter(
         errorCoroutineAnalyticsReporterImpl: ErrorCoroutineAnalyticsImpl,

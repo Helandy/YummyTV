@@ -19,5 +19,4 @@ fun <T : Any> LazyPagingItems<T>.safeItemKey(
  * Аналог `get(index)`, который возвращает `null` вместо `IndexOutOfBoundsException`, если снапшот
  * Paging успел стать короче, чем `count` lazy-layout. Подгрузку страниц запускает так же, как `get`.
  */
-fun <T : Any> LazyPagingItems<T>.getOrNull(index: Int): T? =
-    if (index in 0 until itemCount) get(index) else null
+fun <T : Any> LazyPagingItems<T>.getOrNull(index: Int): T? = if (index in 0 until itemCount) get(index) else null

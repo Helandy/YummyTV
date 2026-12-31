@@ -10,9 +10,7 @@ import su.afk.yummy.tv.domain.home.model.HomeContinueWatchingItem
 import su.afk.yummy.tv.feature.library.model.LibraryRemoveTarget
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 
-internal class LibraryAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+internal class LibraryAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Пользователь открыл экран библиотеки.
      */
@@ -25,12 +23,17 @@ internal class LibraryAnalytics(
      *
      * Параметры: anime_id, anime_name, tab.
      */
-    fun eventAnimeSelected(animeId: Int, tab: LibraryTab, animeName: String? = null) {
+    fun eventAnimeSelected(
+        animeId: Int,
+        tab: LibraryTab,
+        animeName: String? = null,
+    ) {
         tracker.track(
             EVENT_ANIME_SELECTED,
             analyticsParamsOf(
                 PARAM_ANIME_ID to animeId,
-                PARAM_ANIME_NAME to animeName, PARAM_TAB to tab.analyticsValue(),
+                PARAM_ANIME_NAME to animeName,
+                PARAM_TAB to tab.analyticsValue(),
             ),
         )
     }
@@ -81,7 +84,10 @@ internal class LibraryAnalytics(
      *
      * Параметры: sort, direction.
      */
-    fun eventSortSelected(sort: LibrarySort, direction: LibrarySortDirection) {
+    fun eventSortSelected(
+        sort: LibrarySort,
+        direction: LibrarySortDirection,
+    ) {
         tracker.track(
             EVENT_SORT_SELECTED,
             analyticsParamsOf(
@@ -103,8 +109,17 @@ internal class LibraryAnalytics(
      *
      * Параметры: anime_id, anime_name.
      */
-    fun eventRemoveWatchProgress(animeId: Int, animeName: String? = null) {
-        tracker.track(EVENT_REMOVE_WATCH_PROGRESS, analyticsParamsOf(PARAM_ANIME_ID to animeId, PARAM_ANIME_NAME to animeName))
+    fun eventRemoveWatchProgress(
+        animeId: Int,
+        animeName: String? = null,
+    ) {
+        tracker.track(
+            EVENT_REMOVE_WATCH_PROGRESS,
+            analyticsParamsOf(
+                PARAM_ANIME_ID to animeId,
+                PARAM_ANIME_NAME to animeName,
+            ),
+        )
     }
 
     /**
@@ -147,7 +162,10 @@ internal class LibraryAnalytics(
     /**
      * Сетевое удаление записи из библиотеки не выполнилось.
      */
-    fun eventRemoveError(target: LibraryRemoveTarget, error: Throwable) {
+    fun eventRemoveError(
+        target: LibraryRemoveTarget,
+        error: Throwable,
+    ) {
         tracker.reportError(
             groupIdentifier = EVENT_REMOVE_ERROR,
             message = "$REMOVE_ERROR_MESSAGE_PREFIX " +

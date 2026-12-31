@@ -134,7 +134,10 @@ class HomeViewModelUtilsTest : BaseUnitTest() {
         ),
     )
 
-    private fun airedItem(id: Int, episodeNumber: Int? = 1) = HomeFeedItem(
+    private fun airedItem(
+        id: Int,
+        episodeNumber: Int? = 1,
+    ) = HomeFeedItem(
         id = id,
         title = "Title $id",
         description = "",

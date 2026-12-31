@@ -34,20 +34,19 @@ class BlockStoreAuthTokenBackup(
         }
     }
 
-    override suspend fun restore(): String? =
-        runSuspendCatching {
-            val request = RetrieveBytesRequest.Builder()
-                .setKeys(listOf(TOKEN_KEY))
-                .build()
-            client.retrieveBytes(request).await()
-                .blockstoreDataMap[TOKEN_KEY]
-                ?.bytes
-                ?.toString(Charsets.UTF_8)
-                ?.takeIf { it.isNotBlank() }
-        }.getOrElse { error ->
-            analyticsTracker.log(TAG, error) { "retrieveBytes failed" }
-            null
-        }
+    override suspend fun restore(): String? = runSuspendCatching {
+        val request = RetrieveBytesRequest.Builder()
+            .setKeys(listOf(TOKEN_KEY))
+            .build()
+        client.retrieveBytes(request).await()
+            .blockstoreDataMap[TOKEN_KEY]
+            ?.bytes
+            ?.toString(Charsets.UTF_8)
+            ?.takeIf { it.isNotBlank() }
+    }.getOrElse { error ->
+        analyticsTracker.log(TAG, error) { "retrieveBytes failed" }
+        null
+    }
 
     override suspend fun clear() {
         runSuspendCatching {

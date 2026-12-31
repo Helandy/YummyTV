@@ -15,8 +15,7 @@ internal object DefaultDownloadStrategy : DownloadPlayerStrategy {
         headers: Map<String, String>,
         iframeUrl: String,
         defaultUserAgent: String,
-    ): Map<String, String> =
-        headers.withDownloadRequestHeaders(iframeUrl, defaultUserAgent)
+    ): Map<String, String> = headers.withDownloadRequestHeaders(iframeUrl, defaultUserAgent)
 
     override fun manifestKeyToEvictOnRefresh(item: VideoDownloadItem): String? =
         item.cacheKey.takeIf { item.streamUrl.streamKind().isAdaptive }

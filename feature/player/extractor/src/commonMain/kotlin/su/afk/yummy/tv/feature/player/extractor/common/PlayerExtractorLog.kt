@@ -17,21 +17,20 @@ fun AnalyticsTracker.logExtractorFailure(
     }
 }
 
-private fun String.safeUrlForLog(): String =
-    runCatching {
-        val parsed = Url(this)
-        val fileName = parsed.encodedPath
-            .substringAfterLast('/')
-            .takeIf { it.isNotBlank() }
-        buildString {
-            append(parsed.protocol.name)
-            append("://")
-            append(parsed.host.ifBlank { this@safeUrlForLog.substringBefore('/') })
-            if (fileName != null) {
-                append("/.../")
-                append(fileName)
-            }
+private fun String.safeUrlForLog(): String = runCatching {
+    val parsed = Url(this)
+    val fileName = parsed.encodedPath
+        .substringAfterLast('/')
+        .takeIf { it.isNotBlank() }
+    buildString {
+        append(parsed.protocol.name)
+        append("://")
+        append(parsed.host.ifBlank { this@safeUrlForLog.substringBefore('/') })
+        if (fileName != null) {
+            append("/.../")
+            append(fileName)
         }
-    }.getOrElse {
-        substringBefore('?').substringBefore('#')
     }
+}.getOrElse {
+    substringBefore('?').substringBefore('#')
+}

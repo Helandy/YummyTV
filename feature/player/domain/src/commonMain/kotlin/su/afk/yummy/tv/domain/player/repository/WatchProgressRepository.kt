@@ -6,7 +6,10 @@ import su.afk.yummy.tv.core.model.anime.AnimeWatchProgress
 /** Читает/пишет локальный прогресс просмотра серий и управляет видимостью Continue Watching. */
 interface WatchProgressRepository {
 
-    suspend fun get(animeId: Int, episode: String): AnimeWatchProgress?
+    suspend fun get(
+        animeId: Int,
+        episode: String,
+    ): AnimeWatchProgress?
 
     /** Прогресс просмотра всех серий всех тайтлов; обновляется при каждой записи позиции. */
     fun observeAll(): Flow<List<AnimeWatchProgress>>
@@ -43,9 +46,15 @@ interface WatchProgressRepository {
     )
 
     /** Удаляет локальный прогресс серии, например при снятии ручной отметки о просмотре. */
-    suspend fun delete(animeId: Int, episode: String)
+    suspend fun delete(
+        animeId: Int,
+        episode: String,
+    )
 
-    suspend fun suppressContinueWatchingDisplay(animeId: Int, suppressedAt: Long)
+    suspend fun suppressContinueWatchingDisplay(
+        animeId: Int,
+        suppressedAt: Long,
+    )
 
     suspend fun allMeaningfulVideoProgress(): List<AnimeWatchProgress>
 }

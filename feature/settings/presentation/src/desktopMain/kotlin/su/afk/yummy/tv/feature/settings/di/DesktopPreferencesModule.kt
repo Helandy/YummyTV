@@ -9,7 +9,7 @@ import su.afk.yummy.tv.core.model.seasonal.seasonalThemeAt
 import su.afk.yummy.tv.core.model.settings.AppInterfaceLanguage
 import su.afk.yummy.tv.core.model.settings.TorrServerChecker
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
-import su.afk.yummy.tv.core.preferences.interface_mode.AppInterfaceMode
+import su.afk.yummy.tv.core.preferences.interfacemode.AppInterfaceMode
 import su.afk.yummy.tv.core.preferences.settings.SettingsStore
 import su.afk.yummy.tv.core.storage.guest.GuestLocalDataStorage
 import su.afk.yummy.tv.core.utils.system.CacheStorageReport
@@ -35,7 +35,10 @@ fun desktopPreferencesPresentationModule() = module {
         val versionName = get<String>(named("appVersionName"))
         val noOpPrefetch = object : UpdatePrefetchRepository {
             override suspend fun cachedRelease(): AppRelease? = null
-            override suspend fun prepare(release: AppRelease, automatic: Boolean): Boolean = false
+            override suspend fun prepare(
+                release: AppRelease,
+                automatic: Boolean,
+            ): Boolean = false
             override suspend fun clear() = Unit
         }
         val versionSupportChecker = object : VersionSupportChecker {

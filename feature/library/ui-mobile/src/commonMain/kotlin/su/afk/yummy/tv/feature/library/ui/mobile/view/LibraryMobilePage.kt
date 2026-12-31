@@ -11,8 +11,8 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.ErrorBanner
 import su.afk.yummy.tv.core.designsystem.error.asString
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileBottomBarDefaults
@@ -25,14 +25,14 @@ import su.afk.yummy.tv.core.model.anime.posterUrls
 import su.afk.yummy.tv.core.utils.lazylist.lazyKey
 import su.afk.yummy.tv.feature.library.LibraryState
 import su.afk.yummy.tv.feature.library.mapper.toTitleListCardUi
-import su.afk.yummy.tv.feature.library.ui.mobile.model.PendingLibraryMobileRemoval
-import su.afk.yummy.tv.feature.library.ui.mobile.utils.mobileTabItemCount
-import su.afk.yummy.tv.feature.library.ui.mobile.utils.mobileTitle
-import su.afk.yummy.tv.feature.library.ui.mobile.utils.shouldShowRemoteLoader
 import su.afk.yummy.tv.feature.library.model.LibraryTab
 import su.afk.yummy.tv.feature.library.resources.Res
 import su.afk.yummy.tv.feature.library.resources.library_empty_list
 import su.afk.yummy.tv.feature.library.resources.library_mobile_open_catalog
+import su.afk.yummy.tv.feature.library.ui.mobile.model.PendingLibraryMobileRemoval
+import su.afk.yummy.tv.feature.library.ui.mobile.utils.mobileTabItemCount
+import su.afk.yummy.tv.feature.library.ui.mobile.utils.mobileTitle
+import su.afk.yummy.tv.feature.library.ui.mobile.utils.shouldShowRemoteLoader
 @Composable
 internal fun LibraryMobilePage(
     tab: LibraryTab,
@@ -170,7 +170,3 @@ internal fun LibraryMobileEmptyList(onOpenCatalog: () -> Unit) {
         fillMaxSize = false,
     )
 }
-
-/**
- * Год и сезон выхода в углу постера — как на карточках топа, но компактнее под узкий постер.
- */

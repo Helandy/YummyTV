@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:AccountViewModel.kt:AccountViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:CatalogViewModel.kt:CatalogViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:ChatViewModel.kt:ChatViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:CommentsViewModel.kt:CommentsViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:DetailsViewModel.kt:DetailsViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:EpisodesViewModel.kt:EpisodesViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:HomeViewModel.kt:HomeViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:ListTransferViewModel.kt:ListTransferViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:PlayerViewModel.kt:PlayerViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:ProfileEditViewModel.kt:ProfileEditViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:SettingsViewModel.kt:SettingsViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:UserProfileViewModel.kt:UserProfileViewModel$override fun onEvent</ID>
+    <ID>CyclomaticComplexMethod:VideoDownloadViewModel.kt:VideoDownloadViewModel$override fun onEvent</ID>
+    <ID>LongMethod:AccountViewModel.kt:AccountViewModel$override fun onEvent</ID>
+    <ID>LongMethod:DetailsDesktopNavRegistrar.kt:DetailsDesktopNavRegistrar$override fun register</ID>
+    <ID>LongMethod:DetailsNavRegistrar.kt:DetailsNavRegistrar$override fun register</ID>
+    <ID>LongMethod:DetailsViewModel.kt:DetailsViewModel$override fun onEvent</ID>
+    <ID>LongMethod:MigrationsSchema1.kt:&lt;no name provided&gt;$override fun migrate</ID>
+    <ID>LongMethod:MigrationsSchema2.kt:&lt;no name provided&gt;$override fun migrate</ID>
+    <ID>LongMethod:PlayerViewModel.kt:PlayerViewModel$override fun onEvent</ID>
+    <ID>LongMethod:SettingsViewModel.kt:SettingsViewModel$override fun onEvent</ID>
+  </CurrentIssues>
+</SmellBaseline>

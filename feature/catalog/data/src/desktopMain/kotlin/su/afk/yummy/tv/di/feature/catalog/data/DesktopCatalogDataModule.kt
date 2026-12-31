@@ -13,11 +13,10 @@ fun defaultDesktopSearchHistoryPath(): Path {
     return File(dir, "search_history.preferences_pb").absolutePath.toPath()
 }
 
-fun desktopCatalogDataModule(
-    historyPath: Path = defaultDesktopSearchHistoryPath(),
-): Module = featureCatalogCommonDataModule {
-    PreferenceDataStoreFactory.createWithPath(
-        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-        produceFile = { historyPath },
-    )
-}
+fun desktopCatalogDataModule(historyPath: Path = defaultDesktopSearchHistoryPath()): Module =
+    featureCatalogCommonDataModule {
+        PreferenceDataStoreFactory.createWithPath(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { historyPath },
+        )
+    }

@@ -19,10 +19,12 @@ import su.afk.yummy.tv.domain.account.model.LocalAuthError
 import su.afk.yummy.tv.domain.account.model.SessionTransferException
 
 /** Отправка зашифрованной сессии на выбранный ТВ. */
-internal class SessionTransferClient(
-    private val httpClient: HttpClient,
-) {
-    suspend fun transfer(device: DiscoveredDevice, pin: String, refreshToken: String) {
+internal class SessionTransferClient(private val httpClient: HttpClient) {
+    suspend fun transfer(
+        device: DiscoveredDevice,
+        pin: String,
+        refreshToken: String,
+    ) {
         withContext(Dispatchers.IO) {
             val payload = LocalAuthCrypto.encrypt(refreshToken, pin)
             val url = "http://${device.host}:${device.port}${LocalAuthContract.TRANSFER_PATH}"

@@ -24,8 +24,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import su.afk.yummy.tv.core.designsystem.components.YummyLoadingIndicator
 import su.afk.yummy.tv.domain.account.model.FriendshipStatus
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.actionIcon
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.label
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.actionIcon
 
 @Composable
 internal fun UserProfileActions(

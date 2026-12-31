@@ -17,5 +17,5 @@ internal fun UserAnimeList.label(): String = stringResource(
         UserAnimeList.COMPLETED -> Res.string.details_library_list_completed
         UserAnimeList.POSTPONED -> Res.string.details_library_list_postponed
         UserAnimeList.DROPPED -> Res.string.details_library_list_dropped
-    }
+    },
 )

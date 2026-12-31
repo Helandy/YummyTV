@@ -20,7 +20,8 @@ class DreamerscastRepositoryImplTest : BaseUnitTest() {
     private val masterUrl =
         "https://play.dreamerscast.com/hls/312db18b-c489-4fa4-8ec2-8a79c698822c/88a30fac-2e1f-4390-9a46-6a9e81018ea3_,1080,720,low,aac,.mp4.urlset/master.m3u8"
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     private fun createRepository() = DreamerscastRepositoryImpl(api)
 
@@ -51,6 +52,8 @@ class DreamerscastRepositoryImplTest : BaseUnitTest() {
     fun `network error propagates`() = runTest {
         coEvery { api.getText(any()) } throws IOException("down")
 
-        assertThrows(IOException::class.java) { kotlinx.coroutines.runBlocking { createRepository().getStreams(target) } }
+        assertThrows(IOException::class.java) {
+            kotlinx.coroutines.runBlocking { createRepository().getStreams(target) }
+        }
     }
 }

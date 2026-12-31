@@ -14,17 +14,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseBottomSheet
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformCopyToClipboard
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
-import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_mobile_other_titles
 import su.afk.yummy.tv.feature.details.resources.details_mobile_title_copied
+import su.afk.yummy.tv.feature.details.utils.groupTitlesByScript
 /** Шторка (i) у названия: другие названия тайтла, сгруппированные по письменности. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

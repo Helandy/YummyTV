@@ -4,9 +4,7 @@ import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.utils.analyticsParamsOf
 import su.afk.yummy.tv.core.utils.cast.CastSupport
 
-class CastAnalytics(
-    private val tracker: AnalyticsTracker,
-) {
+class CastAnalytics(private val tracker: AnalyticsTracker) {
     /**
      * Cast выключен гейтом [CastSupport] - шлём причину и версию GMS, по ней же калибруется порог
      * MIN_GMS_APK_VERSION. ТВ не репортим: это штатное состояние большей части установок, событие

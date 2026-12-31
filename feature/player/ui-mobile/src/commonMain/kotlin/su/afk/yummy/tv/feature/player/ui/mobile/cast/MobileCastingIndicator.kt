@@ -1,11 +1,5 @@
 package su.afk.yummy.tv.feature.player.ui.mobile.cast
 
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_mobile_casting_title
-import su.afk.yummy.tv.feature.player.resources.player_mobile_casting_to
-import su.afk.yummy.tv.feature.player.resources.player_mobile_casting_to_unknown
-import su.afk.yummy.tv.feature.player.resources.player_mobile_stop_casting
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,8 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_mobile_casting_title
+import su.afk.yummy.tv.feature.player.resources.player_mobile_casting_to
+import su.afk.yummy.tv.feature.player.resources.player_mobile_casting_to_unknown
+import su.afk.yummy.tv.feature.player.resources.player_mobile_stop_casting
 
 /**
  * Замена пустого видео-кадра, пока активна Cast-сессия: локальный ContentFrame ничего не рисует

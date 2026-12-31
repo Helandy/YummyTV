@@ -41,19 +41,18 @@ class DetailsScreenDataHandler(
     /** Озвучка 4K, в которой тайтл смотрели раньше. */
     fun anime4kDubbing(animeId: Int): Flow<String?> = settingsStore.anime4kDubbing(animeId)
 
-    fun observeLibraryState(animeId: Int): Flow<AnimeLibraryState> =
-        observeAnimeLibraryState(animeId)
+    fun observeLibraryState(animeId: Int): Flow<AnimeLibraryState> = observeAnimeLibraryState(animeId)
 
-    fun observeWatchProgress(animeId: Int): Flow<List<AnimeWatchProgress>> =
-        observeAnimeWatchProgress(animeId)
+    fun observeWatchProgress(animeId: Int): Flow<List<AnimeWatchProgress>> = observeAnimeWatchProgress(animeId)
 
-    fun observeUserRating(animeId: Int): Flow<Int?> =
-        observeAnimeUserRating(animeId)
+    fun observeUserRating(animeId: Int): Flow<Int?> = observeAnimeUserRating(animeId)
 
     fun observeAccountSession(): Flow<AccountSession> = observeAccountSession.invoke()
 
-    suspend fun loadDetails(animeId: Int, forceRefresh: Boolean = false): Result<AnimeDetails> =
-        runSuspendCatching { getAnimeDetails(animeId, forceRefresh) }
+    suspend fun loadDetails(
+        animeId: Int,
+        forceRefresh: Boolean = false,
+    ): Result<AnimeDetails> = runSuspendCatching { getAnimeDetails(animeId, forceRefresh) }
 
     suspend fun refreshLibraryMetadata(
         animeId: Int,

@@ -36,9 +36,13 @@ fun ChristmasTree(modifier: Modifier = Modifier) {
         drawContext.transform.translate(left, top)
         scale(factor, factor, pivot = Offset.Zero) {
             drawRect(
-                brush = Brush.horizontalGradient(listOf(Color(0xFF563B2B), Color(0xFF9D7049), Color(0xFF4C3327)),
-                    startX = 147f, endX = 173f),
-                topLeft = Offset(147f, 324f), size = Size(26f, 54f),
+                brush = Brush.horizontalGradient(
+                    listOf(Color(0xFF563B2B), Color(0xFF9D7049), Color(0xFF4C3327)),
+                    startX = 147f,
+                    endX = 173f,
+                ),
+                topLeft = Offset(147f, 324f),
+                size = Size(26f, 54f),
             )
             listOf(150f, 159f, 166f).forEach { x ->
                 drawLine(Color(0x40D2A471), Offset(x, 332f), Offset(x, 371f), strokeWidth = 1.3f)
@@ -85,19 +89,39 @@ private fun foliageBrush(index: Int): Brush {
     return Brush.linearGradient(colors, Offset(160f - width, top), Offset(160f + width, top + height))
 }
 
-private fun goldBrush(x1: Float, y1: Float, x2: Float, y2: Float): Brush = Brush.linearGradient(
+private fun goldBrush(
+    x1: Float,
+    y1: Float,
+    x2: Float,
+    y2: Float,
+): Brush = Brush.linearGradient(
     listOf(Color(0xFFFFF8CD), Color(0xFFF5D87B), Color(0xFFC9953F), Color(0xFFFFE3A0), Color(0xFF98702B)),
-    Offset(x1, y1), Offset(x2, y2),
+    Offset(x1, y1),
+    Offset(x2, y2),
 )
 
-private data class Ornament(val x: Float, val y: Float, val radius: Float, val color: List<Color>, val stripes: Boolean = false)
+private data class Ornament(
+    val x: Float,
+    val y: Float,
+    val radius: Float,
+    val color: List<Color>,
+    val stripes: Boolean = false,
+)
 
 private fun DrawScope.drawOrnament(ornament: Ornament) {
     val (x, y, r, colors, stripes) = ornament
     drawCircle(Color(0x47001B17), r * 1.06f, Offset(x + 1.4f, y + 2.2f))
     drawCircle(Color(0xFFF1D48E), 2f, Offset(x, y - r - 4f), style = Stroke(width = 1.3f))
-    drawRect(goldBrush(x - 3f, y - r - 3f, x + 3f, y - r + 1f), Offset(x - r * .28f, y - r - 3f), Size(r * .56f, r * .4f))
-    drawCircle(Brush.radialGradient(colors, center = Offset(x - r * .35f, y - r * .4f), radius = r * 1.65f), r, Offset(x, y))
+    drawRect(
+        goldBrush(x - 3f, y - r - 3f, x + 3f, y - r + 1f),
+        Offset(x - r * .28f, y - r - 3f),
+        Size(r * .56f, r * .4f),
+    )
+    drawCircle(
+        Brush.radialGradient(colors, center = Offset(x - r * .35f, y - r * .4f), radius = r * 1.65f),
+        r,
+        Offset(x, y),
+    )
     drawCircle(Color(0x73F7E2B0), r, Offset(x, y), style = Stroke(width = .7f))
     val highlight = Offset(x - r * .32f, y - r * .4f)
     rotate(-35f, pivot = highlight) {
@@ -118,7 +142,12 @@ private fun DrawScope.drawOrnament(ornament: Ornament) {
     )
     if (stripes) {
         drawLine(Color(0xBFFFE3A1), Offset(x - r * .42f, y), Offset(x + r * .42f, y), strokeWidth = .8f)
-        drawLine(Color(0xBFFFE3A1), Offset(x - r * .33f, y + r * .34f), Offset(x + r * .33f, y + r * .34f), strokeWidth = .8f)
+        drawLine(
+            Color(0xBFFFE3A1),
+            Offset(x - r * .33f, y + r * .34f),
+            Offset(x + r * .33f, y + r * .34f),
+            strokeWidth = .8f,
+        )
     }
 }
 

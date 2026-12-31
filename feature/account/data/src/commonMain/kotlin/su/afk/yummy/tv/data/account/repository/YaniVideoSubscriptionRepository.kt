@@ -22,30 +22,31 @@ class YaniVideoSubscriptionRepository(
     private val settingsStore: YaniAccountSettingsStore,
 ) : VideoSubscriptionRepository {
 
-    override suspend fun getSubscriptions(userId: Int): List<VideoSubscription> =
-        withContext(Dispatchers.IO) {
-            val languageCode = settingsStore.currentLanguageCode()
-            offlineFirstCache(
-                read = { accountStorage.getVideoSubscriptions(userId, languageCode) },
-                isFresh = { it.isFresh(ACCOUNT_SHORT_TTL_MS) },
-                toDomain = { it.toVideoSubscriptions() },
-                fetchAndSave = { fetchSubscriptions(userId, languageCode) },
-            )
-        }
+    override suspend fun getSubscriptions(userId: Int): List<VideoSubscription> = withContext(Dispatchers.IO) {
+        val languageCode = settingsStore.currentLanguageCode()
+        offlineFirstCache(
+            read = { accountStorage.getVideoSubscriptions(userId, languageCode) },
+            isFresh = { it.isFresh(ACCOUNT_SHORT_TTL_MS) },
+            toDomain = { it.toVideoSubscriptions() },
+            fetchAndSave = { fetchSubscriptions(userId, languageCode) },
+        )
+    }
 
-    override suspend fun setSubscribed(videoId: Int, subscribed: Boolean): Boolean =
-        withContext(Dispatchers.IO) {
-            val userId = settingsStore.yaniUserId.first()
-            val result = if (subscribed) {
-                api.setSubscribed(videoId)
-            } else {
-                api.removeSubscribed(videoId)
-            }
-            if (userId > 0) {
-                accountStorage.deleteVideoSubscriptions(userId)
-            }
-            result
+    override suspend fun setSubscribed(
+        videoId: Int,
+        subscribed: Boolean,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val userId = settingsStore.yaniUserId.first()
+        val result = if (subscribed) {
+            api.setSubscribed(videoId)
+        } else {
+            api.removeSubscribed(videoId)
         }
+        if (userId > 0) {
+            accountStorage.deleteVideoSubscriptions(userId)
+        }
+        result
+    }
 
     private suspend fun fetchSubscriptions(
         userId: Int,

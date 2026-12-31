@@ -32,7 +32,6 @@ import su.afk.yummy.tv.core.designsystem.desktop.DesktopIcons
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSectionHeader
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopSquareIconButton
 import su.afk.yummy.tv.core.designsystem.desktop.DesktopTonalPill
-import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_back
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_error
 import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_age
@@ -51,6 +50,7 @@ import su.afk.yummy.tv.core.designsystem.desktop.desktop_full_year
 import su.afk.yummy.tv.feature.details.full.FullDetailsState
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_full_details
+import su.afk.yummy.tv.core.designsystem.desktop.Res as DesktopRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -85,7 +85,11 @@ fun FullDetailsDesktopScreen(
                         fontWeight = FontWeight.Bold,
                     )
                     details?.title?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -109,7 +113,9 @@ fun FullDetailsDesktopScreen(
                                     modifier = Modifier.fillMaxWidth().padding(20.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    DesktopSectionHeader(title = stringResource(DesktopRes.string.desktop_full_description))
+                                    DesktopSectionHeader(
+                                        title = stringResource(DesktopRes.string.desktop_full_description),
+                                    )
                                     Text(
                                         text = anime.description,
                                         style = MaterialTheme.typography.bodyLarge,
@@ -130,14 +136,29 @@ fun FullDetailsDesktopScreen(
                             ) {
                                 DesktopSectionHeader(title = stringResource(DesktopRes.string.desktop_full_metadata))
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    anime.year?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_year), it.toString()) }
-                                    anime.type?.takeIf { it.isNotBlank() }?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_type), it) }
-                                    anime.status?.takeIf { it.isNotBlank() }?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_status), it) }
-                                    anime.ageRating?.takeIf { it.isNotBlank() }?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_age), it) }
-                                    anime.views?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_views), it.toString()) }
-                                    anime.episodes?.count?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_episodes), it.toString()) }
+                                    anime.year?.let {
+                                        MetaRow(stringResource(DesktopRes.string.desktop_full_year), it.toString())
+                                    }
+                                    anime.type?.takeIf {
+                                        it.isNotBlank()
+                                    }?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_type), it) }
+                                    anime.status?.takeIf {
+                                        it.isNotBlank()
+                                    }?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_status), it) }
+                                    anime.ageRating?.takeIf {
+                                        it.isNotBlank()
+                                    }?.let { MetaRow(stringResource(DesktopRes.string.desktop_full_age), it) }
+                                    anime.views?.let {
+                                        MetaRow(stringResource(DesktopRes.string.desktop_full_views), it.toString())
+                                    }
+                                    anime.episodes?.count?.let {
+                                        MetaRow(stringResource(DesktopRes.string.desktop_full_episodes), it.toString())
+                                    }
                                     anime.rating.average?.let {
-                                        MetaRow(stringResource(DesktopRes.string.desktop_full_rating), "%.1f / 10".format(it))
+                                        MetaRow(
+                                            stringResource(DesktopRes.string.desktop_full_rating),
+                                            "%.1f / 10".format(it),
+                                        )
                                     }
                                 }
                             }
@@ -178,7 +199,9 @@ fun FullDetailsDesktopScreen(
                                     genres.forEach { genre ->
                                         DesktopTonalPill(
                                             text = genre.title,
-                                            onClick = { onEvent(FullDetailsState.Event.GenreSelected(checkNotNull(genre.id))) },
+                                            onClick = {
+                                                onEvent(FullDetailsState.Event.GenreSelected(checkNotNull(genre.id)))
+                                            },
                                             height = 36.dp,
                                         )
                                     }
@@ -197,7 +220,11 @@ fun FullDetailsDesktopScreen(
                                     creators.forEach { creator ->
                                         DesktopTonalPill(
                                             text = creator.title,
-                                            onClick = { onEvent(FullDetailsState.Event.DirectorSelected(checkNotNull(creator.id))) },
+                                            onClick = {
+                                                onEvent(
+                                                    FullDetailsState.Event.DirectorSelected(checkNotNull(creator.id)),
+                                                )
+                                            },
                                             height = 36.dp,
                                         )
                                     }
@@ -216,7 +243,14 @@ fun FullDetailsDesktopScreen(
                                     studios.forEach { studio ->
                                         DesktopTonalPill(
                                             text = studio.title,
-                                            onClick = { onEvent(FullDetailsState.Event.StudioSelected(checkNotNull(studio.id), studio.url)) },
+                                            onClick = {
+                                                onEvent(
+                                                    FullDetailsState.Event.StudioSelected(
+                                                        checkNotNull(studio.id),
+                                                        studio.url,
+                                                    ),
+                                                )
+                                            },
                                             height = 36.dp,
                                         )
                                     }
@@ -235,12 +269,19 @@ fun FullDetailsDesktopScreen(
 }
 
 @Composable
-private fun MetaRow(label: String, value: String) {
+private fun MetaRow(
+    label: String,
+    value: String,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }

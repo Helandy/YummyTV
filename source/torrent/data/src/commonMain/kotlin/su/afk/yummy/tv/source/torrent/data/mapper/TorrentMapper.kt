@@ -1,7 +1,7 @@
 package su.afk.yummy.tv.source.torrent.data.mapper
 
-import su.afk.yummy.tv.source.torrent.data.dto.JackettResponseDto
 import su.afk.yummy.tv.source.torrent.data.dto.JacRedTorrentDto
+import su.afk.yummy.tv.source.torrent.data.dto.JackettResponseDto
 import su.afk.yummy.tv.source.torrent.data.dto.TorrServerTorrentDto
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentContent
 import su.afk.yummy.tv.source.torrent.domain.model.TorrentFile
@@ -23,7 +23,7 @@ internal fun List<JacRedTorrentDto>.toJacRedDomain(): List<TorrentResult> = mapN
 
 internal fun JackettResponseDto.toDomain(): List<TorrentResult> = results.mapNotNull { dto ->
     val link = dto.magnetUri?.takeIf { it.isNotBlank() } ?: dto.link?.takeIf { it.isNotBlank() }
-    ?: return@mapNotNull null
+        ?: return@mapNotNull null
     TorrentResult(
         title = dto.title.orEmpty().ifBlank { link },
         sizeBytes = dto.size ?: 0L,

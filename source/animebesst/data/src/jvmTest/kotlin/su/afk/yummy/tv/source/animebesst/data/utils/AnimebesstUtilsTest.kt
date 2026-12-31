@@ -7,7 +7,8 @@ import su.afk.yummy.tv.source.animebesst.domain.model.AnimebesstTarget
 
 class AnimebesstUtilsTest {
 
-    private fun resource(name: String) = requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream(name)).readBytes().decodeToString()
 
     @Test
     fun `player url comes from the video list, a range label covers both episodes`() {
@@ -46,7 +47,10 @@ class AnimebesstUtilsTest {
         val target = AnimebesstTarget("957-kikansha", 3, listOf("anime1.best", "ab2.animebesst.org"))
 
         assertEquals("source://animebesst/957-kikansha/3?h=anime1.best,ab2.animebesst.org", target.toSourceUrl())
-        assertEquals(target, parseAnimebesstSourceUrl("source://animebesst/957-kikansha/3?h=anime1.best,ab2.animebesst.org"))
+        assertEquals(
+            target,
+            parseAnimebesstSourceUrl("source://animebesst/957-kikansha/3?h=anime1.best,ab2.animebesst.org"),
+        )
         assertNull(parseAnimebesstSourceUrl("source://animebesst/957-kikansha/3"))
         assertNull(parseAnimebesstSourceUrl("source://animebesst/957-kikansha/3?h=bad/host"))
         assertNull(parseAnimebesstSourceUrl("source://animebesst/kikansha/3?h=anime1.best"))

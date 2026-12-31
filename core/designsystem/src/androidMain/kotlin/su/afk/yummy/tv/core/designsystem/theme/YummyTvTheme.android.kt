@@ -45,15 +45,14 @@ actual fun YummyTvTheme(
     }
     val amoled = backgroundStyle == BackgroundStyle.AMOLED
     val context = LocalContext.current
-    val colorScheme = when {
-        appTheme == AppTheme.DYNAMIC && isDynamicColorSupported ->
-            if (darkTheme) {
-                dynamicDarkColorScheme(context).withAmoled(amoled)
-            } else {
-                dynamicLightColorScheme(context)
-            }
-
-        else -> appTheme.toColorScheme(darkTheme = darkTheme, amoled = amoled)
+    val colorScheme = if (appTheme == AppTheme.DYNAMIC && isDynamicColorSupported) {
+        if (darkTheme) {
+            dynamicDarkColorScheme(context).withAmoled(amoled)
+        } else {
+            dynamicLightColorScheme(context)
+        }
+    } else {
+        appTheme.toColorScheme(darkTheme = darkTheme, amoled = amoled)
     }
 
     // Иконки статус-бара и навигационной полосы: тёмные на светлом фоне, светлые на тёмном.
@@ -127,10 +126,9 @@ actual val isDynamicColorSupported: Boolean
 actual fun AppTheme.previewColor(): Color {
     val darkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val context = LocalContext.current
-    return when {
-        this == AppTheme.DYNAMIC && isDynamicColorSupported ->
-            if (darkSurface) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
-
-        else -> accentColor(darkSurface)
+    return if (this == AppTheme.DYNAMIC && isDynamicColorSupported) {
+        if (darkSurface) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
+    } else {
+        accentColor(darkSurface)
     }
 }

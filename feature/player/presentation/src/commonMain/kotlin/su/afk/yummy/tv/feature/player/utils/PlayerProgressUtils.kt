@@ -13,12 +13,11 @@ internal fun PlayerProgressSnapshot.withFullTimingIfWatched(): PlayerProgressSna
         this
     }
 
-internal fun PlayerState.State.progressContext(): PlayerProgressContext =
-    PlayerProgressContext(
-        animeId = animeId,
-        animeTitle = animeTitle,
-        posterUrl = posterUrl,
-    )
+internal fun PlayerState.State.progressContext(): PlayerProgressContext = PlayerProgressContext(
+    animeId = animeId,
+    animeTitle = animeTitle,
+    posterUrl = posterUrl,
+)
 
 internal fun PlayerState.State.progressSnapshot(
     positionMs: Long,

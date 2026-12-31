@@ -57,7 +57,11 @@ private fun spiderDrop(phase: Float): Float = when {
 }
 
 /** Паук на нити из точки ([x], 0): спускается не глубже [maxLength] по фазе [phase]. */
-internal fun DrawScope.drawSpiderOnThread(x: Float, maxLength: Float, phase: Float) {
+internal fun DrawScope.drawSpiderOnThread(
+    x: Float,
+    maxLength: Float,
+    phase: Float,
+) {
     val drop = spiderDrop(phase)
     if (drop <= 0f) return
     val length = maxLength * drop

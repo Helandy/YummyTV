@@ -40,7 +40,10 @@ internal class VlcHttpHeaderProxy : AutoCloseable {
 
     val port: Int get() = server.address.port
 
-    fun register(upstreamUrl: String, headers: Map<String, String>): String {
+    fun register(
+        upstreamUrl: String,
+        headers: Map<String, String>,
+    ): String {
         validateHeaders(headers)
         activeHeaders = headers.toMap()
         return proxyUrlFor(upstreamUrl)
@@ -69,7 +72,9 @@ internal class VlcHttpHeaderProxy : AutoCloseable {
                 val decoded = String(Base64.getUrlDecoder().decode(rawEncoded), StandardCharsets.UTF_8)
                 URI.create(decoded)
             }.getOrNull()
-            if (upstreamUri == null || upstreamUri.scheme?.lowercase() !in setOf("http", "https") || upstreamUri.host.isNullOrBlank()) {
+            if (upstreamUri == null || upstreamUri.scheme?.lowercase() !in setOf("http", "https") ||
+                upstreamUri.host.isNullOrBlank()
+            ) {
                 exchange.sendResponseHeaders(400, -1)
                 return
             }
@@ -93,49 +98,69 @@ internal class VlcHttpHeaderProxy : AutoCloseable {
             val isPlaylist = method == "GET" && status in 200..299 && isHlsPlaylist(upstreamResponse.uri(), contentType)
 
             upstreamResponse.body().use { bodyStream ->
-                if (isPlaylist) {
-                    val text = bodyStream.readBytes().toString(StandardCharsets.UTF_8)
-                    val rewritten = if (text.trimStart().startsWith("#EXTM3U")) {
-                        rewriteHlsPlaylist(text, upstreamResponse.uri(), ::proxyUrlFor)
-                    } else {
-                        text
-                    }
-                    val bytes = rewritten.toByteArray(StandardCharsets.UTF_8)
-                    if (contentType.isNotBlank()) {
-                        exchange.responseHeaders.set("Content-Type", contentType)
-                    } else {
-                        exchange.responseHeaders.set("Content-Type", "application/vnd.apple.mpegurl; charset=utf-8")
-                    }
-                    exchange.sendResponseHeaders(status, bytes.size.toLong())
-                    exchange.responseBody.use { out -> out.write(bytes) }
-                } else {
-                    copyResponseHeader(upstreamResponse, exchange, "Content-Type")
-                    copyResponseHeader(upstreamResponse, exchange, "Content-Range")
-                    copyResponseHeader(upstreamResponse, exchange, "Accept-Ranges")
-                    val contentLength = upstreamResponse.headers().firstValueAsLong("content-length").orElse(-1L)
-                    if (method == "HEAD") {
-                        if (contentLength >= 0) {
-                            exchange.responseHeaders.set("Content-Length", contentLength.toString())
-                        }
-                        exchange.sendResponseHeaders(status, -1)
-                    } else {
-                        val responseLength = if (contentLength >= 0) contentLength else 0L
-                        exchange.sendResponseHeaders(status, responseLength)
-                        exchange.responseBody.use { out ->
-                            val buffer = ByteArray(16 * 1024)
-                            while (true) {
-                                val read = bodyStream.read(buffer)
-                                if (read < 0) break
-                                out.write(buffer, 0, read)
-                            }
-                        }
-                    }
-                }
+                writeUpstreamResponse(
+                    exchange = exchange,
+                    upstreamResponse = upstreamResponse,
+                    bodyStream = bodyStream,
+                    method = method,
+                    status = status,
+                    contentType = contentType,
+                    isPlaylist = isPlaylist,
+                )
             }
         } catch (_: Exception) {
             runCatching { exchange.sendResponseHeaders(502, -1) }
         } finally {
             runCatching { exchange.close() }
+        }
+    }
+
+    private fun writeUpstreamResponse(
+        exchange: HttpExchange,
+        upstreamResponse: HttpResponse<java.io.InputStream>,
+        bodyStream: java.io.InputStream,
+        method: String,
+        status: Int,
+        contentType: String,
+        isPlaylist: Boolean,
+    ) {
+        if (isPlaylist) {
+            val text = bodyStream.readBytes().toString(StandardCharsets.UTF_8)
+            val rewritten = if (text.trimStart().startsWith("#EXTM3U")) {
+                rewriteHlsPlaylist(text, upstreamResponse.uri(), ::proxyUrlFor)
+            } else {
+                text
+            }
+            val bytes = rewritten.toByteArray(StandardCharsets.UTF_8)
+            if (contentType.isNotBlank()) {
+                exchange.responseHeaders.set("Content-Type", contentType)
+            } else {
+                exchange.responseHeaders.set("Content-Type", "application/vnd.apple.mpegurl; charset=utf-8")
+            }
+            exchange.sendResponseHeaders(status, bytes.size.toLong())
+            exchange.responseBody.use { out -> out.write(bytes) }
+            return
+        }
+        copyResponseHeader(upstreamResponse, exchange, "Content-Type")
+        copyResponseHeader(upstreamResponse, exchange, "Content-Range")
+        copyResponseHeader(upstreamResponse, exchange, "Accept-Ranges")
+        val contentLength = upstreamResponse.headers().firstValueAsLong("content-length").orElse(-1L)
+        if (method == "HEAD") {
+            if (contentLength >= 0) {
+                exchange.responseHeaders.set("Content-Length", contentLength.toString())
+            }
+            exchange.sendResponseHeaders(status, -1)
+            return
+        }
+        val responseLength = if (contentLength >= 0) contentLength else 0L
+        exchange.sendResponseHeaders(status, responseLength)
+        exchange.responseBody.use { out ->
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+                val read = bodyStream.read(buffer)
+                if (read < 0) break
+                out.write(buffer, 0, read)
+            }
         }
     }
 
@@ -151,8 +176,9 @@ internal class VlcHttpHeaderProxy : AutoCloseable {
         private val HEADER_KEY_REGEX = Regex("[A-Za-z0-9_-]+")
         private val HLS_URI_ATTR_REGEX = Regex("""URI="([^"]+)"""")
 
-        fun needsProxy(headers: Map<String, String>): Boolean =
-            headers.keys.any { it.lowercase() !in DIRECT_VLC_HEADERS }
+        fun needsProxy(headers: Map<String, String>): Boolean = headers.keys.any {
+            it.lowercase() !in DIRECT_VLC_HEADERS
+        }
 
         fun validateHeaders(headers: Map<String, String>) {
             for ((key, value) in headers) {
@@ -181,12 +207,18 @@ internal class VlcHttpHeaderProxy : AutoCloseable {
             }
         }
 
-        private fun resolveUrl(baseUri: URI, ref: String): String? = runCatching {
+        private fun resolveUrl(
+            baseUri: URI,
+            ref: String,
+        ): String? = runCatching {
             val resolved = baseUri.resolve(ref)
             if (resolved.scheme?.lowercase() in setOf("http", "https")) resolved.toASCIIString() else null
         }.getOrNull()
 
-        private fun isHlsPlaylist(uri: URI, contentType: String): Boolean {
+        private fun isHlsPlaylist(
+            uri: URI,
+            contentType: String,
+        ): Boolean {
             val ct = contentType.lowercase()
             if (ct.contains("mpegurl") || ct.contains("vnd.apple.mpegurl")) return true
             val path = uri.path?.lowercase().orEmpty()

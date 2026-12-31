@@ -5,9 +5,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
-import su.afk.yummy.tv.core.common.coroutines.KeyedMutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import su.afk.yummy.tv.core.common.coroutines.KeyedMutex
 import su.afk.yummy.tv.core.common.coroutines.runSuspendCatching
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeFrames
 import su.afk.yummy.tv.core.model.anime.AnimeEpisodeInfo
@@ -65,17 +65,19 @@ internal class YaniAnimeEpisodeMetadataRepository(
             }
         }
 
-    override suspend fun getAnimeTmdbImages(animeId: Int): AnimeTmdbImages =
-        withContext(Dispatchers.IO) {
-            runSuspendCatching {
-                loadYummyEpisodes(animeId)?.toAnimeTmdbImages() ?: AnimeTmdbImages()
-            }.getOrElse {
-                // Картинки TMDB — необязательная надстройка: экран работает и со своими.
-                AnimeTmdbImages()
-            }
+    override suspend fun getAnimeTmdbImages(animeId: Int): AnimeTmdbImages = withContext(Dispatchers.IO) {
+        runSuspendCatching {
+            loadYummyEpisodes(animeId)?.toAnimeTmdbImages() ?: AnimeTmdbImages()
+        }.getOrElse {
+            // Картинки TMDB — необязательная надстройка: экран работает и со своими.
+            AnimeTmdbImages()
         }
+    }
 
-    override suspend fun getAnimeEpisodeFrames(animeId: Int, forceRefresh: Boolean): AnimeEpisodeFrames {
+    override suspend fun getAnimeEpisodeFrames(
+        animeId: Int,
+        forceRefresh: Boolean,
+    ): AnimeEpisodeFrames {
         val images = if (forceRefresh) {
             loadYummyEpisodes(animeId, forceRefresh = true)?.toAnimeTmdbImages() ?: AnimeTmdbImages()
         } else {
@@ -93,22 +95,24 @@ internal class YaniAnimeEpisodeMetadataRepository(
         send(flags.orEmpty())
     }
 
-    override suspend fun getAnimeSubtitleTarget(animeId: Int): AnimeSubtitleTarget? =
-        withContext(Dispatchers.IO) {
-            runSuspendCatching {
-                val dto = loadYummyEpisodes(animeId) ?: return@runSuspendCatching null
-                AnimeSubtitleTarget(
-                    imdbId = dto.imdbId?.trim()?.takeIf { it.startsWith("tt") },
-                    seasonNumber = dto.seasonNumber?.takeIf { it > 0 },
-                    episodeOffset = (dto.episodeOffset ?: 0).coerceAtLeast(0),
-                )
-            }.getOrNull()
-        }
+    override suspend fun getAnimeSubtitleTarget(animeId: Int): AnimeSubtitleTarget? = withContext(Dispatchers.IO) {
+        runSuspendCatching {
+            val dto = loadYummyEpisodes(animeId) ?: return@runSuspendCatching null
+            AnimeSubtitleTarget(
+                imdbId = dto.imdbId?.trim()?.takeIf { it.startsWith("tt") },
+                seasonNumber = dto.seasonNumber?.takeIf { it > 0 },
+                episodeOffset = (dto.episodeOffset ?: 0).coerceAtLeast(0),
+            )
+        }.getOrNull()
+    }
 
     /**
      * Один документ YummyTV API на тайтл: из него берутся и названия серий, и картинки TMDB.
      */
-    private suspend fun loadYummyEpisodes(animeId: Int, forceRefresh: Boolean = false): YummyEpisodesDto? {
+    private suspend fun loadYummyEpisodes(
+        animeId: Int,
+        forceRefresh: Boolean = false,
+    ): YummyEpisodesDto? {
         val details = detailsRepository.getAnimeDetails(animeId, forceRefresh = false)
         val malId = details.malId ?: return null
         val language = settingsStore.currentLanguageCode()
@@ -121,7 +125,10 @@ internal class YaniAnimeEpisodeMetadataRepository(
         )
     }
 
-    private suspend fun fetchYummyEpisodes(malId: Int, language: String): YummyEpisodesDto {
+    private suspend fun fetchYummyEpisodes(
+        malId: Int,
+        language: String,
+    ): YummyEpisodesDto {
         val staticSource = staticMirrorTmdbSources.firstOrNull()
             ?: return YummyEpisodesDto(malId = malId)
         return fetchFromStaticMirror(staticSource, malId, language)
@@ -155,7 +162,11 @@ internal class YaniAnimeEpisodeMetadataRepository(
                 try {
                     documentCache.getOrFetchJson<EpisodeFlagsBackupDto>(
                         cacheKey = "$MAL_EPISODES_CACHE_NAMESPACE:$malId:${if (finished) "finished" else "ongoing"}",
-                        ttlMs = if (finished) ANIME_EPISODE_FLAGS_FINISHED_TTL_MS else ANIME_EPISODE_FLAGS_ONGOING_TTL_MS,
+                        ttlMs = if (finished) {
+                            ANIME_EPISODE_FLAGS_FINISHED_TTL_MS
+                        } else {
+                            ANIME_EPISODE_FLAGS_ONGOING_TTL_MS
+                        },
                         fetch = { source.getEpisodeFlags(malId, onFirstPage).toEpisodeFlagsDocument(malId) },
                     ).toEpisodeFlagsByNumber()
                 } catch (e: CancellationException) {

@@ -39,9 +39,7 @@ import java.io.IOException
  * нельзя.
  */
 @OptIn(UnstableApi::class)
-internal class DownloadIntegrityVerifier(
-    private val cacheProvider: VideoDownloadCacheProvider,
-) {
+internal class DownloadIntegrityVerifier(private val cacheProvider: VideoDownloadCacheProvider) {
 
     /** Итог проверки скачанного файла. */
     sealed interface Result {
@@ -52,11 +50,13 @@ internal class DownloadIntegrityVerifier(
         data class Skipped(val reason: String) : Result
 
         /** Файл повреждён; [position] — смещение, на котором экстрактор остановился. */
-        data class Corrupt(val position: Long, val detail: String) : Result
+        data class Corrupt(
+            val position: Long,
+            val detail: String,
+        ) : Result
     }
 
-    suspend fun verify(item: VideoDownloadItem): Result =
-        runInterruptible(Dispatchers.IO) { scan(item) }
+    suspend fun verify(item: VideoDownloadItem): Result = runInterruptible(Dispatchers.IO) { scan(item) }
 
     /**
      * Выбрасывает из кэша закэшированные куски вокруг [position] (по одному в обе стороны от
@@ -64,26 +64,28 @@ internal class DownloadIntegrityVerifier(
      *
      * @return сколько байт выброшено.
      */
-    suspend fun evict(item: VideoDownloadItem, position: Long?): Long =
-        runInterruptible(Dispatchers.IO) {
-            val cache = cacheProvider.cache
-            if (position == null) {
-                val before = cache.cacheSpace
-                cache.removeResource(item.cacheKey)
-                return@runInterruptible (before - cache.cacheSpace).coerceAtLeast(0L)
-            }
-            val spans = cache.getCachedSpans(item.cacheKey).sortedBy { it.position }
-            if (spans.isEmpty()) return@runInterruptible 0L
-            val index = spans.indexOfLast { it.position <= position }.coerceAtLeast(0)
-            val victims = spans.subList(
-                (index - 1).coerceAtLeast(0),
-                (index + 2).coerceAtMost(spans.size),
-            )
-            victims.sumOf { span ->
-                cache.removeSpan(span)
-                span.length
-            }
+    suspend fun evict(
+        item: VideoDownloadItem,
+        position: Long?,
+    ): Long = runInterruptible(Dispatchers.IO) {
+        val cache = cacheProvider.cache
+        if (position == null) {
+            val before = cache.cacheSpace
+            cache.removeResource(item.cacheKey)
+            return@runInterruptible (before - cache.cacheSpace).coerceAtLeast(0L)
         }
+        val spans = cache.getCachedSpans(item.cacheKey).sortedBy { it.position }
+        if (spans.isEmpty()) return@runInterruptible 0L
+        val index = spans.indexOfLast { it.position <= position }.coerceAtLeast(0)
+        val victims = spans.subList(
+            (index - 1).coerceAtLeast(0),
+            (index + 2).coerceAtMost(spans.size),
+        )
+        victims.sumOf { span ->
+            cache.removeSpan(span)
+            span.length
+        }
+    }
 
     private fun scan(item: VideoDownloadItem): Result {
         val dataSource = createDataSource(item)
@@ -95,19 +97,18 @@ internal class DownloadIntegrityVerifier(
     }
 
     /** Только чтение из кэша: промах отдаётся ошибкой, а не уходит в сеть. */
-    private fun createDataSource(item: VideoDownloadItem): DataSource =
-        CacheDataSource.Factory()
-            .setCache(cacheProvider.cache)
-            .setUpstreamDataSourceFactory { CacheMissDataSource() }
-            .apply {
-                downloadCacheKeyFactoryFor(
-                    scheme = item.cacheKeyScheme,
-                    downloadCacheKey = item.cacheKey,
-                    manifestUri = item.streamUrl,
-                    legacyRotating = false,
-                )?.let(::setCacheKeyFactory)
-            }
-            .createDataSource()
+    private fun createDataSource(item: VideoDownloadItem): DataSource = CacheDataSource.Factory()
+        .setCache(cacheProvider.cache)
+        .setUpstreamDataSourceFactory { CacheMissDataSource() }
+        .apply {
+            downloadCacheKeyFactoryFor(
+                scheme = item.cacheKeyScheme,
+                downloadCacheKey = item.cacheKey,
+                manifestUri = item.streamUrl,
+                legacyRotating = false,
+            )?.let(::setCacheKeyFactory)
+        }
+        .createDataSource()
 
     private fun open(
         dataSource: DataSource,
@@ -129,11 +130,13 @@ internal class DownloadIntegrityVerifier(
     private class CacheMissDataSource : DataSource {
         override fun addTransferListener(transferListener: TransferListener) = Unit
 
-        override fun open(dataSpec: DataSpec): Long =
-            throw IOException("Not in cache: position=${dataSpec.position}")
+        override fun open(dataSpec: DataSpec): Long = throw IOException("Not in cache: position=${dataSpec.position}")
 
-        override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
-            throw IOException("Not in cache")
+        override fun read(
+            buffer: ByteArray,
+            offset: Int,
+            length: Int,
+        ): Int = throw IOException("Not in cache")
 
         override fun getUri(): Uri? = null
 
@@ -141,7 +144,10 @@ internal class DownloadIntegrityVerifier(
     }
 
     private object DiscardingExtractorOutput : ExtractorOutput {
-        override fun track(id: Int, type: Int): TrackOutput = DiscardingTrackOutput()
+        override fun track(
+            id: Int,
+            type: Int,
+        ): TrackOutput = DiscardingTrackOutput()
         override fun endTracks() = Unit
         override fun seekMap(seekMap: SeekMap) = Unit
     }
@@ -163,7 +169,11 @@ internal class DownloadIntegrityVerifier(
             return read
         }
 
-        override fun sampleData(data: ParsableByteArray, length: Int, sampleDataPart: Int) {
+        override fun sampleData(
+            data: ParsableByteArray,
+            length: Int,
+            sampleDataPart: Int,
+        ) {
             data.skipBytes(length)
         }
 
@@ -187,33 +197,38 @@ internal class DownloadIntegrityVerifier(
             val extractor = Mp4Extractor()
             // Последний открытый вход: по его позиции видно, где остановился разбор.
             var lastInput: DefaultExtractorInput? = null
-            try {
+            return try {
                 var input = openInput(0L).also { lastInput = it }
-                if (!extractor.sniff(input)) return Result.Skipped("not an mp4 container")
-                extractor.init(DiscardingExtractorOutput)
-                val holder = PositionHolder()
-                while (true) {
-                    if (Thread.interrupted()) throw InterruptedException()
-                    when (extractor.read(input, holder)) {
-                        Extractor.RESULT_CONTINUE -> Unit
-                        Extractor.RESULT_SEEK -> {
-                            input = openInput(holder.position).also { lastInput = it }
-                        }
+                if (!extractor.sniff(input)) {
+                    Result.Skipped("not an mp4 container")
+                } else {
+                    extractor.init(DiscardingExtractorOutput)
+                    val holder = PositionHolder()
+                    var result: Result? = null
+                    while (result == null) {
+                        if (Thread.interrupted()) throw InterruptedException()
+                        when (extractor.read(input, holder)) {
+                            Extractor.RESULT_CONTINUE -> Unit
+                            Extractor.RESULT_SEEK -> {
+                                input = openInput(holder.position).also { lastInput = it }
+                            }
 
-                        Extractor.RESULT_END_OF_INPUT -> return Result.Valid
+                            Extractor.RESULT_END_OF_INPUT -> result = Result.Valid
+                        }
                     }
+                    result
                 }
             } catch (error: ParserException) {
-                return if (error.contentIsMalformed) {
+                if (error.contentIsMalformed) {
                     Result.Corrupt(lastInput?.position ?: 0L, error.message.orEmpty())
                 } else {
                     Result.Skipped("unsupported container: ${error.message}")
                 }
             } catch (error: EOFException) {
                 // Заявленный сэмпл вылезает за конец данных: файл усечён.
-                return Result.Corrupt(lastInput?.position ?: 0L, "truncated: ${error.message}")
+                Result.Corrupt(lastInput?.position ?: 0L, "truncated: ${error.message}")
             } catch (error: IOException) {
-                return Result.Skipped("cache read failed: ${error.message}")
+                Result.Skipped("cache read failed: ${error.message}")
             } finally {
                 extractor.release()
             }

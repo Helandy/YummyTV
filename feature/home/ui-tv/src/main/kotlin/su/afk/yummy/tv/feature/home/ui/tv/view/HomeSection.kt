@@ -9,29 +9,17 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Alignment
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
@@ -39,16 +27,16 @@ import kotlinx.coroutines.launch
 import su.afk.yummy.tv.core.designsystem.components.lazy.KeepLazyListAtStartOnNewHead
 import su.afk.yummy.tv.core.designsystem.dimensions.TvCardSpacing
 import su.afk.yummy.tv.core.designsystem.dimensions.TvScreenPadding
+import su.afk.yummy.tv.core.designsystem.dimensions.currentTvHomeFeedCardDimensions
 import su.afk.yummy.tv.core.designsystem.focus.requestFocusUntilTimeout
 import su.afk.yummy.tv.core.designsystem.focus.tvFocusRestorer
 import su.afk.yummy.tv.core.designsystem.locals.LocalMainMenuFocusRequester
-import su.afk.yummy.tv.core.designsystem.components.CollectionStatBadges
-import su.afk.yummy.tv.core.designsystem.dimensions.currentTvHomeFeedCardDimensions
-import su.afk.yummy.tv.core.designsystem.tv.TvCollectionCard
 import su.afk.yummy.tv.domain.home.model.HomeFeedItem
-import su.afk.yummy.tv.feature.home.ui.tv.utils.newEpisodeBadge
-import su.afk.yummy.tv.feature.home.ui.tv.utils.newEpisodeSubtitle
 import su.afk.yummy.tv.feature.home.ui.tv.utils.focusKey
+import su.afk.yummy.tv.feature.home.ui.tv.view.row.HomeSectionFocusEffects
+import su.afk.yummy.tv.feature.home.ui.tv.view.row.HomeSectionItemCard
+import su.afk.yummy.tv.feature.home.ui.tv.view.row.homeTvRowKeyNavigation
+import su.afk.yummy.tv.feature.home.ui.tv.view.row.resolveHomeSectionRestoreIndex
 
 @Composable
 internal fun HomeSection(
@@ -80,40 +68,27 @@ internal fun HomeSection(
     var currentFocusedIndex by remember { mutableIntStateOf(-1) }
     // Размер ряда на момент длинного нажатия: если карточку скрыли, фокус нужно вернуть в ряд.
     var itemsSizeBeforeLongClick by remember { mutableIntStateOf(-1) }
-    var lastFocusedItemKey by rememberSaveable(rowKey.ifBlank { title }) {
-        mutableStateOf<String?>(
-            null
-        )
-    }
+    var lastFocusedItemKey by rememberSaveable(rowKey.ifBlank { title }) { mutableStateOf<String?>(null) }
     val rowFocusRequesterToUse = rowFocusRequester ?: remember { FocusRequester() }
-    val focusRequesters = remember(items.size) {
-        List(items.size) { FocusRequester() }
-    }
+    val focusRequesters = remember(items.size) { List(items.size) { FocusRequester() } }
     KeepLazyListAtStartOnNewHead(
         state = listState,
         headKey = items.firstOrNull()?.focusKey(),
         enabled = !rowHasFocusState.value,
     )
 
-    fun restoreIndex(): Int {
-        if (items.isEmpty()) return 0
-        val targetKey = restoreItemKey ?: lastFocusedItemKey
-        val keyedIndex = targetKey?.let { key ->
-            items.indexOfFirst { it.focusKey() == key }
-        } ?: -1
-        return keyedIndex.takeIf { it >= 0 } ?: lastFocusedIndex.coerceIn(0, items.lastIndex)
-    }
+    fun restoreIndex(): Int =
+        resolveHomeSectionRestoreIndex(items, restoreItemKey, lastFocusedItemKey, lastFocusedIndex)
 
     fun focusRequesterForItem(index: Int): FocusRequester =
         if (index == restoreIndex()) rowFocusRequesterToUse else focusRequesters[index]
 
-    suspend fun requestItemFocus(index: Int) {
+    suspend fun requestItemFocus(index: Int): Boolean {
         val target = index.coerceIn(0, items.lastIndex)
-        val isVisible = listState.layoutInfo.visibleItemsInfo.any { it.index == target }
-        if (!isVisible) {
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == target }) {
             listState.scrollToItem(target)
         }
-        requestFocusUntilTimeout(focusRequesterForItem(target))
+        return requestFocusUntilTimeout(focusRequesterForItem(target))
     }
 
     fun rememberFocusedItem(index: Int) {
@@ -130,45 +105,18 @@ internal fun HomeSection(
         isRestoringFocusState.value = false
     }
 
-    // Обработчик для requestRowFocus дашборда: rowFocusRequester прикреплён к карточке под
-    // restoreIndex(), которая после обновления фида может быть не скомпонована в LazyRow —
-    // сначала подкручиваем ряд к ней, иначе requestFocus() гарантированно фейлится.
-    val restoreItemFocus by rememberUpdatedState<suspend () -> Boolean>(handler@{
-        if (items.isEmpty()) return@handler false
-        val target = restoreIndex()
-        if (listState.layoutInfo.visibleItemsInfo.none { it.index == target }) {
-            listState.scrollToItem(target)
-        }
-        requestFocusUntilTimeout(focusRequesterForItem(target))
-    })
-    DisposableEffect(Unit) {
-        registerFocusHandler { restoreItemFocus() }
-        onDispose { registerFocusHandler(null) }
-    }
-
-    // Пока ряд не в фокусе, держим карточку восстановления скомпонованной: к ней прикреплён
-    // rowFocusRequester, через который в ряд входят снаружи и в обход обработчика (вход
-    // из бокового меню, focusProperties.up/down, fallback focusRestorer'а) — иначе после
-    // обновления фида requestFocus() на отсоединённом requester'е молча фейлится.
-    LaunchedEffect(items, restoreItemKey) {
-        if (items.isEmpty() || rowHasFocusState.value) return@LaunchedEffect
-        val target = restoreIndex()
-        if (listState.layoutInfo.visibleItemsInfo.none { it.index == target }) {
-            listState.scrollToItem(target)
-        }
-    }
-
-    // Карточка, на которой стоял фокус, могла исчезнуть после длинного нажатия (скрытая
-    // рекомендация) — вместе с ней ряд теряет фокус, поэтому возвращаем его на соседа.
-    LaunchedEffect(items) {
-        val sizeBefore = itemsSizeBeforeLongClick
-        if (sizeBefore < 0 || items.size >= sizeBefore) return@LaunchedEffect
-        itemsSizeBeforeLongClick = -1
-        if (items.isEmpty()) return@LaunchedEffect
-        val target = restoreIndex()
-        requestItemFocus(target)
-        rememberFocusedItem(target)
-    }
+    HomeSectionFocusEffects(
+        itemsCount = items.size,
+        restoreItemKey = restoreItemKey,
+        rowHasFocus = rowHasFocusState.value,
+        itemsSizeBeforeLongClick = itemsSizeBeforeLongClick,
+        listState = listState,
+        resolveRestoreIndex = ::restoreIndex,
+        requestItemFocus = ::requestItemFocus,
+        onRememberFocused = ::rememberFocusedItem,
+        onClearLongClickSize = { itemsSizeBeforeLongClick = -1 },
+        registerFocusHandler = registerFocusHandler,
+    )
 
     val collectionCardWidth = currentTvHomeFeedCardDimensions().width * 2
     Column {
@@ -202,8 +150,7 @@ internal fun HomeSection(
                     if (!state.hasFocus) {
                         currentFocusedIndex = -1
                         cancelPendingFocusMove()
-                    }
-                    if (state.hasFocus && !hadFocus && items.isNotEmpty()) {
+                    } else if (!hadFocus && items.isNotEmpty()) {
                         isRestoringFocusState.value = true
                         focusMoveJob?.cancel()
                         focusMoveJob = scope.launch {
@@ -214,91 +161,38 @@ internal fun HomeSection(
                         }
                     }
                 }
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionLeft -> {
-                            val focusedIndex = currentFocusedIndex
-                                .takeIf { it in items.indices }
-                                ?: lastFocusedIndex
-                            if (focusedIndex <= 0) {
-                                cancelPendingFocusMove()
-                                mainMenuFocusRequester?.requestFocus()
-                                mainMenuFocusRequester != null
-                            } else {
-                                false
-                            }
-                        }
-
-                        Key.DirectionRight -> false
-
-                        Key.DirectionUp -> {
-                            cancelPendingFocusMove()
-                            onMoveUp?.invoke()
-                            onMoveUp != null
-                        }
-
-                        Key.DirectionDown -> {
-                            cancelPendingFocusMove()
-                            onMoveDown?.invoke()
-                            onMoveDown != null
-                        }
-
-                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> false
-
-                        else -> false
-                    }
-                },
+                .homeTvRowKeyNavigation(
+                    resolveFocusedIndex = {
+                        currentFocusedIndex.takeIf { it in items.indices } ?: lastFocusedIndex
+                    },
+                    mainMenuFocusRequester = mainMenuFocusRequester,
+                    onCancelPendingFocusMove = ::cancelPendingFocusMove,
+                    onMoveUp = onMoveUp,
+                    onMoveDown = onMoveDown,
+                ),
         ) {
             itemsIndexed(
                 items = items,
                 key = { _, item -> item.focusKey() },
                 contentType = { _, item -> if (item.collection != null) "collection_card" else "feed_card" },
             ) { index, item ->
-                val wrappedOnFocused = { _: Int, _: Int? ->
-                    currentFocusedIndex = index
-                    if (!isRestoringFocusState.value) {
-                        if (rowHasFocusState.value) {
+                HomeSectionItemCard(
+                    item = item,
+                    index = index,
+                    rowKey = rowKey,
+                    showYear = showYear,
+                    collectionCardWidth = collectionCardWidth,
+                    focusedCardScale = focusedCardScale,
+                    focusRequester = focusRequesterForItem(index),
+                    mainMenuFocusRequester = mainMenuFocusRequester,
+                    upFocusRequester = upFocusRequester,
+                    downFocusRequester = downFocusRequester,
+                    onFocused = {
+                        currentFocusedIndex = index
+                        if (!isRestoringFocusState.value && rowHasFocusState.value) {
                             rememberFocusedItem(index)
                         }
-                    }
-                }
-                val collection = item.collection
-                if (collection != null) {
-                    TvCollectionCard(
-                        title = item.title,
-                        posterUrls = collection.posterUrls,
-                        onClick = {
-                            rememberFocusedItem(index)
-                            onItemSelected(rowKey, item)
-                        },
-                        onFocused = { wrappedOnFocused(item.id, null) },
-                        badge = {
-                            CollectionStatBadges(
-                                likes = collection.likes,
-                                views = collection.views,
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(8.dp),
-                            )
-                        },
-                        modifier = Modifier
-                            .width(collectionCardWidth)
-                            .focusRequester(focusRequesterForItem(index))
-                            .focusProperties {
-                                if (index == 0) mainMenuFocusRequester?.let { left = it }
-                                upFocusRequester?.let { up = it }
-                                downFocusRequester?.let { down = it }
-                            },
-                    )
-                    return@itemsIndexed
-                }
-                HomeFeedCard(
-                    modifier = Modifier.focusRequester(focusRequesterForItem(index)),
-                    item = item,
-                    showYear = showYear,
-                    subtitle = item.newEpisodeSubtitle(),
-                    badge = item.newEpisodeBadge(),
+                    },
                     onClick = {
                         rememberFocusedItem(index)
                         onItemSelected(rowKey, item)
@@ -310,11 +204,6 @@ internal fun HomeSection(
                             handler(item)
                         }
                     },
-                    onFocused = wrappedOnFocused,
-                    leftFocusRequester = mainMenuFocusRequester.takeIf { index == 0 },
-                    upFocusRequester = upFocusRequester,
-                    downFocusRequester = downFocusRequester,
-                    focusedScale = focusedCardScale,
                 )
             }
         }

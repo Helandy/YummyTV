@@ -12,9 +12,7 @@ internal object S3CatalogIndexParser {
     }
 
     @Serializable
-    private data class RootDto(
-        val items: List<ItemDto> = emptyList(),
-    )
+    private data class RootDto(val items: List<ItemDto> = emptyList())
 
     @Serializable
     private data class ItemDto(

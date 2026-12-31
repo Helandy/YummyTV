@@ -58,8 +58,7 @@ internal object IosVideoDownloadPaths {
         return rawPath
     }
 
-    fun toFileUri(path: Path): String =
-        NSURL.fileURLWithPath(path.toString()).absoluteString ?: "file://$path"
+    fun toFileUri(path: Path): String = NSURL.fileURLWithPath(path.toString()).absoluteString ?: "file://$path"
 
     private const val VIDEO_DOWNLOADS_MARKER = "/Documents/video_downloads/"
 

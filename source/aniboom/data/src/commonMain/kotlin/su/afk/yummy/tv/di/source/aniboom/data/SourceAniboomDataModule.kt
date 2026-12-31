@@ -18,8 +18,12 @@ val sourceAniboomDataModule = module {
     factory { AniboomExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { AniboomExtraVideoRepository(findAvailability = get()) }
     single<AniboomRepository> { get<AniboomRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceAniboomData.bindExtraVideoRepository")) { get<AniboomExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAniboomData.bindExtraStreamRepository")) { get<AniboomExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAniboomData.bindExtraVideoRepository")) {
+        get<AniboomExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAniboomData.bindExtraStreamRepository")) {
+        get<AniboomExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

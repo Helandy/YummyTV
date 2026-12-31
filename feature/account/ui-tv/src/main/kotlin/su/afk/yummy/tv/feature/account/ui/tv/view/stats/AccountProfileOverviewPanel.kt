@@ -15,13 +15,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.UserProfileSummary
 import su.afk.yummy.tv.domain.account.model.UserStats
-import su.afk.yummy.tv.feature.account.ui.common.android.utils.hasAny
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_section_social
+import su.afk.yummy.tv.feature.account.ui.common.android.utils.hasAny
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.ProfileSectionHeader
 import su.afk.yummy.tv.feature.account.ui.tv.view.common.SurfacePanel
 

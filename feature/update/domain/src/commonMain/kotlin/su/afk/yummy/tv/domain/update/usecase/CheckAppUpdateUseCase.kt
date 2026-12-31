@@ -17,7 +17,11 @@ class CheckAppUpdateUseCase(
     /** Сбрасывает отложенную загрузку после смены канала релизов. */
     suspend fun resetChannel() = prefetch.clear()
 
-    suspend operator fun invoke(includePrerelease: Boolean, required: Boolean, manual: Boolean): AppRelease? {
+    suspend operator fun invoke(
+        includePrerelease: Boolean,
+        required: Boolean,
+        manual: Boolean,
+    ): AppRelease? {
         val release = try {
             withTimeoutOrNull(12.seconds) { latest(current, includePrerelease) }
         } catch (e: CancellationException) {
@@ -26,12 +30,7 @@ class CheckAppUpdateUseCase(
             null
         }
         if (release == null) {
-            val cached = prefetch.cachedRelease() ?: throw ReleasesUnavailableException()
-            if ((!includePrerelease && cached.isPrerelease) || !isVersionNewer(current, cached.version)) {
-                prefetch.clear()
-                throw ReleasesUnavailableException()
-            }
-            return cached
+            return resolveCachedRelease(includePrerelease)
         }
         if (!required && !isVersionNewer(current, release.version)) {
             prefetch.clear()
@@ -46,5 +45,14 @@ class CheckAppUpdateUseCase(
             false
         }
         return release.takeUnless { deferred }
+    }
+
+    private suspend fun resolveCachedRelease(includePrerelease: Boolean): AppRelease {
+        val cached = prefetch.cachedRelease() ?: throw ReleasesUnavailableException()
+        if ((!includePrerelease && cached.isPrerelease) || !isVersionNewer(current, cached.version)) {
+            prefetch.clear()
+            throw ReleasesUnavailableException()
+        }
+        return cached
     }
 }

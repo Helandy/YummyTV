@@ -5,6 +5,7 @@
 
 set -u
 
+# Keep in sync with ktlint-engine in gradle/libs.versions.toml.
 KTLINT_VERSION="1.8.0"
 KTLINT_SHA256="a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75"
 KTLINT_URL="https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint"

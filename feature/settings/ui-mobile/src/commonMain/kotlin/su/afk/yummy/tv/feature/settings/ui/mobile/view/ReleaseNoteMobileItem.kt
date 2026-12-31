@@ -13,16 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.ReleaseNotesMarkdown
-import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 import su.afk.yummy.tv.feature.settings.model.ReleaseNoteItem
 import su.afk.yummy.tv.feature.settings.resources.Res
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_beta
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_current
 import su.afk.yummy.tv.feature.settings.resources.settings_release_notes_no_notes
+import su.afk.yummy.tv.feature.settings.ui.common.android.utils.color
 /** Карточка релиза в шторке «Что нового»: версия с отметками, дата и список изменений. */
 @Composable
 internal fun ReleaseNoteMobileItem(
@@ -83,7 +83,10 @@ internal fun ReleaseNoteMobileItem(
 }
 
 @Composable
-private fun ReleaseNoteMobileBadge(text: String, color: Color) {
+private fun ReleaseNoteMobileBadge(
+    text: String,
+    color: Color,
+) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,

@@ -58,7 +58,7 @@ class OnlineStatusCoordinatorTest {
             analyticsTracker = analyticsTracker,
             appClock = clock,
             scope = backgroundScope,
-        ).also { it.startObserving() }
+        ).apply { startObserving() }
     }
 
     @Test

@@ -179,7 +179,10 @@ internal class PlayerBufferingAnalyticsListener(
         }
     }
 
-    override fun onPlayerError(eventTime: AnalyticsListener.EventTime, error: PlaybackException) {
+    override fun onPlayerError(
+        eventTime: AnalyticsListener.EventTime,
+        error: PlaybackException,
+    ) {
         tracker.log(LOG_TAG) {
             "player error code=${error.errorCodeName} cause=${error.cause?.javaClass?.simpleName ?: "-"} " +
                 "source=${sourceLabel()} positionMs=${eventTime.currentPlaybackPositionMs} " +
@@ -187,7 +190,10 @@ internal class PlayerBufferingAnalyticsListener(
         }
     }
 
-    override fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, state: Int) {
+    override fun onPlaybackStateChanged(
+        eventTime: AnalyticsListener.EventTime,
+        state: Int,
+    ) {
         playbackState = state
         if (state == Player.STATE_READY) readySinceMediaItem = true
         update(eventTime)
@@ -223,7 +229,10 @@ internal class PlayerBufferingAnalyticsListener(
         stallSinceLoadMs = if (lastLoadAtMs == 0L) -1L else now - lastLoadAtMs
     }
 
-    private fun endStall(startedAt: Long, eventTime: AnalyticsListener.EventTime) {
+    private fun endStall(
+        startedAt: Long,
+        eventTime: AnalyticsListener.EventTime,
+    ) {
         stallStartedAtMs = null
         seekPending = false
         val durationMs = SystemClock.elapsedRealtime() - startedAt
@@ -244,13 +253,12 @@ internal class PlayerBufferingAnalyticsListener(
         return "source=${labelOf(host)} host=${host ?: "-"}"
     }
 
-    private fun labelOf(host: String?): String =
-        when {
-            host == null -> "unknown"
-            host == "play.dreamerscast.com" -> "dreamerscast"
-            host.isOkCdnHost() -> "okcdn"
-            else -> "other"
-        }
+    private fun labelOf(host: String?): String = when {
+        host == null -> "unknown"
+        host == "play.dreamerscast.com" -> "dreamerscast"
+        host.isOkCdnHost() -> "okcdn"
+        else -> "other"
+    }
 
     private companion object {
         const val LOG_TAG = PersistedLogTags.PLAYER_BUFFERING

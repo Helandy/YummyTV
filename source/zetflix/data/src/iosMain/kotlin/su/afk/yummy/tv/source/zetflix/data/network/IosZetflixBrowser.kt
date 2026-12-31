@@ -48,9 +48,7 @@ import su.afk.yummy.tv.source.zetflix.domain.model.ZetflixStreams
  * iOS-реализация [ZetflixWebBrowser] поверх `WKWebView` с эфемерным `nonPersistentDataStore`
  * (cookies и `PHPSESSID` изолированы для каждого запроса).
  */
-internal class IosZetflixBrowser(
-    private val httpClient: HttpClient,
-) : ZetflixWebBrowser {
+internal class IosZetflixBrowser(private val httpClient: HttpClient) : ZetflixWebBrowser {
 
     private val session = Mutex()
 
@@ -82,7 +80,10 @@ internal class IosZetflixBrowser(
                     decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyAllow)
                 }
 
-                override fun webView(webView: WKWebView, didFinishNavigation: WKNavigation?) {
+                override fun webView(
+                    webView: WKWebView,
+                    didFinishNavigation: WKNavigation?,
+                ) {
                     val current = webView.URL?.absoluteString
                     if (current != null) {
                         result.complete(mirrorOrigin(current, catalog.host))
@@ -176,7 +177,9 @@ internal class IosZetflixBrowser(
                             decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyAllow)
                             return
                         }
-                        if (page.toString() == url || (page.host == mirror && page.encodedPath == "/iplayer/videodb.php")) {
+                        if (page.toString() == url ||
+                            (page.host == mirror && page.encodedPath == "/iplayer/videodb.php")
+                        ) {
                             decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyAllow)
                             return
                         }
@@ -186,7 +189,10 @@ internal class IosZetflixBrowser(
                     decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyAllow)
                 }
 
-                override fun webView(webView: WKWebView, didFinishNavigation: WKNavigation?) {
+                override fun webView(
+                    webView: WKWebView,
+                    didFinishNavigation: WKNavigation?,
+                ) {
                     if (result.isCompleted) return
                     val currentAddress = webView.URL?.absoluteString ?: return
                     val page = publicHttps(currentAddress)

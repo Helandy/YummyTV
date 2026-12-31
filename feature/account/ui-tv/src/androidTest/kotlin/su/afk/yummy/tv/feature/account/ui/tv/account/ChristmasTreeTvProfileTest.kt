@@ -54,7 +54,10 @@ class ChristmasTreeTvProfileTest {
         composeRule.onNodeWithTag("tv_profile_christmas_tree").assertDoesNotExist()
     }
 
-    private fun setHeader(width: Int, season: SeasonalTheme) {
+    private fun setHeader(
+        width: Int,
+        season: SeasonalTheme,
+    ) {
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalSeasonalThemeOverride provides season,

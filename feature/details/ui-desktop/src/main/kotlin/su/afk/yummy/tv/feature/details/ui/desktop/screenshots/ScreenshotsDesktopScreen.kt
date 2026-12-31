@@ -65,7 +65,9 @@ fun ScreenshotsDesktopScreen(
                     modifier = Modifier.testTag("screenshotsBack"),
                 )
                 Text(
-                    text = listOf(stringResource(Res.string.details_screenshots), state.title).filter { it.isNotBlank() }.joinToString(" · "),
+                    text = listOf(stringResource(Res.string.details_screenshots), state.title).filter {
+                        it.isNotBlank()
+                    }.joinToString(" · "),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )

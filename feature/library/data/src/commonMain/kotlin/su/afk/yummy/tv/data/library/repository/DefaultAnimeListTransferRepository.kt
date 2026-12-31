@@ -51,71 +51,71 @@ class DefaultAnimeListTransferRepository(
         format: ExternalListFormat,
         userName: String,
         entries: List<ExternalListEntry>,
-    ): String =
-        files.formatExternalList(format, userName, entries)
+    ): String = files.formatExternalList(format, userName, entries)
 
-    override suspend fun writeExportToUri(uriString: String, content: String) =
-        files.writeExportToUri(uriString, content)
+    override suspend fun writeExportToUri(
+        uriString: String,
+        content: String,
+    ) = files.writeExportToUri(uriString, content)
 
     override suspend fun saveExportToStorage(
         fileName: String,
         mimeType: String,
         content: String,
-    ): String =
-        files.saveExportToStorage(fileName, mimeType, content)
+    ): String = files.saveExportToStorage(fileName, mimeType, content)
 
-    override suspend fun createShareUri(fileName: String, content: String): String =
-        files.createShareUri(fileName, content)
+    override suspend fun createShareUri(
+        fileName: String,
+        content: String,
+    ): String = files.createShareUri(fileName, content)
 
-    override suspend fun loadExportableLibrary(): List<ExportableLibraryAnime> =
-        withContext(Dispatchers.IO) {
-            val userId = currentUserId()
-            if (userId > 0) {
-                val remoteItems = runSuspendCatching {
-                    fetchWithRetry { api.getAllUserLists(userId) }
-                }.getOrElse { error ->
-                    throw AnimeListTransferStageException(
-                        stage = AnimeListTransferStage.LOAD_USER_LIBRARY,
-                        cause = error,
-                    )
-                }
-                return@withContext remoteItems.mapNotNull { it.toExportableLibraryAnime() }
+    override suspend fun loadExportableLibrary(): List<ExportableLibraryAnime> = withContext(Dispatchers.IO) {
+        val userId = currentUserId()
+        if (userId > 0) {
+            val remoteItems = runSuspendCatching {
+                fetchWithRetry { api.getAllUserLists(userId) }
+            }.getOrElse { error ->
+                throw AnimeListTransferStageException(
+                    stage = AnimeListTransferStage.LOAD_USER_LIBRARY,
+                    cause = error,
+                )
             }
-
-            val localEntries = libraryStorage.getAll()
-            if (localEntries.isEmpty()) return@withContext emptyList()
-
-            val animeIds = localEntries.map { it.animeId }.uniqueAnimeBy { it }
-            val lookupByAnimeId = linkedMapOf<Int, YaniTransferLookupAnimeDto>()
-            val chunks = animeIds.chunked(LOOKUP_BATCH_SIZE)
-            chunks.forEachIndexed { index, chunk ->
-                currentCoroutineContext().ensureActive()
-                if (index > 0) delay(BATCH_LOOKUP_DELAY_MS)
-                val dtos = runSuspendCatching {
-                    fetchAllPages { limit, offset ->
-                        api.lookupByAnimeIds(ids = chunk, limit = limit, offset = offset)
-                    }
-                }.getOrElse { error ->
-                    throw AnimeListTransferStageException(
-                        stage = AnimeListTransferStage.ENRICH_GUEST_LIBRARY,
-                        cause = error,
-                        completedBatches = index,
-                        totalBatches = chunks.size,
-                    )
-                }
-                dtos.forEach { dto ->
-                    val id = dto.animeId?.takeIf { it > 0 } ?: return@forEach
-                    if (id !in lookupByAnimeId) lookupByAnimeId[id] = dto
-                }
-            }
-
-            localEntries.map { entry -> entry.toExportableLibraryAnime(lookupByAnimeId[entry.animeId]) }
+            return@withContext remoteItems.mapNotNull { it.toExportableLibraryAnime() }
         }
 
-    override suspend fun loadLocalWatchedEpisodeCounts(): Map<Int, Int> =
-        withContext(Dispatchers.IO) {
-            watchProgressStorage.watchedProgress().countWatchedEpisodesByAnimeId()
+        val localEntries = libraryStorage.getAll()
+        if (localEntries.isEmpty()) return@withContext emptyList()
+
+        val animeIds = localEntries.map { it.animeId }.uniqueAnimeBy { it }
+        val lookupByAnimeId = linkedMapOf<Int, YaniTransferLookupAnimeDto>()
+        val chunks = animeIds.chunked(LOOKUP_BATCH_SIZE)
+        chunks.forEachIndexed { index, chunk ->
+            currentCoroutineContext().ensureActive()
+            if (index > 0) delay(BATCH_LOOKUP_DELAY_MS)
+            val dtos = runSuspendCatching {
+                fetchAllPages { limit, offset ->
+                    api.lookupByAnimeIds(ids = chunk, limit = limit, offset = offset)
+                }
+            }.getOrElse { error ->
+                throw AnimeListTransferStageException(
+                    stage = AnimeListTransferStage.ENRICH_GUEST_LIBRARY,
+                    cause = error,
+                    completedBatches = index,
+                    totalBatches = chunks.size,
+                )
+            }
+            dtos.forEach { dto ->
+                val id = dto.animeId?.takeIf { it > 0 } ?: return@forEach
+                if (id !in lookupByAnimeId) lookupByAnimeId[id] = dto
+            }
         }
+
+        localEntries.map { entry -> entry.toExportableLibraryAnime(lookupByAnimeId[entry.animeId]) }
+    }
+
+    override suspend fun loadLocalWatchedEpisodeCounts(): Map<Int, Int> = withContext(Dispatchers.IO) {
+        watchProgressStorage.watchedProgress().countWatchedEpisodesByAnimeId()
+    }
 
     override suspend fun markEpisodesWatchedLocally(
         animeId: Int,

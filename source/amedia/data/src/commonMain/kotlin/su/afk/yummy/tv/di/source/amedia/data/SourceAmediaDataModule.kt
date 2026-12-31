@@ -18,8 +18,12 @@ val sourceAmediaDataModule = module {
     factory { AmediaExtraStreamRepository(resolveStreams = get(), messages = get()) }
     factory { AmediaExtraVideoRepository(findAvailability = get(), getEpisodes = get()) }
     single<AmediaRepository> { get<AmediaRepositoryImpl>() }
-    factory<ExtraVideoRepository>(named("SourceAmediaData.bindExtraVideoRepository")) { get<AmediaExtraVideoRepository>() }
-    factory<ExtraStreamRepository>(named("SourceAmediaData.bindExtraStreamRepository")) { get<AmediaExtraStreamRepository>() }
+    factory<ExtraVideoRepository>(named("SourceAmediaData.bindExtraVideoRepository")) {
+        get<AmediaExtraVideoRepository>()
+    }
+    factory<ExtraStreamRepository>(named("SourceAmediaData.bindExtraStreamRepository")) {
+        get<AmediaExtraStreamRepository>()
+    }
 }
 
 internal expect fun Module.platformBindings()

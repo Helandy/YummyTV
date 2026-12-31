@@ -38,7 +38,10 @@ class KodikThumbnailCacheIO(
      * ждало бы сеть. Ссылки пробуются по очереди, пока одна не скачается (у части пользователей CDN первого источника
      * недоступен). Скачанное пишется под [cacheKey].
      */
-    suspend fun fetch(cacheKey: String, candidates: Flow<String>): FetchResult? {
+    suspend fun fetch(
+        cacheKey: String,
+        candidates: Flow<String>,
+    ): FetchResult? {
         readSnapshot(cacheKey)?.let { return it }
         return candidates.mapNotNull { url -> downloadAndCache(cacheKey, url) }.firstOrNull()
     }
@@ -52,7 +55,10 @@ class KodikThumbnailCacheIO(
         )
     }
 
-    private suspend fun downloadAndCache(cacheKey: String, url: String): SourceFetchResult? {
+    private suspend fun downloadAndCache(
+        cacheKey: String,
+        url: String,
+    ): SourceFetchResult? {
         val response = runSuspendCatching { httpClient.get(url) }.getOrElse { return null }
         if (!response.status.isSuccess()) return null
         val contentType = response.contentType()

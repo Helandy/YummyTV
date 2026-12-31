@@ -2,9 +2,7 @@ package su.afk.yummy.tv.source.alloha.data.extractor
 
 import io.ktor.http.Url
 
-internal class AllohaMirrorPicker(
-    private val isReachable: (url: String) -> Boolean,
-) {
+internal class AllohaMirrorPicker(private val isReachable: (url: String) -> Boolean) {
     private val verdicts = HashMap<String, Boolean>()
 
     fun pick(mirrors: List<String>): String {

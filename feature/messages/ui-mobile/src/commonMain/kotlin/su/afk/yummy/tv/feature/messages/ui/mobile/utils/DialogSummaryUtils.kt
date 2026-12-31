@@ -17,5 +17,4 @@ internal fun DialogSummary.displayName(): String = nickname.ifBlank {
 }
 
 /** Буква для аватарки-заглушки: первая буква или цифра имени, без кавычек и эмодзи. */
-internal fun String.avatarInitial(): String =
-    firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?"
+internal fun String.avatarInitial(): String = firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?"

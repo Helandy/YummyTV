@@ -16,15 +16,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.ui.resources.common_cancel
 import su.afk.yummy.tv.feature.messages.resources.Res
 import su.afk.yummy.tv.feature.messages.resources.messages_composer_hint
 import su.afk.yummy.tv.feature.messages.resources.messages_reply
 import su.afk.yummy.tv.feature.messages.resources.messages_send
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as DesignSystemRes
 @Composable
 internal fun ChatMobileComposer(
     text: String,
@@ -48,7 +48,7 @@ internal fun ChatMobileComposer(
                         start = 12.dp,
                         top = 6.dp,
                         end = 4.dp,
-                        bottom = 6.dp
+                        bottom = 6.dp,
                     ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

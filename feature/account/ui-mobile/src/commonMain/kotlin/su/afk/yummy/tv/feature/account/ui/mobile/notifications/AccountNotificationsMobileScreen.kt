@@ -13,24 +13,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
-import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
-import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.baseScreen.BaseScreen
 import su.afk.yummy.tv.core.designsystem.mobile.bar.MobileTopBar
 import su.afk.yummy.tv.core.designsystem.mobile.layout.mobileContentMaxWidth
 import su.afk.yummy.tv.core.designsystem.mobile.state.MobileMessage
 import su.afk.yummy.tv.core.designsystem.platform.PlatformBackHandler
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformShowToast
+import su.afk.yummy.tv.core.designsystem.ui.resources.common_retry
 import su.afk.yummy.tv.feature.account.account.model.AccountUiError
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
-import su.afk.yummy.tv.feature.account.ui.mobile.notifications.view.AccountMobileNotificationOpeningLoader
-import su.afk.yummy.tv.feature.account.ui.mobile.notifications.view.AccountMobileNotificationsTab
 import su.afk.yummy.tv.feature.account.notifications.NotificationsState
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_tab_notifications
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.accountErrorMessage
+import su.afk.yummy.tv.feature.account.ui.mobile.notifications.view.AccountMobileNotificationOpeningLoader
+import su.afk.yummy.tv.feature.account.ui.mobile.notifications.view.AccountMobileNotificationsTab
+import su.afk.yummy.tv.core.designsystem.ui.resources.Res as CoreRes
 /** Отдельный экран уведомлений: «Мои подписки», бейджи типов, действия над списком и сам список. */
 @Composable
 fun AccountNotificationsMobileScreen(

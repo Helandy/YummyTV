@@ -13,7 +13,10 @@ class StudioMirSourceUrlsTest {
     fun `target round trips through the url`() {
         val target = StudioMirTarget("12254-blich-tysjacheletnjaja-krovavaja-vojna-zakljuchitelnaja-chast", 7)
 
-        assertEquals("source://studiomir/12254-blich-tysjacheletnjaja-krovavaja-vojna-zakljuchitelnaja-chast/7", target.toSourceUrl())
+        assertEquals(
+            "source://studiomir/12254-blich-tysjacheletnjaja-krovavaja-vojna-zakljuchitelnaja-chast/7",
+            target.toSourceUrl(),
+        )
         assertEquals(target, parseStudioMirSourceUrl(target.toSourceUrl()))
     }
 

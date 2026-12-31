@@ -13,9 +13,7 @@ import su.afk.yummy.tv.feature.player.model.PlayerResizeSettingsScope
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Coordinates player-specific settings flows and persistence for the active anime/player scope. */
-internal class PlayerSettingsHandler(
-    private val settingsStore: PlayerSettingsStore,
-) {
+internal class PlayerSettingsHandler(private val settingsStore: PlayerSettingsStore) {
     val autoSkipOpeningsEndings: Flow<Boolean> = settingsStore.autoSkipOpeningsEndings
     val autoSkipDelaySeconds: Flow<Int> = settingsStore.autoSkipDelaySeconds
     val showOpeningOnTimeline: Flow<Boolean> = settingsStore.showOpeningOnTimeline
@@ -101,12 +99,11 @@ internal class PlayerSettingsHandler(
 
     fun observeMobileVideoTransformSettings(
         scope: PlayerResizeSettingsScope,
-    ): Flow<PlayerMobileVideoTransformSettings> =
-        settingsStore.playerMobileVideoTransformSettings(
-            animeId = scope.animeId,
-            animeTitle = scope.animeTitle,
-            playerName = scope.playerName,
-        )
+    ): Flow<PlayerMobileVideoTransformSettings> = settingsStore.playerMobileVideoTransformSettings(
+        animeId = scope.animeId,
+        animeTitle = scope.animeTitle,
+        playerName = scope.playerName,
+    )
 
     suspend fun saveMobileVideoTransformSettings(
         scope: PlayerResizeSettingsScope,

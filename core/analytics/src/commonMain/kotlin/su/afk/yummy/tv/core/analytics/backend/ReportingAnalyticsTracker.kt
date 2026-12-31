@@ -14,7 +14,10 @@ internal class ReportingAnalyticsTracker(
     private val activationState: AnalyticsActivationState,
 ) : AnalyticsTracker {
 
-    override fun track(eventName: String, params: Map<String, String>) {
+    override fun track(
+        eventName: String,
+        params: Map<String, String>,
+    ) {
         val normalizedEventName = eventName.trim()
         if (normalizedEventName.isEmpty()) return
         if (!activationState.isActivated) return
@@ -50,7 +53,11 @@ internal class ReportingAnalyticsTracker(
         backend.sendEventsBuffer()
     }
 
-    override fun log(tag: String, throwable: Throwable?, message: () -> String) {
+    override fun log(
+        tag: String,
+        throwable: Throwable?,
+        message: () -> String,
+    ) {
         // Free-form diagnostics are never forwarded to production analytics. Only whitelisted tags
         // are kept, and only in the app log file; the rest stays a no-op.
         if (tag !in PersistedLogTags.persisted) return

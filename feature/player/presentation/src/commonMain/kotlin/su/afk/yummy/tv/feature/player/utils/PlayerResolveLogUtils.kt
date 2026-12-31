@@ -9,7 +9,10 @@ import su.afk.yummy.tv.feature.player.model.PlayerResolveLogEntry
 private const val RESOLVE_LOG_MAX_ENTRIES = 30
 
 /** Добавляет шаг в журнал и делает его текущим; подряд идущий тот же шаг не дублируется. */
-fun PlayerState.State.withResolveStep(status: PlayerStreamResolveStatus, elapsedMs: Long): PlayerState.State {
+fun PlayerState.State.withResolveStep(
+    status: PlayerStreamResolveStatus,
+    elapsedMs: Long,
+): PlayerState.State {
     if (resolveLog.lastOrNull()?.status == status) return copy(resolveStatus = status)
     return copy(
         resolveStatus = status,
@@ -20,12 +23,14 @@ fun PlayerState.State.withResolveStep(status: PlayerStreamResolveStatus, elapsed
 }
 
 /** Добавляет в журнал подробности сетевого запроса. */
-fun PlayerState.State.withResolveDetail(detail: ResolveDetail, elapsedMs: Long): PlayerState.State =
-    copy(
-        resolveLog = (resolveLog + PlayerResolveLogEntry(detail = detail, elapsedMs = elapsedMs))
-            .takeLast(RESOLVE_LOG_MAX_ENTRIES)
-            .toImmutableList(),
-    )
+fun PlayerState.State.withResolveDetail(
+    detail: ResolveDetail,
+    elapsedMs: Long,
+): PlayerState.State = copy(
+    resolveLog = (resolveLog + PlayerResolveLogEntry(detail = detail, elapsedMs = elapsedMs))
+        .takeLast(RESOLVE_LOG_MAX_ENTRIES)
+        .toImmutableList(),
+)
 
 /** `host · HTTP 200 · 340 ms` или `host · UnknownHostException · 1200 ms`. */
 fun ResolveDetail.toText(): String = buildString {

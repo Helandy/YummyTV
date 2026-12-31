@@ -13,8 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.domain.account.model.NotificationCount
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_notification_type_anime_episode
@@ -35,12 +35,12 @@ internal fun NotificationTypeBadges(counts: List<NotificationCount>) {
     if (positiveCounts.isEmpty()) return
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         positiveCounts.forEach { item ->
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainer
+                color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -72,7 +72,9 @@ private fun notificationTypeTitle(type: String): String = when (type) {
     "comment" -> stringResource(Res.string.account_profile_social_comments)
     "animeupdate" -> stringResource(Res.string.account_notification_type_animeupdate)
     "review" -> stringResource(Res.string.account_profile_social_reviews)
-    "viewingorderupdate", "viewing_order_update" -> stringResource(Res.string.account_notification_type_viewing_order_update)
+    "viewingorderupdate", "viewing_order_update" -> stringResource(
+        Res.string.account_notification_type_viewing_order_update,
+    )
     "anime_episode" -> stringResource(Res.string.account_notification_type_anime_episode)
     "friend" -> stringResource(Res.string.account_profile_social_friends)
     "collection" -> stringResource(Res.string.account_profile_social_collections)

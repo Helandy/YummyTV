@@ -13,18 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileProfileStatsChartType
-import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileProfileStatsPageModel
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
-import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.totalLabel
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.feature.account.resources.Res
 import su.afk.yummy.tv.feature.account.resources.account_profile_percent_full
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.isEmpty
 import su.afk.yummy.tv.feature.account.ui.common.android.utils.positiveValueSum
+import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileProfileStatsChartType
+import su.afk.yummy.tv.feature.account.ui.mobile.account.model.AccountMobileProfileStatsPageModel
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.PROFILE_STATS_BODY_HEIGHT_DP
+import su.afk.yummy.tv.feature.account.ui.mobile.account.utils.totalLabel
 
 @Composable
 internal fun AccountMobileProfileStatsPage(

@@ -13,6 +13,8 @@ internal class HomeRecommendationHandler(
     suspend fun isAuthorized(): Boolean = settingsStore.yaniUserId.first() > 0
 
     /** `true`, если сервер принял изменение; ошибка запроса считается отказом. */
-    suspend fun setIgnored(animeId: Int, hidden: Boolean): Boolean =
-        runSuspendCatching { setAnimeRecommendationIgnored(animeId, hidden) }.getOrDefault(false)
+    suspend fun setIgnored(
+        animeId: Int,
+        hidden: Boolean,
+    ): Boolean = runSuspendCatching { setAnimeRecommendationIgnored(animeId, hidden) }.getOrDefault(false)
 }

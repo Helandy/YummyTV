@@ -7,6 +7,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -15,12 +16,7 @@ import org.junit.Before
 import org.junit.Test
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
-import org.jetbrains.compose.resources.StringResource
 import su.afk.yummy.tv.core.error.api.StringProvider
-import su.afk.yummy.tv.feature.player.resources.Res
-import su.afk.yummy.tv.feature.player.resources.player_download_corrupted
-import su.afk.yummy.tv.feature.player.resources.player_local_file_access_denied
-import su.afk.yummy.tv.feature.player.resources.player_toast_decoder_may_struggle
 import su.afk.yummy.tv.core.model.settings.PlayerResizeMode
 import su.afk.yummy.tv.core.model.settings.PlayerSubtitleStyleSettings
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
@@ -52,6 +48,10 @@ import su.afk.yummy.tv.feature.player.model.PlayerServers
 import su.afk.yummy.tv.feature.player.model.PlayerSkipType
 import su.afk.yummy.tv.feature.player.navigator.PlayerDestination
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.resources.Res
+import su.afk.yummy.tv.feature.player.resources.player_download_corrupted
+import su.afk.yummy.tv.feature.player.resources.player_local_file_access_denied
+import su.afk.yummy.tv.feature.player.resources.player_toast_decoder_may_struggle
 
 class PlayerViewModelTest : BaseUnitTest() {
 
@@ -94,14 +94,20 @@ class PlayerViewModelTest : BaseUnitTest() {
         every { sourceStreamHandler.playbackErrorMessage(any(), any()) } returns "friendly error"
         every { sourceStreamHandler.releaseStreamSessions() } returns Unit
         coEvery {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         } returns PlayerStreamLoadResult.State(state = streamState, consumedDestinationResume = false)
     }
 
     /** Поток с одним качеством: при ошибке снижать нечего, сразу показывается экран ошибки. */
     private fun useSingleQualityStream() {
         coEvery {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         } returns PlayerStreamLoadResult.State(
             state = streamState.copy(selectedQuality = "480p", streamQualityMap = linkedMapOf("480p" to STREAM_URL)),
             consumedDestinationResume = false,
@@ -115,7 +121,10 @@ class PlayerViewModelTest : BaseUnitTest() {
             "1080p" to "https://cdn.test/v/1080.m3u8",
         )
         coEvery {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         } returns PlayerStreamLoadResult.State(
             state = streamState.copy(
                 streamUrl = "https://play.dreamerscast.com/hls/test/master.m3u8",
@@ -135,7 +144,10 @@ class PlayerViewModelTest : BaseUnitTest() {
         )
         coEvery { sourceStreamHandler.rememberServer(any()) } returns Unit
         coEvery {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         } returns PlayerStreamLoadResult.State(
             state = streamState.copy(
                 servers = PlayerServers(streams, "A"),
@@ -145,7 +157,9 @@ class PlayerViewModelTest : BaseUnitTest() {
             consumedDestinationResume = false,
         )
         val vm = createViewModel()
-        vm.setEvent(PlayerState.Event.PlaybackError("timeout", "ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT", positionMs = 4567L))
+        vm.setEvent(
+            PlayerState.Event.PlaybackError("timeout", "ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT", positionMs = 4567L),
+        )
         assertEquals("C", vm.currentState.servers?.selected)
         assertEquals("720p", vm.currentState.selectedQuality)
         assertEquals("c720", vm.currentState.streamUrl)
@@ -154,7 +168,9 @@ class PlayerViewModelTest : BaseUnitTest() {
         vm.setEvent(PlayerState.Event.PlaybackReady)
         coVerify(exactly = 0) { sourceStreamHandler.rememberServer(any()) }
         repeat(2) {
-            vm.setEvent(PlayerState.Event.PlaybackPositionChanged(positionMs = 6000L, durationMs = 60000L, isPlayed = true))
+            vm.setEvent(
+                PlayerState.Event.PlaybackPositionChanged(positionMs = 6000L, durationMs = 60000L, isPlayed = true),
+            )
         }
         coVerify(exactly = 1) { sourceStreamHandler.rememberServer("C") }
         vm.setEvent(PlayerState.Event.ServerSelected("B", 6400L))
@@ -189,7 +205,10 @@ class PlayerViewModelTest : BaseUnitTest() {
         connectivity = connectivity,
     )
 
-    private fun dest(downloadId: Long = 0L, localFileUri: String = "") = PlayerDestination(
+    private fun dest(
+        downloadId: Long = 0L,
+        localFileUri: String = "",
+    ) = PlayerDestination(
         iframeUrl = "https://kodik.example/seria/1",
         animeTitle = "Anime",
         episode = "1",
@@ -225,7 +244,10 @@ class PlayerViewModelTest : BaseUnitTest() {
     @Test
     fun `failed stream shows the player error and no stream`() {
         coEvery {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         } returns PlayerStreamLoadResult.State(
             state = PlayerState.State(playerError = "no stream"),
             consumedDestinationResume = false,
@@ -243,12 +265,18 @@ class PlayerViewModelTest : BaseUnitTest() {
         coEvery { offlineSources.findDownloaded(7L) } returns item
         coEvery { offlineSources.findSiblings(item) } returns listOf(item)
         coEvery { offlineSources.resumePositionMs(item) } returns null
-        every { offlineSources.downloaded(any(), item, any(), any()) } answers { firstArg<PlayerState.State>().copy(isOfflinePlayback = true) }
+        every { offlineSources.downloaded(any(), item, any(), any()) } answers
+            { firstArg<PlayerState.State>().copy(isOfflinePlayback = true) }
 
         val state = createViewModel(dest(downloadId = 7L)).currentState
 
         assertTrue(state.isOfflinePlayback)
-        coVerify(exactly = 0) { sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) {
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
+        }
     }
 
     @Test
@@ -309,7 +337,8 @@ class PlayerViewModelTest : BaseUnitTest() {
     @Test
     fun `missing download is reported by the offline loader`() {
         coEvery { offlineSources.findDownloaded(7L) } returns null
-        every { offlineSources.missingDownload(any()) } answers { firstArg<PlayerState.State>().copy(playerError = "missing") }
+        every { offlineSources.missingDownload(any()) } answers
+            { firstArg<PlayerState.State>().copy(playerError = "missing") }
 
         assertEquals("missing", createViewModel(dest(downloadId = 7L)).currentState.playerError)
     }
@@ -370,7 +399,8 @@ class PlayerViewModelTest : BaseUnitTest() {
     @Test
     fun `playback error of a downloaded episode says the download is damaged`() {
         every { strings.getString(Res.string.player_download_corrupted) } returns "damaged"
-        every { offlineSources.downloaded(any(), any(), any(), any()) } answers { firstArg<PlayerState.State>().copy(isOfflinePlayback = true) }
+        every { offlineSources.downloaded(any(), any(), any(), any()) } answers
+            { firstArg<PlayerState.State>().copy(isOfflinePlayback = true) }
         coEvery { offlineSources.findDownloaded(7L) } returns mockk(relaxed = true)
         coEvery { offlineSources.findSiblings(any()) } returns emptyList()
         coEvery { offlineSources.resumePositionMs(any()) } returns null
@@ -463,7 +493,10 @@ class PlayerViewModelTest : BaseUnitTest() {
         val vm = createViewModel()
 
         vm.setEvent(
-            PlayerState.Event.PlaybackError(message = "AudioTrack init failed", errorCode = "ERROR_CODE_AUDIO_TRACK_INIT_FAILED"),
+            PlayerState.Event.PlaybackError(
+                message = "AudioTrack init failed",
+                errorCode = "ERROR_CODE_AUDIO_TRACK_INIT_FAILED",
+            ),
         )
 
         verify(exactly = 1) { analytics.eventAudioOutputError(any(), any(), any(), any(), any(), any()) }
@@ -487,7 +520,10 @@ class PlayerViewModelTest : BaseUnitTest() {
         val vm = createViewModel()
         // Настоящий резолвер возвращает поток выбранного качества, а не дефолтного из setUp.
         coEvery {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         } returns PlayerStreamLoadResult.State(
             state = streamState.copy(selectedQuality = "480p", resumeFromMs = 7_000L),
             consumedDestinationResume = false,
@@ -499,7 +535,10 @@ class PlayerViewModelTest : BaseUnitTest() {
         assertEquals(7_000L, vm.currentState.resumeFromMs)
         assertEquals(1, vm.currentState.retryKey)
         coVerify(exactly = 2) {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         }
         // Резолвер сам качество из состояния не читает: без override вернулось бы предпочитаемое (4K).
         coVerify(exactly = 1) {
@@ -542,7 +581,10 @@ class PlayerViewModelTest : BaseUnitTest() {
 
         assertEquals(1, vm.currentState.retryKey)
         coVerify(exactly = 2) {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         }
         verify(exactly = 1) { analytics.eventRetryStream(ANIME_ID, "Anime") }
     }
@@ -700,7 +742,9 @@ class PlayerViewModelTest : BaseUnitTest() {
         vm.setEvent(PlayerState.Event.PlaybackPositionChanged(positionMs = 5_000L, durationMs = 60_000L))
         verify(exactly = 0) { playbackProgressHandler.recordWatchedTick(any(), any(), any()) }
 
-        vm.setEvent(PlayerState.Event.PlaybackPositionChanged(positionMs = 6_000L, durationMs = 60_000L, isPlayed = true))
+        vm.setEvent(
+            PlayerState.Event.PlaybackPositionChanged(positionMs = 6_000L, durationMs = 60_000L, isPlayed = true),
+        )
         verify(exactly = 1) { playbackProgressHandler.recordWatchedTick(any(), 6_000L, 60_000L) }
     }
 
@@ -780,7 +824,10 @@ class PlayerViewModelTest : BaseUnitTest() {
         vm.setEvent(PlayerState.Event.NavigateToDestination(dest()))
 
         coVerify(exactly = 1) {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         }
     }
 
@@ -788,11 +835,18 @@ class PlayerViewModelTest : BaseUnitTest() {
     fun `new destination loads the new episode`() {
         val vm = createViewModel()
 
-        vm.setEvent(PlayerState.Event.NavigateToDestination(dest().copy(episode = "2", iframeUrl = "https://kodik.example/seria/2")))
+        vm.setEvent(
+            PlayerState.Event.NavigateToDestination(
+                dest().copy(episode = "2", iframeUrl = "https://kodik.example/seria/2"),
+            ),
+        )
 
         assertEquals("Anime", vm.currentState.animeTitle)
         coVerify(exactly = 2) {
-            sourceStreamHandler.resolveStream(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            sourceStreamHandler.resolveStream(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any(), any(),
+            )
         }
     }
 

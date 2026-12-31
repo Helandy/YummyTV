@@ -1,12 +1,12 @@
 package su.afk.yummy.tv.data.account.mapper
 
-import su.afk.yummy.tv.data.account.dto.passkey.PasskeyAttestationKeyData
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import su.afk.yummy.tv.core.network.yani.YaniApiJson
+import su.afk.yummy.tv.data.account.dto.passkey.PasskeyAttestationKeyData
 import su.afk.yummy.tv.data.account.dto.passkey.WebAuthnAuthenticationResponseDto
 import su.afk.yummy.tv.data.account.dto.passkey.WebAuthnRegistrationResponseDto
 import su.afk.yummy.tv.data.account.dto.passkey.YaniCreatePasskeyBodyDto

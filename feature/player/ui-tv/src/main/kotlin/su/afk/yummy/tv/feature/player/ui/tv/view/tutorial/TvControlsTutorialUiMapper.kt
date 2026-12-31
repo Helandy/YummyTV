@@ -2,8 +2,8 @@ package su.afk.yummy.tv.feature.player.ui.tv.view.tutorial
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import su.afk.yummy.tv.feature.player.ui.tv.model.TvControlsTutorialStep
 import su.afk.yummy.tv.feature.player.presentation.R
+import su.afk.yummy.tv.feature.player.ui.tv.model.TvControlsTutorialStep
 
 internal fun TvControlsTutorialStep.titleRes(): Int = when (this) {
     TvControlsTutorialStep.ShowControls -> R.string.player_tv_controls_tutorial_show_controls_title

@@ -6,7 +6,7 @@ import su.afk.yummy.tv.domain.videodownload.model.VideoExportStatus
 
 internal fun VideoDownloadItem.isEligibleForExport(destinationUri: String?): Boolean =
     status == VideoDownloadStatus.Downloaded &&
-            exportStatus != VideoExportStatus.Queued &&
-            exportStatus != VideoExportStatus.Preparing &&
-            exportStatus != VideoExportStatus.Copying &&
-            !(exportStatus == VideoExportStatus.Exported && exportDirectoryUri == destinationUri)
+        exportStatus != VideoExportStatus.Queued &&
+        exportStatus != VideoExportStatus.Preparing &&
+        exportStatus != VideoExportStatus.Copying &&
+        !(exportStatus == VideoExportStatus.Exported && exportDirectoryUri == destinationUri)

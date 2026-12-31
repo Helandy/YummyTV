@@ -33,7 +33,10 @@ internal fun calculateMobileVideoTransform(
     )
 }
 
-private fun Offset.clampedForMobileVideoScale(scale: Float, size: IntSize): Offset {
+private fun Offset.clampedForMobileVideoScale(
+    scale: Float,
+    size: IntSize,
+): Offset {
     if (scale <= MOBILE_PLAYER_MIN_VIDEO_SCALE || size == IntSize.Zero) return Offset.Zero
 
     val maxX = (size.width * (scale - MOBILE_PLAYER_MIN_VIDEO_SCALE) / 2f).coerceAtLeast(0f)

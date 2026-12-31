@@ -16,7 +16,15 @@ class DesktopYaniAuthPreferencesTest {
         val secretsFile = dir.resolve(".secrets").toFile()
         try {
             val first = DesktopYaniAuthPreferences(FileDesktopSecretStore(secretsFile))
-            first.writeSavedSessions(SavedYaniSessions(activeUserId = 42, tokensByUserId = mapOf(42 to "tok-42", 7 to "tok-7")))
+            first.writeSavedSessions(
+                SavedYaniSessions(
+                    activeUserId = 42,
+                    tokensByUserId = mapOf(
+                        42 to "tok-42",
+                        7 to "tok-7",
+                    ),
+                ),
+            )
             assertEquals("tok-42", first.refreshToken.first())
             assertEquals(42, first.activeSession.first().userId)
 

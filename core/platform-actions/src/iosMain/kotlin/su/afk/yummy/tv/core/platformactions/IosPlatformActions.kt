@@ -34,7 +34,10 @@ class IosPlatformActions : PlatformActions {
         )
     }
 
-    override fun shareText(text: String, title: String?) {
+    override fun shareText(
+        text: String,
+        title: String?,
+    ) {
         val controller = UIActivityViewController(
             activityItems = listOf(text),
             applicationActivities = null,
@@ -42,7 +45,10 @@ class IosPlatformActions : PlatformActions {
         topViewController()?.presentViewController(controller, animated = true, completion = null)
     }
 
-    override fun copyToClipboard(text: String, label: String?) {
+    override fun copyToClipboard(
+        text: String,
+        label: String?,
+    ) {
         UIPasteboard.generalPasteboard.string = text
     }
 

@@ -5,8 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.GithubStarIcon
 import su.afk.yummy.tv.core.designsystem.mobile.MobileAlertDialog
 import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformOpenUrl
@@ -16,9 +16,7 @@ import su.afk.yummy.tv.feature.home.resources.home_support_prompt_ok
 import su.afk.yummy.tv.feature.home.resources.home_support_prompt_title
 import su.afk.yummy.tv.feature.home.resources.home_support_prompt_url
 @Composable
-internal fun HomeSupportPromptDialog(
-    onDismiss: () -> Unit,
-) {
+internal fun HomeSupportPromptDialog(onDismiss: () -> Unit) {
     val openUrl = rememberPlatformOpenUrl()
     val repositoryUrl = stringResource(Res.string.home_support_prompt_url)
     MobileAlertDialog(

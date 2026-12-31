@@ -12,9 +12,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.error.api.ErrorHandler
 import su.afk.yummy.tv.core.error.api.RetryStorage
+import su.afk.yummy.tv.core.model.comments.CommentTargetType
 import su.afk.yummy.tv.core.navigation.manager.INavigationManager
 import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.testing.BaseUnitTest
@@ -72,7 +72,11 @@ class NotificationsViewModelTest : BaseUnitTest() {
         analytics = analytics,
     )
 
-    private fun notification(id: Int, viewed: Boolean = false, slug: String? = null) = ProfileNotification(
+    private fun notification(
+        id: Int,
+        viewed: Boolean = false,
+        slug: String? = null,
+    ) = ProfileNotification(
         id = id,
         dateSeconds = 0L,
         title = "t$id",
@@ -214,7 +218,8 @@ class NotificationsViewModelTest : BaseUnitTest() {
             notifications = Result.success(listOf(notification(1), notification(2, viewed = true))),
             counts = Result.success(listOf(NotificationCount("anime", 1))),
         )
-        coEvery { notificationMutationHandler.markNotificationRead(1) } returns AccountNotificationMutationOutcome.Success
+        coEvery { notificationMutationHandler.markNotificationRead(1) } returns
+            AccountNotificationMutationOutcome.Success
         val vm = createViewModel()
 
         vm.setEvent(NotificationsState.Event.NotificationReadSelected(1))
@@ -247,7 +252,8 @@ class NotificationsViewModelTest : BaseUnitTest() {
             counts = Result.success(listOf(NotificationCount("anime", 1))),
         )
         coEvery { notificationHandler.resolveAnimeId("slug") } returns AccountOpenNotificationResult.Navigate(55)
-        coEvery { notificationMutationHandler.markNotificationRead(1) } returns AccountNotificationMutationOutcome.Success
+        coEvery { notificationMutationHandler.markNotificationRead(1) } returns
+            AccountNotificationMutationOutcome.Success
         val vm = createViewModel()
 
         vm.setEvent(NotificationsState.Event.NotificationSelected(1))
@@ -262,12 +268,15 @@ class NotificationsViewModelTest : BaseUnitTest() {
     fun `post comment notification opens the post comments and marks itself read`() {
         val comment = notification(1).copy(type = "comment", clickUri = "/posts/2516#comment9", subjectTitle = "Пост")
         stubNotifications(notifications = Result.success(listOf(comment)))
-        coEvery { notificationMutationHandler.markNotificationRead(1) } returns AccountNotificationMutationOutcome.Success
+        coEvery { notificationMutationHandler.markNotificationRead(1) } returns
+            AccountNotificationMutationOutcome.Success
         val vm = createViewModel()
 
         vm.setEvent(NotificationsState.Event.NotificationSelected(1))
 
-        verify(exactly = 1) { commentsNavigator.getCommentsDest(CommentTargetType.POST, 2516, showDetailsAction = true) }
+        verify(exactly = 1) {
+            commentsNavigator.getCommentsDest(CommentTargetType.POST, 2516, showDetailsAction = true)
+        }
         verify(exactly = 1) { nav.navigate(any()) }
         assertTrue(vm.currentState.notifications.single().viewed)
     }
@@ -282,7 +291,8 @@ class NotificationsViewModelTest : BaseUnitTest() {
             subjectTitle = "Тайтл",
         )
         stubNotifications(notifications = Result.success(listOf(comment)))
-        coEvery { notificationMutationHandler.markNotificationRead(1) } returns AccountNotificationMutationOutcome.Success
+        coEvery { notificationMutationHandler.markNotificationRead(1) } returns
+            AccountNotificationMutationOutcome.Success
         val vm = createViewModel()
 
         vm.setEvent(NotificationsState.Event.NotificationSelected(1))

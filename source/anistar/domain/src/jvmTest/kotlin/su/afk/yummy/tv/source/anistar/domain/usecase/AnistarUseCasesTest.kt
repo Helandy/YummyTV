@@ -23,7 +23,8 @@ class AnistarUseCasesTest : BaseUnitTest() {
     @Test
     fun `episodes are sorted and duplicates by number are collapsed`() {
         val title = AnistarTitle(
-            2658, "https://v31.astar.bz",
+            2658,
+            "https://v31.astar.bz",
             listOf(AnistarEpisode(3), AnistarEpisode(1), AnistarEpisode(3), AnistarEpisode(2)),
         )
 

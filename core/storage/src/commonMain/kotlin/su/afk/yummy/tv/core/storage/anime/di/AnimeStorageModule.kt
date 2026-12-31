@@ -6,8 +6,7 @@ import su.afk.yummy.tv.core.storage.db.AppDatabase
 
 object AnimeStorageModule {
 
-    internal fun provideAnimeStorageStore(db: AppDatabase): AnimeStorageStore =
-        AnimeStorageStore(db.animeStorageDao())
+    internal fun provideAnimeStorageStore(db: AppDatabase): AnimeStorageStore = AnimeStorageStore(db.animeStorageDao())
 
     internal fun provideAnimeStorage(store: AnimeStorageStore): AnimeStorage = store
 }

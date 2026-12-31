@@ -13,16 +13,26 @@ interface WatchLaterDao {
     fun observeAll(ownerId: Int = 0): Flow<List<WatchLaterEntry>>
 
     @Query("SELECT * FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId")
-    fun observeByAnimeId(animeId: Int, ownerId: Int = 0): Flow<List<WatchLaterEntry>>
+    fun observeByAnimeId(
+        animeId: Int,
+        ownerId: Int = 0,
+    ): Flow<List<WatchLaterEntry>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(entry: WatchLaterEntry)
 
     @Query("DELETE FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId AND episode = :episode")
-    suspend fun delete(animeId: Int, episode: String, ownerId: Int = 0)
+    suspend fun delete(
+        animeId: Int,
+        episode: String,
+        ownerId: Int = 0,
+    )
 
     @Query("DELETE FROM watch_later WHERE ownerId = :ownerId AND animeId = :animeId")
-    suspend fun deleteByAnimeId(animeId: Int, ownerId: Int = 0)
+    suspend fun deleteByAnimeId(
+        animeId: Int,
+        ownerId: Int = 0,
+    )
 
     @Query("DELETE FROM watch_later WHERE ownerId = :ownerId")
     suspend fun deleteByOwner(ownerId: Int)
