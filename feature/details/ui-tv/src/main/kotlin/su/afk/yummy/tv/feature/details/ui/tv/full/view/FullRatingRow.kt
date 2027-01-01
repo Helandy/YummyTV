@@ -38,7 +38,14 @@ internal fun FullRatingRow(details: AnimeDetails) {
             }
         }
         if (details.kinopoiskUrl() == null) {
-            details.rating.kinopoisk?.let { add(stringResource(Res.string.details_kinopoisk_rating, it.formatRating())) }
+            details.rating.kinopoisk?.let {
+                add(
+                    stringResource(
+                        Res.string.details_kinopoisk_rating,
+                        it.formatRating(),
+                    ),
+                )
+            }
         }
         if (details.shikimoriUrl() == null) {
             details.rating.shikimori?.let {

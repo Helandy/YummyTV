@@ -22,10 +22,11 @@ import su.afk.yummy.tv.feature.details.resources.details_rating_button
 import su.afk.yummy.tv.feature.details.resources.details_shikimori_rating
 import su.afk.yummy.tv.feature.details.ui.tv.full.model.ExternalRatingLink
 
-internal fun AnimeDetails.hasExternalRatingLinks(): Boolean =
-    (rating.kinopoisk != null && kinopoiskUrl() != null) ||
-        (rating.shikimori != null && shikimoriUrl() != null) ||
-        (rating.myAnimeList != null && myAnimeListUrl() != null)
+internal fun AnimeDetails.hasExternalRatingLinks(): Boolean = listOf(
+    rating.kinopoisk to kinopoiskUrl(),
+    rating.shikimori to shikimoriUrl(),
+    rating.myAnimeList to myAnimeListUrl(),
+).any { (score, url) -> score != null && url != null }
 
 @Composable
 internal fun FullExternalRatingsRow(details: AnimeDetails) {

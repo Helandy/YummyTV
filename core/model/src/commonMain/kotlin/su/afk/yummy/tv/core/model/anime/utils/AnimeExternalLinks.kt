@@ -14,8 +14,6 @@ fun AnimeDetails.myAnimeListUrl(): String? = myAnimeListUrl(malId)
 fun kinopoiskUrl(kinopoiskId: Int?): String? =
     kinopoiskId?.takeIf { it > 0 }?.let { "https://www.kinopoisk.ru/film/$it/" }
 
-fun shikimoriUrl(shikimoriId: Int?): String? =
-    shikimoriId?.takeIf { it > 0 }?.let { "https://shikimori.io/animes/$it" }
+fun shikimoriUrl(shikimoriId: Int?): String? = shikimoriId?.takeIf { it > 0 }?.let { "https://shikimori.io/animes/$it" }
 
-fun myAnimeListUrl(malId: Int?): String? =
-    malId?.takeIf { it > 0 }?.let { "https://myanimelist.net/anime/$it" }
+fun myAnimeListUrl(malId: Int?): String? = malId?.takeIf { it > 0 }?.let { "https://myanimelist.net/anime/$it" }

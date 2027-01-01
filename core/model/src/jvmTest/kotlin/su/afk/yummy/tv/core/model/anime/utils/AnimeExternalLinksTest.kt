@@ -1,10 +1,11 @@
 package su.afk.yummy.tv.core.model.anime.utils
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import su.afk.yummy.tv.core.testing.BaseUnitTest
 
-class AnimeExternalLinksTest {
+class AnimeExternalLinksTest : BaseUnitTest() {
 
     @Test
     fun buildsValidExternalUrls() {
