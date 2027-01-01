@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -84,7 +85,10 @@ fun EpisodesDesktopScreen(
         if (!jumped && episodeGroups.isNotEmpty() && state.scrollTarget != null) {
             val idx = (episodeJumpListIndex(episodeGroups.map { it.episode }, state.scrollTarget, 0) - 1)
                 .coerceIn(0, episodeGroups.lastIndex)
-            gridState.scrollToItem(idx)
+            withFrameNanos { }
+            if (idx > 0) {
+                gridState.scrollToItem(idx)
+            }
             jumped = true
         }
     }
