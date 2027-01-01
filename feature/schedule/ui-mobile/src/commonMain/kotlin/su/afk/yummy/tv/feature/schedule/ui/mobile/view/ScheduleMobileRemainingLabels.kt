@@ -14,6 +14,7 @@ import su.afk.yummy.tv.feature.schedule.resources.schedule_less_than_minute
 import su.afk.yummy.tv.feature.schedule.resources.schedule_minute_few
 import su.afk.yummy.tv.feature.schedule.resources.schedule_minute_many
 import su.afk.yummy.tv.feature.schedule.resources.schedule_minute_one
+
 @Composable
 internal fun scheduleMobileRemainingLabels(): ScheduleRemainingLabels = ScheduleRemainingLabels(
     dayOne = stringResource(Res.string.schedule_day_one),
