@@ -19,6 +19,7 @@ import su.afk.yummy.tv.core.storage.collection.di.CollectionStorageModule
 import su.afk.yummy.tv.core.storage.comments.CommentsStorage
 import su.afk.yummy.tv.core.storage.comments.di.CommentsStorageModule
 import su.afk.yummy.tv.core.storage.db.AppDatabase
+import su.afk.yummy.tv.core.storage.db.migrations.MIGRATION_72_73
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
 import su.afk.yummy.tv.core.storage.document.UserScopedCache
 import su.afk.yummy.tv.core.storage.document.di.DocumentStorageModule
@@ -50,6 +51,7 @@ object DesktopStorageModule {
         return Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
+            .addMigrations(MIGRATION_72_73)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
     }

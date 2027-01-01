@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +38,11 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.designsystem.components.toRatingColor
 import su.afk.yummy.tv.core.designsystem.components.toRatingTextColor
+import su.afk.yummy.tv.core.designsystem.platform.rememberPlatformOpenUrl
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
+import su.afk.yummy.tv.core.model.anime.utils.kinopoiskUrl
+import su.afk.yummy.tv.core.model.anime.utils.myAnimeListUrl
+import su.afk.yummy.tv.core.model.anime.utils.shikimoriUrl
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.feature.details.resources.Res
 import su.afk.yummy.tv.feature.details.resources.details_kinopoisk_rating
@@ -51,6 +56,7 @@ internal fun DetailsRatingRow(
     details: AnimeDetails,
     modifier: Modifier = Modifier,
 ) {
+    val openUrl = rememberPlatformOpenUrl()
     val average = details.rating.average
     val externalLabels = buildList {
         details.rating.kinopoisk?.let {
@@ -62,30 +68,33 @@ internal fun DetailsRatingRow(
                     ),
                     isPrimary = false,
                     rating = it,
+                    url = details.kinopoiskUrl(),
                 ),
             )
         }
         details.rating.shikimori?.let {
             add(
                 RatingLabel(
-                    stringResource(
+                    label = stringResource(
                         Res.string.details_shikimori_rating,
                         it.formatRating(),
                     ),
-                    false,
-                    it,
+                    isPrimary = false,
+                    rating = it,
+                    url = details.shikimoriUrl(),
                 ),
             )
         }
         details.rating.myAnimeList?.let {
             add(
                 RatingLabel(
-                    stringResource(
+                    label = stringResource(
                         Res.string.details_mal_rating,
                         it.formatRating(),
                     ),
-                    false,
-                    it,
+                    isPrimary = false,
+                    rating = it,
+                    url = details.myAnimeListUrl(),
                 ),
             )
         }
@@ -118,7 +127,10 @@ internal fun DetailsRatingRow(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 externalLabels.forEach { item ->
-                    DetailsRatingChip(item)
+                    DetailsRatingChip(
+                        item = item,
+                        onClick = item.url?.let { url -> { openUrl(url) } },
+                    )
                 }
             }
         }
@@ -156,13 +168,25 @@ private fun DetailsAverageRating(
 }
 
 @Composable
-private fun DetailsRatingChip(item: RatingLabel) {
+private fun DetailsRatingChip(
+    item: RatingLabel,
+    onClick: (() -> Unit)? = null,
+) {
     val color = item.rating?.toRatingColor() ?: Color.White
+    val shape = RoundedCornerShape(6.dp)
     Row(
         modifier = Modifier
+            .clip(shape)
             .background(
                 color = Color.Black.copy(alpha = 0.46f),
-                shape = RoundedCornerShape(6.dp),
+                shape = shape,
+            )
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(onClick = onClick)
+                } else {
+                    Modifier
+                },
             )
             .padding(horizontal = 8.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -180,5 +204,13 @@ private fun DetailsRatingChip(item: RatingLabel) {
             color = color,
             maxLines = 1,
         )
+        if (onClick != null) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = null,
+                tint = color.copy(alpha = 0.8f),
+                modifier = Modifier.size(12.dp),
+            )
+        }
     }
 }

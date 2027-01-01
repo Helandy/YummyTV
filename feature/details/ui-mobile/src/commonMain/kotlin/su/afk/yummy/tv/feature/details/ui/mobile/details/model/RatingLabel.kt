@@ -4,4 +4,5 @@ internal data class RatingLabel(
     val label: String,
     val isPrimary: Boolean,
     val rating: Double? = null,
+    val url: String? = null,
 )

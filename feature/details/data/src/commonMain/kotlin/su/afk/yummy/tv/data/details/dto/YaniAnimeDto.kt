@@ -61,7 +61,11 @@ data class YaniViewingOrderTranslationDto(
 )
 
 @Serializable
-data class YaniRemoteIdsDto(@SerialName("myanimelist_id") val myAnimeListId: Int? = null)
+data class YaniRemoteIdsDto(
+    @SerialName("kp_id") val kinopoiskId: Int? = null,
+    @SerialName("shikimori_id") val shikimoriId: Int? = null,
+    @SerialName("myanimelist_id") val myAnimeListId: Int? = null,
+)
 
 @Serializable
 data class YaniAnimePosterDto(

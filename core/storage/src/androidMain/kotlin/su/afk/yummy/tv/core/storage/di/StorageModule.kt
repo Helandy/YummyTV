@@ -12,6 +12,7 @@ import su.afk.yummy.tv.core.preferences.api.YaniAccountSettingsStore
 import su.afk.yummy.tv.core.preferences.api.YaniAuthPreferences
 import su.afk.yummy.tv.core.storage.db.AppDatabase
 import su.afk.yummy.tv.core.storage.db.migrations.ALL_MIGRATIONS
+import su.afk.yummy.tv.core.storage.db.migrations.MIGRATION_72_73
 import su.afk.yummy.tv.core.storage.db.migrations.accountOwnershipMigration
 
 object StorageModule {
@@ -30,7 +31,7 @@ object StorageModule {
         context: Context,
         migrationOwner: () -> Int = { 0 },
     ): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, "yummy_cache.db")
-        .addMigrations(*ALL_MIGRATIONS, accountOwnershipMigration(migrationOwner))
+        .addMigrations(*ALL_MIGRATIONS, accountOwnershipMigration(migrationOwner), MIGRATION_72_73)
         .fallbackToDestructiveMigrationFrom(
             dropAllTables = true,
             1,

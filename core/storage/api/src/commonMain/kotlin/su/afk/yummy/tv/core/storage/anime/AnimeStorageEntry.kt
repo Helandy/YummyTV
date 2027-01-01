@@ -48,6 +48,8 @@ data class AnimeDetailsEntry(
     @ColumnInfo(defaultValue = "0") val trailersCount: Int = 0,
     @ColumnInfo(defaultValue = "0") val bloggerVideosCount: Int = 0,
     val malId: Int? = null,
+    val kinopoiskId: Int? = null,
+    val shikimoriId: Int? = null,
     val cachedAt: Long,
 )
 

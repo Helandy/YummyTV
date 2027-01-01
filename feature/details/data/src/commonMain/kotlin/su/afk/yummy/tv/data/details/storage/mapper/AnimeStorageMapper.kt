@@ -126,6 +126,8 @@ private fun YaniAnimeResponseDto.toAnimeDetailsEntry(
     trailersCount = trailersCount,
     bloggerVideosCount = partnerVideosCount,
     malId = remoteIds?.myAnimeListId?.takeIf { it > 0 },
+    kinopoiskId = remoteIds?.kinopoiskId?.takeIf { it > 0 },
+    shikimoriId = remoteIds?.shikimoriId?.takeIf { it > 0 },
     cachedAt = cachedAt,
 )
 
@@ -238,6 +240,8 @@ internal fun AnimeDetailsCache.toAnimeDetails(): AnimeDetails {
         trailersCount = source.trailersCount,
         bloggerVideosCount = source.bloggerVideosCount,
         malId = source.malId,
+        kinopoiskId = source.kinopoiskId,
+        shikimoriId = source.shikimoriId,
     )
 }
 

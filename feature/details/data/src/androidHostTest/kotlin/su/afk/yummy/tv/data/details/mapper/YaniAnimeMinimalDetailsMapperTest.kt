@@ -17,13 +17,15 @@ class YaniAnimeMinimalDetailsMapperTest : BaseUnitTest() {
     @Test
     fun `minimal copy response maps with mal id and without episodes`() {
         val json = """{"response":{"anime_id":42,"title":"Клинок","description":"","year":2019,"season":2,
-            "type":{"shortname":"tv"},"remote_ids":{"myanimelist_id":38000},
+            "type":{"shortname":"tv"},"remote_ids":{"kp_id":123456,"shikimori_id":38000,"myanimelist_id":38000},
             "poster":{"small":"//static.yani.tv/posters/small/1.jpg","mega":"//static.yani.tv/posters/mega/1.jpg"}}}"""
 
         val details = YaniApiJson.decodeFromString<YaniAnimeDetailsDto>(json).toAnimeDetails()
 
         assertEquals(42, details.id)
         assertEquals(38000, details.malId)
+        assertEquals(123456, details.kinopoiskId)
+        assertEquals(38000, details.shikimoriId)
         assertEquals(2019, details.year)
         assertNull(details.episodes)
         assertNotNull(details.poster)

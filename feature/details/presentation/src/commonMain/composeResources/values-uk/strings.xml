@@ -73,6 +73,9 @@
     <string name="details_shikimori_rating">Shikimori %1$s</string>
     <string name="details_shikimori_rating_short">Shiki %1$s</string>
     <string name="details_mal_rating">MAL %1$s</string>
+    <string name="details_external_rating_scan">Відскануйте QR-код на телефоні, щоб відкрити сторінку тайтла</string>
+    <string name="details_external_rating_open_browser">Відкрити в браузері</string>
+    <string name="details_external_rating_close">Закрити</string>
     <string name="details_library_picker_title">Додати до списку</string>
     <string name="details_library_list_watching">Дивлюся</string>
     <string name="details_library_list_planned">У планах</string>

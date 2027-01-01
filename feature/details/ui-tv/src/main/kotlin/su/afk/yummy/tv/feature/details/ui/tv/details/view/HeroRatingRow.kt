@@ -20,17 +20,41 @@ import su.afk.yummy.tv.feature.details.resources.details_shikimori_rating_short
 import su.afk.yummy.tv.feature.details.ui.tv.details.model.ExternalRatingLabel
 import kotlin.math.roundToInt
 @Composable
-internal fun HeroRatingRow(rating: AnimeRating) {
+internal fun HeroRatingRow(
+    rating: AnimeRating,
+    kinopoiskUrl: String? = null,
+    shikimoriUrl: String? = null,
+    myAnimeListUrl: String? = null,
+    onExternalRatingClick: ((label: String, url: String) -> Unit)? = null,
+) {
     val yaniRating = rating.average
     val ratings = buildList {
         rating.kinopoisk?.let {
-            add(ExternalRatingLabel(stringResource(Res.string.details_kinopoisk_rating, it.formatRating()), it))
+            add(
+                ExternalRatingLabel(
+                    label = stringResource(Res.string.details_kinopoisk_rating, it.formatRating()),
+                    rating = it,
+                    url = kinopoiskUrl,
+                ),
+            )
         }
         rating.shikimori?.let {
-            add(ExternalRatingLabel(stringResource(Res.string.details_shikimori_rating_short, it.formatRating()), it))
+            add(
+                ExternalRatingLabel(
+                    label = stringResource(Res.string.details_shikimori_rating_short, it.formatRating()),
+                    rating = it,
+                    url = shikimoriUrl,
+                ),
+            )
         }
         rating.myAnimeList?.let {
-            add(ExternalRatingLabel(stringResource(Res.string.details_mal_rating, it.formatRating()), it))
+            add(
+                ExternalRatingLabel(
+                    label = stringResource(Res.string.details_mal_rating, it.formatRating()),
+                    rating = it,
+                    url = myAnimeListUrl,
+                ),
+            )
         }
     }
     if (yaniRating == null && ratings.isEmpty()) return
@@ -54,6 +78,13 @@ internal fun HeroRatingRow(rating: AnimeRating) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         yaniRating?.let { YaniRatingLabel(it) }
-        ratings.forEach { RatingLabel(it) }
+        ratings.forEach { item ->
+            val clickHandler = if (onExternalRatingClick != null && item.url != null) {
+                { onExternalRatingClick(item.label, item.url) }
+            } else {
+                null
+            }
+            RatingLabel(rating = item, onClick = clickHandler)
+        }
     }
 }
