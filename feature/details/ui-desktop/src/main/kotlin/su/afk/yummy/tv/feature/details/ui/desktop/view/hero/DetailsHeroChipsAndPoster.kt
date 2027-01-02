@@ -27,12 +27,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import su.afk.yummy.tv.core.designsystem.theme.YummySemanticColors
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
+import su.afk.yummy.tv.core.model.anime.utils.kinopoiskUrl
+import su.afk.yummy.tv.core.model.anime.utils.myAnimeListUrl
+import su.afk.yummy.tv.core.model.anime.utils.shikimoriUrl
 import su.afk.yummy.tv.feature.details.details.DetailsState
 import java.util.Locale
 
@@ -120,6 +124,7 @@ internal fun DetailsHeroPosterColumn(
         }
 
         details?.rating?.let { rating ->
+            val uriHandler = LocalUriHandler.current
             val hasAny = listOfNotNull(
                 rating.average?.takeIf { it > 0.0 },
                 rating.kinopoisk?.takeIf { it > 0.0 },
@@ -139,9 +144,33 @@ internal fun DetailsHeroPosterColumn(
                             color = scoreColor(score),
                         )
                     }
-                    rating.kinopoisk?.takeIf { it > 0.0 }?.let { ExternalScoreText("КП", it) }
-                    rating.shikimori?.takeIf { it > 0.0 }?.let { ExternalScoreText("Shiki", it) }
-                    rating.myAnimeList?.takeIf { it > 0.0 }?.let { ExternalScoreText("MAL", it) }
+                    rating.kinopoisk?.takeIf { it > 0.0 }?.let { score ->
+                        ExternalScoreText(
+                            label = "КП",
+                            score = score,
+                            onClick = details.kinopoiskUrl()?.let { url ->
+                                { runCatching { uriHandler.openUri(url) } }
+                            },
+                        )
+                    }
+                    rating.shikimori?.takeIf { it > 0.0 }?.let { score ->
+                        ExternalScoreText(
+                            label = "Shiki",
+                            score = score,
+                            onClick = details.shikimoriUrl()?.let { url ->
+                                { runCatching { uriHandler.openUri(url) } }
+                            },
+                        )
+                    }
+                    rating.myAnimeList?.takeIf { it > 0.0 }?.let { score ->
+                        ExternalScoreText(
+                            label = "MAL",
+                            score = score,
+                            onClick = details.myAnimeListUrl()?.let { url ->
+                                { runCatching { uriHandler.openUri(url) } }
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -193,9 +222,19 @@ private fun HeroChip(
 private fun ExternalScoreText(
     label: String,
     score: Double,
+    onClick: (() -> Unit)? = null,
 ) {
     Text(
         text = "$label ${String.format(Locale.US, "%.1f", score)}",
+        modifier = if (onClick != null) {
+            Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .pointerHoverIcon(PointerIcon.Hand)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 4.dp, vertical = 2.dp)
+        } else {
+            Modifier
+        },
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
         color = scoreColor(score),

@@ -159,6 +159,19 @@ internal fun FullDetailsBody(
 
             fullDetailsHeaderSection(nextIndex(), listState, firstFocusRequester, details)
 
+            if (details.hasExternalRatingLinks()) {
+                val externalRatingsRowIndex = nextIndex()
+                item {
+                    FocusableDetailsItem(
+                        index = externalRatingsRowIndex,
+                        listState = listState,
+                        focusable = false,
+                    ) {
+                        FullExternalRatingsRow(details)
+                    }
+                }
+            }
+
             if (details.description.isNotBlank()) {
                 val descriptionIndex = nextIndex()
                 item {

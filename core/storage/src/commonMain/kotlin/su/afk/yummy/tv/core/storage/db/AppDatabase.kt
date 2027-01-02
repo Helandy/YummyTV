@@ -161,7 +161,7 @@ import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressEntry
         WatchLaterEntry::class,
         PendingMutationEntry::class,
     ],
-    version = 72,
+    version = 73,
     exportSchema = true,
 )
 @ConstructedBy(AppDatabaseConstructor::class)

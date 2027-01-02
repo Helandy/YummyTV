@@ -32,4 +32,8 @@ data class AnimeDetails(
     val bloggerVideosCount: Int = 0,
     /** id тайтла в MyAnimeList — ключ для API названий и описаний серий. */
     val malId: Int? = null,
+    /** id тайтла на Кинопоиске (`remote_ids.kp_id`). */
+    val kinopoiskId: Int? = null,
+    /** id тайтла на Shikimori (`remote_ids.shikimori_id`). */
+    val shikimoriId: Int? = null,
 )

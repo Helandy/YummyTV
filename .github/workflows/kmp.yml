@@ -32,14 +32,64 @@ jobs:
             -   uses: android-actions/setup-android@v4
             -   name: Install Android platform
                 run: |
-                    sdk=$(awk -F'"' '/^android-compileSdk =/ {print $2}' gradle/libs.versions.toml)
-                    minor=$(awk -F'"' '/^android-compileSdkMinor =/ {print $2}' gradle/libs.versions.toml)
-                    sdkmanager "platforms;android-$sdk.$minor"
+                    sdk=$(awk -F'"' '/^android-compileSdk =/ {print $2}' gradle/libs.versions.toml | tr -d '\r')
+                    minor=$(awk -F'"' '/^android-compileSdkMinor =/ {print $2}' gradle/libs.versions.toml | tr -d '\r')
+                    if command -v sdkmanager >/dev/null 2>&1; then
+                        sdkmanager "platforms;android-$sdk.$minor"
+                    elif command -v sdkmanager.bat >/dev/null 2>&1; then
+                        sdkmanager.bat "platforms;android-$sdk.$minor"
+                    else
+                        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-$sdk.$minor"
+                    fi
             -   name: Check KMP boundaries
                 if: runner.os == 'Linux'
                 run: python3 scripts/check_shared_logic.py
             -   name: Check shared and desktop code
-                run: ./gradlew :core:model:jvmTest desktopTest :desktopApp:test :desktopApp:classes
+                timeout-minutes: 40
+                run: |
+                    cat > "$RUNNER_TEMP/test-log.init.gradle" <<'GRADLE'
+                    allprojects {
+                        tasks.withType(Test).configureEach {
+                            testLogging {
+                                events "started", "passed", "failed", "skipped"
+                                exceptionFormat "full"
+                                showStandardStreams = true
+                            }
+                        }
+                    }
+                    GRADLE
+                    ./gradlew -Dorg.gradle.isolated-projects=false :core:model:jvmTest desktopTest :desktopApp:classes
+                    run_with_watchdog() {
+                        "$@" &
+                        local cmd_pid=$!
+                        local elapsed=0
+                        while kill -0 "$cmd_pid" 2>/dev/null; do
+                            if [ "$elapsed" -ge 300 ]; then
+                                echo "=== :desktopApp:test TIMED OUT AFTER 300s — DUMPING JVM THREADS ==="
+                                jps -l || true
+                                for jpid in $(jps -l 2>/dev/null | awk '/GradleWorkerMain/ {print $1}'); do
+                                    echo "=== jstack $jpid ==="
+                                    jstack -l "$jpid" || true
+                                done
+                                kill -9 "$cmd_pid" 2>/dev/null || true
+                                return 124
+                            fi
+                            sleep 5
+                            elapsed=$((elapsed + 5))
+                        done
+                        wait "$cmd_pid"
+                    }
+                    if [ "${{ runner.os }}" = "Linux" ]; then
+                        sudo apt-get update && sudo apt-get install -y xvfb openbox
+                        SKIKO_RENDER_API=SOFTWARE LIBGL_ALWAYS_SOFTWARE=1 run_with_watchdog                             xvfb-run --auto-servernum --server-args="-screen 0 1280x800x24 -ac +extension GLX +render -noreset" bash -c '
+                                openbox &
+                                wm_pid=$!
+                                trap "kill $wm_pid 2>/dev/null || true" EXIT
+                                ./gradlew -Dorg.gradle.isolated-projects=false :desktopApp:test --init-script "$RUNNER_TEMP/test-log.init.gradle"
+                            '
+                    else
+                        run_with_watchdog ./gradlew -Dorg.gradle.isolated-projects=false :desktopApp:test --init-script "$RUNNER_TEMP/test-log.init.gradle"
+                    fi
             -   name: Android host tests and Android app
                 if: runner.os == 'Linux'
                 run: ./gradlew testAndroidHostTest :app:assembleDebug testDebugUnitTest
@@ -51,14 +101,19 @@ jobs:
                 run: sudo apt-get update && sudo apt-get install -y rpm fakeroot libvlc5 vlc-plugin-base
             -   name: Bundle libVLC runtime for Desktop installers
                 if: github.event_name != 'pull_request'
-                run: python3 scripts/fetch_desktop_vlc.py
+                run: |
+                    py=python3
+                    if [ "${{ runner.os }}" = "Windows" ]; then py=python; fi
+                    "$py" scripts/fetch_desktop_vlc.py
             -   name: Build unsigned installers
                 if: github.event_name != 'pull_request'
-                run: ./gradlew ${{ matrix.packages }}
+                run: ./gradlew -Dorg.gradle.isolated-projects=false ${{ matrix.packages }}
             -   name: Collect packages and checksums
                 if: github.event_name != 'pull_request'
                 run: |
-                    python3 - <<'PY'
+                    py=python3
+                    if [ "${{ runner.os }}" = "Windows" ]; then py=python; fi
+                    "$py" - <<'PY'
                     import hashlib, os, pathlib, shutil
                     dest = pathlib.Path('installers')
                     dest.mkdir()

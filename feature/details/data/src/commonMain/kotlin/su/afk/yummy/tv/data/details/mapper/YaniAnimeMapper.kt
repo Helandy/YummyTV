@@ -110,6 +110,8 @@ internal fun YaniAnimeDetailsDto.toAnimeDetails(): AnimeDetails {
         trailersCount = source.trailersCount.coerceAtLeast(0),
         bloggerVideosCount = source.partnerVideosCount.coerceAtLeast(0),
         malId = source.remoteIds?.myAnimeListId?.takeIf { it > 0 },
+        kinopoiskId = source.remoteIds?.kinopoiskId?.takeIf { it > 0 },
+        shikimoriId = source.remoteIds?.shikimoriId?.takeIf { it > 0 },
     )
 }
 

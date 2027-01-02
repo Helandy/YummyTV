@@ -9,6 +9,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import su.afk.yummy.tv.core.model.anime.AnimeDetails
+import su.afk.yummy.tv.core.model.anime.utils.kinopoiskUrl
+import su.afk.yummy.tv.core.model.anime.utils.myAnimeListUrl
+import su.afk.yummy.tv.core.model.anime.utils.shikimoriUrl
 import su.afk.yummy.tv.core.utils.formatting.formatRating
 import su.afk.yummy.tv.core.utils.formatting.toGroupedCount
 import su.afk.yummy.tv.feature.details.resources.Res
@@ -24,22 +27,35 @@ internal fun FullRatingRow(details: AnimeDetails) {
     val ratings = buildList {
         details.views?.let { add(stringResource(Res.string.details_full_views, it.formatViews())) }
         details.rating.counters?.let { add(stringResource(Res.string.details_full_rating_votes, it.toGroupedCount())) }
-        details.rating.myAnimeList?.let {
-            add(
-                stringResource(
-                    Res.string.details_mal_rating,
-                    it.formatRating(),
-                ),
-            )
+        if (details.myAnimeListUrl() == null) {
+            details.rating.myAnimeList?.let {
+                add(
+                    stringResource(
+                        Res.string.details_mal_rating,
+                        it.formatRating(),
+                    ),
+                )
+            }
         }
-        details.rating.kinopoisk?.let { add(stringResource(Res.string.details_kinopoisk_rating, it.formatRating())) }
-        details.rating.shikimori?.let {
-            add(
-                stringResource(
-                    Res.string.details_shikimori_rating,
-                    it.formatRating(),
-                ),
-            )
+        if (details.kinopoiskUrl() == null) {
+            details.rating.kinopoisk?.let {
+                add(
+                    stringResource(
+                        Res.string.details_kinopoisk_rating,
+                        it.formatRating(),
+                    ),
+                )
+            }
+        }
+        if (details.shikimoriUrl() == null) {
+            details.rating.shikimori?.let {
+                add(
+                    stringResource(
+                        Res.string.details_shikimori_rating,
+                        it.formatRating(),
+                    ),
+                )
+            }
         }
     }
     if (details.rating.average == null && ratings.isEmpty()) return

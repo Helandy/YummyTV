@@ -79,7 +79,7 @@ class Anime4kExtraSourceTest : BaseUnitTest() {
     }
 
     @Test
-    fun `possible title is shown under the 4K? player`() = runTest {
+    fun `possible title is shown under the 4K possible player`() = runTest {
         enabled(true)
         coEvery { repository.getTitle(any()) } returns title.copy(isPossible = true)
 
